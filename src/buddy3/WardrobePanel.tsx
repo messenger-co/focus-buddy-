@@ -95,7 +95,7 @@ export default function WardrobePanel({
     <div className="wardrobe-panel">
       <div className="studio-panel-title">
         <h2>Xưởng trang phục</h2>
-        <p>Chọn một bộ rồi chỉnh từng lớp ngay trên bạn nhỏ.</p>
+        <p>Chọn một bộ rồi chỉnh từng lớp trực tiếp trên nhân vật.</p>
       </div>
       <div className="wardrobe-presets">
         {presets.map(({ label, look: p }) => (
@@ -136,7 +136,7 @@ export default function WardrobePanel({
         {field("texture", "Bề mặt", textures)}
         {field("face", "Nét mặt khi rảnh", faces)}
         {field("effect", "Hiệu ứng", effects)}
-        {field("motion", "Chuyển động của bạn nhỏ", motionStyles)}
+        {field("motion", "Chuyển động nhân vật", motionStyles)}
       </div>
       <div className="wardrobe-palette">
         <h3>Màu trang phục</h3>
@@ -173,7 +173,7 @@ export default function WardrobePanel({
       </div>
       {positioning && (
         <div className="wardrobe-position">
-          <p>Kéo trên hình bạn nhỏ hoặc dùng thanh trượt để dịch mũ và kính.</p>
+          <p>Kéo trực tiếp trên nhân vật hoặc dùng thanh trượt để dịch mũ và kính.</p>
           {(["x", "y"] as const).map((axis) => (
             <label key={axis}>
               {axis === "x" ? "Ngang" : "Dọc"}

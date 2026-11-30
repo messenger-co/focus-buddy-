@@ -212,7 +212,7 @@ function derived(progress: Progress): Progress {
 export function createDemoProgress(): Progress {
   return derived({
     profile: {
-      display_name: "Mầm Nhỏ",
+      display_name: "Học sinh",
       companion: "fox",
       color: "mint",
       buddy_name: "",
@@ -277,7 +277,10 @@ export function readDemoProgress(storage?: Pick<Storage, "getItem">): Progress {
       return createDemoProgress();
     // Nâng cấp dữ liệu cũ tại chỗ; không mang theo tùy chọn bảng xếp hạng đã bỏ.
     data.profile = {
-      display_name: profile.display_name,
+      display_name:
+        profile.display_name.trim() === "Mầm Nhỏ" || !profile.display_name.trim()
+          ? "Học sinh"
+          : profile.display_name,
       companion: profile.companion,
       color: profile.color,
       total_xp: Math.floor(profile.total_xp),
@@ -533,7 +536,7 @@ export function demoReducer(
     const buddyName = preferences.buddy_name.trim();
     if (buddyName.length > 24 || /[\u0000-\u001f\u007f]/u.test(buddyName))
       throw new Error(
-        "Tên bạn nhỏ cần tối đa 24 ký tự và không chứa ký tự điều khiển.",
+        "Tên bạn đồng hành cần tối đa 24 ký tự và không chứa ký tự điều khiển.",
       );
     if (
       !COMPANIONS.some((c) => c.id === preferences.companion) ||
@@ -616,7 +619,7 @@ export function useBuddy() {
         if (!cancelled) {
           setLoading(false);
           setError(
-            "Chưa kết nối được tài khoản AI. Bạn vẫn có thể học và chơi cùng bạn nhỏ.",
+            "Chưa kết nối được tài khoản AI. Bạn vẫn có thể tự học và luyện tập bình thường.",
           );
         }
       });

@@ -703,8 +703,8 @@ export default function Games({
               <span className="section-kicker">GIẢI LAO THÔNG MINH · RÈN PHẢN XẠ</span>
               <h1>Trò chơi tập trung</h1>
               <p>
-                Chọn một chuyến phiêu lưu ngắn cùng{" "}
-                {profile.buddy_name || "bạn nhỏ của bạn"} để nạp lại sự tỉnh táo
+                Chọn một thử thách ngắn cùng{" "}
+                {profile.buddy_name || "Buddy"} để nạp lại sự tỉnh táo
                 giữa các phiên học.
               </p>
             </div>

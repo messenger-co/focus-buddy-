@@ -43,7 +43,7 @@ afterEach(() => {
 describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   it("mở không cần dịch vụ, điểm danh và lưu bạn đồng hành", async () => {
     mount();
-    expect(screen.getByRole("heading", { name: "Chào Mầm Nhỏ," })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Chào Học sinh," })).toBeTruthy();
     expect(screen.getByText("Lưu trên thiết bị")).toBeTruthy();
     await screen.findByRole(
       "img",
@@ -229,7 +229,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       </HashRouter>,
     );
     expect(
-      await screen.findByRole("heading", { name: "Gặp bạn đồng hành của bạn" }),
+      await screen.findByRole("heading", { name: "Tùy chỉnh bạn đồng hành" }),
     ).toBeTruthy();
     expect(
       screen
@@ -243,7 +243,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       </HashRouter>,
     );
     expect(
-      await screen.findByRole("heading", { name: "Gặp bạn đồng hành của bạn" }),
+      await screen.findByRole("heading", { name: "Tùy chỉnh bạn đồng hành" }),
     ).toBeTruthy();
     await screen.findByRole("img", { name: "Cáo Mây đang đồng hành cùng bạn" });
     app.unmount();
@@ -260,7 +260,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Lưu tên" }));
     await waitFor(() => expect(saved().profile.buddy_name).toBe("Đậu Xanh"));
-    fireEvent.keyDown(screen.getByRole("tab", { name: "Bạn nhỏ" }), {
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Nhân vật" }), {
       key: "ArrowRight",
     });
     expect(document.activeElement).toBe(
@@ -303,7 +303,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     const play = await screen.findByRole("button", { name: "Chơi cùng" });
     expect((play as HTMLButtonElement).disabled).toBe(true);
     expect(
-      screen.getByText("Bạn nhỏ đang ngồi yên trong phiên tập trung."),
+      screen.getByText("Bạn đồng hành đang giữ yên lặng trong phiên tập trung."),
     ).toBeTruthy();
     const session = saved().focus_sessions[0];
     fireEvent.click(screen.getByRole("link", { name: "Mở bàn trò chơi" }));

@@ -98,7 +98,7 @@ export default function BuddyStudio({
     setNotice("");
     try {
       await onSave(changes);
-      setNotice("Đã lưu vào góc nhỏ của bạn.");
+      setNotice("Đã lưu tùy chỉnh trên thiết bị.");
       return true;
     } catch (error) {
       setNotice(
@@ -155,10 +155,9 @@ export default function BuddyStudio({
     <div className={`buddy-studio ${still ? "studio-still" : ""}`}>
       <header className="studio-heading">
         <div>
-          <h1>Gặp bạn đồng hành của bạn</h1>
+          <h1>Tùy chỉnh bạn đồng hành</h1>
           <p>
-            Chọn một người bạn, thêm chút sắc màu và tạo nên góc nhỏ của riêng
-            mình.
+            Chọn nhân vật, bảng màu và không gian học tập theo phong cách của bạn.
           </p>
         </div>
         <Link className="studio-games-link" to="/tro-choi">
@@ -177,8 +176,8 @@ export default function BuddyStudio({
               {paused
                 ? "Đang cùng bạn tập trung"
                 : sleepy
-                  ? "Một giấc mơ nhỏ"
-                  : "Một ngày thật dễ thương"}
+                  ? "Đang ở chế độ nghỉ ngơi"
+                  : "Sẵn sàng cho phiên học"}
             </span>
             <button
               className="room-sleep"
@@ -285,7 +284,7 @@ export default function BuddyStudio({
           </div>}
           {paused && (
             <p className="studio-pause-note">
-              Bạn nhỏ đang ngồi yên trong phiên tập trung.
+              Bạn đồng hành đang giữ yên lặng trong phiên tập trung.
             </p>
           )}
         </section>
@@ -300,7 +299,7 @@ export default function BuddyStudio({
           >
             {(
               [
-                { id: "friends", name: "Bạn nhỏ", icon: Heart },
+                { id: "friends", name: "Nhân vật", icon: Heart },
                 { id: "style", name: "Phong cách", icon: Palette },
                 { id: "closet", name:"Tủ đồ", icon:Shirt },
                 { id: "world", name: "Không gian", icon: WandSparkles },
@@ -347,8 +346,8 @@ export default function BuddyStudio({
             {tab === "friends" && (
               <>
                 <div className="studio-panel-title">
-                  <h2>Bạn muốn đồng hành cùng ai?</h2>
-                  <p>Mỗi bạn nhỏ có một nét đáng yêu riêng.</p>
+                  <h2>Chọn nhân vật đồng hành</h2>
+                  <p>Chọn nhân vật phù hợp với phong cách học tập của bạn.</p>
                 </div>
                 <div className="studio-friends">
                   {COMPANIONS.map((friend) => (
@@ -395,15 +394,15 @@ export default function BuddyStudio({
                       Lưu tên
                     </button>
                   </div>
-                  <small>Để trống để dùng tên mặc định của bạn nhỏ.</small>
+                  <small>Để trống nếu muốn giữ tên mặc định.</small>
                 </form>
               </>
             )}
             {tab === "style" && (
               <>
                 <div className="studio-panel-title">
-                  <h2>Một chút màu, một chút cá tính</h2>
-                  <p>Thử chiếc khăn mới và một món phụ kiện nhé.</p>
+                  <h2>Tùy chỉnh phong cách</h2>
+                  <p>Chọn bảng màu và phụ kiện cho nhân vật đồng hành.</p>
                 </div>
                 <h3 className="studio-label">MÀU CHIẾC KHĂN</h3>
                 <div className="studio-swatches">
@@ -421,7 +420,7 @@ export default function BuddyStudio({
                     </button>
                   ))}
                 </div>
-                <h3 className="studio-label">PHỤ KIỆN XINH XẮN</h3>
+                <h3 className="studio-label">PHỤ KIỆN</h3>
                 <div className="studio-accessories">
                   {ACCESSORIES.map((item) => (
                     <button
@@ -443,8 +442,8 @@ export default function BuddyStudio({
             {tab === "world" && (
               <>
                 <div className="studio-panel-title">
-                  <h2>Hôm nay mình đi đâu?</h2>
-                  <p>Một khung cảnh mới cho những ý tưởng mới.</p>
+                  <h2>Không gian & giao diện</h2>
+                  <p>Chọn bảng màu ứng dụng và phông nền học tập.</p>
                 </div>
                 <h3 className="studio-label">Chủ đề ứng dụng</h3>
                 <div className="theme-choices">
@@ -464,7 +463,7 @@ export default function BuddyStudio({
                     </button>
                   ))}
                 </div>
-                <h3 className="studio-label">Phông nền của bạn nhỏ</h3>
+                <h3 className="studio-label">Phông nền học tập</h3>
                 <div className="studio-scenes">
                   {SCENES.map((item) => (
                     <button
@@ -494,8 +493,8 @@ export default function BuddyStudio({
                 <div className="studio-gentle-note">
                   <Moon size={21} />
                   <p>
-                    Muốn yên tĩnh một chút? Chạm vào mặt trăng trong khung cảnh
-                    để cho bạn nhỏ nghỉ ngơi.
+                    Cần chế độ yên tĩnh? Chạm biểu tượng mặt trăng trên khung
+                    cảnh để chuyển sang chế độ nghỉ ngơi.
                   </p>
                 </div>
               </>
@@ -511,7 +510,7 @@ export default function BuddyStudio({
       <div className="studio-bottom-note">
         <Heart size={15} />
         <p>
-          Tất cả bạn nhỏ đều sẵn sàng đồng hành từ hôm nay.
+          Mọi nhân vật và không gian đều có sẵn để bạn tùy chỉnh miễn phí.
         </p>
       </div>
     </div>

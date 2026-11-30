@@ -524,8 +524,8 @@ function App() {
               <div className="sidebar-bottom">
                 <div className="gentle-note">
                   <Flower2 size={22} />
-                  <p>Mỗi bước nhỏ đều là một bước tiến.</p>
-                  <span>Bạn đang làm rất tốt rồi.</span>
+                  <p>Kiên trì từng phiên 20 phút.</p>
+                  <span>Tập trung đều đặn mỗi ngày.</span>
                 </div>
                 <button
                   className="nav-item"
@@ -735,7 +735,7 @@ function App() {
                     <Suspense
                       fallback={
                         <div className="inline-notice">
-                          Đang mở khu vườn của bạn…
+                          Đang mở không gian bạn đồng hành…
                         </div>
                       }
                     >
@@ -1491,7 +1491,7 @@ function Dashboard({
         <div className="dashboard-side">
           <section className="card friend-card">
             <div className="section-heading">
-              <h2>Bạn nhỏ của bạn</h2>
+              <h2>Bạn đồng hành</h2>
               <NavLink
                 to="/ban-dong-hanh"
                 className="icon-button"
@@ -1515,14 +1515,14 @@ function Dashboard({
             </h3>
             <p>
               {sleepy
-                ? "Mình nghỉ một chút rồi cùng học tiếp nhé."
+                ? "Chế độ nghỉ ngơi đang bật."
                 : active
-                  ? "Mình sẽ yên lặng ở đây cùng bạn."
+                  ? "Đang đồng hành yên lặng trong phiên học."
                   : timeCtx.buddyLine}
             </p>
             <div className="xp-label">
               <span>
-                <Leaf size={12} /> Cùng nhau lớn lên
+                <Leaf size={12} /> Tiến độ cấp bậc
               </span>
               <strong>{buddy.progress.profile.total_xp % 100}/100 điểm</strong>
             </div>
@@ -1533,7 +1533,7 @@ function Dashboard({
             </div>
             <button className="friend-rest" onClick={() => setSleepy(!sleepy)}>
               {sleepy ? <Sun size={15} /> : <Moon size={15} />}
-              {sleepy ? "Chào ngày mới" : "Cho bạn nhỏ nghỉ ngơi"}
+              {sleepy ? "Tiếp tục học" : "Chế độ nghỉ ngơi"}
             </button>
           </section>
           <section id="mood-checkin-card" className="card mood-card">
@@ -2163,7 +2163,7 @@ function ProgressPage({ buddy, now }: { buddy: Buddy; now: number }) {
         </div>
         {!sessions.length && (
           <p className="chart-empty">
-            Phiên tập trung đầu tiên sẽ gieo mầm cho biểu đồ này.
+            Hoàn thành phiên tập trung đầu tiên để ghi nhận biểu đồ tuần.
           </p>
         )}
       </section>
@@ -2362,11 +2362,11 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
     }
   };
   return (
-    <Modal title="Góc nhỏ của bạn" close={close}>
+    <Modal title="Hồ sơ & Cài đặt" close={close}>
       <section className="settings-section">
         <label htmlFor="nickname">Biệt danh của bạn</label>
         <p className="muted">
-          Một biệt danh dễ thương là đủ. Bạn không cần dùng tên thật.
+          Nhập tên hiển thị hoặc biệt danh học tập (không bắt buộc dùng tên thật).
         </p>
         <form
           noValidate
@@ -2389,7 +2389,7 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
             minLength={3}
             maxLength={24}
             required
-            placeholder="Ví dụ: Mầm Xanh"
+            placeholder="Ví dụ: Minh Anh 8A"
           />
           <button
             className="button secondary"

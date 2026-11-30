@@ -189,7 +189,7 @@ export const typingLines = [
   ],
   [
     "Nắng sớm đánh thức khu vườn",
-    "Bạn nhỏ nghiêng đầu đọc sách",
+    "Tập trung đọc sâu từng trang sách",
     "Ghi chú giúp mình nhớ lâu",
     "Một câu hỏi hay mở ra chân trời mới",
     "Sau mỗi giờ học hãy nhìn ra khung cửa",

@@ -17,7 +17,7 @@ export const clubGames = [
   },
   {
     slug: "hung-sao",
-    title: "Giỏ sao của bạn nhỏ",
+    title: "Giỏ sao phản xạ",
     group: "Vận động",
     mark: "✦",
     tone: "blue",
@@ -81,19 +81,19 @@ export const clubGames = [
   },
   {
     slug: "thoi-trang",
-    title: "Sàn diễn của bạn nhỏ",
+    title: "Phối đồ sáng tạo",
     group: "Phong cách",
     mark: "♕",
     tone: "coral",
-    help: "Đọc yêu cầu của buổi diễn. Thử khăn và phụ kiện lên bạn nhỏ rồi gửi bộ đồ phù hợp.",
+    help: "Đọc yêu cầu của buổi diễn. Thử khăn và phụ kiện lên Buddy rồi gửi bộ đồ phù hợp.",
   },
   {
     slug: "san-kho-bau",
-    title: "Vườn tìm kho báu",
+    title: "Tìm đồ vật ẩn",
     group: "Khám phá",
     mark: "⚿",
     tone: "orange",
-    help: "Tìm các vật theo lời nhắn của bạn nhỏ. Chạm vào đồ vật trong vườn, hoặc dùng Tab và Enter.",
+    help: "Tìm các vật theo gợi ý của Buddy. Chạm vào đồ vật trên bản đồ, hoặc dùng Tab và Enter.",
   },
   {
     slug: "xuong-ve",

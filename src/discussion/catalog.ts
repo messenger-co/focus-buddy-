@@ -54,9 +54,9 @@ export const rooms = [
     "Thiết kế trên giấy một thử thách ngắn rồi viết luật sao cho bạn khác chơi được.",
   ],
 ] as const;
-export const aliases = ["Mây", "Trúc", "Lá", "Sao", "Mầm", "Nắng"].flatMap(
-  (noun) =>
-    ["Nhỏ", "Xanh", "Vui", "Hiền", "Sáng", "Ấm"].map((adj) => noun + " " + adj),
+export const aliases = ["Minh", "An", "Khánh", "Linh", "Huy", "Thảo"].flatMap(
+  (name) =>
+    ["6A", "7B", "8A", "8C", "9A", "THCS"].map((cls) => name + " " + cls),
 );
 export const buddies: Record<string, string> = {
   fox: "🦊",

@@ -24,7 +24,7 @@ export const gameShelf = [
     id: "noi-so",
     name: "Bước chân con số",
     skill: "Chú ý",
-    detail: "Theo dấu bạn nhỏ bằng cách chạm các số theo thứ tự của chặng.",
+    detail: "Hoàn thành lộ trình bằng cách chạm các số theo đúng thứ tự của chặng.",
   },
   {
     id: "quy-luat",

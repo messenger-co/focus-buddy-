@@ -259,7 +259,7 @@ function splash(r: BoardRun) {
     motion: null,
     queued: null,
     flash: 0.45,
-    notice: "Trượt chân! Bạn nhỏ đã về bến nghỉ.",
+    notice: "Trượt chân! Đã quay lại điểm xuất phát gần nhất.",
   });
   r.falls++;
 }

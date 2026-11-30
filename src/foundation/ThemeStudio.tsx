@@ -134,7 +134,7 @@ export default function ThemeStudio({
                 ["plain", "Nền trơn"],
                 ["grid", "Trang vở"],
                 ["stars", "Trời sao"],
-                ["leaves", "Hạt mầm"],
+                ["leaves", "Họa tiết lá"],
               ].map(([v, n]) => (
                 <option key={v} value={v}>
                   {n}
