@@ -548,6 +548,26 @@ function App() {
         <div className="workspace workspace-topnav" inert={menu}>
           <TopCampaignBanner />
           <header className="site-header">
+            <div className="topnav-strip">
+              <nav className="topnav-inner" aria-label="Điều hướng chính">
+                {navItems.map(({ to, icon: Icon, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={to === "/"}
+                    className={({ isActive }) =>
+                      `topnav-link${isActive ? " active" : ""}`
+                    }
+                  >
+                    <Icon size={15} strokeWidth={2} aria-hidden="true" />
+                    <span>{label}</span>
+                    {to === "/tap-trung" && active && (
+                      <span className="live-dot topnav-live-dot" aria-hidden="true" />
+                    )}
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
             <div className="masthead-bar">
               <div className="masthead-inner">
                 <div className="masthead-left">
@@ -650,26 +670,6 @@ function App() {
                   </button>
                 </div>
               </div>
-            </div>
-            <div className="topnav-strip">
-              <nav className="topnav-inner" aria-label="Điều hướng chính">
-                {navItems.map(({ to, icon: Icon, label }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={to === "/"}
-                    className={({ isActive }) =>
-                      `topnav-link${isActive ? " active" : ""}`
-                    }
-                  >
-                    <Icon size={15} strokeWidth={2} aria-hidden="true" />
-                    <span>{label}</span>
-                    {to === "/tap-trung" && active && (
-                      <span className="live-dot topnav-live-dot" aria-hidden="true" />
-                    )}
-                  </NavLink>
-                ))}
-              </nav>
             </div>
           </header>
           <main id="main-content" tabIndex={-1}>

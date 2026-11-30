@@ -1,3 +1,8 @@
 [functions.chat]
 # Xác minh JWT trong hàm qua Auth /user; hỗ trợ khóa ký JWT mới của Supabase.
 verify_jwt = false
+
+[functions.moderate]
+# Xác minh JWT trong hàm qua Auth /user; dùng khóa GROQ_MODERATION_API_KEY tách biệt với trợ lý AI.
+verify_jwt = false
+

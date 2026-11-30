@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  DEFAULT_MODERATION_MODEL,
+  ModerationQuota,
+  handleModerateRequest,
+  type ModerateEnv,
+} from "../moderate/handler.ts";
+
+function makeEnv(overrides: Partial<ModerateEnv> = {}): ModerateEnv {
+  return {
+    SUPABASE_URL: "https://demo.supabase.co",
+    SUPABASE_PUBLISHABLE_KEY: "sb_publishable_demo_key",
+    ALLOWED_ORIGIN: "https://messenger-co.github.io",
+    GROQ_MODERATION_API_KEY: "gsk_separate_moderation_key_123",
+    GROQ_MODERATION_MODEL: DEFAULT_MODERATION_MODEL,
+    QUOTA: new ModerationQuota(),
+    ...overrides,
+  };
+}
+
+test("moderate health reports ready when separate GROQ_MODERATION_API_KEY is configured", async () => {
+  const res = await handleModerateRequest(
+    new Request("https://demo.supabase.co/functions/v1/moderate/health", {
+      method: "GET",
+      headers: { Origin: "https://messenger-co.github.io" },
+    }),
+    makeEnv(),
+  );
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { ready: boolean; engine: string; model: string };
+  assert.equal(body.ready, true);
+  assert.equal(body.engine, "groq");
+  assert.equal(body.model, DEFAULT_MODERATION_MODEL);
+});
+
+test("moderate health returns 503 when GROQ_MODERATION_API_KEY is missing", async () => {
+  const res = await handleModerateRequest(
+    new Request("https://demo.supabase.co/functions/v1/moderate/health", {
+      method: "GET",
+    }),
+    makeEnv({ GROQ_MODERATION_API_KEY: "" }),
+  );
+  assert.equal(res.status, 503);
+});
+
+test("moderate POST authenticates user and calls Groq with GROQ_MODERATION_API_KEY", async () => {
+  let groqAuth = "";
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith("/auth/v1/user")) {
+      return new Response(
+        JSON.stringify({ id: "11111111-2222-3333-4444-555555555555" }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    if (url.includes("api.groq.com")) {
+      groqAuth = String(
+        (init?.headers as Record<string, string>)?.Authorization || "",
+      );
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  decision: "allow",
+                  category: "safe",
+                  reason: "Câu hỏi học tập hợp lệ.",
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    throw new Error(`Unexpected fetch: ${url}`);
+  };
+
+  const res = await handleModerateRequest(
+    new Request("https://demo.supabase.co/functions/v1/moderate", {
+      method: "POST",
+      headers: {
+        Origin: "https://messenger-co.github.io",
+        Authorization: "Bearer valid_test_jwt_token_1234567890",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "Giải giúp mình bài hình học nhé", channel: "toan" }),
+    }),
+    makeEnv(),
+    fetcher,
+  );
+
+  assert.equal(res.status, 200);
+  assert.equal(groqAuth, "Bearer gsk_separate_moderation_key_123");
+  const json = (await res.json()) as { decision: string; engine: string };
+  assert.equal(json.decision, "allow");
+  assert.equal(json.engine, "groq");
+});
