@@ -510,6 +510,10 @@ export default function Discussion({
     togglePin,
     deleteMessage,
     reportMessage,
+    undoHide,
+    canUndoHide,
+    mutedCount,
+    unmuteAll,
     clearRejection,
     clearNotice,
   } = useDiscordDiscussion();
@@ -1052,7 +1056,8 @@ export default function Discussion({
                           <button
                             type="button"
                             className="dc-action-btn"
-                            aria-label={`Báo cáo tin của ${msg.alias}`}
+                            aria-label={`Báo cáo và ẩn tin của ${msg.alias}`}
+                            title="Báo cáo và ẩn bạn này trên thiết bị của bạn"
                             onClick={() => reportMessage(msg.id)}
                           >
                             <Flag size={14} />
@@ -1113,6 +1118,24 @@ export default function Discussion({
           {notice && !rejection && (
             <div className="dc-notice-bar" role="status">
               <span>{notice}</span>
+              {canUndoHide && (
+                <button
+                  type="button"
+                  className="dc-notice-action"
+                  onClick={undoHide}
+                >
+                  Hoàn tác
+                </button>
+              )}
+              {!canUndoHide && mutedCount > 0 && (
+                <button
+                  type="button"
+                  className="dc-notice-action"
+                  onClick={unmuteAll}
+                >
+                  Hiện lại {mutedCount} bạn đã ẩn
+                </button>
+              )}
               <button
                 type="button"
                 className="dc-icon-btn"

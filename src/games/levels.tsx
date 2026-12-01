@@ -58,22 +58,34 @@ function subscribe(notify: () => void) {
     window.removeEventListener("storage", notify);
   };
 }
-function useCompleted(slug: string) {
+/** Bit mask of cleared levels. Games may have more than six levels
+ * (the firefly railway has ten), so the count always comes from the caller. */
+function useCompleted(slug: string, levels = LEVELS) {
   return useSyncExternalStore(
     subscribe,
     () => {
       let mask = 0;
-      for (let i = 0; i < LEVELS; i++)
+      for (let i = 0; i < Math.min(levels, 30); i++)
         if (readScore(levelKey(slug, i))) mask |= 1 << i;
       return mask;
     },
     () => 0,
   );
 }
-export function LevelCount({ slug }: { slug: string }) {
-  const mask = useCompleted(slug);
-  const done = mask.toString(2).replace(/0/g, "").length;
-  return <>{done ? `Đã vượt ${done}/${LEVELS} chặng` : `${LEVELS} chặng`}</>;
+export function clearedLevels(mask: number) {
+  let done = 0;
+  for (let bits = mask; bits; bits >>>= 1) done += bits & 1;
+  return done;
+}
+export function LevelCount({
+  slug,
+  levels = LEVELS,
+}: {
+  slug: string;
+  levels?: number;
+}) {
+  const done = clearedLevels(useCompleted(slug, levels));
+  return <>{done ? `Đã vượt ${done}/${levels} chặng` : `${levels} chặng`}</>;
 }
 export function LevelPicker({
   slug,
@@ -86,7 +98,7 @@ export function LevelPicker({
   index: number;
   onSelect: (i: number) => void;
 }) {
-  const mask = useCompleted(slug);
+  const mask = useCompleted(slug, titles.length);
   return (
     <div role="group" className="course-picker" aria-label="Chọn chặng">
       {titles.map((title, i) => {

@@ -142,6 +142,44 @@
   border-radius: 3px;
   padding: 0 3px;
 }
+.ai-markdown blockquote {
+  margin: 6px 0;
+  padding: 4px 10px;
+  border-left: 3px solid var(--study-accent, #2f7d57);
+  background: #687d7514;
+  border-radius: 0 6px 6px 0;
+}
+.ai-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--line, #d4ddd6);
+  margin: 10px 0;
+}
+.ai-table-wrap {
+  margin: 8px 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line, #d4ddd6);
+  border-radius: 8px;
+}
+.ai-table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92em;
+}
+.ai-table-wrap th,
+.ai-table-wrap td {
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line, #d4ddd6);
+}
+.ai-table-wrap th {
+  background: #687d7518;
+  font-weight: 650;
+}
+.ai-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
 .ai-code {
   margin: 8px 0;
   background: #19282d;

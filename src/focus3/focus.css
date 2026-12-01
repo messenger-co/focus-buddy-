@@ -438,6 +438,11 @@
 .f3-chime-toggle[aria-pressed="true"] {
   border-color: var(--face);
 }
+.f3-alert-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .f3-presets {
   display: flex;
   flex-wrap: wrap;

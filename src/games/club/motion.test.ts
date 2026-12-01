@@ -8,6 +8,7 @@ import {
   cols,
   rows,
   dropDuration,
+  lateCatchGrace,
   starCatchProgress,
   catchTimeLimit,
   maxDanceMisses,
@@ -107,6 +108,36 @@ describe("Friendly timing and collectible reliability", () => {
     expect(w.hearts).toBe(4);
     advanceWorld(w, 0.5);
     expect(w.hearts).toBe(4);
+  });
+  it("still catches a star that already touched the ground if Buddy arrives in time", () => {
+    const w = makeWorld("hung-sao", 3);
+    if (w.id !== "hung-sao") throw new Error("Expected the star basket game.");
+    w.next = 999;
+    w.lane = 0;
+    w.items = [{ lane: 2, born: 0, kind: "star", resolved: false }];
+    advanceWorld(w, dropDuration(3) + lateCatchGrace / 2);
+    expect(w.items).toHaveLength(1);
+    beatInput(w, 2);
+    advanceWorld(w, 1 / 90);
+    expect(w.score).toBe(2);
+    const missed = makeWorld("hung-sao", 3);
+    if (missed.id !== "hung-sao") throw new Error("Expected the star basket game.");
+    missed.next = 999;
+    missed.lane = 0;
+    missed.items = [{ lane: 2, born: 0, kind: "star", resolved: false }];
+    advanceWorld(missed, dropDuration(3) + lateCatchGrace + 0.05);
+    expect(missed.items).toHaveLength(0);
+    expect(missed.score).toBe(0);
+  });
+  it("lands storms on time so the late grace never costs extra hearts", () => {
+    const w = makeWorld("hung-sao", 2);
+    if (w.id !== "hung-sao") throw new Error("Expected the star basket game.");
+    w.next = 999;
+    w.lane = 1;
+    w.items = [{ lane: 1, born: 0, kind: "storm", resolved: false }];
+    advanceWorld(w, dropDuration(2) + 0.01);
+    expect(w.hearts).toBe(3);
+    expect(w.items).toHaveLength(0);
   });
   it("gives slower drops and more time for high-level star catching", () => {
     expect(dropDuration(5)).toBeGreaterThan(2);

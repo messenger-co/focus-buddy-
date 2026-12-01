@@ -141,6 +141,17 @@ function draw(ctx: CanvasRenderingContext2D, width: number, game: Physics, time:
   }
 }
 
+/** Match the canvas backing store to its CSS width; returns the drawing width. */
+function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+  const width = Math.max(280, canvas.getBoundingClientRect().width);
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(HEIGHT * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return width;
+}
+const interactive = "button,input,select,textarea,a,[contenteditable=true]";
+
 export default function BuddyRunner({ profile }: { profile: Profile }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Physics>({ y: 0, vy: 0, distance: 0, spawn: 420, obstacles: [] });
@@ -156,6 +167,9 @@ export default function BuddyRunner({ profile }: { profile: Profile }) {
   }, [phase]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      // A focused button handles its own Space press (e.g. Pause), so the
+      // runner never jumps and pauses from the same key press.
+      if ((event.target as HTMLElement | null)?.closest?.(interactive)) return;
       if ((event.code === "Space" || event.code === "ArrowUp") && phase === "playing") {
         event.preventDefault();jump();
       }
@@ -166,6 +180,19 @@ export default function BuddyRunner({ profile }: { profile: Profile }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, jump]);
+  useEffect(() => {
+    // Paint a still scene while waiting, paused or after a crash so the
+    // stage is never an empty box (also redraws after rotation/resizing).
+    if (phase === "playing") return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || typeof ResizeObserver === "undefined") return;
+    const paintStill = () => draw(ctx, fitCanvas(canvas, ctx), gameRef.current, performance.now());
+    paintStill();
+    const observer = new ResizeObserver(paintStill);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, [phase]);
   useEffect(() => {
     if (phase !== "playing") return;
     const canvas = canvasRef.current;
@@ -178,11 +205,7 @@ export default function BuddyRunner({ profile }: { profile: Profile }) {
     let width = 0;
     function resize() {
       if (!canvas || !ctx) return;
-      width = Math.max(280, canvas.getBoundingClientRect().width);
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(HEIGHT * ratio);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      width = fitCanvas(canvas, ctx);
     }
     resize();
     const observer = new ResizeObserver(resize);

@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { levelKey, readScore, recordScore, LEVELS } from "./levels";
+import {
+  clearedLevels,
+  levelKey,
+  readScore,
+  recordScore,
+  LEVELS,
+} from "./levels";
+import { routes as railwayRoutes } from "./railway/railway";
 import { courses } from "./arcade/courses";
 import { boards } from "./arcade/boards";
 import { quickTitles, numberTrail, numberPuzzle, wordSets } from "./puzzles";
@@ -55,6 +62,18 @@ describe("Các chặng và tiến trình đã lưu", () => {
       ).toBe(6);
     }
     expect(readScore(levelKey("dao-may", 3))).toBeNull();
+  });
+  it("đếm đủ chặng cho trò có hơn sáu chặng như đường ray đom đóm", () => {
+    expect(railwayRoutes.length).toBeGreaterThan(LEVELS);
+    for (let i = 0; i < railwayRoutes.length; i++)
+      recordScore(levelKey("duong-ray", i), { count: 1, seconds: 5 }, Infinity);
+    const keys = railwayRoutes.map((_, i) => levelKey("duong-ray", i));
+    expect(new Set(keys).size).toBe(railwayRoutes.length);
+    let mask = 0;
+    keys.forEach((key, i) => {
+      if (readScore(key)) mask |= 1 << i;
+    });
+    expect(clearedLevels(mask)).toBe(railwayRoutes.length);
   });
   it("ưu tiên nhiều vật phẩm hoặc ít lượt trượt, sau đó xét thời gian", () => {
     const key = levelKey("hang-bang", 2);

@@ -16,6 +16,7 @@ import {
   ArrowUpRight,
   Bell,
   BellOff,
+  BellRing,
   BookOpen,
   Bookmark,
   Check,
@@ -68,6 +69,7 @@ import {
   type Soundscape,
 } from "./settings";
 import { useAmbience, playChime } from "./useAmbience";
+import { enableNotifications, notificationsSupported } from "./alerts";
 import "./focus.css";
 const Companion = lazy(() => import("../components/Companion"));
 const formatDay = (d: string) =>
@@ -161,7 +163,6 @@ export default function FocusPage({
     [breathing, setBreathing] = useState(false),
     [feedback, setFeedback] = useState("");
   const root = useRef<HTMLDivElement>(null);
-  const prevPhase = useRef<string>("ready");
   const rows = buddy.progress.focus_sessions,
     p = buddy.progress.profile;
   const active = rows.find((s) => s.status === "active"),
@@ -263,12 +264,10 @@ export default function FocusPage({
     if (paused || phase === "rest") audio.stop();
   }, [paused, phase, audio.stop]);
   useEffect(() => {
-    if (prevPhase.current === "study" && phase === "rest" && settings.chime) {
-      playChime(settings.volume);
-    }
+    // The end-of-session chime is played by the app shell, so it also rings
+    // when the student is on another page when time runs out.
     if (phase !== "rest") setBreathing(false);
-    prevPhase.current = phase;
-  }, [phase, settings.chime, settings.volume]);
+  }, [phase]);
   const breathCycle = Math.floor(now / 1000) % 12;
   const breathStage =
     breathCycle < 4
@@ -582,19 +581,47 @@ export default function FocusPage({
           <section className="card f3-plan">
             <div className="f3-plan-head">
               <h2>Thiết lập phiên học</h2>
-              <button
-                type="button"
-                className="f3-chime-toggle"
-                aria-pressed={settings.chime}
-                onClick={() => {
-                  const next = !settings.chime;
-                  write({ chime: next });
-                  if (next) playChime(settings.volume);
-                }}
-              >
-                {settings.chime ? <Bell size={15} /> : <BellOff size={15} />}
-                <span>{settings.chime ? "Chuông báo: Bật" : "Chuông báo: Tắt"}</span>
-              </button>
+              <div className="f3-alert-toggles">
+                <button
+                  type="button"
+                  className="f3-chime-toggle"
+                  aria-pressed={settings.chime}
+                  onClick={() => {
+                    const next = !settings.chime;
+                    write({ chime: next });
+                    if (next) playChime(settings.volume);
+                  }}
+                >
+                  {settings.chime ? <Bell size={15} /> : <BellOff size={15} />}
+                  <span>{settings.chime ? "Chuông báo: Bật" : "Chuông báo: Tắt"}</span>
+                </button>
+                {notificationsSupported() && (
+                  <button
+                    type="button"
+                    className="f3-chime-toggle"
+                    aria-pressed={settings.notify}
+                    title="Báo trên màn hình khi hết giờ, kể cả khi bạn đang ở thẻ khác"
+                    onClick={async () => {
+                      if (settings.notify) {
+                        write({ notify: false });
+                        return;
+                      }
+                      const allowed = await enableNotifications();
+                      write({ notify: allowed });
+                      setFeedback(
+                        allowed
+                          ? "Sẽ báo trên màn hình khi hết giờ học hoặc giờ nghỉ."
+                          : "Trình duyệt chưa cho phép thông báo. Bạn có thể bật trong cài đặt trang web.",
+                      );
+                    }}
+                  >
+                    {settings.notify ? <BellRing size={15} /> : <BellOff size={15} />}
+                    <span>
+                      {settings.notify ? "Thông báo: Bật" : "Thông báo: Tắt"}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
             <fieldset disabled={!!active || !!rest}>
               <div className="f3-presets" role="group" aria-label="Chọn nhanh thời lượng">

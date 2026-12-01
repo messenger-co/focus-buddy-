@@ -113,7 +113,7 @@ export default function Music() {
   const ambientChoices = Object.entries(soundscapes).filter(([id]) => id !== "off") as [Exclude<Soundscape, "off">, string][];
 
   return (
-    <main className="music-page">
+    <div className="music-page">
       <header className="music-hero music-hero-photo">
         <img
           src={campaignUrl("students-library-reading.jpg")}
@@ -313,6 +313,6 @@ export default function Music() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

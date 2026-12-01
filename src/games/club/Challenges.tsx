@@ -229,7 +229,14 @@ export function Quiz({ level, active, finish, tone }: PlayProps) {
         {q.options.map((a, i) => (
           <button
             key={a}
-            className={choice && a === q.choices[0] ? "correct" : ""}
+            className={
+              choice && a === q.choices[0]
+                ? "correct"
+                : choice === a
+                  ? "wrong"
+                  : ""
+            }
+            aria-pressed={choice === a}
             disabled={!active || !!choice}
             onClick={() => choose(i)}
           >

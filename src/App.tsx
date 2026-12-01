@@ -59,8 +59,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { selectedPlan, useFocusSettings } from "./focus3/settings";
+import {
+  readFocusSettings,
+  selectedPlan,
+  useFocusSettings,
+} from "./focus3/settings";
 import FocusPage from "./focus3/FocusPage";
+import { playChime } from "./focus3/useAmbience";
+import { notifyTimeUp } from "./focus3/alerts";
 import {
   clockText,
   elapsedMs,
@@ -319,8 +325,16 @@ function App() {
   useEffect(() => {
     if (!rest || restLeft > 0 || notifiedBreak.current === rest.id) return;
     notifiedBreak.current = rest.id;
-    if (now - Date.parse(rest.break_ends_at!) < 60000)
+    if (now - Date.parse(rest.break_ends_at!) < 60000) {
       setToast("Giờ nghỉ đã kết thúc. Bàn học đang chờ bạn.");
+      const alerts = readFocusSettings();
+      if (alerts.chime) playChime(alerts.volume);
+      if (alerts.notify)
+        notifyTimeUp(
+          "Hết giờ nghỉ",
+          "Bàn học đang chờ bạn. Mở Focus Buddy để bắt đầu phiên tiếp theo.",
+        );
+    }
   }, [rest?.id, restLeft]);
   const act = async (fn: () => Promise<unknown>, message?: string) => {
     setBusy(true);
@@ -403,6 +417,14 @@ function App() {
       completed.current !== active.id
     ) {
       completed.current = active.id;
+      // Ring and notify from the app shell, so the alert works on any page.
+      const alerts = readFocusSettings();
+      if (alerts.chime) playChime(alerts.volume);
+      if (alerts.notify)
+        notifyTimeUp(
+          "Hết giờ tập trung",
+          "Bạn đã hoàn thành phiên học. Đến giờ nghỉ một chút rồi!",
+        );
       void act(
         () => buddy.completeFocus(),
         `Đã hoàn thành phiên học · +${studyReward(elapsedMs(active, now))} điểm.`,
@@ -2350,7 +2372,10 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
     connectionInProgress.current = true;
     setCheckingCloud(true);
     try {
-      const result = await checkSupabaseConnection();
+      const result = await checkSupabaseConnection({
+        checkAi: true,
+        repairGuest: true,
+      });
       setConnection(result);
       buddy.setCloudConnected(result.serverReachable);
     } finally {

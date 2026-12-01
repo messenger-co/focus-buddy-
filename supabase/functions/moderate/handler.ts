@@ -162,7 +162,10 @@ async function authenticate(
       redirect: "error",
     },
   );
-  if (!res.ok) return null;
+  if (!res.ok) {
+    if (res.status >= 500 || res.status === 429) throw new Error("auth_unavailable");
+    return null;
+  }
   const user = (await res.json()) as { id?: unknown };
   if (
     typeof user.id !== "string" ||
@@ -203,7 +206,14 @@ export async function handleModerateRequest(
   if (!pathname.endsWith("/moderate")) {
     return jsonResponse({ error: "Không tìm thấy chức năng này." }, 404, headers);
   }
-  if (origin !== env.ALLOWED_ORIGIN) {
+  let allowedOrigins: string[] = [];
+  try {
+    allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGIN);
+  } catch {
+    allowedOrigins = [];
+  }
+  // ALLOWED_ORIGIN may list several origins separated by commas.
+  if (!origin || !allowedOrigins.includes(origin)) {
     return jsonResponse(
       { error: "Trang này không được phép dùng dịch vụ kiểm duyệt." },
       403,
@@ -252,7 +262,16 @@ export async function handleModerateRequest(
   const channel =
     typeof parsed.channel === "string" ? parsed.channel.slice(0, 48) : "tu-hoc";
 
-  const userId = await authenticate(request, env, fetcher);
+  let userId: string | null;
+  try {
+    userId = await authenticate(request, env, fetcher);
+  } catch {
+    return jsonResponse(
+      { error: "Dịch vụ xác thực đang bận. Hãy thử lại sau." },
+      503,
+      headers,
+    );
+  }
   if (!userId) {
     return jsonResponse(
       { error: "Phiên kiểm duyệt chưa hợp lệ. Hãy tải lại trang." },

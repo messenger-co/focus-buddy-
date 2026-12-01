@@ -180,11 +180,15 @@ test("truyền SSE qua Edge Function với mô hình cấu hình và khóa chỉ
     );
     const body = JSON.parse(String(init?.body));
     assert.equal(body.model, env.GROQ_MODEL);
-    assert.equal(body.max_tokens, LIMITS.maxOutputTokens);
+    assert.equal(body.max_completion_tokens, LIMITS.maxOutputTokens);
+    assert.equal(body.max_tokens, undefined);
     assert.match(body.messages[0].content, /tiếng Việt/);
+    assert.match(body.messages[0].content, /111/);
     assert.equal(body.provider, undefined);
     assert.equal(body.reasoning_effort, "low");
-    assert.equal(body.reasoning_format, "hidden");
+    // gpt-oss rejects reasoning_format; include_reasoning hides the reasoning.
+    assert.equal(body.reasoning_format, undefined);
+    assert.equal(body.include_reasoning, false);
     return new Response(chunks, {
       headers: { "Content-Type": "text/event-stream" },
     });
@@ -361,8 +365,8 @@ test("chế độ thẻ ghi nhớ dùng hướng dẫn phía máy chủ và đú
     const payload = JSON.parse(String(init?.body));
     assert.equal(payload.model, CHAT_MODEL);
     assert.match(payload.messages[0].content, /sáu thẻ ghi nhớ/);
-    assert.match(payload.messages[0].content, /Respond in clear English/);
-    assert.equal(payload.max_tokens, LIMITS.maxOutputTokens);
+    assert.match(payload.messages[0].content, /Respond in clear, friendly English/);
+    assert.equal(payload.max_completion_tokens, LIMITS.maxOutputTokens);
     providerCalls++;
     return new Response("data: [DONE]\n\n", {
       headers: { "Content-Type": "text/event-stream" },
@@ -387,4 +391,60 @@ test("từ chối chế độ không hỗ trợ trước khi dùng hạn mức",
     );
     assert.equal(response.status, 400);
   }
+});
+
+test("chấp nhận danh sách nhiều nguồn trong ALLOWED_ORIGIN cho cả preflight và POST", async () => {
+  const multi = {
+    ...env,
+    ALLOWED_ORIGIN: "https://example.github.io, http://localhost:5173",
+  };
+  const preflight = await handleRequest(
+    new Request("https://edge.example/api/chat", {
+      method: "OPTIONS",
+      headers: { Origin: "http://localhost:5173" },
+    }),
+    multi,
+  );
+  assert.equal(preflight.status, 204);
+  assert.equal(
+    preflight.headers.get("Access-Control-Allow-Origin"),
+    "http://localhost:5173",
+  );
+  const response = await handleRequest(
+    request(undefined, { Origin: "https://example.github.io" }),
+    multi,
+    async (url) =>
+      String(url).includes("supabase")
+        ? Response.json({ id: USER_ID })
+        : new Response("data: [DONE]\n\n", {
+            headers: { "Content-Type": "text/event-stream" },
+          }),
+  );
+  assert.equal(response.status, 200);
+  await response.text();
+  const blocked = await handleRequest(
+    request(undefined, { Origin: "https://example.github.io.evil.test" }),
+    multi,
+  );
+  assert.equal(blocked.status, 403);
+});
+
+test("trả mã lỗi và lời nhắn tiếng Anh khi học sinh chọn English", async () => {
+  const expired = await handleRequest(
+    request({ language: "en", messages: [{ role: "user", content: "Hi" }] }),
+    env,
+    async () => new Response("{}", { status: 401 }),
+  );
+  assert.equal(expired.status, 401);
+  const body = await expired.json();
+  assert.equal(body.code, "session_invalid");
+  assert.match(body.error, /session/i);
+  const tooMany = await handleRequest(
+    request({ language: "en", messages: Array.from({ length: 13 }, () => ({ role: "user", content: "x" })) }),
+    env,
+  );
+  const detail = await tooMany.json();
+  assert.equal(tooMany.status, 400);
+  assert.equal(detail.code, "bad_request");
+  assert.doesNotMatch(detail.error, /[à-ỹ]/);
 });

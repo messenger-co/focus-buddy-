@@ -98,3 +98,57 @@ test("moderate POST authenticates user and calls Groq with GROQ_MODERATION_API_K
   assert.equal(json.decision, "allow");
   assert.equal(json.engine, "groq");
 });
+
+test("moderate accepts any origin listed in a comma-separated ALLOWED_ORIGIN", async () => {
+  const env = makeEnv({
+    ALLOWED_ORIGIN: "https://messenger-co.github.io,http://localhost:5173",
+  });
+  const fetcher: typeof fetch = async (input) =>
+    String(input).endsWith("/auth/v1/user")
+      ? Response.json({ id: "11111111-2222-3333-4444-555555555555" })
+      : Response.json({ choices: [{ message: { content: "safe" } }] });
+  for (const origin of ["https://messenger-co.github.io", "http://localhost:5173"]) {
+    const res = await handleModerateRequest(
+      new Request("https://demo.supabase.co/functions/v1/moderate", {
+        method: "POST",
+        headers: {
+          Origin: origin,
+          Authorization: "Bearer valid_test_jwt_token_1234567890",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ text: "Bài 2 làm sao nhỉ?", channel: "toan" }),
+      }),
+      env,
+      fetcher,
+    );
+    assert.equal(res.status, 200, origin);
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), origin);
+  }
+  const denied = await handleModerateRequest(
+    new Request("https://demo.supabase.co/functions/v1/moderate", {
+      method: "POST",
+      headers: { Origin: "https://evil.example", "Content-Type": "application/json" },
+      body: "{}",
+    }),
+    env,
+    fetcher,
+  );
+  assert.equal(denied.status, 403);
+});
+
+test("moderate reports a busy auth service as 503, not as a bad session", async () => {
+  const res = await handleModerateRequest(
+    new Request("https://demo.supabase.co/functions/v1/moderate", {
+      method: "POST",
+      headers: {
+        Origin: "https://messenger-co.github.io",
+        Authorization: "Bearer valid_test_jwt_token_1234567890",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "Chào cả nhóm", channel: "tu-hoc" }),
+    }),
+    makeEnv(),
+    async () => new Response("down", { status: 503 }),
+  );
+  assert.equal(res.status, 503);
+});

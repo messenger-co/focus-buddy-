@@ -16,7 +16,10 @@ import "./study-themes.css";
 import "./foundation/foundation.css";
 import "./foundation/redesign.css";
 import Boundary from "./foundation/Boundary";
+import { installCompat } from "./foundation/compat";
 import App from "./App";
+
+installCompat();
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

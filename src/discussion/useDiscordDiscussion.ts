@@ -17,6 +17,14 @@ import {
   type ModerationStatusInfo,
   type StudentPresence,
 } from "./discordTypes";
+import {
+  createRateLimiter,
+  mergePeerUpdate,
+  readMutedAuthors,
+  sanitizeLogEntry,
+  sanitizePeerMessage,
+  saveMutedAuthors,
+} from "./peerSafety";
 
 const PROFILE_STORAGE_KEY = "focus-buddy-discord-profile-v1";
 const FALLBACK_STORAGE_KEY = "focus-buddy-discord-messages-v1";
@@ -337,6 +345,18 @@ export function useDiscordDiscussion() {
   const [rejection, setRejection] = useState<RejectionAlert | null>(null);
   const [notice, setNotice] = useState<string>("");
   const [sending, setSending] = useState<boolean>(false);
+  // Authors this student hid via "report"; kept only on this device.
+  const mutedRef = useRef<Set<string>>(readMutedAuthors());
+  const [mutedCount, setMutedCount] = useState(() => mutedRef.current.size);
+  const [lastHidden, setLastHidden] = useState<{
+    authorId: string;
+    channelId: string;
+    message: DiscordMessage;
+  } | null>(null);
+  // At most 6 broadcast messages per sender every 10 seconds; our own limit
+  // is one lower so nothing we send is ever dropped by other devices.
+  const allowPeerMessage = useRef(createRateLimiter(6, 10_000)).current;
+  const allowOwnMessage = useRef(createRateLimiter(5, 10_000)).current;
 
   const wsRef = useRef<WebSocket | null>(null);
   const sseRef = useRef<EventSource | null>(null);
@@ -416,6 +436,7 @@ export function useDiscordDiscussion() {
 
   const applyMessageCreated = useCallback(
     (channelId: string, msg: DiscordMessage, persistLocal = false) => {
+      if (mutedRef.current.has(msg.authorId)) return;
       const prevList = storeRef.current[channelId] || [];
       if (prevList.some((item) => item.id === msg.id)) return;
       const nextList = [...prevList, msg].slice(-MAX_LOCAL_MESSAGES_PER_CHANNEL);
@@ -906,54 +927,53 @@ export function useDiscordDiscussion() {
         syncSupabasePresenceFromChannel(channel);
       });
 
-      const isSafePeerMessage = (msg: DiscordMessage): boolean => {
-        if (msg.authorId === "system-automod") return false;
-        if (msg.authorId.startsWith("seed-")) return false;
-        if (msg.id.startsWith("seed-") && msg.id !== "seed-rules-1") return false;
-        if (msg.authorId.startsWith("system-")) return true;
-        return runRuleModeration(msg.body).decision === "allow";
-      };
-
+      // Broadcast payloads come straight from other browsers. Every field is
+      // validated again here: no "system" authors, no edits to someone
+      // else's words, and the local safety rules run on every message.
       channel.on("broadcast", { event: "message:created" }, ({ payload }) => {
         if (disposed || !payload) return;
-        const data = payload as {
-          channelId?: string;
-          message?: DiscordMessage;
-        };
+        const data = payload as { channelId?: unknown; message?: unknown };
+        const msg = sanitizePeerMessage(data.message, data.channelId);
         if (
-          data.message &&
-          typeof data.channelId === "string" &&
-          isSafePeerMessage(data.message)
+          msg &&
+          msg.authorId !== clientIdRef.current &&
+          allowPeerMessage(msg.authorId)
         ) {
-          applyMessageCreated(data.channelId, data.message, false);
+          applyMessageCreated(msg.channelId, msg, false);
         }
       });
 
       channel.on("broadcast", { event: "message:updated" }, ({ payload }) => {
         if (disposed || !payload) return;
         const data = payload as {
-          channelId?: string;
-          message?: DiscordMessage;
+          channelId?: unknown;
+          message?: { id?: unknown };
         };
-        if (
-          data.message &&
-          typeof data.channelId === "string" &&
-          isSafePeerMessage(data.message)
-        ) {
-          applyMessageUpdated(data.channelId, data.message, false);
-        }
+        if (typeof data.channelId !== "string" || !data.message) return;
+        const existing = (storeRef.current[data.channelId] || []).find(
+          (m) => m.id === data.message?.id,
+        );
+        const merged = existing && mergePeerUpdate(existing, data.message);
+        if (merged) applyMessageUpdated(data.channelId, merged, false);
       });
 
       channel.on("broadcast", { event: "message:deleted" }, ({ payload }) => {
         if (disposed || !payload) return;
         const data = payload as {
-          channelId?: string;
-          messageId?: string;
+          channelId?: unknown;
+          messageId?: unknown;
+          authorId?: unknown;
         };
         if (
-          typeof data.channelId === "string" &&
-          typeof data.messageId === "string"
-        ) {
+          typeof data.channelId !== "string" ||
+          typeof data.messageId !== "string"
+        )
+          return;
+        // Only the author's own device asks to delete a message.
+        const target = (storeRef.current[data.channelId] || []).find(
+          (m) => m.id === data.messageId,
+        );
+        if (target && target.authorId === data.authorId) {
           applyMessageDeleted(data.channelId, data.messageId, false);
         }
       });
@@ -968,17 +988,20 @@ export function useDiscordDiscussion() {
         if (
           data.channelId === activeChannelRef.current &&
           typeof data.clientId === "string" &&
+          data.clientId.length <= 80 &&
           typeof data.alias === "string" &&
-          data.clientId !== clientIdRef.current
+          data.clientId !== clientIdRef.current &&
+          !mutedRef.current.has(data.clientId)
         ) {
-          registerTyping(data.clientId, data.alias);
+          const alias = validateDisplayName(data.alias);
+          if (alias.ok) registerTyping(data.clientId, alias.cleaned);
         }
       });
 
       channel.on("broadcast", { event: "moderation:log" }, ({ payload }) => {
         if (disposed || !payload) return;
-        const entry = payload as ModerationLogEntry;
-        if (!entry || typeof entry.id !== "string") return;
+        const entry = sanitizeLogEntry(payload);
+        if (!entry) return;
         setModerationLog((prev) =>
           prev.some((e) => e.id === entry.id) ? prev : [entry, ...prev].slice(0, 15),
         );
@@ -1036,7 +1059,13 @@ export function useDiscordDiscussion() {
           for (const ch of DISCORD_CHANNELS) {
             const incoming = data.messagesByChannel[ch.id];
             if (Array.isArray(incoming) && incoming.length > 0) {
-              const safeIncoming = incoming.filter(isSafePeerMessage);
+              const safeIncoming = incoming
+                .slice(-40)
+                .map((m) => sanitizePeerMessage(m, ch.id))
+                .filter(
+                  (m): m is DiscordMessage =>
+                    !!m && !mutedRef.current.has(m.authorId),
+                );
               if (safeIncoming.length > 0) {
                 nextStore[ch.id] = mergeMessageList(
                   nextStore[ch.id] || [],
@@ -1049,10 +1078,16 @@ export function useDiscordDiscussion() {
           setChannelCounts(computeCounts(nextStore));
           setMessages(nextStore[activeChannelRef.current] || []);
         }
-        if (Array.isArray(data.moderationLog) && data.moderationLog.length > 0) {
+        const peerLog = Array.isArray(data.moderationLog)
+          ? data.moderationLog
+              .slice(0, 15)
+              .map((item) => sanitizeLogEntry(item))
+              .filter((item): item is ModerationLogEntry => !!item)
+          : [];
+        if (peerLog.length > 0) {
           setModerationLog((prev) => {
             const byId = new Map<string, ModerationLogEntry>();
-            for (const item of [...data.moderationLog!, ...prev]) {
+            for (const item of [...peerLog, ...prev]) {
               byId.set(item.id, item);
             }
             return Array.from(byId.values())
@@ -1060,11 +1095,15 @@ export function useDiscordDiscussion() {
               .slice(0, 15);
           });
         }
+        const count = (value: unknown) =>
+          typeof value === "number" && Number.isFinite(value) && value >= 0
+            ? Math.min(Math.floor(value), 100_000)
+            : 0;
         if (typeof data.checkedCount === "number") {
           setModerationStatus((prev) => ({
             ...prev,
-            checkedCount: Math.max(prev.checkedCount, data.checkedCount!),
-            blockedCount: Math.max(prev.blockedCount, data.blockedCount || 0),
+            checkedCount: Math.max(prev.checkedCount, count(data.checkedCount)),
+            blockedCount: Math.max(prev.blockedCount, count(data.blockedCount)),
           }));
         }
       });
@@ -1411,6 +1450,10 @@ export function useDiscordDiscussion() {
       if (!body) return false;
       setRejection(null);
       setNotice("");
+      if (!allowOwnMessage(clientIdRef.current)) {
+        setNotice("Bạn gửi hơi nhanh. Đợi vài giây rồi gửi tiếp nhé.");
+        return false;
+      }
 
       const channelId = activeChannelRef.current;
 
@@ -1597,7 +1640,7 @@ export function useDiscordDiscussion() {
         setSending(false);
       }
     },
-    [applyMessageCreated],
+    [applyMessageCreated, allowOwnMessage],
   );
 
   const toggleReaction = useCallback(
@@ -1746,7 +1789,7 @@ export function useDiscordDiscussion() {
         void rtChannelRef.current.send({
           type: "broadcast",
           event: "message:deleted",
-          payload: { channelId, messageId },
+          payload: { channelId, messageId, authorId: clientIdRef.current },
         });
       } else if (isLocal) {
         bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
@@ -1755,8 +1798,36 @@ export function useDiscordDiscussion() {
     [applyMessageDeleted],
   );
 
+  /** Hide a message and everything else from its author on this device. */
+  const hideAuthorLocally = useCallback(
+    (channelId: string, messageId: string) => {
+      const target = (storeRef.current[channelId] || []).find(
+        (m) => m.id === messageId,
+      );
+      if (!target || target.authorId === clientIdRef.current) return false;
+      if (target.authorId.startsWith("system-")) return false;
+      mutedRef.current.add(target.authorId);
+      saveMutedAuthors(mutedRef.current);
+      setMutedCount(mutedRef.current.size);
+      setLastHidden({ authorId: target.authorId, channelId, message: target });
+      const next: Record<string, DiscordMessage[]> = {};
+      for (const [id, list] of Object.entries(storeRef.current))
+        next[id] = list.filter((m) => m.authorId !== target.authorId);
+      storeRef.current = next;
+      if (transportRef.current === "local") saveFallbackMessages(next);
+      setChannelCounts(computeCounts(next));
+      setMessages(next[activeChannelRef.current] || []);
+      return true;
+    },
+    [],
+  );
+
   const reportMessage = useCallback((messageId: string) => {
     const channelId = activeChannelRef.current;
+    const hidden = hideAuthorLocally(channelId, messageId);
+    const localNotice = hidden
+      ? "Đã ẩn tin nhắn và các tin khác của bạn này trên thiết bị của bạn. Hãy báo thầy cô nếu bạn thấy không an toàn."
+      : "Đã ghi nhận báo cáo.";
     const ws = wsRef.current;
     if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
@@ -1766,6 +1837,7 @@ export function useDiscordDiscussion() {
           messageId,
         }),
       );
+      setNotice(localNotice);
       return;
     }
 
@@ -1777,26 +1849,36 @@ export function useDiscordDiscussion() {
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((data: { notice?: string; removed?: boolean } | null) => {
-          if (data?.removed) {
-            applyMessageDeleted(channelId, messageId, false);
-            if (transportRef.current === "supabase" && rtChannelRef.current) {
-              void rtChannelRef.current.send({
-                type: "broadcast",
-                event: "message:deleted",
-                payload: { channelId, messageId },
-              });
-            }
-          }
-          if (data?.notice) setNotice(data.notice);
+          if (data?.removed) applyMessageDeleted(channelId, messageId, false);
+          setNotice(data?.notice || localNotice);
         })
-        .catch(() => {
-          setNotice("Đã ghi nhận báo cáo để hệ thống kiểm duyệt rà soát.");
-        });
+        .catch(() => setNotice(localNotice));
       return;
     }
 
-    setNotice("Đã ghi nhận báo cáo để hệ thống kiểm duyệt rà soát.");
-  }, [applyMessageDeleted]);
+    // Broadcast rooms have no server-side review queue: hiding locally is
+    // the real effect, so the notice says exactly that.
+    setNotice(localNotice);
+  }, [applyMessageDeleted, hideAuthorLocally]);
+
+  const undoHide = useCallback(() => {
+    const last = lastHidden;
+    if (!last) return;
+    mutedRef.current.delete(last.authorId);
+    saveMutedAuthors(mutedRef.current);
+    setMutedCount(mutedRef.current.size);
+    setLastHidden(null);
+    applyMessageCreated(last.channelId, last.message, transportRef.current === "local");
+    setNotice("Đã hiện lại tin nhắn của bạn này.");
+  }, [lastHidden, applyMessageCreated]);
+
+  const unmuteAll = useCallback(() => {
+    mutedRef.current.clear();
+    saveMutedAuthors(mutedRef.current);
+    setMutedCount(0);
+    setLastHidden(null);
+    setNotice("Đã bỏ ẩn mọi bạn. Tin nhắn mới của các bạn sẽ hiện lại.");
+  }, []);
 
   const clearRejection = useCallback(() => setRejection(null), []);
   const clearNotice = useCallback(() => setNotice(""), []);
@@ -1831,6 +1913,10 @@ export function useDiscordDiscussion() {
     togglePin,
     deleteMessage,
     reportMessage,
+    undoHide,
+    canUndoHide: lastHidden !== null,
+    mutedCount,
+    unmuteAll,
     clearRejection,
     clearNotice,
   };

@@ -77,6 +77,19 @@ function inline(text: string): ReactNode[] {
       ),
     );
 }
+const isTableRow = (line: string) => /^\s*\|.*\|\s*$/.test(line);
+const isTableRule = (line: string) =>
+  /^\s*\|?(\s*:?-{3,}:?\s*\|)+\s*:?-{0,}:?\s*\|?\s*$/.test(line) &&
+  line.includes("-");
+function tableCells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim())
+    .slice(0, 8);
+}
 function highlight(text: string) {
   const re =
     /(\/\/[^\n]*|#[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\b(?:const|let|if|else|elif|for|while|def|function|return|class|import|from|in|range|print|async|await|try|except|throw|new|select|where|true|false|null|none)\b|\b\d+(?:\.\d+)?\b)/gi;
@@ -139,6 +152,60 @@ export const Answer = memo(function Answer({
       i++;
       continue;
     }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+      blocks.push(<hr key={key} />);
+      i++;
+      continue;
+    }
+    // Simple GitHub-style table: header row, |---| separator, then rows.
+    if (isTableRow(line) && i + 1 < lines.length && isTableRule(lines[i + 1])) {
+      const header = tableCells(line);
+      const rows: string[][] = [];
+      i += 2;
+      while (i < lines.length && isTableRow(lines[i]))
+        rows.push(tableCells(lines[i++]));
+      blocks.push(
+        <div className="ai-table-wrap" key={key} tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                {header.map((cell, c) => (
+                  <th key={c} scope="col">
+                    {inline(cell)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={r}>
+                  {header.map((_, c) => (
+                    <td key={c}>{inline(row[c] ?? "")}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
+    if (/^\s*>/.test(line)) {
+      const quote: string[] = [];
+      while (i < lines.length && /^\s*>/.test(lines[i]))
+        quote.push(lines[i++].replace(/^\s*>\s?/, ""));
+      blocks.push(
+        <blockquote key={key}>
+          {quote.map((s, j) => (
+            <Fragment key={j}>
+              {j > 0 && <br />}
+              {inline(s)}
+            </Fragment>
+          ))}
+        </blockquote>,
+      );
+      continue;
+    }
     const ordered = /^\s*\d+[.)]\s+/.test(line),
       list = ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*+]\s+/;
     if (list.test(line)) {
@@ -163,7 +230,7 @@ export const Answer = memo(function Answer({
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^\s*(?:```|#{1,6}\s|[-*+]\s|\d+[.)]\s)/.test(lines[i])
+      !/^\s*(?:```|#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\|)/.test(lines[i])
     )
       para.push(lines[i++]);
     blocks.push(
