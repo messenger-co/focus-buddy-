@@ -443,7 +443,7 @@
 .buddy-name-form button {
   padding: 10px 14px;
   font-size: 12px;
-  background: #729460;
+  background: #4f6f3f;
   color: #fff;
   border-radius: 9px;
   white-space: nowrap;
@@ -883,7 +883,7 @@
 .buddy-name-form small,
 .studio-bottom-note,
 .studio-tabs > button {
-  color: #67785e;
+  color: var(--subtext);
 }
 
 .buddy-studio .buddy-room {

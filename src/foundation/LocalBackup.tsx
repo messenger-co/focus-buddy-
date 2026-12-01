@@ -9,6 +9,7 @@ import {
   type BackupPreview, type BackupCategory,
 } from "./localBackup";
 import "./localBackup.css";
+import { locale } from "./language";
 
 const friendly=(reason:unknown,fallback:string)=>
   reason instanceof Error?reason.message:fallback;
@@ -102,7 +103,7 @@ export default function LocalBackup() {
       // Parse again immediately before writing, using the selected consent state.
       const selection=parseLocalBackup(raw,includeChat);
       const count=restoreLocalBackup(localStorage,selection.backup);
-      feedback("Đã khôi phục "+count+" mục. Đang tải lại trang để cập nhật dữ liệu.");
+      feedback(`Đã khôi phục ${count} mục. Đang tải lại trang để cập nhật dữ liệu.`);
       window.location.reload();
     }catch(reason){
       setConfirming(false);
@@ -158,7 +159,7 @@ export default function LocalBackup() {
             <FileCheck2 size={20}/>
             <div>
               <strong>{preview.itemCount} mục có thể khôi phục</strong>
-              <small>Ngày tạo: {new Date(preview.createdAt).toLocaleString("vi-VN")}</small>
+              <small>Ngày tạo: {new Date(preview.createdAt).toLocaleString(locale)}</small>
             </div>
           </div>
           <div className="local-backup-category-grid">

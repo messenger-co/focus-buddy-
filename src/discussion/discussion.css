@@ -908,6 +908,24 @@
   justify-content: space-between;
   gap: 8px;
 }
+.dc-notice-bar > span {
+  flex: 1;
+}
+.dc-notice-action {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--dc-border);
+  background: var(--dc-panel-bg, transparent);
+  color: inherit;
+  font-weight: 650;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dc-notice-action:hover,
+.dc-notice-action:focus-visible {
+  border-color: currentColor;
+}
 
 /* Composer */
 

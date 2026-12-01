@@ -126,6 +126,9 @@ export function makeWorld(id: MotionId, level: number): World {
  */
 export const dropDuration = (level: number) => 2.95 - level * 0.12;
 export const starCatchProgress = 0.78;
+/** Stars and moons rest on the ground this long before they count as missed,
+ * so a last-moment lane change still catches them. Storms never linger. */
+export const lateCatchGrace = 0.18;
 export const catchTimeLimit = (level: number) => 42 + level * 2;
 export const maxDanceMisses = 4;
 export function beatInput(w: World, command: Arrow | "jump" | number) {
@@ -205,25 +208,30 @@ export function advanceWorld(w: World, dt: number) {
       });
       w.next += 1.13 - w.level * 0.045;
     }
+    const duration = dropDuration(w.level);
     for (const drop of w.items) {
       if (drop.resolved) continue;
       const age = w.t - drop.born;
-      const duration = dropDuration(w.level);
-      // Stars/moons are collected as soon as they overlap the basket lane.
-      // Late lane changes still work until the item reaches the ground.
-      if (drop.kind !== "storm" &&
-        drop.lane === w.lane && age >= duration * starCatchProgress &&
-        age <= duration + 0.14) {
+      if (drop.kind === "storm") {
+        // A storm only hurts if Buddy is under it when it lands.
+        if (age >= duration) {
+          drop.resolved = true;
+          if (drop.lane === w.lane) {
+            w.hearts--;
+            w.notice = "Mây giông! Chuyển làn để tránh nhé.";
+          }
+        }
+        continue;
+      }
+      // Stars/moons are collected as soon as they overlap the basket, and a
+      // late lane change still works while they rest on the ground.
+      if (drop.lane === w.lane && age >= duration * starCatchProgress) {
         drop.resolved = true;
         const pts = drop.kind === "moon" ? 3 : 2;
         w.score += pts;
         w.notice = `+ ${pts} điểm · Bắt được rồi!`;
-      } else if (age >= duration) {
+      } else if (age > duration + lateCatchGrace) {
         drop.resolved = true;
-        if (drop.kind === "storm" && drop.lane === w.lane) {
-          w.hearts--;
-          w.notice = "Mây giông! Chuyển làn để tránh nhé.";
-        }
       }
     }
     w.items = w.items.filter((x) => !x.resolved);

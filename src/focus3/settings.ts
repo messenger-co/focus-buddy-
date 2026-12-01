@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { planFor, type FocusMode } from "./model";
 export const soundscapes = {
   off: "Yên lặng",
@@ -27,6 +27,8 @@ export interface FocusSettings {
   sound: Soundscape;
   volume: number;
   chime: boolean;
+  /** Show a system notification when a session or break ends. */
+  notify: boolean;
 }
 const key = "focus-buddy-focus-studio-v1";
 const defaults: FocusSettings = {
@@ -42,10 +44,11 @@ const defaults: FocusSettings = {
   sound: "off",
   volume: 50,
   chime: true,
+  notify: false,
 };
-function read(): FocusSettings {
+function parse(raw: string | null): FocusSettings {
   try {
-    const d = JSON.parse(localStorage.getItem(key) ?? "null");
+    const d = JSON.parse(raw ?? "null");
     if (!d) return defaults;
     const n = (x: unknown, min: number, max: number, f: number) =>
       typeof x === "number" && Number.isFinite(x)
@@ -86,6 +89,7 @@ function read(): FocusSettings {
           : "off",
       volume: n(d.volume, 0, 100, defaults.volume),
       chime: typeof d.chime === "boolean" ? d.chime : true,
+      notify: d.notify === true,
     };
   } catch {
     return defaults;
@@ -103,25 +107,53 @@ export function selectedPlan(settings: FocusSettings) {
     task?.id ?? "",
   );
 }
-export function useFocusSettings() {
-  const [s, set] = useState(read);
-  useEffect(() => {
-    const sync = (e: StorageEvent) => {
-      if (e.key === key || e.key === null) set(read());
-    };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-  const write = (patch: Partial<FocusSettings>) => {
-    set((old) => {
-      const next = { ...old, ...patch };
-      try {
-        localStorage.setItem(key, JSON.stringify(next));
-      } catch {
-        /* Giữ tùy chọn trong lần mở này. */
-      }
-      return next;
-    });
+// One shared copy for every component in this tab (the dashboard, the clock
+// and the app shell all read it), kept in sync with other tabs via storage.
+// The parsed value is cached per raw string so external writes still show up.
+let cachedRaw: string | null | undefined;
+let cached: FocusSettings = defaults;
+let memory: FocusSettings | null = null; // used when storage is blocked
+const listeners = new Set<() => void>();
+function snapshot(): FocusSettings {
+  if (memory) return memory;
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    return cached;
+  }
+  if (raw !== cachedRaw) {
+    cachedRaw = raw;
+    cached = parse(raw);
+  }
+  return cached;
+}
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const sync = (e: StorageEvent) => {
+    if (e.key === key || e.key === null) listener();
   };
-  return [s, write] as const;
+  window.addEventListener("storage", sync);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", sync);
+  };
+}
+export function writeFocusSettings(patch: Partial<FocusSettings>) {
+  const next = { ...snapshot(), ...patch };
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+    memory = null;
+  } catch {
+    /* Giữ tùy chọn trong lần mở này. */
+    memory = next;
+  }
+  for (const listener of listeners) listener();
+}
+export function readFocusSettings(): FocusSettings {
+  return snapshot();
+}
+export function useFocusSettings() {
+  const s = useSyncExternalStore(subscribe, snapshot, () => defaults);
+  return [s, writeFocusSettings] as const;
 }

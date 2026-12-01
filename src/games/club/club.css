@@ -172,9 +172,12 @@
 }
 .treasure-map button {
   position: absolute;
-  transform: translateX(-50%);
+  /* left/top are item centres, so bottom-row items stay inside the map. */
+  transform: translate(-50%, -50%);
   background: #fff9 !important;
   font-size: 23px;
+  min-width: 44px;
+  min-height: 44px;
 }
 .drawing-pad {
   width: 100%;
@@ -246,6 +249,19 @@
 }
 .club-choices button.correct {
   outline: 2px solid var(--highlight);
+}
+.club-choices button.correct::after {
+  content: " ✓";
+  font-weight: 700;
+}
+.club-choices button.wrong {
+  outline: 2px dashed #c2410c;
+  opacity: 1;
+}
+.club-choices button.wrong::after {
+  content: " ✗";
+  color: #c2410c;
+  font-weight: 700;
 }
 .club-motion canvas {
   display: block;

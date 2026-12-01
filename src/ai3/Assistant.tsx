@@ -23,6 +23,7 @@ import {
   readTextAttachment, type TextAttachment,
 } from "./attachments";
 import { Answer, CopyButton } from "./Answer";
+import { findPersonalInfo } from "./privacy";
 import "./assistant.css";
 
 const Companion = lazy(() => import("../components/Companion"));
@@ -53,6 +54,8 @@ export default function Assistant({
   const [readiness, setReadiness] = useState<Awaited<
     ReturnType<typeof getChatReadiness>
   > | null>(null);
+  // Text the student confirmed sending despite a privacy warning.
+  const privacyOk = useRef("");
   const controller = useRef<AbortController | null>(null),
     inputEl = useRef<HTMLTextAreaElement>(null),
     fileInput = useRef<HTMLInputElement>(null),
@@ -162,6 +165,25 @@ export default function Assistant({
       setError(t("Chỉ gửi tệp khi AI đã kết nối.", "Attachments require a live AI connection."));
       return;
     }
+    const personal = live ? findPersonalInfo(input) : null;
+    if (personal && privacyOk.current !== input) {
+      // Ask once; pressing Send again with the same text means "send anyway".
+      privacyOk.current = input;
+      setError(
+        personal === "email"
+          ? t(
+              "Câu hỏi có vẻ chứa địa chỉ email. Hãy xóa thông tin cá nhân trước khi gửi cho AI, hoặc nhấn Gửi lần nữa nếu đó không phải email thật.",
+              "Your question seems to include an email address. Remove personal details before sending, or press Send again if it isn't a real address.",
+            )
+          : t(
+              "Câu hỏi có vẻ chứa số điện thoại. Hãy xóa thông tin cá nhân trước khi gửi cho AI, hoặc nhấn Gửi lần nữa nếu đó chỉ là con số trong bài.",
+              "Your question seems to include a phone number. Remove personal details before sending, or press Send again if it's just a number from your exercise.",
+            ),
+      );
+      inputEl.current?.focus();
+      return;
+    }
+    privacyOk.current = "";
     const question = input.trim() || t(
       "Hãy giúp mình đọc và hiểu tài liệu đính kèm.",
       "Please help me understand the attached document.",
@@ -284,15 +306,20 @@ export default function Assistant({
             `Rate limit reached. Try again in about ${wait}.`,
           ),
         );
-      } else
+      } else {
+        // chat.ts messages are translated at build time; never show a
+        // Vietnamese sentence on an English screen or vice versa.
+        const message = cause instanceof Error ? cause.message.trim() : "";
+        const vietnamese = /[à-ỹÀ-ỸđĐ]/u.test(message);
         setError(
-          lang === "vi" && cause instanceof Error
-            ? cause.message
+          message && (lang === "vi") === vietnamese
+            ? message
             : t(
-                "Chưa kết nối được với trợ lý.",
+                "Chưa kết nối được với trợ lý. Bạn kiểm tra mạng rồi thử lại nhé.",
                 "The request did not finish. Check your connection and session, then try again.",
               ),
         );
+      }
       if (!reply) { setInput(input); setAttachments(submittedFiles); }
     } finally {
       if (controller.current === req) {

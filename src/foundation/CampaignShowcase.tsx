@@ -215,10 +215,46 @@ export function CampaignFigureCard({
 }
 
 /** Full-clarity institutional campaign banner positioned at the very top of the page. */
+const BANNER_KEY = "focus-buddy-campaign-banner-hidden-v1";
+const BANNER_EVENT = "focus-buddy-campaign-banner";
+function bannerHidden() {
+  try {
+    return localStorage.getItem(BANNER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+/** Shared show/hide state for the campaign banner (saved on this device). */
+export function useCampaignBanner() {
+  const [hidden, setHidden] = useState(bannerHidden);
+  useEffect(() => {
+    const sync = () => setHidden(bannerHidden());
+    window.addEventListener(BANNER_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(BANNER_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  const set = (next: boolean) => {
+    try {
+      if (next) localStorage.setItem(BANNER_KEY, "1");
+      else localStorage.removeItem(BANNER_KEY);
+    } catch {
+      /* Still applies for this visit. */
+    }
+    setHidden(next);
+    window.dispatchEvent(new Event(BANNER_EVENT));
+  };
+  return { hidden, hide: () => set(true), show: () => set(false) };
+}
+
 export function TopCampaignBanner() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const { hidden, hide } = useCampaignBanner();
   const banner = getCampaignAsset("banner-yard");
   const title = inEnglish ? banner.titleEn : banner.titleVi;
+  if (hidden) return null;
 
   return (
     <>
@@ -230,6 +266,15 @@ export function TopCampaignBanner() {
             : "Biểu ngữ Chiến dịch Popcorn Brain Reset · Trường THCS Đồng Giao"
         }
       >
+        <button
+          type="button"
+          className="site-top-banner-close icon-button"
+          onClick={hide}
+          aria-label={inEnglish ? "Hide campaign banner" : "Ẩn biểu ngữ chiến dịch"}
+          title={inEnglish ? "Hide banner (you can show it again below)" : "Ẩn biểu ngữ (có thể hiện lại ở cuối trang)"}
+        >
+          <X size={16} />
+        </button>
         <div className="site-top-banner-inner">
           <button
             type="button"
@@ -293,6 +338,7 @@ export function TopCampaignBanner() {
 export default function CampaignShowcase() {
   const [filter, setFilter] = useState<"all" | CampaignCategory>("all");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const banner = useCampaignBanner();
 
   const survey = getCampaignAsset("survey-popcorn");
   const featuredPosters = [
@@ -339,16 +385,28 @@ export default function CampaignShowcase() {
               : "Chiến dịch Popcorn Brain Reset cùng học sinh Đồng Giao"}
           </h2>
         </div>
-        <button
-          type="button"
-          className="button secondary campaign-gallery-btn"
-          onClick={() => setLightboxIndex(0)}
-        >
-          <Images size={15} />
-          {inEnglish
-            ? `Browse all ${CAMPAIGN_MEDIA.length} photos`
-            : `Xem trọn bộ ${CAMPAIGN_MEDIA.length} ảnh & áp phích`}
-        </button>
+        <div className="campaign-editorial-actions">
+          {banner.hidden && (
+            <button
+              type="button"
+              className="button secondary campaign-gallery-btn"
+              onClick={banner.show}
+            >
+              <Sparkles size={15} />
+              {inEnglish ? "Show the top banner" : "Hiện lại biểu ngữ"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="button secondary campaign-gallery-btn"
+            onClick={() => setLightboxIndex(0)}
+          >
+            <Images size={15} />
+            {inEnglish
+              ? `Browse all ${CAMPAIGN_MEDIA.length} photos`
+              : `Xem trọn bộ ${CAMPAIGN_MEDIA.length} ảnh & áp phích`}
+          </button>
+        </div>
       </div>
 
       <div className="campaign-editorial-grid">

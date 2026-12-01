@@ -158,6 +158,45 @@ describe("Điều khiển và va chạm", () => {
   });
 });
 
+// Replayable routes found by searching the real simulation: every star in a
+// single run, no falls. Each letter holds the input for 4 frames
+// (r/l = run right/left, s = stand, capital = press jump on the first frame).
+const fullStarRoutes = [
+  "2R13r2s2rRrR12r3lrRrR18rR6rR4r3l18rR17rRrR23r2R18rlL4rs2rs5lsrlsrRrR15rR13r3l2s12r",
+  "R9r2lrlrslsrR2rR26rR16r2lrR17rR15rR25rR50rR7r2lsl2r2l2rRrR34r",
+  "2R12rls2lrRrR14rlrRrR26rRrR13r3l2s3rR2rR29rR11r3lrsrRrR16r2R18rlLrlr4lslrs3rlslrRrR30rR10rls4l15r",
+  "2R11rl2sl2rRrR15rRrR19rR6rR2rls4l41rR12rl2slrRrR8r2lr4l2rRrR9r2lrs2r2R18rLlS3ls3rls4rl3rRrR20rR14rR3rlrlsrls2ls2r2lrlrlRrR7r2lr4l2rlRrR26r",
+  "R7r2lr2ls2rslrR2rR27rR6rlsrlslrlrs9r2R13r2lr3lrRrR28rR18rRrR17rR4rlLl2r2s36r2R11r2l2rlr2lrRrR28rR12rl2sl9r",
+  "2R11r3s2lrRrR15rR12rR7r2sl2sl5rs2rR2rR27rR2r2sls2rlrsls2lrR12rR10r2sl2rl2r2srRrR15r2R6r9srRrR17rRrR20rR4r2sS2lsrlrlrs22r2R19rRr3lrl4r3s2l2srRrR29r",
+];
+const routeInput: Record<string, [number, boolean]> = {
+  r: [1, false],
+  R: [1, true],
+  s: [0, false],
+  S: [0, true],
+  l: [-1, false],
+  L: [-1, true],
+};
+
+describe("Mọi ngôi sao đều lấy được trong một lượt", () => {
+  courses.jump.forEach((course, index) => {
+    it(`${course.title}: thu đủ ${course.gems.length} tinh thể rồi về đích`, () => {
+      const run = newRun(course);
+      for (const [, count, key] of fullStarRoutes[index].matchAll(
+        /(\d*)([rRsSlL])/g,
+      )) {
+        const [direction, jump] = routeInput[key];
+        for (let repeat = 0; repeat < Number(count || 1); repeat++)
+          for (let frame = 0; frame < 4 && !run.finished; frame++)
+            advance(course, run, { direction, jump: jump && frame === 0, lift: false });
+      }
+      expect(run.collected.size).toBe(course.gems.length);
+      expect(run.finished).toBe(true);
+      expect(run.returns).toBe(0);
+    });
+  });
+});
+
 describe("Reliable gem collection at every frame rate", () => {
   it("collects a star when its artwork visibly overlaps Buddy", () => {
     const c = courses.jump[0], r = newRun(c);

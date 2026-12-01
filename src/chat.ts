@@ -1,4 +1,6 @@
+import type { Session } from "@supabase/supabase-js";
 import { apiBaseUrl, apiConfigured, supabase } from "./cloud";
+import { english as uiEnglish } from "./foundation/language";
 
 import type { StudyMode } from "../supabase/functions/chat/modes";
 
@@ -146,6 +148,68 @@ export async function readSSE(
   }
 }
 
+/** Default wording for each failure, used when the server gave none we can show. */
+function statusMessage(status: number): string {
+  if (status === 429)
+    return "Bạn đã gửi nhiều câu hỏi. Hãy nghỉ một chút rồi quay lại nhé.";
+  if (status === 401)
+    return "Phiên trò chuyện đã hết hạn. Bạn tải lại trang rồi thử lại nhé.";
+  if (status === 413)
+    return "Câu hỏi quá dài. Bạn hãy rút gọn hoặc bắt đầu cuộc trò chuyện mới.";
+  if (status === 504)
+    return "Trợ lý phản hồi quá lâu. Bạn thử hỏi ngắn hơn hoặc thử lại sau nhé.";
+  if (status === 403)
+    return "Trang này chưa được phép dùng trợ lý. Quản trị viên cần thêm địa chỉ trang vào ALLOWED_ORIGIN.";
+  if (status === 503)
+    return "Trợ lý chưa được cấu hình đầy đủ. Bạn dùng gợi ý ngoại tuyến trong lúc chờ nhé.";
+  return "Trợ lý chưa sẵn sàng. Bạn thử lại sau nhé.";
+}
+
+/** Prefer the server's own explanation when it is in the language on screen. */
+function serverMessage(raw: unknown, english: boolean): string | null {
+  if (typeof raw !== "string" || !raw.trim() || raw.length > 300) return null;
+  const vietnamese = /[à-ỹÀ-ỸđĐ]/u.test(raw);
+  return english === vietnamese ? null : raw;
+}
+
+/**
+ * Returns a usable session, creating a guest session when needed.
+ * With `renew`, a guest session the server rejected is replaced, and a real
+ * account session is refreshed once (never signed out silently).
+ */
+async function chatSession(renew: boolean): Promise<Session> {
+  if (!supabase)
+    throw new Error("Trợ lý trực tuyến chưa được cấu hình.");
+  const { data: existing, error: sessionError } =
+    await supabase.auth.getSession();
+  if (sessionError)
+    throw new Error("Chưa khôi phục được phiên trò chuyện. Bạn hãy thử lại.");
+  let session = existing.session;
+  if (renew && session) {
+    if (session.user.is_anonymous) {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      session = null;
+    } else {
+      const refreshed = await supabase.auth.refreshSession();
+      session = refreshed.error ? null : refreshed.data.session;
+      if (!session)
+        throw new Error(
+          "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại trong Cài đặt & tài khoản nhé.",
+        );
+    }
+  }
+  if (!session) {
+    // Tạo phiên khách tự động; không cần email hoặc đăng nhập.
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error || !data.session)
+      throw new Error(
+        "Chưa mở được phiên khách. Chủ trang cần bật Anonymous Sign-Ins trong Supabase.",
+      );
+    session = data.session;
+  }
+  return session;
+}
+
 export async function streamChat(
   messages: ChatMessage[],
   onDelta: (text: string) => void,
@@ -156,61 +220,46 @@ export async function streamChat(
     throw new Error(
       "Trợ lý trực tuyến chưa được cấu hình. Bạn có thể dùng gợi ý mẫu trong chế độ dùng thử.",
     );
+  const english = options ? options.language === "en" : uiEnglish;
   const preparedMessages = prepareChatMessages(messages, options);
   signal?.throwIfAborted();
-  // Tạo phiên khách tự động khi chưa có phiên; không cần email hoặc đăng nhập.
-  const { data: existing, error: sessionError } =
-    await supabase.auth.getSession();
-  if (sessionError)
-    throw new Error("Chưa khôi phục được phiên trò chuyện. Bạn hãy thử lại.");
-  signal?.throwIfAborted();
-  let session = existing.session;
-  if (!session) {
-    const { data, error } = await supabase.auth.signInAnonymously();
-    if (error || !data.session)
-      throw new Error(
-        "Chưa mở được phiên khách. Chủ trang cần bật Anonymous Sign-Ins trong Supabase.",
-      );
-    session = data.session;
-  }
-  signal?.throwIfAborted();
-  let response: Response;
   const proxyChatUrl = sameOriginAiProxyUrl("chat");
-  const requestInit: RequestInit = {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({ ...options, messages: preparedMessages }),
-    signal,
-  };
-  try {
-    if (proxyChatUrl) {
-      const proxied = await fetch(proxyChatUrl, requestInit);
-      if (proxied.status !== 404) {
-        response = proxied;
-      } else {
-        response = await fetch(`${apiBaseUrl}/chat`, requestInit);
+  const send = async (session: Session): Promise<Response> => {
+    const requestInit: RequestInit = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ ...options, messages: preparedMessages }),
+      signal,
+    };
+    try {
+      if (proxyChatUrl) {
+        const proxied = await fetch(proxyChatUrl, requestInit);
+        if (proxied.status !== 404) return proxied;
       }
-    } else {
-      response = await fetch(`${apiBaseUrl}/chat`, requestInit);
+      return await fetch(`${apiBaseUrl}/chat`, requestInit);
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new Error(
+        "Chưa kết nối được với trợ lý. Bạn kiểm tra mạng rồi thử lại nhé.",
+      );
     }
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    throw new Error(
-      "Chưa kết nối được với trợ lý. Bạn kiểm tra mạng rồi thử lại nhé.",
-    );
+  };
+  let response = await send(await chatSession(false));
+  signal?.throwIfAborted();
+  if (response.status === 401) {
+    // The stored session was rejected (expired, revoked or deleted guest).
+    // Renew it once and retry, so students never need to reload the page.
+    await response.body?.cancel().catch(() => undefined);
+    response = await send(await chatSession(true));
   }
   if (!response.ok) {
-    let message =
-      response.status === 429
-        ? "Bạn đã gửi nhiều câu hỏi. Hãy nghỉ một chút rồi quay lại nhé."
-        : "Trợ lý chưa sẵn sàng. Bạn thử lại sau nhé.";
+    let message = statusMessage(response.status);
     try {
-      const body = (await response.json()) as { error?: string };
-      if (typeof body.error === "string" && /[à-ỹÀ-ỸđĐ]/u.test(body.error))
-        message = body.error;
+      const body = (await response.json()) as { error?: unknown };
+      message = serverMessage(body.error, english) ?? message;
     } catch {
       /* Giữ thông báo mặc định nếu máy chủ không trả về JSON. */
     }

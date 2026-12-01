@@ -59,8 +59,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { selectedPlan, useFocusSettings } from "./focus3/settings";
+import {
+  readFocusSettings,
+  selectedPlan,
+  useFocusSettings,
+} from "./focus3/settings";
 import FocusPage from "./focus3/FocusPage";
+import { playChime } from "./focus3/useAmbience";
+import { notifyTimeUp } from "./focus3/alerts";
 import {
   clockText,
   elapsedMs,
@@ -99,6 +105,7 @@ import {
   timeOfDayContext,
 } from "./foundation/engagement";
 import {
+  displayName,
   english as inEnglish,
   language,
   locale,
@@ -113,6 +120,7 @@ import CampaignShowcase, {
   TopCampaignBanner,
 } from "./foundation/CampaignShowcase";
 import RecommendationsSection from "./foundation/RecommendationsSection";
+import TopNav from "./foundation/TopNav";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
@@ -319,8 +327,16 @@ function App() {
   useEffect(() => {
     if (!rest || restLeft > 0 || notifiedBreak.current === rest.id) return;
     notifiedBreak.current = rest.id;
-    if (now - Date.parse(rest.break_ends_at!) < 60000)
+    if (now - Date.parse(rest.break_ends_at!) < 60000) {
       setToast("Giờ nghỉ đã kết thúc. Bàn học đang chờ bạn.");
+      const alerts = readFocusSettings();
+      if (alerts.chime) playChime(alerts.volume);
+      if (alerts.notify)
+        notifyTimeUp(
+          "Hết giờ nghỉ",
+          "Bàn học đang chờ bạn. Mở Focus Buddy để bắt đầu phiên tiếp theo.",
+        );
+    }
   }, [rest?.id, restLeft]);
   const act = async (fn: () => Promise<unknown>, message?: string) => {
     setBusy(true);
@@ -403,6 +419,14 @@ function App() {
       completed.current !== active.id
     ) {
       completed.current = active.id;
+      // Ring and notify from the app shell, so the alert works on any page.
+      const alerts = readFocusSettings();
+      if (alerts.chime) playChime(alerts.volume);
+      if (alerts.notify)
+        notifyTimeUp(
+          "Hết giờ tập trung",
+          "Bạn đã hoàn thành phiên học. Đến giờ nghỉ một chút rồi!",
+        );
       void act(
         () => buddy.completeFocus(),
         `Đã hoàn thành phiên học · +${studyReward(elapsedMs(active, now))} điểm.`,
@@ -546,28 +570,7 @@ function App() {
           </>
         )}
         <div className="workspace workspace-topnav" inert={menu}>
-          <TopCampaignBanner />
           <header className="site-header">
-            <div className="topnav-strip">
-              <nav className="topnav-inner" aria-label="Điều hướng chính">
-                {navItems.map(({ to, icon: Icon, label }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={to === "/"}
-                    className={({ isActive }) =>
-                      `topnav-link${isActive ? " active" : ""}`
-                    }
-                  >
-                    <Icon size={15} strokeWidth={2} aria-hidden="true" />
-                    <span>{label}</span>
-                    {to === "/tap-trung" && active && (
-                      <span className="live-dot topnav-live-dot" aria-hidden="true" />
-                    )}
-                  </NavLink>
-                ))}
-              </nav>
-            </div>
             <div className="masthead-bar">
               <div className="masthead-inner">
                 <div className="masthead-left">
@@ -673,7 +676,7 @@ function App() {
                       <Leaf size={15} />
                     </span>
                     <span className="masthead-account-meta">
-                      <strong>{buddy.progress.profile.display_name}</strong>
+                      <strong>{displayName(buddy.progress.profile.display_name)}</strong>
                       <small>Cấp {buddy.progress.profile.level}</small>
                     </span>
                     <Settings size={14} className="masthead-account-gear" aria-hidden="true" />
@@ -681,6 +684,7 @@ function App() {
                 </div>
               </div>
             </div>
+            <TopNav items={navItems} live={!!active} label="Điều hướng chính" />
           </header>
           <main id="main-content" tabIndex={-1}>
             {buddy.loading && (
@@ -695,6 +699,7 @@ function App() {
               </div>
             )}
             <Boundary key={location.pathname}>
+              <div className="route-view">
               <Routes>
                 <Route
                   path="/"
@@ -862,6 +867,7 @@ function App() {
                   }
                 />
               </Routes>
+              </div>
             </Boundary>
             <footer className="page-footer">
               <Sprout size={14} aria-hidden="true" />
@@ -1061,7 +1067,7 @@ function Dashboard({
     <>
       <PageTitle
         eyebrow={timeCtx.eyebrow}
-        title={`${inEnglish ? "Hello" : "Chào"} ${buddy.progress.profile.display_name},`}
+        title={`${inEnglish ? "Hello" : "Chào"} ${displayName(buddy.progress.profile.display_name)},`}
         description={timeCtx.subtitle}
       >
         <div className="date-chip">
@@ -1074,6 +1080,7 @@ function Dashboard({
           }).format(new Date(now))}
         </div>
       </PageTitle>
+      <TopCampaignBanner />
       <div className="stats-row stats-ribbon">
         <Stat
           icon={<Flame size={20} />}
@@ -2350,7 +2357,10 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
     connectionInProgress.current = true;
     setCheckingCloud(true);
     try {
-      const result = await checkSupabaseConnection();
+      const result = await checkSupabaseConnection({
+        checkAi: true,
+        repairGuest: true,
+      });
       setConnection(result);
       buddy.setCloudConnected(result.serverReachable);
     } finally {

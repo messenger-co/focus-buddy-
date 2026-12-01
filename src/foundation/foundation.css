@@ -1873,7 +1873,7 @@ html[data-palette="dark"] {
 }
 .spotlight-cta {
   flex-shrink: 0;
-  background: #d97706;
+  background: #b45309;
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 600;
@@ -1883,7 +1883,7 @@ html[data-palette="dark"] {
   white-space: nowrap;
 }
 .spotlight-cta:hover:enabled {
-  background: #b45309;
+  background: #92400e;
   transform: translateY(-1px);
   filter: none;
 }
