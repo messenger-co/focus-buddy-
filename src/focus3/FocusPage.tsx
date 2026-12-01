@@ -949,7 +949,7 @@ export default function FocusPage({
                           <small>
                             {new Date(
                               s.completed_at ?? s.ends_at,
-                            ).toLocaleDateString("vi-VN")}{" "}
+                            ).toLocaleDateString(locale)}{" "}
                             · {sessionMinutes(s)} phút
                           </small>
                           {s.note && <p>{s.note}</p>}

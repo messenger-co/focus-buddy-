@@ -98,9 +98,8 @@ export function translateSource(
       const original = node.text;
       const translated = table[normalize(original)];
       if (typeof translated === "string" && !skipped(node)) {
-        const value = jsx
-          ? original.replace(/\S[\s\S]*\S|\S/, translated)
-          : translated;
+        // Keep surrounding spaces, e.g. "Đã khôi phục " + count.
+        const value = original.replace(/\S[\s\S]*\S|\S/, translated);
         const kept = ts.isNoSubstitutionTemplateLiteral(node)
           ? node.getText(file)
           : JSON.stringify(original);

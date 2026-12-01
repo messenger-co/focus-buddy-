@@ -10,6 +10,16 @@ export const language = read();
 export const english = language === "en";
 export const locale = english ? "en-GB" : "vi-VN";
 document.documentElement.lang = language;
+/** The default nickname is saved in whichever language was active when the
+ * profile was created; show it in the current language instead. */
+const DEFAULT_NAMES = ["Học sinh", "Student"];
+export function displayName(name: string): string {
+  return DEFAULT_NAMES.includes(name.trim())
+    ? english
+      ? "Student"
+      : "Học sinh"
+    : name;
+}
 export function switchLanguage(next: "vi" | "en") {
   try {
     localStorage.setItem(key, next);

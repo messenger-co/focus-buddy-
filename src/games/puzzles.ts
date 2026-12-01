@@ -154,33 +154,26 @@ export function numberPuzzle(round: number, level = 0) {
     options: shuffle([answer, answer + 1, answer - 1, answer + step]),
   };
 }
-export const phrases = [
-  {
-    clue: "Kiên trì mài sắt sẽ làm được điều gì?",
-    words: ["Có công", "mài sắt,", "có ngày", "nên kim"],
-  },
-  {
-    clue: "Bốn chữ nhắc ta nhớ ơn người đi trước.",
-    words: ["Uống", "nước", "nhớ", "nguồn"],
-  },
-  {
-    clue: "Càng đi nhiều, ta càng học được nhiều điều.",
-    words: ["Đi", "một ngày đàng,", "học", "một sàng khôn"],
-  },
-  {
-    clue: "Khi hưởng thành quả, hãy nhớ đến người tạo nên nó.",
-    words: ["Ăn quả", "nhớ", "kẻ", "trồng cây"],
-  },
-  {
-    clue: "Việc hôm nay có thể làm nên việc lớn ngày mai.",
-    words: ["Tích", "tiểu", "thành", "đại"],
-  },
-];
-
-type Phrase = (typeof phrases)[number];
+export type Phrase = { clue: string; words: string[] };
+/** One saying per string, pieces split by "|", so a translation can use a
+ * different number of pieces (an English proverb is not word-for-word). */
 function saying(clue: string, parts: string): Phrase {
   return { clue, words: parts.split("|") };
 }
+export const phrases: Phrase[] = [
+  saying("Kiên trì mài sắt sẽ làm được điều gì?", "Có công|mài sắt,|có ngày|nên kim"),
+  saying("Bốn chữ nhắc ta nhớ ơn người đi trước.", "Uống|nước|nhớ|nguồn"),
+  saying(
+    "Càng đi nhiều, ta càng học được nhiều điều.",
+    "Đi|một ngày đàng,|học|một sàng khôn",
+  ),
+  saying(
+    "Khi hưởng thành quả, hãy nhớ đến người tạo nên nó.",
+    "Ăn quả|nhớ|kẻ|trồng cây",
+  ),
+  saying("Việc hôm nay có thể làm nên việc lớn ngày mai.", "Tích|tiểu|thành|đại"),
+];
+
 export const wordSets: Phrase[][] = [
   phrases,
   [

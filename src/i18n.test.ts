@@ -63,6 +63,11 @@ describe("build-time translation of dynamic text", () => {
     expect(translateSource(source, "/src/keys.ts", table)).toBeNull();
   });
 
+  it("keeps the spaces around concatenated strings", () => {
+    const source = 'const n = 3; export const value = "Xin chào " + n;';
+    expect(run(source, true)).toBe("Hello 3");
+  });
+
   it("wraps JSX text and attributes with the runtime switch", () => {
     const code = translateSource(
       'export const A = () => <button aria-label="Đóng">Xin chào</button>;',

@@ -32,6 +32,7 @@ import {
   type StudentPresence,
 } from "./discordTypes";
 import { MAX_DISCUSSION_MESSAGE_LENGTH } from "./moderation";
+import { english, locale } from "../foundation/language";
 import {
   useDiscordDiscussion,
   type StudentProfile,
@@ -52,7 +53,7 @@ const COMMUNITY_PHOTOS = [
   "students-standee-3",
 ].map(getCampaignAsset);
 
-const timeFormatter = new Intl.DateTimeFormat("vi-VN", {
+const timeFormatter = new Intl.DateTimeFormat(locale, {
   hour: "2-digit",
   minute: "2-digit",
 });
@@ -66,6 +67,25 @@ const CATEGORY_LABELS: Record<string, string> = {
   spam: "Spam / Lặp nội dung",
   unsafe_content: "Nội dung không an toàn",
 };
+
+/** Local wording per category, used when a server reason is in the other language. */
+const CATEGORY_HELP: Record<string, string> = {
+  profanity:
+    "Nội dung có từ ngữ thô tục hoặc thiếu lịch sự. Hãy diễn đạt lại văn minh hơn.",
+  harassment:
+    "Nội dung chứa lời lẽ thù ghét, xúc phạm hoặc miệt thị. Hãy giữ thái độ tôn trọng bạn học.",
+  personal_info:
+    "Vui lòng không chia sẻ số điện thoại, email hoặc thông tin liên hệ cá nhân trong nhóm.",
+  external_link:
+    "Vì an toàn học đường, phòng thảo luận không cho phép gửi đường dẫn hoặc liên kết ngoài.",
+  spam: "Tin nhắn có quá nhiều ký tự lặp lại liên tiếp. Hãy viết rõ ý câu hỏi của bạn.",
+  unsafe_content:
+    "Groq AI AutoMod đánh giá nội dung chưa phù hợp với môi trường học đường.",
+};
+function rejectionText(reason: string, category: string): string {
+  if (!english || !/[à-ỹÀ-ỸđĐ]/u.test(reason)) return reason;
+  return CATEGORY_HELP[category] ?? "Tin nhắn chưa phù hợp với quy tắc cộng đồng.";
+}
 
 function formatClock(iso: string): string {
   const date = new Date(iso);
@@ -1101,7 +1121,7 @@ export default function Discussion({
                     : "Bộ lọc an toàn đã chặn tin nhắn"}{" "}
                   · {CATEGORY_LABELS[rejection.category] || "Vi phạm nội quy"}
                 </strong>
-                <p>{rejection.reason}</p>
+                <p>{rejectionText(rejection.reason, rejection.category)}</p>
               </div>
               <button
                 type="button"
