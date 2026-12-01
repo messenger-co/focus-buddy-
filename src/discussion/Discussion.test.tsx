@@ -5,6 +5,7 @@ import Discussion from "./Discussion";
 vi.mock("../cloud", () => ({
   apiBaseUrl: "",
   apiConfigured: false,
+  cloudConfigured: false,
   supabase: null,
 }));
 

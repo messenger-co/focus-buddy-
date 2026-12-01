@@ -104,4 +104,44 @@ describe("discussion Groq + rule moderation", () => {
     expect(result.decision).toBe("allow");
     expect(result.engine).toBe("rules");
   });
+
+  it("supports Groq Llama Guard models without json_object response_format", async () => {
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "safe" } }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "unsafe\nS10" } }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+
+    const safeRes = await moderateMessage("Hôm nay học nhóm Toán nhé!", {
+      apiKey: "gsk_guard_test",
+      model: "meta-llama/llama-guard-4-12b",
+      fetcher: fetcher as unknown as typeof fetch,
+    });
+    expect(safeRes.decision).toBe("allow");
+    expect(safeRes.engine).toBe("groq");
+    const firstBody = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
+    expect(firstBody.response_format).toBeUndefined();
+
+    const unsafeRes = await moderateMessage("Đừng chơi với nhóm kia nữa", {
+      apiKey: "gsk_guard_test",
+      model: "meta-llama/llama-guard-4-12b",
+      fetcher: fetcher as unknown as typeof fetch,
+    });
+    expect(unsafeRes.decision).toBe("block");
+    expect(unsafeRes.engine).toBe("groq");
+    expect(unsafeRes.category).toBe("harassment");
+  });
 });

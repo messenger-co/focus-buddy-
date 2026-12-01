@@ -66,11 +66,18 @@ const BLOCKED_TERMS = [
   "clm",
   "cc",
   "ngu vcl",
+  "mày ngu",
+  "ngu lắm",
+  "ngu quá",
   "óc chó",
   "oc cho",
   "đồ ngu",
   "thằng ngu",
   "con ngu",
+  "chó đẻ",
+  "khốn nạn",
+  "biến đi",
+  "cút đi",
   "chết đi",
   "chet di",
   "tự tử",
@@ -214,6 +221,33 @@ export function parseGroqModerationResponse(
   model: string,
 ): ModerationResult {
   const trimmed = rawContent.trim();
+  const lower = trimmed.toLowerCase();
+
+  // Support Llama Guard native safe/unsafe text verdicts (e.g., "safe" or "unsafe\nS10")
+  if (lower === "safe" || lower.startsWith("safe\n") || lower.startsWith("safe ")) {
+    return {
+      decision: "allow",
+      category: "safe",
+      reason: "Đã qua kiểm duyệt Groq AI.",
+      engine: "groq",
+      model,
+    };
+  }
+  if (lower === "unsafe" || lower.startsWith("unsafe\n") || lower.startsWith("unsafe ")) {
+    const category: ModerationCategory = /s7\b/i.test(trimmed)
+      ? "personal_info"
+      : /s10\b/i.test(trimmed)
+        ? "harassment"
+        : "unsafe_content";
+    return {
+      decision: "block",
+      category,
+      reason: "Groq AI AutoMod đánh giá nội dung chưa phù hợp với môi trường học đường.",
+      engine: "groq",
+      model,
+    };
+  }
+
   const start = trimmed.indexOf("{");
   const end = trimmed.lastIndexOf("}");
   if (start < 0 || end <= start) {
@@ -277,12 +311,37 @@ export async function moderateMessage(
   }
 
   const model = (options.model || DEFAULT_MODERATION_MODEL).trim();
+  const isLlamaGuard = /llama-guard/i.test(model);
   const fetcher = options.fetcher || fetch;
   const timeoutMs = options.timeoutMs ?? 8000;
   const text = normalizeMessageText(rawText);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const requestBody = isLlamaGuard
+    ? {
+        model,
+        temperature: 0,
+        max_tokens: 48,
+        messages: [{ role: "user", content: text }],
+      }
+    : {
+        model,
+        temperature: 0,
+        max_tokens: 180,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: GROQ_MODERATION_SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: JSON.stringify({
+              channel: options.channelName || "bàn-tự-học",
+              message: text,
+            }),
+          },
+        ],
+      };
 
   try {
     const response = await fetcher(
@@ -294,22 +353,7 @@ export async function moderateMessage(
           "Content-Type": "application/json",
           "User-Agent": "FocusBuddy-AutoMod/1.0",
         },
-        body: JSON.stringify({
-          model,
-          temperature: 0,
-          max_tokens: 180,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: GROQ_MODERATION_SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: JSON.stringify({
-                channel: options.channelName || "bàn-tự-học",
-                message: text,
-              }),
-            },
-          ],
-        }),
+        body: JSON.stringify(requestBody),
         signal: controller.signal,
       },
     );

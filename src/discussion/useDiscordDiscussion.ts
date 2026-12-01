@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiBaseUrl, apiConfigured, supabase } from "../cloud";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { apiBaseUrl, apiConfigured, cloudConfigured, supabase } from "../cloud";
 import {
   DEFAULT_MODERATION_MODEL,
   normalizeMessageText,
@@ -19,6 +20,8 @@ import {
 const PROFILE_STORAGE_KEY = "focus-buddy-discord-profile-v1";
 const FALLBACK_STORAGE_KEY = "focus-buddy-discord-messages-v1";
 const FALLBACK_BC_NAME = "focus-buddy-discord-live-v1";
+const SUPABASE_REALTIME_ROOM = "focus-buddy-discord-hub-v1";
+const MAX_LOCAL_MESSAGES_PER_CHANNEL = 120;
 
 export interface StudentProfile {
   alias: string;
@@ -32,6 +35,24 @@ export interface RejectionAlert {
   category: string;
   engine: "groq" | "rules";
   model?: string;
+}
+
+export type DiscussionTransport =
+  | "connecting"
+  | "supabase"
+  | "ws"
+  | "sse"
+  | "local";
+
+function generateClientId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+  } catch {
+    /* fallback below */
+  }
+  return `stu-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function readInitialProfile(): StudentProfile {
@@ -121,11 +142,75 @@ function saveFallbackMessages(map: Record<string, DiscordMessage[]>): void {
   }
 }
 
+function computeCounts(
+  map: Record<string, DiscordMessage[]>,
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const ch of DISCORD_CHANNELS) {
+    counts[ch.id] = (map[ch.id] || []).length;
+  }
+  return counts;
+}
+
+function mergeMessageList(
+  existing: DiscordMessage[],
+  incoming: DiscordMessage[],
+): DiscordMessage[] {
+  const byId = new Map<string, DiscordMessage>();
+  for (const m of existing) byId.set(m.id, m);
+  for (const m of incoming) {
+    if (m && typeof m.id === "string" && typeof m.body === "string") {
+      byId.set(m.id, m);
+    }
+  }
+  return Array.from(byId.values())
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(-MAX_LOCAL_MESSAGES_PER_CHANNEL);
+}
+
 function buildWebSocketUrl(): string {
   if (typeof window === "undefined") return "";
   const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
   const base = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
   return `${protocol}//${window.location.host}${base}/ws/discussion`;
+}
+
+function candidateExpressApiBases(): string[] {
+  if (typeof window === "undefined" || !/^https?:$/.test(window.location.protocol)) {
+    return [];
+  }
+  const base = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+  const list = base ? [`${base}/api`, "/api"] : ["/api"];
+  return Array.from(new Set(list));
+}
+
+async function probeExpressBackend(): Promise<{
+  apiBase: string;
+  moderation?: ModerationStatusInfo;
+} | null> {
+  if (typeof fetch !== "function") return null;
+  for (const apiBase of candidateExpressApiBases()) {
+    try {
+      const res = await fetch(`${apiBase}/discussion/health`, {
+        method: "GET",
+        cache: "no-store",
+        signal: AbortSignal.timeout(2500),
+      });
+      if (!res.ok) continue;
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) continue;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        moderation?: ModerationStatusInfo;
+      };
+      if (data?.ok) {
+        return { apiBase, moderation: data.moderation };
+      }
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return null;
 }
 
 async function moderateViaSupabaseEdge(
@@ -160,6 +245,43 @@ async function moderateViaSupabaseEdge(
   }
 }
 
+async function moderateViaExpressApi(
+  apiBase: string,
+  text: string,
+  channelId: string,
+  alias: string,
+): Promise<ModerationResult | null> {
+  try {
+    const response = await fetch(`${apiBase}/moderate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, channelId, alias }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return null;
+    const json = (await response.json()) as ModerationResult;
+    if (json.decision === "allow" || json.decision === "block") {
+      return json;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function makeBotMember(modStatus: ModerationStatusInfo): StudentPresence {
+  return {
+    clientId: "system-automod",
+    alias: "Groq AutoMod",
+    className: modStatus.groqConfigured ? modStatus.model : "Bộ lọc an toàn",
+    buddy: "owl",
+    status: "focusing",
+    channelId: "noi-quy",
+    isBot: true,
+    roleLabel: modStatus.groqConfigured ? "Groq AI" : "AutoMod",
+  };
+}
+
 export function useDiscordDiscussion() {
   const [channels] = useState<DiscordChannel[]>(DISCORD_CHANNELS);
   const [activeChannelId, setActiveChannelId] = useState<string>("tu-hoc");
@@ -167,22 +289,16 @@ export function useDiscordDiscussion() {
     () => createInitialMessages()["tu-hoc"],
   );
   const [channelCounts, setChannelCounts] = useState<Record<string, number>>(
-    () => {
-      const seed = createInitialMessages();
-      const counts: Record<string, number> = {};
-      for (const ch of DISCORD_CHANNELS) counts[ch.id] = seed[ch.id].length;
-      return counts;
-    },
+    () => computeCounts(createInitialMessages()),
   );
   const [profile, setProfile] = useState<StudentProfile>(readInitialProfile);
-  const [clientId, setClientId] = useState<string>(
-    () => `local-${Math.random().toString(36).slice(2, 10)}`,
-  );
+  const [clientId, setClientId] = useState<string>(generateClientId);
   const [members, setMembers] = useState<StudentPresence[]>([]);
   const [onlineCount, setOnlineCount] = useState<number>(1);
   const [connectionState, setConnectionState] = useState<
     "connecting" | "live" | "local"
   >("connecting");
+  const [transport, setTransport] = useState<DiscussionTransport>("connecting");
   const [moderationStatus, setModerationStatus] =
     useState<ModerationStatusInfo>({
       groqConfigured: false,
@@ -198,13 +314,21 @@ export function useDiscordDiscussion() {
   const [sending, setSending] = useState<boolean>(false);
 
   const wsRef = useRef<WebSocket | null>(null);
+  const sseRef = useRef<EventSource | null>(null);
+  const rtChannelRef = useRef<RealtimeChannel | null>(null);
+  const expressApiBaseRef = useRef<string | null>(null);
+  const transportRef = useRef<DiscussionTransport>("connecting");
+
   const activeChannelRef = useRef(activeChannelId);
   const profileRef = useRef(profile);
   const clientIdRef = useRef(clientId);
-  const fallbackStoreRef = useRef<Record<string, DiscordMessage[]>>(
-    readFallbackMessages(),
+  const moderationStatusRef = useRef(moderationStatus);
+  const moderationLogRef = useRef(moderationLog);
+  const storeRef = useRef<Record<string, DiscordMessage[]>>(
+    createInitialMessages(),
   );
   const bcRef = useRef<BroadcastChannel | null>(null);
+  const lastTypingSentRef = useRef<number>(0);
   const typingTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map(),
   );
@@ -221,27 +345,86 @@ export function useDiscordDiscussion() {
     clientIdRef.current = clientId;
   }, [clientId]);
 
-  const computeCounts = (map: Record<string, DiscordMessage[]>) => {
-    const counts: Record<string, number> = {};
-    for (const ch of DISCORD_CHANNELS) {
-      counts[ch.id] = (map[ch.id] || []).length;
-    }
-    return counts;
-  };
+  useEffect(() => {
+    moderationStatusRef.current = moderationStatus;
+  }, [moderationStatus]);
+
+  useEffect(() => {
+    moderationLogRef.current = moderationLog;
+  }, [moderationLog]);
+
+  const setActiveTransport = useCallback(
+    (next: DiscussionTransport, conn: "connecting" | "live" | "local") => {
+      transportRef.current = next;
+      setTransport(next);
+      setConnectionState(conn);
+    },
+    [],
+  );
+
+  const registerTyping = useCallback((cid: string, alias: string) => {
+    setTypingUsers((prev) => ({ ...prev, [cid]: alias }));
+    const oldTimer = typingTimersRef.current.get(cid);
+    if (oldTimer) clearTimeout(oldTimer);
+    typingTimersRef.current.set(
+      cid,
+      setTimeout(() => {
+        setTypingUsers((prev) => {
+          const next = { ...prev };
+          delete next[cid];
+          return next;
+        });
+        typingTimersRef.current.delete(cid);
+      }, 2800),
+    );
+  }, []);
+
+  const applyMessageCreated = useCallback(
+    (channelId: string, msg: DiscordMessage, persistLocal = false) => {
+      const prevList = storeRef.current[channelId] || [];
+      if (prevList.some((item) => item.id === msg.id)) return;
+      const nextList = [...prevList, msg].slice(-MAX_LOCAL_MESSAGES_PER_CHANNEL);
+      storeRef.current = { ...storeRef.current, [channelId]: nextList };
+      if (persistLocal) saveFallbackMessages(storeRef.current);
+      setChannelCounts(computeCounts(storeRef.current));
+      if (channelId === activeChannelRef.current) {
+        setMessages(nextList);
+      }
+    },
+    [],
+  );
+
+  const applyMessageUpdated = useCallback(
+    (channelId: string, updated: DiscordMessage, persistLocal = false) => {
+      const prevList = storeRef.current[channelId] || [];
+      const nextList = prevList.map((m) => (m.id === updated.id ? updated : m));
+      storeRef.current = { ...storeRef.current, [channelId]: nextList };
+      if (persistLocal) saveFallbackMessages(storeRef.current);
+      if (channelId === activeChannelRef.current) {
+        setMessages(nextList);
+      }
+    },
+    [],
+  );
+
+  const applyMessageDeleted = useCallback(
+    (channelId: string, messageId: string, persistLocal = false) => {
+      const prevList = storeRef.current[channelId] || [];
+      const nextList = prevList.filter((m) => m.id !== messageId);
+      storeRef.current = { ...storeRef.current, [channelId]: nextList };
+      if (persistLocal) saveFallbackMessages(storeRef.current);
+      setChannelCounts(computeCounts(storeRef.current));
+      if (channelId === activeChannelRef.current) {
+        setMessages(nextList);
+      }
+    },
+    [],
+  );
 
   const syncFallbackPresence = useCallback(() => {
     const p = profileRef.current;
     setMembers([
-      {
-        clientId: "system-automod",
-        alias: "Groq AutoMod",
-        className: "Bộ lọc an toàn",
-        buddy: "owl",
-        status: "focusing",
-        channelId: "noi-quy",
-        isBot: true,
-        roleLabel: "AutoMod",
-      },
+      makeBotMember(moderationStatusRef.current),
       {
         clientId: clientIdRef.current,
         alias: p.alias,
@@ -254,24 +437,68 @@ export function useDiscordDiscussion() {
     setOnlineCount(1);
   }, []);
 
-  // Setup WebSocket connection with automatic reconnect + static BroadcastChannel fallback
+  const syncSupabasePresenceFromChannel = useCallback(
+    (channel: RealtimeChannel) => {
+      const rawState = channel.presenceState<StudentPresence>();
+      const byId = new Map<string, StudentPresence>();
+      for (const [key, list] of Object.entries(rawState)) {
+        if (!Array.isArray(list) || list.length === 0) continue;
+        const latest = list[list.length - 1];
+        if (!latest || typeof latest.alias !== "string") continue;
+        const id = latest.clientId || key;
+        byId.set(id, {
+          clientId: id,
+          alias: latest.alias,
+          className: latest.className || "8A",
+          buddy: latest.buddy || "fox",
+          status:
+            latest.status === "solving" || latest.status === "break"
+              ? latest.status
+              : "focusing",
+          channelId: latest.channelId || "tu-hoc",
+        });
+      }
+      // Ensure self is always present even before first presence echo returns
+      if (!byId.has(clientIdRef.current)) {
+        const p = profileRef.current;
+        byId.set(clientIdRef.current, {
+          clientId: clientIdRef.current,
+          alias: p.alias,
+          className: p.className,
+          buddy: p.buddy,
+          status: p.status,
+          channelId: activeChannelRef.current,
+        });
+      }
+      const liveStudents = Array.from(byId.values());
+      setMembers([makeBotMember(moderationStatusRef.current), ...liveStudents]);
+      setOnlineCount(liveStudents.length);
+    },
+    [],
+  );
+
+  // Main multi-tier real-time connection bootstrap:
+  // 1. Supabase Realtime (global multi-user sync across GitHub Pages, AI Studio, Incognito, & devices)
+  //    + optional Express API bridge for server-side Groq moderation & state hydration when present.
+  // 2. Express WebSocket -> Express SSE + HTTP REST fallback (when Supabase is not configured).
+  // 3. Offline local BroadcastChannel fallback (only when both cloud & Express server are unreachable).
   useEffect(() => {
     let disposed = false;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-    let attempts = 0;
+    let supabaseFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+    let wsAttempts = 0;
 
-    // Cross-tab fallback channel when running on static hosting without WS server
     if (typeof BroadcastChannel !== "undefined") {
       try {
         const bc = new BroadcastChannel(FALLBACK_BC_NAME);
         bc.onmessage = (ev: MessageEvent) => {
+          if (transportRef.current !== "local") return;
           const data = ev.data as {
             type?: string;
-            channelId?: string;
             messages?: Record<string, DiscordMessage[]>;
           };
           if (data?.type === "sync" && data.messages) {
-            fallbackStoreRef.current = data.messages;
+            storeRef.current = data.messages;
             setMessages(data.messages[activeChannelRef.current] || []);
             setChannelCounts(computeCounts(data.messages));
           }
@@ -284,23 +511,226 @@ export function useDiscordDiscussion() {
 
     function activateLocalMode() {
       if (disposed) return;
-      setConnectionState("local");
+      setActiveTransport("local", "local");
       const store = readFallbackMessages();
-      fallbackStoreRef.current = store;
+      storeRef.current = store;
       setMessages(store[activeChannelRef.current] || []);
       setChannelCounts(computeCounts(store));
       syncFallbackPresence();
     }
 
-    function connect() {
+    function handleServerEvent(payload: Record<string, unknown>) {
+      if (disposed) return;
+      switch (payload.type) {
+        case "init": {
+          if (typeof payload.clientId === "string") {
+            setClientId(payload.clientId);
+            clientIdRef.current = payload.clientId;
+          }
+          if (Array.isArray(payload.messages)) {
+            const activeId =
+              typeof payload.activeChannelId === "string"
+                ? payload.activeChannelId
+                : activeChannelRef.current;
+            storeRef.current = {
+              ...storeRef.current,
+              [activeId]: payload.messages as DiscordMessage[],
+            };
+            if (activeId === activeChannelRef.current) {
+              setMessages(payload.messages as DiscordMessage[]);
+            }
+          }
+          if (payload.channelCounts && typeof payload.channelCounts === "object") {
+            setChannelCounts(payload.channelCounts as Record<string, number>);
+          }
+          if (Array.isArray(payload.members)) {
+            setMembers(payload.members as StudentPresence[]);
+          }
+          if (typeof payload.onlineCount === "number") {
+            setOnlineCount(payload.onlineCount);
+          }
+          if (
+            payload.moderationStatus &&
+            typeof payload.moderationStatus === "object"
+          ) {
+            setModerationStatus(
+              payload.moderationStatus as ModerationStatusInfo,
+            );
+          }
+          if (Array.isArray(payload.moderationLog)) {
+            setModerationLog(payload.moderationLog as ModerationLogEntry[]);
+          }
+          break;
+        }
+        case "channel:sync": {
+          if (
+            typeof payload.channelId === "string" &&
+            Array.isArray(payload.messages)
+          ) {
+            storeRef.current = {
+              ...storeRef.current,
+              [payload.channelId]: payload.messages as DiscordMessage[],
+            };
+            if (payload.channelId === activeChannelRef.current) {
+              setMessages(payload.messages as DiscordMessage[]);
+            }
+          }
+          if (payload.channelCounts && typeof payload.channelCounts === "object") {
+            setChannelCounts(payload.channelCounts as Record<string, number>);
+          }
+          break;
+        }
+        case "message:created": {
+          const msg = payload.message as DiscordMessage | undefined;
+          const chId =
+            typeof payload.channelId === "string"
+              ? payload.channelId
+              : msg?.channelId;
+          if (msg && chId) {
+            applyMessageCreated(chId, msg, false);
+          }
+          if (payload.channelCounts && typeof payload.channelCounts === "object") {
+            setChannelCounts(payload.channelCounts as Record<string, number>);
+          }
+          setSending(false);
+          setRejection(null);
+          break;
+        }
+        case "message:updated": {
+          const updated = payload.message as DiscordMessage | undefined;
+          const chId =
+            typeof payload.channelId === "string"
+              ? payload.channelId
+              : updated?.channelId;
+          if (updated && chId) {
+            applyMessageUpdated(chId, updated, false);
+          }
+          break;
+        }
+        case "message:deleted": {
+          const deletedId = payload.messageId;
+          const chId = payload.channelId;
+          if (typeof deletedId === "string" && typeof chId === "string") {
+            applyMessageDeleted(chId, deletedId, false);
+          }
+          if (payload.channelCounts && typeof payload.channelCounts === "object") {
+            setChannelCounts(payload.channelCounts as Record<string, number>);
+          }
+          break;
+        }
+        case "message:rejected": {
+          setSending(false);
+          setRejection({
+            reason:
+              typeof payload.reason === "string"
+                ? payload.reason
+                : "Tin nhắn chưa phù hợp với quy tắc cộng đồng.",
+            category:
+              typeof payload.category === "string"
+                ? payload.category
+                : "unsafe_content",
+            engine: payload.engine === "groq" ? "groq" : "rules",
+            model: typeof payload.model === "string" ? payload.model : undefined,
+          });
+          break;
+        }
+        case "presence:updated": {
+          if (Array.isArray(payload.members)) {
+            setMembers(payload.members as StudentPresence[]);
+          }
+          if (typeof payload.onlineCount === "number") {
+            setOnlineCount(payload.onlineCount);
+          }
+          break;
+        }
+        case "moderation:updated": {
+          if (
+            payload.moderationStatus &&
+            typeof payload.moderationStatus === "object"
+          ) {
+            setModerationStatus(
+              payload.moderationStatus as ModerationStatusInfo,
+            );
+          }
+          if (Array.isArray(payload.moderationLog)) {
+            setModerationLog(payload.moderationLog as ModerationLogEntry[]);
+          }
+          break;
+        }
+        case "typing": {
+          if (
+            payload.channelId === activeChannelRef.current &&
+            typeof payload.clientId === "string" &&
+            typeof payload.alias === "string" &&
+            payload.clientId !== clientIdRef.current
+          ) {
+            registerTyping(payload.clientId, payload.alias);
+          }
+          break;
+        }
+        case "notice": {
+          if (typeof payload.message === "string") {
+            setNotice(payload.message);
+          }
+          break;
+        }
+      }
+    }
+
+    function connectExpressSse(apiBase: string) {
+      if (disposed || typeof EventSource === "undefined") {
+        activateLocalMode();
+        return;
+      }
+      const p = profileRef.current;
+      const params = new URLSearchParams({
+        clientId: clientIdRef.current,
+        channelId: activeChannelRef.current,
+        alias: p.alias,
+        className: p.className,
+        buddy: p.buddy,
+        status: p.status,
+      });
+      const es = new EventSource(`${apiBase}/discussion/events?${params.toString()}`);
+      sseRef.current = es;
+
+      es.onopen = () => {
+        if (disposed) {
+          es.close();
+          return;
+        }
+        setActiveTransport("sse", "live");
+      };
+
+      es.onmessage = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.data)) as Record<string, unknown>;
+          handleServerEvent(parsed);
+        } catch {
+          /* ignore malformed event */
+        }
+      };
+
+      es.onerror = () => {
+        if (disposed) return;
+        if (es.readyState === EventSource.CLOSED) {
+          sseRef.current = null;
+          activateLocalMode();
+        }
+      };
+    }
+
+    function connectExpressWs(apiBase: string | null) {
       if (disposed) return;
       if (typeof WebSocket === "undefined") {
-        activateLocalMode();
+        if (apiBase) connectExpressSse(apiBase);
+        else activateLocalMode();
         return;
       }
       const wsUrl = buildWebSocketUrl();
       if (!wsUrl) {
-        activateLocalMode();
+        if (apiBase) connectExpressSse(apiBase);
+        else activateLocalMode();
         return;
       }
 
@@ -309,7 +739,8 @@ export function useDiscordDiscussion() {
       try {
         ws = new WebSocket(wsUrl);
       } catch {
-        activateLocalMode();
+        if (apiBase) connectExpressSse(apiBase);
+        else activateLocalMode();
         return;
       }
       wsRef.current = ws;
@@ -321,19 +752,21 @@ export function useDiscordDiscussion() {
           } catch {
             /* ignore */
           }
-          activateLocalMode();
+          wsRef.current = null;
+          if (apiBase) connectExpressSse(apiBase);
+          else activateLocalMode();
         }
-      }, 2500);
+      }, 4500);
 
       ws.onopen = () => {
         opened = true;
-        attempts = 0;
+        wsAttempts = 0;
         clearTimeout(openTimeout);
         if (disposed) {
           ws.close();
           return;
         }
-        setConnectionState("live");
+        setActiveTransport("ws", "live");
         const p = profileRef.current;
         ws.send(
           JSON.stringify({
@@ -355,169 +788,14 @@ export function useDiscordDiscussion() {
       };
 
       ws.onmessage = (event) => {
-        if (disposed) return;
-        let payload: Record<string, unknown>;
         try {
-          payload = JSON.parse(String(event.data)) as Record<string, unknown>;
+          const parsed = JSON.parse(String(event.data)) as Record<
+            string,
+            unknown
+          >;
+          handleServerEvent(parsed);
         } catch {
-          return;
-        }
-
-        switch (payload.type) {
-          case "init": {
-            if (typeof payload.clientId === "string") {
-              setClientId(payload.clientId);
-            }
-            if (Array.isArray(payload.messages)) {
-              setMessages(payload.messages as DiscordMessage[]);
-            }
-            if (payload.channelCounts && typeof payload.channelCounts === "object") {
-              setChannelCounts(payload.channelCounts as Record<string, number>);
-            }
-            if (Array.isArray(payload.members)) {
-              setMembers(payload.members as StudentPresence[]);
-            }
-            if (typeof payload.onlineCount === "number") {
-              setOnlineCount(payload.onlineCount);
-            }
-            if (payload.moderationStatus && typeof payload.moderationStatus === "object") {
-              setModerationStatus(
-                payload.moderationStatus as ModerationStatusInfo,
-              );
-            }
-            if (Array.isArray(payload.moderationLog)) {
-              setModerationLog(payload.moderationLog as ModerationLogEntry[]);
-            }
-            break;
-          }
-
-          case "channel:sync": {
-            if (
-              payload.channelId === activeChannelRef.current &&
-              Array.isArray(payload.messages)
-            ) {
-              setMessages(payload.messages as DiscordMessage[]);
-            }
-            if (payload.channelCounts && typeof payload.channelCounts === "object") {
-              setChannelCounts(payload.channelCounts as Record<string, number>);
-            }
-            break;
-          }
-
-          case "message:created": {
-            const msg = payload.message as DiscordMessage | undefined;
-            if (payload.channelCounts && typeof payload.channelCounts === "object") {
-              setChannelCounts(payload.channelCounts as Record<string, number>);
-            }
-            if (msg && payload.channelId === activeChannelRef.current) {
-              // Idempotent insert by message.id
-              setMessages((prev) =>
-                prev.some((item) => item.id === msg.id)
-                  ? prev
-                  : [...prev, msg],
-              );
-            }
-            setSending(false);
-            setRejection(null);
-            break;
-          }
-
-          case "message:updated": {
-            const updated = payload.message as DiscordMessage | undefined;
-            if (updated && payload.channelId === activeChannelRef.current) {
-              setMessages((prev) =>
-                prev.map((m) => (m.id === updated.id ? updated : m)),
-              );
-            }
-            break;
-          }
-
-          case "message:deleted": {
-            const deletedId = payload.messageId;
-            if (payload.channelCounts && typeof payload.channelCounts === "object") {
-              setChannelCounts(payload.channelCounts as Record<string, number>);
-            }
-            if (
-              typeof deletedId === "string" &&
-              payload.channelId === activeChannelRef.current
-            ) {
-              setMessages((prev) => prev.filter((m) => m.id !== deletedId));
-            }
-            break;
-          }
-
-          case "message:rejected": {
-            setSending(false);
-            setRejection({
-              reason:
-                typeof payload.reason === "string"
-                  ? payload.reason
-                  : "Tin nhắn chưa phù hợp với quy tắc cộng đồng.",
-              category:
-                typeof payload.category === "string"
-                  ? payload.category
-                  : "unsafe_content",
-              engine: payload.engine === "groq" ? "groq" : "rules",
-              model:
-                typeof payload.model === "string" ? payload.model : undefined,
-            });
-            break;
-          }
-
-          case "presence:updated": {
-            if (Array.isArray(payload.members)) {
-              setMembers(payload.members as StudentPresence[]);
-            }
-            if (typeof payload.onlineCount === "number") {
-              setOnlineCount(payload.onlineCount);
-            }
-            break;
-          }
-
-          case "moderation:updated": {
-            if (payload.moderationStatus && typeof payload.moderationStatus === "object") {
-              setModerationStatus(
-                payload.moderationStatus as ModerationStatusInfo,
-              );
-            }
-            if (Array.isArray(payload.moderationLog)) {
-              setModerationLog(payload.moderationLog as ModerationLogEntry[]);
-            }
-            break;
-          }
-
-          case "typing": {
-            if (
-              payload.channelId === activeChannelRef.current &&
-              typeof payload.clientId === "string" &&
-              typeof payload.alias === "string"
-            ) {
-              const cid = payload.clientId;
-              const alias = payload.alias;
-              setTypingUsers((prev) => ({ ...prev, [cid]: alias }));
-              const oldTimer = typingTimersRef.current.get(cid);
-              if (oldTimer) clearTimeout(oldTimer);
-              typingTimersRef.current.set(
-                cid,
-                setTimeout(() => {
-                  setTypingUsers((prev) => {
-                    const next = { ...prev };
-                    delete next[cid];
-                    return next;
-                  });
-                  typingTimersRef.current.delete(cid);
-                }, 2800),
-              );
-            }
-            break;
-          }
-
-          case "notice": {
-            if (typeof payload.message === "string") {
-              setNotice(payload.message);
-            }
-            break;
-          }
+          /* ignore */
         }
       };
 
@@ -526,15 +804,18 @@ export function useDiscordDiscussion() {
         if (disposed) return;
         wsRef.current = null;
         if (!opened) {
-          activateLocalMode();
+          if (apiBase) connectExpressSse(apiBase);
+          else activateLocalMode();
           return;
         }
-        attempts += 1;
-        if (attempts <= 4) {
+        wsAttempts += 1;
+        if (wsAttempts <= 3) {
           reconnectTimer = setTimeout(
-            connect,
-            Math.min(6000, 1000 * attempts),
+            () => connectExpressWs(apiBase),
+            Math.min(5000, 1200 * wsAttempts),
           );
+        } else if (apiBase) {
+          connectExpressSse(apiBase);
         } else {
           activateLocalMode();
         }
@@ -545,13 +826,331 @@ export function useDiscordDiscussion() {
       };
     }
 
-    connect();
+    function connectSupabaseRealtime(expressApiBase: string | null) {
+      if (disposed || !supabase) return;
+
+      const myId = clientIdRef.current;
+      const channel = supabase.channel(SUPABASE_REALTIME_ROOM, {
+        config: {
+          broadcast: { self: false, ack: false },
+          presence: { key: myId },
+        },
+      });
+      rtChannelRef.current = channel;
+
+      let subscribed = false;
+
+      // Safety fallback if Supabase Realtime cannot connect within 6s
+      supabaseFallbackTimer = setTimeout(() => {
+        if (!subscribed && !disposed) {
+          try {
+            supabase?.removeChannel(channel);
+          } catch {
+            /* ignore */
+          }
+          rtChannelRef.current = null;
+          if (expressApiBase) {
+            connectExpressWs(expressApiBase);
+          } else {
+            activateLocalMode();
+          }
+        }
+      }, 6000);
+
+      channel.on("presence", { event: "sync" }, () => {
+        if (disposed) return;
+        syncSupabasePresenceFromChannel(channel);
+      });
+
+      channel.on("broadcast", { event: "message:created" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const data = payload as {
+          channelId?: string;
+          message?: DiscordMessage;
+        };
+        if (data.message && typeof data.channelId === "string") {
+          applyMessageCreated(data.channelId, data.message, false);
+        }
+      });
+
+      channel.on("broadcast", { event: "message:updated" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const data = payload as {
+          channelId?: string;
+          message?: DiscordMessage;
+        };
+        if (data.message && typeof data.channelId === "string") {
+          applyMessageUpdated(data.channelId, data.message, false);
+        }
+      });
+
+      channel.on("broadcast", { event: "message:deleted" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const data = payload as {
+          channelId?: string;
+          messageId?: string;
+        };
+        if (
+          typeof data.channelId === "string" &&
+          typeof data.messageId === "string"
+        ) {
+          applyMessageDeleted(data.channelId, data.messageId, false);
+        }
+      });
+
+      channel.on("broadcast", { event: "typing" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const data = payload as {
+          channelId?: string;
+          clientId?: string;
+          alias?: string;
+        };
+        if (
+          data.channelId === activeChannelRef.current &&
+          typeof data.clientId === "string" &&
+          typeof data.alias === "string" &&
+          data.clientId !== clientIdRef.current
+        ) {
+          registerTyping(data.clientId, data.alias);
+        }
+      });
+
+      channel.on("broadcast", { event: "moderation:log" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const entry = payload as ModerationLogEntry;
+        if (!entry || typeof entry.id !== "string") return;
+        setModerationLog((prev) =>
+          prev.some((e) => e.id === entry.id) ? prev : [entry, ...prev].slice(0, 15),
+        );
+        setModerationStatus((prev) => ({
+          ...prev,
+          groqConfigured:
+            entry.engine === "groq" ? true : prev.groqConfigured,
+          engine: entry.engine === "groq" ? "groq" : prev.engine,
+          checkedCount: prev.checkedCount + 1,
+          blockedCount: prev.blockedCount + (entry.decision === "block" ? 1 : 0),
+        }));
+      });
+
+      // Peer history synchronization so Incognito / newly joined tabs see recent live messages
+      channel.on("broadcast", { event: "state:request" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const data = payload as { requesterId?: string };
+        if (!data.requesterId || data.requesterId === clientIdRef.current) return;
+        const recentByChannel: Record<string, DiscordMessage[]> = {};
+        let hasUserMessages = false;
+        for (const ch of DISCORD_CHANNELS) {
+          const list = storeRef.current[ch.id] || [];
+          const tail = list.slice(-40);
+          recentByChannel[ch.id] = tail;
+          if (tail.some((m) => !m.id.startsWith("seed-"))) {
+            hasUserMessages = true;
+          }
+        }
+        if (!hasUserMessages && moderationLogRef.current.length === 0) return;
+        void channel.send({
+          type: "broadcast",
+          event: "state:snapshot",
+          payload: {
+            targetId: data.requesterId,
+            messagesByChannel: recentByChannel,
+            moderationLog: moderationLogRef.current.slice(0, 10),
+            checkedCount: moderationStatusRef.current.checkedCount,
+            blockedCount: moderationStatusRef.current.blockedCount,
+          },
+        });
+      });
+
+      channel.on("broadcast", { event: "state:snapshot" }, ({ payload }) => {
+        if (disposed || !payload) return;
+        const data = payload as {
+          targetId?: string;
+          messagesByChannel?: Record<string, DiscordMessage[]>;
+          moderationLog?: ModerationLogEntry[];
+          checkedCount?: number;
+          blockedCount?: number;
+        };
+        if (data.targetId && data.targetId !== clientIdRef.current) return;
+        if (data.messagesByChannel && typeof data.messagesByChannel === "object") {
+          const nextStore = { ...storeRef.current };
+          for (const ch of DISCORD_CHANNELS) {
+            const incoming = data.messagesByChannel[ch.id];
+            if (Array.isArray(incoming) && incoming.length > 0) {
+              nextStore[ch.id] = mergeMessageList(
+                nextStore[ch.id] || [],
+                incoming,
+              );
+            }
+          }
+          storeRef.current = nextStore;
+          setChannelCounts(computeCounts(nextStore));
+          setMessages(nextStore[activeChannelRef.current] || []);
+        }
+        if (Array.isArray(data.moderationLog) && data.moderationLog.length > 0) {
+          setModerationLog((prev) => {
+            const byId = new Map<string, ModerationLogEntry>();
+            for (const item of [...data.moderationLog!, ...prev]) {
+              byId.set(item.id, item);
+            }
+            return Array.from(byId.values())
+              .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+              .slice(0, 15);
+          });
+        }
+        if (typeof data.checkedCount === "number") {
+          setModerationStatus((prev) => ({
+            ...prev,
+            checkedCount: Math.max(prev.checkedCount, data.checkedCount!),
+            blockedCount: Math.max(prev.blockedCount, data.blockedCount || 0),
+          }));
+        }
+      });
+
+      channel.subscribe(async (status) => {
+        if (disposed) return;
+        if (status === "SUBSCRIBED") {
+          subscribed = true;
+          if (supabaseFallbackTimer) {
+            clearTimeout(supabaseFallbackTimer);
+            supabaseFallbackTimer = null;
+          }
+          setActiveTransport("supabase", "live");
+
+          const p = profileRef.current;
+          try {
+            await channel.track({
+              clientId: myId,
+              alias: p.alias,
+              className: p.className,
+              buddy: p.buddy,
+              status: p.status,
+              channelId: activeChannelRef.current,
+            });
+          } catch {
+            /* ignore track error */
+          }
+          syncSupabasePresenceFromChannel(channel);
+
+          // Request latest live channel history from any connected peer
+          void channel.send({
+            type: "broadcast",
+            event: "state:request",
+            payload: { requesterId: myId },
+          });
+        } else if (
+          status === "CHANNEL_ERROR" ||
+          status === "TIMED_OUT"
+        ) {
+          if (!subscribed) {
+            if (supabaseFallbackTimer) {
+              clearTimeout(supabaseFallbackTimer);
+              supabaseFallbackTimer = null;
+            }
+            try {
+              supabase?.removeChannel(channel);
+            } catch {
+              /* ignore */
+            }
+            rtChannelRef.current = null;
+            if (expressApiBase) {
+              connectExpressWs(expressApiBase);
+            } else {
+              activateLocalMode();
+            }
+          }
+        }
+      });
+    }
+
+    async function bootstrap() {
+      const expressHealth = await probeExpressBackend();
+      if (disposed) return;
+
+      if (expressHealth) {
+        expressApiBaseRef.current = expressHealth.apiBase;
+        if (expressHealth.moderation) {
+          setModerationStatus(expressHealth.moderation);
+        }
+      }
+
+      // If Supabase is configured (GitHub Pages & AI Studio), use Supabase Realtime as the
+      // universal global multi-user bus so Normal tabs, Incognito tabs, and other devices
+      // always connect to the exact same live server!
+      if (cloudConfigured && supabase) {
+        // Hydrate server history first when Express server is also co-located
+        if (expressHealth) {
+          try {
+            const stateRes = await fetch(
+              `${expressHealth.apiBase}/discussion/state?channelId=${encodeURIComponent(activeChannelRef.current)}`,
+              { cache: "no-store", signal: AbortSignal.timeout(2500) },
+            );
+            if (stateRes.ok && !disposed) {
+              const stateJson = (await stateRes.json()) as {
+                messagesByChannel?: Record<string, DiscordMessage[]>;
+                moderationStatus?: ModerationStatusInfo;
+                moderationLog?: ModerationLogEntry[];
+              };
+              if (stateJson.messagesByChannel) {
+                const nextStore = { ...storeRef.current };
+                for (const ch of DISCORD_CHANNELS) {
+                  const incoming = stateJson.messagesByChannel[ch.id];
+                  if (Array.isArray(incoming)) {
+                    nextStore[ch.id] = mergeMessageList(
+                      nextStore[ch.id] || [],
+                      incoming,
+                    );
+                  }
+                }
+                storeRef.current = nextStore;
+                setChannelCounts(computeCounts(nextStore));
+                setMessages(nextStore[activeChannelRef.current] || []);
+              }
+              if (stateJson.moderationStatus) {
+                setModerationStatus(stateJson.moderationStatus);
+              }
+              if (Array.isArray(stateJson.moderationLog)) {
+                setModerationLog(stateJson.moderationLog);
+              }
+            }
+          } catch {
+            /* non-fatal hydration miss */
+          }
+        }
+        connectSupabaseRealtime(expressHealth?.apiBase ?? null);
+        return;
+      }
+
+      // Otherwise (self-hosted Express server without Supabase), use WS with SSE fallback
+      if (expressHealth) {
+        connectExpressWs(expressHealth.apiBase);
+        return;
+      }
+
+      // Last attempt: direct WS if available (e.g., custom WS endpoint), else offline local mode
+      if (typeof WebSocket !== "undefined" && /^https?:$/.test(window.location.protocol)) {
+        connectExpressWs(null);
+      } else {
+        activateLocalMode();
+      }
+    }
+
+    void bootstrap();
 
     return () => {
       disposed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (supabaseFallbackTimer) clearTimeout(supabaseFallbackTimer);
       for (const t of typingTimersRef.current.values()) clearTimeout(t);
       typingTimersRef.current.clear();
+
+      if (rtChannelRef.current && supabase) {
+        try {
+          void supabase.removeChannel(rtChannelRef.current);
+        } catch {
+          /* ignore */
+        }
+        rtChannelRef.current = null;
+      }
       try {
         wsRef.current?.close();
       } catch {
@@ -559,25 +1158,77 @@ export function useDiscordDiscussion() {
       }
       wsRef.current = null;
       try {
+        sseRef.current?.close();
+      } catch {
+        /* ignore */
+      }
+      sseRef.current = null;
+      try {
         bcRef.current?.close();
       } catch {
         /* ignore */
       }
       bcRef.current = null;
     };
-  }, [syncFallbackPresence]);
+  }, [
+    applyMessageCreated,
+    applyMessageDeleted,
+    applyMessageUpdated,
+    registerTyping,
+    setActiveTransport,
+    syncFallbackPresence,
+    syncSupabasePresenceFromChannel,
+  ]);
 
   const switchChannel = useCallback((channelId: string) => {
     setActiveChannelId(channelId);
+    activeChannelRef.current = channelId;
     setRejection(null);
     setNotice("");
     setTypingUsers({});
+
     const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: "channel:switch", channelId }));
-    } else {
-      const store = fallbackStoreRef.current;
-      setMessages(store[channelId] || []);
+      return;
+    }
+
+    setMessages(storeRef.current[channelId] || []);
+
+    if (transportRef.current === "supabase" && rtChannelRef.current) {
+      const p = profileRef.current;
+      void rtChannelRef.current.track({
+        clientId: clientIdRef.current,
+        alias: p.alias,
+        className: p.className,
+        buddy: p.buddy,
+        status: p.status,
+        channelId,
+      });
+    } else if (transportRef.current === "sse" && expressApiBaseRef.current) {
+      const apiBase = expressApiBaseRef.current;
+      const p = profileRef.current;
+      void fetch(`${apiBase}/discussion/profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clientId: clientIdRef.current,
+          channelId,
+          ...p,
+        }),
+      }).catch(() => {});
+      void fetch(
+        `${apiBase}/discussion/state?channelId=${encodeURIComponent(channelId)}`,
+        { cache: "no-store" },
+      )
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { messages?: DiscordMessage[] } | null) => {
+          if (data?.messages && activeChannelRef.current === channelId) {
+            storeRef.current = { ...storeRef.current, [channelId]: data.messages };
+            setMessages(data.messages);
+          }
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -592,14 +1243,26 @@ export function useDiscordDiscussion() {
       setProfile(cleaned);
       profileRef.current = cleaned;
       saveLocalProfile(cleaned);
+
       const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(
-          JSON.stringify({
-            type: "profile:update",
+      if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "profile:update", ...cleaned }));
+      } else if (transportRef.current === "supabase" && rtChannelRef.current) {
+        void rtChannelRef.current.track({
+          clientId: clientIdRef.current,
+          ...cleaned,
+          channelId: activeChannelRef.current,
+        });
+      } else if (transportRef.current === "sse" && expressApiBaseRef.current) {
+        void fetch(`${expressApiBaseRef.current}/discussion/profile`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clientId: clientIdRef.current,
+            channelId: activeChannelRef.current,
             ...cleaned,
           }),
-        );
+        }).catch(() => {});
       } else {
         syncFallbackPresence();
       }
@@ -609,14 +1272,44 @@ export function useDiscordDiscussion() {
   );
 
   const sendTyping = useCallback(() => {
+    const now = Date.now();
+    if (now - lastTypingSentRef.current < 1500) return;
+    lastTypingSentRef.current = now;
+
     const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
         JSON.stringify({
           type: "typing",
           channelId: activeChannelRef.current,
         }),
       );
+      return;
+    }
+
+    if (transportRef.current === "supabase" && rtChannelRef.current) {
+      void rtChannelRef.current.send({
+        type: "broadcast",
+        event: "typing",
+        payload: {
+          channelId: activeChannelRef.current,
+          clientId: clientIdRef.current,
+          alias: profileRef.current.alias,
+        },
+      });
+      return;
+    }
+
+    if (transportRef.current === "sse" && expressApiBaseRef.current) {
+      void fetch(`${expressApiBaseRef.current}/discussion/typing`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clientId: clientIdRef.current,
+          channelId: activeChannelRef.current,
+          alias: profileRef.current.alias,
+        }),
+      }).catch(() => {});
     }
   }, []);
 
@@ -627,13 +1320,16 @@ export function useDiscordDiscussion() {
       setRejection(null);
       setNotice("");
 
+      const channelId = activeChannelRef.current;
+
+      // Express WebSocket direct mode
       const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN) {
+      if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
         setSending(true);
         ws.send(
           JSON.stringify({
             type: "message:send",
-            channelId: activeChannelRef.current,
+            channelId,
             body,
             replyToId: replyTo?.id ?? null,
           }),
@@ -641,22 +1337,74 @@ export function useDiscordDiscussion() {
         return true;
       }
 
-      // Local / static fallback: still runs rule guard + Supabase Edge Groq Moderation when available
+      // Express SSE + REST mode
+      if (transportRef.current === "sse" && expressApiBaseRef.current) {
+        setSending(true);
+        try {
+          const p = profileRef.current;
+          const res = await fetch(`${expressApiBaseRef.current}/discussion/messages`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              channelId,
+              body,
+              replyToId: replyTo?.id ?? null,
+              clientId: clientIdRef.current,
+              alias: p.alias,
+              className: p.className,
+              buddy: p.buddy,
+            }),
+          });
+          const data = (await res.json()) as {
+            ok?: boolean;
+            message?: DiscordMessage;
+            reason?: string;
+            category?: string;
+            engine?: "groq" | "rules";
+            model?: string;
+          };
+          if (!res.ok || !data.ok) {
+            setRejection({
+              reason:
+                data.reason || "Tin nhắn chưa phù hợp với quy tắc cộng đồng.",
+              category: data.category || "unsafe_content",
+              engine: data.engine === "groq" ? "groq" : "rules",
+              model: data.model,
+            });
+            return false;
+          }
+          if (data.message) {
+            applyMessageCreated(channelId, data.message, false);
+          }
+          return true;
+        } finally {
+          setSending(false);
+        }
+      }
+
+      // Supabase Realtime live mode OR offline local fallback
       setSending(true);
       try {
         const localResult = runRuleModeration(body);
         let modResult: ModerationResult = localResult;
         if (localResult.decision === "allow") {
-          const edgeResult = await moderateViaSupabaseEdge(
-            body,
-            activeChannelRef.current,
-          );
-          if (edgeResult) modResult = edgeResult;
+          if (expressApiBaseRef.current) {
+            const expressMod = await moderateViaExpressApi(
+              expressApiBaseRef.current,
+              body,
+              channelId,
+              profileRef.current.alias,
+            );
+            if (expressMod) modResult = expressMod;
+          } else {
+            const edgeResult = await moderateViaSupabaseEdge(body, channelId);
+            if (edgeResult) modResult = edgeResult;
+          }
         }
 
         const logItem: ModerationLogEntry = {
-          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          channelId: activeChannelRef.current,
+          id: generateClientId(),
+          channelId,
           alias: profileRef.current.alias,
           decision: modResult.decision,
           category: modResult.category,
@@ -670,10 +1418,19 @@ export function useDiscordDiscussion() {
           groqConfigured:
             modResult.engine === "groq" ? true : prev.groqConfigured,
           engine: modResult.engine === "groq" ? "groq" : prev.engine,
+          model: modResult.model || prev.model,
           checkedCount: prev.checkedCount + 1,
           blockedCount:
             prev.blockedCount + (modResult.decision === "block" ? 1 : 0),
         }));
+
+        if (transportRef.current === "supabase" && rtChannelRef.current) {
+          void rtChannelRef.current.send({
+            type: "broadcast",
+            event: "moderation:log",
+            payload: logItem,
+          });
+        }
 
         if (modResult.decision === "block") {
           setRejection({
@@ -686,8 +1443,8 @@ export function useDiscordDiscussion() {
         }
 
         const msg: DiscordMessage = {
-          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          channelId: activeChannelRef.current,
+          id: generateClientId(),
+          channelId,
           authorId: clientIdRef.current,
           alias: profileRef.current.alias,
           className: profileRef.current.className,
@@ -713,40 +1470,79 @@ export function useDiscordDiscussion() {
           },
         };
 
-        const store = { ...fallbackStoreRef.current };
-        const nextList = [...(store[activeChannelRef.current] || []), msg];
-        store[activeChannelRef.current] = nextList;
-        fallbackStoreRef.current = store;
-        saveFallbackMessages(store);
-        setMessages(nextList);
-        setChannelCounts(computeCounts(store));
-        bcRef.current?.postMessage({ type: "sync", messages: store });
+        const isLocal = transportRef.current === "local";
+        applyMessageCreated(channelId, msg, isLocal);
+
+        if (transportRef.current === "supabase" && rtChannelRef.current) {
+          await rtChannelRef.current.send({
+            type: "broadcast",
+            event: "message:created",
+            payload: { channelId, message: msg },
+          });
+          // Also persist to co-located Express memory if present (for refresh hydration)
+          if (expressApiBaseRef.current) {
+            void fetch(`${expressApiBaseRef.current}/discussion/messages`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: msg.id,
+                channelId,
+                body,
+                replyToId: replyTo?.id ?? null,
+                clientId: clientIdRef.current,
+                alias: profileRef.current.alias,
+                className: profileRef.current.className,
+                buddy: profileRef.current.buddy,
+              }),
+            }).catch(() => {});
+          }
+        } else if (isLocal) {
+          bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
+        }
+
         return true;
       } finally {
         setSending(false);
       }
     },
-    [],
+    [applyMessageCreated],
   );
 
-  const toggleReaction = useCallback((messageId: string, emoji: string) => {
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: "message:react",
-          channelId: activeChannelRef.current,
-          messageId,
-          emoji,
-        }),
-      );
-      return;
-    }
+  const toggleReaction = useCallback(
+    (messageId: string, emoji: string) => {
+      const channelId = activeChannelRef.current;
+      const ws = wsRef.current;
+      if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            type: "message:react",
+            channelId,
+            messageId,
+            emoji,
+          }),
+        );
+        return;
+      }
 
-    const store = { ...fallbackStoreRef.current };
-    const list = (store[activeChannelRef.current] || []).map((m) => {
-      if (m.id !== messageId) return m;
-      const reactions = { ...m.reactions };
+      if (transportRef.current === "sse" && expressApiBaseRef.current) {
+        void fetch(`${expressApiBaseRef.current}/discussion/react`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channelId,
+            messageId,
+            emoji,
+            clientId: clientIdRef.current,
+          }),
+        }).catch(() => {});
+        return;
+      }
+
+      const list = storeRef.current[channelId] || [];
+      const target = list.find((m) => m.id === messageId);
+      if (!target) return;
+
+      const reactions = { ...target.reactions };
       const current = reactions[emoji] || [];
       if (current.includes(clientIdRef.current)) {
         const next = current.filter((id) => id !== clientIdRef.current);
@@ -755,78 +1551,160 @@ export function useDiscordDiscussion() {
       } else {
         reactions[emoji] = [...current, clientIdRef.current];
       }
-      return { ...m, reactions };
-    });
-    store[activeChannelRef.current] = list;
-    fallbackStoreRef.current = store;
-    saveFallbackMessages(store);
-    setMessages(list);
-    bcRef.current?.postMessage({ type: "sync", messages: store });
-  }, []);
+      const updated: DiscordMessage = { ...target, reactions };
+      const isLocal = transportRef.current === "local";
+      applyMessageUpdated(channelId, updated, isLocal);
 
-  const togglePin = useCallback((messageId: string) => {
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: "message:pin",
-          channelId: activeChannelRef.current,
-          messageId,
-        }),
+      if (transportRef.current === "supabase" && rtChannelRef.current) {
+        void rtChannelRef.current.send({
+          type: "broadcast",
+          event: "message:updated",
+          payload: { channelId, message: updated },
+        });
+      } else if (isLocal) {
+        bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
+      }
+    },
+    [applyMessageUpdated],
+  );
+
+  const togglePin = useCallback(
+    (messageId: string) => {
+      const channelId = activeChannelRef.current;
+      const ws = wsRef.current;
+      if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            type: "message:pin",
+            channelId,
+            messageId,
+          }),
+        );
+        return;
+      }
+
+      if (transportRef.current === "sse" && expressApiBaseRef.current) {
+        void fetch(`${expressApiBaseRef.current}/discussion/pin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ channelId, messageId }),
+        }).catch(() => {});
+        return;
+      }
+
+      const list = storeRef.current[channelId] || [];
+      const target = list.find((m) => m.id === messageId);
+      if (!target) return;
+
+      const updated: DiscordMessage = { ...target, pinned: !target.pinned };
+      const isLocal = transportRef.current === "local";
+      applyMessageUpdated(channelId, updated, isLocal);
+
+      if (transportRef.current === "supabase" && rtChannelRef.current) {
+        void rtChannelRef.current.send({
+          type: "broadcast",
+          event: "message:updated",
+          payload: { channelId, message: updated },
+        });
+      } else if (isLocal) {
+        bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
+      }
+    },
+    [applyMessageUpdated],
+  );
+
+  const deleteMessage = useCallback(
+    (messageId: string) => {
+      const channelId = activeChannelRef.current;
+      const ws = wsRef.current;
+      if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(
+          JSON.stringify({
+            type: "message:delete",
+            channelId,
+            messageId,
+          }),
+        );
+        return;
+      }
+
+      if (transportRef.current === "sse" && expressApiBaseRef.current) {
+        void fetch(`${expressApiBaseRef.current}/discussion/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            channelId,
+            messageId,
+            clientId: clientIdRef.current,
+          }),
+        }).catch(() => {});
+        return;
+      }
+
+      const list = storeRef.current[channelId] || [];
+      const target = list.find(
+        (m) => m.id === messageId && m.authorId === clientIdRef.current,
       );
-      return;
-    }
+      if (!target) return;
 
-    const store = { ...fallbackStoreRef.current };
-    const list = (store[activeChannelRef.current] || []).map((m) =>
-      m.id === messageId ? { ...m, pinned: !m.pinned } : m,
-    );
-    store[activeChannelRef.current] = list;
-    fallbackStoreRef.current = store;
-    saveFallbackMessages(store);
-    setMessages(list);
-    bcRef.current?.postMessage({ type: "sync", messages: store });
-  }, []);
+      const isLocal = transportRef.current === "local";
+      applyMessageDeleted(channelId, messageId, isLocal);
 
-  const deleteMessage = useCallback((messageId: string) => {
-    const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(
-        JSON.stringify({
-          type: "message:delete",
-          channelId: activeChannelRef.current,
-          messageId,
-        }),
-      );
-      return;
-    }
-
-    const store = { ...fallbackStoreRef.current };
-    const list = (store[activeChannelRef.current] || []).filter(
-      (m) => !(m.id === messageId && m.authorId === clientIdRef.current),
-    );
-    store[activeChannelRef.current] = list;
-    fallbackStoreRef.current = store;
-    saveFallbackMessages(store);
-    setMessages(list);
-    setChannelCounts(computeCounts(store));
-    bcRef.current?.postMessage({ type: "sync", messages: store });
-  }, []);
+      if (transportRef.current === "supabase" && rtChannelRef.current) {
+        void rtChannelRef.current.send({
+          type: "broadcast",
+          event: "message:deleted",
+          payload: { channelId, messageId },
+        });
+      } else if (isLocal) {
+        bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
+      }
+    },
+    [applyMessageDeleted],
+  );
 
   const reportMessage = useCallback((messageId: string) => {
+    const channelId = activeChannelRef.current;
     const ws = wsRef.current;
-    if (ws && ws.readyState === WebSocket.OPEN) {
+    if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
         JSON.stringify({
           type: "message:report",
-          channelId: activeChannelRef.current,
+          channelId,
           messageId,
         }),
       );
       return;
     }
+
+    if (expressApiBaseRef.current) {
+      void fetch(`${expressApiBaseRef.current}/discussion/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channelId, messageId }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data: { notice?: string; removed?: boolean } | null) => {
+          if (data?.removed) {
+            applyMessageDeleted(channelId, messageId, false);
+            if (transportRef.current === "supabase" && rtChannelRef.current) {
+              void rtChannelRef.current.send({
+                type: "broadcast",
+                event: "message:deleted",
+                payload: { channelId, messageId },
+              });
+            }
+          }
+          if (data?.notice) setNotice(data.notice);
+        })
+        .catch(() => {
+          setNotice("Đã ghi nhận báo cáo để hệ thống kiểm duyệt rà soát.");
+        });
+      return;
+    }
+
     setNotice("Đã ghi nhận báo cáo để hệ thống kiểm duyệt rà soát.");
-  }, []);
+  }, [applyMessageDeleted]);
 
   const clearRejection = useCallback(() => setRejection(null), []);
   const clearNotice = useCallback(() => setNotice(""), []);
@@ -845,6 +1723,7 @@ export function useDiscordDiscussion() {
     members,
     onlineCount,
     connectionState,
+    transport,
     moderationStatus,
     moderationLog,
     typingNames: Object.values(typingUsers),

@@ -1,7 +1,10 @@
 import crypto from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { Server } from "node:http";
-import express, { type Router } from "express";
+import express, {
+  type Response as ExpressResponse,
+  type Router,
+} from "express";
 import { WebSocket, WebSocketServer } from "ws";
 import {
   DEFAULT_MODERATION_MODEL,
@@ -45,7 +48,9 @@ const MAX_MODERATION_LOG = 40;
 const MIN_SEND_INTERVAL_MS = 1200;
 
 interface ConnectedClient {
-  ws: WebSocket;
+  ws?: WebSocket;
+  sse?: ExpressResponse;
+  isAlive: boolean;
   presence: StudentPresence;
   lastSendAt: number;
   lastTypingAt: number;
@@ -205,6 +210,15 @@ export class DiscussionHub {
     return result;
   }
 
+  private sendToClient(client: ConnectedClient, payload: unknown): void {
+    const serialized = JSON.stringify(payload);
+    if (client.ws && client.ws.readyState === WebSocket.OPEN) {
+      client.ws.send(serialized);
+    } else if (client.sse && !client.sse.writableEnded) {
+      client.sse.write(`data: ${serialized}\n\n`);
+    }
+  }
+
   private send(ws: WebSocket, payload: unknown): void {
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(payload));
@@ -215,8 +229,10 @@ export class DiscussionHub {
     const serialized = JSON.stringify(payload);
     for (const [id, client] of this.clients) {
       if (excludeClientId && id === excludeClientId) continue;
-      if (client.ws.readyState === WebSocket.OPEN) {
+      if (client.ws && client.ws.readyState === WebSocket.OPEN) {
         client.ws.send(serialized);
+      } else if (client.sse && !client.sse.writableEnded) {
+        client.sse.write(`data: ${serialized}\n\n`);
       }
     }
   }
@@ -241,6 +257,7 @@ export class DiscussionHub {
     const clientId = crypto.randomUUID();
     const client: ConnectedClient = {
       ws,
+      isAlive: true,
       presence: {
         clientId,
         alias: "Học sinh",
@@ -253,6 +270,10 @@ export class DiscussionHub {
       lastTypingAt: 0,
     };
     this.clients.set(clientId, client);
+
+    ws.on("pong", () => {
+      client.isAlive = true;
+    });
 
     this.send(ws, {
       type: "init",
@@ -290,7 +311,7 @@ export class DiscussionHub {
     const client = this.clients.get(clientId);
     if (!client) return;
     if (rawString.length > 8192) {
-      this.send(client.ws, {
+      this.sendToClient(client, {
         type: "error",
         message: "Dữ liệu gửi lên vượt quá giới hạn cho phép.",
       });
@@ -328,7 +349,7 @@ export class DiscussionHub {
             ? event.channelId
             : "tu-hoc";
         client.presence.channelId = channelId;
-        this.send(client.ws, {
+        this.sendToClient(client, {
           type: "channel:sync",
           channelId,
           messages: this.getChannelMessages(channelId),
@@ -362,7 +383,7 @@ export class DiscussionHub {
       case "message:send": {
         const now = Date.now();
         if (now - client.lastSendAt < MIN_SEND_INTERVAL_MS) {
-          this.send(client.ws, {
+          this.sendToClient(client, {
             type: "message:rejected",
             reason: "Bạn gửi hơi nhanh. Vui lòng đợi 1 giây rồi gửi tiếp.",
             category: "spam",
@@ -390,7 +411,7 @@ export class DiscussionHub {
         this.broadcastModerationMeta();
 
         if (modResult.decision === "block") {
-          this.send(client.ws, {
+          this.sendToClient(client, {
             type: "message:rejected",
             reason: modResult.reason,
             category: modResult.category,
@@ -551,13 +572,13 @@ export class DiscussionHub {
             messageId,
             channelCounts: this.getChannelCounts(),
           });
-          this.send(client.ws, {
+          this.sendToClient(client, {
             type: "notice",
             message:
               "Hệ thống kiểm duyệt đã xác nhận báo cáo và gỡ tin nhắn vi phạm.",
           });
         } else {
-          this.send(client.ws, {
+          this.sendToClient(client, {
             type: "notice",
             message:
               "Đã chuyển tin nhắn cho hệ thống kiểm duyệt kiểm tra lại. Cảm ơn bạn đã giữ phòng an toàn.",
@@ -629,6 +650,388 @@ export class DiscussionHub {
       res.json(result);
     });
 
+    // Server-Sent Events stream (real-time fallback when WS upgrade is blocked by proxy)
+    router.get("/discussion/events", (req, res) => {
+      const requestedId =
+        typeof req.query.clientId === "string" &&
+        /^[A-Za-z0-9_-]{6,64}$/.test(req.query.clientId)
+          ? req.query.clientId
+          : crypto.randomUUID();
+      const channelId =
+        typeof req.query.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(req.query.channelId)
+          ? req.query.channelId
+          : "tu-hoc";
+
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.flushHeaders?.();
+
+      const client: ConnectedClient = {
+        sse: res,
+        isAlive: true,
+        presence: {
+          clientId: requestedId,
+          alias: sanitizeAlias(req.query.alias, "Học sinh"),
+          className: sanitizeClass(req.query.className),
+          buddy: sanitizeBuddy(req.query.buddy),
+          status: sanitizeStatus(req.query.status),
+          channelId,
+        },
+        lastSendAt: 0,
+        lastTypingAt: 0,
+      };
+      this.clients.set(requestedId, client);
+
+      this.sendToClient(client, {
+        type: "init",
+        clientId: requestedId,
+        channels: DISCORD_CHANNELS,
+        activeChannelId: channelId,
+        messages: this.getChannelMessages(channelId),
+        channelCounts: this.getChannelCounts(),
+        members: this.getPresenceList(),
+        onlineCount: this.clients.size,
+        moderationStatus: this.getModerationStatus(),
+        moderationLog: this.moderationLog.slice(0, 15),
+      });
+      this.broadcastPresence();
+
+      const keepAlive = setInterval(() => {
+        if (res.writableEnded) {
+          clearInterval(keepAlive);
+          return;
+        }
+        res.write(": keepalive\n\n");
+      }, 15_000);
+
+      req.on("close", () => {
+        clearInterval(keepAlive);
+        if (this.clients.get(requestedId)?.sse === res) {
+          this.clients.delete(requestedId);
+          this.broadcastPresence();
+        }
+      });
+    });
+
+    // Full snapshot state endpoint for initial hydration / proxy fallback
+    router.get("/discussion/state", (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const channelId =
+        typeof req.query.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(req.query.channelId)
+          ? req.query.channelId
+          : "tu-hoc";
+      res.json({
+        channelId,
+        messages: this.getChannelMessages(channelId),
+        messagesByChannel: this.messagesByChannel,
+        channelCounts: this.getChannelCounts(),
+        members: this.getPresenceList(),
+        onlineCount: this.clients.size,
+        moderationStatus: this.getModerationStatus(),
+        moderationLog: this.moderationLog.slice(0, 15),
+      });
+    });
+
+    router.post("/discussion/messages", async (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const ip = req.ip || "unknown";
+      if (!this.checkApiRateLimit(ip)) {
+        res.status(429).json({
+          ok: false,
+          reason: "Bạn gửi hơi nhanh. Vui lòng đợi ít giây rồi thử lại.",
+          category: "spam",
+          engine: "rules",
+        });
+        return;
+      }
+
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const channelId =
+        typeof payload.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(payload.channelId)
+          ? payload.channelId
+          : "tu-hoc";
+      const body = normalizeMessageText(
+        typeof payload.body === "string" ? payload.body : "",
+      );
+      const authorId =
+        typeof payload.clientId === "string" &&
+        /^[A-Za-z0-9_-]{4,64}$/.test(payload.clientId)
+          ? payload.clientId
+          : crypto.randomUUID();
+      const alias = sanitizeAlias(payload.alias, "Học sinh");
+      const className = sanitizeClass(payload.className);
+      const buddy = sanitizeBuddy(payload.buddy);
+
+      const modResult = await this.runModeration(body, channelId, alias);
+      this.broadcastModerationMeta();
+      if (modResult.decision === "block") {
+        res.status(422).json({
+          ok: false,
+          reason: modResult.reason,
+          category: modResult.category,
+          engine: modResult.engine,
+          model: modResult.model,
+        });
+        return;
+      }
+
+      const list = this.messagesByChannel[channelId] || [];
+      const incomingId =
+        typeof payload.id === "string" &&
+        /^[A-Za-z0-9_-]{8,64}$/.test(payload.id)
+          ? payload.id
+          : crypto.randomUUID();
+
+      const existing = list.find((m) => m.id === incomingId);
+      if (existing) {
+        res.json({
+          ok: true,
+          message: existing,
+          channelCounts: this.getChannelCounts(),
+          moderationStatus: this.getModerationStatus(),
+        });
+        return;
+      }
+
+      let replyTo: DiscordMessage["replyTo"] = null;
+      if (typeof payload.replyToId === "string" && payload.replyToId) {
+        const target = list.find((m) => m.id === payload.replyToId);
+        if (target) {
+          replyTo = {
+            id: target.id,
+            alias: target.alias,
+            excerpt: target.body.slice(0, 96),
+          };
+        }
+      }
+
+      const message: DiscordMessage = {
+        id: incomingId,
+        channelId,
+        authorId,
+        alias,
+        className,
+        buddy,
+        body,
+        createdAt: new Date().toISOString(),
+        pinned: false,
+        replyTo,
+        reactions: {},
+        moderation: {
+          engine: modResult.engine,
+          category: modResult.category,
+          label:
+            modResult.engine === "groq"
+              ? "Groq AI đã duyệt"
+              : "Đã kiểm duyệt",
+        },
+      };
+
+      list.push(message);
+      if (list.length > MAX_MESSAGES_PER_CHANNEL) {
+        list.splice(0, list.length - MAX_MESSAGES_PER_CHANNEL);
+      }
+      this.messagesByChannel[channelId] = list;
+
+      this.broadcastAll({
+        type: "message:created",
+        channelId,
+        message,
+        channelCounts: this.getChannelCounts(),
+      });
+
+      res.json({
+        ok: true,
+        message,
+        channelCounts: this.getChannelCounts(),
+        moderationStatus: this.getModerationStatus(),
+      });
+    });
+
+    router.post("/discussion/react", (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const channelId =
+        typeof payload.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(payload.channelId)
+          ? payload.channelId
+          : "tu-hoc";
+      const messageId =
+        typeof payload.messageId === "string" ? payload.messageId : "";
+      const emoji = typeof payload.emoji === "string" ? payload.emoji : "";
+      const actorId =
+        typeof payload.clientId === "string" && payload.clientId
+          ? payload.clientId.slice(0, 64)
+          : "";
+      if (!messageId || !actorId || !VALID_REACTIONS.has(emoji)) {
+        res.status(400).json({ ok: false });
+        return;
+      }
+      const list = this.messagesByChannel[channelId] || [];
+      const msg = list.find((m) => m.id === messageId);
+      if (!msg) {
+        res.status(404).json({ ok: false });
+        return;
+      }
+      const current = msg.reactions[emoji] || [];
+      if (current.includes(actorId)) {
+        msg.reactions[emoji] = current.filter((id) => id !== actorId);
+        if (msg.reactions[emoji].length === 0) delete msg.reactions[emoji];
+      } else {
+        msg.reactions[emoji] = [...current, actorId];
+      }
+      this.broadcastAll({ type: "message:updated", channelId, message: msg });
+      res.json({ ok: true, message: msg });
+    });
+
+    router.post("/discussion/pin", (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const channelId =
+        typeof payload.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(payload.channelId)
+          ? payload.channelId
+          : "tu-hoc";
+      const messageId =
+        typeof payload.messageId === "string" ? payload.messageId : "";
+      const list = this.messagesByChannel[channelId] || [];
+      const msg = list.find((m) => m.id === messageId);
+      if (!msg) {
+        res.status(404).json({ ok: false });
+        return;
+      }
+      msg.pinned = !msg.pinned;
+      this.broadcastAll({ type: "message:updated", channelId, message: msg });
+      res.json({ ok: true, message: msg });
+    });
+
+    router.post("/discussion/delete", (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const channelId =
+        typeof payload.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(payload.channelId)
+          ? payload.channelId
+          : "tu-hoc";
+      const messageId =
+        typeof payload.messageId === "string" ? payload.messageId : "";
+      const actorId =
+        typeof payload.clientId === "string" ? payload.clientId : "";
+      const list = this.messagesByChannel[channelId] || [];
+      const idx = list.findIndex(
+        (m) => m.id === messageId && m.authorId === actorId,
+      );
+      if (idx < 0) {
+        res.status(404).json({ ok: false });
+        return;
+      }
+      list.splice(idx, 1);
+      this.broadcastAll({
+        type: "message:deleted",
+        channelId,
+        messageId,
+        channelCounts: this.getChannelCounts(),
+      });
+      res.json({ ok: true, channelCounts: this.getChannelCounts() });
+    });
+
+    router.post("/discussion/report", async (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const channelId =
+        typeof payload.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(payload.channelId)
+          ? payload.channelId
+          : "tu-hoc";
+      const messageId =
+        typeof payload.messageId === "string" ? payload.messageId : "";
+      const list = this.messagesByChannel[channelId] || [];
+      const idx = list.findIndex((m) => m.id === messageId);
+      if (idx < 0) {
+        res.status(404).json({ ok: false });
+        return;
+      }
+      const target = list[idx];
+      const recheck = await this.runModeration(
+        target.body,
+        channelId,
+        `Báo cáo · ${target.alias}`,
+      );
+      this.broadcastModerationMeta();
+      if (
+        recheck.decision === "block" &&
+        !target.authorId.startsWith("system-")
+      ) {
+        list.splice(idx, 1);
+        this.broadcastAll({
+          type: "message:deleted",
+          channelId,
+          messageId,
+          channelCounts: this.getChannelCounts(),
+        });
+        res.json({
+          ok: true,
+          removed: true,
+          notice:
+            "Hệ thống kiểm duyệt đã xác nhận báo cáo và gỡ tin nhắn vi phạm.",
+        });
+        return;
+      }
+      res.json({
+        ok: true,
+        removed: false,
+        notice:
+          "Đã chuyển tin nhắn cho hệ thống kiểm duyệt kiểm tra lại. Cảm ơn bạn đã giữ phòng an toàn.",
+      });
+    });
+
+    router.post("/discussion/profile", (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const clientId =
+        typeof payload.clientId === "string" ? payload.clientId : "";
+      const client = this.clients.get(clientId);
+      if (client) {
+        client.presence = {
+          ...client.presence,
+          alias: sanitizeAlias(payload.alias, client.presence.alias),
+          className: sanitizeClass(payload.className),
+          buddy: sanitizeBuddy(payload.buddy),
+          status: sanitizeStatus(payload.status),
+          channelId:
+            typeof payload.channelId === "string" &&
+            VALID_CHANNEL_IDS.has(payload.channelId)
+              ? payload.channelId
+              : client.presence.channelId,
+        };
+        this.broadcastPresence();
+      }
+      res.json({ ok: true });
+    });
+
+    router.post("/discussion/typing", (req, res) => {
+      res.setHeader("Cache-Control", "no-store");
+      const payload = (req.body || {}) as Record<string, unknown>;
+      const clientId =
+        typeof payload.clientId === "string" ? payload.clientId : "";
+      const channelId =
+        typeof payload.channelId === "string" &&
+        VALID_CHANNEL_IDS.has(payload.channelId)
+          ? payload.channelId
+          : "tu-hoc";
+      const alias = sanitizeAlias(payload.alias, "Học sinh");
+      this.broadcastAll(
+        { type: "typing", channelId, clientId, alias },
+        clientId || undefined,
+      );
+      res.json({ ok: true });
+    });
+
     return router;
   }
 
@@ -659,6 +1062,29 @@ export class DiscussionHub {
 
     wss.on("connection", (ws, req) => {
       this.handleConnection(ws, req);
+    });
+
+    // Heartbeat to keep WebSockets alive through Cloud Run / reverse proxies
+    const heartbeat = setInterval(() => {
+      for (const [id, client] of this.clients) {
+        if (!client.ws) continue;
+        if (!client.isAlive) {
+          client.ws.terminate();
+          this.clients.delete(id);
+          this.broadcastPresence();
+          continue;
+        }
+        client.isAlive = false;
+        try {
+          client.ws.ping();
+        } catch {
+          /* ignore */
+        }
+      }
+    }, 25_000);
+
+    wss.on("close", () => {
+      clearInterval(heartbeat);
     });
 
     return wss;

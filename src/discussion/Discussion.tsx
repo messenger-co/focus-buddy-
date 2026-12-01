@@ -314,7 +314,7 @@ export default function Discussion({
       ? "Kết nối trực tuyến"
       : connectionState === "connecting"
         ? "Đang kết nối…"
-        : "Đồng bộ trình duyệt";
+        : "Chế độ ngoại tuyến";
 
   const automodLabel = moderationStatus.groqConfigured
     ? `Groq AI · ${moderationStatus.model}`

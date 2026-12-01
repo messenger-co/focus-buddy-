@@ -243,7 +243,27 @@ export async function handleModerateRequest(
     );
   }
 
+  const isLlamaGuard = /llama-guard/i.test(env.GROQ_MODERATION_MODEL);
+
   try {
+    const upstreamBody = isLlamaGuard
+      ? {
+          model: env.GROQ_MODERATION_MODEL,
+          temperature: 0,
+          max_tokens: 48,
+          messages: [{ role: "user", content: text }],
+        }
+      : {
+          model: env.GROQ_MODERATION_MODEL,
+          temperature: 0,
+          max_tokens: 180,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: JSON.stringify({ channel, message: text }) },
+          ],
+        };
+
     const upstream = await fetcher(
       "https://api.groq.com/openai/v1/chat/completions",
       {
@@ -254,16 +274,7 @@ export async function handleModerateRequest(
           "Content-Type": "application/json",
           "User-Agent": "FocusBuddy-AutoMod/1.0",
         },
-        body: JSON.stringify({
-          model: env.GROQ_MODERATION_MODEL,
-          temperature: 0,
-          max_tokens: 180,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: JSON.stringify({ channel, message: text }) },
-          ],
-        }),
+        body: JSON.stringify(upstreamBody),
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
     );
@@ -280,6 +291,42 @@ export async function handleModerateRequest(
       choices?: { message?: { content?: string } }[];
     };
     const content = data.choices?.[0]?.message?.content?.trim() || "";
+
+    if (isLlamaGuard) {
+      const lower = content.toLowerCase();
+      if (lower.startsWith("safe")) {
+        return jsonResponse(
+          {
+            decision: "allow",
+            category: "safe",
+            reason: "Đã qua kiểm duyệt Groq AI.",
+            engine: "groq",
+            model: env.GROQ_MODERATION_MODEL,
+          },
+          200,
+          headers,
+        );
+      }
+      if (lower.startsWith("unsafe")) {
+        const category = /s7\b/i.test(content)
+          ? "personal_info"
+          : /s10\b/i.test(content)
+            ? "harassment"
+            : "unsafe_content";
+        return jsonResponse(
+          {
+            decision: "block",
+            category,
+            reason: "Groq AI AutoMod đánh giá nội dung chưa phù hợp với môi trường học đường.",
+            engine: "groq",
+            model: env.GROQ_MODERATION_MODEL,
+          },
+          200,
+          headers,
+        );
+      }
+    }
+
     const start = content.indexOf("{");
     const end = content.lastIndexOf("}");
     if (start < 0 || end <= start) {
