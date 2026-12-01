@@ -7,7 +7,10 @@ Học cùng một bạn nhỏ biết đọc sách, nhảy và ăn mừng khi b�
 - **Trò chơi** có thử thách nhảy đảo, lượn qua vòng, vượt suối, giải đố hang băng, nhảy theo nhạc, luyện gõ, săn kho báu và nhiều hoạt động khác. Trong **[Đường ray đom đóm](https://messenger-co.github.io/focus-buddy-/#/tro-choi/duong-ray)**, xoay các mảnh ray để đưa tàu Buddy qua đủ đèn rồi về ga qua sáu chặng. Kệ trò chơi hỗ trợ tìm không dấu và lọc theo nhóm. Mở một trò và chọn **Ghim trò này** để lưu vào danh sách riêng trên thiết bị. Các trò theo chặng lưu kỷ lục riêng. Phòng 3D có năm trò, camera xoay và chế độ bản đồ 2D.
 - **Bảo vệ dữ liệu**: Trong **Cài đặt & tài khoản → Sao lưu & chuyển thiết bị**, bạn có thể xuất JSON chứa tiến trình Buddy, cài đặt tập trung, điểm các màn chơi (kể cả mã có dấu `/`), tranh/khu vườn/phòng nhỏ tự tạo, **phòng học 3D** (`fb3-study-room`), nhật ký và YouTube Music. Trước khi nhập, trang hiển thị số mục theo danh mục, số mục sẽ bị ghi đè và xác nhận riêng. Tệp định dạng phiên bản 1 vẫn được hỗ trợ; chỉ các khóa dữ liệu cục bộ đã được kiểm tra mới được nhập. Không xuất mã đăng nhập/phiên xác thực; lịch sử AI chỉ xuất/nhập nếu bạn chọn. Tệp có thể chứa ghi chú cá nhân nên **không đăng công khai**. Tính năng này chỉ phục hồi dữ liệu `localStorage`, không sao chép tài khoản Supabase và không thay thế dữ liệu lưu trên máy chủ.
 - **Cập nhật và ngoại tuyến**: Service worker trên GitHub Pages định danh phiên bản bằng **nội dung thực tế của các tài nguyên bản dựng**, không chỉ tên tệp. Nếu phát hiện bộ nhớ đệm được cập nhật, trang thông báo để người dùng **chủ động** tải lại sau khi lưu công việc, không tự ngắt phiên tập trung. Mất mạng hoặc không kiểm tra được cập nhật đều có trạng thái riêng. Trong Cài đặt vẫn có nút **Kiểm tra cập nhật**.
-- **Trợ lý** có 11 chế độ học, hỗ trợ trả lời bằng tiếng Việt hoặc tiếng Anh, dừng tạo câu trả lời và tùy chọn lưu lịch sử trên thiết bị. Groq chạy mô hình `openai/gpt-oss-120b` sau Supabase Edge Function. Phần điều hướng có tùy chọn tiếng Anh. Một số học liệu và trò chơi dùng tiếng Việt.
+- **Trợ lý** có 11 chế độ học, hỗ trợ trả lời bằng tiếng Việt hoặc tiếng Anh, dừng tạo câu trả lời và tùy chọn lưu lịch sử trên thiết bị. Groq chạy mô hình `openai/gpt-oss-120b` sau Supabase Edge Function. Câu trả lời hiển thị bảng, trích dẫn và khối mã. Trước khi gửi, ứng dụng nhắc học sinh xóa số điện thoại hoặc email. Nếu phiên khách hết hạn, trợ lý tự tạo phiên mới và gửi lại một lần.
+- **Thông báo hết giờ** (tùy chọn) trong trang Giờ tập trung: chuông và thông báo hệ thống khi hết phiên học hoặc giờ nghỉ, kể cả khi bạn đang ở trang khác hoặc thẻ khác.
+- **Tiếng Anh**: toàn bộ giao diện, văn bản động (điểm, thời gian, kết quả chặng, lỗi) và nội dung trò chơi (câu đố, câu gõ phím, tục ngữ tiếng Anh, thử thách 20 phút) đều có bản tiếng Anh. Bài tập về từ tiếng Việt vẫn giữ nguyên từ tiếng Việt.
+- **Phòng thảo luận** kiểm tra lại mọi tin nhận từ thiết bị khác (không giả danh hệ thống, không sửa lời người khác, giới hạn tốc độ gửi). Nút báo cáo ẩn tin và các tin khác của người đó trên thiết bị của bạn, có nút hoàn tác.
 - **Phòng học sinh** mở sẵn các đề tự học. Khi phòng mở, vào **Cài đặt & tài khoản** để nhận liên kết đăng nhập qua email. Bạn học chỉ thấy biệt danh. Để tổ chức thảo luận trực tuyến, quản trị viên triển khai migration, phân công kiểm duyệt và mở dịch vụ theo hướng dẫn Supabase.
 
 ### Đồ họa Winter Front
@@ -31,9 +34,20 @@ If the page says **Supabase is not configured**, the GitHub Pages build is missi
 
 The workflow `.github/workflows/deploy.yml` reads these repository variables during `npm run build`. Trigger a fresh GitHub Pages deployment after saving them. **Never put a `service_role`, secret API key, password, access token or Groq key in a `VITE_` variable or commit it to the repository.** The online discussion feature separately requires the Supabase room migrations, a verified email account, moderator setup, and the administrator-controlled `enabled` setting described in `supabase/README.md`.
 
+### Cập nhật Edge Function (cần quản trị viên)
+
+Bản này sửa cách gọi Groq cho `openai/gpt-oss-120b`: mô hình GPT-OSS không nhận tham số `reasoning_format`, nên hàm `chat` nay dùng `include_reasoning: false` và `max_completion_tokens`. `ALLOWED_ORIGIN` có thể ghi nhiều nguồn, cách nhau bằng dấu phẩy (ví dụ `https://messenger-co.github.io,http://localhost:5173`). Thay đổi chỉ có hiệu lực sau khi quản trị viên triển khai lại hai hàm:
+
+```sh
+supabase functions deploy chat --project-ref lrihuhrfsnmkwcvouudd
+supabase functions deploy moderate --project-ref lrihuhrfsnmkwcvouudd
+```
+
+Sau đó vào **Cài đặt & tài khoản → Kết nối lại Supabase**: trang báo cả trạng thái máy chủ lẫn trạng thái trợ lý AI.
+
 ## Chạy tại máy
 
-Dùng Node.js 22.12 trở lên. Từ thư mục gốc, chạy các lệnh sau.
+Dùng Node.js 22.12 trở lên (`npm start` chạy `server.ts` bằng `--experimental-strip-types`). Từ thư mục gốc, chạy các lệnh sau.
 
 ```sh
 npm ci
