@@ -1,4 +1,4 @@
-export const DEFAULT_MODERATION_MODEL = "llama-3.3-70b-versatile";
+export const DEFAULT_MODERATION_MODEL = "meta-llama/llama-guard-4-12b";
 
 export interface ModerateEnv {
   SUPABASE_URL: string;
@@ -63,17 +63,38 @@ const VALID_CATEGORIES = new Set([
   "unsafe_content",
 ]);
 
+function parseAllowedOrigins(raw: string): string[] {
+  const parts = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return [];
+  const valid: string[] = [];
+  for (const part of parts) {
+    const parsed = new URL(part);
+    const local =
+      parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    if (
+      parsed.origin !== part ||
+      parsed.username ||
+      parsed.password ||
+      !(parsed.protocol === "https:" || (local && parsed.protocol === "http:"))
+    ) {
+      return [];
+    }
+    valid.push(parsed.origin);
+  }
+  return valid;
+}
+
 function configured(env: ModerateEnv): boolean {
   try {
     const supabase = new URL(env.SUPABASE_URL);
-    const origin = new URL(env.ALLOWED_ORIGIN);
-    const local =
-      origin.hostname === "localhost" || origin.hostname === "127.0.0.1";
+    const allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGIN);
     return (
       supabase.protocol === "https:" &&
       !/YOUR_PROJECT/i.test(env.SUPABASE_URL) &&
-      origin.origin === env.ALLOWED_ORIGIN &&
-      (origin.protocol === "https:" || (local && origin.protocol === "http:")) &&
+      allowedOrigins.length > 0 &&
       !!env.SUPABASE_PUBLISHABLE_KEY &&
       !env.SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_") &&
       !!env.GROQ_MODERATION_API_KEY &&
@@ -92,7 +113,13 @@ function headersFor(origin: string | null, env: ModerateEnv): Headers {
     "X-Content-Type-Options": "nosniff",
     Vary: "Origin",
   });
-  if (origin && origin === env.ALLOWED_ORIGIN) {
+  let allowedOrigins: string[] = [];
+  try {
+    allowedOrigins = parseAllowedOrigins(env.ALLOWED_ORIGIN);
+  } catch {
+    allowedOrigins = [];
+  }
+  if (origin && allowedOrigins.includes(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
@@ -250,13 +277,13 @@ export async function handleModerateRequest(
       ? {
           model: env.GROQ_MODERATION_MODEL,
           temperature: 0,
-          max_tokens: 48,
+          max_completion_tokens: 48,
           messages: [{ role: "user", content: text }],
         }
       : {
           model: env.GROQ_MODERATION_MODEL,
           temperature: 0,
-          max_tokens: 180,
+          max_completion_tokens: 180,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: SYSTEM_PROMPT },

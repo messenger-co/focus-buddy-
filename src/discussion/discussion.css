@@ -1060,6 +1060,13 @@
   margin: 0 0 8px 4px;
 }
 
+.dc-member-empty {
+  margin: 4px 6px 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dc-muted);
+}
+
 .dc-member-item {
   display: flex;
   align-items: center;

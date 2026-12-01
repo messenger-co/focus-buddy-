@@ -24,6 +24,7 @@ import {
   friendlyError,
   supabase,
 } from "./cloud";
+import { checkSupabaseConnection } from "./cloudHealth";
 
 import {
   elapsedMs,
@@ -582,11 +583,12 @@ export function useBuddy() {
   const [progress, setProgress] = useState<Progress>(() => readDemoProgress());
   const progressRef = useRef(progress);
   const [session, setSession] = useState<Session | null>(null);
+  const [cloudConnected, setCloudConnected] = useState<boolean>(false);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
   const localOnly = useRef(false);
-  const mode = session ? ("online" as const) : ("demo" as const);
+  const mode = session || cloudConnected ? ("online" as const) : ("demo" as const);
 
   const update = useCallback((next: Progress) => {
     progressRef.current = next;
@@ -623,12 +625,23 @@ export function useBuddy() {
           );
         }
       });
+    // Non-blocking server health check so the header accurately shows live Supabase connectivity
+    if (cloudConfigured && typeof fetch === "function") {
+      void checkSupabaseConnection({ timeoutMs: 6000 })
+        .then((res) => {
+          if (!cancelled) setCloudConnected(res.serverReachable);
+        })
+        .catch(() => {
+          if (!cancelled) setCloudConnected(false);
+        });
+    }
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, next) => {
       if (cancelled) return;
       receivedAuthEvent = true;
       setSession(next);
+      if (next) setCloudConnected(true);
       setLoading(false);
     });
     return () => {
@@ -773,6 +786,8 @@ export function useBuddy() {
     progress,
     mode,
     cloudConfigured,
+    cloudConnected,
+    setCloudConnected,
     apiConfigured,
     loading,
     error,

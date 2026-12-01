@@ -143,12 +143,13 @@ function readFallbackMessages(): Record<string, DiscordMessage[]> {
         const merged: Record<string, DiscordMessage[]> = {};
         for (const ch of DISCORD_CHANNELS) {
           const list = Array.isArray(parsed[ch.id]) ? parsed[ch.id] : seed[ch.id];
-          merged[ch.id] = list.filter(
-            (m) =>
-              m.authorId.startsWith("system-") ||
-              m.id.startsWith("seed-") ||
-              runRuleModeration(m.body).decision === "allow",
-          );
+          merged[ch.id] = list.filter((m) => {
+            if (m.authorId === "system-automod") return false;
+            if (m.id.startsWith("seed-") && m.id !== "seed-rules-1") return false;
+            if (m.authorId.startsWith("seed-")) return false;
+            if (m.authorId.startsWith("system-")) return true;
+            return runRuleModeration(m.body).decision === "allow";
+          });
         }
         return merged;
       }
@@ -238,11 +239,13 @@ async function probeExpressBackend(): Promise<{
   return null;
 }
 
+let supabaseModerateUnavailable = false;
+
 async function moderateViaSupabaseEdge(
   text: string,
   channelId: string,
 ): Promise<ModerationResult | null> {
-  if (!apiConfigured || !supabase) return null;
+  if (!apiConfigured || !supabase || supabaseModerateUnavailable) return null;
   try {
     let { data } = await supabase.auth.getSession();
     if (!data.session) {
@@ -259,6 +262,10 @@ async function moderateViaSupabaseEdge(
       body: JSON.stringify({ text, channel: channelId }),
       signal: AbortSignal.timeout(8000),
     });
+    if (response.status === 404) {
+      supabaseModerateUnavailable = true;
+      return null;
+    }
     if (!response.ok) return null;
     const json = (await response.json()) as ModerationResult;
     if (json.decision === "allow" || json.decision === "block") {
@@ -292,19 +299,6 @@ async function moderateViaExpressApi(
   } catch {
     return null;
   }
-}
-
-function makeBotMember(modStatus: ModerationStatusInfo): StudentPresence {
-  return {
-    clientId: "system-automod",
-    alias: "Groq AutoMod",
-    className: modStatus.groqConfigured ? modStatus.model : "Bộ lọc an toàn",
-    buddy: "owl",
-    status: "focusing",
-    channelId: "noi-quy",
-    isBot: true,
-    roleLabel: modStatus.groqConfigured ? "Groq AI" : "AutoMod",
-  };
 }
 
 export function useDiscordDiscussion() {
@@ -464,8 +458,12 @@ export function useDiscordDiscussion() {
 
   const syncFallbackPresence = useCallback(() => {
     const p = profileRef.current;
+    if (!profileConfiguredRef.current || !p.alias) {
+      setMembers([]);
+      setOnlineCount(0);
+      return;
+    }
     setMembers([
-      makeBotMember(moderationStatusRef.current),
       {
         clientId: clientIdRef.current,
         alias: p.alias,
@@ -485,8 +483,9 @@ export function useDiscordDiscussion() {
       for (const [key, list] of Object.entries(rawState)) {
         if (!Array.isArray(list) || list.length === 0) continue;
         const latest = list[list.length - 1];
-        if (!latest || typeof latest.alias !== "string") continue;
+        if (!latest || typeof latest.alias !== "string" || latest.isBot) continue;
         const id = latest.clientId || key;
+        if (id === "system-automod") continue;
         byId.set(id, {
           clientId: id,
           alias: latest.alias,
@@ -516,7 +515,7 @@ export function useDiscordDiscussion() {
         });
       }
       const liveStudents = Array.from(byId.values());
-      setMembers([makeBotMember(moderationStatusRef.current), ...liveStudents]);
+      setMembers(liveStudents);
       setOnlineCount(liveStudents.length);
     },
     [],
@@ -908,9 +907,10 @@ export function useDiscordDiscussion() {
       });
 
       const isSafePeerMessage = (msg: DiscordMessage): boolean => {
-        if (msg.authorId.startsWith("system-") || msg.id.startsWith("seed-")) {
-          return true;
-        }
+        if (msg.authorId === "system-automod") return false;
+        if (msg.authorId.startsWith("seed-")) return false;
+        if (msg.id.startsWith("seed-") && msg.id !== "seed-rules-1") return false;
+        if (msg.authorId.startsWith("system-")) return true;
         return runRuleModeration(msg.body).decision === "allow";
       };
 

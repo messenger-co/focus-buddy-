@@ -64,13 +64,15 @@ export interface DiscussionEnv {
 export function readDiscussionEnv(): DiscussionEnv {
   // Strictly reads the SEPARATE Groq key dedicated to Discussion moderation.
   // Never falls back to GROQ_API_KEY (which belongs solely to the AI Tutor).
-  const apiKey = (process.env.GROQ_MODERATION_API_KEY || "").trim();
-  const model = (
+  const rawKey = (process.env.GROQ_MODERATION_API_KEY || "").trim();
+  const extractedKey = rawKey.match(/gsk_[A-Za-z0-9_-]{16,}/)?.[0] || rawKey;
+  const rawModel = (
     process.env.GROQ_MODERATION_MODEL || DEFAULT_MODERATION_MODEL
   ).trim();
+  const cleanedModel = rawModel.replace(/gsk_[A-Za-z0-9_-]+$/i, "").trim();
   return {
-    moderationApiKey: apiKey,
-    moderationModel: model || DEFAULT_MODERATION_MODEL,
+    moderationApiKey: extractedKey,
+    moderationModel: cleanedModel || DEFAULT_MODERATION_MODEL,
   };
 }
 
@@ -139,26 +141,7 @@ export class DiscussionHub {
   }
 
   public getPresenceList(): StudentPresence[] {
-    const env = this.getEnv();
-    const groqConfigured =
-      Boolean(env.moderationApiKey) &&
-      !env.moderationApiKey.startsWith("YOUR_");
-
-    const bot: StudentPresence = {
-      clientId: "system-automod",
-      alias: "Groq AutoMod",
-      className: groqConfigured ? env.moderationModel : "Bộ lọc an toàn",
-      buddy: "owl",
-      status: "focusing",
-      channelId: "noi-quy",
-      isBot: true,
-      roleLabel: groqConfigured ? "Groq AI" : "AutoMod",
-    };
-
-    const liveMembers = Array.from(this.clients.values()).map(
-      (c) => c.presence,
-    );
-    return [bot, ...liveMembers];
+    return Array.from(this.clients.values()).map((c) => c.presence);
   }
 
   public getChannelMessages(channelId: string): DiscordMessage[] {

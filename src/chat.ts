@@ -15,6 +15,17 @@ export const CHAT_MODEL = "openai/gpt-oss-120b";
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
 
+function sameOriginAiProxyUrl(suffix: "chat" | "chat/health"): string | null {
+  if (typeof window === "undefined") return null;
+  const host = window.location.hostname || "";
+  // On GitHub Pages static hosting there is no Express backend; call Supabase directly.
+  if (host.endsWith(".github.io") || !/^https?:$/.test(window.location.protocol)) {
+    return null;
+  }
+  const base = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
+  return `${base}/api/ai/${suffix}`;
+}
+
 /** Giữ ngữ cảnh gần nhất trong hạn mức của Edge Function, luôn giữ nguyên câu hỏi mới. */
 export function prepareChatMessages(
   messages: ChatMessage[],
@@ -164,16 +175,27 @@ export async function streamChat(
   }
   signal?.throwIfAborted();
   let response: Response;
+  const proxyChatUrl = sameOriginAiProxyUrl("chat");
+  const requestInit: RequestInit = {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${session.access_token}`,
+    },
+    body: JSON.stringify({ ...options, messages: preparedMessages }),
+    signal,
+  };
   try {
-    response = await fetch(`${apiBaseUrl}/chat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ ...options, messages: preparedMessages }),
-      signal,
-    });
+    if (proxyChatUrl) {
+      const proxied = await fetch(proxyChatUrl, requestInit);
+      if (proxied.status !== 404) {
+        response = proxied;
+      } else {
+        response = await fetch(`${apiBaseUrl}/chat`, requestInit);
+      }
+    } else {
+      response = await fetch(`${apiBaseUrl}/chat`, requestInit);
+    }
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new Error(
@@ -212,7 +234,7 @@ export async function streamChat(
 
 /** Kiểm tra chức năng đã triển khai trước khi hiển thị AI trực tuyến. */
 export async function getChatReadiness(
-  endpoint = apiConfigured ? `${apiBaseUrl}/chat/health` : "",
+  endpoint?: string,
   fetcher: typeof fetch = fetch,
 ): Promise<{
   ready: boolean;
@@ -220,15 +242,32 @@ export async function getChatReadiness(
   model?: string;
   studyModes?: boolean;
 }> {
-  if (!endpoint)
+  const defaultEndpoint = apiConfigured ? `${apiBaseUrl}/chat/health` : "";
+  const explicitEndpoint = endpoint !== undefined;
+  const targetEndpoint = explicitEndpoint ? endpoint : defaultEndpoint;
+  if (!targetEndpoint)
     return {
       ready: false,
       message: "Chưa kết nối dịch vụ AI. Các gợi ý ngoại tuyến vẫn dùng được.",
     };
   try {
-    const response = await fetcher(endpoint, {
-      signal: AbortSignal.timeout(10000),
-    });
+    const proxyUrl = !explicitEndpoint ? sameOriginAiProxyUrl("chat/health") : null;
+    let response: Response;
+    if (proxyUrl) {
+      const proxied = await fetcher(proxyUrl, {
+        signal: AbortSignal.timeout(10000),
+      });
+      response =
+        proxied.status !== 404
+          ? proxied
+          : await fetcher(targetEndpoint, {
+              signal: AbortSignal.timeout(10000),
+            });
+    } else {
+      response = await fetcher(targetEndpoint, {
+        signal: AbortSignal.timeout(10000),
+      });
+    }
     if (response.status === 404)
       return {
         ready: false,

@@ -97,12 +97,12 @@ export function cloudCheckText(result: CloudCheck, english: boolean): string {
       "Can't reach the Supabase server. Check your connection and project status, then retry. Your local progress is safe.",
     ],
     "online-no-account": [
-      "Đã kết nối Supabase! Bạn chưa đăng nhập. Trợ lý AI vẫn có thể dùng phiên khách; phòng thảo luận cần email đã xác minh.",
-      "Connected to Supabase! You're not signed in. The AI tutor can use guest access; live discussions need verified email.",
+      "Đã kết nối Supabase trực tuyến! Trợ lý AI và Phòng thảo luận đều đã sẵn sàng mà không cần đăng nhập email.",
+      "Connected to Supabase! Both the AI tutor and live discussion rooms are ready to use without email sign-in.",
     ],
     "online-guest": [
-      "Đã kết nối Supabase bằng phiên khách. Đăng nhập bằng email đã xác minh nếu muốn tham gia phòng thảo luận trực tuyến.",
-      "Connected to Supabase with a guest session. Sign in with a verified email to join live discussions.",
+      "Đã kết nối Supabase bằng phiên khách. Trợ lý AI và Phòng thảo luận đều đang hoạt động trực tuyến.",
+      "Connected to Supabase with a guest session. Both the AI tutor and live discussion rooms are active.",
     ],
     "online-account": [
       "Đã kết nối lại Supabase và xác minh phiên tài khoản thành công.",

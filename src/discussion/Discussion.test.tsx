@@ -61,6 +61,12 @@ describe("Discord-style discussion hub with entry profile gate & Groq moderation
     expect(screen.getByRole("heading", { name: "THCS Đồng Giao" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "bàn-tự-học" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /toán-học/ })).toBeTruthy();
+    // No bots or fake seeded student accounts appear in the room
+    fireEvent.click(screen.getByRole("button", { name: "Bật tắt danh sách thành viên" }));
+    expect(screen.queryByText("Groq AutoMod")).toBeNull();
+    expect(screen.queryByText(/KIỂM DUYỆT TỰ ĐỘNG/)).toBeNull();
+    expect(screen.queryByText("Minh 8A")).toBeNull();
+    expect(screen.getByText(/HỌC SINH TRỰC TUYẾN — 1/)).toBeTruthy();
   });
 
   it("switches channels and allows sending clean study messages", async () => {

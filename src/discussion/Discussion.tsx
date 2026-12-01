@@ -548,9 +548,8 @@ export default function Discussion({
     [messages],
   );
 
-  const botMembers = useMemo(() => members.filter((m) => m.isBot), [members]);
   const studentMembers = useMemo(
-    () => members.filter((m) => !m.isBot),
+    () => members.filter((m) => !m.isBot && m.clientId !== "system-automod"),
     [members],
   );
   const otherOnlineMembers = useMemo(
@@ -1230,46 +1229,37 @@ export default function Discussion({
             {rightTab === "members" ? (
               <div className="dc-members-pane">
                 <div className="dc-member-group">
-                  <h3>KIỂM DUYỆT TỰ ĐỘNG — {botMembers.length}</h3>
-                  {botMembers.map((m) => (
-                    <div key={m.clientId} className="dc-member-item is-bot">
-                      <div className="dc-avatar tone-emerald" aria-hidden="true">
-                        <ShieldCheck size={16} />
-                      </div>
-                      <div className="dc-member-info">
-                        <strong>{m.alias}</strong>
-                        <span>{m.roleLabel || "Groq AI"} · {m.className}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="dc-member-group">
-                  <h3>TRỰC TUYẾN — {studentMembers.length}</h3>
-                  {studentMembers.map((m) => {
-                    const isSelf = m.clientId === clientId;
-                    const ch = channels.find((c) => c.id === m.channelId);
-                    return (
-                      <div key={m.clientId} className="dc-member-item">
-                        <div
-                          className={`dc-avatar ${avatarTone(m.buddy)}`}
-                          aria-hidden="true"
-                        >
-                          {buddies[m.buddy] || "🦊"}
+                  <h3>HỌC SINH TRỰC TUYẾN — {studentMembers.length}</h3>
+                  {studentMembers.length === 0 ? (
+                    <p className="dc-member-empty">
+                      Chưa có bạn nào trong phòng. Hãy chọn tên để bắt đầu trao đổi!
+                    </p>
+                  ) : (
+                    studentMembers.map((m) => {
+                      const isSelf = m.clientId === clientId;
+                      const ch = channels.find((c) => c.id === m.channelId);
+                      return (
+                        <div key={m.clientId} className="dc-member-item">
+                          <div
+                            className={`dc-avatar ${avatarTone(m.buddy)}`}
+                            aria-hidden="true"
+                          >
+                            {buddies[m.buddy] || "🦊"}
+                          </div>
+                          <div className="dc-member-info">
+                            <strong>
+                              {m.alias}
+                              {isSelf ? " (Bạn)" : ""}
+                            </strong>
+                            <span>
+                              {m.className} · {STUDENT_STATUS_LABELS[m.status]}
+                            </span>
+                            {ch && <small>#{ch.slug}</small>}
+                          </div>
                         </div>
-                        <div className="dc-member-info">
-                          <strong>
-                            {m.alias}
-                            {isSelf ? " (Bạn)" : ""}
-                          </strong>
-                          <span>
-                            {m.className} · {STUDENT_STATUS_LABELS[m.status]}
-                          </span>
-                          {ch && <small>#{ch.slug}</small>}
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </div>
             ) : (
@@ -1278,7 +1268,7 @@ export default function Discussion({
                   <div className="dc-automod-card-head">
                     <ShieldCheck size={18} />
                     <div>
-                      <strong>Groq AutoMod</strong>
+                      <strong>Kiểm duyệt Groq AI</strong>
                       <span>
                         {moderationStatus.groqConfigured
                           ? `Đang chạy · ${moderationStatus.model}`

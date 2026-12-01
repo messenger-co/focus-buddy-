@@ -34,7 +34,7 @@ export interface ModerationResult {
   model?: string;
 }
 
-export const DEFAULT_MODERATION_MODEL = "llama-3.3-70b-versatile";
+export const DEFAULT_MODERATION_MODEL = "meta-llama/llama-guard-4-12b";
 export const FALLBACK_GROQ_CLASSIFIER_MODELS = [
   "llama-3.3-70b-versatile",
   "llama-3.1-8b-instant",
@@ -767,13 +767,13 @@ async function callGroqModerationModel(
     ? {
         model,
         temperature: 0,
-        max_tokens: 48,
+        max_completion_tokens: 48,
         messages: [{ role: "user", content: text }],
       }
     : {
         model,
         temperature: 0,
-        max_tokens: 180,
+        max_completion_tokens: 180,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: GROQ_MODERATION_SYSTEM_PROMPT },

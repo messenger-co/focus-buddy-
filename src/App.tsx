@@ -647,11 +647,21 @@ function App() {
                     <Globe size={15} />
                     <span>{language === "en" ? "EN" : "VI"}</span>
                   </button>
-                  <span
+                  <button
+                    type="button"
+                    onClick={openSettings}
                     className={`mode-tag ${buddy.mode === "online" ? "online" : ""}`}
+                    title={
+                      buddy.cloudConnected || buddy.mode === "online"
+                        ? "Đã kết nối máy chủ Supabase · Nhấn để kiểm tra chi tiết"
+                        : "Nhấn để kiểm tra kết nối máy chủ Supabase"
+                    }
                   >
-                    Lưu trên thiết bị
-                  </span>
+                    <span aria-hidden="true" />
+                    {buddy.cloudConnected || buddy.mode === "online"
+                      ? "Supabase trực tuyến"
+                      : "Lưu trên thiết bị"}
+                  </button>
                   <button
                     type="button"
                     className="masthead-account-btn"
@@ -2342,6 +2352,7 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
     try {
       const result = await checkSupabaseConnection();
       setConnection(result);
+      buddy.setCloudConnected(result.serverReachable);
     } finally {
       connectionInProgress.current = false;
       setCheckingCloud(false);
