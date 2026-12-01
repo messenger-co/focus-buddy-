@@ -133,7 +133,10 @@ try {
       stdio: ["pipe", "ignore", "pipe"],
     },
   );
-  await denied(guest, "fb_room_join", room);
+  // Since 202611250001_guest_discussion_access, guest sessions may join
+  // public rooms once they are open, but never moderate.
+  await call(guest, "fb_room_join", room);
+  await denied(guest, "fb_moderate", { p_message: randomUUID(), p_action: "approve" });
   await call(author.client, "fb_room_join", room);
   const topic = "focus-buddy-room:toan";
   const options = { config: { private: true } };
