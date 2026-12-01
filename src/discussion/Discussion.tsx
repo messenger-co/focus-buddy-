@@ -16,7 +16,9 @@ import {
   Shield,
   ShieldAlert,
   ShieldCheck,
+  Shuffle,
   Trash2,
+  UserCheck,
   Users,
   X,
 } from "lucide-react";
@@ -84,16 +86,273 @@ function avatarTone(buddyKey: string): string {
   return tones[buddyKey] || "tone-emerald";
 }
 
+const SUGGESTED_STUDENT_NAMES = [
+  "Minh Anh",
+  "Gia Bảo",
+  "Khánh Vy",
+  "Hoàng Nam",
+  "Bảo Ngọc",
+  "Tuấn Kiệt",
+  "Phương Linh",
+  "Đức Huy",
+  "Thảo Nhi",
+  "Quang Minh",
+  "Hà My",
+  "Nhật Minh",
+  "Thanh Trúc",
+  "Anh Khoa",
+  "Ngọc Hân",
+  "Đăng Khôi",
+];
+
+function suggestUniqueAlias(
+  className: string,
+  takenAliases: Set<string>,
+): string {
+  const shuffled = [...SUGGESTED_STUDENT_NAMES].sort(() => Math.random() - 0.5);
+  for (const base of shuffled) {
+    const candidate = `${base} ${className}`;
+    if (!takenAliases.has(candidate.toLowerCase())) {
+      return candidate;
+    }
+  }
+  const suffix = Math.floor(10 + Math.random() * 89);
+  return `${shuffled[0]} ${className} #${suffix}`;
+}
+
+function EntryProfileGate({
+  initialProfile,
+  otherMembers,
+  onlineCount,
+  onComplete,
+}: {
+  initialProfile: StudentProfile;
+  otherMembers: StudentPresence[];
+  onlineCount: number;
+  onComplete: (next: StudentProfile) => { ok: boolean; error?: string };
+}) {
+  const takenAvatars = useMemo(
+    () => new Set(otherMembers.map((m) => m.buddy)),
+    [otherMembers],
+  );
+  const takenAliases = useMemo(
+    () => new Set(otherMembers.map((m) => m.alias.trim().toLowerCase())),
+    [otherMembers],
+  );
+
+  const [draft, setDraft] = useState<StudentProfile>(() => {
+    const unusedBuddy = Object.keys(buddies).find((k) => !takenAvatars.has(k));
+    return {
+      ...initialProfile,
+      buddy: unusedBuddy || initialProfile.buddy || "fox",
+    };
+  });
+  const [userPickedBuddy, setUserPickedBuddy] = useState(false);
+  const [error, setError] = useState<string>("");
+
+  // Auto-switch to an unused avatar as live peer presence arrives, unless user already picked one
+  useEffect(() => {
+    if (userPickedBuddy) return;
+    if (!takenAvatars.has(draft.buddy)) return;
+    const unused = Object.keys(buddies).find((k) => !takenAvatars.has(k));
+    if (unused) {
+      setDraft((prev) => ({ ...prev, buddy: unused }));
+    }
+  }, [takenAvatars, draft.buddy, userPickedBuddy]);
+
+  const avatarConflict =
+    takenAvatars.has(draft.buddy) &&
+    takenAvatars.size < Object.keys(buddies).length;
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const res = onComplete(draft);
+    if (!res.ok) {
+      setError(res.error || "Vui lòng nhập tên hiển thị hợp lệ.");
+      return;
+    }
+    setError("");
+  }
+
+  return (
+    <div
+      className="dc-entry-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dc-entry-title"
+    >
+      <div className="dc-entry-card">
+        <div className="dc-entry-head">
+          <div className="dc-entry-badge">
+            <UserCheck size={16} aria-hidden="true" />
+            <span>THCS Đồng Giao · {onlineCount} trực tuyến</span>
+          </div>
+          <h2 id="dc-entry-title">Chọn tên & ảnh đại diện trước khi vào phòng</h2>
+          <p>
+            Đặt tên hiển thị và biểu tượng riêng để các bạn dễ nhận ra, tránh
+            trùng tên hoặc trùng ảnh đại diện trong nhóm thảo luận.
+          </p>
+        </div>
+
+        <div className="dc-entry-preview">
+          <div className={`dc-avatar dc-avatar-lg ${avatarTone(draft.buddy)}`}>
+            <span aria-hidden="true">{buddies[draft.buddy] || "🦊"}</span>
+          </div>
+          <div className="dc-entry-preview-meta">
+            <strong>{draft.alias.trim() || "Tên hiển thị của bạn"}</strong>
+            <span>
+              Lớp {draft.className} · {STUDENT_STATUS_LABELS[draft.status]}
+            </span>
+          </div>
+        </div>
+
+        <form className="dc-entry-form" onSubmit={handleSubmit}>
+          <div className="dc-entry-name-field">
+            <label htmlFor="dc-entry-alias">Tên hiển thị</label>
+            <div className="dc-entry-name-row">
+              <input
+                id="dc-entry-alias"
+                type="text"
+                autoFocus
+                maxLength={28}
+                value={draft.alias}
+                placeholder="Ví dụ: Minh 8A, Lan Anh 7B…"
+                onChange={(e) => {
+                  setDraft({ ...draft, alias: e.target.value });
+                  if (error) setError("");
+                }}
+              />
+              <button
+                type="button"
+                className="dc-suggest-btn"
+                onClick={() => {
+                  const suggested = suggestUniqueAlias(
+                    draft.className,
+                    takenAliases,
+                  );
+                  setDraft((prev) => ({ ...prev, alias: suggested }));
+                  setError("");
+                }}
+              >
+                <Shuffle size={14} aria-hidden="true" />
+                <span>Gợi ý tên</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="dc-profile-row">
+            <label>
+              Lớp
+              <select
+                value={draft.className}
+                onChange={(e) =>
+                  setDraft({ ...draft, className: e.target.value })
+                }
+              >
+                {CLASS_OPTIONS.map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Trạng thái học tập
+              <select
+                value={draft.status}
+                onChange={(e) =>
+                  setDraft({
+                    ...draft,
+                    status: e.target.value as StudentPresence["status"],
+                  })
+                }
+              >
+                {(
+                  Object.entries(STUDENT_STATUS_LABELS) as [
+                    StudentPresence["status"],
+                    string,
+                  ][]
+                ).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <fieldset className="dc-buddy-picker">
+            <legend>Ảnh đại diện (chọn biểu tượng chưa trùng)</legend>
+            <div className="dc-buddy-grid">
+              {Object.entries(buddies).map(([key, icon]) => {
+                const taken = takenAvatars.has(key);
+                const selected = draft.buddy === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-label={`Chọn ảnh đại diện ${key}${taken ? " (đang có bạn dùng)" : ""}`}
+                    aria-pressed={selected}
+                    className={`dc-buddy-choice${selected ? " active" : ""}${taken ? " is-taken" : ""}`}
+                    onClick={() => {
+                      setUserPickedBuddy(true);
+                      setDraft({ ...draft, buddy: key });
+                    }}
+                  >
+                    <span>{icon}</span>
+                    {taken && (
+                      <span
+                        className="dc-buddy-taken-dot"
+                        title="Đang có bạn khác dùng biểu tượng này"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {avatarConflict && (
+              <p className="dc-entry-tip">
+                Biểu tượng này đang có bạn khác trong phòng sử dụng — bạn có thể
+                chọn một biểu tượng chưa có chấm cam để dễ phân biệt.
+              </p>
+            )}
+          </fieldset>
+
+          {error && (
+            <div className="dc-entry-error" role="alert">
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button type="submit" className="button primary dc-entry-submit">
+            <span>Vào phòng thảo luận</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function ProfilePopover({
   profile,
+  otherMembers,
   onSave,
   onClose,
 }: {
   profile: StudentProfile;
-  onSave: (next: StudentProfile) => void;
+  otherMembers: StudentPresence[];
+  onSave: (next: StudentProfile) => { ok: boolean; error?: string };
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState<StudentProfile>(profile);
+  const [error, setError] = useState<string>("");
+  const takenAvatars = useMemo(
+    () => new Set(otherMembers.map((m) => m.buddy)),
+    [otherMembers],
+  );
 
   return (
     <div
@@ -116,7 +375,12 @@ function ProfilePopover({
         className="dc-profile-form"
         onSubmit={(e) => {
           e.preventDefault();
-          onSave(draft);
+          const res = onSave(draft);
+          if (!res.ok) {
+            setError(res.error || "Tên hiển thị không hợp lệ.");
+            return;
+          }
+          setError("");
           onClose();
         }}
       >
@@ -127,7 +391,10 @@ function ProfilePopover({
             value={draft.alias}
             maxLength={28}
             placeholder="Ví dụ: Minh 8A"
-            onChange={(e) => setDraft({ ...draft, alias: e.target.value })}
+            onChange={(e) => {
+              setDraft({ ...draft, alias: e.target.value });
+              if (error) setError("");
+            }}
           />
         </label>
         <div className="dc-profile-row">
@@ -173,20 +440,32 @@ function ProfilePopover({
         <fieldset className="dc-buddy-picker">
           <legend>Biểu tượng đại diện</legend>
           <div className="dc-buddy-grid">
-            {Object.entries(buddies).map(([key, icon]) => (
-              <button
-                key={key}
-                type="button"
-                aria-label={`Chọn biểu tượng ${key}`}
-                aria-pressed={draft.buddy === key}
-                className={`dc-buddy-choice${draft.buddy === key ? " active" : ""}`}
-                onClick={() => setDraft({ ...draft, buddy: key })}
-              >
-                {icon}
-              </button>
-            ))}
+            {Object.entries(buddies).map(([key, icon]) => {
+              const taken = takenAvatars.has(key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={`Chọn biểu tượng ${key}`}
+                  aria-pressed={draft.buddy === key}
+                  className={`dc-buddy-choice${draft.buddy === key ? " active" : ""}${taken ? " is-taken" : ""}`}
+                  onClick={() => setDraft({ ...draft, buddy: key })}
+                >
+                  <span>{icon}</span>
+                  {taken && (
+                    <span className="dc-buddy-taken-dot" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
+        {error && (
+          <div className="dc-entry-error" role="alert">
+            <AlertTriangle size={14} aria-hidden="true" />
+            <span>{error}</span>
+          </div>
+        )}
         <div className="dc-popover-actions">
           <button type="button" className="button secondary" onClick={onClose}>
             Hủy
@@ -212,6 +491,7 @@ export default function Discussion({
     messages,
     channelCounts,
     profile,
+    profileConfigured,
     clientId,
     members,
     onlineCount,
@@ -273,6 +553,10 @@ export default function Discussion({
     () => members.filter((m) => !m.isBot),
     [members],
   );
+  const otherOnlineMembers = useMemo(
+    () => studentMembers.filter((m) => m.clientId !== clientId),
+    [studentMembers, clientId],
+  );
 
   useEffect(() => {
     const el = feedContainerRef.current;
@@ -327,6 +611,22 @@ export default function Discussion({
         className={`dc-shell${rightOpen ? "" : " dc-right-collapsed"}`}
         aria-label="Nhóm thảo luận học tập kiểu Discord"
       >
+        {/* Pre-entry student profile gate to prevent duplicate names and avatars */}
+        {!profileConfigured && (
+          <EntryProfileGate
+            initialProfile={profile}
+            otherMembers={otherOnlineMembers}
+            onlineCount={onlineCount}
+            onComplete={(next) => {
+              const res = updateProfile(next);
+              if (res.ok) {
+                setTimeout(() => inputRef.current?.focus(), 60);
+              }
+              return res;
+            }}
+          />
+        )}
+
         {/* Mobile drawer backdrop */}
         {mobileChannelsOpen && (
           <button
@@ -446,7 +746,7 @@ export default function Discussion({
               <span aria-hidden="true">{buddies[profile.buddy] || "🦊"}</span>
             </div>
             <div className="dc-user-meta">
-              <strong>{profile.alias}</strong>
+              <strong>{profile.alias || "Chưa đặt tên"}</strong>
               <span>
                 {profile.className} · {STUDENT_STATUS_LABELS[profile.status]}
               </span>
@@ -463,6 +763,7 @@ export default function Discussion({
             {profileOpen && (
               <ProfilePopover
                 profile={profile}
+                otherMembers={otherOnlineMembers}
                 onSave={updateProfile}
                 onClose={() => setProfileOpen(false)}
               />
@@ -865,7 +1166,7 @@ export default function Discussion({
                   }
                 }}
                 placeholder={`Nhắn tin vào #${activeChannel.slug}… (Enter để gửi)`}
-                disabled={sending}
+                disabled={sending || !profileConfigured}
               />
               <span className="dc-char-count tabular-nums">
                 {draft.length}/{MAX_DISCUSSION_MESSAGE_LENGTH}
@@ -873,7 +1174,7 @@ export default function Discussion({
               <button
                 type="submit"
                 className="button primary dc-send-btn"
-                disabled={sending || !draft.trim()}
+                disabled={sending || !profileConfigured || !draft.trim()}
               >
                 <Send size={15} />
                 <span>{sending ? "Đang duyệt…" : "Gửi"}</span>

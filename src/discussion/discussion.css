@@ -1385,6 +1385,247 @@
   }
 }
 
+/* ---------- Pre-Entry Profile Setup Gate ---------- */
+
+.dc-entry-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(12, 24, 18, 0.56);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+}
+
+.dc-entry-card {
+  width: 100%;
+  max-width: 470px;
+  background: var(--dc-main-bg);
+  color: var(--dc-ink);
+  border: 1px solid var(--dc-border);
+  border-radius: 16px;
+  padding: 22px 24px 20px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: auto;
+}
+
+.dc-entry-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dc-entry-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--study-accent, #1b6b45);
+}
+
+.dc-entry-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--dc-ink);
+}
+
+.dc-entry-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dc-muted);
+}
+
+.dc-entry-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--dc-border);
+  background: var(--dc-rail-bg);
+}
+
+.dc-avatar-lg {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.dc-entry-preview-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dc-entry-preview-meta strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--dc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dc-entry-preview-meta span {
+  font-size: 12px;
+  color: var(--dc-muted);
+}
+
+.dc-entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dc-entry-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dc-entry-name-field label,
+.dc-entry-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+
+.dc-entry-name-row {
+  display: flex;
+  gap: 8px;
+}
+
+.dc-entry-name-row input,
+.dc-entry-form select {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--dc-border);
+  background: var(--dc-input-bg);
+  color: var(--dc-ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.dc-entry-name-row input:focus,
+.dc-entry-form select:focus {
+  outline: none;
+  border-color: var(--study-accent, #1b6b45);
+}
+
+.dc-suggest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--dc-border);
+  background: var(--dc-rail-bg);
+  color: var(--dc-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.dc-suggest-btn:hover {
+  border-color: var(--study-accent, #1b6b45);
+  background: var(--dc-hover);
+}
+
+.dc-buddy-choice {
+  position: relative;
+}
+
+.dc-buddy-choice.is-taken {
+  opacity: 0.78;
+}
+
+.dc-buddy-taken-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+.dc-entry-tip {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #b45309;
+}
+
+.app[data-palette="dark"] .dc-entry-tip {
+  color: #fbbf24;
+}
+
+.dc-entry-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid #f5c2c7;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.app[data-palette="dark"] .dc-entry-error {
+  border-color: #7f1d1d;
+  background: #2b1315;
+  color: #fecaca;
+}
+
+.dc-entry-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.dc-entry-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .dc-entry-overlay {
+    padding: 12px;
+    align-items: flex-start;
+  }
+  .dc-entry-card {
+    padding: 16px 16px 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dc-shell * {
     transition: none !important;

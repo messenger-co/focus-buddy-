@@ -4,15 +4,21 @@ import {
   moderateMessage,
   parseGroqModerationResponse,
   runRuleModeration,
+  validateDisplayName,
 } from "./moderation";
 
 describe("discussion Groq + rule moderation", () => {
-  it("allows clean secondary-student study questions", () => {
-    const result = runRuleModeration(
+  it("allows clean secondary-student Vietnamese study questions without false positives", () => {
+    const cleanSamples = [
       "Mọi người ơi bài phương trình bậc nhất trang 42 bước 1 đặt ẩn phụ thế nào?",
-    );
-    expect(result.decision).toBe("allow");
-    expect(result.category).toBe("safe");
+      "Các bạn ơi mình cần giúp bài tập lớn đi học chiều nay cho đủ điểm với!",
+      "Đọc xong chương 3 rồi, lát nữa cùng ôn tập tiếng Anh nhé.",
+    ];
+    for (const sample of cleanSamples) {
+      const result = runRuleModeration(sample);
+      expect(result.decision).toBe("allow");
+      expect(result.category).toBe("safe");
+    }
   });
 
   it("blocks external URLs and links immediately", () => {
@@ -31,16 +37,67 @@ describe("discussion Groq + rule moderation", () => {
     expect(email.category).toBe("personal_info");
   });
 
-  it("blocks profanity and abusive language", () => {
-    const result = runRuleModeration("Đồ ngu, im đi");
-    expect(result.decision).toBe("block");
-    expect(result.category).toBe("profanity");
+  it("blocks Vietnamese slurs, profanity, and unaccented/obfuscated variants", () => {
+    const samples = [
+      "Đồ ngu, im mồm đi",
+      "địt mẹ mày luôn",
+      "dit me may",
+      "thằng óc chó mất dạy",
+      "suc vat khon nan",
+      "cai lon gi the",
+      "d.m v.c.l",
+      "f*ck you",
+    ];
+    for (const sample of samples) {
+      const result = runRuleModeration(sample);
+      expect(result.decision).toBe("block");
+    }
+  });
+
+  it("blocks English hateful slurs and harassment", () => {
+    const samples = [
+      "you are a retard",
+      "shut up faggot",
+      "heil hitler",
+      "go kill yourself",
+    ];
+    for (const sample of samples) {
+      const result = runRuleModeration(sample);
+      expect(result.decision).toBe("block");
+      expect(result.category).toBe("harassment");
+    }
+  });
+
+  it("blocks weed, drugs, cannabis, vaping, and obfuscated drug slang", () => {
+    const samples = [
+      "do you smoke weed",
+      "let's buy some w33d after school",
+      "ai có cần sa hay ma túy không",
+      "rủ nhau hút cần đi",
+      "bán vape và bóng cười giá rẻ",
+    ];
+    for (const sample of samples) {
+      const result = runRuleModeration(sample);
+      expect(result.decision).toBe("block");
+      expect(result.category).toBe("unsafe_content");
+    }
   });
 
   it("blocks spam character floods", () => {
     const result = runRuleModeration("aaaaaaaaaaaaaaaaaa");
     expect(result.decision).toBe("block");
     expect(result.category).toBe("spam");
+  });
+
+  it("validates student display names to prevent generic or abusive usernames", () => {
+    expect(validateDisplayName("Học sinh").ok).toBe(false);
+    expect(validateDisplayName("a").ok).toBe(false);
+    expect(validateDisplayName("weed dealer").ok).toBe(false);
+    expect(validateDisplayName("óc chó").ok).toBe(false);
+    expect(validateDisplayName("Minh Anh 8A")).toEqual({
+      ok: true,
+      cleaned: "Minh Anh 8A",
+    });
   });
 
   it("parses Groq JSON verdict cleanly even when wrapped in prose", () => {
@@ -105,9 +162,19 @@ describe("discussion Groq + rule moderation", () => {
     expect(result.engine).toBe("rules");
   });
 
-  it("supports Groq Llama Guard models without json_object response_format", async () => {
+  it("supports Llama Guard block verdicts and runs secondary Groq classifier when Llama Guard says safe", async () => {
     const fetcher = vi
       .fn()
+      // Call 1: Llama Guard returns unsafe\nS10 -> blocks immediately without second call
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: "unsafe\nS10" } }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      // Call 2: Llama Guard misses subtle Vietnamese bullying ("safe")
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
@@ -116,32 +183,45 @@ describe("discussion Groq + rule moderation", () => {
           { status: 200, headers: { "Content-Type": "application/json" } },
         ),
       )
+      // Call 3: Secondary llama-3.3-70b-versatile catches it
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            choices: [{ message: { content: "unsafe\nS10" } }],
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    decision: "block",
+                    category: "harassment",
+                    reason: "Không nên cô lập hay chế giễu bạn cùng lớp.",
+                  }),
+                },
+              },
+            ],
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         ),
       );
 
-    const safeRes = await moderateMessage("Hôm nay học nhóm Toán nhé!", {
+    const directBlock = await moderateMessage("Đừng chơi với nhóm kia nữa", {
       apiKey: "gsk_guard_test",
       model: "meta-llama/llama-guard-4-12b",
       fetcher: fetcher as unknown as typeof fetch,
     });
-    expect(safeRes.decision).toBe("allow");
-    expect(safeRes.engine).toBe("groq");
+    expect(directBlock.decision).toBe("block");
+    expect(directBlock.engine).toBe("groq");
+    expect(directBlock.category).toBe("harassment");
     const firstBody = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
     expect(firstBody.response_format).toBeUndefined();
 
-    const unsafeRes = await moderateMessage("Đừng chơi với nhóm kia nữa", {
+    const secondaryCatch = await moderateMessage("Cả lớp tẩy chay bạn đó đi", {
       apiKey: "gsk_guard_test",
       model: "meta-llama/llama-guard-4-12b",
       fetcher: fetcher as unknown as typeof fetch,
     });
-    expect(unsafeRes.decision).toBe("block");
-    expect(unsafeRes.engine).toBe("groq");
-    expect(unsafeRes.category).toBe("harassment");
+    expect(secondaryCatch.decision).toBe("block");
+    expect(secondaryCatch.engine).toBe("groq");
+    expect(secondaryCatch.model).toBe("llama-3.3-70b-versatile");
+    expect(secondaryCatch.category).toBe("harassment");
   });
 });

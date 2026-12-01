@@ -5,6 +5,7 @@ import {
   DEFAULT_MODERATION_MODEL,
   normalizeMessageText,
   runRuleModeration,
+  validateDisplayName,
   type ModerationResult,
 } from "./moderation";
 import {
@@ -55,41 +56,55 @@ function generateClientId(): string {
   return `stu-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function readInitialProfile(): StudentProfile {
+const AVATAR_KEYS = [
+  "fox",
+  "owl",
+  "cat",
+  "rabbit",
+  "panda",
+  "dragon",
+  "axolotl",
+  "penguin",
+] as const;
+
+function pickRandomAvatar(): string {
+  return AVATAR_KEYS[Math.floor(Math.random() * AVATAR_KEYS.length)];
+}
+
+function normalizeAliasKey(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function readInitialProfileState(): {
+  profile: StudentProfile;
+  configured: boolean;
+} {
   try {
     const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
     if (saved) {
-      const parsed = JSON.parse(saved) as Partial<StudentProfile>;
-      if (parsed && typeof parsed.alias === "string" && parsed.alias.trim()) {
-        return {
-          alias: parsed.alias.trim().slice(0, 28),
-          className:
-            typeof parsed.className === "string" && parsed.className
-              ? parsed.className
-              : "8A",
-          buddy:
-            typeof parsed.buddy === "string" && parsed.buddy
-              ? parsed.buddy
-              : "fox",
-          status:
-            parsed.status === "solving" || parsed.status === "break"
-              ? parsed.status
-              : "focusing",
-        };
-      }
-    }
-    const appDemo = localStorage.getItem("focus-buddy-demo");
-    if (appDemo) {
-      const parsed = JSON.parse(appDemo) as {
-        profile?: { display_name?: string; avatar?: string };
+      const parsed = JSON.parse(saved) as Partial<StudentProfile> & {
+        configured?: boolean;
       };
-      const name = parsed?.profile?.display_name?.trim();
-      if (name && name !== "Mầm Nhỏ") {
+      if (parsed && typeof parsed.alias === "string" && parsed.alias.trim()) {
+        const cleaned = parsed.alias.trim().slice(0, 28);
+        const isGeneric = /^(học sinh|hoc sinh|mầm nhỏ)$/i.test(cleaned);
         return {
-          alias: name.slice(0, 28),
-          className: "8A",
-          buddy: parsed?.profile?.avatar || "fox",
-          status: "focusing",
+          profile: {
+            alias: cleaned,
+            className:
+              typeof parsed.className === "string" && parsed.className
+                ? parsed.className
+                : "8A",
+            buddy:
+              typeof parsed.buddy === "string" && parsed.buddy
+                ? parsed.buddy
+                : pickRandomAvatar(),
+            status:
+              parsed.status === "solving" || parsed.status === "break"
+                ? parsed.status
+                : "focusing",
+          },
+          configured: Boolean(parsed.configured) && !isGeneric,
         };
       }
     }
@@ -97,16 +112,22 @@ function readInitialProfile(): StudentProfile {
     /* ignore storage errors */
   }
   return {
-    alias: "Học sinh",
-    className: "8A",
-    buddy: "fox",
-    status: "focusing",
+    profile: {
+      alias: "",
+      className: "8A",
+      buddy: pickRandomAvatar(),
+      status: "focusing",
+    },
+    configured: false,
   };
 }
 
-function saveLocalProfile(profile: StudentProfile): void {
+function saveLocalProfile(profile: StudentProfile, configured = true): void {
   try {
-    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    localStorage.setItem(
+      PROFILE_STORAGE_KEY,
+      JSON.stringify({ ...profile, configured }),
+    );
   } catch {
     /* ignore */
   }
@@ -121,9 +142,13 @@ function readFallbackMessages(): Record<string, DiscordMessage[]> {
         const seed = createInitialMessages();
         const merged: Record<string, DiscordMessage[]> = {};
         for (const ch of DISCORD_CHANNELS) {
-          merged[ch.id] = Array.isArray(parsed[ch.id])
-            ? parsed[ch.id]
-            : seed[ch.id];
+          const list = Array.isArray(parsed[ch.id]) ? parsed[ch.id] : seed[ch.id];
+          merged[ch.id] = list.filter(
+            (m) =>
+              m.authorId.startsWith("system-") ||
+              m.id.startsWith("seed-") ||
+              runRuleModeration(m.body).decision === "allow",
+          );
         }
         return merged;
       }
@@ -291,7 +316,13 @@ export function useDiscordDiscussion() {
   const [channelCounts, setChannelCounts] = useState<Record<string, number>>(
     () => computeCounts(createInitialMessages()),
   );
-  const [profile, setProfile] = useState<StudentProfile>(readInitialProfile);
+  const [initialProfileState] = useState(readInitialProfileState);
+  const [profile, setProfile] = useState<StudentProfile>(
+    () => initialProfileState.profile,
+  );
+  const [profileConfigured, setProfileConfigured] = useState<boolean>(
+    () => initialProfileState.configured,
+  );
   const [clientId, setClientId] = useState<string>(generateClientId);
   const [members, setMembers] = useState<StudentPresence[]>([]);
   const [onlineCount, setOnlineCount] = useState<number>(1);
@@ -321,6 +352,8 @@ export function useDiscordDiscussion() {
 
   const activeChannelRef = useRef(activeChannelId);
   const profileRef = useRef(profile);
+  const profileConfiguredRef = useRef(profileConfigured);
+  const membersRef = useRef(members);
   const clientIdRef = useRef(clientId);
   const moderationStatusRef = useRef(moderationStatus);
   const moderationLogRef = useRef(moderationLog);
@@ -340,6 +373,14 @@ export function useDiscordDiscussion() {
   useEffect(() => {
     profileRef.current = profile;
   }, [profile]);
+
+  useEffect(() => {
+    profileConfiguredRef.current = profileConfigured;
+  }, [profileConfigured]);
+
+  useEffect(() => {
+    membersRef.current = members;
+  }, [members]);
 
   useEffect(() => {
     clientIdRef.current = clientId;
@@ -458,8 +499,12 @@ export function useDiscordDiscussion() {
           channelId: latest.channelId || "tu-hoc",
         });
       }
-      // Ensure self is always present even before first presence echo returns
-      if (!byId.has(clientIdRef.current)) {
+      // Ensure self is present once configured, even before first presence echo returns
+      if (
+        profileConfiguredRef.current &&
+        profileRef.current.alias &&
+        !byId.has(clientIdRef.current)
+      ) {
         const p = profileRef.current;
         byId.set(clientIdRef.current, {
           clientId: clientIdRef.current,
@@ -862,13 +907,24 @@ export function useDiscordDiscussion() {
         syncSupabasePresenceFromChannel(channel);
       });
 
+      const isSafePeerMessage = (msg: DiscordMessage): boolean => {
+        if (msg.authorId.startsWith("system-") || msg.id.startsWith("seed-")) {
+          return true;
+        }
+        return runRuleModeration(msg.body).decision === "allow";
+      };
+
       channel.on("broadcast", { event: "message:created" }, ({ payload }) => {
         if (disposed || !payload) return;
         const data = payload as {
           channelId?: string;
           message?: DiscordMessage;
         };
-        if (data.message && typeof data.channelId === "string") {
+        if (
+          data.message &&
+          typeof data.channelId === "string" &&
+          isSafePeerMessage(data.message)
+        ) {
           applyMessageCreated(data.channelId, data.message, false);
         }
       });
@@ -879,7 +935,11 @@ export function useDiscordDiscussion() {
           channelId?: string;
           message?: DiscordMessage;
         };
-        if (data.message && typeof data.channelId === "string") {
+        if (
+          data.message &&
+          typeof data.channelId === "string" &&
+          isSafePeerMessage(data.message)
+        ) {
           applyMessageUpdated(data.channelId, data.message, false);
         }
       });
@@ -976,10 +1036,13 @@ export function useDiscordDiscussion() {
           for (const ch of DISCORD_CHANNELS) {
             const incoming = data.messagesByChannel[ch.id];
             if (Array.isArray(incoming) && incoming.length > 0) {
-              nextStore[ch.id] = mergeMessageList(
-                nextStore[ch.id] || [],
-                incoming,
-              );
+              const safeIncoming = incoming.filter(isSafePeerMessage);
+              if (safeIncoming.length > 0) {
+                nextStore[ch.id] = mergeMessageList(
+                  nextStore[ch.id] || [],
+                  safeIncoming,
+                );
+              }
             }
           }
           storeRef.current = nextStore;
@@ -1016,18 +1079,20 @@ export function useDiscordDiscussion() {
           }
           setActiveTransport("supabase", "live");
 
-          const p = profileRef.current;
-          try {
-            await channel.track({
-              clientId: myId,
-              alias: p.alias,
-              className: p.className,
-              buddy: p.buddy,
-              status: p.status,
-              channelId: activeChannelRef.current,
-            });
-          } catch {
-            /* ignore track error */
+          if (profileConfiguredRef.current && profileRef.current.alias) {
+            const p = profileRef.current;
+            try {
+              await channel.track({
+                clientId: myId,
+                alias: p.alias,
+                className: p.className,
+                buddy: p.buddy,
+                status: p.status,
+                channelId: activeChannelRef.current,
+              });
+            } catch {
+              /* ignore track error */
+            }
           }
           syncSupabasePresenceFromChannel(channel);
 
@@ -1233,16 +1298,38 @@ export function useDiscordDiscussion() {
   }, []);
 
   const updateProfile = useCallback(
-    (next: StudentProfile) => {
+    (next: StudentProfile): { ok: boolean; error?: string } => {
+      const check = validateDisplayName(next.alias);
+      if (!check.ok) {
+        return { ok: false, error: check.reason };
+      }
+
+      const targetKey = normalizeAliasKey(check.cleaned);
+      const duplicate = membersRef.current.find(
+        (m) =>
+          !m.isBot &&
+          m.clientId !== clientIdRef.current &&
+          normalizeAliasKey(m.alias) === targetKey,
+      );
+      if (duplicate) {
+        return {
+          ok: false,
+          error: `Tên "${check.cleaned}" đang có bạn khác dùng trong phòng. Hãy thêm tên lớp hoặc biệt danh khác nhé!`,
+        };
+      }
+
       const cleaned: StudentProfile = {
-        alias: next.alias.trim().slice(0, 28) || "Học sinh",
+        alias: check.cleaned,
         className: next.className || "8A",
-        buddy: next.buddy || "fox",
+        buddy: next.buddy || pickRandomAvatar(),
         status: next.status || "focusing",
       };
+      const wasConfigured = profileConfiguredRef.current;
       setProfile(cleaned);
       profileRef.current = cleaned;
-      saveLocalProfile(cleaned);
+      setProfileConfigured(true);
+      profileConfiguredRef.current = true;
+      saveLocalProfile(cleaned, true);
 
       const ws = wsRef.current;
       if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
@@ -1266,7 +1353,12 @@ export function useDiscordDiscussion() {
       } else {
         syncFallbackPresence();
       }
-      setNotice("Đã cập nhật hồ sơ thành viên.");
+      setNotice(
+        wasConfigured
+          ? "Đã cập nhật hồ sơ thành viên."
+          : `Chào mừng ${cleaned.alias} vào nhóm thảo luận!`,
+      );
+      return { ok: true };
     },
     [syncFallbackPresence],
   );
@@ -1719,6 +1811,7 @@ export function useDiscordDiscussion() {
     messages,
     channelCounts,
     profile,
+    profileConfigured,
     clientId,
     members,
     onlineCount,
