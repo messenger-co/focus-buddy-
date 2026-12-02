@@ -1,0 +1,234 @@
+import { Link } from "react-router-dom";
+import { Info } from "lucide-react";
+import { locale, tr } from "../foundation/language";
+import { changes, goldenSeries, goldenStats, indexSeries, PURPOSE_ORDER, usageByDay, usageTotals } from "./analysis";
+import { Dumbbell, LineChart, StackedColumns, StatTile } from "./charts";
+import { PURPOSES } from "./Journal7";
+import { CRITERIA, type ResearchData } from "./store";
+
+const dm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(digits);
+const num = (n: number) => n.toLocaleString(locale);
+
+/** Stage 5 · progress from this student's own records, with formulas. */
+export default function ResearchProgress({ data }: { data: ResearchData }) {
+  const series = indexSeries(data);
+  const diff = changes(data);
+  const days = usageByDay(data);
+  const totals = usageTotals(days);
+  const golden = goldenStats(data);
+  const sessions = goldenSeries(data);
+  const distractionTicks = ticksTo(Math.max(5, ...sessions.map((s) => s.distractions)));
+  if (!series.length && !totals.total && !golden)
+    return (
+      <p className="muted">
+        {tr(
+          "Chưa có dữ liệu để vẽ biểu đồ. Hãy lưu một lần tự đánh giá, ghi nhật ký hoặc hoàn thành một phiên 20 phút vàng.",
+          "No data to chart yet. Save a self-assessment, log your journal or finish a Golden 20 session.",
+        )}
+      </p>
+    );
+  return (
+    <div className="pb-progress">
+      <p className="pb-caveat">
+        <Info size={15} aria-hidden="true" />
+        <span>
+          {tr(
+            "Số liệu dưới đây do chính em ghi trên thiết bị này. Chúng giúp em tự theo dõi, không dùng để chẩn đoán hay để kết luận Focus Buddy có hiệu quả. Kết quả nghiên cứu trước đây của nhóm được trình bày riêng ở",
+            "These figures are what you recorded on this device. They help you track yourself; they are not a diagnosis and do not show whether Focus Buddy works. The team's earlier study results are shown separately on",
+          )}{" "}
+          <Link className="inline-link" to="/gioi-thieu-du-an">{tr("trang Giới thiệu dự án", "the About the project page")}</Link>.
+        </span>
+      </p>
+
+      {series.length > 0 && (
+        <div className="pb-block">
+          <h3>{tr("Chỉ số Popcorn Brain qua các lần tự đánh giá", "Popcorn Brain index across self-assessments")}</h3>
+          <p className="pb-formula">
+            {tr(
+              "Chỉ số = (Duy trì chú ý + Kiểm soát sao nhãng + Đọc sâu và ghi nhớ + Kiên trì hoàn thành nhiệm vụ + Tự kiểm soát thiết bị số) ÷ 5, thang 1–5.",
+              "Index = (Sustained attention + Distraction control + Deep reading and memory + Task persistence + Digital self-control) ÷ 5, on a 1–5 scale.",
+            )}
+          </p>
+          {series.length === 1 ? (
+            <div className="pb-tiles">
+              <StatTile
+                label={tr("Chỉ số ban đầu", "Baseline index")}
+                value={series[0].index.toFixed(2)}
+                formula={tr(`Lần đánh giá ngày ${series[0].date}. Cần thêm ít nhất một lần nữa để so sánh.`, `Assessment on ${series[0].date}. Save at least one more to compare.`)}
+              />
+            </div>
+          ) : (
+            <LineChart
+              label={tr(
+                `Chỉ số Popcorn Brain từ ${series[0].index.toFixed(2)} (ban đầu) đến ${series[series.length - 1].index.toFixed(2)} (gần nhất), ${series.length} lần đánh giá`,
+                `Popcorn Brain index from ${series[0].index.toFixed(2)} (baseline) to ${series[series.length - 1].index.toFixed(2)} (latest), ${series.length} assessments`,
+              )}
+              min={1}
+              max={5}
+              ticks={[1, 2, 3, 4, 5]}
+              format={(v) => v.toFixed(2)}
+              points={series.map((p, i) => ({
+                key: p.id,
+                x: dm(p.date),
+                value: p.index,
+                detail: `${p.date}${p.baseline ? tr(" · ban đầu", " · baseline") : i === series.length - 1 ? tr(" · gần nhất", " · latest") : ""}`,
+              }))}
+            />
+          )}
+          {diff && (
+            <>
+              <h4>
+                {tr("Từng tiêu chí: lần đầu so với lần gần nhất", "Each criterion: first vs latest")}{" "}
+                <span className="pb-change">
+                  {tr("Chỉ số", "Index")} {diff.index.baseline.toFixed(2)} → {diff.index.latest.toFixed(2)} ({signed(diff.index.change, 2)})
+                </span>
+              </h4>
+              <p className="pb-formula">{tr("Thay đổi = điểm lần gần nhất − điểm lần đầu.", "Change = latest score − first score.")}</p>
+              <Dumbbell
+                label={tr("Điểm từng tiêu chí lần đầu và lần gần nhất", "Each criterion's first and latest score")}
+                min={1}
+                max={5}
+                fromName={tr("Lần đầu", "First")}
+                toName={tr("Gần nhất", "Latest")}
+                rows={diff.criteria.map((c) => {
+                  const meta = CRITERIA.find((x) => x.id === c.id)!;
+                  return { key: c.id, name: tr(meta.vi, meta.en), from: c.baseline, to: c.latest, change: signed(c.change) };
+                })}
+              />
+            </>
+          )}
+        </div>
+      )}
+
+      {totals.total > 0 && (
+        <div className="pb-block">
+          <h3>{tr("Thời gian dùng thiết bị theo mục đích (Nhật ký 7 ngày)", "Device time by purpose (7-day journal)")}</h3>
+          <p className="pb-formula">
+            {tr(
+              "Phút = giờ kết thúc − giờ bắt đầu (qua nửa đêm thì cộng 24 giờ). Tỷ lệ = phút của mục đích ÷ tổng phút đã ghi × 100%.",
+              "Minutes = end time − start time (add 24 h across midnight). Share = minutes for the purpose ÷ all logged minutes × 100%.",
+            )}
+          </p>
+          <div className="pb-tiles">
+            <StatTile
+              label={tr("Tổng thời gian đã ghi", "Total time logged")}
+              value={`${num(totals.total)} ${tr("phút", "min")}`}
+              formula={tr(`${totals.loggedDays}/7 ngày có ghi chép`, `${totals.loggedDays}/7 days with entries`)}
+            />
+            {PURPOSE_ORDER.map((p) => (
+              <StatTile
+                key={p}
+                label={tr(...PURPOSES[p])}
+                value={`${totals.share[p]}%`}
+                formula={`${num(totals.minutes[p])} ÷ ${num(totals.total)} ${tr("phút", "min")}`}
+              />
+            ))}
+          </div>
+          <StackedColumns
+            label={tr(
+              `Phút dùng thiết bị mỗi ngày theo mục đích, tổng ${totals.total} phút trong 7 ngày`,
+              `Device minutes per day by purpose, ${totals.total} minutes over 7 days`,
+            )}
+            unit={tr("phút", "min")}
+            series={PURPOSE_ORDER.map((p) => ({ name: tr(...PURPOSES[p]), className: p }))}
+            rows={days.map((d, i) => ({
+              key: d.day,
+              name: dm(d.day),
+              detail: `${tr("Ngày", "Day")} ${i + 1} (${d.day})`,
+              values: PURPOSE_ORDER.map((p) => d.minutes[p]),
+            }))}
+          />
+          <details className="pb-table">
+            <summary>{tr("Xem bảng số liệu", "Show the data table")}</summary>
+            <div className="dcs-table-wrap" tabIndex={0}>
+              <table className="dcs-table">
+                <caption className="sr-only">{tr("Phút theo mục đích mỗi ngày", "Minutes by purpose per day")}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{tr("Ngày", "Day")}</th>
+                    {PURPOSE_ORDER.map((p) => (
+                      <th scope="col" key={p}>{tr(...PURPOSES[p])}</th>
+                    ))}
+                    <th scope="col">{tr("Tổng", "Total")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {days.map((d) => (
+                    <tr key={d.day}>
+                      <td>{d.day}</td>
+                      {PURPOSE_ORDER.map((p) => (
+                        <td key={p}>{d.minutes[p]}</td>
+                      ))}
+                      <td><strong>{d.total}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      )}
+
+      {golden && (
+        <div className="pb-block">
+          <h3>{tr("Các phiên 20 phút tập trung vàng", "Golden 20-minute sessions")}</h3>
+          <div className="pb-tiles">
+            <StatTile
+              label={tr("Số phiên đã lưu", "Sessions saved")}
+              value={golden.sessions}
+              formula={tr(`${golden.endedEarly} phiên dừng sớm`, `${golden.endedEarly} ended early`)}
+            />
+            <StatTile
+              label={tr("Tự báo cáo hoàn thành", "Self-reported completion")}
+              value={`${golden.completionRate}%`}
+              formula={tr(`${golden.completed} phiên “Hoàn thành” ÷ ${golden.sessions} phiên`, `${golden.completed} “Completed” ÷ ${golden.sessions} sessions`)}
+            />
+            <StatTile
+              label={tr("Đo được: phút làm việc trung bình", "Measured: average minutes worked")}
+              value={golden.avgFocusedMinutes}
+              formula={tr("Tổng phút làm việc ÷ số phiên", "Total minutes worked ÷ sessions")}
+            />
+            <StatTile
+              label={tr("Tự báo cáo: xao nhãng trung bình", "Self-report: average distractions")}
+              value={golden.avgDistractions}
+              formula={tr("Tổng số lần xao nhãng ÷ số phiên", "Total distractions ÷ sessions")}
+            />
+            <StatTile
+              label={tr("Tự đánh giá tập trung trung bình", "Average self-rated focus")}
+              value={`${golden.avgFocusRating}/5`}
+              formula={tr("Tổng điểm tự chấm ÷ số phiên", "Sum of ratings ÷ sessions")}
+            />
+          </div>
+          {sessions.length >= 2 && (
+            <>
+              <h4>{tr("Số lần xao nhãng mỗi phiên (tự báo cáo)", "Distractions per session (self-report)")}</h4>
+              <LineChart
+                label={tr(
+                  `Số lần xao nhãng qua ${sessions.length} phiên, từ ${sessions[0].distractions} đến ${sessions[sessions.length - 1].distractions}`,
+                  `Distractions over ${sessions.length} sessions, from ${sessions[0].distractions} to ${sessions[sessions.length - 1].distractions}`,
+                )}
+                min={0}
+                max={distractionTicks[distractionTicks.length - 1]}
+                ticks={distractionTicks}
+                height={180}
+                points={sessions.map((s) => ({
+                  key: s.id,
+                  x: `#${s.n}`,
+                  value: s.distractions,
+                  detail: tr(`Phiên ${s.n} · ${s.date}`, `Session ${s.n} · ${s.date}`),
+                }))}
+              />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ticksTo(max: number) {
+  const step = max <= 5 ? 1 : max <= 10 ? 2 : 5;
+  const top = Math.ceil(max / step) * step;
+  return Array.from({ length: top / step + 1 }, (_, i) => i * step);
+}

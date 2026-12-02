@@ -107,7 +107,7 @@ export default function IndexCard({ compact = false }: { compact?: boolean }) {
             <Save size={15} /> {tr("Lưu lần đánh giá", "Save this assessment")}
           </button>
         ) : (
-          <Link className="text-link" to="/nghien-cuu">
+          <Link className="inline-link" to="/nghien-cuu">
             {tr(
               "Tham gia hồ sơ nghiên cứu để lưu theo ngày",
               "Join the research record to save dated results",

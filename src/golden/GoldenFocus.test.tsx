@@ -80,7 +80,7 @@ describe("Golden 20-minute focus", () => {
       expect.objectContaining({ mode: "classic", minutes: 20, taskId: expect.stringMatching(/^golden:/) }),
     ]);
     expect(screen.getByRole("timer").getAttribute("aria-label")).toBe("Còn 20:00");
-    expect(document.documentElement.classList.contains("golden-zen-open")).toBe(true);
+    expect(document.documentElement.classList.contains("gf-zen-open")).toBe(true);
     expect(readFlow().stage).toBe("work");
   });
 

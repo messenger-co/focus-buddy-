@@ -12,6 +12,7 @@ import { locale, tr } from "../foundation/language";
 import { campaignUrl } from "../foundation/campaignMedia";
 import IndexCard from "./IndexCard";
 import Journal7, { COMPLETIONS } from "./Journal7";
+import ResearchProgress from "./ResearchProgress";
 import {
   CRITERIA,
   deleteResearch,
@@ -199,9 +200,15 @@ export default function ResearchPage() {
         ) : (
           <p className="muted">
             {tr("Chưa có phiên nào được lưu.", "No sessions saved yet.")}{" "}
-            <Link className="text-link" to="/tap-trung-vang">{tr("Bắt đầu 20 phút vàng", "Start a Golden 20")}</Link>
+            <Link className="inline-link" to="/tap-trung-vang">{tr("Bắt đầu 20 phút vàng", "Start a Golden 20")}</Link>
           </p>
         )}
+      </section>
+
+      <section className="card research-section">
+        <span className="section-kicker">{tr("GIAI ĐOẠN 5 · THEO DÕI TIẾN BỘ", "STAGE 5 · TRACK PROGRESS")}</span>
+        <h2>{tr("Tiến bộ của em", "Your progress")}</h2>
+        <ResearchProgress data={data} />
       </section>
 
       {data.consent.granted && (
