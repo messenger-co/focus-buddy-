@@ -32,6 +32,7 @@ import {
   Eye,
   RefreshCw,
   Flame,
+  FlaskConical,
   Flower2,
   Gamepad2,
   Headphones,
@@ -94,7 +95,14 @@ import {
   type HabitIcon,
   type Mood,
 } from "./data";
-import { Palette, Box as BoxIcon } from "lucide-react";
+import {
+  Palette,
+  Box as BoxIcon,
+  GraduationCap,
+  Microscope,
+  Presentation,
+  UserRound,
+} from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
@@ -106,6 +114,7 @@ import {
 } from "./foundation/engagement";
 import {
   displayName,
+  tr,
   english as inEnglish,
   language,
   locale,
@@ -120,7 +129,10 @@ import CampaignShowcase, {
   TopCampaignBanner,
 } from "./foundation/CampaignShowcase";
 import RecommendationsSection from "./foundation/RecommendationsSection";
-import TopNav from "./foundation/TopNav";
+import IndexCard from "./research/IndexCard";
+import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
+import GoldenHomeFeature from "./golden/GoldenHomeFeature";
+import { GOLDEN_PREFIX } from "./golden/prefix";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
@@ -135,19 +147,121 @@ const Discussion = lazy(() => import("./discussion/Discussion"));
 const BuddyStudio = lazy(() => import("./components/BuddyStudio"));
 const Companion = lazy(() => import("./components/Companion"));
 const RussianEgg = lazy(() => import("./easterEgg/RussianEgg"));
+const ResearchPage = lazy(() => import("./research/ResearchPage"));
+const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
+const ProjectPage = lazy(() => import("./project/ProjectPage"));
 type Buddy = ReturnType<typeof useBuddy>;
-const navItems = [
-  { to: "/", icon: Home, label: "Góc của bạn" },
-  { to: "/tap-trung", icon: Clock3, label: "Giờ tập trung" },
-  { to: "/tro-choi", icon: Gamepad2, label: "Trò chơi tập trung" },
-  { to: "/am-nhac", icon: Headphones, label: "Góc âm nhạc" },
-  { to: "/nhiem-vu", icon: BookOpen, label: "Nhiệm vụ học tập" },
-  { to: "/thu-thach", icon: Puzzle, label: "20 phút thử thách" },
-  { to: "/ban-dong-hanh", icon: Heart, label: "Bạn đồng hành" },
-  { to: "/thao-luan", icon: MessagesSquare, label: "Phòng thảo luận" },
-  { to: "/hanh-trinh", icon: TrendingUp, label: "Hành trình của bạn" },
-  { to: "/the-gioi-3d", icon: BoxIcon, label: "Phòng học 3D" },
-  { to: "/giao-dien", icon: Palette, label: "Xưởng giao diện" },
+const navItems: NavItem[] = [
+  { to: "/", icon: Home, label: "Góc của bạn", hint: "Tổng quan hôm nay" },
+  {
+    to: "/tap-trung",
+    icon: Clock3,
+    label: "Giờ tập trung",
+    hint: "Đồng hồ tập trung và âm thanh nền",
+  },
+  {
+    to: "/tap-trung-vang",
+    icon: Sparkles,
+    label: "20 phút tập trung vàng",
+    hint: "Can thiệp chính của dự án",
+    featured: true,
+  },
+  {
+    to: "/tro-choi",
+    icon: Gamepad2,
+    label: "Trò chơi tập trung",
+    hint: "Trò chơi ngắn rèn chú ý",
+  },
+  {
+    to: "/am-nhac",
+    icon: Headphones,
+    label: "Góc âm nhạc",
+    hint: "Nhạc nền cho giờ học",
+  },
+  {
+    to: "/nhiem-vu",
+    icon: BookOpen,
+    label: "Nhiệm vụ học tập",
+    hint: "Nhiệm vụ và bài luyện mỗi ngày",
+  },
+  {
+    to: "/thu-thach",
+    icon: Puzzle,
+    label: "20 phút thử thách",
+    hint: "Tình huống của nhóm nghiên cứu",
+  },
+  {
+    to: "/ban-dong-hanh",
+    icon: Heart,
+    label: "Bạn đồng hành",
+    hint: "Chăm sóc người bạn nhỏ của em",
+  },
+  {
+    to: "/thao-luan",
+    icon: MessagesSquare,
+    label: "Phòng thảo luận",
+    hint: "Trao đổi cùng bạn học, có kiểm duyệt",
+  },
+  {
+    to: "/hanh-trinh",
+    icon: TrendingUp,
+    label: "Hành trình của bạn",
+    hint: "Thống kê và chuỗi ngày học",
+  },
+  {
+    to: "/nghien-cuu",
+    icon: FlaskConical,
+    label: "Hồ sơ nghiên cứu",
+    hint: "Bộ chỉ số, nhật ký 7 ngày, xuất dữ liệu",
+  },
+  {
+    to: "/gioi-thieu-du-an",
+    icon: Presentation,
+    label: "Giới thiệu dự án",
+    hint: "Đề tài, mô hình can thiệp, bản mô phỏng",
+  },
+  {
+    to: "/the-gioi-3d",
+    icon: BoxIcon,
+    label: "Phòng học 3D",
+    hint: "Không gian học tập 3D",
+  },
+  {
+    to: "/giao-dien",
+    icon: Palette,
+    label: "Xưởng giao diện",
+    hint: "Màu sắc, hình nền và bố cục",
+  },
+];
+const navPage = (to: string) => navItems.find((item) => item.to === to)!;
+/** Primary navigation: two direct links, then four grouped menus. */
+const navEntries: NavEntry[] = [
+  navPage("/"),
+  navPage("/tap-trung-vang"),
+  {
+    id: "focus",
+    icon: Target,
+    label: "Tập trung",
+    items: ["/tap-trung", "/thu-thach", "/tro-choi", "/am-nhac"].map(navPage),
+  },
+  {
+    id: "learn",
+    icon: GraduationCap,
+    label: "Học tập",
+    items: ["/nhiem-vu", "/thao-luan", "/the-gioi-3d"].map(navPage),
+  },
+  {
+    id: "me",
+    icon: UserRound,
+    label: "Cá nhân",
+    items: ["/ban-dong-hanh", "/hanh-trinh", "/giao-dien"].map(navPage),
+  },
+  {
+    id: "research",
+    icon: Microscope,
+    label: "Nghiên cứu",
+    items: ["/nghien-cuu", "/gioi-thieu-du-an"].map(navPage),
+  },
 ];
 const number = (n: number) => n.toLocaleString(locale);
 const today = () => vietnamDay();
@@ -446,6 +560,19 @@ function App() {
         ? "Cảm ơn bạn đã chia sẻ. Mình sẽ cùng bạn đi chậm lại."
         : "Đã lưu cảm xúc hôm nay. Thêm 10 điểm cho bạn!",
     );
+  const drawerLink = ({ to, icon: Icon, label }: NavItem) => (
+    <NavLink
+      key={to}
+      to={to}
+      onClick={() => setMenu(false)}
+      end={to === "/"}
+      className={({ isActive }) => `nav-item ${isActive ? "selected" : ""}`}
+    >
+      <Icon size={18} strokeWidth={1.8} />
+      <span>{label}</span>
+      {to === "/tap-trung" && active && <span className="live-dot" />}
+    </NavLink>
+  );
   const page =
     navItems.find(
       (item) =>
@@ -529,21 +656,26 @@ function App() {
               </NavLink>
               <div className="sidebar-label">KHÔNG GIAN HỌC TẬP</div>
               <nav aria-label="Điều hướng di động">
-                {navItems.map(({ to, icon: Icon, label }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    onClick={() => setMenu(false)}
-                    end={to === "/"}
-                    className={({ isActive }) =>
-                      `nav-item ${isActive ? "selected" : ""}`
-                    }
-                  >
-                    <Icon size={18} strokeWidth={1.8} />
-                    <span>{label}</span>
-                    {to === "/tap-trung" && active && <span className="live-dot" />}
-                  </NavLink>
-                ))}
+                {navEntries.map((entry) =>
+                  isNavGroup(entry) ? (
+                    <div
+                      key={entry.id}
+                      className="drawer-group"
+                      role="group"
+                      aria-labelledby={`drawer-group-${entry.id}`}
+                    >
+                      <p
+                        id={`drawer-group-${entry.id}`}
+                        className="sidebar-label drawer-group-label"
+                      >
+                        {entry.label}
+                      </p>
+                      {entry.items.map(drawerLink)}
+                    </div>
+                  ) : (
+                    drawerLink(entry)
+                  ),
+                )}
               </nav>
               <div className="sidebar-bottom">
                 <div className="gentle-note">
@@ -684,7 +816,7 @@ function App() {
                 </div>
               </div>
             </div>
-            <TopNav items={navItems} live={!!active} label="Điều hướng chính" />
+            <TopNav items={navEntries} live={!!active} label="Điều hướng chính" />
           </header>
           <main id="main-content" tabIndex={-1}>
             {buddy.loading && (
@@ -817,6 +949,30 @@ function App() {
                   element={
                     <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
                       <Discussion openAccount={() => setSettings(true)} />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/tap-trung-vang"
+                  element={
+                    <Suspense fallback={<p>Đang mở 20 phút tập trung vàng…</p>}>
+                      <GoldenFocus buddy={buddy} now={now} />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/nghien-cuu"
+                  element={
+                    <Suspense fallback={<p>Đang mở hồ sơ nghiên cứu…</p>}>
+                      <ResearchPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/gioi-thieu-du-an"
+                  element={
+                    <Suspense fallback={<p>Đang mở trang giới thiệu dự án…</p>}>
+                      <ProjectPage />
                     </Suspense>
                   }
                 />
@@ -1080,6 +1236,9 @@ function Dashboard({
           }).format(new Date(now))}
         </div>
       </PageTitle>
+      <GoldenHomeFeature
+        running={!!active?.task_id?.startsWith(GOLDEN_PREFIX)}
+      />
       <TopCampaignBanner />
       <div className="stats-row stats-ribbon">
         <Stat
@@ -2240,38 +2399,7 @@ function ProgressPage({ buddy, now }: { buddy: Buddy; now: number }) {
     </>
   );
 }
-const FOOTPRINT_KEY = "focus-buddy-footprint-v1";
-const FOOTPRINT_PILLARS = [
-  { id: "attention", label: "Duy trì chú ý", hint: "Giữ tập trung trọn vẹn một phiên 15–20 phút." },
-  { id: "distraction", label: "Kiểm soát sao nhãng", hint: "Chủ động tắt thông báo, hạn chế chuyển tab liên tục." },
-  { id: "reading", label: "Đọc sâu & ghi nhớ", hint: "Đọc hết đoạn văn hoặc trang sách trước khi lướt tiếp." },
-  { id: "persistence", label: "Kiên trì hoàn thành", hint: "Làm trọn một nhiệm vụ nhỏ rồi mới nghỉ." },
-  { id: "device", label: "Tự kiểm soát thiết bị", hint: "Đặt lịch nghỉ màn hình và cất điện thoại khi học." },
-] as const;
-
 function DigitalFootprintCheck() {
-  const [scores, setScores] = useState<Record<string, number>>(() => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(FOOTPRINT_KEY) || "{}");
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch {
-      return {};
-    }
-  });
-  const setScore = (id: string, val: number) => {
-    setScores((prev) => {
-      const next = { ...prev, [id]: val };
-      try {
-        localStorage.setItem(FOOTPRINT_KEY, JSON.stringify(next));
-      } catch {
-        /* Device storage optional. */
-      }
-      return next;
-    });
-  };
-  const total = FOOTPRINT_PILLARS.reduce((sum, p) => sum + (scores[p.id] || 0), 0);
-  const rated = FOOTPRINT_PILLARS.filter((p) => (scores[p.id] || 0) > 0).length;
-
   return (
     <section
       className="card footprint-rubric-card"
@@ -2290,54 +2418,15 @@ function DigitalFootprintCheck() {
               <span className="section-kicker">TỰ ĐÁNH GIÁ 5 TIÊU CHÍ</span>
               <h2>Bộ chỉ số Dấu chân số</h2>
             </div>
-            <span className="footprint-score-readout">
-              <strong>{total}</strong>/25 sao
-            </span>
+            <NavLink className="text-link" to="/nghien-cuu">
+              {tr("Hồ sơ nghiên cứu", "Research record")} <ArrowRight size={14} />
+            </NavLink>
           </div>
           <p className="muted">
             Chấm điểm trung thực cho bản thân mỗi tuần (1 đến 5 sao) để theo dõi
             sự tiến bộ theo mô hình Popcorn Brain Reset.
           </p>
-          <div className="footprint-list">
-            {FOOTPRINT_PILLARS.map((pillar) => {
-              const current = scores[pillar.id] || 0;
-              return (
-                <div key={pillar.id} className="footprint-row">
-                  <div>
-                    <strong>{pillar.label}</strong>
-                    <small>{pillar.hint}</small>
-                  </div>
-                  <div
-                    className="footprint-stars"
-                    role="group"
-                    aria-label={`Đánh giá ${pillar.label}`}
-                  >
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        className={`footprint-star${star <= current ? " active" : ""}`}
-                        aria-label={`${star} sao cho ${pillar.label}`}
-                        aria-pressed={current === star}
-                        onClick={() => setScore(pillar.id, star)}
-                      >
-                        <Star size={15} fill={star <= current ? "currentColor" : "none"} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {rated === FOOTPRINT_PILLARS.length && (
-            <p className="footprint-summary" role="status">
-              {total >= 20
-                ? "Tuyệt vời! Bạn đang làm chủ nhịp tập trung số rất vững vàng."
-                : total >= 14
-                  ? "Khá tốt! Hãy chọn 1 tiêu chí thấp nhất để cải thiện trong tuần tới."
-                  : "Bắt đầu từ từng bước nhỏ: thử 1 phiên 15 phút không thông báo hôm nay nhé!"}
-            </p>
-          )}
+          <IndexCard compact />
         </div>
       </div>
     </section>

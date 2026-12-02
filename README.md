@@ -13,6 +13,10 @@ Học cùng một bạn nhỏ biết đọc sách, nhảy và ăn mừng khi b�
 - **Phòng thảo luận** kiểm tra lại mọi tin nhận từ thiết bị khác (không giả danh hệ thống, không sửa lời người khác, giới hạn tốc độ gửi). Nút báo cáo ẩn tin và các tin khác của người đó trên thiết bị của bạn, có nút hoàn tác.
 - **Phòng học sinh** mở sẵn các đề tự học. Khi phòng mở, vào **Cài đặt & tài khoản** để nhận liên kết đăng nhập qua email. Bạn học chỉ thấy biệt danh. Để tổ chức thảo luận trực tuyến, quản trị viên triển khai migration, phân công kiểm duyệt và mở dịch vụ theo hướng dẫn Supabase.
 
+### Dự án nghiên cứu Popcorn Brain
+
+Ứng dụng là công cụ can thiệp số của đề tài nghiên cứu Popcorn Brain ở học sinh THCS. **20 phút tập trung vàng** (`/#/tap-trung-vang`) gợi ý một nhiệm vụ bằng quy tắc giải thích được, có thể cá nhân hóa bằng AI, rồi hướng dẫn 20 phút làm việc không dùng thiết bị, tự đánh giá và nhận phản hồi. **Hồ sơ nghiên cứu** (`/#/nghien-cuu`) chỉ ghi khi học sinh đồng ý, lưu trên thiết bị và xuất CSV/JSON ẩn danh. **Giới thiệu dự án** (`/#/gioi-thieu-du-an`) trình bày đề tài, kết quả đã báo cáo của nhóm (tách riêng khỏi dữ liệu website) và một bản trải nghiệm dùng dữ liệu mô phỏng. Xem [giải thích cho nhóm nghiên cứu](docs/NGHIEN-CUU.md) và [ghi nhận phần việc có hỗ trợ của AI](docs/DONG-GOP-AI.md).
+
 ### Đồ họa Winter Front
 
 Chế độ 3D dùng Three.js đã có sẵn trong dự án, giới hạn độ phân giải render để giảm tải thiết bị. Mô hình xe tăng địch được tái sử dụng khi các lượt xuất hiện thay đổi; các đối tượng đồ họa thuộc về một phiên được thu hồi khi thoát. Nếu WebGL không thể khởi tạo, bị mất ngữ cảnh hoặc phát sinh lỗi render, trò chơi chuyển sang Canvas 2D và hiển thị thông báo để thử lại. Việc đổi 3D/2D **không đặt lại trạng thái ván đang chơi**.

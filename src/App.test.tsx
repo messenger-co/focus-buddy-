@@ -19,6 +19,13 @@ const mount = (path = "/") =>
     </MemoryRouter>,
   );
 const saved = () => JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || "{}");
+/** Opens the main-navigation menu that holds a page and returns its link. */
+const navLink = (group: string, name: string) => {
+  const nav = within(screen.getByRole("navigation", { name: "Điều hướng chính" }));
+  const toggle = nav.getByRole("button", { name: group });
+  if (toggle.getAttribute("aria-expanded") !== "true") fireEvent.click(toggle);
+  return nav.getByRole("link", { name });
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -41,6 +48,41 @@ afterEach(() => {
 });
 
 describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
+  it("giữ mọi trang trong điều hướng chính, mỗi trang đúng một lần", () => {
+    mount("/");
+    const nav = within(screen.getByRole("navigation", { name: "Điều hướng chính" }));
+    const hrefs = nav.getAllByRole("link").map((link) => link.getAttribute("href"));
+    for (const toggle of nav.getAllByRole("button")) {
+      fireEvent.click(toggle);
+      const menu = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+      hrefs.push(...within(menu).getAllByRole("link").map((link) => link.getAttribute("href")));
+    }
+    expect(hrefs.sort()).toEqual(
+      [
+        "/",
+        "/tap-trung",
+        "/tap-trung-vang",
+        "/tro-choi",
+        "/am-nhac",
+        "/nhiem-vu",
+        "/thu-thach",
+        "/ban-dong-hanh",
+        "/thao-luan",
+        "/hanh-trinh",
+        "/nghien-cuu",
+        "/gioi-thieu-du-an",
+        "/the-gioi-3d",
+        "/giao-dien",
+      ].sort(),
+    );
+    expect(
+      screen.getByRole("heading", { name: "20 PHÚT TẬP TRUNG VÀNG" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: /Bắt đầu 20 phút tập trung vàng/ }).getAttribute("href"),
+    ).toBe("/tap-trung-vang");
+  });
+
   it("mở không cần dịch vụ, điểm danh và lưu bạn đồng hành", async () => {
     mount();
     expect(screen.getByRole("heading", { name: "Chào Học sinh," })).toBeTruthy();
@@ -56,7 +98,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       (screen.getByRole("button", { name: /Rất vui/ }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
-    fireEvent.click(screen.getByRole("link", { name: "Bạn đồng hành" }));
+    fireEvent.click(navLink("Cá nhân", "Bạn đồng hành"));
     fireEvent.click(
       await screen.findByRole("button", { name: /Mèo Mít/ }, { timeout: 6000 }),
     );
@@ -231,11 +273,9 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     expect(
       await screen.findByRole("heading", { name: "Tùy chỉnh bạn đồng hành" }),
     ).toBeTruthy();
-    expect(
-      screen
-        .getByRole("link", { name: "Nhiệm vụ học tập" })
-        .getAttribute("href"),
-    ).toBe("#/nhiem-vu");
+    expect(navLink("Học tập", "Nhiệm vụ học tập").getAttribute("href")).toBe(
+      "#/nhiem-vu",
+    );
     app.unmount();
     app = render(
       <HashRouter>
@@ -294,12 +334,12 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       await screen.findByText("Ngon quá! Mình nạp đầy năng lượng rồi."),
     ).toBeTruthy();
     expect(localStorage.getItem(DEMO_STORAGE_KEY)).toBeNull();
-    fireEvent.click(screen.getByRole("link", { name: "Giờ tập trung" }));
+    fireEvent.click(navLink("Tập trung", "Giờ tập trung"));
     fireEvent.click(
       screen.getByRole("button", { name: "Bắt đầu phiên tập trung" }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
-    fireEvent.click(screen.getByRole("link", { name: "Bạn đồng hành" }));
+    fireEvent.click(navLink("Cá nhân", "Bạn đồng hành"));
     const play = await screen.findByRole("button", { name: "Chơi cùng" });
     expect((play as HTMLButtonElement).disabled).toBe(true);
     expect(

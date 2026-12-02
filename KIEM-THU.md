@@ -21,3 +21,5 @@
 - Mở phòng 3D, xoay camera, đổi đèn và thử năm trò. Chọn bản đồ 2D hoặc tắt WebGL rồi tải lại. Sau khi đã ghé một trò và service worker đã sẵn sàng, tải lại khi ngoại tuyến.
 - Với trợ lý, kiểm tra health trả đúng mô hình. Để xác nhận hoạt động thật của Groq, gửi một câu hỏi ngắn, kiểm tra văn bản trả về và nút dừng. Health kiểm tra cấu hình. Một lượt sinh thật sử dụng hạn mức của tài khoản.
 - Dùng hai tài khoản học sinh và một kiểm duyệt viên trên dự án thử nghiệm để xác nhận Realtime, email đã xác minh và quyền điều hành trước khi mở phòng chính. Xem [các bước quản trị](supabase/README.md).
+- Mở menu **Tập trung**, **Học tập**, **Cá nhân** và **Nghiên cứu** bằng chuột rồi bằng bàn phím (Enter, mũi tên, Escape). Kiểm tra mọi trang vẫn mở được và menu không bị cắt trên điện thoại.
+- Làm theo [danh sách kiểm tra của hồ sơ nghiên cứu và 20 phút tập trung vàng](docs/NGHIEN-CUU.md#kiểm-tra-thủ-công-trước-khi-dùng-với-học-sinh), gồm thử khi mất mạng và thử xuất CSV.

@@ -1,0 +1,107 @@
+# Focus Buddy trong đề tài Popcorn Brain
+
+Tài liệu này giải thích cho nhóm học sinh nghiên cứu cách ứng dụng hỗ trợ đề tài *“Nghiên cứu hiện tượng Popcorn Brain ở học sinh THCS và xây dựng mô hình can thiệp có ứng dụng trí tuệ nhân tạo (AI) nhằm cải thiện khả năng tập trung trong học tập”*. Tài liệu chỉ mô tả những gì phần mềm làm. Phương pháp nghiên cứu, cách chọn mẫu và cách đo của đề tài nằm trong báo cáo của nhóm.
+
+## Nguyên tắc
+
+- Popcorn Brain là một khái niệm hành vi để nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng không xếp loại, không gắn nhãn và không so sánh học sinh.
+- Dữ liệu nghiên cứu chỉ được ghi khi học sinh tự đánh dấu đồng ý. Dữ liệu nằm trên thiết bị của học sinh (khóa `focus-buddy-research-v1` trong `localStorage`) và không được gửi lên máy chủ.
+- Học sinh có một mã tham gia ngẫu nhiên dạng `FB-XXXXXX` thay cho tên. Học sinh có thể rút khỏi nghiên cứu và xóa toàn bộ dữ liệu bất cứ lúc nào.
+- Mỗi con số trên màn hình thuộc một trong ba loại, và luôn có nhãn: **đo được** (ứng dụng tự đo, ví dụ số phút làm việc), **tự báo cáo** (học sinh tự chấm hoặc tự ghi) và **do AI tạo** (nội dung do mô hình AI viết).
+- Kết quả đã báo cáo của nhóm (7 tuần can thiệp kết hợp, 360 học sinh được theo dõi, chỉ số trung bình 2,63 → 3,86) là dữ liệu lịch sử. Trang “Giới thiệu dự án” trình bày riêng các số này và ghi rõ: đây là kết quả của can thiệp kết hợp, không thể quy riêng cho Focus Buddy, và không phải dữ liệu thu từ website. Dữ liệu mới trên website không được gộp vào các số này.
+- Bản trải nghiệm trên trang “Giới thiệu dự án” chỉ dùng hồ sơ mô phỏng, có nhãn “DỮ LIỆU MÔ PHỎNG”. Bản này chạy hoàn toàn trên trình duyệt, không gọi AI và không lưu gì.
+
+## Năm giai đoạn trong ứng dụng
+
+| Giai đoạn | Trang | Dữ liệu ghi lại |
+| --- | --- | --- |
+| 1. Đánh giá ban đầu | `/#/nghien-cuu` | Bộ chỉ số Popcorn Brain (tự báo cáo) và Nhật ký Dấu chân số 7 ngày |
+| 2. Chọn nhiệm vụ (1–2 phút) | `/#/tap-trung-vang` | Nhiệm vụ được chọn, ai chọn (gợi ý hay học sinh tự chọn), có dùng AI hay không |
+| 3. 20 phút tập trung vàng | `/#/tap-trung-vang` | Số phút dự kiến, số phút làm việc, số phút tạm dừng, có kết thúc sớm không (đo được) |
+| 4. Tự đánh giá và phản hồi | `/#/tap-trung-vang` | Mức hoàn thành, số lần xao nhãng, mức tập trung 1–5 (tự báo cáo); nguồn phản hồi (quy tắc hoặc AI) |
+| 5. Theo dõi tiến bộ | `/#/nghien-cuu` | Không ghi thêm; chỉ tổng hợp và vẽ biểu đồ từ dữ liệu đã có |
+
+## Bộ chỉ số Popcorn Brain
+
+Năm tiêu chí, mỗi tiêu chí chấm từ 1 đến 5: duy trì chú ý; kiểm soát sao nhãng; đọc sâu và ghi nhớ; kiên trì hoàn thành nhiệm vụ; tự kiểm soát việc sử dụng thiết bị số.
+
+- Chỉ số của một lần đánh giá = tổng điểm 5 tiêu chí ÷ 5, làm tròn 2 chữ số thập phân.
+- Lần đánh giá đầu tiên là mốc ban đầu. Mức thay đổi = lần gần nhất − lần đầu.
+- Ứng dụng không dùng ngưỡng phân loại và không hiển thị mô tả mức độ, vì nhóm chưa cung cấp mô tả mức độ đã kiểm định. Khi có mô tả chính thức, cần bổ sung kèm nguồn.
+
+## Nhật ký Dấu chân số (7 ngày)
+
+Mỗi dòng ghi: ngày, thiết bị hoặc ứng dụng, giờ bắt đầu, giờ kết thúc, thời lượng (ứng dụng tự tính), mục đích (học tập, liên lạc, giải trí), nhiệm vụ học tập, yếu tố gây xao nhãng, cách xử lý, mức hoàn thành. Mỗi ngày có thêm một ô tự đánh giá 1–5.
+
+- Thời lượng = giờ kết thúc − giờ bắt đầu. Nếu giờ kết thúc nhỏ hơn giờ bắt đầu, phiên được tính qua nửa đêm.
+- Tỷ lệ của một mục đích = số phút của mục đích đó ÷ tổng số phút đã ghi trong 7 ngày, làm tròn đến %.
+
+## Cách chọn nhiệm vụ (giải thích được)
+
+Ứng dụng xếp hạng mọi nhiệm vụ hợp với lớp của học sinh. Điểm của một nhiệm vụ là tổng các điểm cộng, trừ dưới đây. Màn hình hiển thị từng dòng cộng, trừ, nên học sinh và nhóm luôn thấy vì sao một nhiệm vụ được gợi ý.
+
+| Quy tắc | Điểm |
+| --- | --- |
+| Rèn tiêu chí học sinh tự chấm thấp nhất | +3 |
+| Rèn tiêu chí thấp thứ hai | +2 |
+| Độ khó đúng mức hôm nay | +2 |
+| Độ khó chênh 2 bậc so với mức hôm nay | −2 |
+| Đã làm trong 3 phiên gần nhất | −3 |
+| Cùng dạng với phiên trước | −1 |
+| Thuộc bộ câu hỏi của nhóm nghiên cứu | +0,5 |
+
+- Mức độ khó hôm nay: năng lượng Thấp, Vừa, Cao tương ứng độ khó 1, 2, 3. Nếu phiên trước dừng sớm hoặc chưa xong, giảm 1 bậc. Nếu hai phiên gần nhất đều hoàn thành, không dừng sớm và tự chấm tập trung từ 4 trở lên, tăng 1 bậc.
+- Nếu 5 tiêu chí bằng nhau, không ưu tiên tiêu chí nào. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.
+- Bộ quy tắc chạy trên máy, nên vẫn dùng được khi mất mạng.
+- Nút “Cá nhân hóa bằng AI” là tùy chọn. AI (`openai/gpt-oss-120b` qua Groq, gọi qua Supabase Edge Function) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Nếu trả lời sai định dạng, chọn nhiệm vụ ngoài danh sách, lỗi mạng hoặc quá 30 giây, ứng dụng giữ kết quả theo quy tắc.
+- AI chỉ nhận: lớp, mức năng lượng, tên hai tiêu chí thấp nhất, dạng nhiệm vụ gần đây, môn học học sinh tự ghi (đã ẩn số điện thoại, email) và danh sách ứng viên. AI không nhận mã tham gia, biệt danh hay hồ sơ đã lưu.
+
+Ngân hàng có 20 nhiệm vụ: 5 thử thách tình huống của nhóm nghiên cứu và 15 nhiệm vụ đọc hiểu, quan sát, trí nhớ, tư duy do trợ lý AI soạn. 15 nhiệm vụ này hiện ghi “chờ nhóm nghiên cứu duyệt” trong ứng dụng. Nhóm cần duyệt nội dung và độ khó trước khi dùng trong đánh giá chính thức (tệp `src/golden/taskBank.ts`, đổi `reviewed` thành `true` sau khi duyệt).
+
+## Phản hồi sau phiên
+
+- Phản hồi theo quy tắc luôn có. Mỗi câu ghi rõ dựa trên số liệu đo được, số liệu tự báo cáo hay hướng dẫn của nhiệm vụ.
+- Góp ý của AI chỉ xuất hiện khi học sinh bấm yêu cầu, và luôn có nhãn “Do AI tạo”. AI nhận số phút đo được, phần tự báo cáo, tên nhiệm vụ và ghi chú suy nghĩ nếu học sinh viết (đã ẩn số điện thoại, email). Ghi chú suy nghĩ không được lưu vào hồ sơ nghiên cứu.
+
+## Biểu đồ tiến bộ
+
+Trang “Hồ sơ nghiên cứu” vẽ chỉ số qua các lần đánh giá, so sánh từng tiêu chí giữa lần đầu và lần gần nhất, số phút theo mục đích trong 7 ngày và tổng hợp các phiên 20 phút. Công thức hiện ngay dưới mỗi số:
+
+- Tỷ lệ hoàn thành = số phiên “hoàn thành” ÷ tổng số phiên, làm tròn đến %.
+- Phút làm việc, số lần xao nhãng, mức tập trung trung bình = tổng ÷ số phiên, làm tròn 1 chữ số thập phân.
+
+Biểu đồ giúp học sinh tự theo dõi. Biểu đồ không chứng minh hiệu quả của can thiệp, vì dữ liệu trên website không có nhóm đối chứng.
+
+## Xuất dữ liệu
+
+Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh bấm nút “CSV” hoặc “JSON” rồi tự gửi tệp cho thầy cô phụ trách.
+
+- Tệp chỉ có mã tham gia, không có tên. Số điện thoại và email trong các ô ghi chú được thay bằng `[đã ẩn]`.
+- CSV có một dòng cho mỗi bản ghi, cột `record_type` cho biết loại: `assessment`, `usage`, `day_rating`, `golden_session`. Cột `version` ghi phiên bản công cụ. Tệp có BOM để Excel đọc đúng tiếng Việt. Các ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` để bảng tính không chạy công thức.
+- Phiên bản hiện tại: can thiệp `fb-golden-1.0`, bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
+
+## Hạn chế cần nêu trong báo cáo
+
+- Chỉ số, số lần xao nhãng và mức hoàn thành là tự báo cáo, có thể thiên lệch.
+- Đồng hồ đo thời gian, không đo được sự chú ý. Ứng dụng không kiểm tra được học sinh đã bật Không làm phiền hay chưa.
+- Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.
+- 15 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.
+- Góp ý của AI có thể sai. Dữ liệu trong trình duyệt có thể mất nếu xóa bộ nhớ trình duyệt; nên xuất tệp định kỳ.
+
+## Kiểm tra thủ công trước khi dùng với học sinh
+
+1. Mở `/#/nghien-cuu`, đánh dấu đồng ý, chấm bộ chỉ số, ghi vài dòng nhật ký rồi tải lại trang. Dữ liệu phải còn.
+2. Mở `/#/tap-trung-vang`. Đổi lớp, năng lượng và kiểm tra danh sách lý do cộng, trừ điểm.
+3. Bấm “Cá nhân hóa bằng AI” khi có mạng (cần Edge Function `chat` đã triển khai). Tắt mạng rồi thử lại: ứng dụng phải giữ gợi ý theo quy tắc.
+4. Đánh dấu đủ 4 mục chuẩn bị, bắt đầu 20 phút, chuyển sang thẻ khác vài phút rồi quay lại. Đồng hồ phải tính đúng thời gian đã trôi.
+5. Kết thúc sớm, tự đánh giá, xem phản hồi. Mở lại “Hồ sơ nghiên cứu” và kiểm tra phiên mới trong biểu đồ.
+6. Xuất CSV, mở bằng Excel hoặc Google Trang tính, kiểm tra tiếng Việt và mã tham gia.
+7. Bấm “Rút khỏi nghiên cứu”. Toàn bộ hồ sơ phải bị xóa.
+8. Mở `/#/gioi-thieu-du-an`, thử ba hồ sơ mô phỏng khi tắt mạng.
+
+## Triển khai và quay lui
+
+- Triển khai: khi thay đổi được hợp nhất vào `main`, workflow “Triển khai GitHub Pages” chạy kiểm thử, tạo bản dựng và xuất bản trang. Phần này không đổi cơ sở dữ liệu Supabase và không đổi Edge Function.
+- Quay lui toàn bộ: trên `main`, chạy `git revert -m 1 <mã commit hợp nhất>` rồi đẩy lên. Workflow sẽ xuất bản lại bản trước.
+- Quay lui một phần: mỗi tính năng là một commit riêng (hồ sơ nghiên cứu, 20 phút tập trung vàng, biểu đồ, trang dự án, thanh điều hướng, trang chủ), có thể `git revert <mã commit>` từng cái.
+- Quay lui không xóa dữ liệu trên thiết bị học sinh. Bản cũ chỉ bỏ qua các khóa `focus-buddy-research-v1` và `focus-buddy-golden-flow-v1`.

@@ -10,6 +10,9 @@ export const language = read();
 export const english = language === "en";
 export const locale = english ? "en-GB" : "vi-VN";
 document.documentElement.lang = language;
+/** Pick the text for the current language (for new code; older code uses
+ * the build-time table in tooling/en.json). */
+export const tr = (vi: string, en: string) => (english ? en : vi);
 /** The default nickname is saved in whichever language was active when the
  * profile was created; show it in the current language instead. */
 const DEFAULT_NAMES = ["Học sinh", "Student"];

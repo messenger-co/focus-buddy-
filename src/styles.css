@@ -643,6 +643,14 @@ h1 {
 .text-link:hover {
   color: #42654c;
 }
+/* Links inside sentences (.text-link is for small standalone actions). */
+.inline-link {
+  display: inline;
+  color: var(--highlight, #2f6b47);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .mission-list {
   display: flex;
   flex-direction: column;

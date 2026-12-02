@@ -1,0 +1,128 @@
+/**
+ * Saved progress through the five stages of "20 phút tập trung vàng", so a
+ * reload or a closed tab never loses the student's place. Local only.
+ */
+import type { Completion } from "../research/store";
+import type { Energy, PastSession } from "./select";
+import { findTask } from "./taskBank";
+
+export const FLOW_KEY = "focus-buddy-golden-flow-v1";
+export { GOLDEN_PREFIX } from "./prefix";
+export const STAGES = ["choose", "prepare", "work", "evaluate", "feedback"] as const;
+export type Stage = (typeof STAGES)[number];
+export const CHECKLIST = ["dnd", "away", "materials", "copied"] as const;
+export type CheckId = (typeof CHECKLIST)[number];
+
+export type Flow = {
+  stage: Stage;
+  grade: number | null;
+  energy: Energy;
+  subject: string;
+  taskId: string | null;
+  /** "recommended": the student kept the top suggestion; "student": picked another. */
+  selectedBy: "recommended" | "student";
+  /** AI suggestion shown for this session (labelled as AI-generated). */
+  ai: { taskId: string; reason: string; tip: string } | null;
+  checks: CheckId[];
+  sessionId: string | null;
+  evaluation: { completion: Completion; distractions: number; focusRating: number; reflection: string };
+  recordId: string | null;
+  aiFeedback: string | null;
+  /** Recent evaluated sessions (oldest first), used by the task rules. */
+  history: PastSession[];
+};
+
+export const newFlow = (keep?: Partial<Pick<Flow, "grade" | "energy" | "history">>): Flow => ({
+  stage: "choose",
+  grade: keep?.grade ?? null,
+  energy: keep?.energy ?? "medium",
+  subject: "",
+  taskId: null,
+  selectedBy: "recommended",
+  ai: null,
+  checks: [],
+  sessionId: null,
+  evaluation: { completion: "done", distractions: 0, focusRating: 3, reflection: "" },
+  recordId: null,
+  aiFeedback: null,
+  history: keep?.history ?? [],
+});
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
+const int = (v: unknown, min: number, max: number, fallback: number) =>
+  typeof v === "number" && Number.isInteger(v) && v >= min && v <= max ? v : fallback;
+
+export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flow {
+  const base = newFlow();
+  try {
+    const raw = storage?.getItem(FLOW_KEY);
+    if (!raw) return base;
+    const d = JSON.parse(raw) as Record<string, unknown>;
+    if (!d || typeof d !== "object") return base;
+    const task = findTask(str(d.taskId, 100));
+    const ev = (d.evaluation ?? {}) as Record<string, unknown>;
+    const ai = d.ai as Record<string, unknown> | null;
+    const stage = STAGES.includes(d.stage as Stage) ? (d.stage as Stage) : "choose";
+    return {
+      // Later stages need a task; without one, start over.
+      stage: task || stage === "choose" ? stage : "choose",
+      grade: d.grade === null ? null : int(d.grade, 6, 9, 0) || null,
+      energy: ["low", "medium", "high"].includes(d.energy as string) ? (d.energy as Energy) : "medium",
+      subject: str(d.subject, 80),
+      taskId: task?.id ?? null,
+      selectedBy: d.selectedBy === "student" ? "student" : "recommended",
+      ai:
+        ai && typeof ai === "object" && findTask(str(ai.taskId, 100))
+          ? { taskId: str(ai.taskId, 100), reason: str(ai.reason, 300), tip: str(ai.tip, 300) }
+          : null,
+      checks: Array.isArray(d.checks)
+        ? CHECKLIST.filter((id) => (d.checks as unknown[]).includes(id))
+        : [],
+      sessionId: str(d.sessionId, 80) || null,
+      evaluation: {
+        completion: ["done", "partial", "not"].includes(ev.completion as string)
+          ? (ev.completion as Completion)
+          : "done",
+        distractions: int(ev.distractions, 0, 99, 0),
+        focusRating: int(ev.focusRating, 1, 5, 3),
+        reflection: str(ev.reflection, 240),
+      },
+      recordId: str(d.recordId, 80) || null,
+      aiFeedback: str(d.aiFeedback, 4000) || null,
+      history: (Array.isArray(d.history) ? d.history : []).slice(-10).flatMap((h): PastSession[] => {
+        const r = h as Record<string, unknown>;
+        const past = r && findTask(str(r.taskId, 100));
+        return past && ["done", "partial", "not"].includes(r.completion as string)
+          ? [
+              {
+                taskId: past.id,
+                taskType: past.type,
+                completion: r.completion as Completion,
+                focusRating: int(r.focusRating, 1, 5, 3),
+                endedEarly: r.endedEarly === true,
+              },
+            ]
+          : [];
+      }),
+    };
+  } catch {
+    return base;
+  }
+}
+
+export function writeFlow(flow: Flow): boolean {
+  try {
+    localStorage.setItem(FLOW_KEY, JSON.stringify(flow));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function safe(): Storage | null {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
