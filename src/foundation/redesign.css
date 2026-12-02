@@ -298,9 +298,11 @@
   margin-left: 2px;
 }
 
-/* Gentle page entrance; skipped when motion is reduced. */
+/* Gentle page entrance; skipped when motion is reduced. Fill "backwards"
+   so no transform stays on the wrapper afterwards: a lasting transform would
+   trap full-screen (position: fixed) views such as the focus overlays. */
 .route-view {
-  animation: route-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: route-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 @keyframes route-in {
   from {

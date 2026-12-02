@@ -68,7 +68,12 @@
   font-weight: 550;
 }
 .research-agree input {
-  margin-top: 4px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  padding: 0;
+  accent-color: var(--study-accent);
 }
 .research-code {
   font-family: ui-monospace, monospace;
