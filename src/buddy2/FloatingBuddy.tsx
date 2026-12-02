@@ -20,9 +20,11 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -45,6 +47,7 @@ import { readResearch } from "../research/store";
 import { summarizeJournal } from "../golden/select";
 import { readFlow } from "../golden/flow";
 import AnimatedBuddySvg from "./AnimatedBuddySvg";
+import { PAPER_PHASE_MS } from "./rig";
 import {
   buildSpeechPlan,
   buddyBlipSynth,
@@ -268,6 +271,13 @@ export default function FloatingBuddy({
 
   // Dragging refs
   const containerRef = useRef<HTMLDivElement>(null);
+  // Mobile sheet host: the themed app shell (it carries the palette variables), outside
+  // Buddy's transformed root so position:fixed resolves against the viewport.
+  const [sheetHost, setSheetHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const root = containerRef.current;
+    setSheetHost(root?.closest<HTMLElement>(".app") ?? root?.parentElement ?? document.body);
+  }, []);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -276,7 +286,9 @@ export default function FloatingBuddy({
     origY: number;
     moved: boolean;
   } | null>(null);
-  const justDraggedRef = useRef(false);
+  // When the last drag ended: the click a mouse fires right after a drag is ignored, while a
+  // later tap still opens the bubble (touch drags fire no click at all).
+  const dragEndedAtRef = useRef(Number.NEGATIVE_INFINITY);
   const [dragging, setDragging] = useState(false);
 
   // Timers & request cancellation refs
@@ -491,7 +503,7 @@ export default function FloatingBuddy({
   // Character-by-character typewriter + synchronized Web Audio dialogue blips
   const speakDialogue = useCallback(
     (
-      text: string,
+      rawText: string,
       expression: BuddyExpression,
       options?: {
         action?: LocalCoachingAction;
@@ -503,6 +515,8 @@ export default function FloatingBuddy({
     ) => {
       clearSpeechTimers();
       const speed: DialogueSpeed = prefs.speed;
+      // NFC keeps Vietnamese letters as single characters, matching the speech plan's steps.
+      const text = rawText.normalize("NFC");
       const steps = buildSpeechPlan(text, expression, speed);
 
       const resolveSettledState = (): BuddyState => {
@@ -591,7 +605,12 @@ export default function FloatingBuddy({
         setMouthVariant(step.mouthVariant);
 
         if (step.speak) {
-          buddyBlipSynth.playBlip(expression, step.vowel, step.pitchRatio);
+          buddyBlipSynth.playBlip(expression, step.vowel, step.pitchRatio, {
+            consonant: step.consonant,
+            glide: step.glide,
+            accent: step.accent,
+            length: step.length,
+          });
         }
 
         speechTimerRef.current = window.setTimeout(tick, step.delayMs);
@@ -749,7 +768,8 @@ export default function FloatingBuddy({
       force: true,
     });
     const eggEpoch = s1.epoch;
-    buddyBlipSynth.playBlip("scared", "u", 0.92);
+    // A startled closed-mouth "mm!" squeak: the scared face keeps its mouth shut.
+    buddyBlipSynth.playCue("gasp");
 
     const freezeMs = reduced ? 160 : 820;
     const jumpMs = reduced ? 140 : 620;
@@ -821,6 +841,7 @@ export default function FloatingBuddy({
                 expression: "relieved",
                 expectedEpoch: eggEpoch,
               });
+              buddyBlipSynth.playCue("phew");
               scheduleSeq(() => {
                 setBuddyState("idle", {
                   expression: "normal",
@@ -877,6 +898,7 @@ export default function FloatingBuddy({
       force: true,
     });
     const relEpoch = s.epoch;
+    buddyBlipSynth.playCue("phew");
     scheduleSeq(() => {
       if (machineRef.current.epoch !== relEpoch) return;
       speakDialogue(
@@ -996,7 +1018,12 @@ export default function FloatingBuddy({
         done: false,
       });
 
-      // Step 2: Unfold paper between both short paws -> Step 3: Hold close & scan lines while API runs
+      // Step 2: Unfold paper between both short paws -> Step 3: Hold close & scan lines while API runs.
+      // Phase lengths follow the rig choreography: the paw reaches behind the hip and comes back
+      // with the note, both paws lock onto its edges and open it, then Buddy reads.
+      const reachMs = reduced ? 80 : PAPER_PHASE_MS.reach;
+      const unfoldMs = reduced ? 90 : PAPER_PHASE_MS.unfold;
+      const readingStartsAt = Date.now() + reachMs + unfoldMs;
       scheduleSeq(() => {
         if (machineRef.current.epoch !== reqEpoch) return;
         setBuddyState("unfolding_paper", {
@@ -1011,11 +1038,11 @@ export default function FloatingBuddy({
             expression: "thinking",
             expectedEpoch: reqEpoch,
           });
-        }, reduced ? 90 : 320);
-      }, reduced ? 80 : 280);
+          buddyBlipSynth.playCue("hmm");
+        }, unfoldMs);
+      }, reachMs);
 
       // Run AI coach request simultaneously with paper animation
-      const startedAt = Date.now();
       let reply: BuddyCoachReply;
       try {
         reply = await askBuddyCoach({
@@ -1049,9 +1076,10 @@ export default function FloatingBuddy({
 
       recordConversation(reply.message);
 
-      const minFloor = reduced ? 160 : 540;
-      const elapsed = Date.now() - startedAt;
-      const waitMore = Math.max(0, minFloor - elapsed);
+      // Fast replies still let Buddy open the note and glance over it; slow replies fold as
+      // soon as they arrive.
+      const minRead = reduced ? 80 : PAPER_PHASE_MS.minRead;
+      const waitMore = Math.max(0, readingStartsAt + minRead - Date.now());
 
       scheduleSeq(() => {
         if (controller.signal.aborted || machineRef.current.epoch !== reqEpoch) {
@@ -1079,7 +1107,7 @@ export default function FloatingBuddy({
               openBubble: true,
             },
           );
-        }, reduced ? 90 : 260);
+        }, reduced ? 90 : PAPER_PHASE_MS.foldAndTuck);
       }, waitMore);
     },
     [
@@ -1165,7 +1193,7 @@ export default function FloatingBuddy({
     setDragging(false);
 
     if (wasDrag) {
-      justDraggedRef.current = true;
+      dragEndedAtRef.current = performance.now();
       if (isMobile) {
         const edge: "left" | "right" =
           position.x + avatarSize / 2 < viewport.width / 2 ? "left" : "right";
@@ -1180,10 +1208,7 @@ export default function FloatingBuddy({
   };
 
   const handleCharacterClick = () => {
-    if (justDraggedRef.current) {
-      justDraggedRef.current = false;
-      return;
-    }
+    if (performance.now() - dragEndedAtRef.current < 250) return;
     if (
       machineRef.current.state === "jumping_to_nav" ||
       machineRef.current.state === "grabbing_nav" ||
@@ -1210,9 +1235,14 @@ export default function FloatingBuddy({
     }
 
     if (bubbleOpen) {
+      // Closing the bubble cancels any pending reply: the request is aborted and the paper
+      // choreography stops; the rig tucks the note away on its own way back to idle.
       setBubbleOpen(false);
       setSettingsOpen(false);
       clearSpeechTimers();
+      clearSequenceTimers();
+      abortRef.current?.abort();
+      setActiveArc(null);
       setBuddyState("idle", { force: true });
     } else {
       setBubbleOpen(true);
@@ -1387,6 +1417,337 @@ export default function FloatingBuddy({
     machine.state === "dragging_nav" ||
     machine.state === "returning_from_nav";
 
+  // Mobile sheet: full width, directly above Buddy (or below when Buddy sits high up), and
+  // never taller than the space it has. Desktop: the tail points at Buddy's head.
+  const sheetVertical: "above" | "below" =
+    targetHomeY + displaySize / 2 > viewport.height / 2 ? "above" : "below";
+  const bubbleStyle: CSSProperties = isMobile
+    ? sheetVertical === "above"
+      ? {
+          bottom: Math.max(8, viewport.height - targetHomeY + 4),
+          maxHeight: Math.max(180, targetHomeY - 4 - 12),
+        }
+      : {
+          top: targetHomeY + displaySize + 4,
+          maxHeight: Math.max(180, viewport.height - (targetHomeY + displaySize + 4) - 12),
+        }
+    : ({
+        "--b2-tail-offset": `${Math.round(displaySize / 2 - 7)}px`,
+      } as CSSProperties);
+
+  // Speech bubble + compact input. On mobile it is portalled into the app shell: the root is
+  // moved with a CSS transform, which would otherwise trap a position:fixed sheet in Buddy's box.
+  const bubbleLayer = (
+    <AnimatePresence>
+      {bubbleOpen && !prefs.minimized && !isNavEggActive && (
+        <motion.section
+          className={`b2-bubble align-${bubbleAlign} vert-${isMobile ? sheetVertical : bubbleVertical} ${isMobile ? "is-sheet" : ""}`}
+          style={bubbleStyle}
+          aria-label={english ? "Buddy focus coach" : "Trợ lý tập trung Buddy"}
+          initial={
+            reduced
+              ? { opacity: 0 }
+              : {
+                  opacity: 0,
+                  scale: 0.92,
+                  y: bubbleVertical === "above" ? 8 : -8,
+                }
+          }
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={
+            reduced
+              ? { opacity: 0 }
+              : {
+                  opacity: 0,
+                  scale: 0.94,
+                  y: bubbleVertical === "above" ? 6 : -6,
+                }
+          }
+          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <header className="b2-bubble-head">
+            <strong className="b2-bubble-name">
+              {buddyName || "Buddy"}
+              <span className="b2-bubble-role">
+                {english ? " · Focus Coach" : " · Đồng hành tập trung"}
+              </span>
+            </strong>
+            <div className="b2-bubble-tools">
+              <button
+                type="button"
+                className="b2-tool-btn"
+                onClick={() => {
+                  buddyBlipSynth.unlock();
+                  updatePrefs((old) => ({ ...old, muted: !old.muted }));
+                }}
+                aria-label={
+                  prefs.muted
+                    ? english
+                      ? "Unmute Buddy audio"
+                      : "Bật âm thanh Buddy"
+                    : english
+                      ? "Mute Buddy audio"
+                      : "Tắt tiếng Buddy"
+                }
+                title={
+                  prefs.muted
+                    ? english
+                      ? "Unmute"
+                      : "Bật âm"
+                    : english
+                      ? "Mute"
+                      : "Tắt tiếng"
+                }
+              >
+                {prefs.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+              </button>
+              <button
+                type="button"
+                className={`b2-tool-btn ${settingsOpen ? "active" : ""}`}
+                onClick={() => setSettingsOpen((v) => !v)}
+                aria-expanded={settingsOpen}
+                aria-label={
+                  english
+                    ? "Audio and privacy settings"
+                    : "Cài đặt âm thanh và quyền riêng tư"
+                }
+                title={english ? "Preferences" : "Cài đặt Buddy"}
+              >
+                <SlidersHorizontal size={15} />
+              </button>
+              <button
+                type="button"
+                className="b2-tool-btn"
+                onClick={handleMinimize}
+                aria-label={
+                  english
+                    ? "Minimize Buddy to screen edge"
+                    : "Thu gọn Buddy vào mép"
+                }
+                title={english ? "Minimize" : "Thu gọn"}
+              >
+                <Minimize2 size={15} />
+              </button>
+              <button
+                type="button"
+                className="b2-tool-btn"
+                onClick={handleDismiss}
+                aria-label={english ? "Dismiss Buddy" : "Ẩn Buddy"}
+                title={english ? "Dismiss" : "Tạm ẩn"}
+              >
+                <X size={15} />
+              </button>
+            </div>
+          </header>
+
+          {/* Transparent Audio, Speed & Privacy Panel */}
+          {settingsOpen && (
+            <div className="b2-settings-panel">
+              <div className="b2-setting-row">
+                <label htmlFor="b2-volume">
+                  {english ? "Blip volume" : "Âm lượng giọng blip"}
+                </label>
+                <input
+                  id="b2-volume"
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={Math.round(prefs.volume * 100)}
+                  onChange={(e) => {
+                    const v = Number(e.target.value) / 100;
+                    updatePrefs((old) => ({
+                      ...old,
+                      volume: v,
+                      muted: v === 0,
+                    }));
+                  }}
+                />
+              </div>
+              <div className="b2-setting-row">
+                <span>{english ? "Text speed" : "Tốc độ chữ"}</span>
+                <div
+                  className="b2-speed-group"
+                  role="group"
+                  aria-label="Text speed"
+                >
+                  {(
+                    [
+                      ["slow", english ? "Slow" : "Chậm"],
+                      ["normal", english ? "Normal" : "Vừa"],
+                      ["fast", english ? "Fast" : "Nhanh"],
+                      ["instant", english ? "Instant" : "Hiện ngay"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={prefs.speed === id ? "active" : ""}
+                      onClick={() =>
+                        updatePrefs((old) => ({ ...old, speed: id }))
+                      }
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label className="b2-privacy-toggle">
+                <input
+                  type="checkbox"
+                  checked={prefs.contextAware}
+                  onChange={(e) =>
+                    updatePrefs((old) => ({
+                      ...old,
+                      contextAware: e.target.checked,
+                    }))
+                  }
+                />
+                <span>
+                  <Shield size={13} aria-hidden="true" />
+                  {english
+                    ? "In-app context tips (local only, never tracks other sites)"
+                    : "Gợi ý theo ngữ cảnh trong Focus Buddy (chỉ cục bộ, không theo dõi trang khác)"}
+                </span>
+              </label>
+              <div className="b2-privacy-actions">
+                <button
+                  type="button"
+                  className="b2-link-btn"
+                  onClick={() => {
+                    recentTurnsRef.current = [];
+                    updatePrefs((old) => ({ ...old, history: [] }));
+                    setDialogue({
+                      fullText: english
+                        ? "Local activity history cleared."
+                        : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
+                      shownText: english
+                        ? "Local activity history cleared."
+                        : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
+                      expression: "relieved",
+                      done: true,
+                    });
+                  }}
+                >
+                  <Trash2 size={13} aria-hidden="true" />
+                  {english
+                    ? `Clear history (${prefs.history.length})`
+                    : `Xóa lịch sử (${prefs.history.length})`}
+                </button>
+                <button
+                  type="button"
+                  className="b2-link-btn"
+                  onClick={handleDismiss}
+                >
+                  <EyeOff size={13} aria-hidden="true" />
+                  {english ? "Disable Buddy" : "Tắt Buddy"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Clickable Dialogue Text */}
+          <div className="b2-dialogue-body">
+            {dialogue ? (
+              <button
+                type="button"
+                className="b2-dialogue-text"
+                onClick={revealDialogueNow}
+                title={
+                  !dialogue.done
+                    ? english
+                      ? "Click to show full text"
+                      : "Nhấn để hiện toàn bộ chữ"
+                    : undefined
+                }
+              >
+                {/* Screen readers hear the whole line once, not every revealed letter. */}
+                <span className="b2-sr-only" aria-live="polite">
+                  {dialogue.fullText}
+                </span>
+                {/* The unrevealed rest keeps its space, so the bubble never reflows mid-line. */}
+                <span aria-hidden="true">
+                  <span>{dialogue.shownText}</span>
+                  {!dialogue.done && <span className="b2-caret" />}
+                  {!dialogue.done && (
+                    <span className="b2-dialogue-rest">
+                      {dialogue.fullText.slice(dialogue.shownText.length)}
+                    </span>
+                  )}
+                </span>
+              </button>
+            ) : (
+              <p className="b2-dialogue-placeholder">
+                {english
+                  ? "Ask for a short focus tip or start a 20-minute offline task."
+                  : "Hỏi gợi ý tập trung nhanh hoặc bắt đầu 20 phút ngoại tuyến nhé."}
+              </p>
+            )}
+
+            {dialogue?.note && (
+              <p className="b2-dialogue-note">{dialogue.note}</p>
+            )}
+
+            {dialogue?.action && dialogue.done && (
+              <div className="b2-action-row">
+                <button
+                  type="button"
+                  className="b2-context-action"
+                  onClick={() => handleActionClick(dialogue.action!)}
+                >
+                  <span>{dialogue.action.label}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Compact Quick Suggestions */}
+          {(!dialogue || dialogue.done) && (
+            <div className="b2-quick-chips">
+              {quickPrompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  className="b2-quick-chip"
+                  onClick={() => void submitMessage(prompt)}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Compact Message Input */}
+          <form className="b2-input-form" onSubmit={handleFormSubmit}>
+            <input
+              type="text"
+              className="b2-input"
+              value={inputValue}
+              maxLength={240}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder={
+                english
+                  ? "Ask Buddy a focus tip…"
+                  : "Hỏi Buddy cách tập trung…"
+              }
+              aria-label={
+                english ? "Message Buddy coach" : "Nhắn tin cho Buddy"
+              }
+            />
+            <button
+              type="submit"
+              className="b2-send-btn"
+              disabled={!inputValue.trim()}
+              aria-label={english ? "Send to Buddy" : "Gửi cho Buddy"}
+            >
+              <Send size={16} aria-hidden="true" />
+            </button>
+          </form>
+        </motion.section>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <>
       {/* Out-of-bounds pulled navigation bar extension — reveals ONLY "Giga Gallery" */}
@@ -1464,305 +1825,8 @@ export default function FloatingBuddy({
         animate={rootMotion.animate}
         transition={rootMotion.transition}
       >
-        {/* Speech Bubble + Compact Input */}
-        <AnimatePresence>
-          {bubbleOpen && !prefs.minimized && !isNavEggActive && (
-            <motion.section
-              className={`b2-bubble align-${bubbleAlign} vert-${bubbleVertical}`}
-              aria-label={english ? "Buddy focus coach" : "Trợ lý tập trung Buddy"}
-              initial={
-                reduced
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0,
-                      scale: 0.92,
-                      y: bubbleVertical === "above" ? 8 : -8,
-                    }
-              }
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={
-                reduced
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0,
-                      scale: 0.94,
-                      y: bubbleVertical === "above" ? 6 : -6,
-                    }
-              }
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <header className="b2-bubble-head">
-                <strong className="b2-bubble-name">
-                  {buddyName || "Buddy"}
-                  <span className="b2-bubble-role">
-                    {english ? " · Focus Coach" : " · Đồng hành tập trung"}
-                  </span>
-                </strong>
-                <div className="b2-bubble-tools">
-                  <button
-                    type="button"
-                    className="b2-tool-btn"
-                    onClick={() => {
-                      buddyBlipSynth.unlock();
-                      updatePrefs((old) => ({ ...old, muted: !old.muted }));
-                    }}
-                    aria-label={
-                      prefs.muted
-                        ? english
-                          ? "Unmute Buddy audio"
-                          : "Bật âm thanh Buddy"
-                        : english
-                          ? "Mute Buddy audio"
-                          : "Tắt tiếng Buddy"
-                    }
-                    title={
-                      prefs.muted
-                        ? english
-                          ? "Unmute"
-                          : "Bật âm"
-                        : english
-                          ? "Mute"
-                          : "Tắt tiếng"
-                    }
-                  >
-                    {prefs.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                  </button>
-                  <button
-                    type="button"
-                    className={`b2-tool-btn ${settingsOpen ? "active" : ""}`}
-                    onClick={() => setSettingsOpen((v) => !v)}
-                    aria-expanded={settingsOpen}
-                    aria-label={
-                      english
-                        ? "Audio and privacy settings"
-                        : "Cài đặt âm thanh và quyền riêng tư"
-                    }
-                    title={english ? "Preferences" : "Cài đặt Buddy"}
-                  >
-                    <SlidersHorizontal size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="b2-tool-btn"
-                    onClick={handleMinimize}
-                    aria-label={
-                      english
-                        ? "Minimize Buddy to screen edge"
-                        : "Thu gọn Buddy vào mép"
-                    }
-                    title={english ? "Minimize" : "Thu gọn"}
-                  >
-                    <Minimize2 size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="b2-tool-btn"
-                    onClick={handleDismiss}
-                    aria-label={english ? "Dismiss Buddy" : "Ẩn Buddy"}
-                    title={english ? "Dismiss" : "Tạm ẩn"}
-                  >
-                    <X size={15} />
-                  </button>
-                </div>
-              </header>
-
-              {/* Transparent Audio, Speed & Privacy Panel */}
-              {settingsOpen && (
-                <div className="b2-settings-panel">
-                  <div className="b2-setting-row">
-                    <label htmlFor="b2-volume">
-                      {english ? "Blip volume" : "Âm lượng giọng blip"}
-                    </label>
-                    <input
-                      id="b2-volume"
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={Math.round(prefs.volume * 100)}
-                      onChange={(e) => {
-                        const v = Number(e.target.value) / 100;
-                        updatePrefs((old) => ({
-                          ...old,
-                          volume: v,
-                          muted: v === 0,
-                        }));
-                      }}
-                    />
-                  </div>
-                  <div className="b2-setting-row">
-                    <span>{english ? "Text speed" : "Tốc độ chữ"}</span>
-                    <div
-                      className="b2-speed-group"
-                      role="group"
-                      aria-label="Text speed"
-                    >
-                      {(
-                        [
-                          ["slow", english ? "Slow" : "Chậm"],
-                          ["normal", english ? "Normal" : "Vừa"],
-                          ["fast", english ? "Fast" : "Nhanh"],
-                          ["instant", english ? "Instant" : "Hiện ngay"],
-                        ] as const
-                      ).map(([id, label]) => (
-                        <button
-                          key={id}
-                          type="button"
-                          className={prefs.speed === id ? "active" : ""}
-                          onClick={() =>
-                            updatePrefs((old) => ({ ...old, speed: id }))
-                          }
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <label className="b2-privacy-toggle">
-                    <input
-                      type="checkbox"
-                      checked={prefs.contextAware}
-                      onChange={(e) =>
-                        updatePrefs((old) => ({
-                          ...old,
-                          contextAware: e.target.checked,
-                        }))
-                      }
-                    />
-                    <span>
-                      <Shield size={13} aria-hidden="true" />
-                      {english
-                        ? "In-app context tips (local only, never tracks other sites)"
-                        : "Gợi ý theo ngữ cảnh trong Focus Buddy (chỉ cục bộ, không theo dõi trang khác)"}
-                    </span>
-                  </label>
-                  <div className="b2-privacy-actions">
-                    <button
-                      type="button"
-                      className="b2-link-btn"
-                      onClick={() => {
-                        recentTurnsRef.current = [];
-                        updatePrefs((old) => ({ ...old, history: [] }));
-                        setDialogue({
-                          fullText: english
-                            ? "Local activity history cleared."
-                            : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
-                          shownText: english
-                            ? "Local activity history cleared."
-                            : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
-                          expression: "relieved",
-                          done: true,
-                        });
-                      }}
-                    >
-                      <Trash2 size={13} aria-hidden="true" />
-                      {english
-                        ? `Clear history (${prefs.history.length})`
-                        : `Xóa lịch sử (${prefs.history.length})`}
-                    </button>
-                    <button
-                      type="button"
-                      className="b2-link-btn"
-                      onClick={handleDismiss}
-                    >
-                      <EyeOff size={13} aria-hidden="true" />
-                      {english ? "Disable Buddy" : "Tắt Buddy"}
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Clickable Dialogue Text */}
-              <div className="b2-dialogue-body">
-                {dialogue ? (
-                  <button
-                    type="button"
-                    className="b2-dialogue-text"
-                    onClick={revealDialogueNow}
-                    aria-live="polite"
-                    title={
-                      !dialogue.done
-                        ? english
-                          ? "Click to show full text"
-                          : "Nhấn để hiện toàn bộ chữ"
-                        : undefined
-                    }
-                  >
-                    <span>{dialogue.shownText}</span>
-                    {!dialogue.done && (
-                      <span className="b2-caret" aria-hidden="true" />
-                    )}
-                  </button>
-                ) : (
-                  <p className="b2-dialogue-placeholder">
-                    {english
-                      ? "Ask for a short focus tip or start a 20-minute offline task."
-                      : "Hỏi gợi ý tập trung nhanh hoặc bắt đầu 20 phút ngoại tuyến nhé."}
-                  </p>
-                )}
-
-                {dialogue?.note && (
-                  <p className="b2-dialogue-note">{dialogue.note}</p>
-                )}
-
-                {dialogue?.action && dialogue.done && (
-                  <div className="b2-action-row">
-                    <button
-                      type="button"
-                      className="b2-context-action"
-                      onClick={() => handleActionClick(dialogue.action!)}
-                    >
-                      <span>{dialogue.action.label}</span>
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Compact Quick Suggestions */}
-              {(!dialogue || dialogue.done) && (
-                <div className="b2-quick-chips">
-                  {quickPrompts.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      className="b2-quick-chip"
-                      onClick={() => void submitMessage(prompt)}
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Compact Message Input */}
-              <form className="b2-input-form" onSubmit={handleFormSubmit}>
-                <input
-                  type="text"
-                  className="b2-input"
-                  value={inputValue}
-                  maxLength={240}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder={
-                    english
-                      ? "Ask Buddy a focus tip…"
-                      : "Hỏi Buddy cách tập trung…"
-                  }
-                  aria-label={
-                    english ? "Message Buddy coach" : "Nhắn tin cho Buddy"
-                  }
-                />
-                <button
-                  type="submit"
-                  className="b2-send-btn"
-                  disabled={!inputValue.trim()}
-                  aria-label={english ? "Send to Buddy" : "Gửi cho Buddy"}
-                >
-                  <Send size={16} aria-hidden="true" />
-                </button>
-              </form>
-            </motion.section>
-          )}
-        </AnimatePresence>
+        {/* Speech bubble: desktop bubbles ride along with Buddy inside the root. */}
+        {!isMobile && bubbleLayer}
 
         {/* Draggable Character Trigger */}
         <button
@@ -1806,6 +1870,8 @@ export default function FloatingBuddy({
           )}
         </button>
       </motion.div>
+
+      {isMobile && sheetHost && createPortal(bubbleLayer, sheetHost)}
 
       {/* Giga Gallery Overlay (Lazy-loaded only when user clicks Giga Gallery) */}
       <AnimatePresence>

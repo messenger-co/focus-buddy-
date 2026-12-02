@@ -1,28 +1,31 @@
 /**
- * Buddy 2.0 — Handcrafted Anatomical Rig & Pose-to-Pose Animation Engine.
+ * Buddy 2.0 — character art and rig renderer.
  *
- * Architecture guarantees:
- * - Authoritative pose & fixed-length kinematics driven by `./poses.ts`.
- * - Fixed-length 2-segment articulated arms (upper arm 14px + forearm 15px): ZERO limb stretching.
- * - Consistent SVG pivot coordinates via `<g transform="translate(cx cy)">` with `transformOrigin: "0px 0px"`.
- * - Volume-preserving subtle squash & stretch strictly inside [0.95, 1.05].
- * - Physical z-ordered props: back arm behind torso on reach; front paws rendered IN FRONT of paper edges.
- * - Preserves 100% compatibility with all 8 species, 6 accent colors, 10 base accessories,
- *   and full buddy3 wardrobe (Garment, Headwear, Finishing, Glints, dyes, textures, eyes).
+ * The character is drawn once as static SVG per species. Everything that moves is driven by
+ * the deterministic rig in `./rig.ts`: this component steps the rig once per animation frame
+ * and writes the result straight onto SVG `transform` and geometry attributes. Writing SVG
+ * attributes (instead of CSS transforms) keeps every pivot exactly where the rig expects it,
+ * so limbs, ears, tail and props stay attached in every pose.
+ *
+ * Compatibility: all 8 species, 6 accent colours, 10 base accessories and the buddy3
+ * wardrobe (Garment, Headwear, Finishing, Glints, body dyes, textures, eye styles).
  */
 
-import { useId } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { useReducedMotion } from "motion/react";
 import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { useWardrobe, bodies } from "../buddy3/wardrobe";
 import { Garment, Headwear, Finishing, Glints } from "../buddy3/Layers";
 import {
   ANATOMY,
   resolveBuddyPose,
-  type ArmPose,
+  resolveFace,
+  type ClosedEyeStyle,
 } from "./poses";
+import { BuddyRig, limbOutline, type RigFrame, type RigInput } from "./rig";
 import {
   allowsOpenMouth,
+  STATE_DEFAULT_EXPRESSION,
   type BuddyExpression,
   type BuddyState,
   type PointDirection,
@@ -62,7 +65,368 @@ const SPECIES_NAMES: Record<CompanionKind, string> = {
   penguin: "Cánh Cụt Băng",
 };
 
-const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
+const INK = "#574447";
+
+/** Pear-shaped torso: narrow shoulders, soft wide hips, so the arms read as attached. */
+const TORSO_PATH =
+  "M160 180C187 180 204 193 208 211C212 228 213 245 203 254C190 264 130 264 117 254C107 245 108 228 112 211C116 193 133 180 160 180Z";
+
+/** Fox head with fluffy cheek tufts and the matching cream face mask. */
+const FOX_HEAD_PATH =
+  "M87 131C87 94 116 76 160 78C204 76 233 94 233 131C233 146 236 157 243 166C233 168 227 172 222 177C211 187 189 192 160 192C131 192 109 187 98 177C93 172 87 168 77 166C84 157 87 146 87 131Z";
+const FOX_MASK_PATH =
+  "M87 135C108 132 133 141 160 164C187 141 212 132 233 135C234 148 237 158 243 166C233 168 227 172 222 177C211 187 189 192 160 192C131 192 109 187 98 177C93 172 87 168 77 166C83 158 86 148 87 135Z";
+
+const PAPER_LEFT_PATH = "M0 -20H-22.5Q-26 -20 -26 -16.5V16.5Q-26 20 -22.5 20H0Z";
+const PAPER_RIGHT_PATH = "M0 -20H22.5Q26 -20 26 -16.5V16.5Q26 20 22.5 20H0Z";
+
+type Side = "left" | "right";
+type Slot = "back" | "front";
+const SIDES: readonly Side[] = ["left", "right"];
+const SLOTS: readonly Slot[] = ["back", "front"];
+
+// ---------------------------------------------------------------------------------------
+// Colour helpers
+// ---------------------------------------------------------------------------------------
+
+function hexToRgb(hex: string): [number, number, number] {
+  const raw = hex.replace("#", "");
+  const full =
+    raw.length === 3
+      ? raw
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : raw.slice(0, 6);
+  const n = Number.parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToHex(rgb: [number, number, number]): string {
+  return `#${rgb
+    .map((v) =>
+      Math.round(Math.max(0, Math.min(255, v)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
+function mixColor(a: string, b: string, t: number): string {
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  return rgbToHex([
+    ca[0] + (cb[0] - ca[0]) * t,
+    ca[1] + (cb[1] - ca[1]) * t,
+    ca[2] + (cb[2] - ca[2]) * t,
+  ]);
+}
+
+/** Negative amounts darken toward black, positive amounts lighten toward white. */
+function shadeColor(hex: string, amount: number): string {
+  return amount < 0
+    ? mixColor(hex, "#000000", -amount)
+    : mixColor(hex, "#ffffff", amount);
+}
+
+interface LimbPalette {
+  arm: string;
+  /** Soft edge drawn around the forearm and paw so the limb reads in front of the body. */
+  armEdge: string;
+  /** Lower-limb colour ("socks"/"mittens"), or null when the limb is one colour. */
+  sock: string | null;
+  /** Where the sock starts along the limb (0 = shoulder, 1 = paw). */
+  sockFrom: number;
+  sockEdge: string;
+  paw: string;
+  pawEdge: string;
+  feet: string;
+}
+
+function limbPalette(
+  kind: CompanionKind,
+  shades: readonly [string, string],
+  customBody: boolean,
+): LimbPalette {
+  const [c0, c1] = shades;
+  const plain = (arm: string, paw: string, feet: string): LimbPalette => ({
+    arm,
+    armEdge: shadeColor(arm, -0.22),
+    sock: null,
+    sockFrom: 1,
+    sockEdge: shadeColor(paw, -0.22),
+    paw,
+    pawEdge: shadeColor(paw === arm ? arm : mixColor(arm, paw, 0.5), -0.22),
+    feet,
+  });
+  switch (kind) {
+    case "fox": {
+      const arm = mixColor(c0, c1, 0.5);
+      const sock = shadeColor(c1, -0.22);
+      const sockEdge = shadeColor(sock, -0.3);
+      return {
+        arm,
+        armEdge: shadeColor(arm, -0.24),
+        sock,
+        sockFrom: 0.6,
+        sockEdge,
+        paw: sock,
+        pawEdge: sockEdge,
+        feet: sock,
+      };
+    }
+    case "cat": {
+      const arm = mixColor(c0, c1, 0.6);
+      return {
+        arm,
+        armEdge: shadeColor(arm, -0.22),
+        sock: "#F6F0E4",
+        sockFrom: 0.72,
+        sockEdge: "#c9b9a6",
+        paw: "#F6F0E4",
+        pawEdge: "#c9b9a6",
+        feet: "#F1E8DA",
+      };
+    }
+    case "rabbit":
+      return plain(shadeColor(customBody ? c1 : "#EEDFD9", -0.07), "#FFF7EF", c1);
+    case "panda": {
+      const arm = customBody ? c1 : "#44534D";
+      return { ...plain(arm, shadeColor(arm, -0.12), arm), armEdge: shadeColor(arm, -0.35), pawEdge: shadeColor(arm, -0.38) };
+    }
+    case "owl":
+    case "penguin":
+      return plain(c1, c1, "#DFA46F");
+    case "axolotl":
+      return plain(mixColor(c0, c1, 0.45), c0, c1);
+    default:
+      return plain(mixColor(c0, c1, 0.55), mixColor(c0, c1, 0.55), c1);
+  }
+}
+
+/** Limb widths at the shoulder and wrist, and the mitten paw size (SVG units). */
+const LIMB_W0 = 15;
+const LIMB_W1 = 12.6;
+const PAW_RX = 8;
+const PAW_RY = 7.2;
+const PAW_CY = 1.8;
+
+// ---------------------------------------------------------------------------------------
+// Frame application
+// ---------------------------------------------------------------------------------------
+
+interface Geometry {
+  /** Where the sock colour starts along the limb, or null for one-colour limbs. */
+  sockFrom: number | null;
+  eyeX: number;
+  eyeY: number;
+  tailPivot: { x: number; y: number } | null;
+  tailGain: number;
+  earPivots: { left: { x: number; y: number }; right: { x: number; y: number } } | null;
+  earGain: number;
+}
+
+type Writer = (el: Element | undefined, name: string, value: string) => void;
+
+function createWriter(): Writer {
+  const written = new WeakMap<Element, Map<string, string>>();
+  return (el, name, value) => {
+    if (!el) return;
+    let record = written.get(el);
+    if (!record) {
+      record = new Map();
+      written.set(el, record);
+    }
+    if (record.get(name) === value) return;
+    record.set(name, value);
+    el.setAttribute(name, value);
+  };
+}
+
+const n2 = (v: number) => (Math.round(v * 100) / 100).toString();
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+function applyFrame(f: RigFrame, els: Map<string, Element>, geo: Geometry, write: Writer): void {
+  const el = (key: string) => els.get(key);
+
+  write(
+    el("root"),
+    "data-paper-layer",
+    f.paper.visible ? (f.paper.behind ? "back" : "front") : "none",
+  );
+
+  write(el("shadow"), "transform", `translate(160 269) scale(${n2(f.shadow.scaleX)} 1)`);
+  write(el("shadow"), "opacity", n2(f.shadow.opacity));
+
+  const { bodyPivot, headPivot } = ANATOMY;
+  write(
+    el("body"),
+    "transform",
+    `translate(${n2(bodyPivot.x + f.body.x)} ${n2(bodyPivot.y + f.body.y)}) rotate(${n2(f.body.rotate)}) scale(${n2(f.body.scaleX)} ${n2(f.body.scaleY)}) translate(${-bodyPivot.x} ${-bodyPivot.y})`,
+  );
+  write(
+    el("head"),
+    "transform",
+    `translate(${n2(f.head.x)} ${n2(f.head.y)}) rotate(${n2(f.head.rotate)} ${headPivot.x} ${headPivot.y})`,
+  );
+
+  if (geo.tailPivot) {
+    const p = geo.tailPivot;
+    write(
+      el("tail"),
+      "transform",
+      `translate(${p.x} ${p.y}) rotate(${n2(f.tail.rotate * geo.tailGain)}) scale(${n2(f.tail.scale)}) translate(${-p.x} ${-p.y})`,
+    );
+  }
+  write(el("wings"), "transform", `scale(1 ${n2(1 + 0.14 * f.flutter)})`);
+
+  if (geo.earPivots) {
+    const { left, right } = geo.earPivots;
+    write(el("ear-left"), "transform", `rotate(${n2(-f.ears.left * geo.earGain)} ${left.x} ${left.y})`);
+    write(el("ear-right"), "transform", `rotate(${n2(f.ears.right * geo.earGain)} ${right.x} ${right.y})`);
+  }
+
+  // Forelimbs: one soft tapered limb per side, drawn in the back or front slot.
+  for (const side of SIDES) {
+    const arm = f.arms[side];
+    const active: Slot = arm.behind ? "back" : "front";
+    for (const slot of SLOTS) {
+      const key = `arm-${side}-${slot}`;
+      write(el(key), "display", slot === active ? "inline" : "none");
+      if (slot !== active) continue;
+      const outline = limbOutline(arm.shoulder, arm.elbow, arm.paw, 0, LIMB_W0, LIMB_W1);
+      write(el(`${key}-limb-under`), "d", outline);
+      write(el(`${key}-limb`), "d", outline);
+      if (geo.sockFrom !== null) {
+        const sock = limbOutline(arm.shoulder, arm.elbow, arm.paw, geo.sockFrom, LIMB_W0, LIMB_W1, 6);
+        write(el(`${key}-sock-under`), "d", sock);
+        write(el(`${key}-sock`), "d", sock);
+      }
+      const pawTransform = `translate(${n2(arm.paw.x)} ${n2(arm.paw.y)}) rotate(${n2(arm.pawRotate)})`;
+      write(el(`${key}-paw-under`), "transform", pawTransform);
+      write(el(`${key}-paw`), "transform", pawTransform);
+    }
+    // The limb fades in from the shoulder so it grows out of the body without a seam;
+    // its edge only appears further down, around the forearm and paw.
+    let dx = arm.paw.x - arm.shoulder.x;
+    let dy = arm.paw.y - arm.shoulder.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 16) {
+      if (len < 0.001) {
+        dx = 0;
+        dy = 16;
+      } else {
+        dx *= 16 / len;
+        dy *= 16 / len;
+      }
+    }
+    for (const gradKey of [`fade-${side}`, `edge-${side}`]) {
+      const grad = el(gradKey);
+      write(grad, "x1", n2(arm.shoulder.x));
+      write(grad, "y1", n2(arm.shoulder.y));
+      write(grad, "x2", n2(arm.shoulder.x + dx));
+      write(grad, "y2", n2(arm.shoulder.y + dy));
+    }
+  }
+
+  // Study note.
+  const paper = f.paper;
+  for (const slot of SLOTS) {
+    const key = `paper-${slot}`;
+    const on = paper.visible && paper.behind === (slot === "back");
+    write(el(key), "display", on ? "inline" : "none");
+    if (!on) continue;
+    write(
+      el(key),
+      "transform",
+      `translate(${n2(paper.x)} ${n2(paper.y)}) rotate(${n2(paper.rotate)}) scale(${n2(paper.scale)})`,
+    );
+    write(el(key), "opacity", n2(paper.opacity));
+    write(el(`${key}-inner`), "transform", `translate(${n2(paper.shift)} 0)`);
+    write(el(`${key}-flap`), "transform", `scale(${n2(paper.flap)} 1)`);
+    write(el(`${key}-flap-front`), "display", paper.flap >= 0 ? "inline" : "none");
+    write(el(`${key}-flap-back`), "display", paper.flap < 0 ? "inline" : "none");
+  }
+
+  // Brows.
+  write(
+    el("brow-left"),
+    "transform",
+    `translate(${160 - geo.eyeX} ${n2(geo.eyeY - 17 + f.brows.leftY)}) rotate(${n2(f.brows.leftRot)})`,
+  );
+  write(
+    el("brow-right"),
+    "transform",
+    `translate(${160 + geo.eyeX} ${n2(geo.eyeY - 17 + f.brows.rightY)}) rotate(${n2(f.brows.rightRot)})`,
+  );
+
+  // Eyes: lids are clip bands; the closed-eye drawing fades in for closed expressions.
+  for (const side of SIDES) {
+    const eye = f.eyes[side];
+    const rx = 12 + 2.2 * eye.wide;
+    const ry = 13.5 + 2.5 * eye.wide;
+    const meet = ry * 0.42;
+    const top = lerp(meet, -ry - 2, eye.open);
+    const bottom = lerp(meet, ry + 2, clamp01(eye.open * 3));
+    const clip = el(`eye-${side}-lid-clip`);
+    write(clip, "x", n2(-rx - 3));
+    write(clip, "width", n2(2 * rx + 6));
+    write(clip, "y", n2(top));
+    write(clip, "height", n2(Math.max(0, bottom - top)));
+    write(el(`eye-${side}-sclera`), "rx", n2(rx));
+    write(el(`eye-${side}-sclera`), "ry", n2(ry));
+    write(el(`eye-${side}-sclera`), "stroke-width", n2(1.6 + 0.8 * eye.wide));
+    write(el(`eye-${side}-sclera-clip`), "rx", n2(rx));
+    write(el(`eye-${side}-sclera-clip`), "ry", n2(ry));
+    write(
+      el(`eye-${side}-pupil`),
+      "transform",
+      `translate(${n2(eye.pupilX)} ${n2(eye.pupilY)}) scale(${n2(eye.pupilScale)})`,
+    );
+    const lidY = Math.max(-ry, Math.min(meet, top));
+    const halfW = rx * Math.sqrt(Math.max(0, 1 - (lidY / ry) ** 2));
+    const lidOpacity = (eye.open < 0.97 ? 1 : 0) * (1 - eye.closedMix);
+    write(
+      el(`eye-${side}-lid`),
+      "d",
+      halfW > 0.5
+        ? `M${n2(-halfW)} ${n2(lidY)}Q0 ${n2(lidY + 3.4 * (halfW / rx))} ${n2(halfW)} ${n2(lidY)}`
+        : "M0 0",
+    );
+    write(el(`eye-${side}-lid`), "opacity", n2(halfW > 0.5 ? lidOpacity : 0));
+    write(el(`eye-${side}-closed`), "opacity", n2(eye.closedMix));
+  }
+
+  // Cheeks glow stronger (and a little wider) when embarrassed.
+  const flush = clamp01((f.blush - 0.75) / 0.25);
+  for (const side of SIDES) {
+    const blush = el(`blush-${side}`);
+    write(blush, "rx", n2(13 + 4 * flush));
+    write(blush, "ry", n2(7.6 + 2 * flush));
+    write(blush, "opacity", n2(clamp01(f.blush)));
+  }
+
+  write(el("mouth"), "transform", `translate(${n2(f.mouthJitter)} 0)`);
+  write(el("glint"), "transform", `translate(0 ${n2(f.glint.bob * 2.4)})`);
+}
+
+function closedEyePath(style: ClosedEyeStyle, side: Side): string {
+  if (style === "sleep") return "M-10 0Q0 8.5 10 0";
+  if (style === "squeeze") {
+    return side === "left" ? "M-8 -6.5L5 0L-8 6.5" : "M8 -6.5L-5 0L8 6.5";
+  }
+  return "M-10 4Q0 -9 10 4";
+}
+
+const nowMs = () =>
+  typeof performance !== "undefined" && typeof performance.now === "function"
+    ? performance.now()
+    : Date.now();
+
+// ---------------------------------------------------------------------------------------
+// Component
+// ---------------------------------------------------------------------------------------
 
 export interface AnimatedBuddySvgProps {
   kind: CompanionKind;
@@ -78,151 +442,6 @@ export interface AnimatedBuddySvgProps {
   size?: number;
   reducedMotion?: boolean;
   className?: string;
-}
-
-interface ArticulatedArmProps {
-  side: "left" | "right";
-  arm: ArmPose;
-  fill: string;
-  stroke: string;
-  state: BuddyState;
-  reduced: boolean;
-}
-
-/**
- * Fixed-length 2-segment articulated arm (shoulder -> elbow -> wrist/paw).
- * Segment lengths never change across poses — eliminating limb stretching & teleportation.
- */
-function ArticulatedArm({
-  side,
-  arm,
-  fill,
-  stroke,
-  state,
-  reduced,
-}: ArticulatedArmProps) {
-  const shoulder =
-    side === "left" ? ANATOMY.leftShoulder : ANATOMY.rightShoulder;
-
-  // Subtle secondary elbow motion for lively poses while preserving exact segment length
-  const elbowAnimate = (() => {
-    if (reduced) return { rotate: arm.elbowDeg };
-    if (side === "right" && state === "waving") {
-      return { rotate: [arm.elbowDeg - 16, arm.elbowDeg + 18, arm.elbowDeg - 16] };
-    }
-    if (state === "dragging_nav") {
-      return { rotate: [arm.elbowDeg, arm.elbowDeg + (side === "left" ? 6 : -6), arm.elbowDeg] };
-    }
-    if (state === "happy") {
-      return { rotate: [arm.elbowDeg - 8, arm.elbowDeg + 10, arm.elbowDeg - 8] };
-    }
-    if (state === "talking") {
-      return { rotate: [arm.elbowDeg, arm.elbowDeg + (side === "left" ? -5 : 5), arm.elbowDeg] };
-    }
-    return { rotate: arm.elbowDeg };
-  })();
-
-  const elbowLoop =
-    !reduced &&
-    ((side === "right" && state === "waving") ||
-      state === "dragging_nav" ||
-      state === "happy" ||
-      state === "talking");
-
-  const transitionDuration = reduced
-    ? 0.12
-    : state === "scared_freeze"
-      ? 0.14
-      : state === "unfolding_paper" || state === "folding_paper"
-        ? 0.3
-        : 0.34;
-
-  return (
-    <g
-      className={`b2-arm b2-arm-${side}`}
-      data-arm-side={side}
-      data-behind-torso={arm.behindTorso ? "true" : "false"}
-      transform={`translate(${shoulder.x} ${shoulder.y})`}
-    >
-      <motion.g
-        initial={false}
-        animate={{ rotate: arm.shoulderDeg }}
-        transition={{ duration: transitionDuration, ease: SMOOTH_EASE }}
-        style={{ transformOrigin: "0px 0px" }}
-      >
-        {/* Fixed upper arm segment (14px) */}
-        <rect
-          x="-5.4"
-          y="-4.5"
-          width="10.8"
-          height={ANATOMY.upperArmLength + 6.5}
-          rx="5.4"
-          fill={fill}
-          stroke={stroke}
-          strokeWidth="1.4"
-        />
-
-        {/* Elbow joint pivot at exact (0, upperArmLength) */}
-        <g transform={`translate(0 ${ANATOMY.upperArmLength})`}>
-          <motion.g
-            initial={false}
-            animate={elbowAnimate}
-            transition={
-              elbowLoop
-                ? {
-                    duration: state === "waving" ? 0.56 : state === "dragging_nav" ? 0.42 : 0.72,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
-                : { duration: transitionDuration, ease: SMOOTH_EASE }
-            }
-            style={{ transformOrigin: "0px 0px" }}
-          >
-            {/* Fixed forearm segment (15px) */}
-            <rect
-              x="-4.8"
-              y="-3.5"
-              width="9.6"
-              height={ANATOMY.forearmLength + 4.5}
-              rx="4.8"
-              fill={fill}
-              stroke={stroke}
-              strokeWidth="1.35"
-            />
-
-            {/* Wrist / Paw joint pivot at exact (0, forearmLength) */}
-            <g transform={`translate(0 ${ANATOMY.forearmLength})`}>
-              <motion.g
-                initial={false}
-                animate={{ rotate: arm.wristDeg }}
-                transition={{ duration: transitionDuration, ease: SMOOTH_EASE }}
-                style={{ transformOrigin: "0px 0px" }}
-              >
-                <ellipse
-                  cx="0"
-                  cy="1"
-                  rx="6.2"
-                  ry="5.4"
-                  fill={fill}
-                  stroke={stroke}
-                  strokeWidth="1.35"
-                />
-                {/* Soft inner paw pad accent */}
-                <ellipse
-                  cx="0"
-                  cy="1.5"
-                  rx="3.1"
-                  ry="2.4"
-                  fill="#FFF4E4"
-                  opacity="0.55"
-                />
-              </motion.g>
-            </g>
-          </motion.g>
-        </g>
-      </motion.g>
-    </g>
-  );
 }
 
 export default function AnimatedBuddySvg({
@@ -244,9 +463,10 @@ export default function AnimatedBuddySvg({
   const { look } = useWardrobe();
 
   const accent = ACCENTS[color] ?? ACCENTS.mint;
-  const bodyColors =
+  const bodyColors: readonly [string, string] =
     bodies[look.body].shades ?? SPECIES_SHADES[kind] ?? SPECIES_SHADES.fox;
   const hasCustomBody = look.body !== "original";
+  const limb = limbPalette(kind, bodyColors, hasCustomBody);
 
   const primaryHat = ["beret", "bow", "sprout", "crown"].includes(accessory);
   const showBaseAccessory = !(
@@ -254,8 +474,6 @@ export default function AnimatedBuddySvg({
     (accessory === "glasses" && look.glasses !== "none") ||
     (accessory === "satchel" && look.bag !== "none")
   );
-
-  const pose = resolveBuddyPose(state, pointDirection);
 
   const isScaredOrNervous =
     state === "scared_freeze" ||
@@ -289,666 +507,440 @@ export default function AnimatedBuddySvg({
                 ? "happy"
                 : "normal";
 
-  // Body animation: clean pose-to-pose transitions + subtle secondary motion (strictly within [0.95, 1.05])
-  const bodyAnimate = (() => {
-    const b = pose.body;
-    if (reduced) {
-      return {
-        x: b.x,
-        y: b.y,
-        rotate: b.rotate,
-        scaleX: b.scaleX,
-        scaleY: b.scaleY,
-      };
-    }
-    switch (state) {
-      case "idle":
-        return {
-          x: 0,
-          y: [0, -1.8, 0],
-          rotate: [0, -0.5, 0.5, 0],
-          scaleX: [1, 0.992, 1],
-          scaleY: [1, 1.008, 1],
-        };
-      case "peeking":
-        return {
-          x: b.x,
-          y: [b.y, b.y - 1.5, b.y],
-          rotate: [b.rotate, b.rotate + 1.5, b.rotate],
-          scaleX: 1,
-          scaleY: 1,
-        };
-      case "scared_freeze":
-        // Abrupt tense freeze + subtle nervous micro-tremble (±1.1px, NO violent shake or scale jitter)
-        return {
-          x: [0, -1.1, 1.1, -0.8, 0.8, 0],
-          y: b.y,
-          rotate: b.rotate,
-          scaleX: b.scaleX,
-          scaleY: b.scaleY,
-        };
-      case "nervous":
-        return {
-          x: [-0.9, 0.9, -0.9],
-          y: b.y,
-          rotate: [-0.6, 0.6, -0.6],
-          scaleX: b.scaleX,
-          scaleY: b.scaleY,
-        };
-      case "dragging_nav":
-        // Rhythmic deliberate pulling effort
-        return {
-          x: [b.x - 1, b.x + 2, b.x - 1],
-          y: [b.y, b.y + 1, b.y],
-          rotate: [b.rotate - 1.5, b.rotate + 1.5, b.rotate - 1.5],
-          scaleX: b.scaleX,
-          scaleY: b.scaleY,
-        };
-      case "happy":
-        return {
-          x: 0,
-          y: [0, -6, 0],
-          rotate: [-1.5, 1.5, -1.5],
-          scaleX: [1, 0.97, 1.02, 1],
-          scaleY: [1, 1.03, 0.98, 1],
-        };
-      case "reading_paper":
-        return {
-          x: 0,
-          y: [0, -1, 0],
-          rotate: [-0.6, 0.6, -0.6],
-          scaleX: 1,
-          scaleY: 1,
-        };
-      case "talking":
-        return {
-          x: 0,
-          y: actualMouthOpen ? -1.8 : 0,
-          rotate: actualMouthOpen ? (mouthVariant === 2 ? 1.2 : -0.8) : 0,
-          scaleX: actualMouthOpen ? 0.99 : 1,
-          scaleY: actualMouthOpen ? 1.01 : 1,
-        };
-      case "sleeping":
-        return {
-          x: 0,
-          y: [b.y, b.y + 1.6, b.y],
-          rotate: [b.rotate, b.rotate + 0.8, b.rotate],
-          scaleX: [1.01, 1.03, 1.01],
-          scaleY: [0.99, 0.97, 0.99],
-        };
-      default:
-        return {
-          x: b.x,
-          y: b.y,
-          rotate: b.rotate,
-          scaleX: b.scaleX,
-          scaleY: b.scaleY,
-        };
-    }
-  })();
+  const closedStyle = resolveFace(
+    state,
+    expression,
+    STATE_DEFAULT_EXPRESSION[state],
+    resolveBuddyPose(state, pointDirection),
+  ).closedStyle;
 
-  const bodyTransition = (() => {
-    if (reduced) return { duration: 0.14 };
-    switch (state) {
-      case "idle":
-      case "peeking":
-        return { duration: 3.6, repeat: Infinity, ease: "easeInOut" as const };
-      case "scared_freeze":
-        return { duration: 0.28, repeat: Infinity, ease: "linear" as const };
-      case "nervous":
-        return { duration: 0.42, repeat: Infinity, ease: "easeInOut" as const };
-      case "dragging_nav":
-        return { duration: 0.44, repeat: Infinity, ease: "easeInOut" as const };
-      case "happy":
-        return { duration: 0.85, repeat: Infinity, ease: "easeInOut" as const };
-      case "reading_paper":
-        return { duration: 2.2, repeat: Infinity, ease: "easeInOut" as const };
-      case "talking":
-        return { duration: 0.08, ease: "easeOut" as const };
-      case "sleeping":
-        return { duration: 3.4, repeat: Infinity, ease: "easeInOut" as const };
-      default:
-        return { duration: 0.34, ease: SMOOTH_EASE };
-    }
-  })();
+  const birdFace = kind === "owl" || kind === "penguin";
+  const eyeY = birdFace ? 137 : 139;
+  const eyeX = birdFace ? 29 : 31;
 
-  // Head secondary follow-through around exact neck pivot (160, 182)
-  const headAnimate = (() => {
-    const h = pose.head;
-    if (reduced) return { x: h.x, y: h.y, rotate: h.rotate };
-    if (state === "reading_paper") {
-      return {
-        x: h.x,
-        y: h.y,
-        rotate: [-1.4, 1.4, -1.4],
-      };
-    }
-    if (state === "talking") {
-      return {
-        x: h.x,
-        y: actualMouthOpen ? h.y - 0.8 : h.y,
-        rotate: actualMouthOpen ? 1.4 : -0.6,
-      };
-    }
-    if (state === "idle") {
-      return {
-        x: 0,
-        y: 0,
-        rotate: [0, 1.2, -1, 0],
-      };
-    }
-    if (state === "sleeping") {
-      return {
-        x: h.x,
-        y: h.y,
-        rotate: [h.rotate, h.rotate + 1.5, h.rotate],
-      };
-    }
-    return { x: h.x, y: h.y, rotate: h.rotate };
-  })();
+  const geometry: Geometry = {
+    sockFrom: limb.sock ? limb.sockFrom : null,
+    eyeX,
+    eyeY,
+    tailPivot:
+      kind === "fox"
+        ? ANATOMY.tailPivot
+        : kind === "cat"
+          ? { x: 204, y: 242 }
+          : kind === "axolotl"
+            ? { x: 200, y: 245 }
+            : null,
+    tailGain: kind === "axolotl" ? 0.5 : 1,
+    earPivots:
+      kind === "fox"
+        ? { left: ANATOMY.leftEarPivot, right: ANATOMY.rightEarPivot }
+        : kind === "rabbit"
+          ? { left: { x: 132, y: 100 }, right: { x: 188, y: 100 } }
+          : kind === "panda"
+            ? { left: { x: 120, y: 96 }, right: { x: 200, y: 96 } }
+            : kind === "axolotl"
+              ? { left: { x: 108, y: 128 }, right: { x: 212, y: 128 } }
+              : null,
+    earGain: kind === "fox" || kind === "rabbit" ? 1 : 0.45,
+  };
 
-  const headTransition = reduced
-    ? { duration: 0.12 }
-    : state === "reading_paper"
-      ? { duration: 2.0, repeat: Infinity, ease: "easeInOut" as const }
-      : state === "idle"
-        ? { duration: 4.4, repeat: Infinity, ease: "easeInOut" as const }
-        : state === "sleeping"
-          ? { duration: 3.4, repeat: Infinity, ease: "easeInOut" as const }
-          : state === "talking"
-            ? { duration: 0.09, ease: "easeOut" as const }
-            : { duration: 0.34, ease: SMOOTH_EASE };
+  // --- Rig lifecycle ------------------------------------------------------------------
+  const rigInput: RigInput = {
+    state,
+    expression,
+    pointDirection,
+    mouthOpen: actualMouthOpen,
+    reduced,
+  };
+  const rigRef = useRef<BuddyRig | null>(null);
+  if (rigRef.current === null) {
+    rigRef.current = new BuddyRig(rigInput, nowMs());
+  }
+  const elsRef = useRef<Map<string, Element>>(new Map());
+  const writerRef = useRef<Writer | null>(null);
+  if (writerRef.current === null) writerRef.current = createWriter();
+  const geometryRef = useRef(geometry);
+  geometryRef.current = geometry;
 
-  // Pupil tracking coordinates (relative to eye center)
-  const pupilAnimate = (() => {
-    const p = pose.pupils;
-    if (reduced) return { x: p.x, y: p.y, scale: p.scale };
-    if (state === "reading_paper") {
-      // Smooth line-by-line eye scan across the unfolded study note
-      return {
-        x: [-3.8, 0, 3.8, -3.8, 0, 3.8],
-        y: [3.8, 3.8, 3.8, 5.2, 5.2, 5.2],
-        scale: p.scale,
-      };
-    }
-    if (state === "scared_freeze") {
-      // Natural startled sideways glances with contracted pupils
-      return {
-        x: [0, -3.6, -3.6, 3.6, 3.6, -2.5, 0],
-        y: [0, -0.5, -0.5, -0.5, -0.5, 0, 0],
-        scale: p.scale,
-      };
-    }
-    if (state === "nervous") {
-      return {
-        x: [-3, 3, -3],
-        y: [0.5, 0, 0.5],
-        scale: p.scale,
-      };
-    }
-    if (state === "idle") {
-      // Calm natural saccades
-      return {
-        x: [0, 0, 2.8, 2.8, -2.4, -2.4, 0],
-        y: [0, 0, -0.6, -0.6, 0.4, 0.4, 0],
-        scale: 1,
-      };
-    }
-    return { x: p.x, y: p.y, scale: p.scale };
-  })();
+  const bind = useMemo(() => {
+    const callbacks = new Map<string, (node: Element | null) => void>();
+    return (key: string) => {
+      let callback = callbacks.get(key);
+      if (!callback) {
+        callback = (node: Element | null) => {
+          if (node) elsRef.current.set(key, node);
+          else elsRef.current.delete(key);
+        };
+        callbacks.set(key, callback);
+      }
+      return callback;
+    };
+  }, []);
 
-  const pupilTransition = reduced
-    ? { duration: 0.1 }
-    : state === "reading_paper"
-      ? { duration: 1.85, repeat: Infinity, ease: "easeInOut" as const }
-      : state === "scared_freeze"
-        ? { duration: 1.35, repeat: Infinity, ease: "easeInOut" as const }
-        : state === "nervous"
-          ? { duration: 0.9, repeat: Infinity, ease: "easeInOut" as const }
-          : state === "idle"
-            ? { duration: 6.2, repeat: Infinity, ease: "easeInOut" as const }
-            : { duration: 0.24, ease: SMOOTH_EASE };
+  // Feed the latest props to the rig and draw before the browser paints.
+  useLayoutEffect(() => {
+    const rig = rigRef.current;
+    const write = writerRef.current;
+    if (!rig || !write) return;
+    const t = nowMs();
+    rig.update(rigInput, t);
+    rig.step(t);
+    applyFrame(rig.frame(), elsRef.current, geometryRef.current, write);
+  });
 
-  const bodyGradId = `b2-body-${uid}`;
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.requestAnimationFrame !== "function") {
+      return undefined;
+    }
+    let frameId = 0;
+    const tick = () => {
+      const rig = rigRef.current;
+      const write = writerRef.current;
+      if (rig && write) {
+        rig.step(nowMs());
+        applyFrame(rig.frame(), elsRef.current, geometryRef.current, write);
+      }
+      frameId = window.requestAnimationFrame(tick);
+    };
+    frameId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
+
+  // --- Ids --------------------------------------------------------------------------------
+  const headGradId = `b2-body-${uid}`;
+  const torsoGradId = `b2-torso-${uid}`;
   const blushId = `b2-blush-${uid}`;
   const scarfId = `b2-scarf-${uid}`;
   const irisId = `b2-iris-${uid}`;
   const titleId = `b2-title-${uid}`;
+  const fadeId = (side: Side) => `b2-armfade-${side}-${uid}`;
+  const edgeId = (side: Side) => `b2-armedge-${side}-${uid}`;
 
-  const armFill =
-    kind === "owl" || kind === "penguin"
-      ? bodyColors[1]
-      : kind === "panda"
-        ? "#44534D"
-        : `url(#${bodyGradId})`;
-  const armStroke = kind === "panda" ? "#2e3934" : bodyColors[1];
+  const torsoFill =
+    kind === "panda"
+      ? hasCustomBody
+        ? bodyColors[1]
+        : "#44534D"
+      : kind === "rabbit"
+        ? hasCustomBody
+          ? bodyColors[0]
+          : "#EEDFD9"
+        : kind === "dragon"
+          ? hasCustomBody
+            ? bodyColors[0]
+            : "#8CBAA4"
+          : `url(#${torsoGradId})`;
 
-  const renderPaperProp = () => {
-    const p = pose.paper;
-    if (!p.visible) return null;
-    const isReading = state === "reading_paper";
+  // --- Pieces -------------------------------------------------------------------------------
+  const renderArm = (side: Side, slot: Slot) => {
+    const key = `arm-${side}-${slot}`;
     return (
       <g
-        className="b2-paper-prop"
-        data-paper-stage={state}
-        data-paper-behind={p.behindTorso ? "true" : "false"}
-        transform={`translate(${ANATOMY.paperCenter.x} ${ANATOMY.paperCenter.y})`}
+        key={key}
+        ref={bind(key)}
+        className={`b2-arm b2-arm-${side}`}
+        data-arm-side={side}
+        data-behind-torso={slot === "back" ? "true" : "false"}
       >
-        <motion.g
-          initial={{
-            x: p.behindTorso ? 44 : 18,
-            y: 12,
-            rotate: 14,
-            scaleX: 0.34,
-            scaleY: 0.72,
-            opacity: 0.2,
-          }}
-          animate={
-            isReading && !reduced
-              ? {
-                  x: p.x,
-                  y: [p.y, p.y - 1.1, p.y],
-                  rotate: [-0.8, 0.8, -0.8],
-                  scaleX: p.scaleX,
-                  scaleY: p.scaleY,
-                  opacity: p.opacity,
-                }
-              : {
-                  x: p.x,
-                  y: p.y,
-                  rotate: p.rotate,
-                  scaleX: p.scaleX,
-                  scaleY: p.scaleY,
-                  opacity: p.opacity,
-                }
-          }
-          transition={
-            isReading && !reduced
-              ? { duration: 2.1, repeat: Infinity, ease: "easeInOut" }
-              : { duration: reduced ? 0.12 : 0.3, ease: SMOOTH_EASE }
-          }
-          style={{ transformOrigin: "0px 0px" }}
-        >
-          {/* Compact cream note sheet spanning x: -29..29, y: -24..24 around (160, 214) -> x: 131..189 */}
-          <rect
-            x="-29"
-            y="-24"
-            width="58"
-            height="48"
-            rx="5"
-            fill="#fffdf5"
-            stroke="#9e8c6e"
-            strokeWidth="2.2"
-          />
-          {/* Center fold crease */}
-          <line
-            x1="0"
-            y1="-22"
-            x2="0"
-            y2="22"
-            stroke="#e4d8be"
-            strokeWidth="1.4"
-            strokeDasharray="3 3"
-          />
-          {/* Clean study note lines */}
-          <g stroke="#8aa191" strokeWidth="2.1" strokeLinecap="round">
-            <line x1="-22" y1="-13" x2="-5" y2="-13" />
-            <line x1="5" y1="-13" x2="22" y2="-13" />
-            <line x1="-22" y1="-4" x2="-6" y2="-4" />
-            <line x1="5" y1="-4" x2="21" y2="-4" />
-            <line x1="-22" y1="5" x2="-4" y2="5" />
-            <line x1="5" y1="5" x2="18" y2="5" />
-            <line x1="-22" y1="14" x2="-8" y2="14" />
-          </g>
-          {/* Subtle focus check mark */}
-          <circle cx="17" cy="14" r="4.8" fill="#2f7d57" opacity="0.2" />
+        {/* Soft edge underlay: forearm, sock and paw outlines composited together. */}
+        <g opacity="0.85">
           <path
-            d="M14.5 14 l1.8 1.8 3.2 -3.4"
-            fill="none"
-            stroke="#2f7d57"
-            strokeWidth="1.8"
-            strokeLinecap="round"
+            ref={bind(`${key}-limb-under`)}
+            fill={`url(#${edgeId(side)})`}
+            stroke={`url(#${edgeId(side)})`}
+            strokeWidth="2.6"
             strokeLinejoin="round"
           />
-        </motion.g>
+          {limb.sock && (
+            <path
+              ref={bind(`${key}-sock-under`)}
+              fill={limb.sockEdge}
+              stroke={limb.sockEdge}
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+            />
+          )}
+          <g ref={bind(`${key}-paw-under`)}>
+            <ellipse cy={PAW_CY} rx={PAW_RX + 1.3} ry={PAW_RY + 1.3} fill={limb.pawEdge} />
+          </g>
+        </g>
+        <path ref={bind(`${key}-limb`)} fill={`url(#${fadeId(side)})`} />
+        {limb.sock && <path ref={bind(`${key}-sock`)} fill={limb.sock} />}
+        <g ref={bind(`${key}-paw`)}>
+          <ellipse cy={PAW_CY} rx={PAW_RX} ry={PAW_RY} fill={limb.paw} />
+        </g>
       </g>
     );
   };
 
-  const renderFace = (eyeY = 139, eyeX = 31) => {
-    const eyesHappyClosed =
-      (state === "happy" ||
-        expression === "happy" ||
-        expression === "relieved") &&
-      state !== "reading_paper" &&
-      state !== "unfolding_paper" &&
-      !isScaredOrNervous;
-    const eyesSleepClosed = state === "sleeping" || expression === "sleeping";
-    const eyesEmbarrassedSquint =
-      state === "embarrassed_hide" || expression === "embarrassed";
-    const eyesWide =
-      isScaredOrNervous || state === "surprised" || expression === "surprised";
-
+  const renderPaper = (slot: Slot) => {
+    const key = `paper-${slot}`;
     return (
-      <g className="b2-face">
-        {/* Cheeks / blush */}
-        <ellipse
-          cx={160 - eyeX - 12}
-          cy={eyeY + 19}
-          rx={eyesEmbarrassedSquint ? 17 : 13.5}
-          ry={eyesEmbarrassedSquint ? 9.5 : 7.8}
-          fill={`url(#${blushId})`}
-          opacity={eyesEmbarrassedSquint ? 1 : 0.85}
-        />
-        <ellipse
-          cx={160 + eyeX + 12}
-          cy={eyeY + 19}
-          rx={eyesEmbarrassedSquint ? 17 : 13.5}
-          ry={eyesEmbarrassedSquint ? 9.5 : 7.8}
-          fill={`url(#${blushId})`}
-          opacity={eyesEmbarrassedSquint ? 1 : 0.85}
-        />
-
-        {/* Wardrobe facial textures */}
-        {look.texture === "freckles" &&
-          [0, 1, 2, 3, 4, 5].map((i) => (
-            <g key={i} fill={bodyColors[1]}>
-              {[-1, 1].map((k) => (
-                <circle
-                  key={k}
-                  cx={160 + k * (eyeX + 6 + (i % 3) * 4)}
-                  cy={eyeY + 14 + Math.floor(i / 3) * 4}
-                  r="1.65"
-                />
-              ))}
-            </g>
-          ))}
-        {look.texture === "stitch" && (
+      <g
+        key={key}
+        ref={bind(key)}
+        className="b2-paper-prop"
+        data-paper-slot={slot}
+      >
+        <g ref={bind(`${key}-inner`)}>
           <path
-            d={`M115 ${eyeY + 16}q6 10 18 14m54 0q12-3 18-14`}
-            fill="none"
-            stroke={bodyColors[1]}
-            strokeWidth="2.2"
-            strokeDasharray="3 3"
+            d={PAPER_LEFT_PATH}
+            fill="#fffdf5"
+            stroke="#9e8c6e"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
           />
-        )}
-
-        {/* Articulated Eyebrows Layer (smooth pose-to-pose transitions around each brow center) */}
-        <g
-          className="b2-eyebrows"
-          fill="none"
-          stroke="#5c4743"
-          strokeWidth="3.1"
-          strokeLinecap="round"
-        >
-          <g transform={`translate(${160 - eyeX} ${eyeY - 17})`}>
-            <motion.g
-              initial={false}
-              animate={{
-                y: pose.brows.leftY,
-                rotate: pose.brows.leftRot,
-                opacity: eyesSleepClosed ? 0.45 : 0.88,
-              }}
-              transition={{ duration: reduced ? 0.1 : 0.24, ease: SMOOTH_EASE }}
-              style={{ transformOrigin: "0px 0px" }}
-            >
-              <path d="M-9 1 Q0 -4.5 9 0.5" />
-            </motion.g>
+          <rect x="-21" y="-15" width="11" height="3.6" rx="1.8" fill={accent.dark} />
+          <path
+            d="M-21 -5.5h15M-21 1.5h16M-21 8.5h12"
+            stroke="#8aa191"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <g ref={bind(`${key}-flap`)}>
+            <g ref={bind(`${key}-flap-front`)}>
+              <path
+                d={PAPER_RIGHT_PATH}
+                fill="#fffdf5"
+                stroke="#9e8c6e"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M5 -12.5h15M5 -5.5h16M5 1.5h11"
+                stroke="#8aa191"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <circle cx="16" cy="11" r="4.6" fill="#2f7d57" opacity="0.18" />
+              <path
+                d="M13.6 11l1.7 1.8 3.2-3.4"
+                fill="none"
+                stroke="#2f7d57"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
+            <g ref={bind(`${key}-flap-back`)}>
+              <path
+                d={PAPER_RIGHT_PATH}
+                fill="#f3e9d4"
+                stroke="#9e8c6e"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+            </g>
           </g>
-          <g transform={`translate(${160 + eyeX} ${eyeY - 17})`}>
-            <motion.g
-              initial={false}
-              animate={{
-                y: pose.brows.rightY,
-                rotate: pose.brows.rightRot,
-                opacity: eyesSleepClosed ? 0.45 : 0.88,
-              }}
-              transition={{ duration: reduced ? 0.1 : 0.24, ease: SMOOTH_EASE }}
-              style={{ transformOrigin: "0px 0px" }}
-            >
-              <path d="M-9 0.5 Q0 -4.5 9 1" />
-            </motion.g>
+          <path d="M0 -19V19" stroke="#e2d4b6" strokeWidth="1.2" />
+        </g>
+      </g>
+    );
+  };
+
+  const renderEye = (side: Side) => {
+    const ex = 160 + (side === "left" ? -eyeX : eyeX);
+    const lidClipId = `b2-lid-${side}-${uid}`;
+    const scleraClipId = `b2-sclera-${side}-${uid}`;
+    return (
+      <g key={side} transform={`translate(${ex} ${eyeY})`}>
+        <clipPath id={lidClipId}>
+          <rect ref={bind(`eye-${side}-lid-clip`)} x="-15" y="-18" width="30" height="40" />
+        </clipPath>
+        <clipPath id={scleraClipId}>
+          <ellipse ref={bind(`eye-${side}-sclera-clip`)} rx="12" ry="13.5" />
+        </clipPath>
+        <g clipPath={`url(#${lidClipId})`}>
+          <ellipse
+            ref={bind(`eye-${side}-sclera`)}
+            rx="12"
+            ry="13.5"
+            fill="#fffdf8"
+            stroke={INK}
+            strokeWidth="1.6"
+          />
+          <g clipPath={`url(#${scleraClipId})`}>
+            <g ref={bind(`eye-${side}-pupil`)}>
+              <ellipse rx="9.4" ry="10.8" fill={`url(#${irisId})`} />
+              {look.eyes === "button" ? (
+                <path d="m-4 -4 8 8m-8 0 8-8" stroke="#e8c5a4" strokeWidth="1.8" />
+              ) : look.eyes === "star" ? (
+                <path d="m-1 -8 2 4 4 1-4 2-1 4-2-4-4-2 4-1Z" fill="#fff5de" />
+              ) : (
+                <>
+                  <ellipse cx="-3" cy="-4.5" rx="3.2" ry="2.8" fill="#ffffff" />
+                  <circle cx="3.5" cy="2.5" r="1.4" fill="#fff8e8" />
+                </>
+              )}
+            </g>
           </g>
         </g>
-
-        {/* Independent Eyes, Pupils & Eyelids Layer */}
-        {eyesSleepClosed ? (
-          <g fill="none" stroke="#574447" strokeWidth="4" strokeLinecap="round">
-            {[-1, 1].map((k) => (
-              <path
-                key={k}
-                d={`M${150 + k * eyeX} ${eyeY + 2} q10 10 20 0`}
-              />
-            ))}
-          </g>
-        ) : eyesHappyClosed ? (
-          <g fill="none" stroke="#574447" strokeWidth="4.2" strokeLinecap="round">
-            {[-1, 1].map((k) => (
-              <path
-                key={k}
-                d={`M${150 + k * eyeX} ${eyeY + 3} q10 -13 20 0`}
-              />
-            ))}
-          </g>
-        ) : eyesEmbarrassedSquint ? (
-          <g
+        <path
+          ref={bind(`eye-${side}-lid`)}
+          d="M0 0"
+          fill="none"
+          stroke={INK}
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0"
+        />
+        <g ref={bind(`eye-${side}-closed`)} opacity="0">
+          <path
+            d={closedEyePath(closedStyle, side)}
             fill="none"
-            stroke="#574447"
+            stroke={INK}
             strokeWidth="4"
             strokeLinecap="round"
             strokeLinejoin="round"
-          >
-            <path d={`M${151 - eyeX} ${eyeY - 5} l14 6 -14 6`} />
-            <path d={`M${169 + eyeX} ${eyeY - 5} l-14 6 14 6`} />
-          </g>
-        ) : (
-          <g className="b2-eyes">
-            {[-1, 1].map((k) => {
-              const ex = 160 + k * eyeX;
-              const ey = eyeY;
-              if (k === 1 && state === "waving") {
-                return (
-                  <path
-                    key={k}
-                    d={`M${ex - 10} ${ey + 2} q10 -11 20 0`}
-                    fill="none"
-                    stroke="#574447"
-                    strokeWidth="3.8"
-                    strokeLinecap="round"
-                  />
-                );
-              }
-              return (
-                <g key={k} transform={`translate(${ex} ${ey})`}>
-                  <ellipse
-                    cx="0"
-                    cy="0"
-                    rx={eyesWide ? 14.2 : 12}
-                    ry={eyesWide ? 16 : 13.5}
-                    fill={eyesWide ? "#ffffff" : "#fffaf2"}
-                    stroke="#574447"
-                    strokeWidth={eyesWide ? 2.4 : 1.6}
-                  />
-                  <motion.g
-                    initial={false}
-                    animate={pupilAnimate}
-                    transition={pupilTransition}
-                    style={{ transformOrigin: "0px 0px" }}
-                  >
-                    <ellipse
-                      cx="0"
-                      cy="0"
-                      rx="9.4"
-                      ry={eyesWide ? 10.2 : 11}
-                      fill={`url(#${irisId})`}
-                    />
-                    {look.eyes === "button" ? (
-                      <path
-                        d="m-4 -4 8 8m-8 0 8-8"
-                        stroke="#e8c5a4"
-                        strokeWidth="1.8"
-                      />
-                    ) : look.eyes === "star" ? (
-                      <path
-                        d="m-1 -8 2 4 4 1-4 2-1 4-2-4-4-2 4-1Z"
-                        fill="#fff5de"
-                      />
-                    ) : (
-                      <>
-                        <ellipse
-                          cx="-3"
-                          cy="-4.5"
-                          rx={eyesWide ? 2.2 : 3.2}
-                          ry={eyesWide ? 2.2 : 2.8}
-                          fill="#ffffff"
-                        />
-                        <circle cx="3.5" cy="2.5" r="1.4" fill="#fff8e8" />
-                      </>
-                    )}
-                  </motion.g>
-                  {/* Natural blink (suppressed during wide-eyed shock) */}
-                  {!reduced && !eyesWide && (
-                    <motion.path
-                      d="M-12 -2 Q0 7 12 -2"
-                      fill="none"
-                      stroke="#574447"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                      initial={{ opacity: 0, scaleY: 0.2 }}
-                      animate={{
-                        opacity: [0, 0, 1, 0, 0],
-                        scaleY: [0.2, 0.2, 1.04, 0.2, 0.2],
-                      }}
-                      transition={{
-                        duration: 4.6,
-                        times: [0, 0.91, 0.945, 0.98, 1],
-                        repeat: Infinity,
-                      }}
-                      style={{ transformOrigin: "0px 0px" }}
-                    />
-                  )}
-                </g>
-              );
-            })}
-          </g>
-        )}
-
-        {/* Small nose for mammals */}
-        {kind !== "owl" && kind !== "penguin" && kind !== "axolotl" && (
-          <path
-            d={`M156 ${eyeY + 14} Q160 ${eyeY + 11.5} 164 ${eyeY + 14} Q163 ${eyeY + 18.5} 160 ${eyeY + 18.5} Q157 ${eyeY + 18} 156 ${eyeY + 14}`}
-            fill="#655044"
           />
-        )}
+        </g>
+      </g>
+    );
+  };
 
-        {/* Expressive Mouth Layer */}
-        <g className="b2-mouth" data-mouth={mouthMode}>
-          {isScaredOrNervous ? (
-            /* STRICT REQUIREMENT: CLOSED squiggly wavy mouth (never opens when scared!) */
-            <motion.path
-              d={`M144 ${eyeY + 26} q3.8 -4.2 6.4 0 t6.4 0 t6.4 0 t6.4 0 t6.4 0`}
-              fill="none"
-              stroke="#4d3938"
-              strokeWidth="3.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={false}
-              animate={
-                reduced ? { x: 0 } : { x: [-0.9, 0.9, -0.7, 0.7, 0] }
-              }
-              transition={{ duration: 0.22, repeat: Infinity }}
-            />
-          ) : state === "surprised" || expression === "surprised" ? (
+  const mouthY = eyeY + 26;
+  const renderMouth = () => {
+    switch (mouthMode) {
+      case "closed-squiggly":
+        // Scared and nervous faces keep the mouth closed: a small wavy line, never open.
+        return (
+          <path
+            d={`M149 ${mouthY} q2.75 -3.2 5.5 0 t5.5 0 t5.5 0 t5.5 0`}
+            fill="none"
+            stroke="#4d3938"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        );
+      case "surprised":
+        return (
+          <ellipse
+            cx="160"
+            cy={mouthY}
+            rx="4.6"
+            ry="5.8"
+            fill="#7c4f4b"
+            stroke="#4d3938"
+            strokeWidth="1.6"
+          />
+        );
+      case "confused":
+        return (
+          <path
+            d={`M152 ${mouthY} q4 -3.5 8 0 t8 -1.5`}
+            fill="none"
+            stroke="#5c4640"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+          />
+        );
+      case "embarrassed":
+        return (
+          <path
+            d={`M154 ${mouthY} q3 -2.6 6 0 t6 0`}
+            fill="none"
+            stroke="#5c4640"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+        );
+      case "sleeping":
+        return <ellipse cx="160" cy={mouthY} rx="3.4" ry="2.8" fill="#8b625a" />;
+      case "talking-0":
+        return (
+          <g>
             <ellipse
               cx="160"
-              cy={eyeY + 26}
-              rx="5.6"
-              ry="7"
-              fill="#7c4f4b"
-              stroke="#4d3938"
+              cy={mouthY - 0.5}
+              rx="4.4"
+              ry="5"
+              fill="#834849"
+              stroke="#57403c"
               strokeWidth="1.6"
             />
-          ) : state === "confused" || expression === "confused" ? (
+            <ellipse cx="160" cy={mouthY + 2.2} rx="2.4" ry="1.4" fill="#d97b84" />
+          </g>
+        );
+      case "talking-2":
+        return (
+          <g>
             <path
-              d={`M151 ${eyeY + 26} q5 -4 9 0 t9 -1`}
+              d={`M150 ${mouthY - 4} Q160 ${mouthY - 6} 170 ${mouthY - 4} Q168.5 ${mouthY + 8} 160 ${mouthY + 8} Q151.5 ${mouthY + 8} 150 ${mouthY - 4}Z`}
+              fill="#834849"
+              stroke="#57403c"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <ellipse cx="160" cy={mouthY + 4.6} rx="5" ry="2.4" fill="#d97b84" />
+          </g>
+        );
+      case "talking-1":
+        return (
+          <g>
+            <path
+              d={`M152 ${mouthY - 3} Q160 ${mouthY - 5} 168 ${mouthY - 3} Q166.5 ${mouthY + 5.5} 160 ${mouthY + 5.5} Q153.5 ${mouthY + 5.5} 152 ${mouthY - 3}Z`}
+              fill="#834849"
+              stroke="#57403c"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            />
+            <ellipse cx="160" cy={mouthY + 2.8} rx="3.6" ry="1.8" fill="#d97b84" />
+          </g>
+        );
+      case "happy":
+        if (expression === "relieved" && state !== "happy") {
+          return (
+            <path
+              d={`M150 ${mouthY - 3} Q160 ${mouthY + 5} 170 ${mouthY - 3}`}
               fill="none"
               stroke="#5c4640"
               strokeWidth="2.8"
               strokeLinecap="round"
             />
-          ) : state === "embarrassed_hide" || expression === "embarrassed" ? (
+          );
+        }
+        return (
+          <g>
             <path
-              d={`M153 ${eyeY + 26} q7 -4 14 0`}
-              fill="none"
-              stroke="#5c4640"
-              strokeWidth="2.6"
-              strokeLinecap="round"
+              d={`M149 ${mouthY - 4} Q160 ${mouthY - 2} 171 ${mouthY - 4} Q168 ${mouthY + 8} 160 ${mouthY + 8} Q152 ${mouthY + 8} 149 ${mouthY - 4}Z`}
+              fill="#834849"
+              stroke="#57403c"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
             />
-          ) : state === "sleeping" || expression === "sleeping" ? (
-            <ellipse cx="160" cy={eyeY + 26} rx="3.8" ry="3" fill="#8b625a" />
-          ) : actualMouthOpen ? (
-            mouthVariant === 2 ? (
-              <g>
-                <path
-                  d={`M149 ${eyeY + 22} Q160 ${eyeY + 20} 171 ${eyeY + 22} Q170 ${eyeY + 35} 160 ${eyeY + 35} Q150 ${eyeY + 35} 149 ${eyeY + 22} Z`}
-                  fill="#834849"
-                  stroke="#57403c"
-                  strokeWidth="1.8"
-                />
-                <ellipse
-                  cx="160"
-                  cy={eyeY + 32}
-                  rx="5.5"
-                  ry="2.6"
-                  fill="#d97b84"
-                />
-              </g>
-            ) : mouthVariant === 0 ? (
-              <ellipse
-                cx="160"
-                cy={eyeY + 26}
-                rx="5.2"
-                ry="5.8"
-                fill="#834849"
-                stroke="#57403c"
-                strokeWidth="1.8"
-              />
-            ) : (
-              <path
-                d={`M151 ${eyeY + 23} Q160 ${eyeY + 21} 169 ${eyeY + 23} Q167 ${eyeY + 32} 160 ${eyeY + 32} Q153 ${eyeY + 32} 151 ${eyeY + 23} Z`}
-                fill="#834849"
-                stroke="#57403c"
-                strokeWidth="1.8"
-              />
-            )
-          ) : state === "happy" ||
-            expression === "happy" ||
-            expression === "relieved" ? (
-            <path
-              d={`M148 ${eyeY + 23} Q160 ${eyeY + 34} 172 ${eyeY + 23}`}
-              fill="none"
-              stroke="#5c4640"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          ) : kind === "owl" || kind === "penguin" ? (
-            <path
-              d={`M152 ${eyeY + 17} Q160 ${eyeY + 12} 168 ${eyeY + 17} L160 ${eyeY + 28}Z`}
-              fill="#DFA46F"
-            />
-          ) : (
-            <path
-              d={`M160 ${eyeY + 19} v4 m-8 1 q4 6 8 0 q4 6 8 0`}
-              fill="none"
-              stroke="#655044"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-            />
-          )}
-        </g>
-      </g>
-    );
+            <ellipse cx="160" cy={mouthY + 4.8} rx="4.6" ry="2.3" fill="#d97b84" />
+          </g>
+        );
+      default:
+        return birdFace ? (
+          <path
+            d={`M152 ${eyeY + 17} Q160 ${eyeY + 12} 168 ${eyeY + 17} L160 ${eyeY + 28}Z`}
+            fill="#DFA46F"
+          />
+        ) : (
+          <path
+            d={`M160 ${eyeY + 19} v3.5 m-7.5 1 q3.75 5.5 7.5 0 q3.75 5.5 7.5 0`}
+            fill="none"
+            stroke="#655044"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        );
+    }
   };
+
+  const mood: "sweat" | "question" | "bang" | "sleep" | null =
+    isScaredOrNervous || state === "embarrassed_hide"
+      ? "sweat"
+      : state === "confused"
+        ? "question"
+        : state === "surprised"
+          ? "bang"
+          : state === "sleeping"
+            ? "sleep"
+            : null;
 
   const renderBaseAccessory = () => {
     if (!showBaseAccessory || accessory === "none") return null;
@@ -1033,32 +1025,15 @@ export default function AnimatedBuddySvg({
               stroke="#89493c"
               strokeWidth="2.5"
             />
-            <path
-              d="M115 81Q145 85 189 77L187 85Q145 96 117 88Z"
-              fill="#783f39"
-            />
+            <path d="M115 81Q145 85 189 77L187 85Q145 96 117 88Z" fill="#783f39" />
           </g>
         );
       case "headphones":
         return (
           <g fill={accent.dark} stroke="#455856" strokeWidth="3.5">
             <path d="M92 136C81 59 232 55 228 136" fill="none" strokeWidth="10" />
-            <rect
-              x="85"
-              y="117"
-              width="20"
-              height="43"
-              rx="9"
-              transform="rotate(-8 95 139)"
-            />
-            <rect
-              x="215"
-              y="117"
-              width="20"
-              height="43"
-              rx="9"
-              transform="rotate(8 225 139)"
-            />
+            <rect x="85" y="117" width="20" height="43" rx="9" transform="rotate(-8 95 139)" />
+            <rect x="215" y="117" width="20" height="43" rx="9" transform="rotate(8 225 139)" />
           </g>
         );
       case "sprout":
@@ -1081,10 +1056,7 @@ export default function AnimatedBuddySvg({
       case "bow":
         return (
           <g transform="translate(194 89) rotate(18)">
-            <path
-              d="M0 0Q-29-25-26 0Q-29 25 0 0Q29-25 26 0Q29 25 0 0"
-              fill={accent.dark}
-            />
+            <path d="M0 0Q-29-25-26 0Q-29 25 0 0Q29-25 26 0Q29 25 0 0" fill={accent.dark} />
             <circle r="7" fill={accent.light} />
           </g>
         );
@@ -1111,8 +1083,12 @@ export default function AnimatedBuddySvg({
     state === "jumping_to_nav" ||
     state === "returning_from_nav";
 
+  const lookGlassesOnly = { ...look, bag: "none" as const };
+  const lookBagOnly = { ...look, glasses: "none" as const };
+
   return (
     <svg
+      ref={bind("root")}
       width={size}
       height={size}
       viewBox="24 14 272 272"
@@ -1133,11 +1109,55 @@ export default function AnimatedBuddySvg({
           <stop offset=".62" stopColor="#4c383d" />
           <stop offset="1" stopColor="#7f614d" />
         </linearGradient>
-        <radialGradient id={bodyGradId} cx="36%" cy="23%" r="85%">
+        <radialGradient id={headGradId} cx="36%" cy="23%" r="85%">
           <stop stopColor={bodyColors[0]} />
           <stop offset=".52" stopColor={bodyColors[0]} />
           <stop offset="1" stopColor={bodyColors[1]} />
         </radialGradient>
+        <radialGradient
+          id={torsoGradId}
+          gradientUnits="userSpaceOnUse"
+          cx="146"
+          cy="190"
+          r="86"
+        >
+          <stop stopColor={bodyColors[0]} />
+          <stop offset=".5" stopColor={bodyColors[0]} />
+          <stop offset="1" stopColor={bodyColors[1]} />
+        </radialGradient>
+        {SIDES.map((side) => (
+          <linearGradient
+            key={`fade-${side}`}
+            id={fadeId(side)}
+            ref={bind(`fade-${side}`)}
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="16"
+          >
+            <stop stopColor={limb.arm} stopOpacity="0" />
+            <stop offset=".3" stopColor={limb.arm} stopOpacity="1" />
+            <stop offset="1" stopColor={limb.arm} stopOpacity="1" />
+          </linearGradient>
+        ))}
+        {SIDES.map((side) => (
+          <linearGradient
+            key={`edge-${side}`}
+            id={edgeId(side)}
+            ref={bind(`edge-${side}`)}
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="16"
+          >
+            <stop stopColor={limb.armEdge} stopOpacity="0" />
+            <stop offset=".38" stopColor={limb.armEdge} stopOpacity="0" />
+            <stop offset=".62" stopColor={limb.armEdge} stopOpacity="1" />
+            <stop offset="1" stopColor={limb.armEdge} stopOpacity="1" />
+          </linearGradient>
+        ))}
         <radialGradient id={blushId}>
           <stop stopColor="#e58f89" stopOpacity=".92" />
           <stop offset=".62" stopColor="#efaea1" stopOpacity=".62" />
@@ -1149,571 +1169,365 @@ export default function AnimatedBuddySvg({
         </linearGradient>
       </defs>
 
-      {/* Subtle motion trail only during graceful flight */}
+      {/* Speed lines while airborne. */}
       {isAirborne && !reduced && (
-        <g
-          stroke={accent.dark}
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          opacity="0.42"
-        >
+        <g stroke={accent.dark} strokeWidth="2.6" strokeLinecap="round" opacity="0.42">
           <path d="M52 122 h22" />
           <path d="M44 150 h26" />
         </g>
       )}
 
-      {/* Ground shadow centered at (160, 269) */}
-      <g transform="translate(160 269)">
-        <motion.ellipse
-          cx="0"
-          cy="0"
-          rx="54"
-          ry="8.5"
-          fill="#243a2d"
-          initial={{ opacity: 0.14, scaleX: 1 }}
-          animate={
-            reduced
-              ? { opacity: 0.14, scaleX: 1 }
-              : isAirborne
-                ? { opacity: 0.05, scaleX: 0.65 }
-                : state === "happy"
-                  ? { opacity: [0.15, 0.09, 0.15], scaleX: [1, 0.86, 1] }
-                  : { opacity: [0.14, 0.12, 0.14], scaleX: [1, 0.96, 1] }
-          }
-          transition={{
-            duration: state === "happy" ? 0.85 : 3.6,
-            repeat: isAirborne ? 0 : Infinity,
-            ease: "easeInOut",
-          }}
-          style={{ transformOrigin: "0px 0px" }}
-        />
-      </g>
+      <ellipse ref={bind("shadow")} cx="0" cy="0" rx="54" ry="8.5" fill="#243a2d" opacity="0.14" />
 
-      {/* Articulated Body Group pivoted cleanly at ground/feet center (160, 254) */}
-      <g transform={`translate(${ANATOMY.bodyPivot.x} ${ANATOMY.bodyPivot.y})`}>
-        <motion.g
-          initial={false}
-          animate={bodyAnimate}
-          transition={bodyTransition}
-          style={{ transformOrigin: "0px 0px" }}
-        >
-          <g
-            transform={`translate(${-ANATOMY.bodyPivot.x} ${-ANATOMY.bodyPivot.y})`}
-          >
-            {/* 1. Tail / Back Wings Layer */}
-            {kind === "fox" && (
-              <g transform="translate(212 228)">
-                <motion.g
-                  initial={false}
-                  animate={
-                    reduced
-                      ? { rotate: 0 }
-                      : {
-                          rotate:
-                            state === "happy"
-                              ? [-6, 10, -6]
-                              : isScaredOrNervous
-                                ? [-2, 2, -2]
-                                : [-2.5, 3.5, -2.5],
-                        }
-                  }
-                  transition={{
-                    duration:
-                      state === "happy"
-                        ? 0.55
-                        : isScaredOrNervous
-                          ? 0.25
-                          : 2.8,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  style={{ transformOrigin: "0px 0px" }}
-                >
-                  <g transform="translate(-212 -228)">
-                    <path
-                      d="M214 241 C273 247 290 184 250 157 C262 191 225 193 205 214Z"
-                      fill={`url(#${bodyGradId})`}
-                    />
-                    <path
-                      d="M250 157 C270 171 277 192 267 214 C252 216 238 207 235 195 C250 188 256 174 250 157Z"
-                      fill="#FFF1DA"
-                    />
-                  </g>
-                </motion.g>
-              </g>
-            )}
-            {kind === "cat" && (
-              <g transform="translate(204 242)">
-                <motion.path
-                  d="M0 0 C58 11 67 -39 44 -46"
-                  fill="none"
-                  stroke="#BCAE9E"
-                  strokeWidth="20"
-                  strokeLinecap="round"
-                  initial={false}
-                  animate={reduced ? { rotate: 0 } : { rotate: [-3.5, 5, -3.5] }}
-                  transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
-                  style={{ transformOrigin: "0px 0px" }}
-                />
-              </g>
-            )}
-            {kind === "dragon" && (
-              <>
-                <path
-                  d="M202 230Q281 246 263 182Q245 207 220 204Z"
-                  fill="#79A595"
-                />
-                <g transform="translate(160 198)">
-                  <motion.path
-                    d="M-48 -3Q-97 -46 -102 1L-76 -1L-81 24Z M48 -3Q97 -46 102 1L76 -1L81 24Z"
-                    fill="#BDD7BE"
-                    stroke="#7EA58A"
-                    strokeWidth="3"
-                    initial={false}
-                    animate={
-                      reduced
-                        ? { scaleY: 1 }
-                        : isAirborne
-                          ? { scaleY: [1, 0.85, 1.08, 1] }
-                          : { scaleY: [1, 1.03, 1] }
-                    }
-                    transition={{
-                      duration: isAirborne ? 0.4 : 2.8,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    style={{ transformOrigin: "0px 0px" }}
-                  />
-                </g>
-              </>
-            )}
-            {kind === "axolotl" && (
-              <path
-                d="M192 243Q227 221 224 198Q245 202 240 221Q258 214 259 194Q273 257 192 253Z"
-                fill="#e89da3"
-                stroke="#c97e88"
-                strokeWidth="2"
-              />
-            )}
-            {kind === "rabbit" && (
-              <ellipse cx="236" cy="221" rx="20" ry="20" fill="#FFF7EF" />
-            )}
-
-            {/* 2. Back Arms (rendered behind torso when reaching behind back) */}
-            {pose.leftArm.behindTorso && (
-              <ArticulatedArm
-                side="left"
-                arm={pose.leftArm}
-                fill={armFill}
-                stroke={armStroke}
-                state={state}
-                reduced={reduced}
-              />
-            )}
-            {pose.rightArm.behindTorso && (
-              <ArticulatedArm
-                side="right"
-                arm={pose.rightArm}
-                fill={armFill}
-                stroke={armStroke}
-                state={state}
-                reduced={reduced}
-              />
-            )}
-
-            {/* 3. Back Paper (peeking at right paw behind hip during reach) */}
-            {pose.paper.visible && pose.paper.behindTorso && renderPaperProp()}
-
-            {/* 4. Torso, Belly, Wardrobe Garment, Scarf & Feet */}
-            <ellipse
-              cx="160"
-              cy="213"
-              rx={kind === "owl" ? 61 : kind === "panda" ? 55 : 51}
-              ry={kind === "owl" ? 60 : 47}
-              fill={
-                kind === "panda"
-                  ? "#44534D"
-                  : kind === "rabbit"
-                    ? hasCustomBody
-                      ? bodyColors[0]
-                      : "#EEDFD9"
-                    : kind === "dragon"
-                      ? hasCustomBody
-                        ? bodyColors[0]
-                        : "#8CBAA4"
-                      : `url(#${bodyGradId})`
-              }
-            />
-            <ellipse
-              cx="160"
-              cy="218"
-              rx={kind === "owl" ? 38 : 31}
-              ry={kind === "owl" ? 41 : 33}
-              fill={
-                kind === "dragon"
-                  ? "#E5EAC6"
-                  : kind === "owl"
-                    ? "#F6EBD9"
-                    : "#FFF4E4"
-              }
-            />
-
-            <Garment look={look} />
-
-            {/* Scarf */}
+      {/* Whole body, pivoting at the feet so squash & stretch keeps them planted. */}
+      <g ref={bind("body")}>
+        {/* Tails and wings sit behind everything else. */}
+        {kind === "fox" && (
+          <g ref={bind("tail")}>
             <path
-              d="M130 183 Q160 193 190 183 L190 196 Q160 208 130 196Z"
-              fill={`url(#${scarfId})`}
+              d="M214 241C273 247 290 184 250 157C262 191 225 193 205 214Z"
+              fill={`url(#${headGradId})`}
             />
             <path
-              d="M178 196 L195 195 L201 225 Q191 231 180 225Z"
-              fill={`url(#${scarfId})`}
+              d="M250 157C270 171 277 192 267 214C252 216 238 207 235 195C250 188 256 174 250 157Z"
+              fill="#FFF1DA"
             />
-
-            {/* Feet */}
-            <ellipse
-              cx="134"
-              cy="254"
-              rx="18"
-              ry="11"
-              fill={
-                kind === "owl" || kind === "penguin" ? "#DFA46F" : bodyColors[1]
-              }
-            />
-            <ellipse
-              cx="186"
-              cy="254"
-              rx="18"
-              ry="11"
-              fill={
-                kind === "owl" || kind === "penguin" ? "#DFA46F" : bodyColors[1]
-              }
-            />
-
-            {/* 5. Articulated Head Group pivoted cleanly at neck (160, 182) */}
-            <g
-              transform={`translate(${ANATOMY.headPivot.x} ${ANATOMY.headPivot.y})`}
-            >
-              <motion.g
-                initial={false}
-                animate={headAnimate}
-                transition={headTransition}
-                style={{ transformOrigin: "0px 0px" }}
-              >
-                <g
-                  transform={`translate(${-ANATOMY.headPivot.x} ${-ANATOMY.headPivot.y})`}
-                >
-                  {/* Species Head Silhouettes & Ears */}
-                  {kind === "fox" && (
-                    <>
-                      <path
-                        d="M119 108 C99 92 96 57 99 40 C122 43 144 61 150 82Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                      <path
-                        d="M201 108 C221 92 224 57 221 40 C198 43 176 61 170 82Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                      <path
-                        d="M116 89 C107 76 106 62 107 54 C122 61 131 72 134 84Z"
-                        fill="#B87258"
-                      />
-                      <path
-                        d="M204 89 C213 76 214 62 213 54 C198 61 189 72 186 84Z"
-                        fill="#B87258"
-                      />
-                      <path
-                        d="M87 131 C87 94 116 76 160 78 C204 76 233 94 233 131 C233 177 201 192 160 192 C119 192 87 177 87 131Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                      <path
-                        d="M87 135 C108 132 133 141 160 164 C187 141 212 132 233 135 C231 176 198 192 160 192 C122 192 89 176 87 135Z"
-                        fill="#FFF1DA"
-                      />
-                    </>
-                  )}
-                  {kind === "owl" && (
-                    <>
-                      <path
-                        d="M97 110 L96 63 Q124 65 141 83 Q160 77 179 83 Q196 65 224 63 L223 110 C246 156 213 192 160 194 C107 192 74 156 97 110Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                      <path
-                        d="M160 115 C126 84 94 107 100 140 C102 171 134 180 160 173 C186 180 218 171 220 140 C226 107 194 84 160 115Z"
-                        fill="#F8EFDF"
-                      />
-                    </>
-                  )}
-                  {kind === "cat" && (
-                    <>
-                      <path
-                        d="M100 111 L102 53 Q122 55 144 81 Q160 78 177 81 Q197 55 218 53 L220 111 C243 155 218 191 160 193 C102 191 77 155 100 111Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                      <path
-                        d="M112 91 L113 68 L134 85Z M186 85 L207 68 L208 91Z"
-                        fill="#D9AA9E"
-                      />
-                      <ellipse cx="160" cy="162" rx="26" ry="20" fill="#F6F0E4" />
-                      <path
-                        d="M103 151 l-22-4 m23 13-21 3 m134-12 22-4 m-23 13 21 3"
-                        fill="none"
-                        stroke="#9C8A79"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </>
-                  )}
-                  {kind === "rabbit" && (
-                    <>
-                      <ellipse
-                        cx="126"
-                        cy="73"
-                        rx="20"
-                        ry="62"
-                        fill={hasCustomBody ? bodyColors[0] : "#EFE1DA"}
-                        transform="rotate(-12 126 73)"
-                      />
-                      <ellipse
-                        cx="194"
-                        cy="73"
-                        rx="20"
-                        ry="62"
-                        fill={hasCustomBody ? bodyColors[0] : "#EFE1DA"}
-                        transform="rotate(12 194 73)"
-                      />
-                      <ellipse
-                        cx="126"
-                        cy="66"
-                        rx="10"
-                        ry="42"
-                        fill="#E8B7BA"
-                        transform="rotate(-12 126 73)"
-                      />
-                      <ellipse
-                        cx="194"
-                        cy="66"
-                        rx="10"
-                        ry="42"
-                        fill="#E8B7BA"
-                        transform="rotate(12 194 73)"
-                      />
-                      <ellipse
-                        cx="160"
-                        cy="138"
-                        rx="69"
-                        ry="59"
-                        fill={hasCustomBody ? bodyColors[0] : "#FFF4E9"}
-                      />
-                    </>
-                  )}
-                  {kind === "panda" && (
-                    <>
-                      <circle cx="111" cy="85" r="25" fill="#44534D" />
-                      <circle cx="209" cy="85" r="25" fill="#44534D" />
-                      <ellipse
-                        cx="160"
-                        cy="135"
-                        rx="74"
-                        ry="62"
-                        fill={hasCustomBody ? bodyColors[0] : "#FFF9EB"}
-                      />
-                      <ellipse
-                        cx="129"
-                        cy="137"
-                        rx="20"
-                        ry="25"
-                        fill="#65746B"
-                        transform="rotate(22 129 137)"
-                      />
-                      <ellipse
-                        cx="191"
-                        cy="137"
-                        rx="20"
-                        ry="25"
-                        fill="#65746B"
-                        transform="rotate(-22 191 137)"
-                      />
-                    </>
-                  )}
-                  {kind === "dragon" && (
-                    <>
-                      <path
-                        d="M113 102L108 58L133 86 M187 86L212 58L207 102"
-                        fill="#DCC698"
-                      />
-                      <ellipse
-                        cx="160"
-                        cy="137"
-                        rx="70"
-                        ry="61"
-                        fill={hasCustomBody ? bodyColors[0] : "#A6CDB5"}
-                      />
-                      <path
-                        d="M148 79L161 57L174 79 M153 64L160 47L169 64"
-                        fill="#77A18B"
-                      />
-                      <ellipse cx="160" cy="165" rx="36" ry="22" fill="#CBE0BC" />
-                    </>
-                  )}
-                  {kind === "axolotl" && (
-                    <>
-                      {[false, true].map((mirror) => (
-                        <g
-                          key={String(mirror)}
-                          transform={
-                            mirror ? "translate(320 0) scale(-1 1)" : undefined
-                          }
-                        >
-                          <g
-                            stroke="#ce8389"
-                            strokeWidth="2"
-                            strokeLinejoin="round"
-                          >
-                            <path
-                              d="M101 129Q67 115 65 82Q91 87 106 113Q82 81 88 63Q113 82 115 116Z"
-                              fill="#eaa0a2"
-                            />
-                            <path
-                              d="M102 132Q76 112 55 119Q61 141 99 148Z"
-                              fill="#f3b6ac"
-                            />
-                          </g>
-                        </g>
-                      ))}
-                      <path
-                        d="M84 140Q85 93 133 86Q162 77 188 86Q237 95 236 140Q239 190 161 196Q80 192 84 140Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                    </>
-                  )}
-                  {kind === "penguin" && (
-                    <>
-                      <path
-                        d="M87 137Q87 85 146 76Q143 67 151 60Q157 72 163 73Q166 61 178 63L173 76Q231 82 233 138Q234 191 161 194Q87 192 87 137Z"
-                        fill={`url(#${bodyGradId})`}
-                      />
-                      <path
-                        d="M160 123Q139 98 116 114Q92 132 108 163Q119 188 160 188Q201 188 213 161Q226 129 204 114Q181 98 160 123Z"
-                        fill="#fff6e7"
-                      />
-                    </>
-                  )}
-
-                  {/* Expressive Face */}
-                  {renderFace(
-                    kind === "owl" || kind === "penguin" ? 137 : 139,
-                    kind === "owl" || kind === "penguin" ? 29 : 31,
-                  )}
-
-                  {/* Base Accessories & Wardrobe Headwear locked directly to Head pivot */}
-                  <g transform={`translate(${look.x} ${look.y})`}>
-                    {renderBaseAccessory()}
-                    <Headwear look={look} />
-                  </g>
-                  <Finishing look={look} />
-                </g>
-              </motion.g>
-            </g>
-
-            {/* 6. Front Paper Prop (rendered BEHIND front paws so paws visibly grip paper edges!) */}
-            {pose.paper.visible && !pose.paper.behindTorso && renderPaperProp()}
-
-            {/* 7. Front Fixed-Length Articulated Arms (always natural, short, consistent length) */}
-            {!pose.leftArm.behindTorso && (
-              <ArticulatedArm
-                side="left"
-                arm={pose.leftArm}
-                fill={armFill}
-                stroke={armStroke}
-                state={state}
-                reduced={reduced}
-              />
-            )}
-            {!pose.rightArm.behindTorso && (
-              <ArticulatedArm
-                side="right"
-                arm={pose.rightArm}
-                fill={armFill}
-                stroke={armStroke}
-                state={state}
-                reduced={reduced}
-              />
-            )}
           </g>
-        </motion.g>
-      </g>
-
-      {/* Subtle Emotion Glints (crisp vector marks, never cluttered) */}
-      {(isScaredOrNervous || state === "embarrassed_hide") && (
-        <motion.path
-          d="M232 94 Q239 107 232 114 Q225 107 232 94 Z"
-          fill="#7dd3fc"
-          stroke="#0284c7"
-          strokeWidth="1.6"
-          initial={{ y: 0, opacity: 0.9 }}
-          animate={
-            reduced ? { y: 0, opacity: 0.9 } : { y: [0, 5, 0], opacity: [0.95, 0.65, 0.95] }
-          }
-          transition={{ duration: 0.85, repeat: Infinity, ease: "easeInOut" }}
-        />
-      )}
-      {state === "confused" && (
-        <g transform="translate(238 74)">
-          <motion.g
-            initial={{ y: 0, rotate: 0 }}
-            animate={
-              reduced ? { y: 0, rotate: 0 } : { y: [0, -3.5, 0], rotate: [-4, 4, -4] }
-            }
-            transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-            style={{ transformOrigin: "0px 0px" }}
-          >
+        )}
+        {kind === "cat" && (
+          <g ref={bind("tail")}>
             <path
-              d="M-7 -8 q0-9 8-9 t8 7 q0 5-5 8 t-2.5 6"
+              d="M204 242C262 253 271 203 248 196"
               fill="none"
-              stroke="#d97706"
-              strokeWidth="3.8"
+              stroke={hasCustomBody ? bodyColors[1] : "#BCAE9E"}
+              strokeWidth="20"
               strokeLinecap="round"
             />
-            <circle cx="1.5" cy="12" r="2.5" fill="#d97706" />
-          </motion.g>
-        </g>
-      )}
-      {state === "surprised" && (
-        <g transform="translate(238 70)">
-          <motion.g
-            fill="#dc2626"
-            initial={{ scale: 0.7, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
-            style={{ transformOrigin: "0px 0px" }}
-          >
-            <rect x="-2.8" y="-18" width="5.6" height="21" rx="2.8" />
-            <circle cx="0" cy="10" r="3.1" />
-          </motion.g>
-        </g>
-      )}
-      {state === "sleeping" && (
-        <motion.g
-          fill={accent.dark}
-          fontFamily="sans-serif"
-          fontWeight="700"
-          initial={{ y: 0, opacity: 0.7 }}
-          animate={
-            reduced ? { y: 0, opacity: 0.75 } : { y: [0, -6, 0], opacity: [0.55, 0.95, 0.55] }
-          }
-          transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <text x="228" y="88" fontSize="17">
-            z
-          </text>
-          <text x="244" y="68" fontSize="22">
-            Z
-          </text>
-        </motion.g>
-      )}
+          </g>
+        )}
+        {kind === "dragon" && (
+          <>
+            <path d="M202 230Q281 246 263 182Q245 207 220 204Z" fill="#79A595" />
+            <g transform="translate(160 198)">
+              <g ref={bind("wings")}>
+                <path
+                  d="M-48 -3Q-97 -46 -102 1L-76 -1L-81 24Z M48 -3Q97 -46 102 1L76 -1L81 24Z"
+                  fill="#BDD7BE"
+                  stroke="#7EA58A"
+                  strokeWidth="3"
+                  strokeLinejoin="round"
+                />
+              </g>
+            </g>
+          </>
+        )}
+        {kind === "axolotl" && (
+          <g ref={bind("tail")}>
+            <path
+              d="M192 243Q227 221 224 198Q245 202 240 221Q258 214 259 194Q273 257 192 253Z"
+              fill="#e89da3"
+              stroke="#c97e88"
+              strokeWidth="2"
+            />
+          </g>
+        )}
+        {kind === "rabbit" && <ellipse cx="236" cy="221" rx="20" ry="20" fill="#FFF7EF" />}
 
-      {/* Existing Wardrobe Glints */}
+        {/* Behind-the-back layer: the note and any paw reaching behind the hip. */}
+        {renderPaper("back")}
+        {SIDES.map((side) => renderArm(side, "back"))}
+
+        {/* Torso, belly, outfit, scarf and feet. */}
+        {kind === "owl" ? (
+          <ellipse cx="160" cy="213" rx="61" ry="60" fill={torsoFill} />
+        ) : (
+          <path
+            d={TORSO_PATH}
+            fill={torsoFill}
+            transform={kind === "panda" ? "translate(160 0) scale(1.08 1) translate(-160 0)" : undefined}
+          />
+        )}
+        <ellipse
+          cx="160"
+          cy="219"
+          rx={kind === "owl" ? 38 : 30}
+          ry={kind === "owl" ? 41 : 32}
+          fill={kind === "dragon" ? "#E5EAC6" : kind === "owl" ? "#F6EBD9" : "#FFF4E4"}
+        />
+        <Garment look={look} />
+        <path
+          d="M130 183Q160 193 190 183L190 196Q160 208 130 196Z"
+          fill={`url(#${scarfId})`}
+        />
+        <path
+          d="M178 196L195 195L201 225Q191 231 180 225Z"
+          fill={`url(#${scarfId})`}
+        />
+        <ellipse cx="134" cy="254" rx="18" ry="11" fill={limb.feet} />
+        <ellipse cx="186" cy="254" rx="18" ry="11" fill={limb.feet} />
+        <Finishing look={lookBagOnly} />
+
+        {/* Head, pivoting at the neck. */}
+        <g ref={bind("head")}>
+          {kind === "fox" && (
+            <>
+              <g ref={bind("ear-left")}>
+                <path
+                  d="M119 108C99 92 96 57 99 40C122 43 144 61 150 82Z"
+                  fill={`url(#${headGradId})`}
+                />
+                <path d="M116 89C107 76 106 62 107 54C122 61 131 72 134 84Z" fill="#B87258" />
+                <path d="M99 40C110 41.4 118 44.5 119 46.4Q108 54 97.6 62C97 54 97.8 46 99 40Z" fill={limb.feet} />
+              </g>
+              <g ref={bind("ear-right")}>
+                <path
+                  d="M201 108C221 92 224 57 221 40C198 43 176 61 170 82Z"
+                  fill={`url(#${headGradId})`}
+                />
+                <path d="M204 89C213 76 214 62 213 54C198 61 189 72 186 84Z" fill="#B87258" />
+                <path d="M221 40C210 41.4 202 44.5 201 46.4Q212 54 222.4 62C223 54 222.2 46 221 40Z" fill={limb.feet} />
+              </g>
+              <path d={FOX_HEAD_PATH} fill={`url(#${headGradId})`} />
+              <path d={FOX_MASK_PATH} fill="#FFF1DA" />
+            </>
+          )}
+          {kind === "owl" && (
+            <>
+              <path
+                d="M97 110 L96 63 Q124 65 141 83 Q160 77 179 83 Q196 65 224 63 L223 110 C246 156 213 192 160 194 C107 192 74 156 97 110Z"
+                fill={`url(#${headGradId})`}
+              />
+              <path
+                d="M160 115 C126 84 94 107 100 140 C102 171 134 180 160 173 C186 180 218 171 220 140 C226 107 194 84 160 115Z"
+                fill="#F8EFDF"
+              />
+            </>
+          )}
+          {kind === "cat" && (
+            <>
+              <path
+                d="M100 111 L102 53 Q122 55 144 81 Q160 78 177 81 Q197 55 218 53 L220 111 C243 155 218 191 160 193 C102 191 77 155 100 111Z"
+                fill={`url(#${headGradId})`}
+              />
+              <path d="M112 91 L113 68 L134 85Z M186 85 L207 68 L208 91Z" fill="#D9AA9E" />
+              <ellipse cx="160" cy="162" rx="26" ry="20" fill="#F6F0E4" />
+              <path
+                d="M103 151 l-22-4 m23 13-21 3 m134-12 22-4 m-23 13 21 3"
+                fill="none"
+                stroke="#9C8A79"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </>
+          )}
+          {kind === "rabbit" && (
+            <>
+              <g ref={bind("ear-left")}>
+                <ellipse
+                  cx="126"
+                  cy="73"
+                  rx="20"
+                  ry="62"
+                  fill={hasCustomBody ? bodyColors[0] : "#EFE1DA"}
+                  transform="rotate(-12 126 73)"
+                />
+                <ellipse cx="126" cy="66" rx="10" ry="42" fill="#E8B7BA" transform="rotate(-12 126 73)" />
+              </g>
+              <g ref={bind("ear-right")}>
+                <ellipse
+                  cx="194"
+                  cy="73"
+                  rx="20"
+                  ry="62"
+                  fill={hasCustomBody ? bodyColors[0] : "#EFE1DA"}
+                  transform="rotate(12 194 73)"
+                />
+                <ellipse cx="194" cy="66" rx="10" ry="42" fill="#E8B7BA" transform="rotate(12 194 73)" />
+              </g>
+              <ellipse cx="160" cy="138" rx="69" ry="59" fill={hasCustomBody ? bodyColors[0] : "#FFF4E9"} />
+            </>
+          )}
+          {kind === "panda" && (
+            <>
+              <g ref={bind("ear-left")}>
+                <circle cx="111" cy="85" r="25" fill="#44534D" />
+              </g>
+              <g ref={bind("ear-right")}>
+                <circle cx="209" cy="85" r="25" fill="#44534D" />
+              </g>
+              <ellipse cx="160" cy="135" rx="74" ry="62" fill={hasCustomBody ? bodyColors[0] : "#FFF9EB"} />
+              <ellipse cx="129" cy="137" rx="20" ry="25" fill="#65746B" transform="rotate(22 129 137)" />
+              <ellipse cx="191" cy="137" rx="20" ry="25" fill="#65746B" transform="rotate(-22 191 137)" />
+            </>
+          )}
+          {kind === "dragon" && (
+            <>
+              <path d="M113 102L108 58L133 86 M187 86L212 58L207 102" fill="#DCC698" />
+              <ellipse cx="160" cy="137" rx="70" ry="61" fill={hasCustomBody ? bodyColors[0] : "#A6CDB5"} />
+              <path d="M148 79L161 57L174 79 M153 64L160 47L169 64" fill="#77A18B" />
+              <ellipse cx="160" cy="165" rx="36" ry="22" fill="#CBE0BC" />
+            </>
+          )}
+          {kind === "axolotl" && (
+            <>
+              {SIDES.map((side) => (
+                <g key={side} ref={bind(`ear-${side}`)}>
+                  <g
+                    transform={side === "right" ? "translate(320 0) scale(-1 1)" : undefined}
+                    stroke="#ce8389"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  >
+                    <path
+                      d="M101 129Q67 115 65 82Q91 87 106 113Q82 81 88 63Q113 82 115 116Z"
+                      fill="#eaa0a2"
+                    />
+                    <path d="M102 132Q76 112 55 119Q61 141 99 148Z" fill="#f3b6ac" />
+                  </g>
+                </g>
+              ))}
+              <path
+                d="M84 140Q85 93 133 86Q162 77 188 86Q237 95 236 140Q239 190 161 196Q80 192 84 140Z"
+                fill={`url(#${headGradId})`}
+              />
+            </>
+          )}
+          {kind === "penguin" && (
+            <>
+              <path
+                d="M87 137Q87 85 146 76Q143 67 151 60Q157 72 163 73Q166 61 178 63L173 76Q231 82 233 138Q234 191 161 194Q87 192 87 137Z"
+                fill={`url(#${headGradId})`}
+              />
+              <path
+                d="M160 123Q139 98 116 114Q92 132 108 163Q119 188 160 188Q201 188 213 161Q226 129 204 114Q181 98 160 123Z"
+                fill="#fff6e7"
+              />
+            </>
+          )}
+
+          {/* Face */}
+          <g className="b2-face">
+            {SIDES.map((side) => (
+              <ellipse
+                key={side}
+                ref={bind(`blush-${side}`)}
+                cx={160 + (side === "left" ? -1 : 1) * (eyeX + 12)}
+                cy={eyeY + 19}
+                rx="13"
+                ry="7.6"
+                fill={`url(#${blushId})`}
+                opacity="0.7"
+              />
+            ))}
+
+            {look.texture === "freckles" &&
+              [0, 1, 2, 3, 4, 5].map((i) => (
+                <g key={i} fill={bodyColors[1]}>
+                  {[-1, 1].map((k) => (
+                    <circle
+                      key={k}
+                      cx={160 + k * (eyeX + 6 + (i % 3) * 4)}
+                      cy={eyeY + 14 + Math.floor(i / 3) * 4}
+                      r="1.65"
+                    />
+                  ))}
+                </g>
+              ))}
+            {look.texture === "stitch" && (
+              <path
+                d={`M115 ${eyeY + 16}q6 10 18 14m54 0q12-3 18-14`}
+                fill="none"
+                stroke={bodyColors[1]}
+                strokeWidth="2.2"
+                strokeDasharray="3 3"
+              />
+            )}
+
+            <g
+              className="b2-eyebrows"
+              fill="none"
+              stroke="#5c4743"
+              strokeWidth="3.1"
+              strokeLinecap="round"
+              opacity={state === "sleeping" || expression === "sleeping" ? 0.45 : 0.88}
+            >
+              <g ref={bind("brow-left")}>
+                <path d="M-9 1Q0 -4.5 9 0.5" />
+              </g>
+              <g ref={bind("brow-right")}>
+                <path d="M-9 0.5Q0 -4.5 9 1" />
+              </g>
+            </g>
+
+            <g className="b2-eyes">{SIDES.map((side) => renderEye(side))}</g>
+
+            {kind !== "owl" && kind !== "penguin" && kind !== "axolotl" && (
+              <path
+                d={`M156 ${eyeY + 14}Q160 ${eyeY + 11.5} 164 ${eyeY + 14}Q163 ${eyeY + 18.5} 160 ${eyeY + 18.5}Q157 ${eyeY + 18} 156 ${eyeY + 14}`}
+                fill="#655044"
+              />
+            )}
+
+            <g ref={bind("mouth")} className="b2-mouth" data-mouth={mouthMode}>
+              {renderMouth()}
+            </g>
+          </g>
+
+          {/* Accessories and wardrobe headwear stay locked to the head. */}
+          <g transform={`translate(${look.x} ${look.y})`}>
+            {renderBaseAccessory()}
+            <Headwear look={look} />
+          </g>
+          <Finishing look={lookGlassesOnly} />
+
+          {/* Small emotion marks next to the head. */}
+          {mood && (
+            <g ref={bind("glint")} className="b2-emotion-mark" data-mark={mood}>
+              {mood === "sweat" && (
+                <path
+                  d="M232 94Q239 107 232 114Q225 107 232 94Z"
+                  fill="#7dd3fc"
+                  stroke="#0284c7"
+                  strokeWidth="1.6"
+                />
+              )}
+              {mood === "question" && (
+                <g transform="translate(238 74) rotate(8)">
+                  <path
+                    d="M-7 -8q0-9 8-9t8 7q0 5-5 8t-2.5 6"
+                    fill="none"
+                    stroke="#d97706"
+                    strokeWidth="3.8"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="1.5" cy="12" r="2.5" fill="#d97706" />
+                </g>
+              )}
+              {mood === "bang" && (
+                <g transform="translate(238 70)" fill="#dc2626">
+                  <rect x="-2.8" y="-18" width="5.6" height="21" rx="2.8" />
+                  <circle cx="0" cy="10" r="3.1" />
+                </g>
+              )}
+              {mood === "sleep" && (
+                <g fill={accent.dark} fontFamily="sans-serif" fontWeight="700">
+                  <text x="228" y="88" fontSize="17">
+                    z
+                  </text>
+                  <text x="244" y="68" fontSize="22">
+                    Z
+                  </text>
+                </g>
+              )}
+            </g>
+          )}
+        </g>
+
+        {/* In-front layer: the open note, then the paws gripping it. */}
+        {renderPaper("front")}
+        {SIDES.map((side) => renderArm(side, "front"))}
+      </g>
+
       <Glints effect={look.effect} />
     </svg>
   );

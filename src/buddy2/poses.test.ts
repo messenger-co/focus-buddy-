@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ANATOMY, BUDDY_POSES, computeArmJoints, resolveBuddyPose } from "./poses";
+import {
+  ANATOMY,
+  BUDDY_POSES,
+  PAPER_PAW_TARGETS,
+  computeArmJoints,
+  resolveBuddyPose,
+  solveArmIK,
+} from "./poses";
 import { allowsOpenMouth, STATE_DEFAULT_EXPRESSION, type BuddyState } from "./stateMachine";
 
 const ALL_STATES = Object.keys(BUDDY_POSES) as BuddyState[];
@@ -36,15 +43,20 @@ describe("Buddy 2.0 anatomical pose & kinematics invariants", () => {
   });
 
   it("attaches paper directly to short paws during reaching, unfolding, and reading", () => {
-    // 1. Reaching behind hip: right arm & paper behind torso, paper near right paw
+    // 1. Reaching behind hip: right paw takes the folded note from behind the torso
     const reach = BUDDY_POSES.reaching_paper;
     expect(reach.rightArm.behindTorso).toBe(true);
     expect(reach.paper.visible).toBe(true);
     expect(reach.paper.behindTorso).toBe(true);
+    expect(reach.paper.grip).toBe(0);
+    expect(reach.paper.open).toBe(0);
     const reachRight = computeArmJoints("right", reach.rightArm);
-    const reachPaperCenterX = ANATOMY.paperCenter.x + reach.paper.x;
-    const reachPaperCenterY = ANATOMY.paperCenter.y + reach.paper.y;
-    expect(Math.hypot(reachRight.pawTip.x - reachPaperCenterX, reachRight.pawTip.y - reachPaperCenterY)).toBeLessThan(14);
+    expect(
+      Math.hypot(
+        reachRight.pawTip.x - PAPER_PAW_TARGETS.rightHip.x,
+        reachRight.pawTip.y - PAPER_PAW_TARGETS.rightHip.y,
+      ),
+    ).toBeLessThan(0.5);
 
     // 2. Unfolding & Reading: both short paws physically grip left & right paper edges
     for (const st of ["unfolding_paper", "reading_paper"] as const) {
@@ -89,5 +101,32 @@ describe("Buddy 2.0 anatomical pose & kinematics invariants", () => {
     expect(computeArmJoints("left", leftDir.leftArm).pawTip.x).toBeLessThan(ANATOMY.leftShoulder.x);
     expect(computeArmJoints("right", rightDir.rightArm).pawTip.x).toBeGreaterThan(ANATOMY.rightShoulder.x);
     expect(computeArmJoints("right", upDir.rightArm).pawTip.y).toBeLessThan(ANATOMY.rightShoulder.y);
+  });
+
+  it("solves two-bone IK exactly for reachable targets on both sides", () => {
+    const targets = [
+      { x: 131, y: 231 },
+      { x: 104, y: 179 },
+      { x: 146, y: 221 },
+      { x: 108, y: 191 },
+    ];
+    for (const target of targets) {
+      const left = computeArmJoints("left", solveArmIK("left", target));
+      expect(Math.hypot(left.pawTip.x - target.x, left.pawTip.y - target.y)).toBeLessThan(0.01);
+      const mirrored = { x: 320 - target.x, y: target.y };
+      const right = computeArmJoints("right", solveArmIK("right", mirrored));
+      expect(Math.hypot(right.pawTip.x - mirrored.x, right.pawTip.y - mirrored.y)).toBeLessThan(0.01);
+      // Elbows bend outward, away from the body's centre line.
+      expect(left.elbow.x).toBeLessThan(Math.max(left.shoulder.x, left.pawTip.x) + 0.01);
+      expect(right.elbow.x).toBeGreaterThan(Math.min(right.shoulder.x, right.pawTip.x) - 0.01);
+    }
+  });
+
+  it("raises the inner brow ends for scared and worried faces", () => {
+    for (const st of ["scared_freeze", "nervous", "embarrassed_hide"] as const) {
+      const { brows } = BUDDY_POSES[st];
+      expect(brows.leftRot).toBeLessThan(0);
+      expect(brows.rightRot).toBeGreaterThan(0);
+    }
   });
 });
