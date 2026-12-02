@@ -111,6 +111,30 @@ describe("FloatingBuddy 2.0 component", () => {
     );
   });
 
+  it("ignores the click that ends a drag but opens the bubble on the next tap, even after a touch drag", () => {
+    const now = vi.spyOn(performance, "now").mockReturnValue(10_000);
+    renderBuddy();
+    const avatarBtn = screen.getByRole("button", { name: /Trò chuyện với Buddy|Talk to Buddy/i });
+    const drag = (pointerType: string) => {
+      fireEvent.pointerDown(avatarBtn, { pointerId: 7, pointerType, button: 0, clientX: 200, clientY: 300 });
+      fireEvent.pointerMove(avatarBtn, { pointerId: 7, pointerType, clientX: 150, clientY: 240 });
+      fireEvent.pointerUp(avatarBtn, { pointerId: 7, pointerType, button: 0, clientX: 150, clientY: 240 });
+    };
+    const bubbleInput = () => screen.queryByRole("textbox", { name: /Nhắn tin cho Buddy|Message Buddy/i });
+
+    // Mouse drag: the browser fires a click right after the drag; it must not open the bubble.
+    drag("mouse");
+    fireEvent.click(avatarBtn);
+    expect(bubbleInput()).toBeNull();
+
+    // Touch drag: no click follows; the user's next tap must open the bubble.
+    now.mockReturnValue(12_000);
+    drag("touch");
+    now.mockReturnValue(13_000);
+    fireEvent.click(avatarBtn);
+    expect(bubbleInput()).toBeTruthy();
+  });
+
   it("handles simple greetings locally with zero API calls, waving animation, and zero TTS", async () => {
     const askSpy = vi.spyOn(coachApi, "askBuddyCoach");
     const speakMock = vi.fn();
