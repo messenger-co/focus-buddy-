@@ -101,6 +101,69 @@
   left: 0;
 }
 
+/* Tail pointing at Buddy's head (desktop bubble). */
+.b2-bubble::before {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--panel, #ffffff);
+  border-right: 1.5px solid var(--study-line, #c8d9ce);
+  border-bottom: 1.5px solid var(--study-line, #c8d9ce);
+  border-bottom-right-radius: 3px;
+  pointer-events: none;
+}
+
+.b2-bubble.vert-above::before {
+  bottom: -8px;
+  transform: rotate(45deg);
+}
+
+.b2-bubble.vert-below::before {
+  top: -8px;
+  transform: rotate(225deg);
+}
+
+.b2-bubble.align-right::before {
+  right: var(--b2-tail-offset, 38px);
+}
+
+.b2-bubble.align-left::before {
+  left: var(--b2-tail-offset, 38px);
+}
+
+/* Mobile sheet: positioned against the viewport (portalled out of Buddy's moving root). */
+.b2-bubble.is-sheet {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  width: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 66;
+}
+
+.b2-bubble.is-sheet::before {
+  display: none;
+}
+
+.b2-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Not yet revealed text: invisible but already laid out, so the bubble keeps its size. */
+.b2-dialogue-rest {
+  visibility: hidden;
+}
+
 .b2-bubble-head {
   display: flex;
   align-items: center;
@@ -725,15 +788,8 @@ body.b2-nav-pulled .topnav-strip {
    ========================================================================== */
 
 @media (max-width: 760px) {
-  .b2-bubble {
-    position: fixed;
-    left: 10px !important;
-    right: 10px !important;
-    width: auto;
-    bottom: max(92px, calc(env(safe-area-inset-bottom) + 86px)) !important;
-    top: auto !important;
+  .b2-bubble.is-sheet {
     max-height: min(62dvh, 460px);
-    overflow-y: auto;
   }
 
   .b2-tool-btn {
