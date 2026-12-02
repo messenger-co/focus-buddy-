@@ -1,0 +1,126 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  addAssessment,
+  addGolden,
+  addUsage,
+  csvCell,
+  deleteResearch,
+  durationMinutes,
+  emptyResearch,
+  exportResearchCSV,
+  exportResearchJSON,
+  grantConsent,
+  indexOf,
+  journalDays,
+  newParticipantCode,
+  readDraftScores,
+  readResearch,
+  redactContacts,
+  RESEARCH_KEY,
+  setDayRating,
+  writeResearch,
+  type Scores,
+} from "./store";
+
+const scores: Scores = { attention: 2, distraction: 3, reading: 3, persistence: 2, device: 3 };
+beforeEach(() => localStorage.clear());
+
+describe("research records stay opt-in, local and pseudonymous", () => {
+  it("refuses to store anything before consent", () => {
+    expect(() => addAssessment(emptyResearch(), scores)).toThrow(/đồng ý/);
+    expect(() => setDayRating(emptyResearch(), "2026-12-01", 3)).toThrow();
+  });
+
+  it("creates a random participant code without any name", () => {
+    const data = grantConsent(emptyResearch(), Date.parse("2026-12-01T03:00:00Z"));
+    expect(data.participant).toMatch(/^FB-[A-Z2-9]{6}$/);
+    expect(data.consent).toEqual({ granted: true, at: "2026-12-01T03:00:00.000Z" });
+    expect(newParticipantCode(() => new Uint8Array(6))).toBe("FB-AAAAAA");
+  });
+
+  it("averages the five criteria without diagnostic cut-offs", () => {
+    expect(indexOf(scores)).toBe(2.6);
+    expect(indexOf({ attention: 4, distraction: 4, reading: 4, persistence: 4, device: 3 })).toBe(3.8);
+    let data = grantConsent(emptyResearch());
+    data = addAssessment(data, scores, Date.parse("2026-12-01T20:00:00Z"));
+    // 20:00 UTC is already the next day in Vietnam.
+    expect(data.assessments[0]).toMatchObject({ date: "2026-12-02", version: "popcorn-index-5c-1to5" });
+    expect(() => addAssessment(data, { ...scores, device: 6 })).toThrow();
+  });
+
+  it("records the 7-day journal fields and computes durations across midnight", () => {
+    expect(durationMinutes("21:30", "22:15")).toBe(45);
+    expect(durationMinutes("23:40", "00:10")).toBe(30);
+    expect(journalDays("2026-12-30")).toEqual([
+      "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04", "2027-01-05",
+    ]);
+    let data = grantConsent(emptyResearch());
+    data = addUsage(data, {
+      date: "2026-12-01", device: "Điện thoại · YouTube", start: "19:00", end: "19:40",
+      purpose: "entertainment", tasks: "", distractions: "Thông báo", coping: "Tắt thông báo", completion: "partial",
+    });
+    data = setDayRating(data, "2026-12-01", 3);
+    expect(data.usage[0]).toMatchObject({ minutes: 40, purpose: "entertainment" });
+    expect(data.journalStart).toBe("2026-12-01");
+    expect(() => addUsage(data, { ...data.usage[0], start: "7pm" })).toThrow();
+  });
+
+  it("survives corrupted storage and drops invalid rows", () => {
+    localStorage.setItem(RESEARCH_KEY, JSON.stringify({
+      consent: { granted: true, at: "2026-12-01T00:00:00Z" },
+      participant: "Nguyễn Văn A",
+      assessments: [{ id: "abcd1234", date: "2026-12-01", createdAt: "2026-12-01T00:00:00Z", scores }, { id: "bad" }],
+      golden: [{ id: "x" }],
+      dayRatings: { "2026-12-01": 9, "2026-12-02": 4 },
+    }));
+    const data = readResearch();
+    expect(data.participant).toBeNull();
+    expect(data.assessments).toHaveLength(1);
+    expect(data.golden).toEqual([]);
+    expect(data.dayRatings).toEqual({ "2026-12-02": 4 });
+    localStorage.setItem(RESEARCH_KEY, "{broken");
+    expect(readResearch().consent.granted).toBe(false);
+  });
+
+  it("exports CSV and JSON with versions, baseline flag and hidden contact details", () => {
+    let data = grantConsent(emptyResearch());
+    data = addAssessment(data, scores);
+    data = addAssessment(data, { ...scores, attention: 4 });
+    data = addUsage(data, {
+      date: "2026-12-01", device: "Máy tính", start: "08:00", end: "08:30", purpose: "study",
+      tasks: "=SUM(A1) gọi 0912345678", distractions: "", coping: "", completion: "done",
+    });
+    data = addGolden(data, {
+      date: "2026-12-01", startedAt: new Date().toISOString(), taskId: "doc-tom-tat", taskType: "doc-hieu",
+      selectedBy: "rules", aiPersonalized: true, plannedMinutes: 20, focusedMinutes: 20, pausedMinutes: 0,
+      endedEarly: false, completion: "done", distractions: 2, focusRating: 4, feedbackSource: "ai",
+    });
+    const csv = exportResearchCSV(data);
+    expect(csv.startsWith("﻿participant_code,record_type")).toBe(true);
+    expect(csv).toContain("assessment");
+    expect(csv).toContain(",2.6,1,");
+    expect(csv).toContain("golden_session");
+    expect(csv).not.toContain("0912345678");
+    expect(csv).toContain("'=SUM(A1)");
+    const json = JSON.parse(exportResearchJSON(data));
+    expect(json.versions.intervention).toBe("fb-golden-1.0");
+    expect(json.assessments[0]).toMatchObject({ baseline: true, index: 2.6 });
+    expect(json.assessments[1].baseline).toBe(false);
+    expect(JSON.stringify(json)).not.toMatch(/0912345678/);
+  });
+
+  it("quotes CSV cells and removes every record on request", () => {
+    expect(csvCell('a,"b"')).toBe('"a,""b"""');
+    expect(csvCell("@cmd")).toBe("'@cmd");
+    expect(redactContacts("mail a.b@example.com")).toBe("mail [đã ẩn]");
+    writeResearch(grantConsent(emptyResearch()));
+    expect(localStorage.getItem(RESEARCH_KEY)).not.toBeNull();
+    deleteResearch();
+    expect(localStorage.getItem(RESEARCH_KEY)).toBeNull();
+  });
+
+  it("keeps old single-sheet scores readable as the draft", () => {
+    localStorage.setItem("focus-buddy-footprint-v1", JSON.stringify({ attention: 4, reading: 9 }));
+    expect(readDraftScores()).toEqual({ attention: 4 });
+  });
+});

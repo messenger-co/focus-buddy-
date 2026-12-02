@@ -2050,5 +2050,15 @@
   "Tên hiển thị chứa từ ngữ không phù hợp. Hãy chọn tên lịch sự hơn.": "That display name contains inappropriate words. Please choose a polite one.",
   "Đã qua kiểm duyệt Groq AI.": "Passed Groq AI moderation.",
   "Groq AI AutoMod đánh giá nội dung chưa phù hợp với môi trường học đường.": "Groq AI AutoMod judged this content unsuitable for school.",
-  "Tin nhắn chưa phù hợp với quy tắc cộng đồng học tập.": "This message doesn't follow the study community rules."
+  "Tin nhắn chưa phù hợp với quy tắc cộng đồng học tập.": "This message doesn't follow the study community rules.",
+  "Đang mở hồ sơ nghiên cứu…": "Opening your research record…",
+  "Hồ sơ nghiên cứu": "Research record",
+  "Dữ liệu nghiên cứu": "Research data",
+  "Hãy đồng ý tham gia trước khi lưu dữ liệu nghiên cứu.": "Please agree to take part before saving research data.",
+  "Hãy chấm đủ 5 tiêu chí, mỗi tiêu chí từ 1 đến 5.": "Rate all 5 criteria, each from 1 to 5.",
+  "Ngày chưa hợp lệ.": "That date isn't valid.",
+  "Giờ bắt đầu và kết thúc cần theo dạng HH:MM.": "Start and end times must use HH:MM.",
+  "Hãy ghi thiết bị hoặc ứng dụng.": "Please enter the device or app.",
+  "Tự đánh giá cần từ 1 đến 5.": "Self-assessment must be from 1 to 5.",
+  "Trình duyệt không cho lưu dữ liệu. Hãy kiểm tra bộ nhớ hoặc chế độ riêng tư.": "The browser won't save data. Check storage space or private browsing mode."
 }

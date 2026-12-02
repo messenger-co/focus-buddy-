@@ -32,6 +32,7 @@ import {
   Eye,
   RefreshCw,
   Flame,
+  FlaskConical,
   Flower2,
   Gamepad2,
   Headphones,
@@ -106,6 +107,7 @@ import {
 } from "./foundation/engagement";
 import {
   displayName,
+  tr,
   english as inEnglish,
   language,
   locale,
@@ -120,6 +122,7 @@ import CampaignShowcase, {
   TopCampaignBanner,
 } from "./foundation/CampaignShowcase";
 import RecommendationsSection from "./foundation/RecommendationsSection";
+import IndexCard from "./research/IndexCard";
 import TopNav from "./foundation/TopNav";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
@@ -135,6 +138,7 @@ const Discussion = lazy(() => import("./discussion/Discussion"));
 const BuddyStudio = lazy(() => import("./components/BuddyStudio"));
 const Companion = lazy(() => import("./components/Companion"));
 const RussianEgg = lazy(() => import("./easterEgg/RussianEgg"));
+const ResearchPage = lazy(() => import("./research/ResearchPage"));
 type Buddy = ReturnType<typeof useBuddy>;
 const navItems = [
   { to: "/", icon: Home, label: "Góc của bạn" },
@@ -146,6 +150,7 @@ const navItems = [
   { to: "/ban-dong-hanh", icon: Heart, label: "Bạn đồng hành" },
   { to: "/thao-luan", icon: MessagesSquare, label: "Phòng thảo luận" },
   { to: "/hanh-trinh", icon: TrendingUp, label: "Hành trình của bạn" },
+  { to: "/nghien-cuu", icon: FlaskConical, label: "Hồ sơ nghiên cứu" },
   { to: "/the-gioi-3d", icon: BoxIcon, label: "Phòng học 3D" },
   { to: "/giao-dien", icon: Palette, label: "Xưởng giao diện" },
 ];
@@ -817,6 +822,14 @@ function App() {
                   element={
                     <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
                       <Discussion openAccount={() => setSettings(true)} />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/nghien-cuu"
+                  element={
+                    <Suspense fallback={<p>Đang mở hồ sơ nghiên cứu…</p>}>
+                      <ResearchPage />
                     </Suspense>
                   }
                 />
@@ -2240,38 +2253,7 @@ function ProgressPage({ buddy, now }: { buddy: Buddy; now: number }) {
     </>
   );
 }
-const FOOTPRINT_KEY = "focus-buddy-footprint-v1";
-const FOOTPRINT_PILLARS = [
-  { id: "attention", label: "Duy trì chú ý", hint: "Giữ tập trung trọn vẹn một phiên 15–20 phút." },
-  { id: "distraction", label: "Kiểm soát sao nhãng", hint: "Chủ động tắt thông báo, hạn chế chuyển tab liên tục." },
-  { id: "reading", label: "Đọc sâu & ghi nhớ", hint: "Đọc hết đoạn văn hoặc trang sách trước khi lướt tiếp." },
-  { id: "persistence", label: "Kiên trì hoàn thành", hint: "Làm trọn một nhiệm vụ nhỏ rồi mới nghỉ." },
-  { id: "device", label: "Tự kiểm soát thiết bị", hint: "Đặt lịch nghỉ màn hình và cất điện thoại khi học." },
-] as const;
-
 function DigitalFootprintCheck() {
-  const [scores, setScores] = useState<Record<string, number>>(() => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(FOOTPRINT_KEY) || "{}");
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch {
-      return {};
-    }
-  });
-  const setScore = (id: string, val: number) => {
-    setScores((prev) => {
-      const next = { ...prev, [id]: val };
-      try {
-        localStorage.setItem(FOOTPRINT_KEY, JSON.stringify(next));
-      } catch {
-        /* Device storage optional. */
-      }
-      return next;
-    });
-  };
-  const total = FOOTPRINT_PILLARS.reduce((sum, p) => sum + (scores[p.id] || 0), 0);
-  const rated = FOOTPRINT_PILLARS.filter((p) => (scores[p.id] || 0) > 0).length;
-
   return (
     <section
       className="card footprint-rubric-card"
@@ -2290,54 +2272,15 @@ function DigitalFootprintCheck() {
               <span className="section-kicker">TỰ ĐÁNH GIÁ 5 TIÊU CHÍ</span>
               <h2>Bộ chỉ số Dấu chân số</h2>
             </div>
-            <span className="footprint-score-readout">
-              <strong>{total}</strong>/25 sao
-            </span>
+            <NavLink className="text-link" to="/nghien-cuu">
+              {tr("Hồ sơ nghiên cứu", "Research record")} <ArrowRight size={14} />
+            </NavLink>
           </div>
           <p className="muted">
             Chấm điểm trung thực cho bản thân mỗi tuần (1 đến 5 sao) để theo dõi
             sự tiến bộ theo mô hình Popcorn Brain Reset.
           </p>
-          <div className="footprint-list">
-            {FOOTPRINT_PILLARS.map((pillar) => {
-              const current = scores[pillar.id] || 0;
-              return (
-                <div key={pillar.id} className="footprint-row">
-                  <div>
-                    <strong>{pillar.label}</strong>
-                    <small>{pillar.hint}</small>
-                  </div>
-                  <div
-                    className="footprint-stars"
-                    role="group"
-                    aria-label={`Đánh giá ${pillar.label}`}
-                  >
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <button
-                        key={star}
-                        type="button"
-                        className={`footprint-star${star <= current ? " active" : ""}`}
-                        aria-label={`${star} sao cho ${pillar.label}`}
-                        aria-pressed={current === star}
-                        onClick={() => setScore(pillar.id, star)}
-                      >
-                        <Star size={15} fill={star <= current ? "currentColor" : "none"} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {rated === FOOTPRINT_PILLARS.length && (
-            <p className="footprint-summary" role="status">
-              {total >= 20
-                ? "Tuyệt vời! Bạn đang làm chủ nhịp tập trung số rất vững vàng."
-                : total >= 14
-                  ? "Khá tốt! Hãy chọn 1 tiêu chí thấp nhất để cải thiện trong tuần tới."
-                  : "Bắt đầu từ từng bước nhỏ: thử 1 phiên 15 phút không thông báo hôm nay nhé!"}
-            </p>
-          )}
+          <IndexCard compact />
         </div>
       </div>
     </section>

@@ -1,0 +1,271 @@
+/* Research record (Popcorn Brain study) — uses the app's theme tokens. */
+.research-page {
+  display: grid;
+  gap: 18px;
+}
+.research-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(200px, 0.8fr);
+  gap: 22px;
+  align-items: center;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(120deg, var(--study-pale), var(--panel));
+}
+.research-hero h1 {
+  font-size: clamp(26px, 3.4vw, 38px);
+  letter-spacing: -0.03em;
+  margin: 6px 0 8px;
+}
+.research-hero p {
+  color: var(--subtext);
+  max-width: 60ch;
+}
+.research-hero img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(15, 34, 24, 0.12);
+}
+.research-hero .section-kicker,
+.research-section .section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.research-section h2,
+.research-consent h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 8px;
+}
+.research-points {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.research-points li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.research-points svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--study-accent);
+}
+.research-agree {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  font-weight: 550;
+}
+.research-agree input {
+  margin-top: 4px;
+}
+.research-code {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+.research-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--study-pale);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 650;
+}
+.research-delete {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.research-delete .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.research-notice {
+  margin: 0;
+}
+
+/* Popcorn Brain index card */
+.pb-index-list {
+  display: grid;
+  gap: 8px;
+}
+.pb-index-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.pb-index-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.pb-index-sum {
+  margin: 0;
+}
+.pb-index-sum span {
+  color: var(--subtext);
+}
+.pb-index-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+}
+.pb-index-message {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--study-accent);
+  font-weight: 600;
+}
+
+/* Dấu chân số journal */
+.dcs-journal {
+  display: grid;
+  gap: 14px;
+}
+.dcs-period {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: end;
+}
+.dcs-period label,
+.dcs-grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.dcs-period p {
+  margin: 0;
+  font-size: 13px;
+}
+.dcs-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.dcs-day {
+  display: grid;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text);
+  text-align: center;
+}
+.dcs-day small {
+  color: var(--subtext);
+  font-size: 11px;
+}
+.dcs-day.has-data {
+  border-color: var(--study-accent);
+}
+.dcs-day.active {
+  background: var(--study-accent);
+  border-color: var(--study-accent);
+  color: #fff;
+}
+.dcs-day.active small {
+  color: #ffffffd9;
+}
+.dcs-form {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--study-paper, var(--panel));
+}
+.dcs-form h4 {
+  margin: 0;
+}
+.dcs-form .button {
+  justify-self: start;
+}
+.dcs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.dcs-grid .wide {
+  grid-column: 1 / -1;
+}
+.dcs-grid output {
+  padding: 9px 0;
+  font-weight: 700;
+}
+.dcs-day-rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+}
+.dcs-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 12px;
+}
+.dcs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.dcs-table th,
+.dcs-table td {
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.dcs-table th {
+  background: var(--study-pale);
+  font-size: 12px;
+}
+.dcs-table tr:last-child td {
+  border-bottom: 0;
+}
+@media (max-width: 760px) {
+  .research-hero {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .research-hero img {
+    max-height: 200px;
+  }
+  .dcs-period {
+    grid-template-columns: 1fr;
+  }
+  .dcs-days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pb-index-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

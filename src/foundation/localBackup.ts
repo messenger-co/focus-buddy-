@@ -26,6 +26,10 @@ const EXACT_KEYS = new Set([
   "focus-buddy-youtube-music-v1",
   "focus-buddy-golden-scores-v1",
   "fb3-study-room",
+  // Popcorn Brain index draft and opt-in research records (local only).
+  "focus-buddy-footprint-v1",
+  "focus-buddy-research-v1",
+  "focus-buddy-golden-flow-v1",
   CHAT_KEY,
   CHAT_PREFERENCE,
 ]);
@@ -35,7 +39,7 @@ const LEVEL_KEY = /^focus-buddy-level-v1\/[a-z0-9-]{1,64}\/[1-9][0-9]?$/;
 const LEGACY_ARCADE_KEY = /^focus-buddy-arcade-v1\/[a-z0-9-]{1,64}\/[a-z0-9-]{1,64}$/;
 const CREATIVE_KEY = /^focus-buddy-creative\/(?:xuong-ve|vuon-nho|phong-nho)$/;
 
-export type BackupCategory = "progress"|"focus"|"games"|"world"|"music"|"journal"|"appearance"|"chat";
+export type BackupCategory = "progress"|"focus"|"games"|"world"|"music"|"journal"|"research"|"appearance"|"chat";
 export const BACKUP_CATEGORIES: Readonly<Record<BackupCategory,string>> = {
   progress: "Tiến trình Buddy",
   focus: "Thiết lập học tập",
@@ -43,6 +47,7 @@ export const BACKUP_CATEGORIES: Readonly<Record<BackupCategory,string>> = {
   world: "Phòng học 3D",
   music: "Playlist âm nhạc",
   journal: "Nhật ký học",
+  research: "Dữ liệu nghiên cứu",
   appearance: "Giao diện",
   chat: "Lịch sử AI (tùy chọn)",
 };
@@ -73,6 +78,8 @@ export function backupCategory(key:string):BackupCategory|null {
   if(key==="focus-buddy-journal-v3")return "journal";
   if(key==="focus-buddy-youtube-music-v1")return "music";
   if(key==="fb3-study-room")return "world";
+  if(key==="focus-buddy-footprint-v1"||key==="focus-buddy-research-v1"||
+    key==="focus-buddy-golden-flow-v1")return "research";
   return "games";
 }
 export function allowedBackupKey(key:string,includeChat=false):boolean {
