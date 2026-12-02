@@ -355,7 +355,7 @@
   height: 36px;
   border-radius: 9px;
   background: var(--study-pale, #e8f2e7);
-  color: var(--study-accent, #416d55);
+  color: var(--study-accent-text, var(--study-accent, #416d55));
   border: 1px solid var(--ai-line);
 }
 .ai-composer .ai-attach-button:hover:enabled {
@@ -418,7 +418,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--study-accent,#416d55);
+  color: var(--study-accent-text, var(--study-accent,#416d55));
   font-size: 11px;
   padding: 5px 2px;
 }

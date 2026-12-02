@@ -66,6 +66,22 @@ describe("appearance & themes", () => {
     expect(lightPal["--study-card"]).toMatch(/^hsl\(/);
   });
 
+  it("gives accent-coloured text a readable shade on every theme", () => {
+    const lightness = (hsl: string) => Number(/(\d+)%\)$/.exec(hsl)?.[1]);
+    for (const [id, , , dark] of paletteLibrary) {
+      for (const accent of [null, 200]) {
+        const pal = palette(id, accent);
+        if (dark) {
+          // The 35 % accent is a fill on dark themes; its text shade is the light highlight.
+          expect(pal["--study-accent-text"]).toBe(pal["--highlight"]);
+          expect(lightness(pal["--study-accent-text"])).toBeGreaterThanOrEqual(70);
+        } else {
+          expect(pal["--study-accent-text"]).toBe(pal["--study-accent"]);
+        }
+      }
+    }
+  });
+
   it("provides expanded exercises, quotes, and achievements", () => {
     expect(EXERCISES.length).toBeGreaterThanOrEqual(9);
     expect(EXERCISES[0].id).toBe("logic-1");

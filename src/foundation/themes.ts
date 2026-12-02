@@ -32,13 +32,19 @@ export function palette(id: string, accent: number | null = null) {
   const s = key === "minimal" || key === "charcoal" ? 9 : 35;
   const color = (sat: number, light: number, hue = h as number) =>
     `hsl(${hue} ${sat}% ${light}%)`;
+  const highlight = color(48, dark ? 76 : 32, accent ?? h);
+  const studyAccent = color(
+    accent === null ? s + 5 : 46,
+    dark ? 35 : 32,
+    accent ?? h,
+  );
   return {
     "--study-ink": color(s, dark ? 88 : 21),
-    "--study-accent": color(
-      accent === null ? s + 5 : 46,
-      dark ? 35 : 32,
-      accent ?? h,
-    ),
+    "--study-accent": studyAccent,
+    // Text and icons drawn in the accent colour. Light themes use the accent itself; dark themes
+    // use the light highlight tint, because the 35 % accent is a fill shade that sits too close
+    // to the dark surfaces to read as text.
+    "--study-accent-text": dark ? highlight : studyAccent,
     "--study-pale": color(s, dark ? 18 : 95),
     "--study-mid": color(s + 3, dark ? 24 : 86),
     "--study-line": color(s / 1.8, dark ? 33 : 83),
@@ -49,6 +55,6 @@ export function palette(id: string, accent: number | null = null) {
     "--text": color(s / 1.5, dark ? 91 : 18),
     "--subtext": color(s / 2, dark ? 77 : 33),
     "--quiet": color(s / 2, dark ? 72 : 39),
-    "--highlight": color(48, dark ? 76 : 32, accent ?? h),
+    "--highlight": highlight,
   };
 }

@@ -1230,12 +1230,10 @@ export function useDiscordDiscussion() {
         return;
       }
 
-      // Last attempt: direct WS if available (e.g., custom WS endpoint), else offline local mode
-      if (typeof WebSocket !== "undefined" && /^https?:$/.test(window.location.protocol)) {
-        connectExpressWs(null);
-      } else {
-        activateLocalMode();
-      }
+      // No Supabase and no discussion server answered its health check: the WebSocket endpoint
+      // is served by that same server, so connecting to it could only fail (and log an error on
+      // static hosts such as GitHub Pages). Go straight to offline local mode.
+      activateLocalMode();
     }
 
     void bootstrap();

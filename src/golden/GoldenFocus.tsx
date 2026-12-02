@@ -29,6 +29,7 @@ import { apiConfigured } from "../cloud";
 import { vietnamDay, type FocusSession, type useBuddy } from "../state";
 import { clockText, elapsedMs, faceMs, MINUTE } from "../focus3/model";
 import { english, tr } from "../foundation/language";
+import { useDialogFocus } from "../foundation/useDialogFocus";
 import { campaignUrl } from "../foundation/campaignMedia";
 import { Answer } from "../ai3/Answer";
 import { COMPLETIONS } from "../research/Journal7";
@@ -137,6 +138,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [confirmStop, setConfirmStop] = useState(false);
   const [posterOpen, setPosterOpen] = useState(false);
+  const posterRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(posterRef, { open: posterOpen });
   const detectedPlatform = useMemo(() => detectDevicePlatform(), []);
   const [dndPlatform, setDndPlatform] = useState<DevicePlatform>(detectedPlatform);
   const request = useRef<AbortController | null>(null);
@@ -1255,6 +1258,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       {/* Uncropped original campaign poster modal */}
       {posterOpen && (
         <div
+          ref={posterRef}
           className="gf-poster-modal"
           role="dialog"
           aria-modal="true"

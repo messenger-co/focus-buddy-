@@ -13,7 +13,7 @@
 }
 .cloud-connection-heading>svg{
   flex:none;
-  color:var(--study-accent,#4f8967);
+  color:var(--study-accent-text,var(--study-accent,#4f8967));
   margin-top:3px;
 }
 .cloud-connection-heading h3{margin:0 0 6px}

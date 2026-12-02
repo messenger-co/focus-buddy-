@@ -135,6 +135,35 @@ describe("FloatingBuddy 2.0 component", () => {
     expect(bubbleInput()).toBeTruthy();
   });
 
+  it("rises clear of controls marked data-buddy-avoid and settles back once they go", async () => {
+    // jsdom's viewport is 1024 x 768, so Buddy (104 px on desktop) rests at y = 768 - 104 - 24 = 640.
+    const zone = (top: number, height: number) => {
+      const el = document.createElement("div");
+      el.setAttribute("data-buddy-avoid", "");
+      el.getBoundingClientRect = () =>
+        ({ x: 0, y: top, left: 0, right: 1024, top, bottom: top + height, width: 1024, height, toJSON: () => ({}) }) as DOMRect;
+      document.body.appendChild(el);
+      return el;
+    };
+    const composer = zone(700, 60);
+    try {
+      renderBuddy();
+      const root = screen.getByTestId("buddy2-root");
+      // Clear of the composer by an 8 px gap: 700 - 8 - 104 = 588.
+      await waitFor(() => expect(root.style.transform).toContain("translateY(588px)"));
+
+      // A notice stacked on the composer: Buddy rises above both (520 - 8 - 104 = 408).
+      const notice = zone(520, 80);
+      await waitFor(() => expect(root.style.transform).toContain("translateY(408px)"));
+
+      notice.remove();
+      composer.remove();
+      await waitFor(() => expect(root.style.transform).toContain("translateY(640px)"));
+    } finally {
+      document.querySelectorAll("[data-buddy-avoid]").forEach((el) => el.remove());
+    }
+  });
+
   it("handles simple greetings locally with zero API calls, waving animation, and zero TTS", async () => {
     const askSpy = vi.spyOn(coachApi, "askBuddyCoach");
     const speakMock = vi.fn();

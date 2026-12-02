@@ -18,6 +18,13 @@
   will-change: transform;
 }
 
+/* A dialog or the mobile navigation drawer owns the screen: Buddy and its sheet step aside
+   until it closes, so they never cover the dialog's controls. */
+.app:has([aria-modal="true"]) .b2-root,
+.app:has([aria-modal="true"]) .b2-bubble.is-sheet {
+  visibility: hidden;
+}
+
 .b2-root.is-nav-stunt {
   z-index: 95;
 }
@@ -416,7 +423,7 @@
 
 .b2-privacy-toggle svg {
   margin-top: 2px;
-  color: var(--study-accent, #1d7048);
+  color: var(--study-accent-text, var(--study-accent, #1d7048));
 }
 
 .b2-privacy-actions {

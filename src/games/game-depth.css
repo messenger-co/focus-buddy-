@@ -31,7 +31,7 @@
   background:#fffdfaf0;border:1px solid var(--study-line);border-radius:16px;
   box-shadow:0 3px 0 #dae5d5a8,0 9px 19px #244c3710;
 }
-.game-graphics-bar > span {display:flex;align-items:center;gap:9px;color:var(--study-accent);font-size:12px;font-weight:700}
+.game-graphics-bar > span {display:flex;align-items:center;gap:9px;color:var(--study-accent-text,var(--study-accent));font-size:12px;font-weight:700}
 .game-graphics-bar button {
   display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
   background:linear-gradient(180deg,#fff,var(--study-pale));

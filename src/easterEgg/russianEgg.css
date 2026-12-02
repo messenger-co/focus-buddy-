@@ -2,6 +2,7 @@
 .app[data-easter="russian"]{
   --study-ink:#5d2233!important;
   --study-accent:#b83746!important;
+  --study-accent-text:#b83746!important;
   --study-mid:#ffd5d2!important;
   --study-pale:#fff0e9!important;
   --study-line:#efbbbb!important;

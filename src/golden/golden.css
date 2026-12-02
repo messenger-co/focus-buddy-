@@ -1276,6 +1276,20 @@ html.gf-zen-open {
   }
 }
 
+@media (max-width: 380px) {
+  /* Narrow phones: the other steps shrink to bare numbers, so the current step's label keeps
+     one or two lines instead of wrapping word by word. */
+  .gf-steps {
+    gap: 6px;
+    align-items: center;
+  }
+  .gf-steps li:not(.current) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
 @media (max-width: 700px) {
   .gf-hero-banner {
     min-height: 240px;

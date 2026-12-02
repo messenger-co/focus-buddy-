@@ -643,6 +643,20 @@ h1 {
 .text-link:hover {
   color: #42654c;
 }
+/* On touch screens, small standalone text actions get a taller (24 px+) tap area without
+   changing the layout. */
+@media (pointer: coarse) {
+  .text-link,
+  .friend-rest {
+    position: relative;
+  }
+  .text-link::after,
+  .friend-rest::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+}
 /* Links inside sentences (.text-link is for small standalone actions). */
 .inline-link {
   display: inline;
@@ -943,12 +957,12 @@ h1 {
   display: block;
   font-size: 10px;
   font-weight: 500;
-  color: #748a66;
+  color: #53694a;
 }
 .assistant-card small {
   display: block;
   font-size: 10px;
-  color: #9ca890;
+  color: #5f6857;
   margin-top: 6px;
 }
 .assistant-card > svg {
@@ -1446,7 +1460,7 @@ h1 {
 .achievement small {
   display: inline-block;
   font-size: 10px;
-  color: #a0a995;
+  color: #636c5a;
   margin-top: 17px;
   background: #f5f7ef;
   padding: 5px 7px;

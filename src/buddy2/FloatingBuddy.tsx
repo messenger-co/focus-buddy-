@@ -404,6 +404,64 @@ export default function FloatingBuddy({
     );
   }, [prefs.position, viewport.width, viewport.height, avatarSize, isMobile]);
 
+  const peekEdge = prefs.position?.snappedEdge ?? "right";
+  const displaySize = prefs.minimized
+    ? Math.round(avatarSize * 0.78)
+    : avatarSize;
+
+  // Authoritative GPU-composited screen coordinates (zero CSS left/top conflicts!)
+  const targetHomeX = prefs.minimized
+    ? peekEdge === "right"
+      ? viewport.width - Math.round(displaySize * 0.66)
+      : -Math.round(displaySize * 0.34)
+    : position.x;
+
+  // Where Buddy rests when nothing else moves it: its corner, or the edge peek when minimized.
+  const restingHomeY = prefs.minimized
+    ? Math.min(Math.max(120, position.y), viewport.height - 92)
+    : Math.max(88, position.y - keyboardOffset);
+
+  // Controls that must stay reachable (marked data-buddy-avoid, e.g. the discussion composer
+  // and the notices stacked on it): when one reaches Buddy's resting spot, Buddy rises just
+  // above the whole stack, and settles back once it moves away.
+  const [avoidLift, setAvoidLift] = useState(0);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const left = targetHomeX;
+      const right = targetHomeX + displaySize;
+      const zones = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-buddy-avoid]"),
+        (el) => el.getBoundingClientRect(),
+      ).filter((r) => r.width > 0 && r.height > 0 && r.left < right && r.right > left);
+      // Rising above one zone can land Buddy on the next one up, so repeat until clear.
+      let top = restingHomeY;
+      for (let pass = 0; pass <= zones.length; pass += 1) {
+        const hit = zones.find((r) => r.top < top + displaySize + 8 && r.bottom > top);
+        if (!hit) break;
+        top = hit.top - 8 - displaySize;
+      }
+      const next = Math.max(0, Math.round(restingHomeY - top));
+      setAvoidLift((old) => (next === 0 || Math.abs(old - next) > 2 ? next : old));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
+    window.addEventListener("resize", schedule);
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+      observer.disconnect();
+    };
+  }, [targetHomeX, restingHomeY, displaySize, location.pathname]);
+
   // Entrance landing settle: flying_in -> waving -> idle
   useEffect(() => {
     if (suppressed || !prefs.enabled) return;
@@ -760,7 +818,7 @@ export default function FloatingBuddy({
     setNavAnchor(anchor);
 
     const homeX = position.x;
-    const homeY = Math.max(88, position.y - keyboardOffset);
+    const homeY = Math.max(88, position.y - keyboardOffset - avoidLift);
 
     // Step 1: Abrupt shock freeze — wide eyes, shrunk pupils, raised brows, CLOSED squiggly mouth
     const s1 = setBuddyState("scared_freeze", {
@@ -861,6 +919,7 @@ export default function FloatingBuddy({
     position.x,
     position.y,
     keyboardOffset,
+    avoidLift,
     reduced,
     clearSpeechTimers,
     clearSequenceTimers,
@@ -1151,7 +1210,8 @@ export default function FloatingBuddy({
       startX: e.clientX,
       startY: e.clientY,
       origX: position.x,
-      origY: position.y,
+      // Start from where Buddy is drawn: a lift (see avoidLift) is dropped while dragging.
+      origY: position.y - avoidLift,
       moved: false,
     };
   };
@@ -1355,21 +1415,11 @@ export default function FloatingBuddy({
     ? ["How do I avoid phone distractions?", "Pick a 20-minute offline step"]
     : ["Cách tránh sao nhãng điện thoại?", "Gợi ý 1 bước học 20 phút"];
 
-  const peekEdge = prefs.position?.snappedEdge ?? "right";
-  const displaySize = prefs.minimized
-    ? Math.round(avatarSize * 0.78)
-    : avatarSize;
-
-  // Authoritative GPU-composited screen coordinates (zero CSS left/top conflicts!)
-  const targetHomeX = prefs.minimized
-    ? peekEdge === "right"
-      ? viewport.width - Math.round(displaySize * 0.66)
-      : -Math.round(displaySize * 0.34)
-    : position.x;
-
-  const targetHomeY = prefs.minimized
-    ? Math.min(Math.max(120, position.y), viewport.height - 92)
-    : Math.max(88, position.y - keyboardOffset);
+  // Lifted clear of a data-buddy-avoid control, except mid-drag, where Buddy follows the finger.
+  const targetHomeY =
+    avoidLift && !dragging
+      ? Math.max(prefs.minimized ? 120 : 88, restingHomeY - avoidLift)
+      : restingHomeY;
 
   const rootMotion = (() => {
     if (activeArc && !reduced) {

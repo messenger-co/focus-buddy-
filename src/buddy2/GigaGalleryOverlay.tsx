@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { english } from "../foundation/language";
+import { useDialogFocus } from "../foundation/useDialogFocus";
 
 export interface GigaVideoItem {
   id: string;
@@ -113,18 +114,19 @@ export default function GigaGalleryOverlay({
 
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Focus starts on Close, Tab stays inside the gallery, and focus returns to the opener on close.
+  useDialogFocus(dialogRef, { open, initial: closeBtnRef });
 
   const active = GIGA_GALLERY_VIDEOS[activeIndex] ?? GIGA_GALLERY_VIDEOS[0];
   const videoSrc = resolveAssetUrl(active.file);
 
-  // Lock body scroll & restore focus cleanly on close
+  // Lock body scroll while open (focus is handled by useDialogFocus above)
   useEffect(() => {
     if (!open) return;
-    prevFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeBtnRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -143,7 +145,6 @@ export default function GigaGalleryOverlay({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = prevOverflow;
-      prevFocusRef.current?.focus?.();
     };
   }, [open, onClose]);
 
@@ -190,6 +191,7 @@ export default function GigaGalleryOverlay({
 
   return (
     <motion.div
+      ref={dialogRef}
       className="b2-egg-backdrop"
       data-testid="giga-gallery-overlay"
       role="dialog"

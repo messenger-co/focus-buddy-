@@ -58,7 +58,7 @@
 .research-points svg {
   flex-shrink: 0;
   margin-top: 3px;
-  color: var(--study-accent);
+  color: var(--study-accent-text, var(--study-accent));
 }
 .research-agree {
   display: flex;
@@ -141,7 +141,7 @@
   align-items: center;
   gap: 6px;
   margin: 8px 0 0;
-  color: var(--study-accent);
+  color: var(--study-accent-text, var(--study-accent));
   font-weight: 600;
 }
 

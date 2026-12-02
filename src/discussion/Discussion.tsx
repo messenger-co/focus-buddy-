@@ -1112,7 +1112,7 @@ export default function Discussion({
 
           {/* Groq AutoMod rejection feedback banner */}
           {rejection && (
-            <div className="dc-mod-alert" role="alert">
+            <div className="dc-mod-alert" role="alert" data-buddy-avoid="">
               <ShieldAlert size={18} className="dc-mod-alert-icon" />
               <div className="dc-mod-alert-body">
                 <strong>
@@ -1136,7 +1136,7 @@ export default function Discussion({
 
           {/* General status notice */}
           {notice && !rejection && (
-            <div className="dc-notice-bar" role="status">
+            <div className="dc-notice-bar" role="status" data-buddy-avoid="">
               <span>{notice}</span>
               {canUndoHide && (
                 <button
@@ -1168,7 +1168,11 @@ export default function Discussion({
           )}
 
           {/* Discord-style Composer */}
-          <form className="dc-composer-wrap" onSubmit={(e) => void handleSubmit(e)}>
+          <form
+            className="dc-composer-wrap"
+            data-buddy-avoid=""
+            onSubmit={(e) => void handleSubmit(e)}
+          >
             {replyTo && (
               <div className="dc-reply-banner">
                 <span>

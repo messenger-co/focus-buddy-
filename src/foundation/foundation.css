@@ -568,7 +568,7 @@ html[data-font-style="classic"] {
 .habit-reward.earned {
   background: color-mix(in srgb, var(--study-accent) 16%, transparent);
   border-color: color-mix(in srgb, var(--study-accent) 36%, transparent);
-  color: var(--study-accent);
+  color: var(--study-accent-text, var(--study-accent));
 }
 .habit-xp-pop {
   position: absolute;
@@ -1285,6 +1285,12 @@ html[data-palette="dark"] {
   background: var(--study-mid);
   background-color: var(--study-mid);
 }
+.app[data-palette="dark"] .assistant-card strong {
+  color: var(--highlight);
+}
+.app[data-palette="dark"] .assistant-card small {
+  color: var(--subtext);
+}
 .app[data-palette="dark"]
   :is(.friend-card .friend-scene, .cover-pieces, .game-cover, .studio-room) {
   color: #304b42;
@@ -1605,7 +1611,7 @@ html[data-palette="dark"] {
 }
 .app .stats-ribbon .stat-icon.mint {
   background: color-mix(in srgb, var(--study-accent) 14%, var(--panel));
-  color: var(--study-accent);
+  color: var(--study-accent-text, var(--study-accent));
 }
 .app .stats-ribbon .stat-icon.lavender {
   background: #ede9fe;
@@ -1726,7 +1732,7 @@ html[data-palette="dark"] {
 }
 .study-heatmap-nudge {
   font-size: 12px;
-  color: var(--study-accent);
+  color: var(--study-accent-text, var(--study-accent));
   font-weight: 500;
 }
 .app[data-palette="dark"] .study-heatmap-nudge {
@@ -1855,7 +1861,7 @@ html[data-palette="dark"] {
   color: #fbbf24;
 }
 .spotlight-card.done .spotlight-kicker {
-  color: var(--study-accent);
+  color: var(--study-accent-text, var(--study-accent));
 }
 .app[data-palette="dark"] .spotlight-card.done .spotlight-kicker {
   color: #86efac;

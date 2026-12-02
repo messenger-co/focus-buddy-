@@ -300,6 +300,7 @@ export default function FocusPage({
           className="button secondary"
           onClick={() => void full()}
           aria-pressed={expanded}
+          aria-label={expanded ? "Thu nhỏ" : "Toàn màn hình"}
         >
           {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
           <span>{expanded ? "Thu nhỏ" : "Toàn màn hình"}</span>

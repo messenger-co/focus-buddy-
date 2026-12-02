@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -17,6 +17,7 @@ import {
   type CampaignCategory,
 } from "./campaignMedia";
 import { english as inEnglish } from "./language";
+import { useDialogFocus } from "./useDialogFocus";
 
 export function CampaignImage({
   asset,
@@ -62,6 +63,8 @@ export function CampaignLightbox({
   onIndex: (next: number) => void;
 }) {
   const current = items[index] ?? items[0];
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -83,6 +86,7 @@ export function CampaignLightbox({
 
   return (
     <div
+      ref={dialogRef}
       className="campaign-lightbox-backdrop"
       role="dialog"
       aria-modal="true"
