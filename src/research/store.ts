@@ -69,8 +69,9 @@ export type GoldenRecord = {
   version: string;
   taskId: string;
   taskType: string;
-  /** "rules" = top recommendation, "student" = student picked another. */
-  selectedBy: "rules" | "student";
+  /** "recommended" = kept the top suggestion, "student" = picked another. */
+  selectedBy: "recommended" | "student";
+  /** The top suggestion came from the optional AI step, not the rules alone. */
   aiPersonalized: boolean;
   plannedMinutes: number;
   focusedMinutes: number;
@@ -236,7 +237,7 @@ function sanitize(raw: unknown): ResearchData {
         version: text(r.version, 40) || INTERVENTION_VERSION,
         taskId: text(r.taskId, 60),
         taskType: text(r.taskType, 30),
-        selectedBy: r.selectedBy === "student" ? "student" : "rules",
+        selectedBy: r.selectedBy === "student" ? "student" : "recommended",
         aiPersonalized: r.aiPersonalized === true,
         plannedMinutes: num(r.plannedMinutes, 180) || 20,
         focusedMinutes: num(r.focusedMinutes, 180),
@@ -398,6 +399,19 @@ export function addGolden(
       ...data.golden,
       { ...record, id: newId(), version: INTERVENTION_VERSION },
     ],
+  };
+}
+
+/** Marks which feedback the student saw after a saved session. */
+export function setGoldenFeedback(
+  data: ResearchData,
+  id: string,
+  source: GoldenRecord["feedbackSource"],
+): ResearchData {
+  requireConsent(data);
+  return {
+    ...data,
+    golden: data.golden.map((g) => (g.id === id ? { ...g, feedbackSource: source } : g)),
   };
 }
 

@@ -92,7 +92,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     });
     data = addGolden(data, {
       date: "2026-12-01", startedAt: new Date().toISOString(), taskId: "doc-tom-tat", taskType: "doc-hieu",
-      selectedBy: "rules", aiPersonalized: true, plannedMinutes: 20, focusedMinutes: 20, pausedMinutes: 0,
+      selectedBy: "recommended", aiPersonalized: true, plannedMinutes: 20, focusedMinutes: 20, pausedMinutes: 0,
       endedEarly: false, completion: "done", distractions: 2, focusRating: 4, feedbackSource: "ai",
     });
     const csv = exportResearchCSV(data);

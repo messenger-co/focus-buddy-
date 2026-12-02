@@ -139,10 +139,12 @@ const BuddyStudio = lazy(() => import("./components/BuddyStudio"));
 const Companion = lazy(() => import("./components/Companion"));
 const RussianEgg = lazy(() => import("./easterEgg/RussianEgg"));
 const ResearchPage = lazy(() => import("./research/ResearchPage"));
+const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
 type Buddy = ReturnType<typeof useBuddy>;
 const navItems = [
   { to: "/", icon: Home, label: "Góc của bạn" },
   { to: "/tap-trung", icon: Clock3, label: "Giờ tập trung" },
+  { to: "/tap-trung-vang", icon: Sparkles, label: "20 phút tập trung vàng" },
   { to: "/tro-choi", icon: Gamepad2, label: "Trò chơi tập trung" },
   { to: "/am-nhac", icon: Headphones, label: "Góc âm nhạc" },
   { to: "/nhiem-vu", icon: BookOpen, label: "Nhiệm vụ học tập" },
@@ -822,6 +824,14 @@ function App() {
                   element={
                     <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
                       <Discussion openAccount={() => setSettings(true)} />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/tap-trung-vang"
+                  element={
+                    <Suspense fallback={<p>Đang mở 20 phút tập trung vàng…</p>}>
+                      <GoldenFocus buddy={buddy} now={now} />
                     </Suspense>
                   }
                 />
