@@ -95,7 +95,7 @@ import {
   type HabitIcon,
   type Mood,
 } from "./data";
-import { Palette, Box as BoxIcon } from "lucide-react";
+import { Palette, Box as BoxIcon, Presentation } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
@@ -140,6 +140,7 @@ const Companion = lazy(() => import("./components/Companion"));
 const RussianEgg = lazy(() => import("./easterEgg/RussianEgg"));
 const ResearchPage = lazy(() => import("./research/ResearchPage"));
 const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
+const ProjectPage = lazy(() => import("./project/ProjectPage"));
 type Buddy = ReturnType<typeof useBuddy>;
 const navItems = [
   { to: "/", icon: Home, label: "Góc của bạn" },
@@ -153,6 +154,7 @@ const navItems = [
   { to: "/thao-luan", icon: MessagesSquare, label: "Phòng thảo luận" },
   { to: "/hanh-trinh", icon: TrendingUp, label: "Hành trình của bạn" },
   { to: "/nghien-cuu", icon: FlaskConical, label: "Hồ sơ nghiên cứu" },
+  { to: "/gioi-thieu-du-an", icon: Presentation, label: "Giới thiệu dự án" },
   { to: "/the-gioi-3d", icon: BoxIcon, label: "Phòng học 3D" },
   { to: "/giao-dien", icon: Palette, label: "Xưởng giao diện" },
 ];
@@ -840,6 +842,14 @@ function App() {
                   element={
                     <Suspense fallback={<p>Đang mở hồ sơ nghiên cứu…</p>}>
                       <ResearchPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/gioi-thieu-du-an"
+                  element={
+                    <Suspense fallback={<p>Đang mở trang giới thiệu dự án…</p>}>
+                      <ProjectPage />
                     </Suspense>
                   }
                 />
