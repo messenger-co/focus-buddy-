@@ -1,0 +1,495 @@
+/* ==========================================================================
+   Focus Buddy — Dedicated Mobile UI Overhaul (<= 768px)
+   Desktop (>= 1024px) remains completely untouched.
+   Guarantees:
+   - Zero horizontal overflow down to 320px
+   - Touch targets >= 44x44px on touch/phone viewports
+   - Safe-area inset support (viewport-fit=cover)
+   - Compact sticky mobile masthead (<= 15% of viewport height)
+   - Full-viewport mobile modals, responsive tables/charts, ergonomic controls
+   ========================================================================== */
+
+/* Base overflow safety across all viewports without breaking sticky positioning */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.app,
+.workspace.workspace-topnav,
+.workspace.workspace-topnav main {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Tablet & Phone Shared Responsive Rules (<= 768px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  /* Keep sticky header strictly compact (<= 15% height even on 320x568):
+     masthead sticks cleanly at top (~52px); category strip sits directly below
+     at the top of the page and scrolls away naturally while the drawer remains
+     one tap away. */
+  .site-header {
+    position: static;
+    box-shadow: none;
+  }
+
+  .masthead-bar {
+    position: sticky;
+    top: 0;
+    z-index: 44;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--panel);
+    box-shadow: 0 2px 12px rgba(15, 34, 24, 0.08);
+  }
+
+  .masthead-inner {
+    height: 52px;
+    padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0
+      max(12px, env(safe-area-inset-left, 0px));
+    gap: 8px;
+  }
+
+  /* Touch-friendly >= 44x44px controls in header */
+  .app .mobile-menu {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    flex-shrink: 0;
+  }
+
+  .masthead-brand {
+    min-height: 44px;
+    min-width: 0;
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .masthead-brand-copy {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .masthead-brand-copy strong {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .masthead-tools {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .masthead-tools .topbar-tool {
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .masthead-ai-btn {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 11px;
+  }
+
+  .masthead-account-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px;
+    justify-content: center;
+  }
+
+  .masthead-account-btn .avatar.small {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Horizontal category strip: touch-friendly pills, hide mouse overlay arrows
+     that otherwise cover tab labels on touch/mobile viewports */
+  .topnav-scroll {
+    display: none !important;
+  }
+
+  .topnav-inner {
+    padding: 6px max(12px, env(safe-area-inset-left, 0px));
+    gap: 6px;
+    scroll-snap-type: x proximity;
+  }
+
+  .topnav-link {
+    min-height: 44px;
+    padding: 10px 13px;
+    font-size: 13px;
+    scroll-snap-align: start;
+  }
+
+  .topnav-menu-link {
+    min-height: 48px;
+    padding: 11px 12px;
+  }
+
+  /* Mobile drawer: safe-area padded, comfortable tap targets */
+  .app .sidebar.mobile-drawer {
+    width: min(320px, 88vw);
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px
+      calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app .sidebar.mobile-drawer .drawer-close {
+    min-width: 44px;
+    min-height: 44px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 12px;
+  }
+
+  .app .sidebar.mobile-drawer .nav-item {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  /* Main content padding with safe-area & bottom breathing room for floating Buddy */
+  .app .workspace.workspace-topnav main {
+    padding: 16px max(14px, env(safe-area-inset-right, 0px))
+      calc(96px + env(safe-area-inset-bottom, 0px))
+      max(14px, env(safe-area-inset-left, 0px));
+  }
+
+  /* Page heading & typography rhythm */
+  .page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .page-heading h1 {
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.22;
+  }
+
+  .page-heading p {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  /* Ensure core buttons, inputs, and interactive controls meet >= 44px touch height */
+  .app .button,
+  .app button.primary,
+  .app button.secondary,
+  .app button.ghost,
+  .app .icon-button,
+  .app .rec-filter-btn,
+  .app .rec-action-btn,
+  .app .site-top-banner-link,
+  .app .gf-btn,
+  .app .gf-chip,
+  .app .gf-pill {
+    min-height: 44px;
+  }
+
+  .app .icon-button {
+    min-width: 44px;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .app textarea,
+  .app select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* Stats ribbon: clean 2-column grid on tablets/phones instead of squished row */
+  .stats-row,
+  .stats-row.stats-ribbon {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  /* Dashboard editorial cards & recommendations */
+  .site-top-banner {
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+
+  .site-top-banner-close {
+    width: 40px;
+    height: 40px;
+    top: 8px;
+    right: 8px;
+  }
+
+  .rec-header {
+    align-items: flex-start;
+  }
+
+  .rec-filters {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rec-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rec-filter-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Dashboard two-column cards stack smoothly */
+  .dashboard-grid,
+  .two-column,
+  .split-grid,
+  .grid-2,
+  .focus-grid,
+  .buddy-layout,
+  .studio-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Golden Focus mobile ergonomics */
+  .gf-hero,
+  .gf-home {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .gf-steps {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .gf-steps::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gf-step {
+    flex-shrink: 0;
+  }
+
+  .gf-actions,
+  .gf-btn-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .gf-actions > *,
+  .gf-btn-row > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Modals (Settings & Main 120B AI Chat): full-viewport comfortable bottom-sheet feel */
+  .modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal,
+  .modal.modal-wide {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .modal-head {
+    padding: 14px 16px;
+  }
+
+  /* Main AI chat composer & mode bar on mobile */
+  .ai-shell,
+  .ai-modal {
+    max-height: calc(94dvh - 60px);
+  }
+
+  .ai-modes,
+  .ai-mode-bar {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .ai-modes::-webkit-scrollbar,
+  .ai-mode-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Games, Music, Discussion, Research: prevent overflow on tables, charts, audio mixers */
+  .research-table-wrap,
+  .rs-table-wrap,
+  table {
+    max-width: 100%;
+  }
+
+  .rs-card,
+  .rs-panel,
+  .music-card,
+  .game-card,
+  .card {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .music-quick-presets {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .music-preset-btn {
+    min-height: 48px;
+  }
+
+  .footprint-star {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Toast positioned cleanly above safe area */
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Compact Phones (<= 430px: iPhone 14/15 Pro Max, Pixel, Galaxy)
+   -------------------------------------------------------------------------- */
+@media (max-width: 430px) {
+  .masthead-inner {
+    padding: 0 8px;
+    gap: 4px;
+  }
+
+  .masthead-brand {
+    gap: 6px;
+  }
+
+  .masthead-brand .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+
+  .masthead-brand-copy strong {
+    font-size: 14px;
+  }
+
+  /* AI CTA becomes compact icon+short label or clean icon button to prevent crowding */
+  .masthead-ai-btn {
+    padding: 0 10px;
+    min-width: 44px;
+    font-size: 12.5px;
+  }
+
+  .masthead-ai-btn span {
+    display: none;
+  }
+
+  .masthead-tools {
+    gap: 4px;
+  }
+
+  /* Language switch lives inside the mobile drawer on compact phones (<= 430px),
+     giving the brand title and >= 44px action buttons clean breathing room. */
+  .masthead-tools .topbar-lang {
+    display: none;
+  }
+
+  .campaign-poster-row {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .campaign-poster-thumb {
+    width: 76px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Ultra-Narrow Phones (<= 360px down to 320px: iPhone SE / small Android)
+   -------------------------------------------------------------------------- */
+@media (max-width: 360px) {
+  .masthead-inner {
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  .masthead-brand {
+    gap: 5px;
+  }
+
+  .masthead-brand .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .masthead-brand-copy strong {
+    font-size: 12.5px;
+  }
+
+  .stats-row,
+  .stats-row.stats-ribbon {
+    grid-template-columns: 1fr;
+  }
+
+  .app .workspace.workspace-topnav main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .game-hub-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .game-hub-stats > div {
+    padding: 8px 6px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Landscape Orientation (short viewport height)
+   -------------------------------------------------------------------------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .masthead-inner {
+    height: 44px;
+  }
+
+  .modal,
+  .modal.modal-wide {
+    max-height: 98dvh;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .b2-bubble {
+    max-height: 68dvh;
+    overflow-y: auto;
+  }
+}

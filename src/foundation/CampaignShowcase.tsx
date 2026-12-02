@@ -42,7 +42,7 @@ export function CampaignImage({
       src={campaignUrl(asset.file)}
       alt={title}
       loading={eager ? "eager" : "lazy"}
-      decoding="async"
+      decoding={eager ? "sync" : "async"}
       referrerPolicy="no-referrer"
       className={className}
       onError={() => setFailed(true)}
@@ -341,15 +341,21 @@ export default function CampaignShowcase() {
   const banner = useCampaignBanner();
 
   const survey = getCampaignAsset("survey-popcorn");
+  const secondaryGuides = [
+    getCampaignAsset("card-what-to-know"),
+    getCampaignAsset("card-reset-guide"),
+  ];
   const featuredPosters = [
+    getCampaignAsset("poster-20min-golden"),
     getCampaignAsset("poster-detox"),
     getCampaignAsset("poster-three-pillars"),
   ];
   const studentStories = [
-    getCampaignAsset("students-library-reading"),
+    getCampaignAsset("students-library-wisdom"),
+    getCampaignAsset("students-standee-1"),
     getCampaignAsset("students-standee-2"),
     getCampaignAsset("students-standee-3"),
-    getCampaignAsset("students-library-wisdom"),
+    getCampaignAsset("students-standee-4"),
   ];
 
   const galleryItems =
@@ -376,8 +382,8 @@ export default function CampaignShowcase() {
           <span className="section-kicker">
             <Sparkles size={13} aria-hidden="true" />
             {inEnglish
-              ? "DONG GIAO SECONDARY SCHOOL · CAMPAIGN"
-              : "TRƯỜNG THCS ĐỒNG GIAO · CHIẾN DỊCH TẬP TRUNG SỐ"}
+              ? "DONG GIAO SECONDARY SCHOOL · EDITORIAL FEATURE"
+              : "TRƯỜNG THCS ĐỒNG GIAO · CHUYÊN MỤC CHIẾN DỊCH"}
           </span>
           <h2>
             {inEnglish
@@ -417,11 +423,11 @@ export default function CampaignShowcase() {
               className="campaign-thumb-btn"
               onClick={() => openAsset(survey)}
             >
-              <CampaignImage asset={survey} className="campaign-thumb-img" />
+              <CampaignImage asset={survey} className="campaign-thumb-img" eager />
             </button>
             <div className="campaign-story-body">
               <span className="campaign-meta-line">
-                {inEnglish ? "Student Survey · 3 min" : "Khảo sát học sinh · 3 phút"}
+                {inEnglish ? "Lead Feature · Student Survey" : "Tiêu điểm · Khảo sát học sinh 3 phút"}
               </span>
               <h3>{inEnglish ? survey.titleEn : survey.titleVi}</h3>
               <p>{inEnglish ? survey.captionEn : survey.captionVi}</p>
@@ -436,6 +442,27 @@ export default function CampaignShowcase() {
               </a>
             </div>
           </article>
+
+          <div className="campaign-subguides">
+            {secondaryGuides.map((guide) => (
+              <article key={guide.id} className="campaign-subguide-card">
+                <button
+                  type="button"
+                  className="campaign-subguide-thumb"
+                  onClick={() => openAsset(guide)}
+                  aria-label={inEnglish ? guide.titleEn : guide.titleVi}
+                >
+                  <CampaignImage asset={guide} className="campaign-thumb-img" eager />
+                </button>
+                <div className="campaign-subguide-copy">
+                  <span className="campaign-meta-line">
+                    {inEnglish ? "Study Guide" : "Cẩm nang học sinh"}
+                  </span>
+                  <h4>{inEnglish ? guide.titleEn : guide.titleVi}</h4>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
 
         <div className="campaign-poster-col">
@@ -447,11 +474,11 @@ export default function CampaignShowcase() {
                 onClick={() => openAsset(poster)}
                 aria-label={inEnglish ? poster.titleEn : poster.titleVi}
               >
-                <CampaignImage asset={poster} className="campaign-thumb-img" />
+                <CampaignImage asset={poster} className="campaign-thumb-img" eager />
               </button>
               <div className="campaign-poster-copy">
                 <span className="campaign-meta-line">
-                  {inEnglish ? "Infographic Poster" : "Áp phích tuyên truyền"}
+                  {inEnglish ? "Campaign Poster" : "Áp phích tuyên truyền"}
                 </span>
                 <h3>{inEnglish ? poster.titleEn : poster.titleVi}</h3>
                 <p>{inEnglish ? poster.captionEn : poster.captionVi}</p>
@@ -463,7 +490,11 @@ export default function CampaignShowcase() {
         <aside className="campaign-feed-col" aria-label={inEnglish ? "Student activities" : "Hoạt động học sinh"}>
           <div className="campaign-feed-title">
             <h3>{inEnglish ? "Moments on Campus" : "Khoảnh khắc tại trường"}</h3>
-            <span>{studentStories.length} ảnh nổi bật</span>
+            <span>
+              {inEnglish
+                ? `${studentStories.length} featured photos`
+                : `${studentStories.length} ảnh nổi bật`}
+            </span>
           </div>
           <div className="campaign-feed-list">
             {studentStories.map((story) => (
@@ -473,7 +504,7 @@ export default function CampaignShowcase() {
                 className="campaign-feed-item"
                 onClick={() => openAsset(story)}
               >
-                <CampaignImage asset={story} className="campaign-feed-img" />
+                <CampaignImage asset={story} className="campaign-feed-img" eager />
                 <div>
                   <strong>{inEnglish ? story.titleEn : story.titleVi}</strong>
                   <span>{inEnglish ? story.captionEn : story.captionVi}</span>
@@ -518,7 +549,7 @@ export default function CampaignShowcase() {
               onClick={() => openAsset(item)}
               title={inEnglish ? item.titleEn : item.titleVi}
             >
-              <CampaignImage asset={item} className="campaign-strip-img" />
+              <CampaignImage asset={item} className="campaign-strip-img" eager />
               <span>{inEnglish ? item.titleEn : item.titleVi}</span>
             </button>
           ))}

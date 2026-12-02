@@ -1,0 +1,1824 @@
+/**
+ * Buddy 2.0 — Floating Clippy-style Expressive Focus Coach.
+ *
+ * Features:
+ * - GPU-composited Motion x/y positioning (zero CSS left/top transition conflicts)
+ * - Smooth parabolic arc trajectories for jumps & flights
+ * - Articulated fixed-length AnimatedBuddySvg synced with authoritative state machine
+ * - Paper-reading animation running concurrently with Groq gpt-oss-120b coach request
+ * - Animal Crossing / Undertale-inspired Web Audio API dialogue blips (ZERO TTS!)
+ * - Opt-in local context intelligence with transparent privacy controls
+ * - Secret nav-bar pull-out Easter egg ("what's media pending approval" -> Giga Gallery)
+ * - Complete suppression during active Golden Focus sessions
+ */
+
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ArrowRight,
+  EyeOff,
+  Film,
+  Minimize2,
+  Send,
+  Shield,
+  SlidersHorizontal,
+  Sparkles,
+  Trash2,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
+import { english } from "../foundation/language";
+import { readResearch } from "../research/store";
+import { summarizeJournal } from "../golden/select";
+import { readFlow } from "../golden/flow";
+import AnimatedBuddySvg from "./AnimatedBuddySvg";
+import {
+  buildSpeechPlan,
+  buddyBlipSynth,
+  type DialogueSpeed,
+} from "./blipAudio";
+import {
+  askBuddyCoach,
+  localReactionReply,
+  type BuddyCoachAnimation,
+  type BuddyCoachReply,
+  type BuddyConversationTurn,
+} from "./coachApi";
+import {
+  appendContextEvent,
+  buildMinimalContextSummary,
+  describeRoute,
+  evaluateLocalContext,
+  readBuddyPrefs,
+  writeBuddyPrefs,
+  type BuddyPrefs,
+  type LocalCoachingAction,
+} from "./contextEvents";
+import {
+  INITIAL_SNAPSHOT,
+  isSecretTrigger,
+  transitionBuddy,
+  type BuddyExpression,
+  type BuddyMachineSnapshot,
+  type BuddyState,
+} from "./stateMachine";
+import "./buddy2.css";
+
+const GigaGalleryOverlay = lazy(() => import("./GigaGalleryOverlay"));
+
+export interface FloatingBuddyProps {
+  kind: CompanionKind;
+  color: CompanionColor;
+  accessory?: BuddyAccessory;
+  buddyName?: string;
+  /** True during active Golden Focus sessions (or full-screen focus zen). */
+  suppressed?: boolean;
+  /** Number of completed study sessions for context awareness. */
+  completedSessionsCount?: number;
+  /** Count of completed exercises/tasks to detect completions. */
+  completedTasksCount?: number;
+  /** Count of cancelled sessions to detect interruptions. */
+  cancelledSessionsCount?: number;
+  /** Callback to open the main 120B AI Tutor modal when Buddy redirects complex tutoring. */
+  onOpenMainChat?: () => void;
+  /** Optional reduced motion override from app appearance settings. */
+  reducedMotion?: boolean;
+}
+
+interface ActiveDialogue {
+  fullText: string;
+  shownText: string;
+  expression: BuddyExpression;
+  action?: LocalCoachingAction;
+  note?: string;
+  done: boolean;
+}
+
+interface NavPulloutAnchor {
+  top: number;
+  bottom: number;
+  right: number;
+  buddyGrabX: number;
+  buddyGrabY: number;
+  buddyDragX: number;
+  buddyDragY: number;
+}
+
+interface FlightArc {
+  xs: number[];
+  ys: number[];
+  duration: number;
+}
+
+const AVATAR_SIZE_DESKTOP = 104;
+const AVATAR_SIZE_MOBILE = 74;
+
+function getViewportSize() {
+  if (typeof window === "undefined") return { width: 1280, height: 800 };
+  return {
+    width: window.visualViewport?.width ?? window.innerWidth,
+    height: window.visualViewport?.height ?? window.innerHeight,
+  };
+}
+
+function clampPosition(
+  x: number,
+  y: number,
+  avatarSize: number,
+  vw: number,
+  vh: number,
+): { x: number; y: number } {
+  const padX = vw <= 480 ? 8 : 14;
+  const topMin = vw <= 760 ? 96 : 112;
+  const bottomPad = vw <= 480 ? 14 : 20;
+  return {
+    x: Math.max(padX, Math.min(vw - avatarSize - padX, Math.round(x))),
+    y: Math.max(topMin, Math.min(vh - avatarSize - bottomPad, Math.round(y))),
+  };
+}
+
+/** Computes a smooth quadratic Bézier arc between two viewport coordinates. */
+function buildParabolicArc(
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  liftPx: number,
+  duration: number,
+): FlightArc {
+  const ctrlX = (fromX + toX) / 2;
+  const ctrlY = Math.max(4, Math.min(fromY, toY) - liftPx);
+  const steps = [0, 0.25, 0.5, 0.75, 1];
+  const xs = steps.map((t) => {
+    const u = 1 - t;
+    return Math.round(u * u * fromX + 2 * u * t * ctrlX + t * t * toX);
+  });
+  const ys = steps.map((t) => {
+    const u = 1 - t;
+    return Math.round(u * u * fromY + 2 * u * t * ctrlY + t * t * toY);
+  });
+  return { xs, ys, duration };
+}
+
+/** Measures the live top navigation bar so Buddy jumps accurately onto its edge. */
+function measureNavBarAnchor(
+  avatarSize: number,
+  vw: number,
+  isMobile: boolean,
+): NavPulloutAnchor {
+  const el =
+    (typeof document !== "undefined" &&
+      (document.querySelector(".topnav-strip") ||
+        document.querySelector(".site-header") ||
+        document.querySelector("nav"))) ||
+    null;
+
+  const rect = el?.getBoundingClientRect();
+  const hasRealRect = Boolean(rect && rect.width > 120 && rect.height > 20);
+  const navTop = hasRealRect ? Math.max(8, Math.round(rect!.top)) : isMobile ? 56 : 74;
+  const navBottom = hasRealRect ? Math.round(rect!.bottom) : navTop + 44;
+  const navRight = hasRealRect
+    ? Math.min(vw - 8, Math.round(rect!.right))
+    : vw - 16;
+
+  const grabX = Math.max(
+    12,
+    Math.min(vw - avatarSize - (isMobile ? 28 : 56), navRight - avatarSize * 0.9),
+  );
+  const grabY = Math.max(4, Math.round(navTop - avatarSize * 0.34));
+  const dragX = Math.min(vw - avatarSize - 6, grabX + (isMobile ? 22 : 44));
+  const dragY = Math.max(8, grabY + (isMobile ? 16 : 12));
+
+  return {
+    top: navTop,
+    bottom: navBottom,
+    right: navRight,
+    buddyGrabX: grabX,
+    buddyGrabY: grabY,
+    buddyDragX: dragX,
+    buddyDragY: dragY,
+  };
+}
+
+export default function FloatingBuddy({
+  kind,
+  color,
+  accessory = "none",
+  buddyName,
+  suppressed = false,
+  completedSessionsCount = 0,
+  completedTasksCount = 0,
+  cancelledSessionsCount = 0,
+  onOpenMainChat,
+  reducedMotion: reducedMotionProp = false,
+}: FloatingBuddyProps) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const systemReduced = useReducedMotion();
+  const reduced = Boolean(reducedMotionProp || systemReduced);
+
+  const [prefs, setPrefsState] = useState<BuddyPrefs>(() => readBuddyPrefs());
+  const [viewport, setViewport] = useState(getViewportSize);
+  const [keyboardOffset, setKeyboardOffset] = useState(0);
+  const isMobile = viewport.width <= 760;
+  const avatarSize = isMobile ? AVATAR_SIZE_MOBILE : AVATAR_SIZE_DESKTOP;
+
+  const [machine, setMachine] = useState<BuddyMachineSnapshot>(() => ({
+    ...INITIAL_SNAPSHOT,
+    state: suppressed
+      ? "hidden"
+      : prefs.enabled
+        ? prefs.minimized
+          ? "peeking"
+          : "flying_in"
+        : "hidden",
+    expression: prefs.minimized ? "curious" : "happy",
+  }));
+
+  const machineRef = useRef(machine);
+  machineRef.current = machine;
+
+  const [bubbleOpen, setBubbleOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [mouthOpen, setMouthOpen] = useState(false);
+  const [mouthVariant, setMouthVariant] = useState<0 | 1 | 2>(1);
+  const [dialogue, setDialogue] = useState<ActiveDialogue | null>(null);
+  const [unreadPulse, setUnreadPulse] = useState(false);
+
+  // Secret Nav-Bar Pull-Out & Giga Gallery state
+  const [navAnchor, setNavAnchor] = useState<NavPulloutAnchor | null>(null);
+  const [navPulloutVisible, setNavPulloutVisible] = useState(false);
+  const [navPulloutExpanded, setNavPulloutExpanded] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [activeArc, setActiveArc] = useState<FlightArc | null>(null);
+
+  // Dragging refs
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    moved: boolean;
+  } | null>(null);
+  const justDraggedRef = useRef(false);
+  const [dragging, setDragging] = useState(false);
+
+  // Timers & request cancellation refs
+  const speechTimerRef = useRef<number | null>(null);
+  const seqTimersRef = useRef<number[]>([]);
+  const abortRef = useRef<AbortController | null>(null);
+  const idleSleepTimerRef = useRef<number | null>(null);
+  const lastSuggestionIdRef = useRef<string>("");
+  const lastSuggestionAtRef = useRef<number>(0);
+  const prevTasksRef = useRef(completedTasksCount);
+  const prevCancelledRef = useRef(cancelledSessionsCount);
+  const recentTurnsRef = useRef<BuddyConversationTurn[]>([]);
+
+  const updatePrefs = useCallback((patch: (old: BuddyPrefs) => BuddyPrefs) => {
+    setPrefsState((old) => {
+      const next = patch(old);
+      writeBuddyPrefs(next);
+      return next;
+    });
+  }, []);
+
+  // Sync audio synthesizer volume & mute with stored preferences
+  useEffect(() => {
+    buddyBlipSynth.setMuted(prefs.muted);
+    buddyBlipSynth.setVolume(prefs.volume);
+  }, [prefs.muted, prefs.volume]);
+
+  // Toggle subtle visual feedback class on document body while nav bar is pulled out of bounds
+  useEffect(() => {
+    if (navPulloutVisible && !suppressed) {
+      document.body.classList.add("b2-nav-pulled");
+    } else {
+      document.body.classList.remove("b2-nav-pulled");
+    }
+    return () => {
+      document.body.classList.remove("b2-nav-pulled");
+    };
+  }, [navPulloutVisible, suppressed]);
+
+  const clearSpeechTimers = useCallback(() => {
+    if (speechTimerRef.current !== null) {
+      window.clearTimeout(speechTimerRef.current);
+      speechTimerRef.current = null;
+    }
+    setMouthOpen(false);
+    buddyBlipSynth.stopAll();
+  }, []);
+
+  const clearSequenceTimers = useCallback(() => {
+    for (const id of seqTimersRef.current) {
+      window.clearTimeout(id);
+    }
+    seqTimersRef.current = [];
+  }, []);
+
+  const scheduleSeq = useCallback((fn: () => void, ms: number) => {
+    const id = window.setTimeout(() => {
+      seqTimersRef.current = seqTimersRef.current.filter((t) => t !== id);
+      fn();
+    }, ms);
+    seqTimersRef.current.push(id);
+    return id;
+  }, []);
+
+  const setBuddyState = useCallback(
+    (
+      nextState: BuddyState,
+      opts?: Parameters<typeof transitionBuddy>[2],
+    ): BuddyMachineSnapshot => {
+      const next = transitionBuddy(machineRef.current, nextState, opts);
+      machineRef.current = next;
+      setMachine(next);
+      return next;
+    },
+    [],
+  );
+
+  // Viewport & virtual keyboard resize tracking
+  useEffect(() => {
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const nextW = vv?.width ?? window.innerWidth;
+      const nextH = vv?.height ?? window.innerHeight;
+      setViewport({ width: nextW, height: nextH });
+      const kb = vv
+        ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+        : 0;
+      setKeyboardOffset(kb > 60 ? kb : 0);
+    };
+    syncViewport();
+    window.addEventListener("resize", syncViewport);
+    window.visualViewport?.addEventListener("resize", syncViewport);
+    window.visualViewport?.addEventListener("scroll", syncViewport);
+    return () => {
+      window.removeEventListener("resize", syncViewport);
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+      window.visualViewport?.removeEventListener("scroll", syncViewport);
+    };
+  }, []);
+
+  // Compute clamped home position (default bottom-right corner)
+  const position = useMemo(() => {
+    const fallbackX = viewport.width - avatarSize - (isMobile ? 10 : 22);
+    const fallbackY = viewport.height - avatarSize - (isMobile ? 16 : 24);
+    const rawX = prefs.position?.x ?? fallbackX;
+    const rawY = prefs.position?.y ?? fallbackY;
+    return clampPosition(
+      rawX,
+      rawY,
+      avatarSize,
+      viewport.width,
+      viewport.height,
+    );
+  }, [prefs.position, viewport.width, viewport.height, avatarSize, isMobile]);
+
+  // Entrance landing settle: flying_in -> waving -> idle
+  useEffect(() => {
+    if (suppressed || !prefs.enabled) return;
+    if (machine.state !== "flying_in") return;
+    const epoch = machine.epoch;
+    const t1 = scheduleSeq(() => {
+      const m = setBuddyState("waving", { expectedEpoch: epoch });
+      scheduleSeq(() => {
+        setBuddyState("idle", { expectedEpoch: m.epoch });
+      }, reduced ? 180 : 1050);
+    }, reduced ? 100 : 580);
+    return () => window.clearTimeout(t1);
+  }, [
+    machine.state,
+    machine.epoch,
+    suppressed,
+    prefs.enabled,
+    reduced,
+    scheduleSeq,
+    setBuddyState,
+  ]);
+
+  // Sleep after extended calm idle (120s without interaction)
+  useEffect(() => {
+    if (idleSleepTimerRef.current !== null) {
+      window.clearTimeout(idleSleepTimerRef.current);
+      idleSleepTimerRef.current = null;
+    }
+    if (
+      suppressed ||
+      !prefs.enabled ||
+      prefs.minimized ||
+      bubbleOpen ||
+      navPulloutVisible ||
+      galleryOpen
+    ) {
+      return;
+    }
+    if (machine.state !== "idle") return;
+    const epoch = machine.epoch;
+    idleSleepTimerRef.current = window.setTimeout(() => {
+      setBuddyState("sleeping", { expectedEpoch: epoch });
+    }, 120_000);
+    return () => {
+      if (idleSleepTimerRef.current !== null) {
+        window.clearTimeout(idleSleepTimerRef.current);
+      }
+    };
+  }, [
+    machine.state,
+    machine.epoch,
+    suppressed,
+    prefs.enabled,
+    prefs.minimized,
+    bubbleOpen,
+    navPulloutVisible,
+    galleryOpen,
+    setBuddyState,
+  ]);
+
+  // Golden Focus / full-screen focus suppression: completely silent & hidden
+  useEffect(() => {
+    if (suppressed) {
+      clearSpeechTimers();
+      clearSequenceTimers();
+      abortRef.current?.abort();
+      setBubbleOpen(false);
+      setSettingsOpen(false);
+      setGalleryOpen(false);
+      setNavPulloutVisible(false);
+      setNavPulloutExpanded(false);
+      setActiveArc(null);
+      setBuddyState("hidden", { force: true });
+    } else if (prefs.enabled && machineRef.current.state === "hidden") {
+      setBuddyState(prefs.minimized ? "peeking" : "flying_in", { force: true });
+    }
+  }, [
+    suppressed,
+    prefs.enabled,
+    prefs.minimized,
+    clearSpeechTimers,
+    clearSequenceTimers,
+    setBuddyState,
+  ]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      clearSpeechTimers();
+      clearSequenceTimers();
+      abortRef.current?.abort();
+      buddyBlipSynth.stopAll();
+      document.body.classList.remove("b2-nav-pulled");
+    };
+  }, [clearSpeechTimers, clearSequenceTimers]);
+
+  // Character-by-character typewriter + synchronized Web Audio dialogue blips
+  const speakDialogue = useCallback(
+    (
+      text: string,
+      expression: BuddyExpression,
+      options?: {
+        action?: LocalCoachingAction;
+        animation?: BuddyCoachAnimation;
+        note?: string;
+        openBubble?: boolean;
+        point?: "left" | "right" | "up" | "down";
+      },
+    ) => {
+      clearSpeechTimers();
+      const speed: DialogueSpeed = prefs.speed;
+      const steps = buildSpeechPlan(text, expression, speed);
+
+      const resolveSettledState = (): BuddyState => {
+        if (options?.point) return "pointing";
+        if (options?.animation) return options.animation;
+        if (expression === "happy") return "happy";
+        if (expression === "confused") return "confused";
+        if (expression === "curious") return "curious";
+        if (expression === "surprised") return "surprised";
+        if (expression === "nervous") return "nervous";
+        if (expression === "relieved") return "peeking_relieved";
+        return "idle";
+      };
+
+      const pointDir =
+        options?.point ??
+        (options?.animation === "pointing" ? "up" : undefined);
+
+      if (options?.openBubble !== false) {
+        setBubbleOpen(true);
+      }
+
+      if (speed === "instant" || steps.length === 0) {
+        setDialogue({
+          fullText: text,
+          shownText: text,
+          expression,
+          action: options?.action,
+          note: options?.note,
+          done: true,
+        });
+        const settledState = resolveSettledState();
+        const m = setBuddyState(settledState, {
+          expression,
+          pointDirection: pointDir,
+          force: true,
+        });
+        scheduleSeq(() => {
+          setBuddyState("idle", { expectedEpoch: m.epoch });
+        }, 2100);
+        return;
+      }
+
+      const talkingSnap = setBuddyState("talking", {
+        expression,
+        pointDirection: pointDir,
+        force: true,
+      });
+      const talkEpoch = talkingSnap.epoch;
+
+      setDialogue({
+        fullText: text,
+        shownText: "",
+        expression,
+        action: options?.action,
+        note: options?.note,
+        done: false,
+      });
+
+      let index = 0;
+      let built = "";
+
+      const tick = () => {
+        if (machineRef.current.epoch !== talkEpoch) return;
+        if (index >= steps.length) {
+          setMouthOpen(false);
+          setDialogue((cur) =>
+            cur ? { ...cur, shownText: text, done: true } : cur,
+          );
+          const settleState = resolveSettledState();
+          const m = setBuddyState(settleState, {
+            expression,
+            pointDirection: pointDir,
+            expectedEpoch: talkEpoch,
+          });
+          scheduleSeq(() => {
+            setBuddyState("idle", { expectedEpoch: m.epoch });
+          }, 1850);
+          return;
+        }
+
+        const step = steps[index++];
+        built += step.char;
+        setDialogue((cur) => (cur ? { ...cur, shownText: built } : cur));
+        setMouthOpen(step.mouthOpen);
+        setMouthVariant(step.mouthVariant);
+
+        if (step.speak) {
+          buddyBlipSynth.playBlip(expression, step.vowel, step.pitchRatio);
+        }
+
+        speechTimerRef.current = window.setTimeout(tick, step.delayMs);
+      };
+
+      tick();
+    },
+    [prefs.speed, clearSpeechTimers, setBuddyState, scheduleSeq],
+  );
+
+  const revealDialogueNow = useCallback(() => {
+    if (!dialogue || dialogue.done) return;
+    clearSpeechTimers();
+    setDialogue((cur) =>
+      cur ? { ...cur, shownText: cur.fullText, done: true } : cur,
+    );
+    setBuddyState("idle", { expression: dialogue.expression, force: true });
+  }, [dialogue, clearSpeechTimers, setBuddyState]);
+
+  // Context-aware local observer (strictly opt-in, zero API calls!)
+  useEffect(() => {
+    if (suppressed || !prefs.enabled || !prefs.contextAware) return;
+    const route = describeRoute(location.pathname);
+
+    let nextHistory = prefs.history;
+    const lastVisit = nextHistory.at(-1);
+    const shouldRecordVisit =
+      !lastVisit ||
+      lastVisit.route !== route.route ||
+      Date.now() - lastVisit.at > 4_000;
+
+    if (shouldRecordVisit) {
+      nextHistory = appendContextEvent(nextHistory, {
+        kind: "route_visit",
+        route: route.route,
+        label: english ? route.labelEn : route.labelVi,
+      });
+      updatePrefs((old) => ({ ...old, history: nextHistory }));
+    }
+
+    const justCompletedTask = completedTasksCount > prevTasksRef.current;
+    prevTasksRef.current = completedTasksCount;
+
+    const interruptedSession = cancelledSessionsCount > prevCancelledRef.current;
+    prevCancelledRef.current = cancelledSessionsCount;
+
+    const research = readResearch();
+    const journalSum = summarizeJournal(research.usage, research.dayRatings);
+    const goldenFlow = readFlow();
+
+    const suggestion = evaluateLocalContext({
+      pathname: location.pathname,
+      history: nextHistory,
+      english,
+      goldenStage: location.pathname.startsWith("/tap-trung-vang")
+        ? goldenFlow.stage
+        : undefined,
+      completedSessionsCount,
+      interruptedSession,
+      justCompletedTask,
+      journalDistractionShare:
+        journalSum && journalSum.entries > 0
+          ? journalSum.distractedStudyLogs / journalSum.entries
+          : null,
+    });
+
+    if (!suggestion) return;
+    const now = Date.now();
+    if (
+      suggestion.id === lastSuggestionIdRef.current &&
+      now - lastSuggestionAtRef.current < 45_000
+    ) {
+      return;
+    }
+    if (machineRef.current.busy || galleryOpen || navPulloutVisible) return;
+
+    lastSuggestionIdRef.current = suggestion.id;
+    lastSuggestionAtRef.current = now;
+
+    if (prefs.minimized) {
+      setUnreadPulse(true);
+      setDialogue({
+        fullText: suggestion.message,
+        shownText: suggestion.message,
+        expression: suggestion.expression,
+        action: suggestion.action,
+        done: true,
+      });
+      return;
+    }
+
+    if (bubbleOpen) {
+      speakDialogue(suggestion.message, suggestion.expression, {
+        action: suggestion.action,
+        point: suggestion.point,
+      });
+    } else {
+      setUnreadPulse(true);
+      setBuddyState(suggestion.point ? "pointing" : "curious", {
+        expression: suggestion.expression,
+        pointDirection: suggestion.point ?? "up",
+      });
+      setDialogue({
+        fullText: suggestion.message,
+        shownText: suggestion.message,
+        expression: suggestion.expression,
+        action: suggestion.action,
+        done: true,
+      });
+      scheduleSeq(() => {
+        setBuddyState("idle");
+      }, 2200);
+    }
+  }, [
+    location.pathname,
+    completedTasksCount,
+    cancelledSessionsCount,
+    completedSessionsCount,
+    suppressed,
+    prefs.enabled,
+    prefs.contextAware,
+    prefs.minimized,
+    bubbleOpen,
+    galleryOpen,
+    navPulloutVisible,
+    updatePrefs,
+    speakDialogue,
+    setBuddyState,
+    scheduleSeq,
+  ]);
+
+  // Secret Nav-Bar Jump & Out-of-Bounds Drag Easter Egg -> reveals ONLY "Giga Gallery"
+  const triggerSecretEasterEgg = useCallback(() => {
+    if (suppressed) return;
+    clearSpeechTimers();
+    clearSequenceTimers();
+    abortRef.current?.abort();
+    setSettingsOpen(false);
+    setBubbleOpen(false);
+    setDialogue(null);
+    setGalleryOpen(false);
+    setNavPulloutVisible(false);
+    setNavPulloutExpanded(false);
+    setActiveArc(null);
+
+    const anchor = measureNavBarAnchor(avatarSize, viewport.width, isMobile);
+    setNavAnchor(anchor);
+
+    const homeX = position.x;
+    const homeY = Math.max(88, position.y - keyboardOffset);
+
+    // Step 1: Abrupt shock freeze — wide eyes, shrunk pupils, raised brows, CLOSED squiggly mouth
+    const s1 = setBuddyState("scared_freeze", {
+      expression: "scared",
+      force: true,
+    });
+    const eggEpoch = s1.epoch;
+    buddyBlipSynth.playBlip("scared", "u", 0.92);
+
+    const freezeMs = reduced ? 160 : 820;
+    const jumpMs = reduced ? 140 : 620;
+    const grabMs = reduced ? 100 : 260;
+    const dragMs = reduced ? 180 : 860;
+    const returnMs = reduced ? 140 : 580;
+
+    // Step 2: Smooth curved parabolic jump onto the top navigation bar
+    scheduleSeq(() => {
+      if (machineRef.current.epoch !== eggEpoch) return;
+      setActiveArc(
+        buildParabolicArc(
+          homeX,
+          homeY,
+          anchor.buddyGrabX,
+          anchor.buddyGrabY,
+          isMobile ? 42 : 68,
+          jumpMs / 1000,
+        ),
+      );
+      setBuddyState("jumping_to_nav", {
+        expression: "scared",
+        expectedEpoch: eggEpoch,
+      });
+
+      // Step 3: Land & grip the navigation bar edge with both short paws
+      scheduleSeq(() => {
+        if (machineRef.current.epoch !== eggEpoch) return;
+        setActiveArc(null);
+        setNavPulloutVisible(true);
+        setBuddyState("grabbing_nav", {
+          expression: "scared",
+          expectedEpoch: eggEpoch,
+        });
+        buddyBlipSynth.playPaperRustle("pull");
+
+        // Step 4: Pull & drag the bar visibly out of bounds, revealing ONLY "Giga Gallery"
+        scheduleSeq(() => {
+          if (machineRef.current.epoch !== eggEpoch) return;
+          setNavPulloutExpanded(true);
+          setBuddyState("dragging_nav", {
+            expression: "scared",
+            expectedEpoch: eggEpoch,
+          });
+          buddyBlipSynth.playPaperRustle("unfold");
+
+          // Step 5: Hop cleanly back down to home corner while pulled-out "Giga Gallery" stays ready
+          scheduleSeq(() => {
+            if (machineRef.current.epoch !== eggEpoch) return;
+            setActiveArc(
+              buildParabolicArc(
+                anchor.buddyDragX,
+                anchor.buddyDragY,
+                homeX,
+                homeY,
+                isMobile ? 32 : 52,
+                returnMs / 1000,
+              ),
+            );
+            setBuddyState("returning_from_nav", {
+              expression: "relieved",
+              expectedEpoch: eggEpoch,
+            });
+
+            scheduleSeq(() => {
+              if (machineRef.current.epoch !== eggEpoch) return;
+              setActiveArc(null);
+              const settle = setBuddyState("peeking_relieved", {
+                expression: "relieved",
+                expectedEpoch: eggEpoch,
+              });
+              scheduleSeq(() => {
+                setBuddyState("idle", {
+                  expression: "normal",
+                  expectedEpoch: settle.epoch,
+                });
+              }, reduced ? 160 : 950);
+            }, returnMs);
+          }, dragMs);
+        }, grabMs);
+      }, jumpMs);
+    }, freezeMs);
+  }, [
+    suppressed,
+    avatarSize,
+    viewport.width,
+    isMobile,
+    position.x,
+    position.y,
+    keyboardOffset,
+    reduced,
+    clearSpeechTimers,
+    clearSequenceTimers,
+    setBuddyState,
+    scheduleSeq,
+  ]);
+
+  const handleOpenGigaGallery = useCallback(() => {
+    buddyBlipSynth.unlock();
+    setBubbleOpen(false);
+    setSettingsOpen(false);
+    setGalleryOpen(true);
+    setBuddyState("embarrassed_hide", {
+      expression: "embarrassed",
+      force: true,
+    });
+  }, [setBuddyState]);
+
+  const handleRetractNavPullout = useCallback(() => {
+    setNavPulloutExpanded(false);
+    setNavPulloutVisible(false);
+    setActiveArc(null);
+    if (machineRef.current.state === "dragging_nav" || machineRef.current.state === "grabbing_nav") {
+      setBuddyState("idle", { force: true });
+    }
+  }, [setBuddyState]);
+
+  const handleCloseGigaGallery = useCallback(() => {
+    setGalleryOpen(false);
+    setNavPulloutExpanded(false);
+    setNavPulloutVisible(false);
+    setActiveArc(null);
+    const s = setBuddyState("peeking_relieved", {
+      expression: "relieved",
+      force: true,
+    });
+    const relEpoch = s.epoch;
+    scheduleSeq(() => {
+      if (machineRef.current.epoch !== relEpoch) return;
+      speakDialogue(
+        english
+          ? "Phew… okay, nav bar is back in place! Ready to focus?"
+          : "Phù… thanh điều hướng về chỗ cũ rồi! Mình quay lại học tiếp nhé?",
+        "relieved",
+        { openBubble: true },
+      );
+    }, reduced ? 160 : 540);
+  }, [setBuddyState, scheduleSeq, speakDialogue, reduced]);
+
+  // Local simple reaction fast path + Paper-reading animation concurrent with Groq gpt-oss-120b request
+  const submitMessage = useCallback(
+    async (rawText: string) => {
+      const text = rawText.trim();
+      if (!text || suppressed) return;
+
+      buddyBlipSynth.unlock();
+
+      // Intercept secret Giga Gallery nav-drag Easter egg locally (0 AI quota!)
+      if (isSecretTrigger(text)) {
+        setInputValue("");
+        triggerSecretEasterEgg();
+        return;
+      }
+
+      // Cancel any in-flight request, arc, or speech cleanly (handles rapid consecutive messages)
+      clearSpeechTimers();
+      clearSequenceTimers();
+      abortRef.current?.abort();
+      setActiveArc(null);
+
+      setInputValue("");
+      setBubbleOpen(true);
+      setSettingsOpen(false);
+      setUnreadPulse(false);
+
+      // Build permitted learning context (respecting user's contextAware toggle)
+      let contextSummary = buildMinimalContextSummary({
+        pathname: location.pathname,
+        english,
+        completedSessionsCount,
+        recentRouteCount: 0,
+        includeLearningContext: false,
+      });
+
+      if (prefs.contextAware) {
+        const research = readResearch();
+        const latestAssessment = research.assessments.at(-1);
+        const assessmentVals = latestAssessment
+          ? Object.values(latestAssessment.scores)
+          : [];
+        const assessmentMean = assessmentVals.length
+          ? assessmentVals.reduce((a, b) => a + b, 0) / assessmentVals.length
+          : null;
+        const journalSum = summarizeJournal(research.usage, research.dayRatings);
+        const goldenFlow = readFlow();
+        const recent90s = prefs.history.filter(
+          (e) => e.kind === "route_visit" && Date.now() - e.at <= 90_000,
+        ).length;
+
+        contextSummary = buildMinimalContextSummary({
+          pathname: location.pathname,
+          english,
+          completedSessionsCount,
+          completedTasksCount,
+          cancelledSessionsCount,
+          goldenStage: location.pathname.startsWith("/tap-trung-vang")
+            ? goldenFlow.stage
+            : null,
+          popcornIndexMean: assessmentMean,
+          journalSummaryText:
+            journalSum && journalSum.entries > 0
+              ? `${journalSum.entries} logs, ${journalSum.distractedStudyLogs} distracted study notes, ${journalSum.entertainmentShare}% entertainment`
+              : null,
+          recentRouteCount: recent90s,
+          includeLearningContext: true,
+        });
+      }
+
+      const recordConversation = (replyMessage: string) => {
+        recentTurnsRef.current = [
+          ...recentTurnsRef.current,
+          { role: "user" as const, content: text.slice(0, 220) },
+          { role: "assistant" as const, content: replyMessage.slice(0, 220) },
+        ].slice(-6);
+      };
+
+      // Handle simple social reactions locally (instant, zero API calls, expressive pose)
+      const instantLocal = localReactionReply(text, english, contextSummary);
+      if (instantLocal) {
+        recordConversation(instantLocal.message);
+        speakDialogue(instantLocal.message, instantLocal.expression, {
+          action: instantLocal.action,
+          animation: instantLocal.animation,
+          openBubble: true,
+        });
+        return;
+      }
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      // Step 1: Reach behind hip with short right arm & retrieve folded paper
+      const startSnap = setBuddyState("reaching_paper", {
+        expression: "curious",
+        force: true,
+      });
+      const reqEpoch = startSnap.epoch;
+      buddyBlipSynth.playPaperRustle("pull");
+
+      setDialogue({
+        fullText: english ? "Reading your note…" : "Đang xem ghi chú của bạn…",
+        shownText: english ? "Reading your note…" : "Đang xem ghi chú của bạn…",
+        expression: "thinking",
+        done: false,
+      });
+
+      // Step 2: Unfold paper between both short paws -> Step 3: Hold close & scan lines while API runs
+      scheduleSeq(() => {
+        if (machineRef.current.epoch !== reqEpoch) return;
+        setBuddyState("unfolding_paper", {
+          expression: "thinking",
+          expectedEpoch: reqEpoch,
+        });
+        buddyBlipSynth.playPaperRustle("unfold");
+
+        scheduleSeq(() => {
+          if (machineRef.current.epoch !== reqEpoch) return;
+          setBuddyState("reading_paper", {
+            expression: "thinking",
+            expectedEpoch: reqEpoch,
+          });
+        }, reduced ? 90 : 320);
+      }, reduced ? 80 : 280);
+
+      // Run AI coach request simultaneously with paper animation
+      const startedAt = Date.now();
+      let reply: BuddyCoachReply;
+      try {
+        reply = await askBuddyCoach({
+          question: text,
+          contextSummary,
+          recentConversation: recentTurnsRef.current,
+          english,
+          signal: controller.signal,
+        });
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        reply = {
+          expression: "confused",
+          animation: "confused",
+          message: english
+            ? "I couldn't reach the study note server — try a 20-minute offline task right here!"
+            : "Mình chưa kết nối được máy chủ lúc này — thử bắt đầu ngay 20 phút tập trung ngoại tuyến nhé!",
+          action: {
+            label: english ? "20-Min Golden Focus" : "20 phút tập trung vàng",
+            route: "/tap-trung-vang",
+            kind: "start-golden",
+          },
+          source: "fallback",
+          error: err instanceof Error ? err.message : undefined,
+        };
+      }
+
+      if (controller.signal.aborted || machineRef.current.epoch !== reqEpoch) {
+        return;
+      }
+
+      recordConversation(reply.message);
+
+      const minFloor = reduced ? 160 : 540;
+      const elapsed = Date.now() - startedAt;
+      const waitMore = Math.max(0, minFloor - elapsed);
+
+      scheduleSeq(() => {
+        if (controller.signal.aborted || machineRef.current.epoch !== reqEpoch) {
+          return;
+        }
+        // Step 4: Fold & tuck paper smoothly away
+        setBuddyState("folding_paper", {
+          expression: reply.error ? "confused" : reply.expression,
+          expectedEpoch: reqEpoch,
+        });
+        buddyBlipSynth.playPaperRustle("fold");
+
+        // Step 5: Speak concise reply with Web Audio blips & AI-selected animation
+        scheduleSeq(() => {
+          if (controller.signal.aborted || machineRef.current.epoch !== reqEpoch) {
+            return;
+          }
+          speakDialogue(
+            reply.message,
+            reply.error ? "confused" : reply.expression,
+            {
+              action: reply.action,
+              animation: reply.error ? "confused" : reply.animation,
+              note: reply.error,
+              openBubble: true,
+            },
+          );
+        }, reduced ? 90 : 260);
+      }, waitMore);
+    },
+    [
+      suppressed,
+      prefs.contextAware,
+      prefs.history,
+      location.pathname,
+      completedSessionsCount,
+      completedTasksCount,
+      cancelledSessionsCount,
+      reduced,
+      clearSpeechTimers,
+      clearSequenceTimers,
+      setBuddyState,
+      scheduleSeq,
+      speakDialogue,
+      triggerSecretEasterEgg,
+    ],
+  );
+
+  const handleFormSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void submitMessage(inputValue);
+  };
+
+  // Dragging handlers (pointer events work seamlessly for mouse + touch)
+  const handlePointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (
+      machineRef.current.state === "jumping_to_nav" ||
+      machineRef.current.state === "grabbing_nav" ||
+      machineRef.current.state === "dragging_nav" ||
+      machineRef.current.state === "returning_from_nav"
+    ) {
+      return;
+    }
+    buddyBlipSynth.unlock();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: position.x,
+      origY: position.y,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) > 6) {
+      drag.moved = true;
+      setDragging(true);
+    }
+    if (!drag.moved) return;
+    const clamped = clampPosition(
+      drag.origX + dx,
+      drag.origY + dy,
+      avatarSize,
+      viewport.width,
+      viewport.height,
+    );
+    updatePrefs((old) => ({
+      ...old,
+      position: {
+        x: clamped.x,
+        y: clamped.y,
+        snappedEdge:
+          clamped.x + avatarSize / 2 < viewport.width / 2 ? "left" : "right",
+      },
+    }));
+  };
+
+  const handlePointerUp = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    const wasDrag = drag.moved;
+    dragRef.current = null;
+    setDragging(false);
+
+    if (wasDrag) {
+      justDraggedRef.current = true;
+      if (isMobile) {
+        const edge: "left" | "right" =
+          position.x + avatarSize / 2 < viewport.width / 2 ? "left" : "right";
+        const snappedX =
+          edge === "left" ? 8 : Math.max(8, viewport.width - avatarSize - 8);
+        updatePrefs((old) => ({
+          ...old,
+          position: { x: snappedX, y: position.y, snappedEdge: edge },
+        }));
+      }
+    }
+  };
+
+  const handleCharacterClick = () => {
+    if (justDraggedRef.current) {
+      justDraggedRef.current = false;
+      return;
+    }
+    if (
+      machineRef.current.state === "jumping_to_nav" ||
+      machineRef.current.state === "grabbing_nav" ||
+      machineRef.current.state === "dragging_nav" ||
+      machineRef.current.state === "returning_from_nav"
+    ) {
+      return;
+    }
+    buddyBlipSynth.unlock();
+    setUnreadPulse(false);
+    if (prefs.minimized) {
+      updatePrefs((old) => ({ ...old, minimized: false }));
+      setBuddyState("waving", { expression: "happy", force: true });
+      setBubbleOpen(true);
+      if (!dialogue) {
+        speakDialogue(
+          english
+            ? "Ready whenever you are — ask me how to focus or start a 20-minute block!"
+            : "Mình ở đây nè! Hỏi mình cách tập trung hoặc bắt đầu 20 phút vàng nhé.",
+          "happy",
+        );
+      }
+      return;
+    }
+
+    if (bubbleOpen) {
+      setBubbleOpen(false);
+      setSettingsOpen(false);
+      clearSpeechTimers();
+      setBuddyState("idle", { force: true });
+    } else {
+      setBubbleOpen(true);
+      if (machine.state === "sleeping") {
+        speakDialogue(
+          english
+            ? "Oh, I'm awake! What are we studying next?"
+            : "Ơ, mình dậy rồi nè! Bạn định học môn gì tiếp theo?",
+          "surprised",
+        );
+      } else if (!dialogue) {
+        speakDialogue(
+          english
+            ? "Hi! Need a quick focus tip or want to start 20-Minute Golden Focus?"
+            : "Chào bạn! Cần gợi ý chống sao nhãng hay mở ngay 20 phút tập trung vàng nào?",
+          "happy",
+          {
+            action: {
+              label: english ? "20-Min Golden Focus" : "20 phút tập trung vàng",
+              route: "/tap-trung-vang",
+              kind: "start-golden",
+            },
+          },
+        );
+      } else {
+        setBuddyState("waving", { expression: "happy" });
+        scheduleSeq(() => setBuddyState("idle"), 850);
+      }
+    }
+  };
+
+  const handleMinimize = () => {
+    clearSpeechTimers();
+    clearSequenceTimers();
+    abortRef.current?.abort();
+    setActiveArc(null);
+    setBubbleOpen(false);
+    setSettingsOpen(false);
+    updatePrefs((old) => ({ ...old, minimized: true }));
+    setBuddyState("peeking", { expression: "curious", force: true });
+  };
+
+  const handleDismiss = () => {
+    clearSpeechTimers();
+    clearSequenceTimers();
+    abortRef.current?.abort();
+    recentTurnsRef.current = [];
+    setActiveArc(null);
+    setBubbleOpen(false);
+    setSettingsOpen(false);
+    setNavPulloutVisible(false);
+    setNavPulloutExpanded(false);
+    const snap = setBuddyState("flying_out", {
+      expression: "happy",
+      force: true,
+    });
+    const outEpoch = snap.epoch;
+    scheduleSeq(() => {
+      if (machineRef.current.epoch !== outEpoch) return;
+      updatePrefs((old) => ({ ...old, enabled: false, minimized: false }));
+      setBuddyState("hidden", { force: true });
+    }, reduced ? 80 : 400);
+  };
+
+  const handleWakeBuddy = () => {
+    buddyBlipSynth.unlock();
+    updatePrefs((old) => ({ ...old, enabled: true, minimized: false }));
+    setBuddyState("flying_in", { expression: "happy", force: true });
+  };
+
+  const handleActionClick = (action: LocalCoachingAction) => {
+    buddyBlipSynth.unlock();
+    if (action.kind === "open-chat") {
+      setBubbleOpen(false);
+      onOpenMainChat?.();
+      return;
+    }
+    if (action.route) {
+      navigate(action.route);
+      setBubbleOpen(false);
+    }
+  };
+
+  if (suppressed) {
+    return null;
+  }
+
+  if (!prefs.enabled) {
+    return (
+      <div className="b2-recall-wrap">
+        <button
+          type="button"
+          className="b2-recall-btn"
+          onClick={handleWakeBuddy}
+          aria-label={english ? "Summon Buddy coach" : "Gọi Buddy trở lại"}
+        >
+          <Sparkles size={15} aria-hidden="true" />
+          <span>{buddyName || "Buddy"}</span>
+        </button>
+      </div>
+    );
+  }
+
+  const bubbleAlign: "left" | "right" =
+    position.x + avatarSize / 2 > viewport.width / 2 ? "right" : "left";
+  const bubbleVertical: "above" | "below" =
+    position.y < 290 && !isMobile ? "below" : "above";
+
+  const quickPrompts = english
+    ? ["How do I avoid phone distractions?", "Pick a 20-minute offline step"]
+    : ["Cách tránh sao nhãng điện thoại?", "Gợi ý 1 bước học 20 phút"];
+
+  const peekEdge = prefs.position?.snappedEdge ?? "right";
+  const displaySize = prefs.minimized
+    ? Math.round(avatarSize * 0.78)
+    : avatarSize;
+
+  // Authoritative GPU-composited screen coordinates (zero CSS left/top conflicts!)
+  const targetHomeX = prefs.minimized
+    ? peekEdge === "right"
+      ? viewport.width - Math.round(displaySize * 0.66)
+      : -Math.round(displaySize * 0.34)
+    : position.x;
+
+  const targetHomeY = prefs.minimized
+    ? Math.min(Math.max(120, position.y), viewport.height - 92)
+    : Math.max(88, position.y - keyboardOffset);
+
+  const rootMotion = (() => {
+    if (activeArc && !reduced) {
+      return {
+        animate: { x: activeArc.xs, y: activeArc.ys, opacity: 1 },
+        transition: {
+          duration: activeArc.duration,
+          ease: [0.22, 1, 0.36, 1] as const,
+        },
+      };
+    }
+    if (machine.state === "grabbing_nav" && navAnchor) {
+      return {
+        animate: { x: navAnchor.buddyGrabX, y: navAnchor.buddyGrabY, opacity: 1 },
+        transition: { duration: reduced ? 0.1 : 0.2, ease: "easeOut" as const },
+      };
+    }
+    if (machine.state === "dragging_nav" && navAnchor) {
+      return {
+        animate: { x: navAnchor.buddyDragX, y: navAnchor.buddyDragY, opacity: 1 },
+        transition: {
+          duration: reduced ? 0.12 : 0.72,
+          ease: [0.22, 1, 0.36, 1] as const,
+        },
+      };
+    }
+    if (machine.state === "flying_out" && !reduced) {
+      return {
+        animate: { x: targetHomeX + 52, y: targetHomeY - 56, opacity: 0 },
+        transition: { duration: 0.38, ease: [0.4, 0, 1, 1] as const },
+      };
+    }
+    return {
+      animate: { x: targetHomeX, y: targetHomeY, opacity: 1 },
+      transition:
+        dragging || reduced
+          ? { duration: 0 }
+          : { duration: 0.36, ease: [0.22, 1, 0.36, 1] as const },
+    };
+  })();
+
+  const isNavEggActive =
+    machine.state === "jumping_to_nav" ||
+    machine.state === "grabbing_nav" ||
+    machine.state === "dragging_nav" ||
+    machine.state === "returning_from_nav";
+
+  return (
+    <>
+      {/* Out-of-bounds pulled navigation bar extension — reveals ONLY "Giga Gallery" */}
+      <AnimatePresence>
+        {navPulloutVisible && navAnchor && (
+          <motion.div
+            className="b2-nav-pullout"
+            data-testid="giga-nav-pullout"
+            role="region"
+            aria-label="Giga Gallery"
+            style={{
+              top: `${Math.max(40, navAnchor.bottom - 6)}px`,
+              right: `${Math.max(10, viewport.width - navAnchor.right)}px`,
+            }}
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, scaleX: 0.25, x: -34, y: -12, rotate: 0 }
+            }
+            animate={
+              navPulloutExpanded
+                ? {
+                    opacity: 1,
+                    scaleX: 1,
+                    x: isMobile ? 4 : 18,
+                    y: isMobile ? 10 : 8,
+                    rotate: reduced ? 0 : -2.2,
+                  }
+                : {
+                    opacity: 0.9,
+                    scaleX: 0.55,
+                    x: -14,
+                    y: -4,
+                    rotate: 0,
+                  }
+            }
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scaleX: 0.3, x: -24, y: -10 }}
+            transition={{ duration: reduced ? 0.12 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <span className="b2-nav-pullout-seam" aria-hidden="true" />
+            <button
+              type="button"
+              className="b2-giga-trigger"
+              data-testid="giga-gallery-trigger"
+              onClick={handleOpenGigaGallery}
+            >
+              <Film size={16} aria-hidden="true" />
+              <span>Giga Gallery</span>
+            </button>
+            <button
+              type="button"
+              className="b2-nav-pullout-close"
+              onClick={handleRetractNavPullout}
+              aria-label={english ? "Slide nav bar back" : "Thu thanh điều hướng lại"}
+              title={english ? "Close" : "Đóng"}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* GPU-composited Floating Buddy Root */}
+      <motion.div
+        ref={containerRef}
+        data-testid="buddy2-root"
+        className={`b2-root ${dragging ? "is-dragging" : ""} ${prefs.minimized ? `is-peeking edge-${peekEdge}` : ""} ${isMobile ? "is-mobile" : ""} ${isNavEggActive ? "is-nav-stunt" : ""}`}
+        data-buddy-state={machine.state}
+        data-buddy-expression={machine.expression}
+        initial={
+          reduced
+            ? { x: targetHomeX, y: targetHomeY, opacity: 1 }
+            : { x: targetHomeX + 38, y: targetHomeY - 40, opacity: 0 }
+        }
+        animate={rootMotion.animate}
+        transition={rootMotion.transition}
+      >
+        {/* Speech Bubble + Compact Input */}
+        <AnimatePresence>
+          {bubbleOpen && !prefs.minimized && !isNavEggActive && (
+            <motion.section
+              className={`b2-bubble align-${bubbleAlign} vert-${bubbleVertical}`}
+              aria-label={english ? "Buddy focus coach" : "Trợ lý tập trung Buddy"}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      scale: 0.92,
+                      y: bubbleVertical === "above" ? 8 : -8,
+                    }
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      scale: 0.94,
+                      y: bubbleVertical === "above" ? 6 : -6,
+                    }
+              }
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <header className="b2-bubble-head">
+                <strong className="b2-bubble-name">
+                  {buddyName || "Buddy"}
+                  <span className="b2-bubble-role">
+                    {english ? " · Focus Coach" : " · Đồng hành tập trung"}
+                  </span>
+                </strong>
+                <div className="b2-bubble-tools">
+                  <button
+                    type="button"
+                    className="b2-tool-btn"
+                    onClick={() => {
+                      buddyBlipSynth.unlock();
+                      updatePrefs((old) => ({ ...old, muted: !old.muted }));
+                    }}
+                    aria-label={
+                      prefs.muted
+                        ? english
+                          ? "Unmute Buddy audio"
+                          : "Bật âm thanh Buddy"
+                        : english
+                          ? "Mute Buddy audio"
+                          : "Tắt tiếng Buddy"
+                    }
+                    title={
+                      prefs.muted
+                        ? english
+                          ? "Unmute"
+                          : "Bật âm"
+                        : english
+                          ? "Mute"
+                          : "Tắt tiếng"
+                    }
+                  >
+                    {prefs.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                  </button>
+                  <button
+                    type="button"
+                    className={`b2-tool-btn ${settingsOpen ? "active" : ""}`}
+                    onClick={() => setSettingsOpen((v) => !v)}
+                    aria-expanded={settingsOpen}
+                    aria-label={
+                      english
+                        ? "Audio and privacy settings"
+                        : "Cài đặt âm thanh và quyền riêng tư"
+                    }
+                    title={english ? "Preferences" : "Cài đặt Buddy"}
+                  >
+                    <SlidersHorizontal size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="b2-tool-btn"
+                    onClick={handleMinimize}
+                    aria-label={
+                      english
+                        ? "Minimize Buddy to screen edge"
+                        : "Thu gọn Buddy vào mép"
+                    }
+                    title={english ? "Minimize" : "Thu gọn"}
+                  >
+                    <Minimize2 size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="b2-tool-btn"
+                    onClick={handleDismiss}
+                    aria-label={english ? "Dismiss Buddy" : "Ẩn Buddy"}
+                    title={english ? "Dismiss" : "Tạm ẩn"}
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              </header>
+
+              {/* Transparent Audio, Speed & Privacy Panel */}
+              {settingsOpen && (
+                <div className="b2-settings-panel">
+                  <div className="b2-setting-row">
+                    <label htmlFor="b2-volume">
+                      {english ? "Blip volume" : "Âm lượng giọng blip"}
+                    </label>
+                    <input
+                      id="b2-volume"
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(prefs.volume * 100)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value) / 100;
+                        updatePrefs((old) => ({
+                          ...old,
+                          volume: v,
+                          muted: v === 0,
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div className="b2-setting-row">
+                    <span>{english ? "Text speed" : "Tốc độ chữ"}</span>
+                    <div
+                      className="b2-speed-group"
+                      role="group"
+                      aria-label="Text speed"
+                    >
+                      {(
+                        [
+                          ["slow", english ? "Slow" : "Chậm"],
+                          ["normal", english ? "Normal" : "Vừa"],
+                          ["fast", english ? "Fast" : "Nhanh"],
+                          ["instant", english ? "Instant" : "Hiện ngay"],
+                        ] as const
+                      ).map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          className={prefs.speed === id ? "active" : ""}
+                          onClick={() =>
+                            updatePrefs((old) => ({ ...old, speed: id }))
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="b2-privacy-toggle">
+                    <input
+                      type="checkbox"
+                      checked={prefs.contextAware}
+                      onChange={(e) =>
+                        updatePrefs((old) => ({
+                          ...old,
+                          contextAware: e.target.checked,
+                        }))
+                      }
+                    />
+                    <span>
+                      <Shield size={13} aria-hidden="true" />
+                      {english
+                        ? "In-app context tips (local only, never tracks other sites)"
+                        : "Gợi ý theo ngữ cảnh trong Focus Buddy (chỉ cục bộ, không theo dõi trang khác)"}
+                    </span>
+                  </label>
+                  <div className="b2-privacy-actions">
+                    <button
+                      type="button"
+                      className="b2-link-btn"
+                      onClick={() => {
+                        recentTurnsRef.current = [];
+                        updatePrefs((old) => ({ ...old, history: [] }));
+                        setDialogue({
+                          fullText: english
+                            ? "Local activity history cleared."
+                            : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
+                          shownText: english
+                            ? "Local activity history cleared."
+                            : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
+                          expression: "relieved",
+                          done: true,
+                        });
+                      }}
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                      {english
+                        ? `Clear history (${prefs.history.length})`
+                        : `Xóa lịch sử (${prefs.history.length})`}
+                    </button>
+                    <button
+                      type="button"
+                      className="b2-link-btn"
+                      onClick={handleDismiss}
+                    >
+                      <EyeOff size={13} aria-hidden="true" />
+                      {english ? "Disable Buddy" : "Tắt Buddy"}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Clickable Dialogue Text */}
+              <div className="b2-dialogue-body">
+                {dialogue ? (
+                  <button
+                    type="button"
+                    className="b2-dialogue-text"
+                    onClick={revealDialogueNow}
+                    aria-live="polite"
+                    title={
+                      !dialogue.done
+                        ? english
+                          ? "Click to show full text"
+                          : "Nhấn để hiện toàn bộ chữ"
+                        : undefined
+                    }
+                  >
+                    <span>{dialogue.shownText}</span>
+                    {!dialogue.done && (
+                      <span className="b2-caret" aria-hidden="true" />
+                    )}
+                  </button>
+                ) : (
+                  <p className="b2-dialogue-placeholder">
+                    {english
+                      ? "Ask for a short focus tip or start a 20-minute offline task."
+                      : "Hỏi gợi ý tập trung nhanh hoặc bắt đầu 20 phút ngoại tuyến nhé."}
+                  </p>
+                )}
+
+                {dialogue?.note && (
+                  <p className="b2-dialogue-note">{dialogue.note}</p>
+                )}
+
+                {dialogue?.action && dialogue.done && (
+                  <div className="b2-action-row">
+                    <button
+                      type="button"
+                      className="b2-context-action"
+                      onClick={() => handleActionClick(dialogue.action!)}
+                    >
+                      <span>{dialogue.action.label}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Compact Quick Suggestions */}
+              {(!dialogue || dialogue.done) && (
+                <div className="b2-quick-chips">
+                  {quickPrompts.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      className="b2-quick-chip"
+                      onClick={() => void submitMessage(prompt)}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Compact Message Input */}
+              <form className="b2-input-form" onSubmit={handleFormSubmit}>
+                <input
+                  type="text"
+                  className="b2-input"
+                  value={inputValue}
+                  maxLength={240}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  placeholder={
+                    english
+                      ? "Ask Buddy a focus tip…"
+                      : "Hỏi Buddy cách tập trung…"
+                  }
+                  aria-label={
+                    english ? "Message Buddy coach" : "Nhắn tin cho Buddy"
+                  }
+                />
+                <button
+                  type="submit"
+                  className="b2-send-btn"
+                  disabled={!inputValue.trim()}
+                  aria-label={english ? "Send to Buddy" : "Gửi cho Buddy"}
+                >
+                  <Send size={16} aria-hidden="true" />
+                </button>
+              </form>
+            </motion.section>
+          )}
+        </AnimatePresence>
+
+        {/* Draggable Character Trigger */}
+        <button
+          type="button"
+          className="b2-character-btn"
+          aria-expanded={bubbleOpen}
+          aria-label={
+            prefs.minimized
+              ? english
+                ? "Wake Buddy from screen edge"
+                : "Mở Buddy từ mép màn hình"
+              : english
+                ? "Talk to Buddy or drag to move"
+                : "Trò chuyện với Buddy hoặc kéo để di chuyển"
+          }
+          onClick={handleCharacterClick}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => {
+            dragRef.current = null;
+            setDragging(false);
+          }}
+        >
+          <AnimatedBuddySvg
+            kind={kind}
+            color={color}
+            accessory={accessory}
+            state={machine.state}
+            expression={machine.expression}
+            mouthOpen={mouthOpen}
+            mouthVariant={mouthVariant}
+            pointDirection={machine.pointDirection}
+            size={displaySize}
+            reducedMotion={reduced}
+          />
+          {unreadPulse && !bubbleOpen && !isNavEggActive && (
+            <span className="b2-unread-indicator" aria-hidden="true">
+              !
+            </span>
+          )}
+        </button>
+      </motion.div>
+
+      {/* Giga Gallery Overlay (Lazy-loaded only when user clicks Giga Gallery) */}
+      <AnimatePresence>
+        {galleryOpen && (
+          <Suspense fallback={null}>
+            <GigaGalleryOverlay
+              open={galleryOpen}
+              reducedMotion={reduced}
+              onClose={handleCloseGigaGallery}
+            />
+          </Suspense>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

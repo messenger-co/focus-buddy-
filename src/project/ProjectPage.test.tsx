@@ -41,7 +41,7 @@ describe("project page", () => {
     page();
     const table = screen.getByRole("table");
     const cells = within(table).getAllByRole("cell").map((c) => c.textContent);
-    expect(cells).toEqual(expect.arrayContaining(["+3", "+2", "-2", "-3", "-1", "+0.5"]));
+    expect(cells).toEqual(expect.arrayContaining(["+3", "+2", "+1.5", "-2", "-3", "-1", "+0.5"]));
     expect(screen.getAllByText(/openai\/gpt-oss-120b/).length).toBeGreaterThan(0);
   });
 });

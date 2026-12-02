@@ -110,9 +110,19 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
   }
 }
 
+export const GOLDEN_FLOW_EVENT = "focus-buddy-golden-flow";
+
 export function writeFlow(flow: Flow): boolean {
   try {
     localStorage.setItem(FLOW_KEY, JSON.stringify(flow));
+    if (typeof window !== "undefined") {
+      const stage = flow.stage;
+      queueMicrotask(() => {
+        window.dispatchEvent(
+          new CustomEvent(GOLDEN_FLOW_EVENT, { detail: { stage } }),
+        );
+      });
+    }
     return true;
   } catch {
     return false;

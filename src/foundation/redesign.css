@@ -183,7 +183,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 2px;
+  gap: 4px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -192,6 +192,19 @@
 
 .topnav-inner::-webkit-scrollbar {
   display: none;
+}
+
+/* Subtle institutional category separators (Dong Giao horizontal nav rhythm) */
+@media (min-width: 960px) {
+  .topnav-inner > .topnav-group::before,
+  .topnav-inner > a + a::before {
+    content: "";
+    align-self: center;
+    width: 1px;
+    height: 16px;
+    margin-right: 4px;
+    background: rgba(255, 255, 255, 0.2);
+  }
 }
 
 /* Edge fades only appear when there is more to scroll in that direction. */
@@ -240,7 +253,7 @@
   gap: 6px;
   min-height: 38px;
   padding: 8px 11px;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -257,7 +270,7 @@
 }
 
 .topnav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
@@ -597,22 +610,63 @@
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
 }
 
-/* 3-Column Dan Tri Editorial Grid */
+/* 3-Column Tuoi Tre-inspired Editorial Grid */
 .campaign-editorial-grid {
   display: grid;
-  grid-template-columns: minmax(290px, 1.15fr) minmax(270px, 1fr) minmax(260px, 0.95fr);
-  gap: 20px;
-  align-items: stretch;
+  grid-template-columns: minmax(300px, 1.32fr) minmax(260px, 1fr) minmax(250px, 0.92fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.campaign-lead-col {
+  display: grid;
+  gap: 14px;
 }
 
 .campaign-story-card {
-  height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
+}
+
+.campaign-subguides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.campaign-subguide-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.campaign-subguide-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--study-pale);
+}
+
+.campaign-subguide-copy {
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.campaign-subguide-copy h4 {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--study-ink);
 }
 
 .campaign-thumb-btn {
@@ -682,19 +736,19 @@
 
 .campaign-poster-row {
   display: grid;
-  grid-template-columns: 106px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px;
   align-items: center;
-  padding: 12px;
+  padding: 11px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
 
 .campaign-poster-thumb {
-  width: 106px;
+  width: 92px;
   aspect-ratio: 3 / 4;
-  border-radius: 10px;
+  border-radius: 9px;
   overflow: hidden;
   padding: 0;
   background: var(--study-pale);
@@ -1955,6 +2009,9 @@
   .app .mobile-menu {
     width: 32px;
     height: 32px;
+  }
+  .campaign-subguides {
+    grid-template-columns: 1fr;
   }
 }
 

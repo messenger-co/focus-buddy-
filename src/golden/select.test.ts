@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { rankTasks, targetLevel, weakest, WEIGHTS, type PastSession } from "./select";
+import { rankTasks, summarizeJournal, targetLevel, weakest, WEIGHTS, type PastSession } from "./select";
 import { TASK_BANK, findTask, type FocusTask } from "./taskBank";
+import type { UsageEntry } from "../research/store";
 
 const scores = { attention: 4, distraction: 2, reading: 1, persistence: 4, device: 3 };
 const past = (taskId: string, extra: Partial<PastSession> = {}): PastSession => ({
@@ -68,6 +69,56 @@ describe("explainable task selection", () => {
     expect(next[0].task.id).not.toBe(first.id);
     const again = next.find((r) => r.task.id === first.id)!;
     expect(again.reasons.some((r) => r.code === "repeat-task" && r.points === WEIGHTS.repeatTask)).toBe(true);
+  });
+
+  it("connects approved 7-day Digital Footprint journal signals with explainable points", () => {
+    expect(summarizeJournal([], {})).toBeNull();
+    const usage: UsageEntry[] = [
+      {
+        id: "u1",
+        date: "2026-12-01",
+        device: "phone",
+        start: "19:00",
+        end: "21:10",
+        minutes: 130,
+        purpose: "entertainment",
+        tasks: "",
+        distractions: "",
+        coping: "",
+        completion: "done",
+        version: "dau-chan-so-7d-1.0",
+      },
+      {
+        id: "u2",
+        date: "2026-12-01",
+        device: "laptop",
+        start: "21:15",
+        end: "21:45",
+        minutes: 30,
+        purpose: "study",
+        tasks: "Làm bài tập Toán",
+        distractions: "Tin nhắn nhóm",
+        coping: "Tắt thông báo",
+        completion: "partial",
+        version: "dau-chan-so-7d-1.0",
+      },
+    ];
+    const summary = summarizeJournal(usage, { "2026-12-01": 2 });
+    expect(summary).toMatchObject({
+      entries: 2,
+      totalMinutes: 160,
+      entertainmentMinutes: 130,
+      entertainmentShare: 81,
+      distractedStudyLogs: 1,
+      avgDayRating: 2,
+    });
+    expect(summary!.signals).toEqual(["device", "distraction", "persistence"]);
+
+    const ranked = rankTasks({ grade: 8, energy: "medium", scores: null, history: [], journal: summary });
+    const withJournal = ranked.filter((r) => r.reasons.some((x) => x.code.startsWith("journal-")));
+    expect(withJournal.length).toBeGreaterThan(0);
+    for (const r of ranked) expect(r.score).toBe(r.reasons.reduce((s, x) => s + x.points, 0));
+    expect(withJournal[0].reasons.some((x) => x.points === WEIGHTS.journalSignal)).toBe(true);
   });
 
   it("is deterministic and keeps bank order on ties", () => {

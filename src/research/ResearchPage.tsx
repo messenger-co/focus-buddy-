@@ -177,7 +177,7 @@ export default function ResearchPage() {
                 <tr>
                   <th scope="col">{tr("Ngày", "Date")}</th>
                   <th scope="col">{tr("Nhiệm vụ", "Task")}</th>
-                  <th scope="col">{tr("Đo được: phút tập trung", "Measured: focus minutes")}</th>
+                  <th scope="col">{tr("Đo được: phút chạy đồng hồ", "Measured: elapsed timer minutes")}</th>
                   <th scope="col">{tr("Tự báo cáo: hoàn thành", "Self-report: completion")}</th>
                   <th scope="col">{tr("Tự báo cáo: lần xao nhãng", "Self-report: distractions")}</th>
                   <th scope="col">{tr("Tự đánh giá tập trung", "Self-rated focus")}</th>

@@ -448,3 +448,185 @@ test("trả mã lỗi và lời nhắn tiếng Anh khi học sinh chọn English
   assert.equal(detail.code, "bad_request");
   assert.doesNotMatch(detail.error, /[à-ỹ]/);
 });
+
+test("đường dẫn /buddy dùng BUDDY__GROQ_API với openai/gpt-oss-120b, reasoning thích ứng, trả animation & <30 từ", async () => {
+  const buddyEnv: Env = {
+    ...env,
+    BUDDY__GROQ_API: "gsk_buddy_dedicated_secret_must_not_leak",
+  };
+  const buddyReq = new Request("https://edge.example/functions/v1/chat/buddy", {
+    method: "POST",
+    headers: {
+      Origin: env.ALLOWED_ORIGIN,
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${"x".repeat(30)}`,
+    },
+    body: JSON.stringify({
+      question: "Làm sao tập trung học Toán 20 phút mà không cầm điện thoại?",
+      context: "page=/tap-trung-vang; journal=4 logs, 2 distracted study notes",
+      recentConversation: [
+        { role: "user", content: "Hôm nay mình hơi mất tập trung" },
+        { role: "assistant", content: "Bạn đang chuẩn bị học môn nào?" },
+      ],
+      language: "vi",
+    }),
+  });
+  let calledModel = "";
+  let calledEffort = "";
+  let usedAuth = "";
+  const response = await handleRequest(buddyReq, buddyEnv, async (url, init) => {
+    if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
+    usedAuth = new Headers(init?.headers).get("Authorization") || "";
+    const payload = JSON.parse(String(init?.body));
+    calledModel = payload.model;
+    calledEffort = payload.reasoning_effort;
+    assert.equal(payload.stream, false);
+    assert.equal(payload.include_reasoning, false);
+    assert.equal(payload.messages.length, 4);
+    return Response.json({
+      choices: [
+        {
+          message: {
+            content: JSON.stringify({
+              expression: "happy",
+              animation: "pointing",
+              message: "Đặt điện thoại ngoài tầm với rồi mở ngay 20 phút tập trung vàng nhé!",
+              action: {
+                label: "20 phút vàng",
+                route: "/tap-trung-vang",
+                kind: "start-golden",
+              },
+            }),
+          },
+        },
+      ],
+    });
+  });
+  assert.equal(response.status, 200);
+  assert.equal(usedAuth, `Bearer ${buddyEnv.BUDDY__GROQ_API}`);
+  assert.equal(calledModel, "openai/gpt-oss-120b");
+  assert.equal(calledEffort, "medium");
+  assert.equal(CHAT_MODEL, "openai/gpt-oss-120b");
+  const json = await response.json();
+  assert.equal(json.expression, "happy");
+  assert.equal(json.animation, "pointing");
+  assert.match(json.message, /20 phút/);
+  assert.ok(json.message.split(/\s+/).length < 30);
+  assert.equal(json.action.route, "/tap-trung-vang");
+  assert.ok(!JSON.stringify(json).includes(buddyEnv.BUDDY__GROQ_API!));
+});
+
+test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 503, nhưng không gọi lại khi 429", async () => {
+  const calledModels: string[] = [];
+  const makeReq = (q: string) =>
+    new Request("https://edge.example/functions/v1/chat/buddy", {
+      method: "POST",
+      headers: {
+        Origin: env.ALLOWED_ORIGIN,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${"x".repeat(30)}`,
+      },
+      body: JSON.stringify({ question: q, language: "vi" }),
+    });
+
+  const fallbackRes = await handleRequest(
+    makeReq("Mình hay mất tập trung lúc học tối"),
+    env,
+    async (url, init) => {
+      if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
+      const payload = JSON.parse(String(init?.body));
+      calledModels.push(payload.model);
+      if (payload.model === "openai/gpt-oss-120b") {
+        return Response.json({ error: "unavailable" }, { status: 503 });
+      }
+      return Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                expression: "curious",
+                animation: "curious",
+                message: "Thử đặt điện thoại phòng khác rồi học 20 phút trên giấy nhé.",
+              }),
+            },
+          },
+        ],
+      });
+    },
+  );
+  assert.equal(fallbackRes.status, 200);
+  assert.deepEqual(calledModels, ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
+  const fbJson = await fallbackRes.json();
+  assert.equal(fbJson.model, "openai/gpt-oss-20b");
+
+  // 429 must NOT retry on fallback model
+  let callsOn429 = 0;
+  const rlRes = await handleRequest(
+    makeReq("Mình hay bị sao nhãng khi đọc sách"),
+    env,
+    async (url) => {
+      if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
+      callsOn429++;
+      return new Response(JSON.stringify({ error: "busy" }), {
+        status: 429,
+        headers: { "Retry-After": "35" },
+      });
+    },
+  );
+  assert.equal(rlRes.status, 429);
+  assert.equal(callsOn429, 1);
+  assert.equal(rlRes.headers.get("Retry-After"), "35");
+});
+
+test("đường dẫn /buddy kiểm duyệt nội dung nhạy cảm, hỗ trợ 111/115 và từ chối yêu cầu sai", async () => {
+  let groqCalls = 0;
+  const slurRes = await handleRequest(
+    new Request("https://edge.example/functions/v1/chat/buddy", {
+      method: "POST",
+      headers: {
+        Origin: env.ALLOWED_ORIGIN,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${"x".repeat(30)}`,
+      },
+      body: JSON.stringify({ question: "đm weed", language: "vi" }),
+    }),
+    env,
+    async (url) => {
+      if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
+      groqCalls++;
+      return Response.json({});
+    },
+  );
+  assert.equal(slurRes.status, 200);
+  const slurJson = await slurRes.json();
+  assert.equal(slurJson.expression, "confused");
+  assert.equal(groqCalls, 0);
+
+  const tooLong = await handleRequest(
+    new Request("https://edge.example/functions/v1/chat/buddy", {
+      method: "POST",
+      headers: {
+        Origin: env.ALLOWED_ORIGIN,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${"x".repeat(30)}`,
+      },
+      body: JSON.stringify({ question: "a".repeat(321), language: "en" }),
+    }),
+    env,
+  );
+  assert.equal(tooLong.status, 400);
+
+  const noAuth = await handleRequest(
+    new Request("https://edge.example/functions/v1/chat/buddy", {
+      method: "POST",
+      headers: {
+        Origin: env.ALLOWED_ORIGIN,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ question: "Hi", language: "en" }),
+    }),
+    env,
+  );
+  assert.equal(noAuth.status, 401);
+});
+

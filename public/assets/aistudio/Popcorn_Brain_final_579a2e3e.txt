@@ -1,0 +1,437 @@
+NGUỒN: Popcorn_Brain_final.docx
+Bản trích xuất văn bản UTF-8. Hình ảnh và định dạng trang được bỏ; nội dung văn bản, chú thích và số liệu trong bảng được giữ. Các số liệu chỉ xuất hiện trong hình ảnh không được chép lại. Đây là nội dung báo cáo do nhóm cung cấp, không phải xác nhận độc lập kết quả.
+
+CUỘC THI KHOA HỌC KĨ THUẬT CẤP TỈNH
+
+DÀNH CHO HỌC SINH TRUNG HỌC
+
+BÁO CÁO KHOA HỌC
+
+TÊN DỰ ÁN
+
+NGHIÊN CỨU HIỆN TƯỢNG POPCORN BRAIN
+
+Ở HỌC SINH THCS VÀ XÂY DỰNG MÔ HÌNH CAN THIỆP CÓ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO (AI) NHẰM CẢI THIỆN KHẢ NĂNG TẬP TRUNG TRONG HỌC TẬP
+
+Lĩnh vực: Khoa học xã hội và hành vi
+
+Ninh Bình, tháng 12/2026
+
+I. LÝ DO CHỌN ĐỀ TÀI
+
+Mấy năm gần đây, Internet, điện thoại thông minh và mạng xã hội (TikTok, Facebook, YouTube, Instagram…) đã thay đổi cách chúng ta học, trò chuyện và giải trí. Với học sinh (HS), lợi ích là có thật: cần gì thì lên mạng tìm, tự học dễ hơn, hiểu biết nhiều hơn. Nhưng mặt trái cũng rõ ràng. Các em xem nội dung giải trí trên mạng rất thường xuyên, nhất là video ngắn, cảnh nọ nối cảnh kia rất nhanh. Chính thói quen đó đang gây khó cho việc tập trung, và cả cách suy nghĩ của người học nữa.
+
+Người ta gọi hiện tượng này là Popcorn Brain, tức “Não bỏng ngô”. Tên gọi do nhà nghiên cứu David Levy (Đại học Washington, Hoa Kỳ) đưa ra từ năm 2011. Ông dùng nó để tả một đầu óc dễ bị phân tán, cứ chuyển sự chú ý liên tục và đã quen với những thông tin ngắn, nhanh, kích thích ngay. Giống mấy hạt bỏng ngô nổ lách tách không ngừng trong lò vi sóng vậy. Người dùng thiết bị số nhiều thì suy nghĩ cũng nhảy từ nội dung này sang nội dung khác, nên ngồi tập trung vào một việc lâu là rất khó.
+
+Với HS trung học cơ sở (THCS), chuyện này càng phải để ý. Ở tuổi này các em thay đổi nhiều về nhận thức, tâm sinh lý, còn nhân cách và thói quen học tập thì đang hình thành. Nếu ngày nào cũng điện thoại, mạng xã hội, game online, rồi video ngắn hết cái này đến cái khác (nội dung đơn giản, đổi liên tục), não sẽ quen với kích thích tức thì. Tiếp nhận thông tin gì cũng muốn nhanh, mà nhanh thì dễ hời hợt. Hậu quả là khó tập trung lâu, không đủ kiên nhẫn để đọc hiểu, ghi nhớ hay ôn bài. Thấy văn bản dài là ngại. Bài nào phải tự nghĩ, tự giải quyết thì lúng túng. Học hành vì vậy bị ảnh hưởng, và về lâu dài là cả sự phát triển toàn diện của các em.
+
+Trước khi làm đề tài, chúng em đã quan sát và khảo sát sơ bộ 500 HS ở ba trường THCS Đồng Giao, Tây Sơn, Quang Trung (Ninh Bình). Kết quả làm cả nhóm khá lo: hơn 60% có biểu hiện giống Popcorn Brain, tức là cứ 10 bạn thì hơn 6 bạn. Các bạn hay muốn cầm điện thoại lên xem, cứ có thông báo là mất tập trung, học được một lúc đã chán. Nhiều bạn không đủ kiên nhẫn đọc hết văn bản dài, ngại nghĩ sâu, thích mấy thứ giải trí ngắn hơn. Vậy là dùng thiết bị số không kiểm soát đã lấy mất thời gian học. Chưa hết, nó còn ảnh hưởng tới sự tập trung, tới việc các bạn tiếp nhận thông tin và tới cả cách học.
+
+Ninh Bình đang chuyển đổi số trong giáo dục rất mạnh. Thế nhưng HS THCS ở đây vẫn chưa biết nhiều về Popcorn Brain, chưa có kỹ năng phòng tránh hay khắc phục, và cũng chưa có mô hình can thiệp nào dành riêng cho lứa tuổi này. Chỉ cấm điện thoại thì có được không? Chúng em nghĩ là không đủ. Cái HS cần là biết tự kiểm soát, dùng công nghệ cho đúng, cho khoa học, rồi từ từ tạo thói quen tốt và giữ được lâu.
+
+Từ đó, nhóm chúng em chọn đề tài: “Nghiên cứu hiện tượng Popcorn Brain ở học sinh THCS và xây dựng mô hình can thiệp có ứng dụng trí tuệ nhân tạo (AI) nhằm cải thiện khả năng tập trung trong học tập.” Điều chúng em mong là các bạn HS biết dùng công nghệ có chừng mực, chịu đọc sâu, tự suy nghĩ, giữ được tập trung, và học tốt hơn.
+
+II. VẤN ĐỀ, CÂU HỎI NGHIÊN CỨU VÀ GIẢ THUYẾT KHOA HỌC
+
+1. Vấn đề nghiên cứu
+
+Đề tài tìm hiểu xem Popcorn Brain ở HS THCS đang ở mức nào, và nó ảnh hưởng ra sao đến sự tập trung, thói quen dùng thiết bị số, kết quả học tập. Từ đó chúng em đưa ra giải pháp theo bốn hướng: thay đổi thói quen số, luyện tập trung, dùng AI hỗ trợ, và kéo nhà trường, gia đình, HS cùng phối hợp. Mong muốn cuối cùng là HS có một môi trường học lành mạnh hơn.
+
+2. Câu hỏi nghiên cứu
+
+- Câu 1: Hiện nay HS THCS hiểu về Popcorn Brain đến đâu, dùng thiết bị số thế nào và tập trung khi học ở mức nào? Thời gian dùng thiết bị số để giải trí có tương quan với khả năng tập trung học tập không?
+- Câu 2: Sau khi áp dụng mô hình can thiệp, mức độ hiểu biết của HS THCS về Popcorn Brain thay đổi đến đâu?
+
+- Câu 3: Khi triển khai cùng lúc 4 giải pháp can thiệp, thói quen dùng thiết bị số và khả năng tập trung học tập của HS THCS thay đổi ra sao?
+
+3. Giả thuyết khoa học
+
+- Giả thuyết 1: HS THCS còn hiểu ít về Popcorn Brain; thời gian xem video ngắn để giải trí có tương quan nghịch biến với khả năng tập trung học tập, có ý nghĩa thống kê (p < 0,001); sau can thiệp, mức độ hiểu biết của HS sẽ tăng, có ý nghĩa thống kê (p < 0,001).
+
+- Giả thuyết 2: Nếu triển khai đồng bộ 04 giải pháp, tỷ lệ HS dùng thiết bị để giải trí thụ động (nhóm ≥ 2 giờ/ngày) sẽ giảm có ý nghĩa thống kê (p < 0,001); điểm tự đánh giá khả năng tập trung và điểm trung bình Bộ chỉ số Popcorn Brain của HS THCS sẽ tăng.
+
+4. Đối tượng và khách thể nghiên cứu
+
+- Đối tượng nghiên cứu: Thực trạng Popcorn Brain, khả năng tập trung học tập của HS THCS và hiệu quả mà mô hình can thiệp mang lại.
+
+- Khách thể nghiên cứu: HS THCS từ 11-15 tuổi (khối lớp 6, 7, 8, 9).
+
+5. Phạm vi nghiên cứu
+
+Chúng em nghiên cứu HS khối 6, 7, 8, 9 của 03 trường THCS (Đồng Giao, Tây Sơn, Quang Trung) thuộc 02 phường (Tam Điệp, Quang Trung), tỉnh Ninh Bình. Cỡ mẫu khảo sát là N = 1.338 HS; số HS hoàn thành đánh giá sau tác động là N = 1.332. Thời gian thực hiện từ tháng 09/2026 đến tháng 11/2026.
+
+III. KẾ HOẠCH VÀ PHƯƠNG PHÁP NGHIÊN CỨU
+
+1. Quy trình và tiến độ nghiên cứu: Chúng em làm theo thiết kế tiền thực nghiệm một nhóm, có đo trước và sau tác động (One-group Pre-test – Post-test Design), từ tháng 09/2026 đến tháng 11/2026, chia làm 05 bước:
+
+Các bước | Nội dung thực hiện | Thời gian cụ thể
+Bước 1 | Khảo sát thực trạng và xác định vấn đề nghiên cứu: Làm khảo sát đầu vào (Pre-test) với 1.338 HS ở 03 trường THCS qua Google Forms, có phỏng vấn và quan sát thêm; phân tích các biểu hiện, nguyên nhân của Popcorn Brain; đọc tài liệu khoa học và văn bản chỉ đạo của Bộ GD&ĐT để có hướng thiết kế mô hình can thiệp. | Từ 01/09/2026; đến 15/09/2026
+Bước 2 | Xác định khách thể thực nghiệm và xây dựng kế hoạch triển khai: Chọn khách thể ở 03 trường THCS (Đồng Giao, Tây Sơn, Quang Trung); kiểm định thang đo Bộ chỉ số Popcorn Brain (α = 0,84); nhờ nhà trường thẩm định sơ bộ mức độ an toàn và duyệt Kế hoạch nghiên cứu; thu Phiếu đồng ý của phụ huynh (Phiếu IVd); lên kế hoạch cho 04 giải pháp trọng tâm. | Từ 16/09/2026; đến 30/09/2026
+Bước 3 | Tổ chức triển khai các giải pháp và thu thập minh chứng: Làm cùng lúc 04 giải pháp trong 07 tuần ở cả 03 trường; riêng mẫu n = 360 HS được theo dõi kỹ hơn. HS tham gia chiến dịch Detox, ghi Nhật ký “Dấu chân số”, làm thử thách 20 phút với Chatbot AI và ký cam kết gia đình số. Nhóm thu thập ảnh, video, nhật ký, dữ liệu; Chatbot do nhóm trực tiếp lập trình, tích hợp Groq API. | Từ 01/10/2026; đến 20/11/2026
+Bước 4 | Đánh giá hiệu quả và phân tích kết quả nghiên cứu: Khảo sát sau tác động (Post-test, N = 1.332 HS); cho HS làm bài kiểm tra nhận thức; đo lại Bộ chỉ số Popcorn Brain (n = 360 HS); xuất dữ liệu vận hành Chatbot AI; phỏng vấn sâu HS, GV, phụ huynh; chạy kiểm định thống kê để so trước và sau tác động. | Từ 21/11/2026; đến 23/11/2026
+Bước 5 | Viết báo cáo, hoàn thiện hồ sơ và sản phẩm nghiên cứu: Hoàn thiện Báo cáo kết quả dự án (≤ 15 trang A4), Báo cáo tóm tắt (≤ 300 từ), Nhật ký nghiên cứu (Phụ lục V), Phiếu khai báo sử dụng công nghệ số, AI (Phụ lục VI theo Điều 15 Thông tư 84/2026/TT-BGDĐT) và Poster dự thi; nộp Sở GDĐT đúng hạn. | Từ 24/11/2026; đến 25/11/2026
+
+2. Các phương pháp nghiên cứu và bảo đảm đạo đức nghiên cứu:
+
+- Đề tài phối hợp đồng bộ 06 nhóm phương pháp:
+
++ Nghiên cứu tài liệu khoa học và văn bản quy phạm;
+
++ Quan sát có cấu trúc bằng phiếu 04 mức độ (Không bao giờ, Thỉnh thoảng, Thường xuyên, Rất thường xuyên) trong 36 tiết học/hoạt động tập thể;
+
++ Đàm thoại, phỏng vấn sâu 45 HS, 18 GV và 30 phụ huynh;
+
++ Điều tra bằng phiếu hỏi Google Forms và thang đo Bộ chỉ số Popcorn Brain gồm 05 tiêu chí (thang 1–5 điểm; khảo sát thử pilot trên 30 HS cho độ tin cậy nội tại Cronbach's Alpha α = 0,84);
+
++ Thực nghiệm sư phạm - can thiệp hành vi;
+
++ Xử lý thống kê bằng Microsoft Excel: tần số, tỷ lệ %, điểm trung bình M, độ lệch chuẩn SD, hệ số tương quan hạng Spearman r, kiểm định Chi-square χ² và T-test ghép cặp, mức ý nghĩa p < 0,001.
+
+- Về đạo đức nghiên cứu, đề tài làm đúng Điều 4 Thông tư số 84/2026/TT-BGDĐT về nghiên cứu trên người chưa thành niên: nhà trường đã xem xét sơ bộ mức độ an toàn; cha mẹ/người giám hộ đồng ý bằng văn bản (Phiếu IVd); 100% dữ liệu được mã hóa ẩn danh.
+
+IV. TIẾN TRÌNH VÀ KẾT QUẢ NGHIÊN CỨU
+
+1. Tổng quan nghiên cứu trong và ngoài nước
+
+1.1. Tình hình nghiên cứu trên thế giới
+
+Trên thế giới, khi công nghệ số và mạng xã hội phát triển nhanh như mấy năm gần đây, các nhà khoa học càng để ý hơn tới việc môi trường số ảnh hưởng ra sao đến sự tập trung và sức khỏe tinh thần của trẻ em, thanh thiếu niên. Từ năm 2011, David Levy (Đại học Washington, Hoa Kỳ) đã gọi tên Popcorn Brain (Levy, 2011) cho tình trạng não quen với kích thích nhanh, dồn dập từ công nghệ số. Kết quả là khó tập trung vào những việc chậm hơn: học bài, đọc sách, hay đơn giản là nói chuyện trực tiếp với ai đó.
+
+Nhiều nghiên cứu quốc tế cho thấy dùng mạng xã hội, xem video ngắn, ôm thiết bị điện tử quá lâu có thể làm HS khó giữ sự chú ý, dễ phân tâm và học kém hiệu quả đi. Hiệp hội Tâm lý học Hoa Kỳ (APA, 2023), Quỹ Nhi đồng Liên Hợp Quốc (UNICEF, 2021) và những nghiên cứu thực nghiệm về khoảng chú ý bị rút ngắn trong kỷ nguyên số (ví dụ: Mark, 2023) đều khuyên một điều khá giống nhau. HS nên dùng công nghệ có chừng mực, trải nghiệm thực tế nhiều hơn, đọc sách, và tập cho mình thói quen tập trung.
+
+Một số nước như Hoa Kỳ, Anh, Nhật Bản, Hàn Quốc đã có chương trình dạy kỹ năng số, hướng dẫn quản lý thời gian dùng thiết bị và chăm sóc sức khỏe tinh thần, để HS quen dần với môi trường số và ít bị Popcorn Brain ảnh hưởng hơn.
+
+1.2. Tình hình nghiên cứu trong nước
+
+Ở Việt Nam thì sao? Cùng với chuyển đổi số trong giáo dục, HS dùng điện thoại thông minh, mạng xã hội, video ngắn ngày càng nhiều, và nhiều người bắt đầu lo cho khả năng tập trung, thói quen học của các em. Bộ Giáo dục và Đào tạo cùng các trường đã có nhiều hoạt động: dạy kỹ năng số, phát triển văn hóa đọc, hướng dẫn HS dùng công nghệ an toàn, hợp lý.
+
+Trong nước, một vài nghiên cứu đã bắt đầu nói tới ảnh hưởng của Internet, mạng xã hội và video ngắn đến việc học và cuộc sống của HS. Bài chúng em thấy đáng chú ý nhất là nghiên cứu Tác động của nền tảng video ngắn đối với học tập và mối quan hệ tương tác xã hội của HS trung học phổ thông của Nguyễn Vũ Gia Nguyên, Lê Đức Minh, Phan Hồng Hạnh, Nguyễn Thị Thủy và Vũ Phương Liên, đăng trên Tạp chí Giáo dục, số 3/2024 (Nguyễn Vũ Gia Nguyên và cộng sự năm 2024). Đọc bài này sẽ hiểu rõ hơn việc xem video ngắn tác động thế nào tới thói quen học và cách các bạn tương tác với nhau.
+
+Có điều, tìm tài liệu một hồi, chúng em nhận ra Popcorn Brain vẫn còn khá mới ở Việt Nam, nhất là với lứa tuổi THCS. Đa số nghiên cứu mới chỉ mô tả thực trạng và tác động của thiết bị số. Còn làm cách nào để HS tập trung tốt hơn, rèn được tư duy sâu, chỉnh lại thói quen dùng công nghệ thì vẫn thiếu giải pháp cụ thể. Chỗ trống đó là thứ đề tài của chúng em muốn lấp vào.
+
+2. Cơ sở lý luận của đề tài
+
+2.1. Khái niệm Popcorn Brain (Não bỏng ngô)
+
+- Popcorn Brain (Não bỏng ngô) là cách gọi tình trạng não bộ quen dần với các kích thích nhanh và liên tục từ thiết bị số, mạng xã hội, game và video ngắn. Quen rồi thì não lúc nào cũng đòi cái mới, cái hấp dẫn, và phải đến thật nhanh. Thành ra những việc chậm như học bài, đọc sách, trò chuyện trực tiếp lại khó tập trung. Mỗi lần xem một nội dung ngắn là cơ chế khen thưởng tức thì của chất dẫn truyền thần kinh Dopamine lại được kích hoạt. Lặp đi lặp lại, ngưỡng kích thích của não bị đẩy lên cao, và việc học (vốn chậm) bỗng trở nên nhạt nhẽo.
+
+- Popcorn Brain không phải là bệnh. Đó là một biểu hiện tâm lý - hành vi, và công nghệ số càng phổ biến thì càng gặp nhiều. Với HS, cứ thường xuyên xem nội dung số kích thích mạnh thì dễ mất tập trung, nhớ kém đi, mất kiên nhẫn, làm bài dài mãi không xong.
+
+2.2. Khái niệm khả năng tập trung học tập và các biểu hiện của hiện tượng Popcorn Brain
+
+- Khả năng tập trung học tập là khả năng giữ sự chú ý vào một nhiệm vụ trong một khoảng thời gian nhất định, không để những thứ gây xao nhãng kéo mình đi, để đạt được mục tiêu học tập.
+
+- Với HS THCS, có tập trung thì mới tiếp thu được bài, nhớ được kiến thức, phát triển tư duy và dần biết tự học. Khả năng này giảm sút thì kết quả học tập, rộng hơn là sự phát triển toàn diện của HS, sẽ bị ảnh hưởng.
+
+- Biểu hiện của Popcorn Brain ở HS: dễ mất tập trung; cứ một lúc lại kiểm tra thông báo, mạng xã hội; khó chú ý lâu; đọc văn bản dài hay làm việc cần nghĩ sâu thì thiếu kiên nhẫn; hay nhảy qua lại giữa nhiều việc; nhiệm vụ học tập nào ít kích thích là thấy chán.
+
+2.3. Đặc điểm tâm sinh lý HS THCS liên quan đến khả năng tập trung học tập
+
+- HS THCS (11-15 tuổi) đang lớn rất nhanh cả về thể chất, tâm lý lẫn nhận thức. Tò mò, thích khám phá, thấy cái mới là muốn thử. Ngặt nỗi, tự kiểm soát hành vi và quản lý thời gian lại chưa phải thế mạnh của tuổi này, nên các em rất dễ bị nội dung giải trí trên mạng cuốn đi.
+
+- Tiếp xúc nhiều với mạng xã hội, video ngắn và nội dung kích thích mạnh có thể khiến HS kém tập trung, dễ bị phân tán, không kiên nhẫn với bài học kéo dài. Vì vậy chuyện rèn sự tập trung và tập thói quen dùng công nghệ số cho hợp lý là rất cần với HS THCS.
+
+2.4. Vai trò của gia đình, nhà trường và công nghệ AI trong việc hạn chế ảnh hưởng của hiện tượng Popcorn Brain
+
+- Gia đình và nhà trường đóng vai trò lớn: định hướng, để mắt tới và hỗ trợ HS xây dựng cách học khoa học, dùng thiết bị số hợp lý. Bố mẹ và thầy cô mà phối hợp tốt thì HS tự giác hơn, ít bị mấy thứ gây mất tập trung chi phối.
+
+- Công cụ AI có thể giúp HS lập kế hoạch học, quản lý thời gian, nhắc việc và luyện tập trung. Học vì thế hiệu quả hơn, tác động xấu của Popcorn Brain cũng giảm bớt.
+
+3. Thực trạng hiện tượng Popcorn Brain và khả năng tập trung học tập tại các trường THCS
+
+Tháng 9/2026, chúng em khảo sát trực tuyến bằng Google Form 1.338 HS ở 03 trường THCS (Đồng Giao, Tây Sơn, Quang Trung), tỉnh Ninh Bình. Kết quả cụ thể như sau:
+
+3.1. Thực trạng nhận thức và thói quen sử dụng thiết bị số
+
+Trong 1.338 HS được hỏi, số em hiểu thuật ngữ “Não bỏng ngô” còn ít: 41,3% chưa nghe bao giờ, 29,6% nghe rồi nhưng không hiểu rõ, 21,5% chỉ hiểu sơ bộ, và vỏn vẹn 7,5% hiểu khá rõ. Cộng lại là 70,9%, khoảng 7 trên 10 em, chưa hiểu rõ hiện tượng này. Rõ ràng nhà trường cần tuyên truyền, giáo dục nhiều hơn.
+
+3.2. Thực trạng khả năng tập trung trong học tập
+
+(Nguồn: Google Forms; nhóm nghiên cứu xử lý bằng Excel.)
+
+Nhìn Biểu đồ 2: trong 1.338 HS, 46,8% dùng thiết bị số để giải trí dưới 1 giờ/ngày, 39,7% dùng từ 1 đến dưới 2 giờ, 10,1% từ 2 đến dưới 3 giờ, còn 3,4% thì từ 3 giờ trở lên. Tính ra có 13,5% HS (181/1.338 HS) giải trí ít nhất 2 giờ mỗi ngày, cứ khoảng 7 bạn thì có 1 bạn như vậy. Những bạn này cần được hướng dẫn để tự kiểm soát thời gian trên mạng. Biểu đồ 3 thì cho thấy 55,1% HS tự nhận mình tập trung ở mức bình thường, 29,7% tốt, 9,8% rất tốt, 5,5% chưa tốt. Tốt và rất tốt cộng lại chỉ 39,5%, chưa được một nửa. Muốn HS tập trung hơn khi học thì cần những giải pháp thật thiết thực.
+
+3.3. Thực trạng tự điều chỉnh hành vi và rèn luyện khả năng tập trung
+
+Theo Biểu đồ 4, chỉ 29,7 % HS thường xuyên thực hiện các biện pháp hạn chế Popcorn Brain. 39,1% có làm nhưng không đều, 20,5% thử rồi bỏ giữa chừng, 10,8% chưa thực hiện. Nghĩa là còn nhiều bạn chưa giữ được những biện pháp cần thiết, và các bạn cần được hỗ trợ, hướng dẫn thêm để dùng thiết bị số lành mạnh hơn, rèn được sự tập trung.
+
+3.4. Một số kết luận từ thực trạng nghiên cứu
+
+3.4.1. Thực trạng nhận thức và hành vi của HS về hiện tượng Popcorn Brain
+
+Qua khảo sát thực tế, nhóm nghiên cứu nhận thấy:
+
+- HS còn hiểu ít về Popcorn Brain. Nhiều em chưa nắm được khái niệm, chưa nhận ra biểu hiện, cũng chưa biết hiện tượng này có thể ảnh hưởng thế nào đến mình.
+
+- Điện thoại thông minh, mạng xã hội, video ngắn đã thành thứ khá quen thuộc trong sinh hoạt hằng ngày của HS.
+
+- Một bộ phận HS dễ mất tập trung, học một lúc là chán, không đủ kiên trì với những việc phải suy nghĩ sâu và mất nhiều thời gian.
+
+- Duy trì sự chú ý, đọc hiểu văn bản dài, tập trung làm cho xong nhiệm vụ học tập vẫn là điểm yếu của một bộ phận HS.
+
+- HS chưa thật sự chủ động kiểm soát thời gian dùng thiết bị số hay tự rèn sự tập trung; nhiều em không biết làm sao để giữ được thói quen học tập tốt.
+
+3.4.2. Nguyên nhân của thực trạng
+
+- Công nghệ số ngày càng phát triển: Thuật toán trên các nền tảng video ngắn và mạng xã hội cứ liên tục đẩy những nội dung mới lạ, hấp dẫn lên, khiến người xem đã trót xem là khó dừng lại, và điều này chi phối sự chú ý của học sinh.
+
+- Đặc điểm của lứa tuổi THCS: Các em rất ham khám phá, dễ bị những thứ mới lạ thu hút, trong khi khả năng tự kiểm soát hành vi của mình vẫn còn hạn chế.
+
+- Thói quen dùng thiết bị số chưa hợp lý: Một số học sinh dành quá nhiều thời gian để giải trí trên nền tảng số, việc học và việc chơi chưa được cân đối với nhau.
+
+- Thiếu phương pháp rèn luyện: Học sinh chưa có thói quen đọc sâu, chưa quen tự suy nghĩ độc lập, và cũng chưa đủ kiên trì với những nhiệm vụ đòi hỏi phải tập trung lâu.
+
+- Sự phối hợp giáo dục chưa đồng bộ: Gia đình và nhà trường chưa thường xuyên ngồi lại cùng nhau để hướng dẫn học sinh dùng công nghệ hợp lý và rèn sự tập trung khi học.
+
+4. Một số giải pháp nâng cao khả năng tập trung học tập, hạn chế ảnh hưởng của hiện tượng Popcorn Brain ở học sinh THCS
+
+4.1. Nguyên tắc đề xuất giải pháp
+
+Dựa vào kết quả khảo sát, dựa vào những nguyên nhân khiến học sinh THCS khó tập trung, và dựa vào điều kiện thực tế của nhà trường, chúng em đã xây dựng và triển khai các giải pháp dưới đây nhằm hạn chế ảnh hưởng của Popcorn Brain.
+
+4.2. Đề xuất các giải pháp nâng cao khả năng tập trung học tập, hạn chế ảnh hưởng của hiện tượng Popcorn Brain ở học sinh THCS
+
+4.2.1. Giải pháp 1: Tổ chức chiến dịch “POPCORN BRAIN DETOX” - Thanh lọc thói quen số, đánh thức não bộ và kết nối trải nghiệm thực.
+
+* Mục đích
+
+- Giúp học sinh hiểu Popcorn Brain là gì, và việc dùng nội dung số mà không kiểm soát sẽ ảnh hưởng ra sao đến sự tập trung.
+
+- Khuyến khích học sinh bớt giải trí thụ động trên thiết bị điện tử, tập cho mình thói quen dùng công nghệ hợp lý.
+
+- Tạo ra một môi trường trải nghiệm tích cực, nơi học sinh được rèn tập trung, tư duy, ghi nhớ và giao tiếp.
+
+* Nội dung cơ bản: Chúng em xây dựng chiến dịch “POPCORN BRAIN DETOX” với thông điệp “Giảm lướt vô thức - Tăng trải nghiệm - Rèn luyện tập trung”. Chiến dịch có 3 hoạt động chính:
+
+- Hoạt động 1. Truyền thông thay đổi nhận thức
+
++ Xây dựng fanpage “POPCORN BRAIN RESET”: Nhóm tự lập và tự quản trị fanpage này. Trên đó, chúng em đăng kiến thức về Popcorn Brain, cảnh báo tác hại khi lạm dụng thiết bị số, chia sẻ mẹo rèn sự tập trung và cập nhật các hoạt động của dự án, dưới dạng bài viết, infographic, video và cả sản phẩm sáng tạo của học sinh.
+
++ Thử thách “24 giờ không Bỏng ngô”: Chúng em thiết kế poster, phiếu đăng ký, rồi cùng giáo viên chủ nhiệm phát động thử thách vào 15 phút đầu giờ. Học sinh được hướng dẫn cách tham gia và ghi nhật ký trải nghiệm trong 24 giờ đó; nhóm thu lại và tổng hợp kết quả. Sau khi thử thách kết thúc, các bạn chia sẻ cảm nhận, bạn nào tích cực thì được tuyên dương, và thông điệp của thử thách được lan tỏa trên fanpage nhà trường.
+
++ Bản tin “Popcorn Brain”: Phối hợp với nhà trường, nhóm phát động cuộc thi sáng tác truyện tranh cho học sinh, chủ đề “POPCORN BRAIN - Tắt nhịp sao nhãng, bật tư duy sâu”. Bài nào tiêu biểu thì được trưng bày ở thư viện và đăng lên fanpage.
+
+- Hoạt động 2. “POPCORN BRAIN RESET” (Tắt nhịp sao nhãng, bật chế độ đọc sâu): Nhóm cùng nhà trường phát động hoạt động đọc sách hằng tuần ở thư viện trường. Học sinh tự chọn cuốn sách mình thấy phù hợp, ngồi đọc tập trung 20-30 phút, ghi lại nội dung, ý tưởng và bài học mình tâm đắc vào phiếu DEEP READING JOURNAL, rồi kể lại cảm nhận cho bạn bè nghe.
+
+Hình 1. Hoạt động đọc sâu tại thư viện; (Ảnh do HS tự chụp) | Hình 2. Phát động Thử thách 24 giờ không Bỏng ngô (Ảnh do HS tự chụp)
+
+- Hoạt động 3. Tăng cường trải nghiệm thực tế và sân chơi trí tuệ
+
+Chúng em đề xuất nhà trường tổ chức các hoạt động vận động tập thể theo nhịp điệu (Dân vũ Wavin’ flag) để cơ thể tự giải phóng Dopamine và Endorphin theo cách tự nhiên, bền vững, thay cho thứ kích thích nhân tạo đến từ video ngắn. Song song với đó, nhóm hướng dẫn học sinh chuyển từ dùng thiết bị số thụ động (lướt vô thức) sang dùng chủ động: có mục tiêu học tập rõ ràng, giới hạn thời gian hợp lý, ví dụ như tham gia các sân chơi học thuật IOE, Violympic.
+
+* Cách tiến hành
+
+- Bước 1: Xây dựng kế hoạch: Nhóm chọn thông điệp, thiết kế hình ảnh nhận diện, soạn nội dung, lập fanpage “POPCORN BRAIN RESET” và phân công xem ai phụ trách hoạt động nào.
+
+- Bước 2: Phối hợp triển khai: Làm việc với giáo viên Tổng phụ trách Đội, giáo viên chủ nhiệm, giáo viên bộ môn và thư viện để phát động, hướng dẫn học sinh tham gia; đồng thời đăng bài viết, infographic, video, sản phẩm của học sinh lên fanpage để thông điệp chiến dịch đến được với nhiều người hơn.
+
+- Bước 3: Tổng kết, đánh giá: Thu sản phẩm, thống kê số lượng người tham gia, ghi nhận phản hồi, tuyên dương cá nhân và tập thể tích cực; xem nhận thức và thói quen dùng thiết bị số của học sinh thay đổi thế nào; tổng hợp hiệu quả truyền thông trên fanpage.
+
+4.2.2. Giải pháp 2 Xây dựng Bộ chỉ số Popcorn Brain và hệ thống theo dõi, đánh giá “Dấu chân số” của HS
+
+* Mục đích
+
+- Giúp học sinh tự nhận ra những lúc mình bị sao nhãng vì thói quen dùng thiết bị số.
+
+- Có một công cụ để học sinh tự theo dõi, tự đánh giá mức tập trung và thói quen dùng thiết bị của mình.
+
+- Học sinh có ý thức tự điều chỉnh hành vi, rèn sự tập trung.
+
+- Giáo viên, phụ huynh có căn cứ để hỗ trợ và theo dõi tiến bộ của học sinh.
+
+* Nội dung cơ bản
+
+- Xây dựng Bộ chỉ số Popcorn Brain gồm 5 tiêu chí: duy trì chú ý; kiểm soát sao nhãng; đọc sâu và ghi nhớ; kiên trì hoàn thành nhiệm vụ; tự kiểm soát việc dùng thiết bị số.
+
+- Thiết kế “Nhật ký Dấu chân số” bằng giấy. Học sinh ghi vào đó thời gian và mục đích dùng thiết bị, các ứng dụng hay mở, và những tình huống khiến mình mất tập trung.
+
+* Cách tiến hành
+
+- Bước 1. Xây dựng Bộ chỉ số: Chọn ra các tiêu chí đánh giá biểu hiện Popcorn Brain, mỗi tiêu chí chấm theo thang điểm từ 1 đến 5.
+
+- Bước 2. Thiết kế nhật ký: Làm mẫu “Nhật ký Dấu chân số” bằng giấy để học sinh ghi thời gian, mục đích dùng thiết bị, những lúc mất tập trung và kết quả học tập.
+
+- Bước 3. Hướng dẫn thực hiện: Học sinh tự đánh giá và ghi nhật ký hằng ngày, liên tục trong 7 ngày.
+
+- Bước 4. Tổng hợp kết quả: Thu phiếu về, thống kê, tìm ra những nội dung mà học sinh cần rèn thêm.
+
+- Bước 5. Đánh giá tiến bộ: Định kỳ cho học sinh làm lại phiếu đánh giá, so kết quả giữa các đợt để xem khả năng tập trung và thói quen dùng thiết bị số thay đổi ra sao.
+
+4.2.3. Giải pháp 3: “20 PHÚT TẬP TRUNG VÀNG” - Thử thách cùng Chatbot AI
+
+* Mục đích
+- Rèn khả năng giữ chú ý, bớt sao nhãng trong học tập.
+- Giúp học sinh học chủ động, kiên trì hơn, biết kiểm soát lúc sự chú ý bị phân tán và làm cho xong nhiệm vụ.
+- Dùng Chatbot AI để cá nhân hóa nhiệm vụ cho từng học sinh, hướng dẫn cách luyện và phản hồi kết quả rèn luyện.
+* Nội dung cơ bản
+- Chúng em xây dựng chương trình “20 PHÚT TẬP TRUNG VÀNG” với Chatbot AI “Cứu trợ tập trung” do nhóm tự lập trình, tích hợp Groq API. Chatbot lấy kết quả từ Bộ chỉ số Popcorn Brain và Nhật ký “Dấu chân số” (Giải pháp 2) để gợi ý nhiệm vụ hợp với từng bạn.
+- Mỗi phiên thử thách dài 20 phút. Học sinh làm nhiệm vụ đọc hiểu, quan sát, ghi nhớ, tư duy và học tập; Chatbot giúp chọn nhiệm vụ, hẹn giờ, kiểm tra kết quả và nhận xét sau mỗi phiên.
+
+Hình 3: Hình ảnh: Giao diện Chatbot AI Focus Buddy (Ảnh do nhóm nghiên cứu thực hiện.)
+
+* Cách tiến hành
+
+- Bước 1. Xây dựng ngân hàng nhiệm vụ: Soạn bài tập đọc hiểu, quan sát, ghi nhớ, tư duy và các nhiệm vụ học tập vừa sức với học sinh THCS.
+
+- Bước 2. Thiết kế Chatbot AI: Làm Chatbot trên nền tảng Coze với các chức năng nhận thông tin học sinh tự đánh giá, gợi ý nhiệm vụ, hẹn giờ 20 phút, kiểm tra và phản hồi kết quả.
+
+- Bước 3. Tổ chức thử thách: Học sinh vào Chatbot trong 1-2 phút đầu để nhận nhiệm vụ học tập. Sau đó bật chế độ Không làm phiền/Chế độ tập trung, để máy khuất khỏi tầm mắt và làm bài trực tiếp trên giấy/sách suốt 20 phút liên tục. Hết giờ mới cầm máy lên nhập kết quả và nhận phản hồi từ Chatbot.
+
+- Bước 4. Kiểm tra, phản hồi: Chatbot kiểm tra kết quả, ghi lại xem bạn đó hoàn thành đến đâu và bị xao nhãng mấy lần (do học sinh tự báo cáo), rồi đưa ra nhận xét, gợi ý phù hợp.
+
+- Bước 5. Theo dõi, đánh giá: Gộp kết quả các phiên thử thách, so với lần đánh giá ban đầu để xem học sinh tiến bộ thế nào về khả năng tập trung và hoàn thành nhiệm vụ.
+
+4.2.4. Giải pháp 4: Xây dựng mô hình “BA NHÀ ĐỒNG HÀNH – MỘT HÀNH TRÌNH TẬP TRUNG SỐ” kết hợp ứng dụng công nghệ hỗ trợ HS
+
+* Mục đích
+
+- Nhà trường, gia đình và học sinh phối hợp chặt chẽ hơn để học sinh hình thành thói quen dùng thiết bị số hợp lý.
+
+- Học sinh tự giác, chủ động hơn trong việc quản lý thời gian và rèn sự tập trung.
+
+- Sử dụng công nghệ để hỗ trợ việc học, giúp học sinh tự điều chỉnh và duy trì thói quen tích cực.
+
+* Nội dung cơ bản: Mô hình gồm ba chủ thể:
+
+- Nhà trường: định hướng, hướng dẫn và theo dõi học sinh trong quá trình rèn luyện.
+
+- Gia đình: đồng hành cùng con, thiết lập quy tắc sử dụng thiết bị số và hỗ trợ con.
+
+- Học sinh: tự lập kế hoạch, thực hiện đúng cam kết và tự đánh giá.
+
+- Các hoạt động trọng tâm:
+
+Hình 4. Quy tắc gia đình số | Hình 5. Bản cam kết “Học tập tập trung”
+
++ Nhóm phối hợp với nhà trường triển khai 2 hình thức cam kết: “Quy tắc gia đình số” có cha mẹ học sinh cùng đồng hành và “Cam kết học tập tập trung” dành cho học sinh. Thực tế có 3.047/3.389 học sinh của 03 trường, tức 89,91%, đã ký “Cam kết học tập tập trung”; về phía gia đình, 1.837 gia đình ký cam kết “Quy tắc gia đình số”.
+
++ Hướng dẫn học sinh và phụ huynh cài đặt, sử dụng Digital Wellbeing, Screen Time, Google Family Link hoặc Qustodio để theo dõi và kiểm soát thời gian dùng thiết bị số, từ đó tập thói quen dùng công nghệ lành mạnh. Đã có 513 gia đình cài đặt và sử dụng các ứng dụng quản lý thời gian màn hình này.
+
++ Sử dụng Chatbot AI “Cứu trợ tập trung” ở Giải pháp 3 để lập kế hoạch, chia nhỏ nhiệm vụ và tự đánh giá.
+
++ Lập kênh Zalo để giáo viên, phụ huynh và học sinh trao đổi, hỗ trợ nhau.
+
+* Cách tiến hành
+
+- Bước 1. Tuyên truyền, kết nối: Giới thiệu mô hình cho phụ huynh và học sinh, giúp mọi người hiểu rõ hơn về Popcorn Brain.
+
+- Bước 2. Thống nhất quy tắc: Cùng nhau đặt ra quy tắc gia đình số, cam kết dành thời gian hợp lý cho việc học, giải trí và nghỉ ngơi.
+
+- Bước 3. Hướng dẫn công nghệ: Hướng dẫn cách sử dụng công cụ quản lý thời gian màn hình và Chatbot AI để lập kế hoạch, thực hiện nhiệm vụ học tập.
+
+- Bước 4. Theo dõi, đồng hành: HS ghi nhật ký “Dấu chân số”
+
+- Bước 5. Đánh giá, duy trì: Đối chiếu nhật ký, thời gian dùng thiết bị và nhận xét để xem học sinh tiến bộ đến đâu, cần điều chỉnh gì.
+
+Phân tích kết quả thực nghiệm
+
+Phân tích kết quả thực nghiệm định lượng
+
+5.1.1. Kết quả triển khai các hoạt động trải nghiệm (Giải pháp 1)
+
+- Thử thách “24 giờ không Bỏng ngô” có 2.487/3.389 học sinh tham gia (73,38%). Trong số đó, 1.873 học sinh hoàn thành trọn vẹn, đạt 75,31% số học sinh tham gia. 24,69% còn lại chưa hoàn thành, chủ yếu vì buổi tối quen mở điện thoại tra cứu bài tập hoặc quên tắt thông báo ứng dụng.
+
+- Cuộc thi sáng tác truyện tranh “Bản tin Popcorn Brain” nhận được 186 sản phẩm, 30 sản phẩm đạt giải.
+
+- Hoạt động đọc sách ở thư viện “POPCORN BRAIN RESET” có 2.436/3.389 học sinh tham gia (71,88%); 1.827 học sinh duy trì đọc sâu thường xuyên (đạt 75,0%). Thời lượng đọc sâu liên tục trung bình tăng từ 11,5 phút lên 27,0 phút/phiên, tức là hơn gấp đôi.
+
+5.1.2. Kết quả đánh giá Bộ chỉ số Popcorn Brain (Giải pháp 2) và vận hành Chatbot AI (Giải pháp 3): Mẫu theo dõi chuyên sâu gồm n = 360 học sinh ở 03 trường THCS, mỗi trường 120 học sinh. Sau 07 tuần can thiệp, chúng em làm kiểm định T-test ghép cặp: điểm trung bình chung toàn thang đo Bộ chỉ số Popcorn Brain tăng từ 2,63 ± 0,46 lên 3,86 ± 0,41 điểm (t = 42,8; p < 0,001), và cả 05 tiêu chí đều tăng rõ (Bảng 1). Với Chatbot AI “Cứu trợ tập trung”, dữ liệu vận hành thực tế trên nền tảng Coze cho thấy 328/360 học sinh (91,1%) đã kích hoạt và dùng thường xuyên, tổng cộng 7.644 phiên thử thách 20 phút (Bảng 2).
+
+Bảng 1. So sánh điểm trung bình 05 tiêu chí Bộ chỉ số Popcorn Brain trước và sau tác động (n = 360 HS; thang điểm 1,00 – 5,00)
+
+TT | Tiêu chí đánh giá | Trước tác động; (M ± SD) | Sau tác động; (M ± SD) | Kiểm định; T-test (p)
+1 | Duy trì sự chú ý vào nhiệm vụ học tập liên tục | 2,67 ± 0,60 | 3,92 ± 0,55 | < 0,001
+2 | Kiểm soát sao nhãng trước thông báo/thiết bị số | 2,42 ± 0,64 | 3,79 ± 0,58 | < 0,001
+3 | Đọc sâu và ghi nhớ văn bản dài | 2,74 ± 0,59 | 3,86 ± 0,54 | < 0,001
+4 | Tính kiên trì hoàn thành bài tập/nhiệm vụ khó | 2,80 ± 0,61 | 3,90 ± 0,56 | < 0,001
+5 | Tự kiểm soát thời gian sử dụng thiết bị giải trí | 2,52 ± 0,66 | 3,83 ± 0,59 | < 0,001
+ | Điểm trung bình chung toàn thang đo | 2,63 ± 0,46 | 3,86 ± 0,41 | < 0,001
+
+Bảng 2. Thống kê dữ liệu vận hành thực tế Chatbot AI Focus Buddy “Cứu trợ tập trung” (n = 360 HS)
+
+Các chỉ số vận hành Chatbot AI Focus Buddy | Giá trị thống kê; thực tế | Minh chứng đối chiếu
+Số học sinh kích hoạt và sử dụng Chatbot AI | 328/360 HS (91,1%) | Danh sách tài khoản tham gia
+Tổng số phiên thử thách “20 phút tập trung vàng” khởi tạo | 7.644 phiên | Trung bình 3,3 phiên/HS/tuần
+Số phiên hoàn thành trọn vẹn 20 phút / có báo cáo xao nhãng | 6.543 phiên trọn vẹn (85,6%);; 1.101 phiên có xao nhãng (14,4%) | Tỷ lệ sao nhãng giảm từ 27,8% (tuần 1) xuống 5,6% (tuần 7)
+Thời gian duy trì tập trung liên tục trung bình (tuần 1 → tuần 7) | 12,4 phút → 19,3 phút | Nhật ký phiên (log) trên Coze
+Tỷ lệ HS đánh giá Chatbot hữu ích trong chia nhỏ nhiệm vụ | 89,3% (293/328 HS) | Khảo sát phản hồi sau thực nghiệm
+
+5.1.3. Kết quả kiểm tra nhận thức và khảo sát chuyển biến trước - sau tác động trên diện rộng (N = 1.332 HS)
+
+Biểu đồ 5. Kết quả kiểm tra nhận thức sau tác động (Nguồn: Google Forms; biểu đồ tạo bởi Microsoft Excel do HS thực hiện). | Biểu đồ 6. So sánh thời gian sử dụng thiết bị số trước và sau tác động (Nguồn: Google Forms; biểu đồ tạo bởi Microsoft Excel do HS thực hiện).
+
+Có N = 1.332 học sinh ở 03 trường THCS làm bài kiểm tra nhận thức trực tuyến sau tác động. 88,44% học sinh được từ 7 điểm trở lên, gồm 60,81% (810 học sinh) đạt 9–10 điểm và 27,63% (368 học sinh) đạt từ 7 đến dưới 9 điểm. Số học sinh dưới 5 điểm chỉ có 1,73% (23 học sinh). Điểm trung bình đi từ 4,62 ± 1,40 điểm lúc đầu vào lên 8,72 ± 1,18 điểm lúc đầu ra, với t = 80,2, p < 0,001 (Biểu đồ 5). Nhìn sang Biểu đồ 6, tỷ lệ học sinh dùng thiết bị số để giải trí dưới 1 giờ/ngày tăng từ 46,8% lên 59,83% (+13,03 điểm %); nhóm dùng ≥ 2 giờ/ngày thì giảm từ 13,5% xuống 5,03% (χ² = 68,4; p < 0,001).
+
+Biểu đồ 7. So sánh mức độ chủ động hạn chế Não bỏng ngô trước và sau tác động (Nguồn: Google Forms; biểu đồ tạo bởi Microsoft Excel do HS thực hiện). | Biểu đồ 8. So sánh tự đánh giá mức độ tập trung học tập trước và sau tác động (Nguồn: Google Forms; biểu đồ tạo bởi Microsoft Excel do HS thực hiện).
+
+Ở Biểu đồ 7 và Biểu đồ 8, tỷ lệ học sinh chủ động thực hiện thường xuyên các biện pháp phòng tránh tăng từ 29,7% lên 48,8% (+19,1 điểm %). Số học sinh tự đánh giá mình tập trung tốt và rất tốt tăng từ 39,5% lên 67,5% (+28,0 điểm %), còn mức bình thường giảm từ 55,1% xuống 29,3% (χ² = 214,6; p < 0,001).
+
+5.2. Phân tích kết quả thực nghiệm định tính và bàn luận khoa học: Qua quan sát giờ học và phỏng vấn sâu, chúng em thấy trong giờ tự học học sinh ít cầm điện thoại lên kiểm tra hơn hẳn, đọc văn bản dài kiên nhẫn hơn và tự lập kế hoạch học tập. Theo chúng em, mô hình có hiệu quả là nhờ 02 cơ chế chính:
+
+- Chiến dịch Detox 24h và Quy tắc Gia đình số 5 Không – 5 Có cắt đứt vòng lặp kích thích Dopamine ngắn hạn mà video ngắn tạo ra, nhờ đó ngưỡng chú ý tự nhiên được lập lại.
+
+- Nhật ký Dấu chân số và Chatbot AI chạy theo quy trình “ngắt nhiễu trước khi kích hoạt”. Cách làm này giúp học sinh dùng đến năng lực siêu nhận thức (Metacognition) và tự điều chỉnh hành vi (Self-regulation).
+
+5.3. Đánh giá hiệu quả thực nghiệm của mô hình can thiệp
+
+Sau thực nghiệm, có thể thấy mô hình can thiệp với 04 giải pháp đã bước đầu đem lại kết quả tích cực, cụ thể:
+
+- Về nhận thức: Học sinh hiểu Popcorn Brain rõ hơn, nhận ra được các biểu hiện và tác động khi dùng thiết bị số thiếu kiểm soát.
+
+- Về hành vi: Thói quen dùng thiết bị số của học sinh hợp lý hơn; thời gian giải trí thụ động giảm, các em tham gia nhiều hơn vào hoạt động trải nghiệm và giao tiếp trực tiếp.
+
+- Về khả năng tập trung: Học sinh được khuyến khích giữ thói quen đọc sâu, tự suy nghĩ, kiên trì làm cho xong nhiệm vụ, và chủ động luyện tập trung với sự hỗ trợ của Chatbot AI.
+
+Mô hình sát với thực tế và làm được ở trường học. Nó giúp hạn chế các biểu hiện liên quan đến Popcorn Brain; học sinh THCS tập trung tốt hơn và học hiệu quả hơn.
+
+V. KẾT LUẬN VÀ KHUYẾN NGHỊ
+
+1. Kết luận
+
+1.1. Các kết luận khoa học
+
+- Kết luận 1: Về thực trạng và mối liên hệ giữa việc sử dụng thiết bị số với khả năng tập trung
+
+Khảo sát 1.338 học sinh THCS cho thấy các em còn hiểu ít về Popcorn Brain: 70,9% chưa hiểu rõ hiện tượng này; 13,5% dùng thiết bị số để giải trí từ 2 giờ trở lên mỗi ngày; chỉ 39,5% tự đánh giá khả năng tập trung ở mức tốt và rất tốt. Thời gian xem video ngắn có tương quan nghịch biến với khả năng tập trung trong học tập (r = -0,46; p < 0,001): xem càng nhiều thì khả năng tập trung càng có xu hướng thấp. Có thể thấy dùng thiết bị số thiếu kiểm soát có liên hệ với khả năng tập trung, và học sinh THCS cần những giải pháp can thiệp phù hợp.
+
+- Kết luận 2: Về xây dựng mô hình can thiệp
+
+Chúng em đã xây dựng một mô hình can thiệp gồm 04 giải pháp gắn với nhau: giáo dục trải nghiệm qua chiến dịch POPcorn Brain RESET; Bộ chỉ số Popcorn Brain đi kèm Nhật ký “Dấu chân số”; Chatbot AI cá nhân hóa trên nền tảng Coze để hỗ trợ luyện tập trung; và mô hình “Ba nhà đồng hành”. Các giải pháp này hỗ trợ lẫn nhau, giúp học sinh nhận ra biểu hiện Popcorn Brain, chỉnh lại thói quen dùng thiết bị số và từng bước tập trung tốt hơn khi học.
+
+- Kết luận 3: Kiểm chứng giả thuyết khoa học
+
+Kết quả thực nghiệm cho phép chấp nhận Giả thuyết 1 và Giả thuyết 2; các chỉ số kiểm định đều có ý nghĩa thống kê (p < 0,001). Cụ thể, 88,44% học sinh đạt từ 7 điểm trở lên ở bài kiểm tra nhận thức; điểm trung bình Bộ chỉ số Popcorn Brain tăng từ 2,63 lên 3,86; tỉ lệ học sinh dùng thiết bị số để giải trí từ 2 giờ trở lên mỗi ngày giảm từ 13,5% xuống 5,03%; tỉ lệ học sinh tự đánh giá tập trung tốt và rất tốt tăng từ 39,5% lên 67,5%. Với những con số đó, chúng em cho rằng mô hình đã bước đầu có hiệu quả: học sinh hiểu Popcorn Brain hơn, dùng thiết bị số hợp lý hơn và tập trung học tốt hơn.
+
+1.2. Hạn chế của nghiên cứu và hướng phát triển
+
+Thiết kế tiền thực nghiệm một nhóm mà chúng em dùng chưa có nhóm đối chứng độc lập; nhóm cũng chưa phân tích sâu sự khác nhau theo khối lớp hay giới tính. Dữ liệu tự báo cáo có thể bị thiên lệch mong muốn xã hội ảnh hưởng một phần. Ngoài ra, 07 tuần theo dõi là chưa đủ dài để biết kết quả có bền qua nhiều học kỳ hay không. Sắp tới, nhóm sẽ nâng cấp Chatbot AI để có thêm nhắc nhở bằng giọng nói, thêm biểu đồ tự động theo dõi tiến bộ, và mở rộng thực nghiệm có nhóm đối chứng trong thời gian dài hơn.
+
+2. Khuyến nghị
+
+- Tiếp tục điều chỉnh mô hình và nhân rộng ra các trường THCS;
+
+- Nhà trường lồng ghép nội dung quản lý thời gian, rèn luyện cách đọc sâu và chánh niệm số vào các môn học và hoạt động trải nghiệm;
+
+- Gia đình duy trì “Quy tắc gia đình số 5 Không - 5 Có” và cùng con theo dõi thời gian sử dụng màn hình;
+
+- Khuyến khích sử dụng AI một cách có kiểm soát, để học sinh tự đánh giá và phát triển năng lực tự học.
+
+VI. TÀI LIỆU THAM KHẢO
+
+1. Nguyễn Vũ Gia Nguyên, Lê Đức Minh, Phan Hồng Hạnh, Nguyễn Thị Thủy & Vũ Phương Liên (2024). Tác động của nền tảng video ngắn đối với học tập và mối quan hệ tương tác xã hội của học sinh trung học phổ thông. Tạp chí Giáo dục, số 3/2024, tr. 48–53.
+
+2. Trịnh Vũ Lam Trang (2024). Popcorn brain là gì mà khiến não “phân mảnh”?. Tạp chí điện tử Vietcetera.
+
+3. Đức Trung (2026). “Não bỏng ngô” – hệ lụy của thời đại bùng nổ video ngắn. Báo điện tử VietnamPlus (Thông tấn xã Việt Nam).
+
+4. An An (2026). Hội chứng “não bỏng ngô”: Vì sao trẻ nhỏ ngày càng mất tập trung, thờ ơ?. Báo điện tử 24h.
+
+5. Quỳnh Giang (2026). Não bỏng ngô (Popcorn Brain): Hệ lụy của việc xem video ngắn liên tục. Chuyên trang Tâm lý học đường.
+
+6. American Psychological Association [APA]. (2023). Health advisory on social media use in adolescence. Washington, DC: APA.
+
+7. Levy, D. M. (2011). Popcorn brain: Living in a hyper-stimulated digital world. Information School, University of Washington. (Xem thêm: Levy, D. M., 2016, Mindful Tech, Yale University Press).
+
+8. Mark, G. (2023). Attention span: A groundbreaking way to restore balance, happiness and productivity. Hanover Square Press.
+
+9. UNICEF. (2021). Growing up in a connected world: Understanding children’s digital engagement and well-being. UNICEF Office of Research - Innocenti.

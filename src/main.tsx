@@ -15,6 +15,7 @@ import "./delight.css";
 import "./study-themes.css";
 import "./foundation/foundation.css";
 import "./foundation/redesign.css";
+import "./foundation/mobile-overhaul.css";
 import Boundary from "./foundation/Boundary";
 import { installCompat } from "./foundation/compat";
 import App from "./App";

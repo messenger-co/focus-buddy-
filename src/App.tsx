@@ -133,10 +133,12 @@ import IndexCard from "./research/IndexCard";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { GOLDEN_PREFIX } from "./golden/prefix";
+import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
 import { russianShortcut } from "./easterEgg/russianShortcut";
+const FloatingBuddy = lazy(() => import("./buddy2/FloatingBuddy"));
 const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
 const Journal = lazy(() => import("./foundation/Journal"));
@@ -422,10 +424,34 @@ function App() {
   const [sleepy, setSleepy] = useState(false);
   const [toast, setToast] = useState("");
   const [busy, setBusy] = useState(false);
+  const [goldenWorkStage, setGoldenWorkStage] = useState(
+    () => readFlow().stage === "work",
+  );
+  useEffect(() => {
+    const syncGolden = () => setGoldenWorkStage(readFlow().stage === "work");
+    syncGolden();
+    window.addEventListener(GOLDEN_FLOW_EVENT, syncGolden);
+    window.addEventListener("storage", syncGolden);
+    return () => {
+      window.removeEventListener(GOLDEN_FLOW_EVENT, syncGolden);
+      window.removeEventListener("storage", syncGolden);
+    };
+  }, [location.pathname]);
   const completed = useRef("");
   const active = buddy.progress.focus_sessions.find(
     (s) => s.status === "active",
   );
+  const completedSessionsCount = buddy.progress.focus_sessions.filter(
+    (s) => s.status === "completed",
+  ).length;
+  const cancelledSessionsCount = buddy.progress.focus_sessions.filter(
+    (s) => s.status === "cancelled",
+  ).length;
+  const completedTasksCount = buddy.progress.completed_exercises.length;
+  const buddySuppressed =
+    Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX)) ||
+    (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage) ||
+    russianEgg;
   const rest = latestBreak(buddy.progress.focus_sessions);
   const now = useNow(
     Boolean(
@@ -692,6 +718,20 @@ function App() {
                 >
                   <Sparkles size={18} />
                   <span>Mở trợ lý AI</span>
+                </button>
+                <button
+                  className="nav-item"
+                  onClick={() => {
+                    setMenu(false);
+                    switchLanguage(language === "en" ? "vi" : "en");
+                  }}
+                >
+                  <Globe size={18} />
+                  <span>
+                    {language === "en"
+                      ? "Ngôn ngữ: English → Tiếng Việt"
+                      : "Ngôn ngữ: Tiếng Việt → English"}
+                  </span>
                 </button>
                 <button className="nav-item" onClick={openSettings}>
                   <Settings size={18} />
@@ -1047,6 +1087,22 @@ function App() {
           </div>
         )}
         <SiteStatus />
+        <Suspense fallback={null}>
+          <FloatingBuddy
+            kind={buddy.progress.profile.companion as CompanionKind}
+            color={buddy.progress.profile.color as CompanionColor}
+            accessory={buddy.progress.profile.accessory}
+            buddyName={buddy.progress.profile.buddy_name}
+            suppressed={buddySuppressed}
+            completedSessionsCount={completedSessionsCount}
+            completedTasksCount={completedTasksCount}
+            cancelledSessionsCount={cancelledSessionsCount}
+            onOpenMainChat={() => setChat(true)}
+            reducedMotion={
+              appearance.motion === "off" || appearance.motion === "minimal"
+            }
+          />
+        </Suspense>
         {settings && (
           <SettingsModal buddy={buddy} close={() => setSettings(false)} />
         )}

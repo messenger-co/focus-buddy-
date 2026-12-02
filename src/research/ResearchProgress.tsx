@@ -173,6 +173,12 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
       {golden && (
         <div className="pb-block">
           <h3>{tr("Các phiên 20 phút tập trung vàng", "Golden 20-minute sessions")}</h3>
+          <p className="pb-formula">
+            {tr(
+              "Phút làm việc chỉ ghi nhận thời gian đồng hồ chạy, không chứng minh mức độ tập trung; hoàn thành, xao nhãng và điểm 1–5 là do học sinh tự báo cáo.",
+              "Minutes worked records elapsed timer duration only and does not prove concentration; completion, distractions and 1–5 ratings are self-reported.",
+            )}
+          </p>
           <div className="pb-tiles">
             <StatTile
               label={tr("Số phiên đã lưu", "Sessions saved")}
@@ -187,7 +193,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
             <StatTile
               label={tr("Đo được: phút làm việc trung bình", "Measured: average minutes worked")}
               value={golden.avgFocusedMinutes}
-              formula={tr("Tổng phút làm việc ÷ số phiên", "Total minutes worked ÷ sessions")}
+              formula={tr("Tổng phút đồng hồ chạy ÷ số phiên", "Total elapsed timer minutes ÷ sessions")}
             />
             <StatTile
               label={tr("Tự báo cáo: xao nhãng trung bình", "Self-report: average distractions")}

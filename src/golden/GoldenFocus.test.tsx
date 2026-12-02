@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import type { FocusPlan } from "../focus3/model";
 import type { FocusSession } from "../state";
-import { emptyResearch, grantConsent, readResearch, writeResearch } from "../research/store";
+import { addUsage, emptyResearch, grantConsent, readResearch, writeResearch } from "../research/store";
 import GoldenFocus from "./GoldenFocus";
 import { FLOW_KEY, readFlow } from "./flow";
 
@@ -132,5 +132,47 @@ describe("Golden 20-minute focus", () => {
     expect(readResearch().golden).toHaveLength(0);
     expect(screen.getByText(/không được lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
     expect(localStorage.getItem(FLOW_KEY)).toContain('"stage":"feedback"');
+  });
+
+  it("collapses rule scores by default, separates approved vs practice tasks, and opens the original poster", () => {
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    const whyDetails = screen.getByText("Vì sao gợi ý nhiệm vụ này?").closest("details") as HTMLDetailsElement;
+    expect(whyDetails.open).toBe(false);
+
+    // Intuitive grade buttons and separated source tabs
+    fireEvent.click(screen.getByRole("button", { name: "Lớp 7" }));
+    expect(screen.getByRole("button", { name: "Lớp 7" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("tab", { name: /Nghiên cứu đã duyệt/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Luyện tập bổ trợ/ })).toBeTruthy();
+
+    // Original poster preserved uncropped in modal
+    fireEvent.click(screen.getByRole("button", { name: /Xem áp phích gốc/ }));
+    expect(screen.getByRole("dialog", { name: /Áp phích gốc/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng áp phích" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    // Device-specific Do Not Disturb tabs in Step 2
+    fireEvent.click(screen.getByRole("button", { name: "Chọn nhiệm vụ này" }));
+    const iosTab = screen.getByRole("tab", { name: /iPhone \/ iPad/ });
+    fireEvent.click(iosTab);
+    expect(iosTab.getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText(/Trung tâm điều khiển/)).toBeTruthy();
+  });
+
+  it("connects approved 7-day journal entries to Step 1 context", () => {
+    const withJournal = addUsage(grantConsent(emptyResearch()), {
+      date: "2026-12-01",
+      device: "phone",
+      start: "19:00",
+      end: "21:00",
+      purpose: "entertainment",
+      tasks: "",
+      distractions: "",
+      coping: "",
+      completion: "done",
+    });
+    writeResearch(withJournal);
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    expect(screen.getByText(/Nhật ký 7 ngày: 1 lượt · 100% giải trí/)).toBeTruthy();
   });
 });

@@ -33,6 +33,12 @@ export type RecommendContext = {
   subject: string;
   recentTypes: string[];
   candidates: Ranked[];
+  /** Optional anonymous summary of the approved 7-day journal (counts/shares only, no free text). */
+  journalSummary?: {
+    entertainmentShare: number;
+    distractedStudyLogs: number;
+    avgDayRating: number | null;
+  } | null;
 };
 
 export function recommendationPrompt(ctx: RecommendContext, en: boolean): string {
@@ -53,10 +59,18 @@ export function recommendationPrompt(ctx: RecommendContext, en: boolean): string
     ].join(" | "),
   );
   const subject = cleanText(ctx.subject, 80);
+  const j = ctx.journalSummary;
+  const journalLineEn = j
+    ? `7-day journal (anonymous stats): ${j.entertainmentShare}% entertainment time, ${j.distractedStudyLogs} distracted study log(s)${j.avgDayRating !== null ? `, avg day rating ${j.avgDayRating}/5` : ""}.`
+    : "";
+  const journalLineVi = j
+    ? `Nhật ký 7 ngày (chỉ số ẩn danh): ${j.entertainmentShare}% thời gian giải trí, ${j.distractedStudyLogs} lượt học bị xao nhãng${j.avgDayRating !== null ? `, điểm tự đánh giá ngày TB ${j.avgDayRating}/5` : ""}.`
+    : "";
   if (en)
     return [
       "Choose ONE 20-minute focus task, done on paper without any device, that best suits the anonymous lower-secondary student below. Choose only from the candidate list.",
       `Student: grade ${ctx.grade ?? "not given"}; energy ${ENERGY_NAMES[ctx.energy].en}; lowest self-rated criteria: ${ctx.weakest.map(name).join(", ") || "none given"}; planned subject: ${subject || "not given"}; recent task types: ${ctx.recentTypes.map(type).join(", ") || "none"}.`,
+      ...(journalLineEn ? [journalLineEn] : []),
       "Candidates (id | type | difficulty | title | criteria practised | rule score):",
       ...rows,
       'Reply with exactly one JSON object and nothing else: {"taskId":"<an id from the list>","reason":"<1–2 sentences on why it suits this student>","tip":"<1 sentence on how to start>"}',
@@ -64,6 +78,7 @@ export function recommendationPrompt(ctx: RecommendContext, en: boolean): string
   return [
     "Hãy chọn MỘT nhiệm vụ tập trung 20 phút, làm trên giấy và không dùng thiết bị, phù hợp nhất với học sinh THCS ẩn danh dưới đây. Chỉ chọn trong danh sách ứng viên.",
     `Học sinh: lớp ${ctx.grade ?? "không nêu"}; năng lượng ${ENERGY_NAMES[ctx.energy].vi}; tiêu chí tự chấm thấp nhất: ${ctx.weakest.map(name).join(", ") || "chưa có"}; môn định học: ${subject || "không nêu"}; dạng nhiệm vụ gần đây: ${ctx.recentTypes.map(type).join(", ") || "chưa có"}.`,
+    ...(journalLineVi ? [journalLineVi] : []),
     "Ứng viên (id | dạng | độ khó | tên | tiêu chí rèn luyện | điểm theo quy tắc):",
     ...rows,
     'Chỉ trả lời đúng một đối tượng JSON, không thêm chữ nào khác: {"taskId":"<id trong danh sách>","reason":"<1–2 câu vì sao hợp với học sinh>","tip":"<1 câu mẹo để bắt đầu>"}',

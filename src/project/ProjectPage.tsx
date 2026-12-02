@@ -257,6 +257,7 @@ export default function ProjectPage() {
               <tbody>
                 <tr><td>{tr("Rèn tiêu chí em tự chấm thấp nhất", "Trains the lowest self-rated criterion")}</td><td>+{WEIGHTS.weakest}</td></tr>
                 <tr><td>{tr("Rèn tiêu chí thấp thứ hai", "Trains the second-lowest criterion")}</td><td>+{WEIGHTS.secondWeakest}</td></tr>
+                <tr><td>{tr("Khớp tín hiệu từ Nhật ký Dấu chân số 7 ngày (đã đồng ý)", "Matches a signal from the approved 7-day Digital Footprint journal")}</td><td>+{WEIGHTS.journalSignal}</td></tr>
                 <tr><td>{tr("Độ khó đúng mức hôm nay", "Difficulty matches today's level")}</td><td>+{WEIGHTS.levelMatch}</td></tr>
                 <tr><td>{tr("Độ khó chênh 2 bậc", "Difficulty two levels away")}</td><td>{WEIGHTS.levelFar}</td></tr>
                 <tr><td>{tr("Đã làm trong 3 phiên gần nhất", "Done in the last 3 sessions")}</td><td>{WEIGHTS.repeatTask}</td></tr>
@@ -267,6 +268,7 @@ export default function ProjectPage() {
           </div>
           <ul className="pj-points-list">
             <li>{tr("Độ khó hôm nay: năng lượng Thấp/Vừa/Cao → 1/2/3; phiên trước chưa xong → giảm 1 bậc; hai phiên gần nhất hoàn thành tốt (tự chấm ≥ 4) → tăng 1 bậc.", "Today's level: energy Low/Medium/High → 1/2/3; last session unfinished → one level easier; last two sessions done well (rating ≥ 4) → one level harder.")}</li>
+            <li>{tr("Nếu học sinh đã đồng ý ghi Nhật ký Dấu chân số 7 ngày, các tín hiệu như thời lượng giải trí cao, lượt học có sao nhãng hoặc nhiệm vụ chưa hoàn thành sẽ cộng +1.5 cho nhiệm vụ rèn tiêu chí tương ứng.", "When a student consents to the 7-day Digital Footprint journal, logged signals such as high entertainment share, distracted study logs or unfinished tasks add +1.5 to tasks training that criterion.")}</li>
             <li>{tr("Chỉ xét nhiệm vụ phù hợp lớp của em. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.", "Only tasks for the student's grade count. Ties keep task-bank order.")}</li>
             <li>
               {tr(
@@ -276,8 +278,8 @@ export default function ProjectPage() {
             </li>
             <li>
               {tr(
-                `Ngân hàng có ${TASK_BANK.length} nhiệm vụ: ${teamTasks} thử thách tình huống của nhóm nghiên cứu và ${appTasks} nhiệm vụ đọc hiểu, quan sát, trí nhớ, tư duy đang chờ nhóm duyệt.`,
-                `The bank has ${TASK_BANK.length} tasks: ${teamTasks} scenario challenges from the research team and ${appTasks} reading, observation, memory and reasoning tasks awaiting team review.`,
+                `Ngân hàng có ${TASK_BANK.length} nhiệm vụ: ${teamTasks} thử thách tình huống của nhóm nghiên cứu đã duyệt và ${appTasks} nhiệm vụ luyện tập bổ trợ (đọc hiểu, quan sát, trí nhớ, tư duy) tách riêng, đang chờ nhóm duyệt.`,
+                `The bank has ${TASK_BANK.length} tasks: ${teamTasks} approved research-team scenarios and ${appTasks} supplementary reading, observation, memory and reasoning practice tasks shown separately while awaiting review.`,
               )}
             </li>
           </ul>

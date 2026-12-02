@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { DiscussionHub } from "./server/discussionServer.ts";
+import { createBuddyCoachRouter } from "./server/buddyCoachServer.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -132,6 +133,52 @@ function createSupabaseAiProxyRouter() {
     }
   });
 
+  router.post("/ai/buddy", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const supaOrigin = resolveTrustedSupabaseOrigin();
+    if (!supaOrigin) {
+      res.status(503).json({ error: "Chưa cấu hình máy chủ Supabase." });
+      return;
+    }
+    const auth = req.header("authorization");
+    if (!auth || !/^Bearer\s+\S+$/i.test(auth)) {
+      res.status(401).json({ error: "Thiếu phiên xác thực để hỏi Buddy." });
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14_000);
+    req.on("close", () => controller.abort());
+    try {
+      const upstream = await fetch(`${supaOrigin}/functions/v1/chat/buddy`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: auth,
+          Origin: upstreamOriginHeader,
+        },
+        body: JSON.stringify(req.body ?? {}),
+        signal: controller.signal,
+      });
+      const retryAfter = upstream.headers.get("retry-after");
+      if (retryAfter) res.setHeader("Retry-After", retryAfter);
+      const text = await upstream.text();
+      res.status(upstream.status);
+      res.setHeader(
+        "Content-Type",
+        upstream.headers.get("content-type") || "application/json; charset=utf-8",
+      );
+      res.send(text);
+    } catch {
+      if (!res.headersSent) {
+        res.status(502).json({
+          error: "Chưa kết nối được với Buddy AI qua máy chủ.",
+        });
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
   return router;
 }
 
@@ -142,12 +189,16 @@ async function startServer() {
 
   const discussionHub = new DiscussionHub();
   const apiRouter = discussionHub.createRouter();
+  const buddyCoachRouter = createBuddyCoachRouter();
   const aiProxyRouter = createSupabaseAiProxyRouter();
 
-  // Mount API routes at both root and Vite base path so client requests always resolve
+  // Mount API routes at both root and Vite base path so client requests always resolve.
+  // Buddy Coach uses server-side BUDDY__GROQ_API directly when configured, falling back to Supabase proxy otherwise.
   app.use("/api", apiRouter);
+  app.use("/api", buddyCoachRouter);
   app.use("/api", aiProxyRouter);
   app.use(`${BASE_PATH}/api`, apiRouter);
+  app.use(`${BASE_PATH}/api`, buddyCoachRouter);
   app.use(`${BASE_PATH}/api`, aiProxyRouter);
 
   const server = http.createServer(app);

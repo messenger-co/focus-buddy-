@@ -1,0 +1,241 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import FloatingBuddy from "./FloatingBuddy";
+import * as coachApi from "./coachApi";
+
+function renderBuddy(props: Partial<Parameters<typeof FloatingBuddy>[0]> = {}) {
+  return render(
+    <MemoryRouter initialEntries={["/"]}>
+      <FloatingBuddy
+        kind="fox"
+        color="mint"
+        accessory="glasses"
+        buddyName="Cáo Mây"
+        suppressed={false}
+        reducedMotion={true}
+        {...props}
+      />
+    </MemoryRouter>,
+  );
+}
+
+describe("FloatingBuddy 2.0 component", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("renders floating Buddy with selected species/color/accessory and toggles speech bubble", () => {
+    renderBuddy({ kind: "owl", color: "sunshine", accessory: "sprout" });
+    const root = screen.getByTestId("buddy2-root");
+    expect(root).toBeTruthy();
+
+    const avatarBtn = screen.getByRole("button", {
+      name: /Trò chuyện với Buddy|Talk to Buddy/i,
+    });
+    fireEvent.click(avatarBtn);
+
+    expect(
+      screen.getByRole("textbox", { name: /Nhắn tin cho Buddy|Message Buddy/i }),
+    ).toBeTruthy();
+  });
+
+  it("runs paper-reading animation concurrently with AI reply and supports click-to-reveal", async () => {
+    let resolveAi!: (reply: coachApi.BuddyCoachReply) => void;
+    const askSpy = vi.spyOn(coachApi, "askBuddyCoach").mockImplementation(
+      () =>
+        new Promise<coachApi.BuddyCoachReply>((res) => {
+          resolveAi = res;
+        }),
+    );
+
+    renderBuddy();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Trò chuyện với Buddy|Talk to Buddy/i }),
+    );
+    const input = screen.getByRole("textbox", {
+      name: /Nhắn tin cho Buddy|Message Buddy/i,
+    });
+    fireEvent.change(input, { target: { value: "Giúp mình tập trung nhé" } });
+    fireEvent.submit(input.closest("form")!);
+
+    expect(askSpy).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      const state = screen
+        .getByTestId("buddy2-root")
+        .getAttribute("data-buddy-state");
+      expect([
+        "curious",
+        "reaching_paper",
+        "unfolding_paper",
+        "reading_paper",
+      ]).toContain(state);
+    });
+
+    resolveAi({
+      expression: "happy",
+      animation: "pointing",
+      message: "Bắt đầu 20 phút tập trung vàng ngay nhé!",
+      action: {
+        label: "Mở 20 phút vàng",
+        route: "/tap-trung-vang",
+        kind: "start-golden",
+      },
+      source: "ai",
+      modelUsed: "openai/gpt-oss-120b",
+      reasoningEffort: "medium",
+    });
+
+    await waitFor(
+      () => {
+        expect(
+          screen.getByText(/Bắt đầu 20 phút tập trung vàng ngay nhé!/),
+        ).toBeTruthy();
+      },
+      { timeout: 3000 },
+    );
+
+    await waitFor(
+      () => {
+        const state = screen
+          .getByTestId("buddy2-root")
+          .getAttribute("data-buddy-state");
+        expect(["talking", "pointing"]).toContain(state);
+      },
+      { timeout: 3000 },
+    );
+  });
+
+  it("handles simple greetings locally with zero API calls, waving animation, and zero TTS", async () => {
+    const askSpy = vi.spyOn(coachApi, "askBuddyCoach");
+    const speakMock = vi.fn();
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { speak: speakMock, cancel: vi.fn() },
+      configurable: true,
+    });
+
+    renderBuddy();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Trò chuyện với Buddy|Talk to Buddy/i }),
+    );
+    const input = screen.getByRole("textbox", {
+      name: /Nhắn tin cho Buddy|Message Buddy/i,
+    });
+    fireEvent.change(input, { target: { value: "Xin chào!" } });
+    fireEvent.submit(input.closest("form")!);
+
+    expect(askSpy).not.toHaveBeenCalled();
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Chào bạn!/)).toBeTruthy();
+      },
+      { timeout: 2500 },
+    );
+    expect(speakMock).not.toHaveBeenCalled();
+  });
+
+  it("completely hides and silences Buddy when suppressed during active Golden Focus", () => {
+    renderBuddy({ suppressed: true });
+    expect(screen.queryByTestId("buddy2-root")).toBeNull();
+  });
+
+  it("triggers secret nav-bar drag Easter egg locally with closed squiggly mouth, reveals ONLY Giga Gallery, opens 10 videos, and closes cleanly on Escape", async () => {
+    const askSpy = vi.spyOn(coachApi, "askBuddyCoach");
+    renderBuddy();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Trò chuyện với Buddy|Talk to Buddy/i }),
+    );
+    const input = screen.getByRole("textbox", {
+      name: /Nhắn tin cho Buddy|Message Buddy/i,
+    });
+    fireEvent.change(input, {
+      target: { value: "what's media pending approval" },
+    });
+    fireEvent.submit(input.closest("form")!);
+
+    expect(askSpy).not.toHaveBeenCalled();
+
+    // Immediately enters scared freeze with strictly closed squiggly mouth
+    const root = screen.getByTestId("buddy2-root");
+    expect(root.getAttribute("data-buddy-state")).toBe("scared_freeze");
+    expect(root.querySelector('[data-mouth="closed-squiggly"]')).toBeTruthy();
+
+    // Buddy jumps on nav bar & drags out ONLY one option: "Giga Gallery"
+    const gigaTrigger = await screen.findByTestId(
+      "giga-gallery-trigger",
+      {},
+      { timeout: 4000 },
+    );
+    expect(gigaTrigger.textContent).toContain("Giga Gallery");
+
+    // Clicking Giga Gallery opens the secret video gallery with 10 safe clips
+    fireEvent.click(gigaTrigger);
+    const overlay = await screen.findByTestId(
+      "giga-gallery-overlay",
+      {},
+      { timeout: 4000 },
+    );
+    expect(overlay).toBeTruthy();
+    expect(screen.getAllByRole("option")).toHaveLength(10);
+
+    // Escape closes gallery, retracts nav pull-out, and returns Buddy relieved
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByTestId("giga-gallery-overlay")).toBeNull();
+      expect(screen.queryByTestId("giga-nav-pullout")).toBeNull();
+    });
+    expect(["peeking_relieved", "talking"]).toContain(
+      screen.getByTestId("buddy2-root").getAttribute("data-buddy-state"),
+    );
+  });
+
+  it("exposes audio, privacy, minimize, and dismiss/recall controls", async () => {
+    renderBuddy();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Trò chuyện với Buddy|Talk to Buddy/i }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Cài đặt âm thanh và quyền riêng tư|Audio and privacy settings/i,
+      }),
+    );
+    expect(screen.getByRole("checkbox")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Xóa lịch sử|Clear history/i }),
+    ).toBeTruthy();
+
+    // Minimize collapses into edge peek button
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Thu gọn Buddy vào mép|Minimize Buddy to screen edge/i,
+      }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("textbox", {
+          name: /Nhắn tin cho Buddy|Message Buddy/i,
+        }),
+      ).toBeNull();
+    });
+
+    // Reopen and dismiss -> shows recall button after brief fly-out
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /Mở Buddy từ mép màn hình|Wake Buddy from screen edge/i,
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /Ẩn Buddy|Dismiss Buddy/i }),
+    );
+    expect(
+      await screen.findByRole("button", {
+        name: /Gọi Buddy trở lại|Summon Buddy coach/i,
+      }),
+    ).toBeTruthy();
+  });
+});

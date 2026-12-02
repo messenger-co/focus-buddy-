@@ -2,12 +2,30 @@ import { useMemo, useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { english, tr } from "../foundation/language";
 import { recommendationPrompt } from "../golden/aiCoach";
-import { ENERGY_NAMES, rankTasks, targetLevel, weakest, type Energy, type PastSession } from "../golden/select";
+import {
+  ENERGY_NAMES,
+  rankTasks,
+  targetLevel,
+  weakest,
+  type Energy,
+  type JournalSummary,
+  type PastSession,
+} from "../golden/select";
 import { TASK_TYPES, textOf } from "../golden/taskBank";
 import { CRITERIA, type Scores } from "../research/store";
 
 type History = "none" | "early" | "good";
-type Profile = { id: string; vi: string; en: string; grade: number; energy: Energy; scores: Scores; history: History };
+type JournalPreset = "none" | "entertainment" | "distracted";
+type Profile = {
+  id: string;
+  vi: string;
+  en: string;
+  grade: number;
+  energy: Energy;
+  scores: Scores;
+  history: History;
+  journal?: JournalPreset;
+};
 
 /** Simulated students for the demonstration only. Not real people or data. */
 export const DEMO_PROFILES: Profile[] = [
@@ -56,13 +74,44 @@ const HISTORY: Record<History, { vi: string; en: string; rows: PastSession[] }> 
   },
 };
 
+const JOURNAL_PRESETS: Record<JournalPreset, { vi: string; en: string; summary: JournalSummary | null }> = {
+  none: { vi: "Chưa ghi Nhật ký 7 ngày", en: "No 7-day journal yet", summary: null },
+  entertainment: {
+    vi: "Nhật ký: 55% giải trí (165 phút)",
+    en: "Journal: 55% entertainment (165 min)",
+    summary: {
+      entries: 6,
+      totalMinutes: 300,
+      entertainmentMinutes: 165,
+      entertainmentShare: 55,
+      distractedStudyLogs: 1,
+      avgDayRating: 3.0,
+      signals: ["device", "distraction"],
+    },
+  },
+  distracted: {
+    vi: "Nhật ký: 3 lượt học bị sao nhãng",
+    en: "Journal: 3 distracted study logs",
+    summary: {
+      entries: 5,
+      totalMinutes: 180,
+      entertainmentMinutes: 40,
+      entertainmentShare: 22,
+      distractedStudyLogs: 3,
+      avgDayRating: 2.3,
+      signals: ["distraction", "persistence"],
+    },
+  },
+};
+
 /** Interactive, offline demonstration of the real task-selection rules. */
 export default function SelectionDemo() {
   const [profile, setProfile] = useState<Profile>(DEMO_PROFILES[0]);
   const history = HISTORY[profile.history].rows;
+  const journal = JOURNAL_PRESETS[profile.journal ?? "none"].summary;
   const ranked = useMemo(
-    () => rankTasks({ grade: profile.grade, energy: profile.energy, scores: profile.scores, history }),
-    [profile],
+    () => rankTasks({ grade: profile.grade, energy: profile.energy, scores: profile.scores, history, journal }),
+    [profile, history, journal],
   );
   const level = targetLevel(profile.energy, history);
   const weak = weakest(profile.scores);
@@ -73,6 +122,13 @@ export default function SelectionDemo() {
       weakest: weak,
       subject: "",
       recentTypes: history.slice(-3).map((h) => h.taskType),
+      journalSummary: journal
+        ? {
+            entertainmentShare: journal.entertainmentShare,
+            distractedStudyLogs: journal.distractedStudyLogs,
+            avgDayRating: journal.avgDayRating,
+          }
+        : null,
       candidates: ranked.slice(0, 6),
     },
     english,
@@ -124,6 +180,17 @@ export default function SelectionDemo() {
             <select value={profile.history} onChange={(e) => set({ history: e.target.value as History })}>
               {(Object.keys(HISTORY) as History[]).map((h) => (
                 <option key={h} value={h}>{tr(HISTORY[h].vi, HISTORY[h].en)}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {tr("Nhật ký 7 ngày (mô phỏng)", "7-day journal (simulated)")}
+            <select
+              value={profile.journal ?? "none"}
+              onChange={(e) => set({ journal: e.target.value as JournalPreset })}
+            >
+              {(Object.keys(JOURNAL_PRESETS) as JournalPreset[]).map((j) => (
+                <option key={j} value={j}>{tr(JOURNAL_PRESETS[j].vi, JOURNAL_PRESETS[j].en)}</option>
               ))}
             </select>
           </label>

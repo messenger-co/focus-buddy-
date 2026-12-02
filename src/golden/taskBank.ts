@@ -36,8 +36,16 @@ export const TASK_TYPES: Record<TaskType, { vi: string; en: string }> = {
   "quan-sat": { vi: "Quan sát", en: "Observation" },
   "tri-nho": { vi: "Trí nhớ", en: "Memory" },
   "tu-duy": { vi: "Tư duy", en: "Reasoning" },
-  "hoc-thuat": { vi: "Thử thách tình huống", en: "Scenario challenge" },
+  "hoc-thuat": { vi: "Học thuật · Tình huống", en: "Academic scenario" },
 };
+
+export const TASK_TYPE_ORDER: readonly TaskType[] = [
+  "hoc-thuat",
+  "doc-hieu",
+  "quan-sat",
+  "tri-nho",
+  "tu-duy",
+];
 
 const ALL = [6, 7, 8, 9] as const;
 const t = (vi: string, en: string) => ({ vi, en });
