@@ -131,6 +131,8 @@ import CampaignShowcase, {
 import RecommendationsSection from "./foundation/RecommendationsSection";
 import IndexCard from "./research/IndexCard";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
+import GoldenHomeFeature from "./golden/GoldenHomeFeature";
+import { GOLDEN_PREFIX } from "./golden/prefix";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
@@ -1234,6 +1236,9 @@ function Dashboard({
           }).format(new Date(now))}
         </div>
       </PageTitle>
+      <GoldenHomeFeature
+        running={!!active?.task_id?.startsWith(GOLDEN_PREFIX)}
+      />
       <TopCampaignBanner />
       <div className="stats-row stats-ribbon">
         <Stat

@@ -75,6 +75,12 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
         "/giao-dien",
       ].sort(),
     );
+    expect(
+      screen.getByRole("heading", { name: "20 PHÚT TẬP TRUNG VÀNG" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: /Bắt đầu 20 phút tập trung vàng/ }).getAttribute("href"),
+    ).toBe("/tap-trung-vang");
   });
 
   it("mở không cần dịch vụ, điểm danh và lưu bạn đồng hành", async () => {

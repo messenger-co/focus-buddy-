@@ -433,6 +433,13 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       {stage === "choose" && (
         <section className="card gf-card" aria-labelledby="gf-choose">
           <h2 id="gf-choose" tabIndex={-1}><Gauge size={19} /> {tr("Bước 1 · Nhận nhiệm vụ", "Step 1 · Get a task")}</h2>
+          <p className="gf-byline">
+            <Bot size={15} aria-hidden="true" />
+            {tr(
+              "Cứu trợ tập trung, trợ lý chọn nhiệm vụ: gợi ý theo quy tắc giải thích được, chỉ hỏi AI khi em bấm “Cá nhân hóa bằng AI”.",
+              "Focus Rescue, the task assistant: suggests with explainable rules and asks the AI only when you press “Personalise with AI”.",
+            )}
+          </p>
           <div className="gf-form">
             <label>
               {tr("Lớp", "Grade")}

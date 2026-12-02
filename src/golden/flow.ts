@@ -7,7 +7,7 @@ import type { Energy, PastSession } from "./select";
 import { findTask } from "./taskBank";
 
 export const FLOW_KEY = "focus-buddy-golden-flow-v1";
-export const GOLDEN_PREFIX = "golden:";
+export { GOLDEN_PREFIX } from "./prefix";
 export const STAGES = ["choose", "prepare", "work", "evaluate", "feedback"] as const;
 export type Stage = (typeof STAGES)[number];
 export const CHECKLIST = ["dnd", "away", "materials", "copied"] as const;
