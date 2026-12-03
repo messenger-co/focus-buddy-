@@ -1,0 +1,79 @@
+/*
+ * Scroll reveal and count-up (see motion.tsx). Everything here applies only
+ * under .motion-on, which the script sets when motion is allowed. Reduced
+ * motion (system or app setting) and print always show the finished page.
+ */
+.motion-on {
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-on [data-reveal] {
+  transition:
+    opacity 0.8s var(--reveal-ease),
+    transform 0.8s var(--reveal-ease);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+.motion-on [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+
+/*
+ * A revealed group whose children arrive one after another (each child sets
+ * --d). The group itself does not move, so the children do not fade twice.
+ */
+.motion-on .reveal-stagger[data-reveal]:not(.is-in) {
+  opacity: 1;
+  transform: none;
+}
+.motion-on .reveal-stagger > * {
+  transition:
+    opacity 0.7s var(--reveal-ease),
+    transform 0.7s var(--reveal-ease);
+  transition-delay: calc(var(--d, 0) * 90ms + 120ms);
+}
+.motion-on .reveal-stagger:not(.is-in) > * {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.count-up {
+  position: relative;
+  display: inline-block;
+}
+.count-up-live {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+.count-up:not(.is-counting) .count-up-live {
+  display: none;
+}
+.count-up.is-counting .count-up-value {
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-on [data-reveal],
+  .motion-on .reveal-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .motion-on :is([data-reveal], .reveal-stagger > *) {
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media print {
+  .motion-on :is([data-reveal], .reveal-stagger > *) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .count-up-live {
+    display: none !important;
+  }
+  .count-up .count-up-value {
+    color: inherit !important;
+  }
+}

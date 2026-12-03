@@ -462,7 +462,7 @@ body {
 
 /* ---------- Page openers ---------- */
 /* Text-and-image page headers: neutral paper, a hairline rule, no gradient. */
-.app :is(.research-hero, .pj-hero, .game-hub-hero, .focus-hero) {
+.app :is(.research-hero, .game-hub-hero, .focus-hero) {
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -470,16 +470,16 @@ body {
   box-shadow: none;
   padding: var(--sp-3) 0 var(--sp-6);
 }
-.app :is(.research-hero, .pj-hero) h1 {
+.app .research-hero h1 {
   font-size: var(--fs-h1);
   letter-spacing: -0.01em;
   margin: var(--sp-3) 0 var(--sp-3);
 }
-.app :is(.research-hero, .pj-hero-copy) p {
+.app .research-hero p {
   font-size: var(--fs-lead);
   line-height: 1.6;
 }
-.app :is(.research-hero, .pj-hero-media) img {
+.app .research-hero img {
   border-radius: var(--radius);
   box-shadow: none;
 }
@@ -510,7 +510,7 @@ body {
 .app .card > header h2 {
   font-size: var(--fs-h3);
 }
-.app :is(.research-section, .pj-section) > h2 {
+.app .research-section > h2 {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(21px, 2vw, 26px);
@@ -812,11 +812,6 @@ body {
   }
   .app .page-heading p {
     font-size: var(--fs-base);
-  }
-  /* The project title is a full sentence: keep it to a readable size. */
-  .app .pj-hero h1 {
-    font-size: clamp(24px, 6.6vw, 30px);
-    line-height: 1.2;
   }
   /* 16 px stops iOS zooming into a field on focus. */
   .app :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
