@@ -1021,7 +1021,7 @@
 }
 @media (max-width: 480px) {
   .studio-friend > strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .studio-friend {
     padding-block: 5px;
@@ -1080,6 +1080,6 @@
 .buddy-personality{margin:16px 0}.buddy-personality>span{display:flex;align-items:center;gap:6px}
 .studio-character.position-accessory{touch-action:none;cursor:move;outline:2px dashed #77a793;outline-offset:-8px}
 .buddy-play-choices{position:relative;z-index:2;background:var(--study-card,#fffdf4);padding:13px;border:1px solid var(--study-line,#dee5d8);border-radius:14px;margin-top:12px;width:100%}
-.buddy-play-choices h3{font-size:16px}.buddy-pose-choices{margin:7px 0}.buddy-activity-links{gap:4px}.buddy-activity-links a{padding:4px 8px;font-size:11px;min-height:32px}
+.buddy-play-choices h3{font-size:16px}.buddy-pose-choices{margin:7px 0}.buddy-activity-links{gap:4px}.buddy-activity-links a{padding:4px 8px;font-size:12px;min-height:32px}
 @media(min-width:1000px){.studio-layout:has(.wardrobe-panel)>.buddy-room{position:sticky;top:10px}}
-@media(max-width:440px){.studio-tabs>button{font-size:11px;gap:3px}.studio-tabs>button>svg{width:13px}}
+@media(max-width:440px){.studio-tabs>button{font-size:12px;gap:3px}.studio-tabs>button>svg{width:13px}}

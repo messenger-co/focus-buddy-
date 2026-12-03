@@ -93,7 +93,7 @@
   align-items: center;
   gap: 7px;
   padding: 8px 16px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--dc-muted);
   border-bottom: 1px solid var(--dc-border);
@@ -136,7 +136,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--dc-muted);
@@ -203,7 +203,7 @@
 }
 
 .dc-channel-count {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
   font-weight: 600;
 }
@@ -236,7 +236,7 @@
 
 .dc-automod-stat {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
 }
 
@@ -269,7 +269,7 @@
 }
 
 .dc-user-meta span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dc-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -606,7 +606,7 @@
   border: none;
   background: transparent;
   color: var(--study-accent-text, var(--study-accent, #1b6b45));
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -756,7 +756,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--study-accent-text, var(--study-accent, #1b6b45));
 }
@@ -983,7 +983,7 @@
 }
 
 .dc-char-count {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
   flex-shrink: 0;
 }
@@ -1006,7 +1006,7 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
 }
 
@@ -1071,7 +1071,7 @@
 
 .dc-member-group h3,
 .dc-automod-log h3 {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--dc-muted);
@@ -1114,7 +1114,7 @@
 
 .dc-member-info span,
 .dc-member-info small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1146,7 +1146,7 @@
 }
 
 .dc-automod-card-head span {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
 }
 
@@ -1213,7 +1213,7 @@
 }
 
 .dc-automod-metrics span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dc-muted);
 }
 
@@ -1245,7 +1245,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--dc-muted);
 }
 
@@ -1265,7 +1265,7 @@
 }
 
 .dc-log-item small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--dc-muted);
 }
 
@@ -1596,7 +1596,7 @@
 
 .dc-entry-tip {
   margin: 6px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: #b45309;
 }

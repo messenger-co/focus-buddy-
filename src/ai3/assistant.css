@@ -205,7 +205,7 @@
   gap: 8px;
   padding: 4px 8px;
   background: #2f4249;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-code pre {
   overflow-x: auto;
@@ -228,7 +228,7 @@
 .ai-turn-tools {
   justify-content: flex-end;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-copy,
 .ai-text-button,
@@ -247,7 +247,7 @@
 }
 .ai-copy,
 .ai-text-button {
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-copy:hover,
 .ai-text-button:hover,
@@ -339,7 +339,7 @@
     margin-bottom: 8px;
   }
   .ai-history {
-    font-size: 11px;
+    font-size: 12px;
   }
   .ai-turn {
     max-width: 95%;
@@ -408,7 +408,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .ai-attachment-chip small {
@@ -430,7 +430,7 @@
   align-items: center;
   gap: 6px;
   color: var(--study-accent-text, var(--study-accent,#416d55));
-  font-size: 11px;
+  font-size: 12px;
   padding: 5px 2px;
 }
 .ai-spin { animation: ai-attach-spin 1s linear infinite; }

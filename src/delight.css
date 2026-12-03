@@ -72,13 +72,13 @@
   color: #9274b6;
 }
 .stat-label {
-  font-size: 11px;
+  font-size: 12px;
 }
 .stat-card strong {
   font-size: 27px;
 }
 .stat-card small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .focus-hero {
   background: linear-gradient(115deg, #e5efda, #f0f3d9 56%, #e0ecd9);
@@ -145,7 +145,7 @@
   font-size: 15px;
 }
 .friend-card > p {
-  font-size: 11px;
+  font-size: 12px;
 }
 .tiny-tag {
   font-size: 10px;
@@ -171,7 +171,7 @@
   font-size: 12px;
 }
 .mission-row > div > span {
-  font-size: 11px;
+  font-size: 12px;
 }
 .mission-row {
   border-radius: 9px;
@@ -207,7 +207,7 @@
   font-size: 15px;
 }
 .mood-card > p {
-  font-size: 11px;
+  font-size: 12px;
 }
 .mood-face {
   transition: transform 0.25s;
@@ -272,7 +272,7 @@
   font-size: 13px;
 }
 .achievement p {
-  font-size: 11px;
+  font-size: 12px;
 }
 .achievement small {
   font-size: 10px;
@@ -333,7 +333,7 @@
   background: #edf2e6;
   padding: 12px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: #70815f;
   margin-bottom: 12px;
 }
@@ -346,7 +346,7 @@
   text-underline-offset: 3px;
 }
 .chat-mode {
-  font-size: 11px;
+  font-size: 12px;
 }
 .chat-message > div {
   font-size: 13px;
@@ -444,7 +444,7 @@
     font-size: 27px;
   }
   .hero-copy p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .hero-art {
     right: -60px;
@@ -454,7 +454,7 @@
     max-width: 240px;
   }
   .mission-row strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .mission-row > div > span {
     font-size: 10px;
@@ -468,10 +468,10 @@
     font-size: 28px;
   }
   .hero-copy p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .hero-copy .button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 11px 13px;
   }
   .hero-label {
@@ -508,7 +508,7 @@
     font-size: 10px;
   }
   .assistant-card strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .assistant-card small {
     font-size: 10px;
@@ -550,7 +550,7 @@
     font-size: 9px;
   }
   .chat-launch {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

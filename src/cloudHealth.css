@@ -48,7 +48,7 @@
 .cloud-connection-result p{font-size:12px}
 .cloud-config-hint{
   color:var(--study-ink,#415a48);
-  font-size:11px;
+  font-size:12px;
   line-height:1.75;
   overflow-wrap:anywhere;
   border-left:3px solid var(--study-accent,#4f8967);

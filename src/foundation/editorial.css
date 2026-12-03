@@ -163,7 +163,7 @@ body {
   color: var(--chrome-text);
 }
 .app .masthead-brand-copy small {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--chrome-muted);
@@ -319,7 +319,7 @@ body {
   box-shadow: inset 3px 0 0 var(--study-accent);
 }
 .app .sidebar .drawer-group-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--gold-text);
@@ -816,6 +816,31 @@ body {
   /* 16 px stops iOS zooming into a field on focus. */
   .app :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
     font-size: 16px;
+  }
+}
+/* The rules above outrank the phone sizes in mobile-overhaul.css, so the brand
+   name shrinks here too; at 19px it was cut to "Focus Bu…" on 320-390px screens. */
+@media (max-width: 430px) {
+  .app .masthead-brand {
+    gap: 8px;
+  }
+  .app .masthead-brand .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+  .app .masthead-brand-copy strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .app .masthead-brand-copy strong {
+    font-size: 15px;
+  }
+}
+/* 320px phones: the name alone still needs the room the round mark takes. */
+@media (max-width: 340px) {
+  .app .masthead-brand .brand-mark {
+    display: none;
   }
 }
 

@@ -86,7 +86,7 @@
   border-radius: 999px;
   background: var(--study-pale);
   border: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 .research-delete {
@@ -184,7 +184,7 @@
 }
 .dcs-day small {
   color: var(--subtext);
-  font-size: 11px;
+  font-size: 12px;
 }
 .dcs-day.has-data {
   border-color: var(--study-accent);
@@ -389,7 +389,7 @@
 }
 .pb-axis {
   fill: var(--subtext);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .pb-value {
@@ -730,7 +730,7 @@
   align-items: center;
   gap: 6px;
   color: var(--study-accent-text, var(--study-accent));
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.06em;
   text-transform: uppercase;

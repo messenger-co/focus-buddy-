@@ -231,7 +231,7 @@ input:focus {
   height: 30px;
 }
 .sidebar-profile strong {
-  font-size: 11px;
+  font-size: 12px;
   display: block;
   max-width: 120px;
   overflow: hidden;
@@ -279,7 +279,7 @@ input:focus {
   align-items: center;
 }
 .mode-tag {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   display: inline-flex;
   gap: 6px;
@@ -323,7 +323,7 @@ main {
   margin-bottom: 31px;
 }
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.07em;
   color: #929d8c;
   margin-bottom: 8px;
@@ -445,7 +445,7 @@ h1 {
   z-index: 2;
 }
 .hero-label {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.07em;
   font-weight: 600;
   display: flex;
@@ -482,7 +482,7 @@ h1 {
   gap: 9px;
   padding: 12px 17px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   min-height: 42px;
@@ -697,7 +697,7 @@ h1 {
   flex: 1;
 }
 .mission-row strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   display: block;
   margin-bottom: 7px;
@@ -748,7 +748,7 @@ h1 {
   color: #aba68f;
 }
 .daily-thought p {
-  font-size: 11px;
+  font-size: 12px;
   color: #8a8d74;
   margin-top: 4px;
 }
@@ -1148,7 +1148,7 @@ h1 {
   margin: 5px 0 12px;
 }
 .focus-friend p {
-  font-size: 11px;
+  font-size: 12px;
   color: #8f9a86;
 }
 .focus-tips {
@@ -1166,14 +1166,14 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 9px;
 }
 .standalone {
   margin-top: 32px;
 }
 .muted {
-  font-size: 11px;
+  font-size: 12px;
   color: #919e89;
   line-height: 1.8;
 }
@@ -1211,7 +1211,7 @@ h1 {
   margin: 5px 0 10px;
 }
 .exercise-card > p {
-  font-size: 11px;
+  font-size: 12px;
   color: #939c8c;
   flex: 1;
   margin-bottom: 24px;
@@ -1273,7 +1273,7 @@ h1 {
 }
 .exercise-feedback p {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .companion-layout {
   display: grid;
@@ -1310,7 +1310,7 @@ h1 {
   margin: 10px 0;
 }
 .companion-showcase p {
-  font-size: 11px;
+  font-size: 12px;
   color: #98a18c;
   margin: 0 0 23px;
   max-width: 260px;
@@ -1536,7 +1536,7 @@ h1 {
   margin-bottom: 10px;
 }
 .settings-section p {
-  font-size: 11px;
+  font-size: 12px;
   color: #929d89;
   margin-bottom: 16px;
 }
@@ -1557,7 +1557,7 @@ h1 {
   color: #839a6f;
 }
 .settings-note strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   display: block;
   margin-bottom: 8px;
@@ -1568,7 +1568,7 @@ h1 {
 }
 .form-error,
 .form-success {
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 7px;
   padding: 10px 12px;
   margin-top: 14px;
@@ -1588,7 +1588,7 @@ h1 {
   gap: 9px;
   background: #edf3e7;
   color: #859d76;
-  font-size: 11px;
+  font-size: 12px;
   padding: 13px 16px;
   border-radius: 8px;
   margin-bottom: 22px;
@@ -1672,7 +1672,7 @@ h1 {
 .chat-form > input {
   border: 0;
   background: none;
-  font-size: 11px;
+  font-size: 12px;
   padding: 12px;
 }
 .chat-form > input:focus {
@@ -2026,7 +2026,7 @@ h1 {
     font-size: 27px;
   }
   .page-heading p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .eyebrow {
     font-size: 10px;
@@ -2099,7 +2099,7 @@ h1 {
     padding: 18px;
   }
   .friend-card h3 {
-    font-size: 11px;
+    font-size: 12px;
   }
   .friend-card > p {
     font-size: 10px;
@@ -2217,7 +2217,7 @@ h1 {
     grid-column: 2;
   }
   .exercise-card > p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .exercise-art > span {
     font-size: 35px;
@@ -2314,7 +2314,7 @@ h1 {
     padding: 18px;
   }
   .assistant-card strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .assistant-card small {
     font-size: 10px;
@@ -2342,7 +2342,7 @@ h1 {
     padding: 25px;
   }
   .focus-tips p {
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

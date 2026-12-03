@@ -897,7 +897,7 @@
   top: 22px;
   left: var(--t);
   transform: translateX(-50%);
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: rgba(244, 241, 232, 0.6);
 }
@@ -961,7 +961,7 @@
   padding-bottom: 8px;
   border-bottom: 1px solid var(--text);
   background: transparent;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1221,6 +1221,7 @@
 }
 .pj-sliders input[type="range"] {
   width: 100%;
+  min-height: 24px; /* WCAG 2.5.8 target size */
   padding: 0;
   border: 0;
   background: transparent;

@@ -47,7 +47,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
   color: #f7d26a;
@@ -331,7 +331,7 @@
 }
 .gf-energy-card small {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--subtext);
   line-height: 1.2;
 }
@@ -1164,7 +1164,7 @@ html.gf-zen-open {
   font-variant-numeric: tabular-nums;
 }
 .gf-trend-col small {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--subtext);
 }
 
@@ -1231,7 +1231,7 @@ html.gf-zen-open {
   margin-right: 4px;
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   background: var(--study-mid);
   color: var(--study-ink);
