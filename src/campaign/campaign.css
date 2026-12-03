@@ -1,0 +1,436 @@
+/* Campaign pages (report solutions 1 and 4). Built on the research page layout and theme tokens. */
+.campaign-page textarea,
+.campaign-page select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised, #fff);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.campaign-page textarea:focus-visible,
+.campaign-page select:focus-visible {
+  outline: 3px solid #a9cbb3;
+  outline-offset: 2px;
+}
+.campaign-page :is(input[type="checkbox"], input[type="radio"]) {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--study-accent);
+}
+.campaign-slogan {
+  margin-top: 10px;
+  font-weight: 750;
+  color: var(--study-accent-text, var(--study-accent));
+}
+.campaign-page h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.campaign-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.campaign-choice legend {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.campaign-choice label,
+.campaign-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--raised, var(--panel));
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+/* The research form grid stacks its labels; a checkbox row keeps its box beside the text. */
+.dcs-grid label.campaign-check {
+  display: flex;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.campaign-choice label:has(input:checked),
+.campaign-check:has(input:checked) {
+  border-color: var(--study-accent);
+  background: var(--study-pale);
+}
+.campaign-choice.stacked {
+  display: grid;
+}
+.campaign-field {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.campaign-hint {
+  margin: 0;
+  font-size: 12.5px;
+}
+.campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.campaign-tips {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--study-accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--study-pale);
+  font-size: 13.5px;
+}
+.campaign-tips p {
+  margin: 0;
+  font-size: 13px;
+}
+.campaign-tips ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.detox-start {
+  display: grid;
+  gap: 4px;
+  max-width: 260px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+/* 24-hour challenge */
+.detox {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.detox-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised, var(--panel));
+}
+.detox-status > svg {
+  margin-top: 3px;
+  color: var(--study-accent-text, var(--study-accent));
+}
+.detox-status > div {
+  display: grid;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+.detox-status > div > .button {
+  justify-self: start;
+}
+.detox-status.active {
+  border-color: var(--study-accent);
+}
+.detox-clock {
+  font-size: 15px;
+}
+.detox-clock strong {
+  font-size: clamp(22px, 3vw, 28px);
+  letter-spacing: -0.02em;
+}
+.detox-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--study-pale);
+}
+.detox-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--study-accent);
+}
+.detox-notes {
+  display: grid;
+  gap: 8px;
+}
+.detox-note-form {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.detox-note-form .dcs-tool-row input {
+  flex: 1 1 220px;
+  width: auto;
+}
+.detox-note-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.detox-note-list li {
+  display: flex;
+  gap: 10px;
+}
+.detox-note-list time {
+  flex: none;
+  color: var(--subtext);
+  font-variant-numeric: tabular-nums;
+}
+.dcs-table caption {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+/* Deep Reading Journal */
+.reading {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.reading-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reading-entry {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised, var(--panel));
+  font-size: 13.5px;
+}
+.reading-entry p {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.reading-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reading-entry-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Activities run with the school */
+.campaign-activities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.campaign-activities article {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised, var(--panel));
+}
+.campaign-activities p {
+  margin: 0;
+  color: var(--subtext);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+/* Family page: poster texts and paper forms */
+.family-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.family-roles div {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised, var(--panel));
+  font-size: 13.5px;
+}
+.family-roles span {
+  color: var(--subtext);
+}
+.family-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.9fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 10px;
+}
+.family-text {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.family-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.family-list {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised, var(--panel));
+}
+.family-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 14.5px;
+}
+.family-list ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.family-list.no h3 {
+  color: #b42318;
+}
+.family-list.yes h3 {
+  color: #18794e;
+}
+.app[data-palette="dark"] .family-list.no h3 {
+  color: #ff9b8f;
+}
+.app[data-palette="dark"] .family-list.yes h3 {
+  color: #7fd6a8;
+}
+.family-message {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--study-pale);
+  font-weight: 750;
+  color: var(--study-accent-text, var(--study-accent));
+}
+.family-sign {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--study-accent);
+  border-radius: 12px;
+  background: var(--study-pale);
+  font-size: 13.5px;
+}
+.family-sign p {
+  margin: 0;
+}
+.family-sign .campaign-choice label {
+  background: var(--raised, var(--panel));
+}
+.family-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--study-accent-text, var(--study-accent));
+  font-weight: 650;
+}
+.family-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.family-tools li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised, var(--panel));
+}
+.family-tools p {
+  margin: 0;
+  color: var(--subtext);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.family-steps {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.family-steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-size: 13.5px;
+  line-height: 1.5;
+  counter-increment: step;
+}
+.family-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--study-accent);
+  color: #fff;
+  font-weight: 750;
+}
+.family-steps a,
+.family-steps button.text-link {
+  font-weight: 650;
+}
+
+@media (max-width: 760px) {
+  .family-roles,
+  .family-form {
+    grid-template-columns: 1fr;
+  }
+  .detox-status {
+    padding: 12px;
+  }
+}

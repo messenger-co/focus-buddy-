@@ -1,17 +1,22 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  BookOpen,
   BookOpenCheck,
   Bot,
+  ClipboardList,
   Database,
   FlaskConical,
   GraduationCap,
+  House,
+  Leaf,
   Lock,
   MonitorSmartphone,
   Scale,
   Server,
   ShieldCheck,
   Sparkles,
+  Timer,
   TriangleAlert,
 } from "lucide-react";
 import { CHAT_MODEL } from "../chat";
@@ -28,6 +33,112 @@ import "./project.css";
 export const REPORTED = { weeks: 7, students: 360, before: 2.63, after: 3.86 } as const;
 const fmt = (n: number, digits: number) =>
   n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const int = (n: number) => n.toLocaleString(locale);
+const pct = (n: number, digits: number) => `${fmt(n, digits)}%`;
+/** "M ± SD", as the report writes its means. */
+const msd = ([m, sd]: readonly [number, number]) => `${fmt(m, 2)} ± ${fmt(sd, 2)}`;
+type Pair = readonly [string, string];
+const pair = (p: Pair) => tr(p[0], p[1]);
+
+/** Section III of the report: design, sample, measures and ethics. */
+const DESIGN: { term: Pair; detail: Pair }[] = [
+  {
+    term: ["Thiết kế", "Design"],
+    detail: [
+      "Tiền thực nghiệm một nhóm, đo trước và sau tác động (One-group Pre-test – Post-test Design).",
+      "Pre-experimental, one group, measured before and after the intervention (one-group pre-test – post-test design).",
+    ],
+  },
+  {
+    term: ["Đối tượng", "Participants"],
+    detail: [
+      "Học sinh khối 6–9 (11–15 tuổi) của 3 trường THCS Đồng Giao, Tây Sơn, Quang Trung, thuộc phường Tam Điệp và phường Quang Trung, tỉnh Ninh Bình.",
+      "Grade 6–9 students (aged 11–15) at Đồng Giao, Tây Sơn and Quang Trung lower-secondary schools, in Tam Điệp and Quang Trung wards, Ninh Bình province.",
+    ],
+  },
+  {
+    term: ["Cỡ mẫu", "Sample"],
+    detail: [
+      "Khảo sát trước tác động N = 1.338; sau tác động N = 1.332; theo dõi chuyên sâu n = 360 (120 học sinh mỗi trường).",
+      "Pre-test N = 1,338; post-test N = 1,332; followed closely n = 360 (120 students per school).",
+    ],
+  },
+  {
+    term: ["Công cụ đo", "Measures"],
+    detail: [
+      "Phiếu hỏi Google Forms; Bộ chỉ số Popcorn Brain 5 tiêu chí, thang 1–5 (khảo sát thử trên 30 học sinh, Cronbach's α = 0,84); bài kiểm tra nhận thức; quan sát 36 tiết học và hoạt động tập thể; phỏng vấn sâu 45 học sinh, 18 giáo viên, 30 phụ huynh.",
+      "Google Forms questionnaires; the 5-criterion Popcorn Brain index on a 1–5 scale (piloted with 30 students, Cronbach's α = 0.84); an awareness test; observation of 36 lessons and group activities; in-depth interviews with 45 students, 18 teachers and 30 parents.",
+    ],
+  },
+  {
+    term: ["Xử lý số liệu", "Analysis"],
+    detail: [
+      "Microsoft Excel: tần số, tỷ lệ %, điểm trung bình M, độ lệch chuẩn SD, tương quan hạng Spearman, kiểm định χ² và T-test ghép cặp; mức ý nghĩa p < 0,001.",
+      "Microsoft Excel: frequencies, percentages, mean M, standard deviation SD, Spearman rank correlation, χ² tests and paired t-tests; significance level p < 0.001.",
+    ],
+  },
+  {
+    term: ["Đạo đức nghiên cứu", "Research ethics"],
+    detail: [
+      "Theo Điều 4 Thông tư 84/2026/TT-BGDĐT về nghiên cứu trên người chưa thành niên: nhà trường xem xét sơ bộ mức độ an toàn; cha mẹ hoặc người giám hộ đồng ý bằng văn bản (Phiếu IVd); 100% dữ liệu được mã hóa ẩn danh.",
+      "Following Article 4 of Circular 84/2026/TT-BGDĐT on research with minors: the schools reviewed safety; parents or guardians gave written consent (Phiếu IVd); all data were coded anonymously.",
+    ],
+  },
+];
+
+/** The report's five steps, September to November 2026. */
+const STUDY_STEPS: { dates: Pair; title: Pair; text: Pair }[] = [
+  {
+    dates: ["01/09 – 15/09/2026", "1–15 Sep 2026"],
+    title: ["Khảo sát thực trạng", "Baseline survey"],
+    text: [
+      "Khảo sát đầu vào (Pre-test) 1.338 học sinh qua Google Forms, kèm phỏng vấn và quan sát.",
+      "Pre-test survey of 1,338 students on Google Forms, with interviews and observation.",
+    ],
+  },
+  {
+    dates: ["16/09 – 30/09/2026", "16–30 Sep 2026"],
+    title: ["Chuẩn bị và xin đồng ý", "Preparation and consent"],
+    text: [
+      "Chọn khách thể ở 3 trường, kiểm định thang đo Bộ chỉ số (α = 0,84), nhà trường thẩm định sơ bộ mức độ an toàn và duyệt kế hoạch, thu Phiếu đồng ý của phụ huynh (Phiếu IVd).",
+      "Participants chosen at the 3 schools, the index scale checked (α = 0.84), the schools reviewed safety and approved the plan, and parents' consent forms (Phiếu IVd) were collected.",
+    ],
+  },
+  {
+    dates: ["01/10 – 20/11/2026", "1 Oct – 20 Nov 2026"],
+    title: ["Triển khai bốn giải pháp", "The four solutions in action"],
+    text: [
+      "Bốn giải pháp chạy cùng lúc trong 7 tuần ở cả 3 trường; riêng 360 học sinh được theo dõi kỹ hơn.",
+      "The four solutions ran together for 7 weeks at all 3 schools; 360 students were followed more closely.",
+    ],
+  },
+  {
+    dates: ["21/11 – 23/11/2026", "21–23 Nov 2026"],
+    title: ["Đánh giá sau tác động", "Post-test"],
+    text: [
+      "Khảo sát sau tác động (Post-test) 1.332 học sinh, bài kiểm tra nhận thức, đo lại Bộ chỉ số (n = 360), xuất dữ liệu vận hành Chatbot, phỏng vấn sâu và kiểm định thống kê.",
+      "Post-test survey of 1,332 students, the awareness test, the index measured again (n = 360), chatbot usage data exported, in-depth interviews and statistical tests.",
+    ],
+  },
+  {
+    dates: ["24/11 – 25/11/2026", "24–25 Nov 2026"],
+    title: ["Báo cáo", "Reporting"],
+    text: [
+      "Hoàn thiện báo cáo, nhật ký nghiên cứu, phiếu khai báo sử dụng công nghệ số và AI, và poster dự thi.",
+      "The report, the research log, the declaration of digital technology and AI use, and the fair poster were completed.",
+    ],
+  },
+];
+
+/** Table 1 of the report: the index before and after (n = 360, 1–5 scale, paired t-test p < 0.001 for each). */
+const INDEX_TABLE: { name: Pair; before: readonly [number, number]; after: readonly [number, number] }[] = [
+  { name: ["Duy trì sự chú ý vào nhiệm vụ học tập liên tục", "Keeping attention on study tasks"], before: [2.67, 0.6], after: [3.92, 0.55] },
+  { name: ["Kiểm soát sao nhãng trước thông báo/thiết bị số", "Resisting distraction from notifications and devices"], before: [2.42, 0.64], after: [3.79, 0.58] },
+  { name: ["Đọc sâu và ghi nhớ văn bản dài", "Deep reading and recall of long texts"], before: [2.74, 0.59], after: [3.86, 0.54] },
+  { name: ["Tính kiên trì hoàn thành bài tập/nhiệm vụ khó", "Persistence with hard exercises and tasks"], before: [2.8, 0.61], after: [3.9, 0.56] },
+  { name: ["Tự kiểm soát thời gian sử dụng thiết bị giải trí", "Self-control of entertainment screen time"], before: [2.52, 0.66], after: [3.83, 0.59] },
+];
+const INDEX_SD = { before: 0.46, after: 0.41, t: 42.8 } as const;
 
 const STAGES = [
   {
@@ -82,6 +193,113 @@ const STAGES = [
   },
 ] as const;
 
+/** The report's four solutions, each with the results it states and where the app offers it. */
+function solutions() {
+  const total = int(3389);
+  return [
+    {
+      no: 1,
+      icon: Leaf,
+      title: tr("Chiến dịch “POPCORN BRAIN DETOX”", "The “POPCORN BRAIN DETOX” campaign"),
+      about: tr(
+        "Thử thách “24 giờ không Bỏng ngô”, đọc sâu hằng tuần ở thư viện “POPCORN BRAIN RESET” với phiếu Deep Reading Journal, cuộc thi truyện tranh và fanpage của chiến dịch.",
+        "The “24 hours without popcorn” challenge, weekly deep reading in the library (“POPCORN BRAIN RESET”) with the Deep Reading Journal, a comic contest and the campaign fanpage.",
+      ),
+      results: [
+        tr(
+          `Thử thách 24 giờ: ${int(2487)}/${total} học sinh tham gia (${pct(73.38, 2)}); ${int(1873)} em hoàn thành trọn vẹn (${pct(75.31, 2)} số tham gia).`,
+          `24-hour challenge: ${int(2487)}/${total} students took part (${pct(73.38, 2)}); ${int(1873)} completed it fully (${pct(75.31, 2)} of those taking part).`,
+        ),
+        tr(
+          `Đọc sâu ở thư viện: ${int(2436)}/${total} học sinh tham gia (${pct(71.88, 2)}); thời lượng đọc sâu liên tục trung bình tăng từ ${fmt(11.5, 1)} lên ${fmt(27, 1)} phút mỗi phiên.`,
+          `Library deep reading: ${int(2436)}/${total} students took part (${pct(71.88, 2)}); the average unbroken reading time rose from ${fmt(11.5, 1)} to ${fmt(27, 1)} minutes per session.`,
+        ),
+        tr("Cuộc thi truyện tranh “Bản tin Popcorn Brain”: 186 sản phẩm, 30 sản phẩm đạt giải.", "“Bản tin Popcorn Brain” comic contest: 186 entries, 30 prizes."),
+      ],
+      source: null,
+      inApp: tr("Trong ứng dụng: đăng ký và ghi lại thử thách 24 giờ, Deep Reading Journal.", "In the app: sign up for and record the 24-hour challenge, and keep the Deep Reading Journal."),
+      to: "/popcorn-detox",
+      action: tr("Mở chiến dịch", "Open the campaign"),
+    },
+    {
+      no: 2,
+      icon: BookOpen,
+      title: tr("Bộ chỉ số Popcorn Brain và Nhật ký “Dấu chân số”", "The Popcorn Brain index and the “Digital Footprint” journal"),
+      about: tr(
+        "Học sinh tự đánh giá 5 tiêu chí (thang 1–5) và ghi lại việc dùng thiết bị số để tự theo dõi.",
+        "Students rate themselves on 5 criteria (1–5 scale) and log their device use to follow their own habits.",
+      ),
+      results: [
+        tr(
+          `n = 360: điểm trung bình chung tăng từ ${msd([REPORTED.before, INDEX_SD.before])} lên ${msd([REPORTED.after, INDEX_SD.after])} (t = ${fmt(INDEX_SD.t, 1)}; p < ${fmt(0.001, 3)}); cả 5 tiêu chí đều tăng (bảng bên dưới).`,
+          `n = 360: the overall mean rose from ${msd([REPORTED.before, INDEX_SD.before])} to ${msd([REPORTED.after, INDEX_SD.after])} (t = ${fmt(INDEX_SD.t, 1)}; p < ${fmt(0.001, 3)}); all 5 criteria rose (table below).`,
+        ),
+      ],
+      source: null,
+      inApp: tr("Trong ứng dụng: tự đánh giá, Nhật ký Dấu chân số 7 ngày và biểu đồ tiến bộ.", "In the app: self-assessment, the 7-day Digital Footprint journal and progress charts."),
+      to: "/nghien-cuu",
+      action: tr("Mở hồ sơ nghiên cứu", "Open my research record"),
+    },
+    {
+      no: 3,
+      icon: Timer,
+      title: tr("“20 phút tập trung vàng” cùng Chatbot AI “Cứu trợ tập trung”", "The “Golden 20 minutes” with the “Focus Rescue” AI chatbot"),
+      about: tr(
+        "Chatbot giúp lập kế hoạch và chia nhỏ nhiệm vụ; học sinh làm thử thách 20 phút rồi tự đánh giá.",
+        "The chatbot helps plan and break tasks down; students do a 20-minute challenge, then reflect.",
+      ),
+      results: [
+        tr(
+          `${int(328)}/360 học sinh kích hoạt và sử dụng (${pct(91.1, 1)}); ${int(7644)} phiên 20 phút, trung bình ${fmt(3.3, 1)} phiên mỗi em mỗi tuần.`,
+          `${int(328)}/360 students activated and used it (${pct(91.1, 1)}); ${int(7644)} 20-minute sessions, ${fmt(3.3, 1)} per student per week on average.`,
+        ),
+        tr(
+          `${int(6543)} phiên hoàn thành trọn vẹn (${pct(85.6, 1)}); tỷ lệ sao nhãng giảm từ ${pct(27.8, 1)} (tuần 1) xuống ${pct(5.6, 1)} (tuần 7).`,
+          `${int(6543)} sessions completed in full (${pct(85.6, 1)}); the distraction rate fell from ${pct(27.8, 1)} (week 1) to ${pct(5.6, 1)} (week 7).`,
+        ),
+        tr(
+          `Thời gian tập trung liên tục trung bình tăng từ ${fmt(12.4, 1)} phút (tuần 1) lên ${fmt(19.3, 1)} phút (tuần 7).`,
+          `Average unbroken focus time rose from ${fmt(12.4, 1)} minutes (week 1) to ${fmt(19.3, 1)} minutes (week 7).`,
+        ),
+        tr(
+          `${pct(89.3, 1)} (293/328) học sinh thấy Chatbot hữu ích trong việc chia nhỏ nhiệm vụ.`,
+          `${pct(89.3, 1)} (293/328) of students found the chatbot useful for breaking tasks down.`,
+        ),
+      ],
+      source: tr("Nguồn: Bảng 2 của báo cáo, theo nhật ký phiên trên nền tảng Coze.", "Source: Table 2 of the report, from session logs on the Coze platform."),
+      inApp: tr("Trong ứng dụng: 20 phút tập trung vàng và Chatbot lập kế hoạch.", "In the app: the Golden 20 minutes and the planning chatbot."),
+      to: "/tap-trung-vang",
+      action: tr("Bắt đầu 20 phút", "Start 20 minutes"),
+    },
+    {
+      no: 4,
+      icon: House,
+      title: tr("Mô hình “Ba nhà đồng hành – Một hành trình tập trung số”", "The “Three homes together” model"),
+      about: tr(
+        "Nhà trường định hướng và theo dõi, gia đình đồng hành và đặt quy tắc dùng thiết bị số, học sinh tự lập kế hoạch, giữ cam kết và tự đánh giá.",
+        "The school guides and follows up, the family sets device rules and supports, and the student plans, keeps the pledge and self-assesses.",
+      ),
+      results: [
+        tr(
+          `${int(3047)}/${total} học sinh (${pct(89.91, 2)}) ký “Cam kết học tập tập trung”.`,
+          `${int(3047)}/${total} students (${pct(89.91, 2)}) signed the Focused Study Pledge.`,
+        ),
+        tr(
+          `${int(1837)} gia đình ký “Quy tắc gia đình số”; ${int(513)} gia đình cài đặt và dùng ứng dụng quản lý thời gian màn hình.`,
+          `${int(1837)} families signed the Family Digital Rules; ${int(513)} families installed and used screen-time apps.`,
+        ),
+      ],
+      source: null,
+      inApp: tr(
+        "Trong ứng dụng: đọc quy tắc và cam kết, ghi nhận bản giấy đã ký và công cụ gia đình đang dùng.",
+        "In the app: read the rules and the pledge, and record the signed paper forms and the tools your family uses.",
+      ),
+      to: "/ba-nha-dong-hanh",
+      action: tr("Mở mô hình", "Open the model"),
+    },
+  ];
+}
+
 export default function ProjectPage() {
   const change = REPORTED.after - REPORTED.before;
   const appTasks = TASK_BANK.filter((t) => !t.reviewed).length;
@@ -107,8 +325,8 @@ export default function ProjectPage() {
           </h1>
           <p>
             {tr(
-              "Focus Buddy là công cụ can thiệp số hỗ trợ nghiên cứu này. Tính năng chính: 20 phút tập trung vàng.",
-              "Focus Buddy is the digital intervention tool supporting this research. Flagship feature: the Golden 20-minute focus.",
+              "Focus Buddy là công cụ can thiệp số hỗ trợ nghiên cứu này, gom bốn giải pháp của mô hình vào một nơi. Tính năng chính: 20 phút tập trung vàng.",
+              "Focus Buddy is the digital intervention tool supporting this research, bringing the model's four solutions together. Flagship feature: the Golden 20-minute focus.",
             )}
           </p>
           <div className="button-row">
@@ -136,6 +354,12 @@ export default function ProjectPage() {
               "Popcorn Brain describes a mind that keeps “popping” between digital stimuli such as notifications, short videos and social media, making slow, deep work like reading or problem-solving harder.",
             )}
           </p>
+          <p>
+            {tr(
+              "Khảo sát đầu vào 1.338 học sinh (tháng 9/2026) cho thấy 70,9% chưa hiểu rõ hiện tượng này, 13,5% giải trí trên thiết bị số từ 2 giờ mỗi ngày trở lên và chỉ 39,5% tự đánh giá khả năng tập trung tốt hoặc rất tốt. Thời gian xem video ngắn tương quan nghịch với khả năng tập trung trong học tập (r = −0,46; p < 0,001).",
+              "The baseline survey of 1,338 students (September 2026) found that 70.9% did not clearly understand the phenomenon, 13.5% spent 2 hours or more a day on screen entertainment, and only 39.5% rated their focus good or very good. Time spent on short videos correlated negatively with focus in learning (r = −0.46; p < 0.001).",
+            )}
+          </p>
           <p className="pj-note">
             <ShieldCheck size={15} aria-hidden="true" />
             {tr(
@@ -156,6 +380,86 @@ export default function ProjectPage() {
             </li>
           </ol>
         </div>
+      </section>
+
+      <section className="pj-section" aria-labelledby="pj-design">
+        <span className="pj-kicker">{tr("THIẾT KẾ NGHIÊN CỨU · THEO BÁO CÁO", "STUDY DESIGN · FROM THE REPORT")}</span>
+        <h2 id="pj-design">{tr("Nghiên cứu được tiến hành thế nào?", "How was the study done?")}</h2>
+        <dl className="pj-facts">
+          {DESIGN.map((d) => (
+            <div key={d.term[0]}>
+              <dt>{pair(d.term)}</dt>
+              <dd>{pair(d.detail)}</dd>
+            </div>
+          ))}
+        </dl>
+        <h3 className="pj-subhead">{tr("Năm bước, từ tháng 9 đến tháng 11/2026", "Five steps, September to November 2026")}</h3>
+        <ol className="pj-timeline">
+          {STUDY_STEPS.map((s, i) => (
+            <li key={s.dates[0]}>
+              <span className="pj-date">
+                {tr("Bước", "Step")} {i + 1} · {pair(s.dates)}
+              </span>
+              <h4>{pair(s.title)}</h4>
+              <p>{pair(s.text)}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="pj-note">
+          <ClipboardList size={15} aria-hidden="true" />
+          <span>
+            {tr(
+              "Ứng dụng làm theo cùng nguyên tắc: tham gia là tự nguyện và cần Phiếu IVd của cha mẹ, mỗi em có một mã ẩn danh, dữ liệu chỉ lưu trên thiết bị. Phiếu khảo sát 4 câu trước và sau tác động, kèm điểm bài kiểm tra nhận thức, nằm ở trang Nghiên cứu.",
+              "The app follows the same rules: taking part is voluntary and needs the parent's Phiếu IVd, each student gets an anonymous code, and data stays on the device. The four-question before/after survey, with the awareness test score, is on the Research page.",
+            )}{" "}
+            <Link className="inline-link" to="/nghien-cuu#khao-sat">
+              {tr("Mở phiếu khảo sát", "Open the survey")}
+            </Link>
+          </span>
+        </p>
+      </section>
+
+      <section className="pj-section" aria-labelledby="pj-solutions">
+        <span className="pj-kicker">{tr("MÔ HÌNH CAN THIỆP · 4 GIẢI PHÁP", "INTERVENTION MODEL · 4 SOLUTIONS")}</span>
+        <h2 id="pj-solutions">{tr("Bốn giải pháp trong báo cáo và trong ứng dụng", "The four solutions, in the report and in the app")}</h2>
+        <p className="pj-lead">
+          {tr(
+            "Mỗi thẻ ghi kết quả báo cáo đã nêu (dữ liệu lịch sử, không thu từ website) và chỗ làm giải pháp đó trong ứng dụng.",
+            "Each card gives the results stated in the report (historical data, not collected by this website) and where to do that solution in the app.",
+          )}
+        </p>
+        <ul className="pj-solutions">
+          {solutions().map((s) => {
+            const Icon = s.icon;
+            return (
+              <li key={s.no} className="pj-solution">
+                <div className="pj-solution-head">
+                  <span className="pj-stage-no">{s.no}</span>
+                  <h3 id={`pj-solution-${s.no}`}>
+                    <span className="pj-solution-kicker">
+                      <Icon size={14} aria-hidden="true" /> {tr(`Giải pháp ${s.no}`, `Solution ${s.no}`)}
+                    </span>
+                    {s.title}
+                  </h3>
+                </div>
+                <p>{s.about}</p>
+                <div className="pj-results">
+                  <strong>{tr("Kết quả theo báo cáo", "Results in the report")}</strong>
+                  <ul>
+                    {s.results.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                  {s.source && <small>{s.source}</small>}
+                </div>
+                <p className="pj-in-app">{s.inApp}</p>
+                <Link className="button secondary" to={s.to} aria-describedby={`pj-solution-${s.no}`}>
+                  {s.action} <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="pj-section pj-findings" aria-labelledby="pj-findings">
@@ -181,6 +485,105 @@ export default function ProjectPage() {
             </span>
           </div>
         </div>
+        <div className="pj-tables">
+          <div className="pj-table-block">
+            {/* Titles sit outside the scrolling area so they wrap on a phone instead of being cut off. */}
+            <h3 id="pj-survey-caption" className="pj-caption">
+              {tr(
+                "Khảo sát và kiểm tra nhận thức trước, sau tác động (N = 1.338 trước; N = 1.332 sau)",
+                "Survey and awareness test before and after (N = 1,338 before; N = 1,332 after)",
+              )}
+            </h3>
+            <div className="pj-table-wrap" role="region" aria-labelledby="pj-survey-caption" tabIndex={0}>
+              <table className="pj-table pj-compare" aria-labelledby="pj-survey-caption">
+                <thead>
+                  <tr>
+                    <th scope="col">{tr("Chỉ số", "Indicator")}</th>
+                    <th scope="col">{tr("Trước", "Before")}</th>
+                    <th scope="col">{tr("Sau", "After")}</th>
+                    <th scope="col">{tr("Kiểm định", "Test")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">{tr("Điểm bài kiểm tra nhận thức (M ± SD, thang 10)", "Awareness test score (M ± SD, out of 10)")}</th>
+                    <td>{msd([4.62, 1.4])}</td>
+                    <td className="pj-after">{msd([8.72, 1.18])}</td>
+                    <td>t = {fmt(80.2, 1)}; p &lt; {fmt(0.001, 3)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{tr("Học sinh đạt từ 7 điểm trở lên", "Students scoring 7 or more")}</th>
+                    <td>{tr("không nêu", "not stated")}</td>
+                    <td className="pj-after">{pct(88.44, 2)}</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{tr("Giải trí trên thiết bị số dưới 1 giờ/ngày", "Screen entertainment under 1 h a day")}</th>
+                    <td>{pct(46.8, 1)}</td>
+                    <td className="pj-after">{pct(59.83, 2)}</td>
+                    <td rowSpan={2}>χ² = {fmt(68.4, 1)}; p &lt; {fmt(0.001, 3)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{tr("Giải trí trên thiết bị số từ 2 giờ/ngày trở lên", "Screen entertainment 2 h a day or more")}</th>
+                    <td>{pct(13.5, 1)}</td>
+                    <td className="pj-after">{pct(5.03, 2)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{tr("Tự đánh giá tập trung tốt và rất tốt", "Rate their focus good or very good")}</th>
+                    <td>{pct(39.5, 1)}</td>
+                    <td className="pj-after">{pct(67.5, 1)}</td>
+                    <td>χ² = {fmt(214.6, 1)}; p &lt; {fmt(0.001, 3)}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">{tr("Thường xuyên chủ động thực hiện biện pháp phòng tránh", "Regularly take steps against Popcorn Brain")}</th>
+                    <td>{pct(29.7, 1)}</td>
+                    <td className="pj-after">{pct(48.8, 1)}</td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div className="pj-table-block">
+            <h3 id="pj-index-caption" className="pj-caption">
+              {tr(
+                "Bộ chỉ số Popcorn Brain, n = 360 (Bảng 1, thang 1–5, M ± SD)",
+                "Popcorn Brain index, n = 360 (Table 1, 1–5 scale, M ± SD)",
+              )}
+            </h3>
+            <div className="pj-table-wrap" role="region" aria-labelledby="pj-index-caption" tabIndex={0}>
+              <table className="pj-table pj-compare" aria-labelledby="pj-index-caption">
+                <thead>
+                  <tr>
+                    <th scope="col">{tr("Tiêu chí", "Criterion")}</th>
+                    <th scope="col">{tr("Trước", "Before")}</th>
+                    <th scope="col">{tr("Sau", "After")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {INDEX_TABLE.map((row) => (
+                    <tr key={row.name[0]}>
+                      <th scope="row">{pair(row.name)}</th>
+                      <td>{msd(row.before)}</td>
+                      <td className="pj-after">{msd(row.after)}</td>
+                    </tr>
+                  ))}
+                  <tr className="pj-total">
+                    <th scope="row">{tr("Điểm trung bình chung", "Overall mean")}</th>
+                    <td>{msd([REPORTED.before, INDEX_SD.before])}</td>
+                    <td className="pj-after">{msd([REPORTED.after, INDEX_SD.after])}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p className="pj-table-note">
+              {tr(
+                `T-test ghép cặp: p < ${fmt(0.001, 3)} ở cả 5 tiêu chí; điểm chung t = ${fmt(INDEX_SD.t, 1)}.`,
+                `Paired t-test: p < ${fmt(0.001, 3)} for all 5 criteria; overall t = ${fmt(INDEX_SD.t, 1)}.`,
+              )}
+            </p>
+          </div>
+        </div>
         <ul className="pj-caveats">
           <li>
             <Scale size={15} aria-hidden="true" />
@@ -194,6 +597,13 @@ export default function ProjectPage() {
             {tr(
               "Đây không phải dữ liệu thu từ website. Dữ liệu mới trên website nằm riêng trên thiết bị của từng học sinh và không được gộp vào các con số này.",
               "This is not data collected by the website. New website data stays on each student's device and is not merged into these figures.",
+            )}
+          </li>
+          <li>
+            <TriangleAlert size={15} aria-hidden="true" />
+            {tr(
+              "Báo cáo tự nêu hạn chế: thiết kế một nhóm, chưa có nhóm đối chứng độc lập; chưa phân tích theo khối lớp hay giới tính; dữ liệu tự báo cáo có thể bị thiên lệch theo mong muốn xã hội; 7 tuần chưa đủ để biết kết quả có bền qua nhiều học kỳ.",
+              "Limitations the report states: a one-group design without an independent control group; no breakdown by grade or gender; self-reported data may carry social-desirability bias; 7 weeks is too short to know whether the results last across terms.",
             )}
           </li>
           <li>
@@ -333,6 +743,7 @@ export default function ProjectPage() {
           <h2><ShieldCheck size={19} /> {tr("Bảo vệ quyền riêng tư", "Privacy protections")}</h2>
           <ul>
             <li>{tr("Tham gia tự nguyện, có hộp đồng ý; rút lui và xóa toàn bộ bất cứ lúc nào.", "Voluntary, with an explicit consent box; withdraw and delete everything any time.")}</li>
+            <li>{tr("Chỉ tham gia khi cha mẹ hoặc người giám hộ đã ký Phiếu đồng ý (Phiếu IVd), như báo cáo yêu cầu.", "Students join only once a parent or guardian has signed the consent form (Phiếu IVd), as the report requires.")}</li>
             <li>{tr("Mã tham gia ngẫu nhiên (FB-XXXXXX) thay cho tên thật.", "A random participant code (FB-XXXXXX) replaces the real name.")}</li>
             <li>{tr("Số điện thoại, email trong ghi chú được ẩn khi xuất tệp và khi gửi cho AI.", "Phone numbers and emails in notes are hidden in exports and AI requests.")}</li>
             <li>{tr("Mỗi bản ghi lưu phiên bản công cụ để phân biệt kết quả giữa các phiên bản.", "Each record stores the tool version so results from different versions stay distinguishable.")}</li>

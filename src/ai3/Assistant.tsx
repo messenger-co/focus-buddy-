@@ -30,15 +30,21 @@ const Companion = lazy(() => import("../components/Companion"));
 export default function Assistant({
   configured,
   profile,
+  plannerOnly = false,
 }: {
   configured: boolean;
   profile: Profile;
+  /**
+   * Keep only the use the report gives the chatbot ("Cứu trợ tập trung"):
+   * planning and breaking study tasks down. The other modes are a beta feature.
+   */
+  plannerOnly?: boolean;
 }) {
   const lang: Language = document.documentElement.lang.startsWith("en")
     ? "en"
     : "vi";
   const t = (vi: string, en: string) => (lang === "vi" ? vi : en);
-  const [mode, setMode] = useState<StudyMode>("tutor"),
+  const [mode, setMode] = useState<StudyMode>(plannerOnly ? "planner" : "tutor"),
     [turns, setTurns] = useState<Turn[]>(readHistory),
     [save, setSave] = useState(keepsHistory);
   const [input, setInput] = useState(""),
@@ -377,26 +383,33 @@ export default function Assistant({
         </div>
       </header>
       <div className="ai-options">
-        <label className="ai-mode">
-          {t("Chế độ học", "Learning mode")}
-          <span>
-            <select
-              value={mode}
-              disabled={busy}
-              onChange={(e) => {
-                setMode(e.target.value as StudyMode);
-                setNotice("");
-              }}
-            >
-              {(Object.keys(modes) as StudyMode[]).map((id) => (
-                <option key={id} value={id}>
-                  {modes[id][lang]}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={15} />
-          </span>
-        </label>
+        {plannerOnly ? (
+          <p className="ai-mode ai-mode-fixed">
+            {t("Chế độ học", "Learning mode")}
+            <strong>{modes.planner[lang]}</strong>
+          </p>
+        ) : (
+          <label className="ai-mode">
+            {t("Chế độ học", "Learning mode")}
+            <span>
+              <select
+                value={mode}
+                disabled={busy}
+                onChange={(e) => {
+                  setMode(e.target.value as StudyMode);
+                  setNotice("");
+                }}
+              >
+                {(Object.keys(modes) as StudyMode[]).map((id) => (
+                  <option key={id} value={id}>
+                    {modes[id][lang]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={15} />
+            </span>
+          </label>
+        )}
         <label className="ai-history">
           <input
             type="checkbox"

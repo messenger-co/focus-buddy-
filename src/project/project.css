@@ -194,6 +194,217 @@
   color: var(--highlight, #2f6b47);
 }
 
+/* Study design: facts, five-step timeline */
+.pj-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 0 0 18px;
+}
+.pj-facts div {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.pj-facts dt {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 750;
+}
+.pj-facts dd {
+  margin: 3px 0 0;
+  color: var(--subtext);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pj-section .pj-subhead {
+  margin-bottom: 10px;
+  font-size: 15px;
+}
+.pj-timeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pj-timeline li {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--raised, var(--panel));
+}
+.pj-date {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--study-mid);
+  color: var(--study-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pj-timeline h4 {
+  margin: 8px 0 4px;
+  color: var(--text);
+  font-size: 14.5px;
+}
+.pj-timeline p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.pj-section .pj-timeline + .pj-note {
+  margin-top: 14px;
+}
+
+/* Four solutions: what the report found and where the app offers it */
+.pj-solutions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* A column: the "in the app" line and the button sit at the bottom of every card. */
+.pj-solution {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--raised, var(--panel));
+}
+.pj-solution-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pj-solution h3 {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.pj-solution-kicker {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--highlight, #2f6b47);
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pj-solution > p {
+  margin: 0;
+  font-size: 14px;
+}
+.pj-results {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--line);
+  border-radius: 12px;
+}
+.pj-results strong {
+  color: var(--text);
+  font-size: 12.5px;
+}
+.pj-results ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 18px;
+}
+.pj-section .pj-results li {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.pj-results small {
+  color: var(--subtext);
+  font-size: 12px;
+}
+.pj-section .pj-in-app {
+  margin-top: auto;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.pj-solution .button {
+  align-self: flex-start;
+  font-size: 13px;
+}
+
+/* Reported before/after tables */
+.pj-tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin: 0 0 14px;
+}
+.pj-table-block {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.pj-table-block .pj-table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+.pj-section .pj-caption {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+/* Selectors repeat .pj-table so they outrank the rules-table styles further down. */
+.pj-table.pj-compare tbody th {
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+}
+.pj-table.pj-compare thead th:not(:first-child),
+.pj-table.pj-compare td,
+.pj-table.pj-compare td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.pj-table.pj-compare td.pj-after,
+.pj-table.pj-compare td.pj-after:last-child {
+  font-weight: 750;
+}
+.pj-table.pj-compare td[rowspan] {
+  vertical-align: middle;
+  border-left: 1px solid var(--line);
+}
+.pj-table.pj-compare tr:last-child th {
+  border-bottom: 0;
+}
+.pj-table.pj-compare tr.pj-total th,
+.pj-table.pj-compare tr.pj-total td,
+.pj-table.pj-compare tr.pj-total td:last-child {
+  border-top: 2px solid var(--line);
+  font-weight: 750;
+}
+.pj-section .pj-table-note {
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
 /* Five stages + poster */
 .pj-split {
   display: grid;
@@ -614,13 +825,23 @@
     var(--panel);
 }
 
+@media (max-width: 1100px) {
+  .pj-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pj-tables {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 900px) {
   .pj-hero,
   .pj-problem,
   .pj-split,
   .pj-demo-grid,
   .pj-two,
-  .pj-cols {
+  .pj-cols,
+  .pj-facts,
+  .pj-solutions {
     grid-template-columns: 1fr;
   }
   .pj-hero-media {
@@ -650,6 +871,13 @@
 @media (max-width: 560px) {
   .pj-section {
     padding: 16px;
+  }
+  .pj-timeline {
+    grid-template-columns: 1fr;
+  }
+  /* Long row labels wrap; the numbers stay on one line. */
+  .pj-compare tbody th {
+    min-width: 9em;
   }
   .pj-figures {
     grid-template-columns: 1fr 1fr;

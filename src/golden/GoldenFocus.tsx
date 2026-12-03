@@ -30,6 +30,7 @@ import { vietnamDay, type FocusSession, type useBuddy } from "../state";
 import { clockText, elapsedMs, faceMs, MINUTE } from "../focus3/model";
 import { english, tr } from "../foundation/language";
 import { useDialogFocus } from "../foundation/useDialogFocus";
+import { useBeta } from "../foundation/beta";
 import { campaignUrl } from "../foundation/campaignMedia";
 import { Answer } from "../ai3/Answer";
 import { COMPLETIONS } from "../research/Journal7";
@@ -167,6 +168,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   const active = sessions.find((s) => s.status === "active");
   const golden = active?.task_id?.startsWith(GOLDEN_PREFIX) ? active : undefined;
   const otherActive = active && !golden ? active : undefined;
+  const freeTimer = useBeta().focusTimer;
   const ended = flow.sessionId ? sessions.find((s) => s.id === flow.sessionId && s.status !== "active") : undefined;
 
   // Keep the stage in step with the timer, which lives in the app's progress.
@@ -590,9 +592,25 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       {otherActive && (
         <p className="inline-notice" role="status">
           {tr("Em đang có một phiên tập trung khác.", "You already have another focus session running.")}{" "}
-          <Link className="inline-link" to="/tap-trung">
-            {tr("Mở Giờ tập trung", "Open the focus timer")}
-          </Link>
+          {freeTimer ? (
+            <Link className="inline-link" to="/tap-trung">
+              {tr("Mở Giờ tập trung", "Open the focus timer")}
+            </Link>
+          ) : (
+            // The free timer is a beta page that is switched off, so offer to end the session here.
+            <button
+              type="button"
+              className="inline-link"
+              disabled={buddy.loading}
+              onClick={() => {
+                void buddy.cancelFocus().catch((reason: unknown) =>
+                  setNotice(reason instanceof Error ? reason.message : String(reason)),
+                );
+              }}
+            >
+              {tr("Kết thúc phiên đó", "End that session")}
+            </button>
+          )}
         </p>
       )}
       {notice && (

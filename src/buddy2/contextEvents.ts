@@ -207,6 +207,20 @@ export function describeRoute(pathname: string): RouteMeta {
       labelEn: "Project Overview",
     };
   }
+  if (pathname.startsWith("/popcorn-detox")) {
+    return {
+      route: "/popcorn-detox",
+      labelVi: "Chiến dịch Popcorn Brain Detox",
+      labelEn: "Popcorn Brain Detox Campaign",
+    };
+  }
+  if (pathname.startsWith("/ba-nha-dong-hanh")) {
+    return {
+      route: "/ba-nha-dong-hanh",
+      labelVi: "Ba nhà đồng hành",
+      labelEn: "Three Homes Together",
+    };
+  }
   if (pathname.startsWith("/thao-luan")) {
     return { route: "/thao-luan", labelVi: "Phòng thảo luận", labelEn: "Discussion Hub" };
   }

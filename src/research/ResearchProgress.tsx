@@ -1,7 +1,19 @@
 import { Link } from "react-router-dom";
 import { Info } from "lucide-react";
 import { locale, tr } from "../foundation/language";
-import { changes, goldenSeries, goldenStats, indexSeries, PURPOSE_ORDER, usageByDay, usageTotals } from "./analysis";
+import {
+  changes,
+  goldenSeries,
+  goldenStats,
+  goldenWeekly,
+  indexSeries,
+  journalVsTool,
+  PURPOSE_ORDER,
+  usageByDay,
+  usageTotals,
+  type GoldenWeek,
+  type ToolDay,
+} from "./analysis";
 import { Dumbbell, LineChart, StackedColumns, StatTile } from "./charts";
 import { PURPOSES } from "./Journal7";
 import { CRITERIA, type ResearchData } from "./store";
@@ -18,8 +30,10 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
   const totals = usageTotals(days);
   const golden = goldenStats(data);
   const sessions = goldenSeries(data);
+  const weeks = goldenWeekly(data);
+  const toolDays = journalVsTool(data).filter((d) => d.tool !== null);
   const distractionTicks = ticksTo(Math.max(5, ...sessions.map((s) => s.distractions)));
-  if (!series.length && !totals.total && !golden)
+  if (!series.length && !totals.total && !golden && !toolDays.length)
     return (
       <p className="muted">
         {tr(
@@ -206,6 +220,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
               formula={tr("Tổng điểm tự chấm ÷ số phiên", "Sum of ratings ÷ sessions")}
             />
           </div>
+          <WeeklyTable weeks={weeks} />
           {sessions.length >= 2 && (
             <>
               <h4>{tr("Số lần xao nhãng mỗi phiên (tự báo cáo)", "Distractions per session (self-report)")}</h4>
@@ -229,6 +244,111 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
           )}
         </div>
       )}
+
+      {toolDays.length > 0 && <ToolCompare days={toolDays} />}
+    </div>
+  );
+}
+
+/** The report's Table 2 indicators, computed week by week for this student. */
+function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
+  if (!weeks.length) return null;
+  const rated = weeks.filter((w) => w.distractionRate !== null);
+  return (
+    <>
+      <h4>{tr("Theo tuần: chỉ số vận hành của Chatbot", "By week: chatbot indicators")}</h4>
+      <p className="pb-formula">
+        {tr(
+          "Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Phiên trọn vẹn = đủ 20 phút đồng hồ, không dừng sớm và báo 0 lần xao nhãng. Tỷ lệ xao nhãng = số phiên báo ít nhất 1 lần xao nhãng ÷ số phiên trong tuần × 100%. Phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.",
+          "Week 1 starts on the day of the first session. Full session = the whole 20 timer minutes, not ended early, 0 distractions reported. Distraction rate = sessions reporting at least 1 distraction ÷ sessions that week × 100%. Average minutes = total timer minutes ÷ sessions.",
+        )}
+      </p>
+      <div className="dcs-table-wrap" tabIndex={0}>
+        <table className="dcs-table">
+          <caption className="sr-only">{tr("Chỉ số các phiên theo tuần", "Session indicators by week")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{tr("Tuần", "Week")}</th>
+              <th scope="col">{tr("Số phiên", "Sessions")}</th>
+              <th scope="col">{tr("Trọn vẹn", "Full")}</th>
+              <th scope="col">{tr("Có xao nhãng", "With distractions")}</th>
+              <th scope="col">{tr("Tỷ lệ xao nhãng", "Distraction rate")}</th>
+              <th scope="col">{tr("Phút trung bình", "Average minutes")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {weeks.map((w) => (
+              <tr key={w.week}>
+                <td>
+                  {tr(`Tuần ${w.week}`, `Week ${w.week}`)} <small className="muted">({dm(w.from)}–{dm(w.to)})</small>
+                </td>
+                <td>{w.sessions}</td>
+                <td>{w.full}</td>
+                <td>{w.distracted}</td>
+                <td>{w.distractionRate === null ? "—" : `${num(w.distractionRate)}%`}</td>
+                <td>{w.avgFocusedMinutes === null ? "—" : num(w.avgFocusedMinutes)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rated.length >= 2 && (
+        <LineChart
+          label={tr(
+            `Tỷ lệ xao nhãng theo tuần, từ ${num(rated[0].distractionRate!)}% (tuần ${rated[0].week}) đến ${num(rated[rated.length - 1].distractionRate!)}% (tuần ${rated[rated.length - 1].week})`,
+            `Weekly distraction rate, from ${num(rated[0].distractionRate!)}% (week ${rated[0].week}) to ${num(rated[rated.length - 1].distractionRate!)}% (week ${rated[rated.length - 1].week})`,
+          )}
+          min={0}
+          max={100}
+          ticks={[0, 25, 50, 75, 100]}
+          height={180}
+          format={(v) => `${num(v)}%`}
+          points={rated.map((w) => ({
+            key: `w${w.week}`,
+            x: tr(`T${w.week}`, `W${w.week}`),
+            value: w.distractionRate!,
+            detail: tr(`Tuần ${w.week} · ${w.sessions} phiên`, `Week ${w.week} · ${w.sessions} sessions`),
+          }))}
+        />
+      )}
+    </>
+  );
+}
+
+/** Solution 4, step 5: journal minutes checked against a screen-time tool. */
+function ToolCompare({ days }: { days: ToolDay[] }) {
+  return (
+    <div className="pb-block">
+      <h3>{tr("Đối chiếu nhật ký với công cụ quản lý thời gian màn hình", "Journal vs screen-time tool")}</h3>
+      <p className="pb-formula">
+        {tr(
+          "Chênh lệch = phút công cụ ghi nhận − phút em tự ghi trong nhật ký. Chênh lệch lớn cho thấy còn những lần dùng thiết bị chưa được ghi lại.",
+          "Gap = tool minutes − minutes you logged in the journal. A large gap means some device use was not logged.",
+        )}
+      </p>
+      <div className="dcs-table-wrap" tabIndex={0}>
+        <table className="dcs-table">
+          <caption className="sr-only">{tr("Phút theo nhật ký và theo công cụ", "Journal and tool minutes")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{tr("Ngày", "Day")}</th>
+              <th scope="col">{tr("Nhật ký (phút)", "Journal (min)")}</th>
+              <th scope="col">{tr("Công cụ (phút)", "Tool (min)")}</th>
+              <th scope="col">{tr("Chênh lệch", "Gap")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {days.map((d) => (
+              <tr key={d.day}>
+                <td>{d.day}</td>
+                <td>{d.logged}</td>
+                <td>{d.tool}</td>
+                <td>{signed(d.tool! - d.logged)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

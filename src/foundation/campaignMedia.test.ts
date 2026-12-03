@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { CAMPAIGN_MEDIA, campaignUrl, getCampaignAsset } from "./campaignMedia";
 
 describe("campaignMedia catalog", () => {
-  it("registers all 15 unique student and Popcorn Brain campaign assets", () => {
-    expect(CAMPAIGN_MEDIA).toHaveLength(15);
+  it("registers all 17 unique student and Popcorn Brain campaign assets", () => {
+    expect(CAMPAIGN_MEDIA).toHaveLength(17);
     const ids = new Set(CAMPAIGN_MEDIA.map((item) => item.id));
     const files = new Set(CAMPAIGN_MEDIA.map((item) => item.file));
-    expect(ids.size).toBe(15);
-    expect(files.size).toBe(15);
+    expect(ids.size).toBe(17);
+    expect(files.size).toBe(17);
   });
 
   it("builds base-path-safe asset URLs for localhost and GitHub Pages", () => {

@@ -20,6 +20,14 @@ import {
   type BuddyExpression,
 } from "./stateMachine";
 import type { LocalCoachingAction } from "./contextEvents";
+import { betaForPath, readBeta } from "../foundation/beta";
+
+/** Pages of beta features that are switched off are never offered as an action. */
+function availableRoute(route: string | undefined): string | undefined {
+  if (!route) return undefined;
+  const feature = betaForPath(route);
+  return feature && !readBeta()[feature.id] ? undefined : route;
+}
 
 export const BUDDY_COACH_MODEL = "openai/gpt-oss-120b";
 export const BUDDY_FALLBACK_MODEL = "openai/gpt-oss-20b";
@@ -305,10 +313,11 @@ export function parseStructuredCoachResponse(
   if (obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)) {
     const a = obj.action as Record<string, unknown>;
     const label = typeof a.label === "string" ? a.label.trim().slice(0, 36) : "";
-    const route =
+    const route = availableRoute(
       typeof a.route === "string" && /^\/[a-z0-9/-]{0,38}$/.test(a.route)
         ? a.route
-        : undefined;
+        : undefined,
+    );
     const kind =
       a.kind === "navigate" ||
       a.kind === "open-chat" ||
@@ -318,7 +327,8 @@ export function parseStructuredCoachResponse(
         : route
           ? "navigate"
           : undefined;
-    if (label && kind) {
+    // A "navigate" action without a usable route would be a dead button.
+    if (label && kind && (kind !== "navigate" || route)) {
       action = { label, route, kind };
       if (
         typeof obj.animation !== "string" &&
@@ -439,7 +449,7 @@ export function offlineCoachReply(
     };
   }
 
-  if (/(nhạc|music|âm thanh|lofi|mưa|rain)/i.test(q)) {
+  if (/(nhạc|music|âm thanh|lofi|mưa|rain)/i.test(q) && availableRoute("/am-nhac")) {
     return {
       expression: "happy",
       animation: "pointing",
@@ -529,8 +539,8 @@ export async function askBuddyCoach(
     };
   }
 
-  // Never consume AI quota on the secret easter egg trigger.
-  if (isSecretTrigger(question)) {
+  // Never consume AI quota on the secret easter egg trigger (a beta feature).
+  if (readBeta().easterEggs && isSecretTrigger(question)) {
     return {
       expression: "scared",
       animation: "idle",

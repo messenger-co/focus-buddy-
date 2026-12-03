@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -98,10 +99,10 @@ import {
 import {
   Palette,
   Box as BoxIcon,
-  GraduationCap,
+  Megaphone,
   Microscope,
   Presentation,
-  UserRound,
+  Users,
 } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
@@ -138,6 +139,9 @@ import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
 import { russianShortcut } from "./easterEgg/russianShortcut";
+import { BETA_FEATURES, useBeta, type BetaFlags } from "./foundation/beta";
+import { BetaGate, BetaSettings } from "./foundation/BetaControls";
+import ResearchHome from "./research/ResearchHome";
 const FloatingBuddy = lazy(() => import("./buddy2/FloatingBuddy"));
 const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
@@ -152,6 +156,8 @@ const RussianEgg = lazy(() => import("./easterEgg/RussianEgg"));
 const ResearchPage = lazy(() => import("./research/ResearchPage"));
 const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
 const ProjectPage = lazy(() => import("./project/ProjectPage"));
+const DetoxPage = lazy(() => import("./campaign/DetoxPage"));
+const FamilyPage = lazy(() => import("./family/FamilyPage"));
 type Buddy = ReturnType<typeof useBuddy>;
 const navItems: NavItem[] = [
   { to: "/", icon: Home, label: "Góc của bạn", hint: "Tổng quan hôm nay" },
@@ -191,6 +197,18 @@ const navItems: NavItem[] = [
     icon: Puzzle,
     label: "20 phút thử thách",
     hint: "Tình huống của nhóm nghiên cứu",
+  },
+  {
+    to: "/popcorn-detox",
+    icon: Leaf,
+    label: "Popcorn Brain Detox",
+    hint: "Thử thách 24 giờ và nhật ký đọc sâu",
+  },
+  {
+    to: "/ba-nha-dong-hanh",
+    icon: Users,
+    label: "Ba nhà đồng hành",
+    hint: "Quy tắc gia đình số, cam kết, công cụ",
   },
   {
     to: "/ban-dong-hanh",
@@ -236,35 +254,35 @@ const navItems: NavItem[] = [
   },
 ];
 const navPage = (to: string) => navItems.find((item) => item.to === to)!;
-/** Primary navigation: two direct links, then four grouped menus. */
-const navEntries: NavEntry[] = [
-  navPage("/"),
-  navPage("/tap-trung-vang"),
-  {
-    id: "focus",
-    icon: Target,
-    label: "Tập trung",
-    items: ["/tap-trung", "/thu-thach", "/tro-choi", "/am-nhac"].map(navPage),
-  },
-  {
-    id: "learn",
-    icon: GraduationCap,
-    label: "Học tập",
-    items: ["/nhiem-vu", "/thao-luan", "/the-gioi-3d"].map(navPage),
-  },
-  {
-    id: "me",
-    icon: UserRound,
-    label: "Cá nhân",
-    items: ["/ban-dong-hanh", "/hanh-trinh", "/giao-dien"].map(navPage),
-  },
-  {
-    id: "research",
-    icon: Microscope,
-    label: "Nghiên cứu",
-    items: ["/nghien-cuu", "/gioi-thieu-du-an"].map(navPage),
-  },
-];
+/**
+ * Primary navigation, built around the report's four solutions: two direct
+ * links, the solution pages, the research pages and, only when a beta
+ * feature is switched on in Settings, a "Beta" menu with its pages.
+ */
+function navEntriesFor(beta: BetaFlags): NavEntry[] {
+  const betaPages = BETA_FEATURES.filter((f) => f.route && beta[f.id]).map((f) =>
+    navPage(f.route!),
+  );
+  return [
+    navPage("/"),
+    navPage("/tap-trung-vang"),
+    {
+      id: "solutions",
+      icon: Megaphone,
+      label: "Giải pháp",
+      items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"].map(navPage),
+    },
+    {
+      id: "research",
+      icon: Microscope,
+      label: "Nghiên cứu",
+      items: ["/nghien-cuu", "/gioi-thieu-du-an"].map(navPage),
+    },
+    ...(betaPages.length
+      ? [{ id: "beta", icon: FlaskConical, label: "Tính năng beta", items: betaPages }]
+      : []),
+  ];
+}
 const number = (n: number) => n.toLocaleString(locale);
 const today = () => vietnamDay();
 function useNow(ticking: boolean) {
@@ -387,6 +405,8 @@ function Modal({
 }
 function App() {
   const buddy = useBuddy();
+  const beta = useBeta();
+  const navEntries = useMemo(() => navEntriesFor(beta), [beta]);
   const appearance = useAppearance();
   const dark = isDarkTheme(buddy.progress.profile.theme);
   const lastLightTheme = useRef<ThemeId>("meadow");
@@ -411,6 +431,8 @@ function App() {
   const [chat, setChat] = useState(false);
   const [russianEgg, setRussianEgg] = useState(false);
   useEffect(() => {
+    // A beta feature: the shortcut does nothing unless Easter eggs are on.
+    if (!beta.easterEggs) return;
     const handler = (event: KeyboardEvent) => {
       if (!russianShortcut(event)) return;
       event.preventDefault();
@@ -420,7 +442,7 @@ function App() {
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, []);
+  }, [beta.easterEggs]);
   const [sleepy, setSleepy] = useState(false);
   const [toast, setToast] = useState("");
   const [busy, setBusy] = useState(false);
@@ -448,11 +470,19 @@ function App() {
     (s) => s.status === "cancelled",
   ).length;
   const completedTasksCount = buddy.progress.completed_exercises.length;
+  const goldenActive = Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX));
   const buddySuppressed =
-    Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX)) ||
+    goldenActive ||
     (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage) ||
     russianEgg;
   const rest = latestBreak(buddy.progress.focus_sessions);
+  // Where the masthead clock leads: a golden session has its own page; other
+  // sessions and breaks belong to the free timer, which is a beta page.
+  const sessionPage = goldenActive
+    ? "/tap-trung-vang"
+    : (active || rest) && beta.focusTimer
+      ? "/tap-trung"
+      : null;
   const now = useNow(
     Boolean(
       (active && !active.paused_at) ||
@@ -767,9 +797,9 @@ function App() {
                   </NavLink>
                 </div>
                 <div className="topbar-right masthead-tools">
-                  {(active || rest) && location.pathname !== "/tap-trung" && (
+                  {sessionPage && location.pathname !== sessionPage && (
                     <NavLink
-                      to="/tap-trung"
+                      to={sessionPage}
                       className="session-return"
                       aria-label={active ? "Quay về phiên học" : "Quay về giờ nghỉ"}
                     >
@@ -849,7 +879,11 @@ function App() {
                     </span>
                     <span className="masthead-account-meta">
                       <strong>{displayName(buddy.progress.profile.display_name)}</strong>
-                      <small>Cấp {buddy.progress.profile.level}</small>
+                      <small>
+                        {beta.gamifiedHome
+                          ? `Cấp ${buddy.progress.profile.level}`
+                          : tr("Cài đặt", "Settings")}
+                      </small>
                     </span>
                     <Settings size={14} className="masthead-account-gear" aria-hidden="true" />
                   </button>
@@ -892,6 +926,7 @@ function App() {
                 <Route
                   path="/tap-trung"
                   element={
+                    <BetaGate id="focusTimer" openSettings={openSettings}>
                     <FocusPage
                       buddy={buddy}
                       now={now}
@@ -910,15 +945,21 @@ function App() {
                         )
                       }
                     />
+                    </BetaGate>
                   }
                 />
                 <Route
                   path="/nhiem-vu"
-                  element={<MissionsPage buddy={buddy} busy={busy} />}
+                  element={
+                    <BetaGate id="missions" openSettings={openSettings}>
+                      <MissionsPage buddy={buddy} busy={busy} />
+                    </BetaGate>
+                  }
                 />
                 <Route
                   path="/ban-dong-hanh"
                   element={
+                    <BetaGate id="companion" openSettings={openSettings}>
                     <Suspense
                       fallback={
                         <div className="inline-notice">
@@ -937,14 +978,16 @@ function App() {
                         }
                       />
                     </Suspense>
+                    </BetaGate>
                   }
                 />
                 <Route
                   path="/tro-choi/:slug?"
                   element={
+                    <BetaGate id="games" openSettings={openSettings}>
                     <Suspense fallback={<p>Đang mở trò chơi…</p>}>
                       <>
-                        {rest && (
+                        {rest && beta.focusTimer && (
                           <NavLink className="f3-break-banner" to="/tap-trung">
                             <Clock3 size={17} />
                             {restLeft > 0
@@ -966,6 +1009,7 @@ function App() {
                         />
                       </>
                     </Suspense>
+                    </BetaGate>
                   }
                 />
                 <Route
@@ -979,17 +1023,21 @@ function App() {
                 <Route
                   path="/am-nhac"
                   element={
-                    <Suspense fallback={<p>Đang mở góc âm nhạc…</p>}>
-                      <Music />
-                    </Suspense>
+                    <BetaGate id="music" openSettings={openSettings}>
+                      <Suspense fallback={<p>Đang mở góc âm nhạc…</p>}>
+                        <Music />
+                      </Suspense>
+                    </BetaGate>
                   }
                 />
                 <Route
                   path="/thao-luan"
                   element={
-                    <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
-                      <Discussion openAccount={() => setSettings(true)} />
-                    </Suspense>
+                    <BetaGate id="discussion" openSettings={openSettings}>
+                      <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
+                        <Discussion openAccount={() => setSettings(true)} />
+                      </Suspense>
+                    </BetaGate>
                   }
                 />
                 <Route
@@ -1017,12 +1065,33 @@ function App() {
                   }
                 />
                 <Route
+                  path="/popcorn-detox"
+                  element={
+                    <Suspense fallback={<p>Đang mở chiến dịch Popcorn Brain Detox…</p>}>
+                      <DetoxPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/ba-nha-dong-hanh"
+                  element={
+                    <Suspense fallback={<p>Đang mở mô hình Ba nhà đồng hành…</p>}>
+                      <FamilyPage openChat={() => setChat(true)} />
+                    </Suspense>
+                  }
+                />
+                <Route
                   path="/hanh-trinh"
-                  element={<ProgressPage buddy={buddy} now={now} />}
+                  element={
+                    <BetaGate id="journey" openSettings={openSettings}>
+                      <ProgressPage buddy={buddy} now={now} />
+                    </BetaGate>
+                  }
                 />
                 <Route
                   path="/giao-dien"
                   element={
+                    <BetaGate id="themeStudio" openSettings={openSettings}>
                     <Suspense fallback={<p>Đang tải giao diện…</p>}>
                       <ThemeStudio
                         theme={buddy.progress.profile.theme}
@@ -1036,14 +1105,17 @@ function App() {
                         }
                       />
                     </Suspense>
+                    </BetaGate>
                   }
                 />
                 <Route
                   path="/the-gioi-3d/*"
                   element={
-                    <Suspense fallback={<p>Đang mở phòng học…</p>}>
-                      <World profile={buddy.progress.profile} />
-                    </Suspense>
+                    <BetaGate id="world3d" openSettings={openSettings}>
+                      <Suspense fallback={<p>Đang mở phòng học…</p>}>
+                        <World profile={buddy.progress.profile} />
+                      </Suspense>
+                    </BetaGate>
                   }
                 />
                 <Route
@@ -1098,15 +1170,22 @@ function App() {
             completedTasksCount={completedTasksCount}
             cancelledSessionsCount={cancelledSessionsCount}
             onOpenMainChat={() => setChat(true)}
+            easterEggs={beta.easterEggs}
             reducedMotion={
               appearance.motion === "off" || appearance.motion === "minimal"
             }
           />
         </Suspense>
         {settings && (
-          <SettingsModal buddy={buddy} close={() => setSettings(false)} />
+          <SettingsModal buddy={buddy} beta={beta} close={() => setSettings(false)} />
         )}
-        {chat && <ChatModal buddy={buddy} close={() => setChat(false)} />}
+        {chat && (
+          <ChatModal
+            buddy={buddy}
+            plannerOnly={!beta.tutorModes}
+            close={() => setChat(false)}
+          />
+        )}
         {russianEgg && (
           <Suspense
             fallback={
@@ -1144,17 +1223,7 @@ function PageTitle({
     </div>
   );
 }
-function Dashboard({
-  buddy,
-  now,
-  sleepy,
-  setSleepy,
-  busy,
-  start,
-  checkIn,
-  remaining,
-  openChat,
-}: {
+type HomeProps = {
   buddy: Buddy;
   now: number;
   sleepy: boolean;
@@ -1164,7 +1233,45 @@ function Dashboard({
   checkIn: (m: Mood) => void;
   remaining: number;
   openChat: () => void;
-}) {
+};
+/**
+ * The home page follows the research: survey and the four solutions. The
+ * earlier gamified home is a beta feature that can be switched on in Settings.
+ */
+function Dashboard(props: HomeProps) {
+  const beta = useBeta();
+  const navigate = useNavigate();
+  if (beta.gamifiedHome)
+    return (
+      <GamifiedHome
+        {...props}
+        // Without the free timer (a beta page), focus actions lead to the golden 20 minutes.
+        start={beta.focusTimer ? props.start : () => navigate("/tap-trung-vang")}
+        focusTimer={beta.focusTimer}
+      />
+    );
+  const active = props.buddy.progress.focus_sessions.find((s) => s.status === "active");
+  return (
+    <ResearchHome
+      name={displayName(props.buddy.progress.profile.display_name)}
+      now={props.now}
+      goldenRunning={Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX))}
+      openChat={props.openChat}
+    />
+  );
+}
+function GamifiedHome({
+  buddy,
+  now,
+  sleepy,
+  setSleepy,
+  busy,
+  start,
+  checkIn,
+  remaining,
+  openChat,
+  focusTimer,
+}: HomeProps & { focusTimer: boolean }) {
   const navigate = useNavigate();
   const active = buddy.progress.focus_sessions.find(
     (s) => s.status === "active",
@@ -1259,7 +1366,7 @@ function Dashboard({
     "Cáo Mây";
   const handleSpotlightAction = () => {
     if (spotlight.actionType === "focus") {
-      if (active || rest) navigate("/tap-trung");
+      if (active || rest) navigate(focusTimer ? "/tap-trung" : "/tap-trung-vang");
       else start(plan);
     } else if (spotlight.actionType === "missions") {
       navigate("/nhiem-vu");
@@ -1536,6 +1643,7 @@ function Dashboard({
       />
       <div className="dashboard-grid" data-widgets={visibleWidgets}>
         <div className="dashboard-main">
+          {focusTimer && (
           <section className="focus-hero">
             <div className="hero-copy">
               <span className="hero-label">
@@ -1648,6 +1756,7 @@ function Dashboard({
               <BuddyArt buddy={buddy} sleepy={sleepy} size={190} />
             </StudyNook>
           </section>
+          )}
           <section
             className={`card spotlight-card${spotlight.completed ? " done" : ""}`}
             aria-label={inEnglish ? "Today's spotlight challenge" : "Thử thách hôm nay"}
@@ -2488,7 +2597,15 @@ function DigitalFootprintCheck() {
     </section>
   );
 }
-function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
+function SettingsModal({
+  buddy,
+  beta,
+  close,
+}: {
+  buddy: Buddy;
+  beta: BetaFlags;
+  close: () => void;
+}) {
   const [name, setName] = useState(buddy.progress.profile.display_name);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -2609,7 +2726,7 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
           </p>
         )}
       </section>
-      {buddy.cloudConfigured && (
+      {buddy.cloudConfigured && beta.discussion && (
         <section className="settings-section room-account">
           <h3>Phòng thảo luận & điều hành</h3>
           <p className="muted">
@@ -2694,17 +2811,22 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
         </button>
       </section>
       <LocalBackup/>
+      <BetaSettings />
       <section className="settings-section shortcuts-section">
         <h3>
           <Keyboard size={16} /> Phím tắt hữu ích
         </h3>
         <ul className="shortcuts-list">
-          <li>
-            <kbd>Space</kbd> <span>Bắt đầu hoặc tạm dừng đồng hồ tập trung</span>
-          </li>
-          <li>
-            <kbd>F</kbd> <span>Mở hoặc thoát chế độ toàn màn hình</span>
-          </li>
+          {beta.focusTimer && (
+            <>
+              <li>
+                <kbd>Space</kbd> <span>Bắt đầu hoặc tạm dừng đồng hồ tập trung</span>
+              </li>
+              <li>
+                <kbd>F</kbd> <span>Mở hoặc thoát chế độ toàn màn hình</span>
+              </li>
+            </>
+          )}
           <li>
             <kbd>Esc</kbd> <span>Đóng hộp thoại hoặc trình đơn</span>
           </li>
@@ -2725,13 +2847,27 @@ function SettingsModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
     </Modal>
   );
 }
-function ChatModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
+function ChatModal({
+  buddy,
+  plannerOnly,
+  close,
+}: {
+  buddy: Buddy;
+  /** Only the report's "Cứu trợ tập trung" use: plan and break tasks down. */
+  plannerOnly: boolean;
+  close: () => void;
+}) {
+  const en = document.documentElement.lang.startsWith("en");
   return (
     <Modal
       title={
-        document.documentElement.lang.startsWith("en")
-          ? "Study with Buddy"
-          : "Mình cùng gỡ rối nhé"
+        plannerOnly
+          ? en
+            ? "Focus Rescue: plan and break it down"
+            : "Cứu trợ tập trung: lập kế hoạch, chia nhỏ nhiệm vụ"
+          : en
+            ? "Study with Buddy"
+            : "Mình cùng gỡ rối nhé"
       }
       close={close}
       wide
@@ -2739,6 +2875,7 @@ function ChatModal({ buddy, close }: { buddy: Buddy; close: () => void }) {
       <Assistant
         configured={buddy.apiConfigured}
         profile={buddy.progress.profile}
+        plannerOnly={plannerOnly}
       />
     </Modal>
   );

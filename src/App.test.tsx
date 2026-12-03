@@ -10,6 +10,7 @@ import {
 } from "@testing-library/react";
 import { HashRouter, MemoryRouter } from "react-router-dom";
 import App from "./App";
+import { BETA_IDS, BETA_KEY } from "./foundation/beta";
 import { createDemoProgress, DEMO_STORAGE_KEY } from "./state";
 
 const mount = (path = "/") =>
@@ -19,6 +20,33 @@ const mount = (path = "/") =>
     </MemoryRouter>,
   );
 const saved = () => JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY) || "{}");
+/** Turns every beta feature on, as Settings › BETA FEATURES, NOT FOR DEPLOYMENT would. */
+const enableBeta = () =>
+  localStorage.setItem(
+    BETA_KEY,
+    JSON.stringify(Object.fromEntries(BETA_IDS.map((id) => [id, true]))),
+  );
+const BETA = "Tính năng beta";
+/** Every page link in the main navigation, menus included. */
+const navHrefs = () => {
+  const nav = within(screen.getByRole("navigation", { name: "Điều hướng chính" }));
+  const hrefs = nav.getAllByRole("link").map((link) => link.getAttribute("href"));
+  for (const toggle of nav.getAllByRole("button")) {
+    fireEvent.click(toggle);
+    const menu = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+    hrefs.push(...within(menu).getAllByRole("link").map((link) => link.getAttribute("href")));
+  }
+  return hrefs.sort();
+};
+const RESEARCH_PAGES = [
+  "/",
+  "/tap-trung-vang",
+  "/popcorn-detox",
+  "/thu-thach",
+  "/ba-nha-dong-hanh",
+  "/nghien-cuu",
+  "/gioi-thieu-du-an",
+];
 /** Opens the main-navigation menu that holds a page and returns its link. */
 const navLink = (group: string, name: string) => {
   const nav = within(screen.getByRole("navigation", { name: "Điều hướng chính" }));
@@ -50,40 +78,94 @@ afterEach(() => {
 describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   it("giữ mọi trang trong điều hướng chính, mỗi trang đúng một lần", () => {
     mount("/");
-    const nav = within(screen.getByRole("navigation", { name: "Điều hướng chính" }));
-    const hrefs = nav.getAllByRole("link").map((link) => link.getAttribute("href"));
-    for (const toggle of nav.getAllByRole("button")) {
-      fireEvent.click(toggle);
-      const menu = document.getElementById(toggle.getAttribute("aria-controls")!)!;
-      hrefs.push(...within(menu).getAllByRole("link").map((link) => link.getAttribute("href")));
-    }
-    expect(hrefs.sort()).toEqual(
-      [
-        "/",
-        "/tap-trung",
-        "/tap-trung-vang",
-        "/tro-choi",
-        "/am-nhac",
-        "/nhiem-vu",
-        "/thu-thach",
-        "/ban-dong-hanh",
-        "/thao-luan",
-        "/hanh-trinh",
-        "/nghien-cuu",
-        "/gioi-thieu-du-an",
-        "/the-gioi-3d",
-        "/giao-dien",
-      ].sort(),
-    );
+    // By default only the pages the research needs are in the navigation.
+    expect(navHrefs()).toEqual([...RESEARCH_PAGES].sort());
     expect(
       screen.getByRole("heading", { name: "20 PHÚT TẬP TRUNG VÀNG" }),
     ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: /Bắt đầu 20 phút tập trung vàng/ }).getAttribute("href"),
     ).toBe("/tap-trung-vang");
+    cleanup();
+    // With every beta feature on, their pages appear once, in the beta menu.
+    enableBeta();
+    mount("/");
+    expect(navHrefs()).toEqual(
+      [
+        ...RESEARCH_PAGES,
+        "/tap-trung",
+        "/nhiem-vu",
+        "/tro-choi",
+        "/am-nhac",
+        "/ban-dong-hanh",
+        "/thao-luan",
+        "/hanh-trinh",
+        "/the-gioi-3d",
+        "/giao-dien",
+      ].sort(),
+    );
+  });
+
+  it("mở trang chủ theo đề tài với khảo sát và bốn giải pháp", () => {
+    mount("/");
+    expect(screen.getByRole("heading", { name: "Chào Học sinh," })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Hành trình của em qua bốn giải pháp" }),
+    ).toBeTruthy();
+    const hrefs = ["Làm khảo sát", "Mở chiến dịch", "Mở hồ sơ", "Bắt đầu 20 phút", "Mở mô hình"].map(
+      (name) => screen.getByRole("link", { name }).getAttribute("href"),
+    );
+    expect(hrefs).toEqual([
+      "/nghien-cuu#khao-sat",
+      "/popcorn-detox",
+      "/nghien-cuu",
+      "/tap-trung-vang",
+      "/ba-nha-dong-hanh",
+    ]);
+    // The gamified home (points, mood check-in) is a beta feature.
+    expect(screen.queryByRole("button", { name: /Rất vui/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Bắt đầu tập trung" })).toBeNull();
+  });
+
+  it("giữ tính năng beta tắt sẵn và bật lại trong Cài đặt", async () => {
+    mount("/tro-choi");
+    expect(
+      screen.getByRole("heading", { name: "“Trò chơi tập trung” là tính năng thử nghiệm" }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mở cài đặt" }));
+    const dialog = screen.getByRole("dialog");
+    expect(
+      within(dialog).getByRole("heading", { name: "BETA FEATURES, NOT FOR DEPLOYMENT" }),
+    ).toBeTruthy();
+    const games = within(dialog).getByRole("switch", { name: /Trò chơi tập trung/ });
+    expect((games as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(games);
+    expect(JSON.parse(localStorage.getItem(BETA_KEY)!).games).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(
+      await screen.findByRole("heading", { name: "Trò chơi tập trung" }, { timeout: 5000 }),
+    ).toBeTruthy();
+    expect(navLink(BETA, "Trò chơi tập trung").getAttribute("href")).toBe("/tro-choi");
+  });
+
+  it("chỉ giữ việc lập kế hoạch trong Chatbot khi chế độ gia sư đang tắt", async () => {
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Trò chuyện cùng bạn" }));
+    const dialog = screen.getByRole("dialog", { name: /Cứu trợ tập trung/ });
+    expect(within(dialog).queryByRole("combobox")).toBeNull();
+    expect(within(dialog).getByText("Lập kế hoạch học")).toBeTruthy();
+    fireEvent.change(
+      within(dialog).getByRole("textbox", { name: "Tin nhắn cho bạn đồng hành" }),
+      { target: { value: "Mình hơi mệt" } },
+    );
+    await act(async () =>
+      fireEvent.click(within(dialog).getByRole("button", { name: "Gửi tin nhắn" })),
+    );
+    expect(within(dialog).getByText(/5 phút chọn chủ đề/)).toBeTruthy();
   });
 
   it("mở không cần dịch vụ, điểm danh và lưu bạn đồng hành", async () => {
+    enableBeta();
     mount();
     expect(screen.getByRole("heading", { name: "Chào Học sinh," })).toBeTruthy();
     expect(screen.getByText("Lưu trên thiết bị")).toBeTruthy();
@@ -98,7 +180,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       (screen.getByRole("button", { name: /Rất vui/ }) as HTMLButtonElement)
         .disabled,
     ).toBe(true);
-    fireEvent.click(navLink("Cá nhân", "Bạn đồng hành"));
+    fireEvent.click(navLink(BETA, "Bạn đồng hành"));
     fireEvent.click(
       await screen.findByRole("button", { name: /Mèo Mít/ }, { timeout: 6000 }),
     );
@@ -117,6 +199,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       "focus-buddy-level-v1/hang-bang/2",
       '{"count":2,"seconds":19}',
     );
+    enableBeta();
     window.history.replaceState({}, "", "/focus-buddy-/#/tro-choi/dao-xanh");
     render(
       <HashRouter>
@@ -139,6 +222,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   });
 
   it("chấm bài qua giao diện và chỉ nhận thưởng lần đầu", async () => {
+    enableBeta();
     mount("/nhiem-vu");
     fireEvent.click(
       screen.getByRole("button", { name: /01.*Khám phá quy luật/ }),
@@ -181,6 +265,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
         goal: "Đọc về sao",
       }),
     );
+    enableBeta();
     mount();
     expect(screen.getByRole("heading", { name: "Đọc về sao" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Bắt đầu tập trung" }));
@@ -215,6 +300,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       ends_at: end,
     }));
     localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(data));
+    enableBeta();
     mount("/hanh-trinh");
     expect(screen.getByRole("img", { name: /18 phút/ })).toBeTruthy();
   });
@@ -223,6 +309,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const start = Date.parse("2026-11-17T10:00:00Z");
     vi.setSystemTime(start);
+    enableBeta();
     let app = mount("/tap-trung");
     fireEvent.click(
       screen.getByRole("button", { name: "Bắt đầu phiên tập trung" }),
@@ -245,6 +332,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   });
 
   it("bỏ bảng xếp hạng và ghi rõ câu trả lời soạn sẵn", async () => {
+    enableBeta();
     mount();
     expect(
       screen.queryByRole("link", { name: "Cùng nhau tiến bộ" }),
@@ -264,6 +352,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   });
 
   it("mở và tải lại đường dẫn HashRouter trong thư mục kho GitHub", async () => {
+    enableBeta();
     window.history.replaceState({}, "", "/focus-buddy-/#/ban-dong-hanh");
     let app = render(
       <HashRouter>
@@ -273,7 +362,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     expect(
       await screen.findByRole("heading", { name: "Tùy chỉnh bạn đồng hành" }),
     ).toBeTruthy();
-    expect(navLink("Học tập", "Nhiệm vụ học tập").getAttribute("href")).toBe(
+    expect(navLink(BETA, "Nhiệm vụ học tập").getAttribute("href")).toBe(
       "#/nhiem-vu",
     );
     app.unmount();
@@ -291,6 +380,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   });
 
   it("lưu tên, phụ kiện và khung cảnh mới mà không đổi điểm", async () => {
+    enableBeta();
     let app = mount("/ban-dong-hanh");
     fireEvent.click(await screen.findByRole("button", { name: /Rồng Đậu/ }));
     await waitFor(() => expect(saved().profile.companion).toBe("dragon"));
@@ -324,6 +414,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   }, 15_000);
 
   it("giữ bạn nhỏ yên tĩnh và cho phép chơi một ván trong phiên tập trung", async () => {
+    enableBeta();
     mount("/ban-dong-hanh");
     fireEvent.click(await screen.findByRole("button", { name: "Ôm một cái" }));
     expect(
@@ -334,12 +425,12 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       await screen.findByText("Ngon quá! Mình nạp đầy năng lượng rồi."),
     ).toBeTruthy();
     expect(localStorage.getItem(DEMO_STORAGE_KEY)).toBeNull();
-    fireEvent.click(navLink("Tập trung", "Giờ tập trung"));
+    fireEvent.click(navLink(BETA, "Giờ tập trung"));
     fireEvent.click(
       screen.getByRole("button", { name: "Bắt đầu phiên tập trung" }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
-    fireEvent.click(navLink("Cá nhân", "Bạn đồng hành"));
+    fireEvent.click(navLink(BETA, "Bạn đồng hành"));
     const play = await screen.findByRole("button", { name: "Chơi cùng" });
     expect((play as HTMLButtonElement).disabled).toBe(true);
     expect(

@@ -2404,3 +2404,28 @@ h1 {
 .bar-column {
   color: var(--subtext);
 }
+
+/* Visually hidden but read by screen readers. Global, so table captions and
+   labels stay hidden on every page, not only after the discussion page loads. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* In-page links (/page#section) land below the sticky header instead of under it. */
+main [id] {
+  scroll-margin-top: 124px;
+}
+@media (max-width: 768px) {
+  /* Only the compact masthead stays sticky on phones. */
+  main [id] {
+    scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px));
+  }
+}

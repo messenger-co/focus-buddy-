@@ -10,16 +10,21 @@ import {
 } from "lucide-react";
 import { locale, tr } from "../foundation/language";
 import { campaignUrl } from "../foundation/campaignMedia";
+import { useHashTarget } from "../foundation/useHashTarget";
 import IndexCard from "./IndexCard";
 import Journal7, { COMPLETIONS } from "./Journal7";
 import ResearchProgress from "./ResearchProgress";
+import Survey from "./Survey";
+import { readingStats } from "./analysis";
 import {
+  confirmGuardianForm,
   CRITERIA,
   deleteResearch,
   exportResearchCSV,
   exportResearchJSON,
   grantConsent,
   indexOf,
+  type ResearchData,
 } from "./store";
 import { useResearch } from "./useResearch";
 import "./research.css";
@@ -39,7 +44,9 @@ export function downloadText(name: string, content: string, type: string) {
 
 export default function ResearchPage() {
   const [data, update] = useResearch();
+  useHashTarget();
   const [agreed, setAgreed] = useState(false);
+  const [guardian, setGuardian] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [notice, setNotice] = useState("");
   const date = (iso: string) => new Date(iso).toLocaleString(locale);
@@ -50,13 +57,17 @@ export default function ResearchPage() {
       <header className="research-hero">
         <div>
           <span className="section-kicker">
-            <FlaskConical size={14} /> {tr("NGHIÊN CỨU POPCORN BRAIN · THCS ĐỒNG GIAO", "POPCORN BRAIN STUDY · DONG GIAO SECONDARY")}
+            <FlaskConical size={14} />{" "}
+            {tr(
+              "NGHIÊN CỨU POPCORN BRAIN · THCS ĐỒNG GIAO, TÂY SƠN, QUANG TRUNG",
+              "POPCORN BRAIN STUDY · DONG GIAO, TAY SON, QUANG TRUNG SECONDARY",
+            )}
           </span>
           <h1>{tr("Hồ sơ nghiên cứu của em", "My research record")}</h1>
           <p>
             {tr(
-              "Tự đánh giá Bộ chỉ số Popcorn Brain, ghi Nhật ký Dấu chân số 7 ngày và lưu kết quả các phiên 20 phút tập trung vàng. Dữ liệu chỉ nằm trên thiết bị này.",
-              "Self-assess with the Popcorn Brain index, keep the 7-day Digital Footprint journal and save your Golden 20-minute sessions. Data stays on this device.",
+              "Làm phiếu khảo sát trước và sau tác động, tự đánh giá Bộ chỉ số Popcorn Brain, ghi Nhật ký Dấu chân số 7 ngày và lưu kết quả các phiên 20 phút tập trung vàng. Dữ liệu chỉ nằm trên thiết bị này.",
+              "Answer the before and after surveys, self-assess with the Popcorn Brain index, keep the 7-day Digital Footprint journal and save your Golden 20-minute sessions. Data stays on this device.",
             )}
           </p>
         </div>
@@ -85,6 +96,29 @@ export default function ResearchPage() {
                 "This code replaces your real name. To share data with the research team, send only the exported file below.",
               )}
             </p>
+            {data.consent.guardianFormAt ? (
+              <p className="research-guardian">
+                <ShieldCheck size={14} aria-hidden="true" />{" "}
+                {tr("Đã xác nhận Phiếu đồng ý của cha mẹ (Phiếu IVd) lúc", "Parent consent form (Phiếu IVd) confirmed on")}{" "}
+                {date(data.consent.guardianFormAt)}
+              </p>
+            ) : (
+              <div className="research-guardian missing" role="group" aria-label={tr("Phiếu đồng ý của cha mẹ", "Parent consent form")}>
+                <p>
+                  {tr(
+                    "Theo kế hoạch nghiên cứu, cha mẹ hoặc người giám hộ cần ký Phiếu đồng ý (Phiếu IVd) trước khi em tham gia. Hãy xác nhận khi phiếu đã được ký và nộp cho thầy cô.",
+                    "Under the research plan, a parent or guardian signs the consent form (Phiếu IVd) before you take part. Confirm once the form is signed and handed to your teacher.",
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => update((old) => confirmGuardianForm(old))}
+                >
+                  {tr("Cha mẹ em đã ký Phiếu IVd", "My parent signed Phiếu IVd")}
+                </button>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -92,6 +126,13 @@ export default function ResearchPage() {
               <li><Lock size={14} /> {tr("Chỉ lưu khi em đồng ý, và chỉ trên thiết bị này. Không gửi lên máy chủ.", "Saved only if you agree, and only on this device. Nothing is sent to a server.")}</li>
               <li><Lock size={14} /> {tr("Không cần tên thật: ứng dụng tạo một mã ẩn danh ngẫu nhiên.", "No real name needed: the app creates a random anonymous code.")}</li>
               <li><Lock size={14} /> {tr("Em có thể dừng và xóa toàn bộ dữ liệu bất cứ lúc nào.", "You can stop and delete all data at any time.")}</li>
+              <li>
+                <Lock size={14} />{" "}
+                {tr(
+                  "Nghiên cứu thực hiện theo Điều 4 Thông tư 84/2026/TT-BGDĐT về nghiên cứu trên người chưa thành niên: nhà trường đã xem xét mức độ an toàn và cha mẹ đồng ý bằng văn bản (Phiếu IVd).",
+                  "The study follows Article 4 of Circular 84/2026/TT-BGDĐT on research involving minors: the school reviewed its safety and parents give written consent (Phiếu IVd).",
+                )}
+              </li>
             </ul>
             <label className="research-agree">
               <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
@@ -100,17 +141,40 @@ export default function ResearchPage() {
                 "I have read the above, asked a parent or teacher, and I take part voluntarily.",
               )}
             </label>
+            <label className="research-agree">
+              <input type="checkbox" checked={guardian} onChange={(e) => setGuardian(e.target.checked)} />
+              {tr(
+                "Cha mẹ hoặc người giám hộ của em đã ký Phiếu đồng ý (Phiếu IVd) và nộp cho thầy cô.",
+                "My parent or guardian signed the consent form (Phiếu IVd) and it went to my teacher.",
+              )}
+            </label>
             <button
               type="button"
               className="button primary"
-              disabled={!agreed}
-              onClick={() => update((old) => grantConsent(old))}
+              disabled={!agreed || !guardian}
+              onClick={() => update((old) => grantConsent(old, Date.now(), { guardianForm: true }))}
             >
               {tr("Tham gia hồ sơ nghiên cứu", "Join the research record")}
             </button>
           </>
         )}
       </section>
+
+      {data.consent.granted && (
+        <section className="card research-section" id="khao-sat">
+          <span className="section-kicker">
+            {tr("KHẢO SÁT · TRƯỚC VÀ SAU TÁC ĐỘNG", "SURVEY · BEFORE AND AFTER")}
+          </span>
+          <h2>{tr("Phiếu khảo sát Popcorn Brain", "Popcorn Brain survey")}</h2>
+          <p className="muted">
+            {tr(
+              "Bốn câu hỏi theo phiếu khảo sát trong báo cáo nghiên cứu. Làm Lần 1 khi bắt đầu và Lần 2 khi kết thúc đợt can thiệp, để so sánh sự thay đổi của chính em.",
+              "The four questions from the study's survey. Answer Round 1 at the start and Round 2 at the end of the intervention to compare your own change.",
+            )}
+          </p>
+          <Survey />
+        </section>
+      )}
 
       <section className="card research-section">
         <div className="section-heading">
@@ -159,7 +223,7 @@ export default function ResearchPage() {
       </section>
 
       {data.consent.granted && (
-        <section className="card research-section">
+        <section className="card research-section" id="nhat-ky">
           <span className="section-kicker">{tr("GIAI ĐOẠN 1 · NHẬT KÝ", "STAGE 1 · JOURNAL")}</span>
           <h2>{tr("Nhật ký Dấu chân số 7 ngày", "7-day Digital Footprint journal")}</h2>
           <Journal7 />
@@ -204,6 +268,8 @@ export default function ResearchPage() {
           </p>
         )}
       </section>
+
+      {data.consent.granted && <ActivitySummary data={data} />}
 
       <section className="card research-section">
         <span className="section-kicker">{tr("GIAI ĐOẠN 5 · THEO DÕI TIẾN BỘ", "STAGE 5 · TRACK PROGRESS")}</span>
@@ -257,8 +323,8 @@ export default function ResearchPage() {
               <div role="group" aria-label={tr("Xác nhận xóa", "Confirm deletion")}>
                 <p>
                   {tr(
-                    "Xóa vĩnh viễn mọi lần đánh giá, nhật ký, phiên đã lưu và mã tham gia trên thiết bị này?",
-                    "Permanently delete every saved assessment, journal entry, session and the participant code on this device?",
+                    "Xóa vĩnh viễn mọi phiếu khảo sát, lần đánh giá, nhật ký, phiên, thử thách, phiếu đọc sâu, cam kết đã lưu và mã tham gia trên thiết bị này?",
+                    "Permanently delete every saved survey, assessment, journal entry, session, challenge, reading entry, pledge and the participant code on this device?",
                   )}
                 </p>
                 <div className="button-row">
@@ -284,5 +350,55 @@ export default function ResearchPage() {
       )}
       {notice && <p className="form-success research-notice" role="status">{notice}</p>}
     </div>
+  );
+}
+
+/** Solutions 1 and 4 keep their records here too; the tools live on their own pages. */
+function ActivitySummary({ data }: { data: ResearchData }) {
+  const done = data.detox.filter((c) => c.outcome?.result === "done").length;
+  const recorded = data.detox.filter((c) => c.outcome).length;
+  const open = data.detox.find((c) => !c.outcome);
+  const reading = readingStats(data);
+  const f = data.family;
+  return (
+    <section className="card research-section">
+      <span className="section-kicker">{tr("GIẢI PHÁP 1 VÀ 4 · HOẠT ĐỘNG", "SOLUTIONS 1 AND 4 · ACTIVITIES")}</span>
+      <h2>{tr("Chiến dịch Detox và Ba nhà đồng hành", "Detox campaign and the three-way partnership")}</h2>
+      <ul className="research-activity">
+        <li>
+          <strong>{tr("Thử thách 24 giờ không Bỏng ngô", "24 hours without Popcorn challenge")}</strong>
+          <span>
+            {open
+              ? tr("Đang có một thử thách chưa ghi kết quả.", "One challenge is waiting for its result.")
+              : recorded
+                ? tr(`${done}/${recorded} lần hoàn thành trọn vẹn.`, `${done}/${recorded} fully completed.`)
+                : tr("Chưa đăng ký.", "Not registered yet.")}
+          </span>
+          <Link className="inline-link" to="/popcorn-detox">{tr("Mở", "Open")}</Link>
+        </li>
+        <li>
+          <strong>{tr("Phiếu đọc sâu (Deep Reading Journal)", "Deep Reading Journal")}</strong>
+          <span>
+            {reading
+              ? tr(
+                  `${reading.sessions} lần đọc · trung bình ${reading.avgMinutes} phút liên tục.`,
+                  `${reading.sessions} sessions · ${reading.avgMinutes} continuous minutes on average.`,
+                )
+              : tr("Chưa có phiếu nào.", "No entries yet.")}
+          </span>
+          <Link className="inline-link" to="/popcorn-detox#doc-sau">{tr("Mở", "Open")}</Link>
+        </li>
+        <li>
+          <strong>{tr("Cam kết học tập tập trung", "Focused study pledge")}</strong>
+          <span>{f.pledgeSignedAt ? tr("Đã ký bản giấy.", "Signed on paper.") : tr("Chưa ghi nhận.", "Not recorded.")}</span>
+          <Link className="inline-link" to="/ba-nha-dong-hanh#cam-ket">{tr("Mở", "Open")}</Link>
+        </li>
+        <li>
+          <strong>{tr("Quy tắc gia đình số 5 Không – 5 Có", "Family digital rules: 5 Don'ts – 5 Do's")}</strong>
+          <span>{f.rulesSignedAt ? tr("Gia đình đã ký.", "Signed by the family.") : tr("Chưa ghi nhận.", "Not recorded.")}</span>
+          <Link className="inline-link" to="/ba-nha-dong-hanh#quy-tac">{tr("Mở", "Open")}</Link>
+        </li>
+      </ul>
+    </section>
   );
 }

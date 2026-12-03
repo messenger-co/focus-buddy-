@@ -1,11 +1,17 @@
 /**
- * Local, opt-in research records for the "20 phút tập trung vàng" study.
+ * Local, opt-in research records for the Popcorn Brain study.
  *
  * Nothing here leaves the device unless the student exports a file.
  * Records carry a pseudonymous participant code (never a name) and the
  * intervention/instrument versions, so data from different app versions
  * can be told apart. The Popcorn Brain index uses only the five criteria
  * scored 1–5; no diagnostic cut-offs or level descriptions are defined here.
+ *
+ * Besides the index, the 7-day journal and the Golden 20 sessions, the record
+ * holds the other instruments named in the research report: the four-item
+ * pre/post survey (with the school's awareness-test score, if the student
+ * has one), the "24 giờ không Bỏng ngô" challenge, the Deep Reading Journal,
+ * the signed paper pledges of "Ba nhà đồng hành" and screen-time tool minutes.
  */
 import { vietnamDay } from "../state";
 
@@ -19,6 +25,13 @@ export const INTERVENTION_VERSION = "fb-golden-1.0";
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */
 export const JOURNAL_VERSION = "dau-chan-so-7d-1.0";
+/** The four multiple-choice items of the report's pre/post survey (Biểu đồ 1–4, 6–8). */
+export const SURVEY_VERSION = "pb-survey-4q-1.0";
+/** Solution 1: the 24-hour challenge and the Deep Reading Journal. */
+export const DETOX_VERSION = "pb-detox-24h-1.0";
+export const READING_VERSION = "deep-reading-journal-1.0";
+/** Solution 4: "Ba nhà đồng hành" paper pledges and screen-time tools. */
+export const FAMILY_VERSION = "ba-nha-dong-hanh-1.0";
 
 export const CRITERIA = [
   { id: "attention", vi: "Duy trì chú ý", en: "Sustained attention" },
@@ -82,26 +95,164 @@ export type GoldenRecord = {
   focusRating: number;
   feedbackSource: "rules" | "ai";
 };
+
+/**
+ * The report's survey items with their answer options, in the same A–D order
+ * as the charts (Biểu đồ 1–4 before the intervention, 6–8 after it).
+ */
+export const SURVEY_ITEMS = [
+  {
+    id: "awareness",
+    vi: "Mức độ nhận biết của em về hiện tượng Não bỏng ngô (Popcorn Brain)",
+    en: "How well do you know the Popcorn Brain phenomenon?",
+    options: [
+      ["Chưa từng nghe", "Never heard of it"],
+      ["Đã nghe nhưng chưa hiểu rõ", "Heard of it but don't understand it well"],
+      ["Đã nghe và hiểu sơ bộ", "Heard of it and understand the basics"],
+      ["Đã tìm hiểu và hiểu khá rõ", "Looked into it and understand it fairly well"],
+    ],
+  },
+  {
+    id: "entertainment",
+    vi: "Thời gian em sử dụng thiết bị số để giải trí mỗi ngày",
+    en: "Time you spend on digital devices for entertainment each day",
+    options: [
+      ["Dưới 1 giờ", "Under 1 hour"],
+      ["Từ 1 đến dưới 2 giờ", "1 to under 2 hours"],
+      ["Từ 2 đến dưới 3 giờ", "2 to under 3 hours"],
+      ["Từ 3 giờ trở lên", "3 hours or more"],
+    ],
+  },
+  {
+    id: "focus",
+    vi: "Em tự đánh giá khả năng tập trung trong học tập của mình",
+    en: "Your own rating of your concentration when studying",
+    options: [
+      ["Rất tốt", "Very good"],
+      ["Tốt", "Good"],
+      ["Bình thường", "Average"],
+      ["Chưa tốt", "Not good yet"],
+    ],
+  },
+  {
+    id: "measures",
+    vi: "Mức độ em chủ động thực hiện các biện pháp hạn chế ảnh hưởng của Não bỏng ngô",
+    en: "How actively you take steps to limit the effects of Popcorn Brain",
+    options: [
+      ["Đã thực hiện thường xuyên", "Done regularly"],
+      ["Đã thực hiện nhưng chưa thường xuyên", "Done, but not regularly"],
+      ["Đã thử nhưng chưa duy trì được", "Tried, but couldn't keep it up"],
+      ["Chưa thực hiện biện pháp nào", "Haven't taken any steps yet"],
+    ],
+  },
+] as const;
+export type SurveyItemId = (typeof SURVEY_ITEMS)[number]["id"];
+export const SURVEY_ITEM_IDS = SURVEY_ITEMS.map((q) => q.id) as SurveyItemId[];
+export const SURVEY_ANSWERS = ["A", "B", "C", "D"] as const;
+export type SurveyAnswer = (typeof SURVEY_ANSWERS)[number];
+/** "pre" = Lần 1 (before the intervention), "post" = Lần 2 (after it). */
+export type SurveyRound = "pre" | "post";
+/** Post-survey indicator from the report's Table 2: was the chatbot useful for breaking tasks down? */
+export type ChatbotHelpful = "yes" | "no" | "unused";
+export type SurveyRecord = {
+  id: string;
+  round: SurveyRound;
+  date: string;
+  createdAt: string;
+  version: string;
+  answers: Record<SurveyItemId, SurveyAnswer>;
+  /** Score (0–10) of the school's awareness test, typed in by the student; null if none. */
+  quizScore: number | null;
+  /** Asked in the post round only. */
+  chatbotHelpful: ChatbotHelpful | null;
+};
+
+/** Why a 24-hour challenge was not completed; the first two are the reasons the report names. */
+export const DETOX_REASONS = ["homework", "notifications", "other"] as const;
+export type DetoxReason = (typeof DETOX_REASONS)[number];
+export const DETOX_HOURS = 24;
+export type DetoxNote = { id: string; at: string; text: string };
+export type DetoxChallenge = {
+  id: string;
+  registeredAt: string;
+  /** Start of the 24-hour window; it ends DETOX_HOURS later. */
+  startAt: string;
+  version: string;
+  notes: DetoxNote[];
+  outcome: {
+    result: "done" | "not";
+    reasons: DetoxReason[];
+    reflection: string;
+    recordedAt: string;
+  } | null;
+};
+export type ReadingEntry = {
+  id: string;
+  date: string;
+  book: string;
+  start: string;
+  end: string;
+  minutes: number;
+  content: string;
+  ideas: string;
+  lesson: string;
+  /** The student retold the book to friends, as the activity asks. */
+  shared: boolean;
+  version: string;
+};
+export const PLEDGE_PERIODS = ["daily", "semester1", "schoolYear"] as const;
+export type PledgePeriod = (typeof PLEDGE_PERIODS)[number];
+export const SCREEN_TOOLS = ["digitalWellbeing", "screenTime", "familyLink", "qustodio"] as const;
+export type ScreenTool = (typeof SCREEN_TOOLS)[number];
+/** Only dates and choices: the signatures stay on the paper forms. */
+export type FamilyRecord = {
+  pledgeSignedAt: string | null;
+  pledgePeriod: PledgePeriod | null;
+  rulesSignedAt: string | null;
+  tools: ScreenTool[];
+  version: string;
+};
+
 export type ResearchData = {
   schema: number;
-  consent: { granted: boolean; at: string | null };
+  /** guardianFormAt: when the student confirmed a parent signed the written consent (Phiếu IVd). */
+  consent: { granted: boolean; at: string | null; guardianFormAt: string | null };
   participant: string | null;
   journalStart: string | null;
   assessments: Assessment[];
   usage: UsageEntry[];
   dayRatings: Record<string, number>;
+  /** Minutes reported by a screen-time tool (Digital Wellbeing, Screen Time…) per journal day. */
+  screenTime: Record<string, number>;
   golden: GoldenRecord[];
+  surveys: SurveyRecord[];
+  detox: DetoxChallenge[];
+  reading: ReadingEntry[];
+  family: FamilyRecord;
 };
+
+const emptyFamily = (): FamilyRecord => ({
+  pledgeSignedAt: null,
+  pledgePeriod: null,
+  rulesSignedAt: null,
+  tools: [],
+  version: FAMILY_VERSION,
+});
 
 export const emptyResearch = (): ResearchData => ({
   schema: RESEARCH_SCHEMA,
-  consent: { granted: false, at: null },
+  consent: { granted: false, at: null, guardianFormAt: null },
   participant: null,
   journalStart: null,
   assessments: [],
   usage: [],
   dayRatings: {},
+  screenTime: {},
   golden: [],
+  surveys: [],
+  detox: [],
+  reading: [],
+  family: emptyFamily(),
 });
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -141,9 +292,11 @@ function sanitize(raw: unknown): ResearchData {
   if (!raw || typeof raw !== "object") return base;
   const d = raw as Record<string, unknown>;
   const consent = d.consent as { granted?: unknown; at?: unknown } | undefined;
+  const guardian = (consent as { guardianFormAt?: unknown } | undefined)?.guardianFormAt;
   base.consent = {
     granted: consent?.granted === true,
     at: validIso(consent?.at) ? consent.at : null,
+    guardianFormAt: validIso(guardian) ? guardian : null,
   };
   base.participant =
     typeof d.participant === "string" && CODE.test(d.participant)
@@ -250,7 +403,154 @@ function sanitize(raw: unknown): ResearchData {
       },
     ];
   });
+  const screen = d.screenTime;
+  if (screen && typeof screen === "object" && !Array.isArray(screen))
+    for (const [day, value] of Object.entries(screen))
+      if (DAY.test(day) && isMinutes(value)) base.screenTime[day] = value;
+  const seenRounds = new Set<SurveyRound>();
+  base.surveys = list(d.surveys)
+    .reverse()
+    .flatMap((s): SurveyRecord[] => {
+      const r = s as Record<string, unknown>;
+      const round: SurveyRound | null =
+        r?.round === "pre" || r?.round === "post" ? r.round : null;
+      if (
+        !r ||
+        typeof r.id !== "string" ||
+        !ID.test(r.id) ||
+        !round ||
+        seenRounds.has(round) ||
+        typeof r.date !== "string" ||
+        !DAY.test(r.date) ||
+        !validIso(r.createdAt) ||
+        !validAnswers(r.answers)
+      )
+        return [];
+      seenRounds.add(round);
+      return [
+        {
+          id: r.id,
+          round,
+          date: r.date,
+          createdAt: r.createdAt,
+          version: text(r.version, 40) || SURVEY_VERSION,
+          answers: { ...(r.answers as Record<SurveyItemId, SurveyAnswer>) },
+          quizScore: isQuizScore(r.quizScore) ? round2(r.quizScore) : null,
+          chatbotHelpful:
+            round === "post" && isHelpful(r.chatbotHelpful) ? r.chatbotHelpful : null,
+        },
+      ];
+    })
+    .sort((a, b) => (a.round === b.round ? 0 : a.round === "pre" ? -1 : 1));
+  base.detox = list(d.detox).flatMap((c): DetoxChallenge[] => {
+    const r = c as Record<string, unknown>;
+    if (
+      !r ||
+      typeof r.id !== "string" ||
+      !ID.test(r.id) ||
+      !validIso(r.registeredAt) ||
+      !validIso(r.startAt)
+    )
+      return [];
+    const notes = (Array.isArray(r.notes) ? r.notes : [])
+      .slice(-MAX_DETOX_NOTES)
+      .flatMap((n): DetoxNote[] => {
+        const note = n as Record<string, unknown>;
+        return note &&
+          typeof note.id === "string" &&
+          ID.test(note.id) &&
+          validIso(note.at) &&
+          text(note.text, 300)
+          ? [{ id: note.id, at: note.at, text: text(note.text, 300) }]
+          : [];
+      });
+    const o = r.outcome as Record<string, unknown> | null | undefined;
+    const result: "done" | "not" | null =
+      o?.result === "done" || o?.result === "not" ? o.result : null;
+    const outcome: DetoxChallenge["outcome"] =
+      o && result && validIso(o.recordedAt)
+        ? {
+            result,
+            reasons:
+              o.result === "not" && Array.isArray(o.reasons)
+                ? DETOX_REASONS.filter((reason) => (o.reasons as unknown[]).includes(reason))
+                : [],
+            reflection: text(o.reflection, 500),
+            recordedAt: o.recordedAt,
+          }
+        : null;
+    return [
+      {
+        id: r.id,
+        registeredAt: r.registeredAt,
+        startAt: r.startAt,
+        version: text(r.version, 40) || DETOX_VERSION,
+        notes,
+        outcome,
+      },
+    ];
+  });
+  base.reading = list(d.reading).flatMap((e): ReadingEntry[] => {
+    const r = e as Record<string, unknown>;
+    if (
+      !r ||
+      typeof r.id !== "string" ||
+      !ID.test(r.id) ||
+      typeof r.date !== "string" ||
+      !DAY.test(r.date) ||
+      typeof r.start !== "string" ||
+      !TIME.test(r.start) ||
+      typeof r.end !== "string" ||
+      !TIME.test(r.end) ||
+      !text(r.book, 120)
+    )
+      return [];
+    return [
+      {
+        id: r.id,
+        date: r.date,
+        book: text(r.book, 120),
+        start: r.start,
+        end: r.end,
+        minutes: durationMinutes(r.start, r.end),
+        content: text(r.content, 500),
+        ideas: text(r.ideas, 500),
+        lesson: text(r.lesson, 500),
+        shared: r.shared === true,
+        version: text(r.version, 40) || READING_VERSION,
+      },
+    ];
+  });
+  const f = d.family as Record<string, unknown> | undefined;
+  if (f && typeof f === "object") {
+    base.family = {
+      pledgeSignedAt: validIso(f.pledgeSignedAt) ? f.pledgeSignedAt : null,
+      pledgePeriod: PLEDGE_PERIODS.includes(f.pledgePeriod as PledgePeriod)
+        ? (f.pledgePeriod as PledgePeriod)
+        : null,
+      rulesSignedAt: validIso(f.rulesSignedAt) ? f.rulesSignedAt : null,
+      tools: Array.isArray(f.tools)
+        ? SCREEN_TOOLS.filter((tool) => (f.tools as unknown[]).includes(tool))
+        : [],
+      version: text(f.version, 40) || FAMILY_VERSION,
+    };
+  }
   return base;
+}
+
+const MAX_DETOX_NOTES = 30;
+const isMinutes = (n: unknown): n is number =>
+  typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 1440;
+const isQuizScore = (n: unknown): n is number =>
+  typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 10;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const isHelpful = (v: unknown): v is ChatbotHelpful =>
+  v === "yes" || v === "no" || v === "unused";
+function validAnswers(value: unknown): value is Record<SurveyItemId, SurveyAnswer> {
+  if (!value || typeof value !== "object") return false;
+  return SURVEY_ITEM_IDS.every((id) =>
+    SURVEY_ANSWERS.includes((value as Record<string, unknown>)[id] as SurveyAnswer),
+  );
 }
 
 export function readResearch(
@@ -300,11 +600,31 @@ export function newId(): string {
   );
 }
 
-export function grantConsent(data: ResearchData, now = Date.now()): ResearchData {
+export function grantConsent(
+  data: ResearchData,
+  now = Date.now(),
+  { guardianForm = false }: { guardianForm?: boolean } = {},
+): ResearchData {
+  const at = new Date(now).toISOString();
   return {
     ...data,
-    consent: { granted: true, at: new Date(now).toISOString() },
+    consent: {
+      granted: true,
+      at,
+      guardianFormAt: guardianForm ? at : data.consent.guardianFormAt,
+    },
     participant: data.participant ?? newParticipantCode(),
+  };
+}
+/**
+ * The student confirms that a parent or guardian signed the written consent
+ * form (Phiếu IVd). Only the date is kept; the signed form stays at school.
+ */
+export function confirmGuardianForm(data: ResearchData, now = Date.now()): ResearchData {
+  requireConsent(data);
+  return {
+    ...data,
+    consent: { ...data.consent, guardianFormAt: new Date(now).toISOString() },
   };
 }
 function requireConsent(data: ResearchData) {
@@ -415,6 +735,219 @@ export function setGoldenFeedback(
   };
 }
 
+/** Minutes a screen-time tool reported for one journal day; null clears it. */
+export function setScreenTime(
+  data: ResearchData,
+  day: string,
+  minutes: number | null,
+): ResearchData {
+  requireConsent(data);
+  if (!DAY.test(day)) throw new Error("Ngày chưa hợp lệ.");
+  const next = { ...data.screenTime };
+  if (minutes === null) delete next[day];
+  else if (!isMinutes(minutes))
+    throw new Error("Thời gian màn hình cần là số phút từ 0 đến 1440.");
+  else next[day] = minutes;
+  return { ...data, screenTime: next };
+}
+
+export type SurveyInput = {
+  answers: Partial<Record<SurveyItemId, SurveyAnswer>>;
+  quizScore: number | null;
+  chatbotHelpful: ChatbotHelpful | null;
+};
+/** Saves one survey round; answering a round again replaces the earlier answers. */
+export function saveSurvey(
+  data: ResearchData,
+  round: SurveyRound,
+  input: SurveyInput,
+  now = Date.now(),
+): ResearchData {
+  requireConsent(data);
+  if (!validAnswers(input.answers))
+    throw new Error("Hãy trả lời đủ 4 câu hỏi.");
+  if (input.quizScore !== null && !isQuizScore(input.quizScore))
+    throw new Error("Điểm bài kiểm tra cần từ 0 đến 10.");
+  if (input.chatbotHelpful !== null && !isHelpful(input.chatbotHelpful))
+    throw new Error("Lựa chọn về Chatbot chưa hợp lệ.");
+  const record: SurveyRecord = {
+    id: newId(),
+    round,
+    date: vietnamDay(now),
+    createdAt: new Date(now).toISOString(),
+    version: SURVEY_VERSION,
+    answers: { ...input.answers },
+    quizScore: input.quizScore === null ? null : round2(input.quizScore),
+    chatbotHelpful: round === "post" ? input.chatbotHelpful : null,
+  };
+  const surveys = [...data.surveys.filter((s) => s.round !== round), record].sort(
+    (a, b) => (a.round === b.round ? 0 : a.round === "pre" ? -1 : 1),
+  );
+  return { ...data, surveys };
+}
+
+const HOUR = 3_600_000;
+export const detoxEnd = (c: Pick<DetoxChallenge, "startAt">) =>
+  Date.parse(c.startAt) + DETOX_HOURS * HOUR;
+export type DetoxStatus = "upcoming" | "active" | "ended" | "recorded";
+export function detoxStatus(c: DetoxChallenge, now = Date.now()): DetoxStatus {
+  if (c.outcome) return "recorded";
+  if (now < Date.parse(c.startAt)) return "upcoming";
+  return now < detoxEnd(c) ? "active" : "ended";
+}
+/** The challenge that has no recorded outcome yet, if any (at most one). */
+export const openDetox = (data: ResearchData) => data.detox.find((c) => !c.outcome) ?? null;
+
+/** Registers for "24 giờ không Bỏng ngô"; the window starts now or at a later time. */
+export function registerDetox(
+  data: ResearchData,
+  startAt: number,
+  now = Date.now(),
+): ResearchData {
+  requireConsent(data);
+  if (openDetox(data)) throw new Error("Em đang có một thử thách chưa ghi kết quả.");
+  if (!Number.isFinite(startAt) || startAt < now - 5 * 60_000 || startAt > now + 14 * 24 * HOUR)
+    throw new Error("Hãy chọn thời điểm bắt đầu từ bây giờ đến 14 ngày tới.");
+  const challenge: DetoxChallenge = {
+    id: newId(),
+    registeredAt: new Date(now).toISOString(),
+    startAt: new Date(Math.max(startAt, now)).toISOString(),
+    version: DETOX_VERSION,
+    notes: [],
+    outcome: null,
+  };
+  return { ...data, detox: [...data.detox, challenge] };
+}
+export function cancelDetox(data: ResearchData, id: string): ResearchData {
+  requireConsent(data);
+  return { ...data, detox: data.detox.filter((c) => c.id !== id || c.outcome) };
+}
+/** A line of the 24-hour experience journal. */
+export function addDetoxNote(
+  data: ResearchData,
+  id: string,
+  note: string,
+  now = Date.now(),
+): ResearchData {
+  requireConsent(data);
+  const clean = text(note, 300);
+  if (!clean) throw new Error("Hãy viết vài chữ về trải nghiệm của em.");
+  return {
+    ...data,
+    detox: data.detox.map((c) => {
+      if (c.id !== id) return c;
+      if (c.outcome) throw new Error("Thử thách này đã ghi kết quả.");
+      if (c.notes.length >= MAX_DETOX_NOTES) throw new Error("Nhật ký đã đủ 30 dòng.");
+      return {
+        ...c,
+        notes: [...c.notes, { id: newId(), at: new Date(now).toISOString(), text: clean }],
+      };
+    }),
+  };
+}
+export function finishDetox(
+  data: ResearchData,
+  id: string,
+  input: { result: "done" | "not"; reasons: DetoxReason[]; reflection: string },
+  now = Date.now(),
+): ResearchData {
+  requireConsent(data);
+  const challenge = data.detox.find((c) => c.id === id);
+  if (!challenge) throw new Error("Không tìm thấy thử thách.");
+  if (input.result === "done" && now < detoxEnd(challenge))
+    throw new Error("Chỉ ghi “hoàn thành trọn vẹn” khi đã qua đủ 24 giờ.");
+  const outcome = {
+    result: input.result,
+    reasons:
+      input.result === "not" ? DETOX_REASONS.filter((r) => input.reasons.includes(r)) : [],
+    reflection: text(input.reflection, 500),
+    recordedAt: new Date(now).toISOString(),
+  };
+  return {
+    ...data,
+    detox: data.detox.map((c) => (c.id === id ? { ...c, outcome } : c)),
+  };
+}
+
+export type ReadingInput = Omit<ReadingEntry, "id" | "minutes" | "version">;
+/** One weekly deep-reading session (Deep Reading Journal). */
+export function addReading(data: ResearchData, input: ReadingInput): ResearchData {
+  requireConsent(data);
+  if (!DAY.test(input.date)) throw new Error("Ngày chưa hợp lệ.");
+  if (!TIME.test(input.start) || !TIME.test(input.end))
+    throw new Error("Giờ bắt đầu và kết thúc cần theo dạng HH:MM.");
+  if (!text(input.book, 120)) throw new Error("Hãy ghi tên cuốn sách em đọc.");
+  const minutes = durationMinutes(input.start, input.end);
+  if (minutes < 1 || minutes > 240)
+    throw new Error("Thời gian đọc cần từ 1 đến 240 phút.");
+  const entry: ReadingEntry = {
+    id: newId(),
+    date: input.date,
+    book: text(input.book, 120),
+    start: input.start,
+    end: input.end,
+    minutes,
+    content: text(input.content, 500),
+    ideas: text(input.ideas, 500),
+    lesson: text(input.lesson, 500),
+    shared: input.shared === true,
+    version: READING_VERSION,
+  };
+  return {
+    ...data,
+    reading: [...data.reading, entry].sort(
+      (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start),
+    ),
+  };
+}
+export function removeReading(data: ResearchData, id: string): ResearchData {
+  return { ...data, reading: data.reading.filter((r) => r.id !== id) };
+}
+
+/** "Cam kết học tập tập trung": signed on paper; the app keeps the date and the period chosen. */
+export function setPledge(
+  data: ResearchData,
+  signed: boolean,
+  period: PledgePeriod | null,
+  now = Date.now(),
+): ResearchData {
+  requireConsent(data);
+  if (signed && (!period || !PLEDGE_PERIODS.includes(period)))
+    throw new Error("Hãy chọn thời gian em sẽ thực hiện cam kết.");
+  return {
+    ...data,
+    family: {
+      ...data.family,
+      pledgeSignedAt: signed ? data.family.pledgeSignedAt ?? new Date(now).toISOString() : null,
+      pledgePeriod: signed ? period : null,
+      version: FAMILY_VERSION,
+    },
+  };
+}
+/** "Quy tắc gia đình số": signed on paper by the student and a parent. */
+export function setFamilyRules(data: ResearchData, signed: boolean, now = Date.now()): ResearchData {
+  requireConsent(data);
+  return {
+    ...data,
+    family: {
+      ...data.family,
+      rulesSignedAt: signed ? data.family.rulesSignedAt ?? new Date(now).toISOString() : null,
+      version: FAMILY_VERSION,
+    },
+  };
+}
+export function setScreenTools(data: ResearchData, tools: ScreenTool[]): ResearchData {
+  requireConsent(data);
+  return {
+    ...data,
+    family: {
+      ...data.family,
+      tools: SCREEN_TOOLS.filter((tool) => tools.includes(tool)),
+      version: FAMILY_VERSION,
+    },
+  };
+}
+
 /** Removes every research record and the participant code from this device. */
 export function deleteResearch(): boolean {
   try {
@@ -442,10 +975,15 @@ export function exportResearchJSON(data: ResearchData, now = Date.now()): string
       exportedAt: new Date(now).toISOString(),
       participant: data.participant,
       consentAt: data.consent.at,
+      guardianFormConfirmedAt: data.consent.guardianFormAt,
       versions: {
         intervention: INTERVENTION_VERSION,
         instrument: INSTRUMENT_VERSION,
         journal: JOURNAL_VERSION,
+        survey: SURVEY_VERSION,
+        detox: DETOX_VERSION,
+        reading: READING_VERSION,
+        family: FAMILY_VERSION,
       },
       criteria: CRITERIA.map((c) => ({ id: c.id, name: c.vi })),
       journalStart: data.journalStart,
@@ -462,7 +1000,28 @@ export function exportResearchJSON(data: ResearchData, now = Date.now()): string
         coping: clean(u.coping),
       })),
       dayRatings: data.dayRatings,
+      screenTime: data.screenTime,
       golden: data.golden,
+      surveyItems: SURVEY_ITEMS.map((q) => ({
+        id: q.id,
+        question: q.vi,
+        options: Object.fromEntries(q.options.map((o, i) => [SURVEY_ANSWERS[i], o[0]])),
+      })),
+      surveys: data.surveys,
+      detox: data.detox.map((c) => ({
+        ...c,
+        endAt: new Date(detoxEnd(c)).toISOString(),
+        notes: c.notes.map((n) => ({ ...n, text: clean(n.text) })),
+        outcome: c.outcome && { ...c.outcome, reflection: clean(c.outcome.reflection) },
+      })),
+      reading: data.reading.map((r) => ({
+        ...r,
+        book: clean(r.book),
+        content: clean(r.content),
+        ideas: clean(r.ideas),
+        lesson: clean(r.lesson),
+      })),
+      family: data.family,
     },
     null,
     2,
@@ -503,6 +1062,30 @@ const CSV_COLUMNS = [
   "distraction_count",
   "focus_rating",
   "feedback_source",
+  "consent_at",
+  "guardian_form_at",
+  "survey_round",
+  "q_awareness",
+  "q_entertainment_time",
+  "q_self_focus",
+  "q_measures",
+  "awareness_test_score",
+  "chatbot_helpful_chunking",
+  "detox_start_at",
+  "detox_end_at",
+  "detox_result",
+  "detox_reasons",
+  "note_text",
+  "book_title",
+  "reading_content",
+  "reading_ideas",
+  "reading_lesson",
+  "shared_with_friends",
+  "pledge_signed_at",
+  "pledge_period",
+  "family_rules_signed_at",
+  "screen_tools",
+  "tool_minutes",
 ] as const;
 type Column = (typeof CSV_COLUMNS)[number];
 
@@ -516,6 +1099,29 @@ export function csvCell(value: unknown): string {
 export function exportResearchCSV(data: ResearchData): string {
   const rows: Partial<Record<Column, unknown>>[] = [];
   const base = { participant_code: data.participant ?? "" };
+  rows.push({
+    ...base,
+    record_type: "consent",
+    record_id: data.participant ?? "",
+    date: data.consent.at ? vietnamDay(Date.parse(data.consent.at)) : "",
+    consent_at: data.consent.at ?? "",
+    guardian_form_at: data.consent.guardianFormAt ?? "",
+  });
+  for (const s of data.surveys)
+    rows.push({
+      ...base,
+      record_type: "survey",
+      record_id: s.id,
+      date: s.date,
+      version: s.version,
+      survey_round: s.round,
+      q_awareness: s.answers.awareness,
+      q_entertainment_time: s.answers.entertainment,
+      q_self_focus: s.answers.focus,
+      q_measures: s.answers.measures,
+      awareness_test_score: s.quizScore ?? "",
+      chatbot_helpful_chunking: s.chatbotHelpful ?? "",
+    });
   data.assessments.forEach((a, i) =>
     rows.push({
       ...base,
@@ -577,6 +1183,68 @@ export function exportResearchCSV(data: ResearchData): string {
       distraction_count: g.distractions,
       focus_rating: g.focusRating,
       feedback_source: g.feedbackSource,
+    });
+  for (const [day, minutes] of Object.entries(data.screenTime).sort())
+    rows.push({
+      ...base,
+      record_type: "screen_time",
+      record_id: day,
+      date: day,
+      version: JOURNAL_VERSION,
+      tool_minutes: minutes,
+    });
+  for (const c of data.detox) {
+    rows.push({
+      ...base,
+      record_type: "detox_24h",
+      record_id: c.id,
+      date: vietnamDay(Date.parse(c.startAt)),
+      version: c.version,
+      detox_start_at: c.startAt,
+      detox_end_at: new Date(detoxEnd(c)).toISOString(),
+      detox_result: c.outcome?.result ?? "",
+      detox_reasons: c.outcome?.reasons.join("|") ?? "",
+      note_text: redactContacts(c.outcome?.reflection ?? ""),
+    });
+    for (const n of c.notes)
+      rows.push({
+        ...base,
+        record_type: "detox_note",
+        record_id: n.id,
+        date: vietnamDay(Date.parse(n.at)),
+        version: c.version,
+        detox_start_at: c.startAt,
+        note_text: redactContacts(n.text),
+      });
+  }
+  for (const r of data.reading)
+    rows.push({
+      ...base,
+      record_type: "deep_reading",
+      record_id: r.id,
+      date: r.date,
+      version: r.version,
+      start: r.start,
+      end: r.end,
+      minutes: r.minutes,
+      book_title: redactContacts(r.book),
+      reading_content: redactContacts(r.content),
+      reading_ideas: redactContacts(r.ideas),
+      reading_lesson: redactContacts(r.lesson),
+      shared_with_friends: r.shared ? 1 : 0,
+    });
+  const f = data.family;
+  if (f.pledgeSignedAt || f.rulesSignedAt || f.tools.length)
+    rows.push({
+      ...base,
+      record_type: "family",
+      record_id: "family",
+      date: f.pledgeSignedAt || f.rulesSignedAt ? vietnamDay(Date.parse((f.pledgeSignedAt ?? f.rulesSignedAt)!)) : "",
+      version: f.version,
+      pledge_signed_at: f.pledgeSignedAt ?? "",
+      pledge_period: f.pledgePeriod ?? "",
+      family_rules_signed_at: f.rulesSignedAt ?? "",
+      screen_tools: f.tools.join("|"),
     });
   const lines = [CSV_COLUMNS.join(",")].concat(
     rows.map((row) => CSV_COLUMNS.map((c) => csvCell(row[c])).join(",")),

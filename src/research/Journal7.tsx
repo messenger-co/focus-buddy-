@@ -8,6 +8,7 @@ import {
   journalDays,
   removeUsage,
   setDayRating,
+  setScreenTime,
   startJournal,
   type Completion,
   type Purpose,
@@ -25,6 +26,57 @@ export const COMPLETIONS: Record<Completion, [string, string]> = {
   not: ["Chưa hoàn thành", "Not completed"],
 };
 const label = (pair: [string, string]) => tr(pair[0], pair[1]);
+
+/**
+ * Minutes a screen-time tool (Digital Wellbeing, Screen Time, Family Link,
+ * Qustodio) showed for the day, so the journal can be checked against it.
+ */
+function ToolMinutes({ day, saved }: { day: string; saved: number | null }) {
+  const [, update] = useResearch();
+  const [value, setValue] = useState(saved === null ? "" : String(saved));
+  const [error, setError] = useState("");
+  const id = `tool-minutes-${day}`;
+  function save(e: FormEvent) {
+    e.preventDefault();
+    try {
+      const minutes = value.trim() === "" ? null : Number(value);
+      if (minutes !== null && !Number.isInteger(minutes))
+        throw new Error(tr("Hãy nhập số phút nguyên.", "Enter whole minutes."));
+      update((old) => setScreenTime(old, day, minutes));
+      setError("");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : String(reason));
+    }
+  }
+  return (
+    <form className="dcs-tool" onSubmit={save}>
+      <label htmlFor={id}>
+        {tr(
+          "Thời gian màn hình theo công cụ quản lý (Digital Wellbeing, Screen Time…) trong ngày",
+          "Screen time shown by your screen-time tool (Digital Wellbeing, Screen Time…) for the day",
+        )}
+      </label>
+      <div className="dcs-tool-row">
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={1440}
+          step={1}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <span>{tr("phút", "min")}</span>
+        <button className="button secondary" type="submit">
+          {tr("Lưu", "Save")}
+        </button>
+        {saved !== null && <span className="muted">{tr(`Đã lưu: ${saved} phút`, `Saved: ${saved} min`)}</span>}
+      </div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </form>
+  );
+}
 
 /** "Nhật ký Dấu chân số": 7-day record of digital device use. */
 export default function Journal7() {
@@ -180,6 +232,8 @@ export default function Journal7() {
           ))}
         </div>
       </div>
+
+      <ToolMinutes key={day} day={day} saved={data.screenTime[day] ?? null} />
 
       {entries.length > 0 && (
         <div className="dcs-table-wrap" tabIndex={0}>

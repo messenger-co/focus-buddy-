@@ -99,6 +99,8 @@ export interface FloatingBuddyProps {
   onOpenMainChat?: () => void;
   /** Optional reduced motion override from app appearance settings. */
   reducedMotion?: boolean;
+  /** Secret phrases and the Giga Gallery. A beta feature: the app passes false unless it is switched on. */
+  easterEggs?: boolean;
 }
 
 interface ActiveDialogue {
@@ -227,6 +229,7 @@ export default function FloatingBuddy({
   cancelledSessionsCount = 0,
   onOpenMainChat,
   reducedMotion: reducedMotionProp = false,
+  easterEggs = true,
 }: FloatingBuddyProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -979,7 +982,7 @@ export default function FloatingBuddy({
       buddyBlipSynth.unlock();
 
       // Intercept secret Giga Gallery nav-drag Easter egg locally (0 AI quota!)
-      if (isSecretTrigger(text)) {
+      if (easterEggs && isSecretTrigger(text)) {
         setInputValue("");
         triggerSecretEasterEgg();
         return;
@@ -1184,6 +1187,7 @@ export default function FloatingBuddy({
       scheduleSeq,
       speakDialogue,
       triggerSecretEasterEgg,
+      easterEggs,
     ],
   );
 

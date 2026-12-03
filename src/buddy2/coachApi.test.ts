@@ -44,6 +44,8 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       "waving",
     );
 
+    // The secret trigger is a beta feature (Easter eggs), off unless switched on.
+    localStorage.setItem("focus-buddy-beta-v1", JSON.stringify({ easterEggs: true }));
     const secretReply = await askBuddyCoach(
       {
         question: "what's media pending approval?",
@@ -52,6 +54,7 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       },
       fetcher,
     );
+    localStorage.removeItem("focus-buddy-beta-v1");
     expect(secretReply.source).toBe("local");
     expect(secretReply.expression).toBe("scared");
 
@@ -232,5 +235,26 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(distracted.action?.route).toBe("/tap-trung-vang");
     expect(distracted.message).toContain("Nhật ký");
     expect(distracted.message.split(/\s+/).length).toBeLessThan(30);
+  });
+
+  it("never offers a switched-off beta page as an action", () => {
+    localStorage.removeItem("focus-buddy-beta-v1");
+    const music = offlineCoachReply("Có nhạc gì để học không?", false);
+    expect(music.action?.route).not.toBe("/am-nhac");
+    const parsed = parseStructuredCoachResponse(
+      { expression: "happy", message: "Thử nghe mưa nhẹ nhé.", action: { label: "Nhạc", route: "/am-nhac", kind: "navigate" } },
+      false,
+    );
+    expect(parsed?.action).toBeUndefined();
+
+    localStorage.setItem("focus-buddy-beta-v1", JSON.stringify({ music: true }));
+    expect(offlineCoachReply("Có nhạc gì để học không?", false).action?.route).toBe("/am-nhac");
+    expect(
+      parseStructuredCoachResponse(
+        { expression: "happy", message: "Thử nghe mưa nhẹ nhé.", action: { label: "Nhạc", route: "/am-nhac", kind: "navigate" } },
+        false,
+      )?.action?.route,
+    ).toBe("/am-nhac");
+    localStorage.removeItem("focus-buddy-beta-v1");
   });
 });

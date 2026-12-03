@@ -14,6 +14,12 @@ const renderPage = () =>
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
+/** Both consent boxes: the student's own agreement and the signed parent form. */
+const agree = () => {
+  fireEvent.click(screen.getByRole("checkbox", { name: /tự nguyện tham gia/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /Phiếu IVd/ }));
+};
+
 describe("research record page", () => {
   it("only stores data after explicit consent and shows no diagnostic bands", () => {
     renderPage();
@@ -23,15 +29,19 @@ describe("research record page", () => {
     // Scoring works as a draft without consent, but nothing is recorded.
     fireEvent.click(screen.getByRole("button", { name: "3 sao cho Duy trì chú ý" }));
     expect(readResearch().assessments).toHaveLength(0);
-    fireEvent.click(screen.getByRole("checkbox"));
+    // The student's agreement alone is not enough: the parent form is required too.
+    fireEvent.click(screen.getByRole("checkbox", { name: /tự nguyện tham gia/ }));
+    expect((join as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Phiếu IVd/ }));
     fireEvent.click(join);
     expect(readResearch().participant).toMatch(/^FB-/);
+    expect(readResearch().consent.guardianFormAt).toBe(readResearch().consent.at);
     expect(screen.getByText(readResearch().participant!)).toBeTruthy();
   });
 
   it("saves a dated assessment with the average and logs journal entries", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("checkbox"));
+    agree();
     fireEvent.click(screen.getByRole("button", { name: "Tham gia hồ sơ nghiên cứu" }));
     const names = [
       "Duy trì chú ý",
@@ -60,7 +70,7 @@ describe("research record page", () => {
 
   it("deletes every record after confirmation", () => {
     renderPage();
-    fireEvent.click(screen.getByRole("checkbox"));
+    agree();
     fireEvent.click(screen.getByRole("button", { name: "Tham gia hồ sơ nghiên cứu" }));
     fireEvent.click(screen.getByRole("button", { name: /Rút khỏi nghiên cứu/ }));
     fireEvent.click(screen.getByRole("button", { name: "Xóa vĩnh viễn" }));

@@ -65,6 +65,30 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
     aspect: "portrait",
   },
   {
+    id: "family-digital-rules",
+    file: "family-digital-rules.jpg",
+    category: "guide",
+    titleVi: "Quy tắc gia đình số · 5 Không – 5 Có",
+    titleEn: "Family Digital Rules · 5 Don'ts – 5 Dos",
+    captionVi:
+      "Phiếu cam kết của Giải pháp 4: cha mẹ và con cùng ký, cùng thực hiện mỗi ngày.",
+    captionEn:
+      "The Solution 4 family form: parents and students sign it and follow it every day.",
+    aspect: "portrait",
+  },
+  {
+    id: "focused-study-pledge",
+    file: "focused-study-pledge.jpg",
+    category: "guide",
+    titleVi: "Cam kết học tập tập trung",
+    titleEn: "Focused Study Pledge",
+    captionVi:
+      "Làm chủ sự chú ý – Học hiệu quả hơn – Phát triển bản thân mỗi ngày!",
+    captionEn:
+      "Own your attention, learn better and grow every day.",
+    aspect: "portrait",
+  },
+  {
     id: "poster-20min-golden",
     file: "poster-20min-golden.jpg",
     category: "poster",

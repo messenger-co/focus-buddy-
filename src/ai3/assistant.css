@@ -69,6 +69,17 @@
   position: absolute;
   right: 8px;
 }
+.ai-mode-fixed {
+  margin: 0;
+}
+.ai-mode-fixed strong {
+  padding: 6px 10px;
+  border: 1px solid var(--ai-line);
+  border-radius: 8px;
+  background: var(--study-pale, #edf4ea);
+  color: var(--ai-ink);
+  font-weight: 650;
+}
 .ai-mode select {
   background: var(--study-pale, #edf4ea);
   color: var(--ai-ink);

@@ -98,3 +98,83 @@ export function goldenSeries(data: ResearchData) {
     .sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
     .map((g, i) => ({ id: g.id, n: i + 1, date: g.date, distractions: g.distractions, focusedMinutes: g.focusedMinutes }));
 }
+
+const dayNumber = (day: string) => Math.floor(Date.parse(day + "T00:00:00Z") / 86_400_000);
+const dayFrom = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
+
+/** A session counts as "full" when the timer ran the whole plan, it was not ended early and no distraction was reported. */
+export const isFullSession = (g: ResearchData["golden"][number]) =>
+  !g.endedEarly && g.focusedMinutes >= g.plannedMinutes - 0.5 && g.distractions === 0;
+
+export type GoldenWeek = {
+  week: number;
+  from: string;
+  to: string;
+  sessions: number;
+  full: number;
+  /** Sessions with at least one self-reported distraction. */
+  distracted: number;
+  /** distracted ÷ sessions × 100, one decimal; null for a week without sessions. */
+  distractionRate: number | null;
+  avgFocusedMinutes: number | null;
+};
+/**
+ * The chatbot indicators of the report's Table 2, for this student only:
+ * sessions per week, full vs distracted sessions, the weekly distraction
+ * rate and the average timer minutes. Week 1 starts on the day of the first
+ * saved session; weeks without sessions are kept so gaps stay visible.
+ */
+export function goldenWeekly(data: ResearchData): GoldenWeek[] {
+  if (!data.golden.length) return [];
+  const days = data.golden.map((g) => dayNumber(g.date));
+  const first = Math.min(...days);
+  const weeks = Math.floor((Math.max(...days) - first) / 7) + 1;
+  return Array.from({ length: weeks }, (_, i) => {
+    const rows = data.golden.filter((g) => Math.floor((dayNumber(g.date) - first) / 7) === i);
+    const n = rows.length;
+    const distracted = rows.filter((g) => g.distractions > 0).length;
+    return {
+      week: i + 1,
+      from: dayFrom(first + i * 7),
+      to: dayFrom(first + i * 7 + 6),
+      sessions: n,
+      full: rows.filter(isFullSession).length,
+      distracted,
+      distractionRate: n ? round((distracted / n) * 100, 1) : null,
+      avgFocusedMinutes: n ? round(rows.reduce((s, g) => s + g.focusedMinutes, 0) / n, 1) : null,
+    };
+  });
+}
+
+export type ToolDay = { day: string; logged: number; tool: number | null };
+/** Journal minutes next to the minutes a screen-time tool reported, per journal day (Solution 4, step 5). */
+export function journalVsTool(data: ResearchData): ToolDay[] {
+  return usageByDay(data).map((d) => ({
+    day: d.day,
+    logged: d.total,
+    tool: data.screenTime[d.day] ?? null,
+  }));
+}
+
+export type ReadingStats = {
+  sessions: number;
+  totalMinutes: number;
+  avgMinutes: number;
+  /** Sessions within the activity's 20–30 minutes. */
+  inTarget: number;
+  longest: number;
+  shared: number;
+};
+export function readingStats(data: ResearchData): ReadingStats | null {
+  const rows = data.reading;
+  if (!rows.length) return null;
+  const total = rows.reduce((s, r) => s + r.minutes, 0);
+  return {
+    sessions: rows.length,
+    totalMinutes: total,
+    avgMinutes: round(total / rows.length, 1),
+    inTarget: rows.filter((r) => r.minutes >= 20 && r.minutes <= 30).length,
+    longest: Math.max(...rows.map((r) => r.minutes)),
+    shared: rows.filter((r) => r.shared).length,
+  };
+}

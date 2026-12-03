@@ -34,7 +34,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
   it("creates a random participant code without any name", () => {
     const data = grantConsent(emptyResearch(), Date.parse("2026-12-01T03:00:00Z"));
     expect(data.participant).toMatch(/^FB-[A-Z2-9]{6}$/);
-    expect(data.consent).toEqual({ granted: true, at: "2026-12-01T03:00:00.000Z" });
+    expect(data.consent).toEqual({ granted: true, at: "2026-12-01T03:00:00.000Z", guardianFormAt: null });
     expect(newParticipantCode(() => new Uint8Array(6))).toBe("FB-AAAAAA");
   });
 

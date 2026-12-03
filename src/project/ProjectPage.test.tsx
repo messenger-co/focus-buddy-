@@ -37,9 +37,73 @@ describe("project page", () => {
     expect(screen.getByText(/không phải chẩn đoán y khoa/)).toBeTruthy();
   });
 
+  it("states the study design, ethics and four solutions from the report", () => {
+    page();
+    const design = within(screen.getByRole("heading", { name: "Nghiên cứu được tiến hành thế nào?" }).closest("section")!);
+    expect(design.getByText(/One-group Pre-test – Post-test Design/)).toBeTruthy();
+    expect(design.getByText(/N = 1\.338; sau tác động N = 1\.332; theo dõi chuyên sâu n = 360/)).toBeTruthy();
+    expect(design.getByText(/Điều 4 Thông tư 84\/2026\/TT-BGDĐT.*Phiếu IVd.*mã hóa ẩn danh/)).toBeTruthy();
+    expect(design.getAllByRole("listitem").map((li) => li.querySelector(".pj-date")?.textContent)).toEqual([
+      "Bước 1 · 01/09 – 15/09/2026",
+      "Bước 2 · 16/09 – 30/09/2026",
+      "Bước 3 · 01/10 – 20/11/2026",
+      "Bước 4 · 21/11 – 23/11/2026",
+      "Bước 5 · 24/11 – 25/11/2026",
+    ]);
+    expect(design.getByRole("link", { name: "Mở phiếu khảo sát" }).getAttribute("href")).toBe("/nghien-cuu#khao-sat");
+
+    const model = within(screen.getByRole("heading", { name: "Bốn giải pháp trong báo cáo và trong ứng dụng" }).closest("section")!);
+    expect(model.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
+      "/popcorn-detox",
+      "/nghien-cuu",
+      "/tap-trung-vang",
+      "/ba-nha-dong-hanh",
+    ]);
+    expect(model.getByText(/2\.487\/3\.389 học sinh tham gia \(73,38%\); 1\.873 em hoàn thành trọn vẹn \(75,31%/)).toBeTruthy();
+    expect(model.getByText(/3\.047\/3\.389 học sinh \(89,91%\)/)).toBeTruthy();
+    expect(model.getByText(/1\.837 gia đình ký “Quy tắc gia đình số”; 513 gia đình/)).toBeTruthy();
+    expect(model.getByText(/328\/360 học sinh kích hoạt và sử dụng \(91,1%\); 7\.644 phiên/)).toBeTruthy();
+    expect(model.getByText(/89,3% \(293\/328\)/)).toBeTruthy();
+    expect(model.getByText(/nền tảng Coze/)).toBeTruthy();
+  });
+
+  it("tabulates the reported before/after figures with their tests", () => {
+    page();
+    const survey = screen.getByRole("table", { name: /Khảo sát và kiểm tra nhận thức trước, sau tác động/ });
+    const row = (name: RegExp) =>
+      within(survey)
+        .getByRole("rowheader", { name })
+        .closest("tr")!
+        .querySelectorAll("td");
+    expect([...row(/Điểm bài kiểm tra nhận thức/)].map((c) => c.textContent)).toEqual([
+      "4,62 ± 1,40",
+      "8,72 ± 1,18",
+      "t = 80,2; p < 0,001",
+    ]);
+    expect([...row(/từ 2 giờ\/ngày trở lên/)].map((c) => c.textContent)).toEqual(["13,5%", "5,03%"]);
+    expect([...row(/Tự đánh giá tập trung tốt và rất tốt/)].map((c) => c.textContent)).toEqual([
+      "39,5%",
+      "67,5%",
+      "χ² = 214,6; p < 0,001",
+    ]);
+    expect([...row(/biện pháp phòng tránh/)].map((c) => c.textContent)).toEqual(["29,7%", "48,8%", "—"]);
+
+    const index = screen.getByRole("table", { name: /Bộ chỉ số Popcorn Brain, n = 360/ });
+    const cells = within(index).getAllByRole("cell").map((c) => c.textContent);
+    expect(cells).toEqual([
+      "2,67 ± 0,60", "3,92 ± 0,55",
+      "2,42 ± 0,64", "3,79 ± 0,58",
+      "2,74 ± 0,59", "3,86 ± 0,54",
+      "2,80 ± 0,61", "3,90 ± 0,56",
+      "2,52 ± 0,66", "3,83 ± 0,59",
+      "2,63 ± 0,46", "3,86 ± 0,41",
+    ]);
+    expect(screen.getByText(/chưa có nhóm đối chứng độc lập/)).toBeTruthy();
+  });
+
   it("explains the rules with the weights the selector really uses", () => {
     page();
-    const table = screen.getByRole("table");
+    const table = screen.getByRole("table", { name: "Điểm của từng quy tắc" });
     const cells = within(table).getAllByRole("cell").map((c) => c.textContent);
     expect(cells).toEqual(expect.arrayContaining(["+3", "+2", "+1.5", "-2", "-3", "-1", "+0.5"]));
     expect(screen.getAllByText(/openai\/gpt-oss-120b/).length).toBeGreaterThan(0);
