@@ -817,7 +817,7 @@ export default function Games({
                     className="buddy-feature-game runner-feature"
                   >
                     <span className="buddy-feature-emoji" aria-hidden="true">
-                      🏃
+                      <Footprints size={30} strokeWidth={1.75} />
                     </span>
                     <div>
                       <small>NHẢY · THỬ PHẢN XẠ · CẤP ĐỘ TĂNG DẦN</small>

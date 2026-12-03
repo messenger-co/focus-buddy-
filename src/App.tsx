@@ -522,12 +522,30 @@ function App() {
     }
   };
   useEffect(() => {
-    if (lastPath.current === location.pathname) return;
-    lastPath.current = location.pathname;
+    const where = location.pathname + location.hash;
+    if (lastPath.current === where) return;
+    lastPath.current = where;
     setMenu(false);
     document.getElementById("main-content")?.focus({ preventScroll: true });
     document.documentElement.scrollTop = 0;
-  }, [location.pathname]);
+    // A link such as "/nghien-cuu#khao-sat" names a section. The page may still
+    // be loading, so look for the target for up to a second, then scroll to it
+    // (scroll-margin-top keeps it clear of the sticky header).
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    let frame = 0;
+    let tries = 0;
+    const find = () => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (++tries < 60) frame = requestAnimationFrame(find);
+    };
+    frame = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
   function dismissMenu() {
     setMenu(false);
     requestAnimationFrame(() =>

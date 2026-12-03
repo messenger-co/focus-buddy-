@@ -1,0 +1,826 @@
+/*
+ * Focus Buddy design system: the final style layer.
+ *
+ * Loaded after every other sheet. It sets the product's tokens (type, colour
+ * roles, spacing, radii, elevation, motion) and restyles the shared shell and
+ * components so every page reads as one research product: editorial serif
+ * headings, a quiet sans-serif body, warm neutral paper, a deep forest-green
+ * primary and a restrained gold accent. Theme-studio palettes still apply
+ * through the same custom properties.
+ */
+
+:root {
+  /* Type */
+  --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --fs-xs: 12px;
+  --fs-sm: 13.5px;
+  --fs-base: 15px;
+  --fs-lead: 17px;
+  --fs-h3: 18px;
+  --fs-h2: clamp(24px, 2.6vw, 32px);
+  --fs-h1: clamp(30px, 3.6vw, 46px);
+  --fs-display: clamp(38px, 5.4vw, 68px);
+  --tracking-caps: 0.12em;
+
+  /* Spacing (4 px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+
+  /* Shape and elevation: hairlines over shadows */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(20, 28, 24, 0.06);
+  --shadow-2: 0 12px 32px rgba(20, 28, 24, 0.12);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+
+  /* Brand roles that do not change with the theme */
+  --chrome: #17201c;
+  --chrome-2: #1f2a25;
+  --chrome-text: #f1eee6;
+  --chrome-muted: #b9b6ac;
+  --gold: #c9a24a;
+  --gold-text: #8a6417;
+}
+html[data-font-style="editorial"] {
+  --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-feature-settings: normal;
+}
+
+.app {
+  --line: var(--study-line);
+  --gold-text: #8a6417;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--study-paper);
+}
+.app[data-palette="dark"] {
+  --gold-text: #dcbb6c;
+}
+body {
+  background: var(--study-paper, #f6f4ee);
+}
+
+/* ---------- Typography ---------- */
+.app :is(h1, h2) {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.app h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.12;
+}
+.app h2 {
+  line-height: 1.2;
+}
+.app h3,
+.app h4 {
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.app :is(.eyebrow, .section-kicker, .pj-kicker, .gh-kicker, .rh-kicker, .campaign-kicker) {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.app .page-heading {
+  align-items: flex-end;
+  margin-bottom: var(--sp-6);
+  padding-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+.app .page-heading p {
+  max-width: 64ch;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--subtext);
+}
+.app p {
+  text-wrap: pretty;
+}
+.app :is(h1, h2) {
+  text-wrap: balance;
+}
+
+/* ---------- Shell: masthead and navigation ---------- */
+.app .site-header {
+  box-shadow: none;
+}
+.app .masthead-bar {
+  background: var(--chrome);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--chrome-text);
+}
+.app .masthead-inner {
+  height: 64px;
+}
+.app .masthead-brand {
+  color: var(--chrome-text);
+  gap: 12px;
+}
+.app .masthead-brand .brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid rgba(241, 238, 230, 0.35);
+  color: var(--gold);
+  box-shadow: none;
+}
+.app .masthead-brand-copy strong {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--chrome-text);
+}
+.app .masthead-brand-copy small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--chrome-muted);
+}
+.app .masthead-tools {
+  gap: 8px;
+}
+.app :is(.topbar-tool, .mode-tag, .masthead-account-btn, .session-return) {
+  border: 1px solid rgba(241, 238, 230, 0.18);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--chrome-text);
+  box-shadow: none;
+}
+.app :is(.topbar-tool, .mode-tag, .masthead-account-btn):hover {
+  border-color: rgba(241, 238, 230, 0.45);
+  background: rgba(241, 238, 230, 0.06);
+}
+.app .mode-tag {
+  font-size: 12px;
+}
+.app .mode-tag > span {
+  background: var(--chrome-muted);
+}
+.app .mode-tag.online {
+  color: var(--chrome-text);
+}
+.app .mode-tag.online > span {
+  background: #6fcf97;
+}
+.app .masthead-account-meta strong {
+  color: var(--chrome-text);
+}
+.app .masthead-account-meta small,
+.app .masthead-account-gear {
+  color: var(--chrome-muted);
+}
+.app .masthead-account-btn .avatar {
+  background: rgba(241, 238, 230, 0.1);
+  color: var(--chrome-text);
+}
+.app .masthead-ai-btn {
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: #1b1607;
+  font-weight: 650;
+  box-shadow: none;
+}
+.app .masthead-ai-btn:hover {
+  background: #d7b463;
+  border-color: #d7b463;
+}
+.app .session-return {
+  color: var(--gold);
+  border-color: rgba(201, 162, 74, 0.6);
+}
+.app .mobile-menu {
+  color: var(--chrome-text);
+  background: transparent;
+  border-color: rgba(241, 238, 230, 0.18);
+}
+
+.app .topnav-strip,
+.app[data-palette="dark"] .topnav-strip {
+  background: var(--chrome-2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+.app .topnav-link {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--chrome-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+.app .topnav-link:hover {
+  color: var(--chrome-text);
+  background: transparent;
+}
+.app .topnav-link.active,
+.app .topnav-toggle[aria-expanded="true"] {
+  color: var(--chrome-text);
+  background: transparent;
+}
+.app .topnav-link.featured:not(.active) {
+  border: 0;
+  background: transparent;
+  color: var(--chrome-text);
+  box-shadow: none;
+}
+.app .topnav-link.featured svg,
+.app .topnav-link svg {
+  color: currentColor;
+}
+.app .topnav-link.featured svg {
+  color: var(--gold);
+}
+.app .topnav-active-pill {
+  inset: auto 14px 6px;
+  height: 2px;
+  border-radius: 0;
+  background: var(--gold);
+  box-shadow: none;
+}
+.app .topnav-active-pill::after {
+  display: none;
+}
+.app .topnav-group + .topnav-group,
+.app .topnav-inner > * + * {
+  border-left: 0;
+}
+.app .topnav-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--shadow-2);
+}
+.app .topnav-menu-link {
+  border-radius: var(--radius-sm);
+}
+.app .topnav-menu-link strong {
+  font-weight: 650;
+  color: var(--text);
+}
+.app .topnav-menu-link small {
+  color: var(--subtext);
+}
+.app .topnav-menu-link:hover,
+.app .topnav-menu-link.active {
+  background: var(--study-pale);
+}
+.app .topnav-menu-link svg {
+  color: var(--study-accent-text);
+}
+
+/* Mobile drawer */
+.app .sidebar.mobile-drawer {
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+.app .sidebar .nav-item {
+  border-radius: var(--radius-sm);
+  font-size: 14.5px;
+}
+.app .sidebar .nav-item.active {
+  background: var(--study-pale);
+  color: var(--study-ink);
+  box-shadow: inset 3px 0 0 var(--study-accent);
+}
+.app .sidebar .drawer-group-label {
+  font-size: 11px;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+/* ---------- Page frame ---------- */
+.app main {
+  padding-top: var(--sp-6);
+}
+.app .page-footer {
+  margin-top: var(--sp-8);
+  padding: var(--sp-5) 0 var(--sp-6);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.02em;
+  color: var(--quiet);
+}
+.app .page-footer svg {
+  color: var(--study-accent-text);
+}
+
+/* ---------- Buttons and links ---------- */
+.app .button {
+  min-height: 44px;
+  padding: 11px 22px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.app .button.primary {
+  border: 1px solid var(--study-accent);
+  background: var(--study-accent);
+  color: #fff;
+  box-shadow: none;
+}
+.app .button.primary:hover {
+  background: var(--study-ink);
+  border-color: var(--study-ink);
+}
+.app[data-palette="dark"] .button.primary:hover {
+  background: color-mix(in srgb, var(--study-accent) 80%, #fff);
+  border-color: transparent;
+  color: #0c1410;
+}
+.app .button.secondary {
+  border: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+  background: transparent;
+  color: var(--text);
+}
+.app .button.secondary:hover {
+  border-color: var(--text);
+  background: transparent;
+}
+.app .button:disabled {
+  opacity: 0.5;
+}
+.app .button:focus-visible,
+.app :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.app .inline-link {
+  color: var(--study-accent-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.app .text-link {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--study-accent-text);
+}
+.app .text-link:hover {
+  color: var(--text);
+}
+
+/* ---------- Surfaces: flatter, squarer, quieter ---------- */
+.app .card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: none;
+}
+.app .card:hover {
+  box-shadow: none;
+}
+.app .card > h2,
+.app .card h2 {
+  font-size: var(--fs-h3);
+}
+.app :is(.mission-row, .exercise-card, .topic-card, .golden-card):hover {
+  transform: none;
+}
+.app .empty-state {
+  border-radius: var(--radius-lg);
+  color: var(--subtext);
+}
+.app :is(.tiny-tag, .date-chip, .pj-data-tag) {
+  border-radius: var(--radius-sm);
+}
+.app .date-chip {
+  background: transparent;
+  font-size: var(--fs-sm);
+  color: var(--subtext);
+}
+
+/* Forms */
+.app :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+  border-radius: var(--radius);
+  border-color: color-mix(in srgb, var(--text) 22%, transparent);
+  font-size: var(--fs-base);
+}
+.app :is(input, select, textarea):focus {
+  border-color: var(--study-accent);
+}
+.app :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--study-accent);
+}
+
+/* Dialogs */
+.app :is(.modal, .settings-modal, .chat-modal, .dialog) {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+
+/* Toast */
+.app .toast {
+  border-radius: var(--radius);
+  background: var(--chrome);
+  color: var(--chrome-text);
+  box-shadow: var(--shadow-2);
+}
+
+/* ---------- Page openers ---------- */
+/* Text-and-image page headers: neutral paper, a hairline rule, no gradient. */
+.app :is(.research-hero, .pj-hero, .game-hub-hero, .focus-hero) {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: var(--sp-3) 0 var(--sp-6);
+}
+.app :is(.research-hero, .pj-hero) h1 {
+  font-size: var(--fs-h1);
+  letter-spacing: -0.01em;
+  margin: var(--sp-3) 0 var(--sp-3);
+}
+.app :is(.research-hero, .pj-hero-copy) p {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+}
+.app :is(.research-hero, .pj-hero-media) img {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.app .golden-hero-split {
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+/* Photo banners keep their image but lose the rounded "card" look. */
+.app :is(.gf-hero-banner, .music-hero) {
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.app :is(.gf-hero-banner, .music-hero) h1 {
+  color: #fbf8f0;
+}
+.app :is(.gf-hero-kicker, .music-hero .section-kicker) {
+  color: #dcbb6c;
+}
+
+/* Section headings inside cards are set in the text face; the display serif
+   is kept for page and section titles where it has room. */
+.app .card :is(h2, h3) {
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.app .card > h2,
+.app .card > header h2 {
+  font-size: var(--fs-h3);
+}
+.app :is(.research-section, .pj-section) > h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(21px, 2vw, 26px);
+}
+
+/* Small print floor: nothing in reading content below 12 px. */
+.app main :is(small, .hint, .muted, .field-hint) {
+  font-size: max(12px, 1em * 0.85);
+}
+
+/* Pills and chips: squarer and quieter. */
+.app :is(.chip, .pill, .tag, .badge, .gf-tag, .golden-tag) {
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+/* Over the hero photo the kicker keeps its light gold. */
+.app .gh-hero .gh-kicker {
+  color: #dcbb6c;
+}
+
+/* ---------- Canvas ---------- */
+.app .workspace {
+  background: var(--study-paper);
+}
+.app .sidebar,
+.app .sidebar.mobile-drawer {
+  background: var(--panel);
+}
+.app .brand-mark {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Decorative sparkle glyphs and "toy" depth read as childish: remove them. */
+.app :is(.golden-header, .achievement.earned)::after,
+.app .games-page :is(.arcade-lobby-heading, .buddy-feature-game, .garden-promo)::after {
+  content: none;
+}
+
+/* Text links inside running copy keep sentence case. The uppercase style is
+   kept for stand-alone "read more" links that end a block. */
+.app .text-link {
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.app :is(.rh-link, .campaign-figure-card .text-link) {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- 20-minute challenges (/thu-thach) ---------- */
+.app .golden-header {
+  padding: var(--sp-3) 0 var(--sp-5);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.app .golden-kicker {
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: var(--tracking-caps);
+  color: var(--gold-text);
+}
+.app .golden-header h1 {
+  font-size: var(--fs-h1);
+  letter-spacing: -0.01em;
+}
+.app .golden-header p {
+  font-size: var(--fs-lead);
+  color: var(--subtext);
+}
+.app .golden-intro {
+  border-radius: var(--radius);
+  border-left: 3px solid var(--gold);
+}
+.app :is(.golden-card, .golden-question, .golden-scenario, .golden-reflection) {
+  border-radius: var(--radius-lg);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.app .golden-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.app .golden-index {
+  width: auto;
+  height: auto;
+  place-items: start;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--gold-text);
+}
+.app .golden-card small {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--subtext);
+}
+.app .golden-card h2 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+}
+.app .golden-card p {
+  font-size: 14px;
+}
+
+/* ---------- Games (beta) ---------- */
+.app .games-page .arcade-lobby-heading {
+  padding: var(--sp-3) 0 var(--sp-5);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app .games-page .arcade-lobby-heading h1 {
+  font-size: var(--fs-h1);
+  font-weight: 600;
+}
+.app .games-page .arcade-lobby-heading p {
+  font-size: var(--fs-lead);
+}
+.app .game-graphics-bar {
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: none;
+}
+.app .game-graphics-bar button {
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+}
+.app .game-graphics-bar button:is(:hover, :active) {
+  transform: none;
+  box-shadow: none;
+}
+.app .games-page :is(.game-card, .adventure-card, .buddy-feature-game, .garden-promo) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: none;
+}
+.app .games-page :is(.game-card, .adventure-card)::after {
+  content: none;
+}
+.app .games-page :is(.game-card, .adventure-card, .buddy-feature-game, .garden-promo):hover {
+  transform: none;
+  box-shadow: none;
+  border-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.app .games-page :is(.game-card .game-play, .adventure-card-arrow) {
+  box-shadow: none;
+}
+.app .games-page .play-table {
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: none;
+}
+.app .runner-page .runner-header {
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: none;
+}
+
+/* Card surfaces are dark in dark mode; the per-game accent inks were tuned
+   for light cards, so the "play" label uses the text ink there. */
+.app[data-palette="dark"] .games-page .game-card .game-play {
+  color: var(--text);
+}
+.app .studio-heading > div > p {
+  color: var(--subtext);
+}
+
+/* ---------- Focus timer (beta) ---------- */
+.app .focus-hero {
+  background: transparent;
+}
+
+/* ---------- Buddy: same character, quieter frame ---------- */
+.app .b2-bubble {
+  /* minmax(0, 1fr): long one-line names cannot push the column past the bubble. */
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 28px rgba(16, 24, 20, 0.14);
+  padding: 14px 16px;
+}
+.app .b2-bubble::before {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-color: var(--line);
+}
+.app .b2-bubble-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.app .b2-bubble-role {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--quiet);
+}
+.app .b2-tool-btn {
+  border-radius: var(--radius-sm);
+}
+.app .b2-dialogue-text {
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.app .b2-dialogue-note {
+  font-size: 12px;
+}
+.app :is(.b2-context-action, .b2-send-btn) {
+  border-radius: var(--radius-pill);
+}
+.app .b2-context-action {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.app .b2-quick-chip {
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: 12.5px;
+  padding: 6px 12px;
+}
+.app .b2-input-form {
+  min-width: 0;
+}
+/* Width 0 plus flex: 1 lets the field shrink, so the send button stays inside. */
+.app .b2-input {
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  padding-inline: 14px;
+  font-size: 14px;
+}
+/* The unread marker is a small, still dot, not an alert badge. */
+.app .b2-unread-indicator {
+  top: 8px;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--study-paper);
+  background: var(--gold);
+  color: #17140a;
+  font-size: 10px;
+  box-shadow: none;
+}
+.app .b2-recall-btn {
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-1);
+}
+
+/* ---------- Games feature tiles ---------- */
+.app .games-page .buddy-feature-emoji {
+  border-radius: 50%;
+  background: var(--study-pale);
+  color: var(--study-accent-text);
+  filter: none;
+}
+.app .games-page .buddy-feature-game h2 {
+  font-family: var(--font-body);
+  font-weight: 650;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 768px) {
+  .app {
+    font-size: 15.5px;
+  }
+  .app .masthead-inner {
+    height: 56px;
+  }
+  .app .masthead-brand-copy small {
+    display: none;
+  }
+  .app .masthead-brand-copy strong {
+    font-size: 18px;
+  }
+  .app .topnav-link {
+    font-size: 12px;
+  }
+  .app main {
+    padding-top: var(--sp-5);
+  }
+  .app .page-heading {
+    margin-bottom: var(--sp-5);
+    padding-bottom: var(--sp-4);
+  }
+  .app .page-heading p {
+    font-size: var(--fs-base);
+  }
+  /* The project title is a full sentence: keep it to a readable size. */
+  .app .pj-hero h1 {
+    font-size: clamp(24px, 6.6vw, 30px);
+    line-height: 1.2;
+  }
+  /* 16 px stops iOS zooming into a field on focus. */
+  .app :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app * {
+    transition-duration: 0.001ms !important;
+  }
+}

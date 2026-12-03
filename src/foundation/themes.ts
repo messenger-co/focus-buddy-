@@ -26,7 +26,48 @@ export type ThemeId = (typeof paletteLibrary)[number][0];
 export function isDarkTheme(id: string): boolean {
   return Boolean(paletteLibrary.find((t) => t[0] === id)?.[3]);
 }
+/**
+ * The product's own palette: a deep forest green with warm neutral paper,
+ * tuned by hand for the default light theme ("meadow") and the default dark
+ * theme the dark-mode button switches to ("charcoal"). Other themes from the
+ * theme studio are generated below.
+ */
+const RESEARCH_LIGHT = {
+  "--study-ink": "hsl(156 38% 15%)",
+  "--study-accent": "hsl(156 44% 24%)",
+  "--study-accent-text": "hsl(156 44% 24%)",
+  "--study-pale": "hsl(150 20% 94%)",
+  "--study-mid": "hsl(150 18% 86%)",
+  "--study-line": "hsl(40 13% 84%)",
+  "--study-paper": "hsl(45 22% 96%)",
+  "--study-card": "hsl(45 33% 99%)",
+  "--panel": "hsl(45 33% 99%)",
+  "--raised": "hsl(42 20% 95%)",
+  "--text": "hsl(155 16% 12%)",
+  "--subtext": "hsl(150 7% 31%)",
+  "--quiet": "hsl(150 6% 38%)",
+  "--highlight": "hsl(156 44% 24%)",
+};
+const RESEARCH_DARK = {
+  "--study-ink": "hsl(42 18% 90%)",
+  "--study-accent": "hsl(156 38% 32%)",
+  "--study-accent-text": "hsl(150 36% 74%)",
+  "--study-pale": "hsl(156 14% 15%)",
+  "--study-mid": "hsl(156 14% 21%)",
+  "--study-line": "hsl(150 6% 25%)",
+  "--study-paper": "hsl(150 8% 8%)",
+  "--study-card": "hsl(150 7% 11%)",
+  "--panel": "hsl(150 7% 11%)",
+  "--raised": "hsl(150 6% 14%)",
+  "--text": "hsl(42 18% 92%)",
+  "--subtext": "hsl(40 6% 73%)",
+  "--quiet": "hsl(40 5% 68%)",
+  "--highlight": "hsl(150 36% 74%)",
+};
+
 export function palette(id: string, accent: number | null = null) {
+  if (accent === null && id === "meadow") return { ...RESEARCH_LIGHT };
+  if (accent === null && id === "charcoal") return { ...RESEARCH_DARK };
   const [key, , h, dark] =
     paletteLibrary.find((t) => t[0] === id) ?? paletteLibrary[0];
   const s = key === "minimal" || key === "charcoal" ? 9 : 35;

@@ -15,10 +15,12 @@ import CampaignShowcase, { TopCampaignBanner } from "../foundation/CampaignShowc
 import { timeOfDayContext } from "../foundation/engagement";
 import { english, locale, tr } from "../foundation/language";
 import GoldenHomeFeature from "../golden/GoldenHomeFeature";
+import HomeFindings from "./HomeFindings";
 import { readingStats } from "./analysis";
 import { detoxEnd, detoxStatus, journalDays, openDetox, type ResearchData } from "./store";
 import { useResearch } from "./useResearch";
 import "./research.css";
+import "./home.css";
 
 const time = (ms: number | string) =>
   new Date(ms).toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -182,14 +184,14 @@ export default function ResearchHome({
   const pair = (p: [string, string]) => tr(p[0], p[1]);
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading rh-intro">
         <div>
           <div className="eyebrow">{greeting.eyebrow}</div>
           <h1>{tr(`Chào ${name},`, `Hello ${name},`)}</h1>
           <p>
             {tr(
-              "Bốn giải pháp của đề tài Popcorn Brain trong một ứng dụng. Mọi ghi chép nghiên cứu chỉ lưu trên thiết bị này.",
-              "The four solutions of the Popcorn Brain study in one app. Research records stay on this device.",
+              "Focus Buddy là ứng dụng của đề tài nghiên cứu Popcorn Brain ở học sinh THCS: bốn giải pháp của đề tài trong một ứng dụng. Mọi ghi chép nghiên cứu chỉ lưu trên thiết bị này.",
+              "Focus Buddy is the app of the Popcorn Brain study among lower-secondary students: the study's four solutions in one app. Research records stay on this device.",
             )}
           </p>
         </div>
@@ -204,8 +206,8 @@ export default function ResearchHome({
         </div>
       </div>
       <GoldenHomeFeature running={goldenRunning} />
-      <TopCampaignBanner />
-      <section className="card research-section rh-hub" aria-labelledby="rh-title">
+      <HomeFindings />
+      <section className="research-section rh-hub" aria-labelledby="rh-title">
         <span className="section-kicker">{tr("ĐỀ TÀI POPCORN BRAIN", "THE POPCORN BRAIN STUDY")}</span>
         <h2 id="rh-title">{tr("Hành trình của em qua bốn giải pháp", "Your path through the four solutions")}</h2>
         {!joined && (
@@ -230,7 +232,7 @@ export default function ResearchHome({
             return (
               <li key={card.id} className={`rh-card rh-${card.id}`}>
                 <span className="rh-kicker">
-                  <Icon size={15} aria-hidden="true" /> {pair(card.kicker)}
+                  <Icon size={16} aria-hidden="true" /> {pair(card.kicker)}
                 </span>
                 <h3 id={`rh-${card.id}-title`}>{pair(card.title)}</h3>
                 <p>{pair(card.about)}</p>
@@ -263,6 +265,7 @@ export default function ResearchHome({
           <ArrowRight size={18} aria-hidden="true" />
         </button>
       </section>
+      <TopCampaignBanner />
       <CampaignShowcase />
     </>
   );
