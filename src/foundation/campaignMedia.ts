@@ -1,3 +1,5 @@
+import variants from "./campaignVariants.json";
+
 export type CampaignCategory = "poster" | "guide" | "students";
 
 export interface CampaignAsset {
@@ -225,6 +227,42 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
 export function campaignUrl(file: string, base: string = import.meta.env.BASE_URL || "/"): string {
   const cleanBase = base.endsWith("/") ? base : `${base}/`;
   return `${cleanBase}assets/campaign/${file}`;
+}
+
+type Variant = { width: number; height: number; variants: number[] };
+const VARIANTS = variants as Record<string, Variant>;
+
+/** Intrinsic size of a campaign file, so the browser can reserve its box before it loads. */
+export function campaignSize(file: string): { width: number; height: number } | undefined {
+  const entry = VARIANTS[file];
+  return entry && { width: entry.width, height: entry.height };
+}
+
+/**
+ * srcset for a campaign file: the WebP copies made by scripts/campaign-images.py
+ * (public/assets/campaign/w) plus the original at its own width. Undefined when
+ * the file has no smaller copies, so callers fall back to plain src.
+ */
+export function campaignSrcSet(file: string, base: string = import.meta.env.BASE_URL || "/"): string | undefined {
+  const entry = VARIANTS[file];
+  if (!entry?.variants.length) return undefined;
+  const stem = file.replace(/\.[^.]+$/, "");
+  return [
+    ...entry.variants.map((w) => `${campaignUrl(`w/${stem}-${w}.webp`, base)} ${w}w`),
+    `${campaignUrl(file, base)} ${entry.width}w`,
+  ].join(", ");
+}
+
+/** Props for an <img> showing a campaign file at the given layout size. */
+export function campaignImgProps(file: string, sizes: string) {
+  const size = campaignSize(file);
+  return {
+    src: campaignUrl(file),
+    srcSet: campaignSrcSet(file),
+    sizes,
+    width: size?.width,
+    height: size?.height,
+  };
 }
 
 export function getCampaignAsset(id: string): CampaignAsset {

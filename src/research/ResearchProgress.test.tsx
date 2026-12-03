@@ -21,17 +21,17 @@ describe("research progress charts", () => {
     show(data);
     expect(screen.getByText(/không dùng để chẩn đoán hay để kết luận Focus Buddy có hiệu quả/)).toBeTruthy();
     expect(screen.getByText("Chỉ số ban đầu")).toBeTruthy();
-    expect(screen.getByText("2.40")).toBeTruthy();
+    expect(screen.getByText("2,40")).toBeTruthy();
 
     data = addAssessment(data, { attention: 4, distraction: 3, reading: 3, persistence: 3, device: 3 });
     cleanup();
     show(data);
-    expect(screen.getByRole("img", { name: /từ 2.40 \(ban đầu\) đến 3.20 \(gần nhất\)/ })).toBeTruthy();
-    expect(screen.getByText(/2.40 → 3.20 \(\+0.80\)/)).toBeTruthy();
+    expect(screen.getByRole("img", { name: /từ 2,40 \(ban đầu\) đến 3,20 \(gần nhất\)/ })).toBeTruthy();
+    expect(screen.getByText(/2,40 → 3,20 \(\+0,80\)/)).toBeTruthy();
     // Every point is reachable by keyboard, with the same text as on hover.
-    const point = screen.getByLabelText(/gần nhất: 3.20/);
+    const point = screen.getByLabelText(/gần nhất: 3,20/);
     fireEvent.focus(point);
-    expect(document.querySelector(".pb-tip")?.textContent).toContain("3.20");
+    expect(document.querySelector(".pb-tip")?.textContent).toContain("3,20");
   });
 
   it("shows journal minutes with formulas and a data table", () => {

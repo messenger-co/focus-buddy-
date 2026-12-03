@@ -6,6 +6,7 @@ import {
   CHAT_MODEL,
   LIMITS,
   validateMessages,
+  buddyLanguageLine,
   type Env,
 } from "../chat/handler.ts";
 
@@ -483,6 +484,9 @@ test("đường dẫn /buddy dùng BUDDY_GROQ_API với openai/gpt-oss-120b, rea
     assert.equal(payload.stream, false);
     assert.equal(payload.include_reasoning, false);
     assert.equal(payload.messages.length, 4);
+    // Context first, then the reply language as the last instruction.
+    assert.match(payload.messages[0].content, /Permitted learning context: page=\/tap-trung-vang/);
+    assert.ok(payload.messages[0].content.endsWith(buddyLanguageLine(false)));
     return Response.json({
       choices: [
         {
@@ -602,6 +606,9 @@ test("đường dẫn /buddy kiểm duyệt nội dung nhạy cảm, hỗ trợ 
   assert.equal(slurRes.status, 200);
   const slurJson = await slurRes.json();
   assert.equal(slurJson.expression, "confused");
+  // A canned safety reply says so and names no model, so the app never labels it as AI.
+  assert.equal(slurJson.source, "prewritten");
+  assert.equal(slurJson.model, undefined);
   assert.equal(groqCalls, 0);
 
   const tooLong = await handleRequest(

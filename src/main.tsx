@@ -22,9 +22,15 @@ import "./foundation/mobile-overhaul.css";
 import "./foundation/editorial.css";
 import Boundary from "./foundation/Boundary";
 import { installCompat } from "./foundation/compat";
+import { landingHash, takeFirstVisit } from "./foundation/firstVisit";
 import App from "./App";
 
 installCompat();
+
+// Before the router reads the URL: a first-time visitor to the home page
+// starts on the project introduction.
+const landing = landingHash(window.location.hash, takeFirstVisit());
+if (landing) window.history.replaceState(null, "", landing);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -228,7 +228,7 @@ export function describeRoute(pathname: string): RouteMeta {
     return { route: "/ban-dong-hanh", labelVi: "Bạn đồng hành", labelEn: "Buddy Studio" };
   }
   if (pathname.startsWith("/hanh-trinh")) {
-    return { route: "/hanh-trinh", labelVi: "Hành trình của bạn", labelEn: "Study Journey" };
+    return { route: "/hanh-trinh", labelVi: "Tiến trình", labelEn: "Progress" };
   }
   if (pathname.startsWith("/the-gioi-3d")) {
     return { route: "/the-gioi-3d", labelVi: "Phòng học 3D", labelEn: "3D Study Room" };
@@ -365,7 +365,16 @@ export function evaluateLocalContext(
   return null;
 }
 
-/** Summarizes local context into a minimal, non-identifying payload for the AI coach. */
+/** Both Buddy servers cut the context at this many characters. */
+export const CONTEXT_SUMMARY_MAX = 420;
+
+/**
+ * Summarizes local context into a minimal, non-identifying payload for the AI coach.
+ * Only fixed labels and counts: the task title and steps come from the app's task bank
+ * and the weakest skill from its five criteria, never from anything the student typed.
+ * Fields are listed by priority; one that would push the summary past
+ * CONTEXT_SUMMARY_MAX is left out whole instead of being cut mid-value by the server.
+ */
 export function buildMinimalContextSummary(input: {
   pathname: string;
   english: boolean;
@@ -373,7 +382,13 @@ export function buildMinimalContextSummary(input: {
   completedTasksCount?: number;
   cancelledSessionsCount?: number;
   goldenStage?: string | null;
+  /** Title and type of the Golden Focus task in progress, from the task bank. */
+  goldenTask?: string | null;
+  /** That task's steps as the page shows them (task bank text), so Buddy explains the same method. */
+  goldenTaskSteps?: string | null;
   popcornIndexMean?: number | null;
+  /** Name of the lowest self-rated criterion in the latest self-assessment. */
+  weakestSkill?: string | null;
   journalSummaryText?: string | null;
   recentRouteCount: number;
   includeLearningContext?: boolean;
@@ -388,6 +403,12 @@ export function buildMinimalContextSummary(input: {
   if (input.goldenStage) {
     parts.push(`golden_stage=${input.goldenStage}`);
   }
+  if (input.goldenTask) {
+    parts.push(`task=${input.goldenTask.slice(0, 70)}`);
+    if (input.goldenTaskSteps) {
+      parts.push(`task_steps=${input.goldenTaskSteps.slice(0, 150)}`);
+    }
+  }
   parts.push(`sessions_done=${input.completedSessionsCount}`);
   if (typeof input.completedTasksCount === "number" && input.completedTasksCount > 0) {
     parts.push(`tasks_done=${input.completedTasksCount}`);
@@ -395,14 +416,24 @@ export function buildMinimalContextSummary(input: {
   if (typeof input.cancelledSessionsCount === "number" && input.cancelledSessionsCount > 0) {
     parts.push(`interrupted_sessions=${input.cancelledSessionsCount}`);
   }
-  parts.push(`recent_nav_90s=${input.recentRouteCount}`);
+  if (input.recentRouteCount > 0) {
+    parts.push(`recent_nav_90s=${input.recentRouteCount}`);
+  }
   if (typeof input.popcornIndexMean === "number") {
     parts.push(`self_assessment_mean=${input.popcornIndexMean.toFixed(1)}/5`);
+  }
+  if (input.weakestSkill) {
+    parts.push(`weakest_skill=${input.weakestSkill.slice(0, 48)}`);
   }
   if (input.journalSummaryText) {
     parts.push(`journal=${input.journalSummaryText.slice(0, 110)}`);
   }
-  return parts.join("; ");
+  let summary = "";
+  for (const part of parts) {
+    const next = summary ? `${summary}; ${part}` : part;
+    if (next.length <= CONTEXT_SUMMARY_MAX) summary = next;
+  }
+  return summary;
 }
 
 function safeStorage(): Storage | null {

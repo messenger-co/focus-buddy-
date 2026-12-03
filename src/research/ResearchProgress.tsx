@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Info } from "lucide-react";
-import { locale, tr } from "../foundation/language";
+import { decimal, locale, tr } from "../foundation/language";
 import {
   changes,
   goldenSeries,
@@ -19,7 +19,7 @@ import { PURPOSES } from "./Journal7";
 import { CRITERIA, type ResearchData } from "./store";
 
 const dm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
-const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(digits);
+const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + decimal(Math.abs(n), digits);
 const num = (n: number) => n.toLocaleString(locale);
 
 /** Stage 5 · progress from this student's own records, with formulas. */
@@ -68,20 +68,20 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
             <div className="pb-tiles">
               <StatTile
                 label={tr("Chỉ số ban đầu", "Baseline index")}
-                value={series[0].index.toFixed(2)}
+                value={decimal(series[0].index, 2)}
                 formula={tr(`Lần đánh giá ngày ${series[0].date}. Cần thêm ít nhất một lần nữa để so sánh.`, `Assessment on ${series[0].date}. Save at least one more to compare.`)}
               />
             </div>
           ) : (
             <LineChart
               label={tr(
-                `Chỉ số Popcorn Brain từ ${series[0].index.toFixed(2)} (ban đầu) đến ${series[series.length - 1].index.toFixed(2)} (gần nhất), ${series.length} lần đánh giá`,
-                `Popcorn Brain index from ${series[0].index.toFixed(2)} (baseline) to ${series[series.length - 1].index.toFixed(2)} (latest), ${series.length} assessments`,
+                `Chỉ số Popcorn Brain từ ${decimal(series[0].index, 2)} (ban đầu) đến ${decimal(series[series.length - 1].index, 2)} (gần nhất), ${series.length} lần đánh giá`,
+                `Popcorn Brain index from ${decimal(series[0].index, 2)} (baseline) to ${decimal(series[series.length - 1].index, 2)} (latest), ${series.length} assessments`,
               )}
               min={1}
               max={5}
               ticks={[1, 2, 3, 4, 5]}
-              format={(v) => v.toFixed(2)}
+              format={(v) => decimal(v, 2)}
               points={series.map((p, i) => ({
                 key: p.id,
                 x: dm(p.date),
@@ -95,7 +95,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
               <h4>
                 {tr("Từng tiêu chí: lần đầu so với lần gần nhất", "Each criterion: first vs latest")}{" "}
                 <span className="pb-change">
-                  {tr("Chỉ số", "Index")} {diff.index.baseline.toFixed(2)} → {diff.index.latest.toFixed(2)} ({signed(diff.index.change, 2)})
+                  {tr("Chỉ số", "Index")} {decimal(diff.index.baseline, 2)} → {decimal(diff.index.latest, 2)} ({signed(diff.index.change, 2)})
                 </span>
               </h4>
               <p className="pb-formula">{tr("Thay đổi = điểm lần gần nhất − điểm lần đầu.", "Change = latest score − first score.")}</p>
@@ -206,17 +206,17 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
             />
             <StatTile
               label={tr("Đo được: phút làm việc trung bình", "Measured: average minutes worked")}
-              value={golden.avgFocusedMinutes}
+              value={num(golden.avgFocusedMinutes)}
               formula={tr("Tổng phút đồng hồ chạy ÷ số phiên", "Total elapsed timer minutes ÷ sessions")}
             />
             <StatTile
               label={tr("Tự báo cáo: xao nhãng trung bình", "Self-report: average distractions")}
-              value={golden.avgDistractions}
+              value={num(golden.avgDistractions)}
               formula={tr("Tổng số lần xao nhãng ÷ số phiên", "Total distractions ÷ sessions")}
             />
             <StatTile
               label={tr("Tự đánh giá tập trung trung bình", "Average self-rated focus")}
-              value={`${golden.avgFocusRating}/5`}
+              value={`${num(golden.avgFocusRating)}/5`}
               formula={tr("Tổng điểm tự chấm ÷ số phiên", "Sum of ratings ÷ sessions")}
             />
           </div>

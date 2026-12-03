@@ -31,7 +31,7 @@ import { clockText, elapsedMs, faceMs, MINUTE } from "../focus3/model";
 import { english, tr } from "../foundation/language";
 import { useDialogFocus } from "../foundation/useDialogFocus";
 import { useBeta } from "../foundation/beta";
-import { campaignUrl } from "../foundation/campaignMedia";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import { Answer } from "../ai3/Answer";
 import { COMPLETIONS } from "../research/Journal7";
 import { addGolden, readDraftScores, setGoldenFeedback, type Completion } from "../research/store";
@@ -547,7 +547,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       <header className="gf-hero-banner">
         <img
           className="gf-hero-photo"
-          src={campaignUrl("students-library-reading.jpg")}
+          {...campaignImgProps("students-library-reading.jpg", "(max-width: 1240px) 100vw, 1200px")}
+          fetchPriority="high"
           alt={tr(
             "Học sinh THCS Đồng Giao đọc sách và học tập tập trung tại thư viện",
             "Dong Giao Secondary School students reading and focusing in the library",
@@ -1296,7 +1297,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               </button>
             </div>
             <img
-              src={campaignUrl("poster-20min-golden.jpg")}
+              {...campaignImgProps("poster-20min-golden.jpg", "(max-width: 640px) 80vw, 360px")}
+              loading="lazy"
               alt={tr(
                 "Áp phích gốc 20 phút tập trung vàng của Trường THCS Đồng Giao",
                 "Original Golden 20-minute focus poster from Dong Giao Secondary School",

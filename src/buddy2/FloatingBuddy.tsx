@@ -43,9 +43,10 @@ import {
 } from "lucide-react";
 import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { english } from "../foundation/language";
-import { readResearch } from "../research/store";
+import { CRITERIA, readResearch } from "../research/store";
 import { summarizeJournal } from "../golden/select";
 import { readFlow } from "../golden/flow";
+import { TASK_TYPES, findTask, textOf } from "../golden/taskBank";
 import AnimatedBuddySvg from "./AnimatedBuddySvg";
 import { PAPER_PHASE_MS } from "./rig";
 import {
@@ -56,6 +57,7 @@ import {
 import {
   askBuddyCoach,
   localReactionReply,
+  replySourceLabel,
   type BuddyCoachAnimation,
   type BuddyCoachReply,
   type BuddyConversationTurn,
@@ -109,6 +111,8 @@ interface ActiveDialogue {
   expression: BuddyExpression;
   action?: LocalCoachingAction;
   note?: string;
+  /** Where a reply to the student came from ("AI trả lời · …" or "Câu soạn sẵn · …"). */
+  source?: string;
   done: boolean;
 }
 
@@ -570,6 +574,7 @@ export default function FloatingBuddy({
         action?: LocalCoachingAction;
         animation?: BuddyCoachAnimation;
         note?: string;
+        source?: string;
         openBubble?: boolean;
         point?: "left" | "right" | "up" | "down";
       },
@@ -607,6 +612,7 @@ export default function FloatingBuddy({
           expression,
           action: options?.action,
           note: options?.note,
+          source: options?.source,
           done: true,
         });
         const settledState = resolveSettledState();
@@ -634,6 +640,7 @@ export default function FloatingBuddy({
         expression,
         action: options?.action,
         note: options?.note,
+        source: options?.source,
         done: false,
       });
 
@@ -1017,8 +1024,18 @@ export default function FloatingBuddy({
         const assessmentMean = assessmentVals.length
           ? assessmentVals.reduce((a, b) => a + b, 0) / assessmentVals.length
           : null;
+        // Lowest of the five self-ratings (first in criteria order on a tie).
+        const weakest = latestAssessment
+          ? CRITERIA.reduce((low, c) =>
+              latestAssessment.scores[c.id] < latestAssessment.scores[low.id] ? c : low,
+            )
+          : null;
         const journalSum = summarizeJournal(research.usage, research.dayRatings);
         const goldenFlow = readFlow();
+        const onGolden = location.pathname.startsWith("/tap-trung-vang");
+        // The task in progress, named from the task bank (never the student's own text).
+        const goldenTask =
+          onGolden && goldenFlow.stage !== "choose" ? findTask(goldenFlow.taskId) : undefined;
         const recent90s = prefs.history.filter(
           (e) => e.kind === "route_visit" && Date.now() - e.at <= 90_000,
         ).length;
@@ -1029,10 +1046,15 @@ export default function FloatingBuddy({
           completedSessionsCount,
           completedTasksCount,
           cancelledSessionsCount,
-          goldenStage: location.pathname.startsWith("/tap-trung-vang")
-            ? goldenFlow.stage
+          goldenStage: onGolden ? goldenFlow.stage : null,
+          goldenTask: goldenTask
+            ? `${textOf(goldenTask.title)} (${
+                english ? TASK_TYPES[goldenTask.type].en : TASK_TYPES[goldenTask.type].vi
+              })`
             : null,
+          goldenTaskSteps: goldenTask ? goldenTask.steps.map(textOf).join(" ") : null,
           popcornIndexMean: assessmentMean,
+          weakestSkill: weakest ? (english ? weakest.en : weakest.vi) : null,
           journalSummaryText:
             journalSum && journalSum.entries > 0
               ? `${journalSum.entries} logs, ${journalSum.distractedStudyLogs} distracted study notes, ${journalSum.entertainmentShare}% entertainment`
@@ -1051,12 +1073,18 @@ export default function FloatingBuddy({
       };
 
       // Handle simple social reactions locally (instant, zero API calls, expressive pose)
-      const instantLocal = localReactionReply(text, english, contextSummary);
+      const instantLocal = localReactionReply(
+        text,
+        english,
+        contextSummary,
+        recentTurnsRef.current,
+      );
       if (instantLocal) {
         recordConversation(instantLocal.message);
         speakDialogue(instantLocal.message, instantLocal.expression, {
           action: instantLocal.action,
           animation: instantLocal.animation,
+          source: replySourceLabel(instantLocal, english),
           openBubble: true,
         });
         return;
@@ -1166,6 +1194,7 @@ export default function FloatingBuddy({
               action: reply.action,
               animation: reply.error ? "confused" : reply.animation,
               note: reply.error,
+              source: replySourceLabel(reply, english),
               openBubble: true,
             },
           );
@@ -1737,8 +1766,14 @@ export default function FloatingBuddy({
               </p>
             )}
 
-            {dialogue?.note && (
-              <p className="b2-dialogue-note">{dialogue.note}</p>
+            {(dialogue?.source || dialogue?.note) && (
+              <p className="b2-dialogue-note">
+                {dialogue.source && (
+                  <span className="b2-dialogue-source">{dialogue.source}</span>
+                )}
+                {dialogue.source && dialogue.note && " · "}
+                {dialogue.note}
+              </p>
             )}
 
             {dialogue?.action && dialogue.done && (

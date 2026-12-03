@@ -4,12 +4,14 @@ import {
   BUDDY_COACH_MODEL,
   BUDDY_FALLBACK_MODEL,
   askBuddyCoach,
+  buddyAskedLast,
   clampShortCoachMessage,
   classifyBuddyIntent,
   isComplexTutoringQuestion,
   localReactionReply,
   offlineCoachReply,
   parseStructuredCoachResponse,
+  replySourceLabel,
   resetBuddyCoachClientState,
 } from "./coachApi";
 
@@ -99,7 +101,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
         model: "openai/gpt-oss-120b",
         reasoningEffort: "medium",
       },
-      true,
     );
     expect(parsed?.expression).toBe("happy");
     expect(parsed?.animation).toBe("pointing");
@@ -243,7 +244,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(music.action?.route).not.toBe("/am-nhac");
     const parsed = parseStructuredCoachResponse(
       { expression: "happy", message: "Thử nghe mưa nhẹ nhé.", action: { label: "Nhạc", route: "/am-nhac", kind: "navigate" } },
-      false,
     );
     expect(parsed?.action).toBeUndefined();
 
@@ -252,9 +252,181 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(
       parseStructuredCoachResponse(
         { expression: "happy", message: "Thử nghe mưa nhẹ nhé.", action: { label: "Nhạc", route: "/am-nhac", kind: "navigate" } },
-        false,
       )?.action?.route,
     ).toBe("/am-nhac");
     localStorage.removeItem("focus-buddy-beta-v1");
+  });
+
+  it("lets an 'ok' that answers Buddy's question reach the coach, and keeps small talk local", () => {
+    const asked = [
+      { role: "user" as const, content: "Mình hay lướt điện thoại khi học" },
+      { role: "assistant" as const, content: "Bạn có muốn thử để điện thoại ở phòng khác không?" },
+    ];
+    expect(buddyAskedLast(asked)).toBe(true);
+    expect(localReactionReply("ok", false, "page=/", asked)).toBeNull();
+    expect(localReactionReply("haha", false, "page=/", asked)).toBeNull();
+    // Thanks and goodbyes stay local even then.
+    expect(localReactionReply("cảm ơn bạn", false, "page=/", asked)?.source).toBe("local");
+    // Without a pending question, "ok" is an acknowledgement handled locally.
+    expect(localReactionReply("ok", false, "page=/", asked.slice(0, 1))?.source).toBe("local");
+    // Off the Golden Focus page, no social reply pushes a 20-minute session.
+    for (const text of ["chào", "ok", "haha", "cảm ơn", "tạm biệt"]) {
+      expect(localReactionReply(text, false, "page=/")?.message).not.toMatch(/20 phút/);
+    }
+  });
+
+  it("waits for the next free slot instead of answering a quick follow-up with canned text", async () => {
+    let clock = 50_000;
+    const pauses: number[] = [];
+    const fetcher = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      const { question } = JSON.parse(String(init?.body));
+      return Response.json({
+        expression: "curious",
+        message: `Trả lời: ${question}`,
+        model: "openai/gpt-oss-120b",
+      });
+    });
+    const ask = (question: string, signal?: AbortSignal, pause?: (ms: number, s?: AbortSignal) => Promise<void>) =>
+      askBuddyCoach(
+        { question, contextSummary: "page=/", english: false, signal },
+        fetcher,
+        () => clock,
+        pause ??
+          (async (ms) => {
+            pauses.push(ms);
+            clock += ms;
+          }),
+      );
+
+    const first = await ask("Mình nên học môn nào trước tối nay?");
+    clock += 1_000;
+    const second = await ask("Còn môn Văn thì sao?");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(pauses).toEqual([1_500]);
+    expect(first.source).toBe("ai");
+    expect(second.source).toBe("ai");
+    expect(second.message).toBe("Trả lời: Còn môn Văn thì sao?");
+
+    // Cancelled while waiting: no call is made and the slot is handed back.
+    const controller = new AbortController();
+    const waiting = ask("Câu này bị huỷ khi đang chờ lượt", controller.signal, (_ms, signal) =>
+      new Promise((_resolve, reject) => signal?.addEventListener("abort", () => reject(new Error("aborted")))),
+    );
+    controller.abort();
+    await expect(waiting).rejects.toThrow("aborted");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    clock += 2_500;
+    await ask("Vậy mình bắt đầu từ bài nào?");
+    expect(pauses).toEqual([1_500]);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it("labels where each reply came from and never calls prewritten text AI", async () => {
+    // The servers' safety replies carry source "prewritten" and no model.
+    const safety = vi.fn(async () =>
+      Response.json({
+        expression: "relieved",
+        message: "Hãy nói ngay với bố mẹ, thầy cô hoặc gọi 111 nhé.",
+        source: "prewritten",
+      }),
+    );
+    const crisis = await askBuddyCoach(
+      { question: "Mình bị bắt nạt ở trường và rất sợ", contextSummary: "page=/", english: false },
+      safety,
+    );
+    expect(crisis.source).toBe("local");
+    expect(replySourceLabel(crisis, false)).toBe("Câu soạn sẵn · không phải AI");
+
+    // A server error falls back to a prewritten reply that says why.
+    resetBuddyCoachClientState();
+    const down = vi.fn(async () => new Response("{}", { status: 503 }));
+    const fallback = await askBuddyCoach(
+      { question: "Tên cậu nghĩa là gì vậy?", contextSummary: "page=/", english: false },
+      down,
+    );
+    expect(fallback.source).toBe("fallback");
+    expect(fallback.error).toBe("Trợ lý AI đang bận.");
+    expect(fallback.message).toMatch(/cần AI/);
+    expect(replySourceLabel(fallback, false)).toBe("Câu soạn sẵn · không phải AI");
+
+    // An answer with no usable message is not passed off as the model's.
+    resetBuddyCoachClientState();
+    const empty = vi.fn(async () =>
+      Response.json({ expression: "happy", message: "```", model: "openai/gpt-oss-120b" }),
+    );
+    const unreadable = await askBuddyCoach(
+      { question: "Mình nên ôn bài theo cách nào?", contextSummary: "page=/", english: false },
+      empty,
+    );
+    expect(unreadable.source).toBe("fallback");
+    expect(unreadable.error).toBe("AI trả lời sai định dạng.");
+
+    expect(replySourceLabel({ source: "ai", modelUsed: "openai/gpt-oss-20b" }, true)).toBe(
+      "AI reply · gpt-oss-20b",
+    );
+    expect(replySourceLabel({ source: "cache", modelUsed: "openai/gpt-oss-120b" }, false)).toBe(
+      "AI trả lời · gpt-oss-120b",
+    );
+  });
+
+  it("keys the cache on the whole context and drops a button to the page already open", async () => {
+    let clock = 80_000;
+    const fetcher = vi.fn(async () =>
+      Response.json({
+        expression: "curious",
+        message: "Ghi câu hỏi ra lề giấy rồi làm tiếp nhé.",
+        action: { label: "20 phút vàng", route: "/tap-trung-vang", kind: "start-golden" },
+        model: "openai/gpt-oss-120b",
+      }),
+    );
+    // Longer than the 64 characters the old cache key kept.
+    const base = "page=/tap-trung-vang (20 phút tập trung vàng); golden_stage=work; sessions_done=2";
+    const ask = (contextSummary: string) =>
+      askBuddyCoach(
+        { question: "Mình quên bước tiếp theo rồi", contextSummary, english: false },
+        fetcher,
+        () => clock,
+      );
+    const one = await ask(`${base}; task=Ghi chép Cornell (Đọc hiểu)`);
+    clock += 5_000;
+    await ask(`${base}; task=Sơ đồ khái niệm (Tư duy)`);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(one.source).toBe("ai");
+    expect(one.action).toBeUndefined();
+  });
+
+  it("only offers buttons to pages that exist", () => {
+    const action = (a: Record<string, string>) =>
+      parseStructuredCoachResponse({ expression: "curious", message: "Thử nhé.", action: a })?.action;
+    // A misspelt page seen in a live reply falls back to the page its kind names.
+    expect(action({ label: "Bắt đầu", route: "/tap-trong-vang", kind: "start-golden" })?.route).toBe(
+      "/tap-trung-vang",
+    );
+    expect(action({ label: "Nhật ký", kind: "open-research" })?.route).toBe("/nghien-cuu");
+    // "navigate" to an unknown page would be a dead button: dropped.
+    expect(action({ label: "Mở", route: "/khong-ton-tai", kind: "navigate" })).toBeUndefined();
+    expect(action({ label: "Trợ lý AI", route: "/tap-trung-vang", kind: "open-chat" })).toEqual({
+      label: "Trợ lý AI",
+      route: undefined,
+      kind: "open-chat",
+    });
+  });
+
+  it("gives honest, page-aware prewritten replies", () => {
+    // On the Golden Focus page a tip does not offer to open that same page.
+    expect(
+      offlineCoachReply("Mình bị sao nhãng", false, "page=/tap-trung-vang (x); golden_stage=choose").action,
+    ).toBeUndefined();
+    expect(offlineCoachReply("Mình bị sao nhãng", false, "page=/ (Góc của bạn)").action?.route).toBe(
+      "/tap-trung-vang",
+    );
+    // Anything outside the few prewritten topics says it needs the AI.
+    const other = offlineCoachReply("Tên cậu nghĩa là gì?", false, "page=/");
+    expect(other.message).toMatch(/cần AI/);
+    expect(other.message).not.toMatch(/20 phút/);
+    // "10 distracted study notes" is not "0 distracted study notes".
+    expect(
+      offlineCoachReply("Bị sao nhãng điện thoại", false, "journal=12 logs, 10 distracted study notes").message,
+    ).toContain("Nhật ký");
   });
 });

@@ -101,6 +101,40 @@ describe("project page", () => {
     expect(screen.getByText(/chưa có nhóm đối chứng độc lập/)).toBeTruthy();
   });
 
+  it("has a chapter rail that scrolls within the page and moves focus", () => {
+    const scroll = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scroll;
+    try {
+      page();
+      const rail = within(screen.getByRole("navigation", { name: "Trong trang này" }));
+      const links = rail.getAllByRole("link");
+      expect(links.map((a) => a.textContent)).toEqual([
+        "Vấn đề",
+        "Thiết kế nghiên cứu",
+        "Bốn giải pháp",
+        "Kết quả",
+        "Năm giai đoạn",
+        "Bản mô phỏng",
+        "Thuật toán",
+        "Dữ liệu đi đâu",
+        "Quyền riêng tư",
+        "Phiên bản",
+      ]);
+      // Every chapter link names a section that exists on the page.
+      for (const a of links) expect(document.getElementById(a.getAttribute("data-chapter")!)?.tagName).toBe("SECTION");
+
+      fireEvent.click(rail.getByRole("link", { name: "Kết quả" }));
+      const findings = document.getElementById("ket-qua")!;
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll.mock.contexts[0]).toBe(findings);
+      expect(document.activeElement).toBe(findings);
+      expect(within(findings).getByRole("heading", { level: 2 }).textContent).toBe("Theo báo cáo nghiên cứu của nhóm");
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it("explains the rules with the weights the selector really uses", () => {
     page();
     const table = screen.getByRole("table", { name: "Điểm của từng quy tắc" });

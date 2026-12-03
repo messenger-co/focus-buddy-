@@ -1,0 +1,181 @@
+/*
+ * "Tiến trình": a reflection page. Head, one next step, a hairline summary
+ * strip, then the charts. Same editorial rules as the homepage findings:
+ * hairlines and columns, no card stacks.
+ */
+.pr-page {
+  display: grid;
+  gap: var(--sp-7, 48px);
+}
+
+.pr-head {
+  max-width: 760px;
+}
+.pr-head h1 {
+  margin: 10px 0 12px;
+}
+.pr-head p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--subtext);
+}
+
+/* ---------- Next step ---------- */
+.pr-next {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 24px 0;
+  border-top: 2px solid var(--text);
+  border-bottom: 1px solid var(--line);
+}
+.pr-next-label {
+  align-self: start;
+  padding-top: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.pr-next-body h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.pr-next-body p {
+  max-width: 620px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--subtext);
+}
+.app .pr-next-action {
+  white-space: nowrap;
+}
+
+/* ---------- Summary strip ---------- */
+.pr-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.pr-strip > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 8px;
+  padding: 4px 20px 20px;
+}
+.pr-strip > div:first-child {
+  padding-left: 0;
+}
+.pr-strip > div + div {
+  border-left: 1px solid var(--line);
+}
+.pr-strip dt {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--subtext);
+}
+.pr-strip dd {
+  margin: 0;
+}
+.pr-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text);
+}
+.pr-value svg {
+  flex: none;
+  color: var(--quiet);
+}
+.pr-from {
+  font-size: 0.68em;
+  color: var(--quiet);
+}
+.pr-meta {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+
+/* ---------- Charts ---------- */
+.pr-charts > h2 {
+  margin: 8px 0 var(--sp-5, 24px);
+  font-size: var(--fs-h2);
+}
+
+/* Three over two: six tracks, the first row's items take two, the second's three. */
+@media (max-width: 1024px) {
+  .pr-strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .pr-strip > div {
+    grid-column: span 2;
+  }
+  .pr-strip > div:nth-child(n + 4) {
+    grid-column: span 3;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .pr-strip > div:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .pr-next {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pr-next-label {
+    padding-top: 0;
+  }
+  .app .pr-next-action {
+    justify-self: stretch;
+    justify-content: center;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .pr-page {
+    gap: var(--sp-6, 32px);
+  }
+  .pr-head p {
+    font-size: 15px;
+  }
+  .pr-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Same specificity as the rules above, so these win by order. */
+  .pr-strip > div:nth-child(n) {
+    grid-column: auto;
+    padding: 16px 12px 16px 0;
+    border-top: 0;
+    border-left: 0;
+  }
+  .pr-strip > div:nth-child(2n) {
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
+  .pr-strip > div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .pr-strip > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

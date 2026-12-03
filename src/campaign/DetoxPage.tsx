@@ -10,7 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { locale, tr } from "../foundation/language";
-import { campaignUrl } from "../foundation/campaignMedia";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import { CampaignFigureCard } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
 import { vietnamDay } from "../state";
@@ -582,9 +582,9 @@ export default function DetoxPage() {
           </p>
         </div>
         <img
-          src={campaignUrl("poster-popcorn-detox.jpg")}
+          {...campaignImgProps("poster-popcorn-detox.jpg", "(max-width: 640px) 92vw, 430px")}
           alt={tr("Áp phích chiến dịch Popcorn Brain Detox", "Popcorn Brain Detox campaign poster")}
-          loading="lazy"
+          fetchPriority="high"
         />
       </header>
 
