@@ -193,7 +193,7 @@ async function startServer() {
   const aiProxyRouter = createSupabaseAiProxyRouter();
 
   // Mount API routes at both root and Vite base path so client requests always resolve.
-  // Buddy Coach uses server-side BUDDY__GROQ_API directly when configured, falling back to Supabase proxy otherwise.
+  // Buddy Coach uses server-side BUDDY_GROQ_API directly when configured, falling back to Supabase proxy otherwise.
   app.use("/api", apiRouter);
   app.use("/api", buddyCoachRouter);
   app.use("/api", aiProxyRouter);

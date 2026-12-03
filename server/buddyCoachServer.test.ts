@@ -22,7 +22,7 @@ const TEST_ENV: BuddyServerEnv = {
   fallbackModel: BUDDY_FALLBACK_MODEL,
 };
 
-describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY__GROQ_API)", () => {
+describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
   it("selects medium reasoning effort for contextual coaching and low for simple chat", () => {
     expect(
       selectReasoningEffort(
@@ -97,7 +97,7 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY__GROQ_API)", () => {
     ).toBeNull();
   });
 
-  it("calls openai/gpt-oss-120b with medium effort, BUDDY__GROQ_API bearer key, Vietnamese context, and recent conversation", async () => {
+  it("calls openai/gpt-oss-120b with medium effort, BUDDY_GROQ_API bearer key, Vietnamese context, and recent conversation", async () => {
     const capturedBodies: Record<string, unknown>[] = [];
     const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       expect(String(url)).toBe("https://api.groq.com/openai/v1/chat/completions");

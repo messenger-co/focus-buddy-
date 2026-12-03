@@ -449,10 +449,10 @@ test("trả mã lỗi và lời nhắn tiếng Anh khi học sinh chọn English
   assert.doesNotMatch(detail.error, /[à-ỹ]/);
 });
 
-test("đường dẫn /buddy dùng BUDDY__GROQ_API với openai/gpt-oss-120b, reasoning thích ứng, trả animation & <30 từ", async () => {
+test("đường dẫn /buddy dùng BUDDY_GROQ_API với openai/gpt-oss-120b, reasoning thích ứng, trả animation & <30 từ", async () => {
   const buddyEnv: Env = {
     ...env,
-    BUDDY__GROQ_API: "gsk_buddy_dedicated_secret_must_not_leak",
+    BUDDY_GROQ_API: "gsk_buddy_dedicated_secret_must_not_leak",
   };
   const buddyReq = new Request("https://edge.example/functions/v1/chat/buddy", {
     method: "POST",
@@ -503,7 +503,7 @@ test("đường dẫn /buddy dùng BUDDY__GROQ_API với openai/gpt-oss-120b, re
     });
   });
   assert.equal(response.status, 200);
-  assert.equal(usedAuth, `Bearer ${buddyEnv.BUDDY__GROQ_API}`);
+  assert.equal(usedAuth, `Bearer ${buddyEnv.BUDDY_GROQ_API}`);
   assert.equal(calledModel, "openai/gpt-oss-120b");
   assert.equal(calledEffort, "medium");
   assert.equal(CHAT_MODEL, "openai/gpt-oss-120b");
@@ -513,7 +513,7 @@ test("đường dẫn /buddy dùng BUDDY__GROQ_API với openai/gpt-oss-120b, re
   assert.match(json.message, /20 phút/);
   assert.ok(json.message.split(/\s+/).length < 30);
   assert.equal(json.action.route, "/tap-trung-vang");
-  assert.ok(!JSON.stringify(json).includes(buddyEnv.BUDDY__GROQ_API!));
+  assert.ok(!JSON.stringify(json).includes(buddyEnv.BUDDY_GROQ_API!));
 });
 
 test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 503, nhưng không gọi lại khi 429", async () => {
@@ -529,9 +529,11 @@ test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 
       body: JSON.stringify({ question: q, language: "vi" }),
     });
 
+  // Buddy uses only its own BUDDY_GROQ_API secret, never the tutor's GROQ_API_KEY.
+  const buddyOnlyEnv: Env = { ...env, BUDDY_GROQ_API: "gsk_buddy_fallback_test_key_only" };
   const fallbackRes = await handleRequest(
     makeReq("Mình hay mất tập trung lúc học tối"),
-    env,
+    buddyOnlyEnv,
     async (url, init) => {
       if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
       const payload = JSON.parse(String(init?.body));
@@ -563,7 +565,7 @@ test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 
   let callsOn429 = 0;
   const rlRes = await handleRequest(
     makeReq("Mình hay bị sao nhãng khi đọc sách"),
-    env,
+    buddyOnlyEnv,
     async (url) => {
       if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
       callsOn429++;

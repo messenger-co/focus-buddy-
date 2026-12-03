@@ -11,7 +11,7 @@ export interface Env {
   GROQ_BUDDY_MODEL?: string;
   GROQ_BUDDY_FALLBACK_MODEL?: string;
   GROQ_API_KEY: string;
-  BUDDY__GROQ_API?: string;
+  BUDDY_GROQ_API?: string;
   QUOTA: { consume(userId: string): { allowed: boolean; retryAfter: number } };
 }
 
@@ -230,7 +230,7 @@ function moderateBuddyText(
 }
 
 function resolveBuddyApiKey(env: Env): string {
-  const raw = (env.BUDDY__GROQ_API || env.GROQ_API_KEY || "").trim();
+  const raw = (env.BUDDY_GROQ_API || "").trim();
   const extracted = raw.match(/gsk_[A-Za-z0-9_-]{16,}/)?.[0];
   return extracted || raw;
 }

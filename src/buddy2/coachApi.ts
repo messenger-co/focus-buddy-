@@ -3,7 +3,7 @@
  * (with automatic server-side fallback to `openai/gpt-oss-20b` on model unavailability).
  *
  * INTELLIGENCE & QUOTA RULES:
- * - Primary model: `openai/gpt-oss-120b` via server-side secret `BUDDY__GROQ_API` (/api/ai/buddy or /functions/v1/chat/buddy).
+ * - Primary model: `openai/gpt-oss-120b` via server-side secret `BUDDY_GROQ_API` (/api/ai/buddy or /functions/v1/chat/buddy).
  * - Adaptive reasoning effort:
  *     - `medium` for contextual study/focus coaching
  *     - `low` for simple conversations

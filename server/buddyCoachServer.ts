@@ -1,9 +1,9 @@
 /**
  * Server-side Buddy Focus Coach endpoint using Groq `openai/gpt-oss-120b`
- * authenticated exclusively with the server-side `BUDDY__GROQ_API` secret.
+ * authenticated exclusively with the server-side `BUDDY_GROQ_API` secret.
  *
  * Safeguards:
- * - Secret `BUDDY__GROQ_API` stays strictly on the server (never exposed to clients or logs).
+ * - Secret `BUDDY_GROQ_API` stays strictly on the server (never exposed to clients or logs).
  * - Validates and bounds question, activity context, recent conversation turns, and language.
  * - Preserves school-safety moderation (blocks profanity/slurs/drugs while giving warm 111/115 crisis care).
  * - Adaptive reasoning effort: `medium` for contextual coaching, `low` for simple conversations.
@@ -139,7 +139,7 @@ export const BUDDY_COACH_SYSTEM_PROMPT = [
 ].join("\n");
 
 export function readBuddyServerEnv(): BuddyServerEnv {
-  const rawKey = (process.env.BUDDY__GROQ_API || "").trim();
+  const rawKey = (process.env.BUDDY_GROQ_API || "").trim();
   const extractedKey = rawKey.match(/gsk_[A-Za-z0-9_-]{16,}/)?.[0] || rawKey;
   const primaryModel =
     (process.env.GROQ_BUDDY_MODEL || "").trim() || BUDDY_PRIMARY_MODEL;
@@ -660,7 +660,7 @@ export function createBuddyCoachRouter(options?: {
 
   router.post("/ai/buddy", async (req, res, next) => {
     const env = getEnv();
-    // If BUDDY__GROQ_API is not configured on Express, pass through to Supabase proxy router
+    // If BUDDY_GROQ_API is not configured on Express, pass through to Supabase proxy router
     if (!isBuddyServerConfigured(env)) {
       next();
       return;
