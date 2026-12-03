@@ -4,6 +4,7 @@ import { ArrowRight, Bot, Image as ImageIcon } from "lucide-react";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { CampaignLightbox } from "../foundation/CampaignShowcase";
 import { tr } from "../foundation/language";
+import { GOLDEN_CURRENT_STEP_ID } from "./flow";
 import "./golden-home.css";
 
 const STEPS = [
@@ -51,7 +52,11 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
               {tr("Hai mươi phút ngoại tuyến, một nhiệm vụ trên giấy", "Twenty minutes offline, one task on paper")}
             </p>
             <div className="gh-actions">
-              <Link className="button primary gh-start" to="/tap-trung-vang">
+              <Link
+                className="button primary gh-start"
+                // Straight to the step in progress; a running session opens its own full screen.
+                to={running ? "/tap-trung-vang" : `/tap-trung-vang#${GOLDEN_CURRENT_STEP_ID}`}
+              >
                 {running
                   ? tr("Quay lại phiên 20 phút", "Back to your 20 minutes")
                   : tr("Bắt đầu 20 phút tập trung vàng", "Start the Golden 20")}

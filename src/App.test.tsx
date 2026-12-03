@@ -87,7 +87,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: /Bắt đầu 20 phút tập trung vàng/ }).getAttribute("href"),
-    ).toBe("/tap-trung-vang");
+    ).toBe("/tap-trung-vang#gf-current"); // lands on the step in progress, not the page hero
     cleanup();
     // With every beta feature on, their pages appear once, in the beta menu.
     enableBeta();

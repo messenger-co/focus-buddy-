@@ -38,7 +38,7 @@ import { addGolden, readDraftScores, setGoldenFeedback, type Completion } from "
 import { useResearch } from "../research/useResearch";
 import { askAi, feedbackPrompt, parsePick, recommendationPrompt } from "./aiCoach";
 import { ruleFeedback, type Line, type Measured } from "./feedback";
-import { CHECKLIST, GOLDEN_PREFIX, newFlow, readFlow, writeFlow, type CheckId, type Flow, type Stage } from "./flow";
+import { CHECKLIST, GOLDEN_CURRENT_STEP_ID, GOLDEN_PREFIX, newFlow, readFlow, writeFlow, type CheckId, type Flow, type Stage } from "./flow";
 import { ENERGY_NAMES, rankTasks, summarizeJournal, targetLevel, weakest, type Energy } from "./select";
 import { findTask, TASK_TYPE_ORDER, TASK_TYPES, textOf, type FocusTask, type TaskType } from "./taskBank";
 import {
@@ -621,7 +621,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       )}
 
       {stage === "choose" && (
-        <section className="card gf-card" ref={stageCardRef} aria-labelledby="gf-choose">
+        <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={stageCardRef} aria-labelledby="gf-choose">
           <div className="gf-step-head">
             <h2 id="gf-choose" tabIndex={-1}>
               <Gauge size={19} aria-hidden="true" /> {tr("Bước 1 · Nhận nhiệm vụ", "Step 1 · Get a task")}
@@ -1011,7 +1011,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       )}
 
       {stage === "prepare" && task && taskIdentity && (
-        <section className="card gf-card" ref={stageCardRef} aria-labelledby="gf-prepare">
+        <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={stageCardRef} aria-labelledby="gf-prepare">
           <h2 id="gf-prepare" tabIndex={-1}>
             <BellOff size={19} aria-hidden="true" />{" "}
             {tr("Bước 2 · Bật Không làm phiền", "Step 2 · Turn on Do Not Disturb")}
@@ -1132,7 +1132,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       )}
 
       {stage === "feedback" && task && ended && (
-        <section className="card gf-card" ref={stageCardRef} aria-labelledby="gf-feedback">
+        <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={stageCardRef} aria-labelledby="gf-feedback">
           <h2 id="gf-feedback" tabIndex={-1}>
             <ClipboardCheck size={19} aria-hidden="true" /> {tr("Bước 5 · Phản hồi", "Step 5 · Feedback")}
           </h2>
@@ -1472,7 +1472,7 @@ function Evaluate({
   const set = (patch: Partial<Flow["evaluation"]>) =>
     setFlow((f) => ({ ...f, evaluation: { ...f.evaluation, ...patch } }));
   return (
-    <section className="card gf-card" ref={cardRef} aria-labelledby="gf-evaluate">
+    <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={cardRef} aria-labelledby="gf-evaluate">
       <h2 id="gf-evaluate" tabIndex={-1}>
         <ClipboardCheck size={19} aria-hidden="true" /> {tr("Bước 4 · Tự đánh giá", "Step 4 · Self-assessment")}
       </h2>
