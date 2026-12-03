@@ -8,9 +8,12 @@
  *     - `medium` for contextual study/focus coaching
  *     - `low` for simple conversations
  * - Simple reactions (greetings, thanks, quick acks, laughs, farewells, secret Easter egg, complex tutoring redirects)
- *   are handled locally with ZERO API calls.
+ *   are handled locally with ZERO API calls. An "ok" or "haha" that answers a question Buddy just asked goes
+ *   to the coach instead, so the conversation continues.
  * - Replies are strictly validated (expression, animation, safe action route) and clamped under 30 words.
  * - Preserves caching, request deduplication, cooldowns, timeout protection, HTTP 429 backoff, and context-aware offline fallback.
+ * - Every reply says where it came from (`source`): only text the model wrote is "ai"/"cache"; prewritten
+ *   replies (local, offline fallback, the server's safety replies) are never labelled as AI.
  */
 
 import { apiBaseUrl, apiConfigured, supabase } from "../cloud";
@@ -21,6 +24,20 @@ import {
 } from "./stateMachine";
 import type { LocalCoachingAction } from "./contextEvents";
 import { betaForPath, readBeta } from "../foundation/beta";
+
+/** The pages the coach may send a student to (the routes its instructions list). */
+const COACH_ROUTES = new Set([
+  "/tap-trung-vang",
+  "/tap-trung",
+  "/am-nhac",
+  "/nghien-cuu",
+  "/nhiem-vu",
+]);
+/** Where an action kind goes when the model names no usable page. */
+const KIND_ROUTE: Partial<Record<NonNullable<LocalCoachingAction["kind"]>, string>> = {
+  "start-golden": "/tap-trung-vang",
+  "open-research": "/nghien-cuu",
+};
 
 /** Pages of beta features that are switched off are never offered as an action. */
 function availableRoute(route: string | undefined): string | undefined {
@@ -97,6 +114,7 @@ const EXPRESSION_DEFAULT_ANIMATION: Partial<
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 24;
+/** Live calls start at least this far apart; a quick follow-up waits its turn. */
 const COOLDOWN_MS = 2_500;
 const REQUEST_TIMEOUT_MS = 18_000;
 
@@ -181,14 +199,32 @@ export function classifyBuddyIntent(
   return "simple_chat";
 }
 
-/** Handles trivial social reactions locally with ZERO API calls and expressive animations. */
+/** True when Buddy's last line in the conversation asked the student something. */
+export function buddyAskedLast(recentConversation: BuddyConversationTurn[] = []): boolean {
+  const last = recentConversation.at(-1);
+  return last?.role === "assistant" && last.content.includes("?");
+}
+
+/**
+ * Handles trivial social reactions locally with ZERO API calls and expressive animations.
+ * A short "ok", "yes" or "haha" right after Buddy asked a question is an answer, not
+ * small talk, so it is left to the coach (returns null) to keep the conversation going.
+ */
 export function localReactionReply(
   question: string,
   english: boolean,
   contextSummary = "",
+  recentConversation: BuddyConversationTurn[] = [],
 ): BuddyCoachReply | null {
   const clean = question.trim();
   if (!clean) return null;
+
+  if (
+    buddyAskedLast(recentConversation) &&
+    (SIMPLE_ACK_RE.test(clean) || SIMPLE_LAUGH_PRAISE_RE.test(clean))
+  ) {
+    return null;
+  }
 
   if (SIMPLE_GREETING_RE.test(clean)) {
     const onGolden = contextSummary.includes("/tap-trung-vang");
@@ -198,10 +234,10 @@ export function localReactionReply(
       message: english
         ? onGolden
           ? "Hi! Ready to pick your 20-minute offline paper task?"
-          : "Hi! Tell me what subject you're tackling and we'll plan a calm 20-minute start."
+          : "Hi! What are you studying today?"
         : onGolden
           ? "Chào bạn! Sẵn sàng chọn nhiệm vụ 20 phút trên giấy chưa nào?"
-          : "Chào bạn! Bạn sắp học môn gì để mình gợi ý bước mở đầu 20 phút gọn nhẹ nhé?",
+          : "Chào bạn! Hôm nay bạn định học môn gì?",
       source: "local",
     };
   }
@@ -222,8 +258,8 @@ export function localReactionReply(
       expression: "curious",
       animation: "idle",
       message: english
-        ? "Sounds like a plan! Start the first 2 minutes on paper right now."
-        : "Chốt kèo nhé! Mở vở làm ngay 2 phút đầu tiên luôn nào.",
+        ? "Deal! Try the first step now — call me if you get stuck."
+        : "Chốt nhé! Làm thử bước đầu tiên luôn, vướng đâu cứ gọi mình.",
       source: "local",
     };
   }
@@ -233,8 +269,8 @@ export function localReactionReply(
       expression: "happy",
       animation: "happy",
       message: english
-        ? "Haha, glad that clicked! Ready to lock in for one clean 20-minute round?"
-        : "Haha, vui quá! Giữ đà này vào ngay một phiên 20 phút tập trung vàng nhé?",
+        ? "Haha, glad that helped! Ask me if you need another tip."
+        : "Haha, vui ghê! Cần mẹo gì nữa cứ hỏi mình nhé.",
       source: "local",
     };
   }
@@ -264,11 +300,12 @@ export function parseBuddyAnimation(
   return EXPRESSION_DEFAULT_ANIMATION[fallbackExpression] ?? "idle";
 }
 
-/** Validates and clamps structured JSON or plain text from the coach into a compact (<30 words) reply. */
-export function parseStructuredCoachResponse(
-  raw: unknown,
-  english: boolean,
-): {
+/**
+ * Validates and clamps structured JSON or plain text from the coach into a compact (<30 words) reply.
+ * Returns null when nothing usable is left, so the caller falls back to a reply that is
+ * labelled as prewritten instead of passing canned text off as the model's.
+ */
+export function parseStructuredCoachResponse(raw: unknown): {
   expression: BuddyExpression;
   animation: BuddyCoachAnimation;
   message: string;
@@ -291,11 +328,8 @@ export function parseStructuredCoachResponse(
       }
     }
     if (!obj && trimmed.length >= 2) {
-      return {
-        expression: "normal",
-        animation: "idle",
-        message: clampShortCoachMessage(trimmed),
-      };
+      const message = clampShortCoachMessage(trimmed);
+      return message ? { expression: "normal", animation: "idle", message } : null;
     }
   } else if (raw && typeof raw === "object" && !Array.isArray(raw)) {
     obj = raw as Record<string, unknown>;
@@ -313,22 +347,24 @@ export function parseStructuredCoachResponse(
   if (obj.action && typeof obj.action === "object" && !Array.isArray(obj.action)) {
     const a = obj.action as Record<string, unknown>;
     const label = typeof a.label === "string" ? a.label.trim().slice(0, 36) : "";
-    const route = availableRoute(
-      typeof a.route === "string" && /^\/[a-z0-9/-]{0,38}$/.test(a.route)
-        ? a.route
-        : undefined,
-    );
+    // Only pages that exist: a model once answered "/tap-trong-vang".
+    const named =
+      typeof a.route === "string" && COACH_ROUTES.has(a.route) ? a.route : undefined;
     const kind =
       a.kind === "navigate" ||
       a.kind === "open-chat" ||
       a.kind === "start-golden" ||
       a.kind === "open-research"
         ? a.kind
-        : route
+        : named
           ? "navigate"
           : undefined;
-    // A "navigate" action without a usable route would be a dead button.
-    if (label && kind && (kind !== "navigate" || route)) {
+    const route =
+      kind === "open-chat"
+        ? undefined
+        : availableRoute(named ?? (kind ? KIND_ROUTE[kind] : undefined));
+    // Every action but "open-chat" needs a page to open, or it would be a dead button.
+    if (label && kind && (kind === "open-chat" || route)) {
       action = { label, route, kind };
       if (
         typeof obj.animation !== "string" &&
@@ -345,17 +381,7 @@ export function parseStructuredCoachResponse(
       ? obj.reasoningEffort
       : undefined;
 
-  if (!message) {
-    return {
-      expression: "normal",
-      animation: "idle",
-      message: english
-        ? "Pick one small offline task and try 20 steady minutes."
-        : "Chọn một nhiệm vụ ngắn trên giấy và thử 20 phút tập trung nhé.",
-      modelUsed,
-      reasoningEffort,
-    };
-  }
+  if (!message) return null;
 
   return { expression, animation, message, action, modelUsed, reasoningEffort };
 }
@@ -382,16 +408,30 @@ export function clampShortCoachMessage(text: string, maxWords = 29): string {
   return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}…`;
 }
 
-/** Context-aware deterministic offline / rule-based focus coach fallback (zero API calls, <30 words). */
+/** The page named in a context summary ("page=/x (…); …"). */
+function pageOf(contextSummary: string): string {
+  return contextSummary.match(/page=(\/[a-z0-9/-]*)/)?.[1] ?? "";
+}
+
+/**
+ * Context-aware deterministic offline / rule-based focus coach fallback (zero API calls, <30 words).
+ * These replies are prewritten: callers label them as such, never as AI. They cover a few common
+ * topics; anything else gets an honest "this needs the AI" instead of a one-size-fits-all tip.
+ */
 export function offlineCoachReply(
   question: string,
   english: boolean,
   contextSummary = "",
+  recentConversation: BuddyConversationTurn[] = [],
 ): BuddyCoachReply {
   const q = question.toLowerCase();
+  const page = pageOf(contextSummary);
+  // A button that opens the page the student is already on would do nothing.
+  const offer = (action: LocalCoachingAction) =>
+    action.route && action.route === page ? undefined : action;
   const hasDistractedJournal =
     /distracted study notes/i.test(contextSummary) &&
-    !/0 distracted study notes/i.test(contextSummary);
+    !/(^|[^0-9])0 distracted study notes/i.test(contextSummary);
 
   if (/(mệt|buồn ngủ|chán|lười|tired|sleepy|bored|burnout|exhausted)/i.test(q)) {
     return {
@@ -400,11 +440,11 @@ export function offlineCoachReply(
       message: english
         ? "Rest 5 minutes away from screens, drink water, then try one gentle level-1 paper task."
         : "Nghỉ mắt 5 phút rời màn hình, uống nước rồi thử một bài mức 1 trên giấy nhé.",
-      action: {
+      action: offer({
         label: english ? "Gentle 20-min task" : "Chọn bài nhẹ",
         route: "/tap-trung-vang",
         kind: "start-golden",
-      },
+      }),
       source: "fallback",
     };
   }
@@ -424,27 +464,27 @@ export function offlineCoachReply(
         : hasDistractedJournal
           ? "Nhật ký có dấu hiệu hay bị ngắt quãng — để điện thoại phòng khác và làm 20 phút trên giấy nhé."
           : "Bật Không làm phiền, để điện thoại ngoài tầm với và bắt đầu 20 phút tập trung vàng nhé.",
-      action: {
+      action: offer({
         label: english ? "Start Golden Focus" : "Mở 20 phút vàng",
         route: "/tap-trung-vang",
         kind: "start-golden",
-      },
+      }),
       source: "fallback",
     };
   }
 
-  if (/(nhật ký|khảo sát|chỉ số|journal|research|log|report)/i.test(q)) {
+  if (/(nhật ký|khảo sát|chỉ số|\bjournal\b|\bresearch\b|\blog\b|\breport\b)/i.test(q)) {
     return {
       expression: "happy",
       animation: "pointing",
       message: english
         ? "Log today's Digital Footprint honestly so Golden Focus tailors offline tasks to your real habits."
         : "Ghi Nhật ký Dấu chân số trung thực để hệ thống gợi ý nhiệm vụ sát thói quen của bạn nhé.",
-      action: {
+      action: offer({
         label: english ? "Open Research Record" : "Mở hồ sơ nghiên cứu",
         route: "/nghien-cuu",
         kind: "open-research",
-      },
+      }),
       source: "fallback",
     };
   }
@@ -456,31 +496,46 @@ export function offlineCoachReply(
       message: english
         ? "Soft rain or instrumental audio steadies your pace without pulling attention off your notebook."
         : "Tiếng mưa nhẹ hoặc nhạc không lời ở Góc âm nhạc giúp giữ nhịp học êm hơn đấy.",
-      action: {
+      action: offer({
         label: english ? "Open Music" : "Mở góc âm nhạc",
         route: "/am-nhac",
         kind: "navigate",
-      },
+      }),
       source: "fallback",
     };
   }
 
-  const localSimple = localReactionReply(question, english, contextSummary);
+  const localSimple = localReactionReply(
+    question,
+    english,
+    contextSummary,
+    recentConversation,
+  );
   if (localSimple) return localSimple;
 
   return {
     expression: "curious",
-    animation: "pointing",
+    animation: "curious",
     message: english
-      ? "Write one concrete target on paper and give it 20 uninterrupted minutes — ready to start?"
-      : "Viết ra giấy một mục tiêu cụ thể rồi làm trọn 20 phút không gián đoạn — bắt đầu nhé?",
-    action: {
-      label: english ? "20-Min Golden Focus" : "20 phút tập trung vàng",
-      route: "/tap-trung-vang",
-      kind: "start-golden",
-    },
+      ? "That one needs the AI, which isn't available right now. I can still help with distraction, tiredness or your journal."
+      : "Câu này cần AI trả lời mà lúc này AI chưa dùng được. Mình vẫn gợi ý được về sao nhãng, mệt mỏi hay nhật ký.",
     source: "fallback",
   };
+}
+
+/**
+ * Where a reply came from, in words shown under it. Only text the model wrote
+ * says "AI"; everything else says it was prewritten.
+ */
+export function replySourceLabel(
+  reply: Pick<BuddyCoachReply, "source" | "modelUsed">,
+  english: boolean,
+): string {
+  if (reply.source === "ai" || reply.source === "cache") {
+    const model = (reply.modelUsed || BUDDY_COACH_MODEL).replace(/^openai\//, "");
+    return english ? `AI reply · ${model}` : `AI trả lời · ${model}`;
+  }
+  return english ? "Prewritten reply · not AI" : "Câu soạn sẵn · không phải AI";
 }
 
 function sameOriginBuddyUrl(): string | null {
@@ -505,6 +560,41 @@ async function getBearerToken(): Promise<string | null> {
   }
 }
 
+/** Short, stable fingerprint of a string (FNV-1a), so cache keys cover the whole context. */
+function fingerprint(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function abortError(): Error {
+  const error = new Error("The Buddy request was cancelled.");
+  error.name = "AbortError";
+  return error;
+}
+
+/** Waits `ms`, or rejects at once when `signal` aborts. */
+export function pauseFor(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortError());
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(abortError());
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 function putCache(key: string, reply: BuddyCoachReply, now: number): void {
   if (responseCache.size >= MAX_CACHE_ENTRIES) {
     const oldest = responseCache.keys().next().value;
@@ -520,12 +610,15 @@ function putCache(key: string, reply: BuddyCoachReply, now: number): void {
  * Main entry point for Buddy 2.0 coaching questions.
  * Uses `openai/gpt-oss-120b` with adaptive medium/low reasoning effort,
  * handles simple reactions locally (0 API calls), deduplicates & caches requests,
- * enforces HTTP 429 backoff, and falls back gracefully offline.
+ * enforces HTTP 429 backoff, and falls back gracefully offline. Live calls start at
+ * least COOLDOWN_MS apart: a quick follow-up waits for its turn (Buddy is already
+ * reading the note) rather than getting a canned reply.
  */
 export async function askBuddyCoach(
   req: BuddyCoachRequest,
   fetcher: typeof fetch = fetch,
   nowFn: () => number = Date.now,
+  pause: (ms: number, signal?: AbortSignal) => Promise<void> = pauseFor,
 ): Promise<BuddyCoachReply> {
   const question = req.question.trim().slice(0, 320);
   if (!question) {
@@ -549,11 +642,20 @@ export async function askBuddyCoach(
     };
   }
 
+  const recentConversation = (req.recentConversation ?? [])
+    .slice(-6)
+    .map((t) => ({
+      role: t.role,
+      content: t.content.trim().slice(0, 220),
+    }))
+    .filter((t) => Boolean(t.content));
+
   // Handle simple reactions locally with ZERO API calls.
   const localSimple = localReactionReply(
     question,
     req.english,
     req.contextSummary,
+    recentConversation,
   );
   if (localSimple) {
     return localSimple;
@@ -575,14 +677,6 @@ export async function askBuddyCoach(
     };
   }
 
-  const recentConversation = (req.recentConversation ?? [])
-    .slice(-6)
-    .map((t) => ({
-      role: t.role,
-      content: t.content.trim().slice(0, 220),
-    }))
-    .filter((t) => Boolean(t.content));
-
   const intent = classifyBuddyIntent(
     question,
     req.contextSummary,
@@ -592,11 +686,16 @@ export async function askBuddyCoach(
     intent === "contextual_coaching" ? "medium" : "low";
 
   const now = nowFn();
-  const convoTag = recentConversation
-    .slice(-2)
-    .map((t) => `${t.role[0]}:${t.content.slice(0, 24)}`)
-    .join("|");
-  const cacheKey = `${req.english ? "en" : "vi"}::${reasoningEffort}::${question.toLowerCase()}::${req.contextSummary.slice(0, 64)}::${convoTag}`;
+  const context = req.contextSummary.slice(0, 420);
+  // The whole context and conversation are part of the key: the same words mean
+  // something else on another page or later in the chat.
+  const cacheKey = [
+    req.english ? "en" : "vi",
+    reasoningEffort,
+    question.toLowerCase(),
+    fingerprint(context),
+    fingerprint(JSON.stringify(recentConversation)),
+  ].join("::");
 
   const cached = responseCache.get(cacheKey);
   if (cached && cached.expiresAt > now) {
@@ -607,27 +706,29 @@ export async function askBuddyCoach(
   const existing = inFlight.get(cacheKey);
   if (existing) return existing;
 
+  /** A prewritten reply; `why` says why the AI did not answer (shown under the reply). */
+  const fallback = (
+    why: string,
+    extra: Partial<BuddyCoachReply> = {},
+  ): BuddyCoachReply => ({
+    ...offlineCoachReply(question, req.english, req.contextSummary, recentConversation),
+    ...extra,
+    error: why,
+  });
+  const limitNote = (sec: number) =>
+    req.english
+      ? `AI question limit reached — try again in ${sec}s.`
+      : `Đang hết lượt hỏi AI, thử lại sau ${sec} giây.`;
+
   // Respect HTTP 429 backoff window without spamming upstream.
   if (rateLimitedUntil > now) {
     const waitSec = Math.max(1, Math.ceil((rateLimitedUntil - now) / 1000));
-    const fb = offlineCoachReply(question, req.english, req.contextSummary);
-    return {
-      ...fb,
-      retryAfterSec: waitSec,
-      error: req.english
-        ? `Coach is cooling down (${waitSec}s). Showing local advice.`
-        : `Trợ lý đang nghỉ ngắn (${waitSec}s). Đang dùng gợi ý cục bộ.`,
-    };
-  }
-
-  // Cooldown guard between live API requests.
-  if (now - lastApiCallAt < COOLDOWN_MS) {
-    return offlineCoachReply(question, req.english, req.contextSummary);
+    return fallback(limitNote(waitSec), { retryAfterSec: waitSec });
   }
 
   // Offline check.
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return offlineCoachReply(question, req.english, req.contextSummary);
+    return fallback(req.english ? "You're offline." : "Bạn đang ngoại tuyến.");
   }
 
   const proxyUrl = sameOriginBuddyUrl();
@@ -635,18 +736,47 @@ export async function askBuddyCoach(
     proxyUrl || (apiConfigured ? `${apiBaseUrl}/chat/buddy` : null);
 
   if (!targetUrl) {
-    return offlineCoachReply(question, req.english, req.contextSummary);
+    return fallback(
+      req.english
+        ? "This copy of the site isn't connected to the AI coach."
+        : "Bản web này chưa kết nối trợ lý AI.",
+    );
   }
 
+  // Book the next free slot: live calls start at least COOLDOWN_MS apart.
+  const slotAt = Math.max(now, lastApiCallAt + COOLDOWN_MS);
+  if (slotAt - now > COOLDOWN_MS) {
+    // Another message is already waiting for the slot (the bubble cancels the
+    // previous message, so this takes several senders at once).
+    return fallback(
+      req.english
+        ? "Too many messages at once — try again in a few seconds."
+        : "Bạn gửi nhanh quá, thử lại sau vài giây nhé.",
+    );
+  }
+  const previousCallAt = lastApiCallAt;
+  lastApiCallAt = slotAt;
+
   const run = (async (): Promise<BuddyCoachReply> => {
-    const startedAt = nowFn();
-    lastApiCallAt = startedAt;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const onAbort = () => controller.abort();
     req.signal?.addEventListener("abort", onAbort, { once: true });
+    let startedAt = nowFn();
 
     try {
+      if (slotAt > startedAt) {
+        try {
+          await pause(slotAt - startedAt, req.signal);
+        } catch (err) {
+          // Cancelled while waiting: hand the slot back unless a later call queued behind it.
+          if (lastApiCallAt === slotAt) lastApiCallAt = previousCallAt;
+          throw err;
+        }
+        startedAt = nowFn();
+      }
+      timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
       const token = await getBearerToken();
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
@@ -655,7 +785,7 @@ export async function askBuddyCoach(
 
       const payload = JSON.stringify({
         question,
-        context: req.contextSummary.slice(0, 420),
+        context,
         recentConversation,
         language: req.english ? "en" : "vi",
         reasoningEffort,
@@ -686,32 +816,47 @@ export async function askBuddyCoach(
             ? Math.min(300, Math.ceil(retryHeader))
             : 45;
         rateLimitedUntil = nowFn() + retryAfterSec * 1000;
-        const fb = offlineCoachReply(question, req.english, req.contextSummary);
-        return {
-          ...fb,
+        return fallback(limitNote(retryAfterSec), {
           retryAfterSec,
           latencyMs: Math.max(0, nowFn() - startedAt),
-          error: req.english
-            ? `Rate limit reached (${retryAfterSec}s). Here is offline advice.`
-            : `Đang quá lượt hỏi (${retryAfterSec}s). Tạm gửi bạn gợi ý ngoại tuyến nhé.`,
-        };
+        });
       }
 
       if (!response.ok) {
-        const fb = offlineCoachReply(question, req.english, req.contextSummary);
-        return {
-          ...fb,
-          latencyMs: Math.max(0, nowFn() - startedAt),
-          error: req.english
-            ? "Online coach is unavailable right now — using local advice."
-            : "Trợ lý trực tuyến tạm bận — mình gửi gợi ý ngoại tuyến nhé.",
-        };
+        return fallback(
+          req.english ? "The AI coach is busy right now." : "Trợ lý AI đang bận.",
+          { latencyMs: Math.max(0, nowFn() - startedAt) },
+        );
       }
 
-      const data = await response.json();
-      const parsed = parseStructuredCoachResponse(data, req.english);
+      const data: unknown = await response.json();
+      const parsed = parseStructuredCoachResponse(data);
+      const latencyMs = Math.max(0, nowFn() - startedAt);
       if (!parsed) {
-        return offlineCoachReply(question, req.english, req.contextSummary);
+        return fallback(
+          req.english ? "The AI's answer was unreadable." : "AI trả lời sai định dạng.",
+          { latencyMs },
+        );
+      }
+
+      // A button that opens the page the student is already on would do nothing.
+      if (parsed.action?.route && parsed.action.route === pageOf(context)) {
+        parsed.action = undefined;
+      }
+
+      // Both servers name the model only on text the model wrote. Their safety replies
+      // (blocked words, crisis help, a blocked model answer) are prewritten.
+      const body =
+        data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+      if (!parsed.modelUsed || body.source === "prewritten") {
+        return {
+          expression: parsed.expression,
+          animation: parsed.animation,
+          message: parsed.message,
+          action: parsed.action,
+          source: "local",
+          latencyMs,
+        };
       }
 
       const reply: BuddyCoachReply = {
@@ -720,9 +865,9 @@ export async function askBuddyCoach(
         message: parsed.message,
         action: parsed.action,
         source: "ai",
-        modelUsed: parsed.modelUsed ?? BUDDY_COACH_MODEL,
+        modelUsed: parsed.modelUsed,
         reasoningEffort: parsed.reasoningEffort ?? reasoningEffort,
-        latencyMs: Math.max(0, nowFn() - startedAt),
+        latencyMs,
       };
       putCache(cacheKey, reply, nowFn());
       return reply;
@@ -730,14 +875,10 @@ export async function askBuddyCoach(
       if (req.signal?.aborted) {
         throw err;
       }
-      const fb = offlineCoachReply(question, req.english, req.contextSummary);
-      return {
-        ...fb,
-        latencyMs: Math.max(0, nowFn() - startedAt),
-        error: req.english
-          ? "Could not reach online coach — using local advice."
-          : "Chưa kết nối được trợ lý trực tuyến — đang dùng gợi ý ngoại tuyến.",
-      };
+      return fallback(
+        req.english ? "Couldn't reach the AI coach." : "Chưa kết nối được trợ lý AI.",
+        { latencyMs: Math.max(0, nowFn() - startedAt) },
+      );
     } finally {
       clearTimeout(timer);
       req.signal?.removeEventListener("abort", onAbort);

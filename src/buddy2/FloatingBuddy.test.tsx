@@ -99,6 +99,10 @@ describe("FloatingBuddy 2.0 component", () => {
       },
       { timeout: 3000 },
     );
+    // The reply says it was written by the AI, and by which model.
+    expect(screen.getByText("AI trả lời · gpt-oss-120b")).toBeTruthy();
+    // The question went out with the conversation so far (none yet).
+    expect(askSpy.mock.calls[0][0].recentConversation).toEqual([]);
 
     await waitFor(
       () => {
@@ -189,6 +193,8 @@ describe("FloatingBuddy 2.0 component", () => {
       },
       { timeout: 2500 },
     );
+    // A prewritten reply is labelled as such, never as AI.
+    expect(screen.getByText("Câu soạn sẵn · không phải AI")).toBeTruthy();
     expect(speakMock).not.toHaveBeenCalled();
   });
 

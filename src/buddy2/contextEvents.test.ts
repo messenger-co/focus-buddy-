@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   BUDDY_PREFS_KEY,
+  CONTEXT_SUMMARY_MAX,
   DEFAULT_BUDDY_PREFS,
   appendContextEvent,
   buildMinimalContextSummary,
@@ -112,5 +113,52 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     expect(summary).toContain("page=/tap-trung-vang");
     expect(summary).toContain("sessions_done=3");
     expect(summary).toContain("self_assessment_mean=3.4/5");
+  });
+
+  it("sends the picked task's own steps and never cuts a field in half", () => {
+    const steps =
+      "Split the page: narrow left column (questions), wide right column (notes), strip at the bottom (summary). Read paragraph by paragraph.";
+    const summary = buildMinimalContextSummary({
+      pathname: "/tap-trung-vang",
+      english: true,
+      completedSessionsCount: 0,
+      goldenStage: "prepare",
+      goldenTask: "Cornell notes (Reading comprehension)",
+      goldenTaskSteps: steps,
+      recentRouteCount: 0,
+    });
+    expect(summary).toContain(`task_steps=${steps}`);
+    // Steps only go with a task.
+    expect(
+      buildMinimalContextSummary({
+        pathname: "/tap-trung-vang",
+        english: true,
+        completedSessionsCount: 0,
+        goldenTaskSteps: steps,
+        recentRouteCount: 0,
+      }),
+    ).not.toContain("task_steps");
+
+    const full = buildMinimalContextSummary({
+      pathname: "/tap-trung-vang",
+      english: false,
+      completedSessionsCount: 12,
+      completedTasksCount: 9,
+      cancelledSessionsCount: 4,
+      goldenStage: "prepare",
+      goldenTask: "Ghi chép Cornell (Đọc hiểu)".padEnd(70, "x"),
+      goldenTaskSteps: "b".repeat(150),
+      popcornIndexMean: 2.6,
+      weakestSkill: "Kiểm soát sao nhãng khi dùng điện thoại".padEnd(48, "y"),
+      journalSummaryText: "5 logs, 3 distracted study notes, 61% entertainment".padEnd(110, "z"),
+      recentRouteCount: 3,
+    });
+    expect(full.length).toBeLessThanOrEqual(CONTEXT_SUMMARY_MAX);
+    // Whatever does not fit is left out whole.
+    for (const field of full.split("; ")) {
+      expect(field).toMatch(/^[a-z_0-9]+=/);
+    }
+    expect(full).toContain("task_steps=");
+    expect(full).not.toContain("journal=");
   });
 });

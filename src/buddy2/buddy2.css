@@ -263,6 +263,12 @@
   color: var(--subtext, #66776f);
 }
 
+/* "AI trả lời · …" or "Câu soạn sẵn · không phải AI": where the reply came from. */
+.b2-dialogue-source {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
 .b2-action-row {
   display: flex;
   flex-wrap: wrap;

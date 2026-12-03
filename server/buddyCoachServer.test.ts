@@ -3,9 +3,15 @@ import http from "node:http";
 import express from "express";
 import { describe, expect, it, vi } from "vitest";
 import {
+  BUDDY_SYSTEM_PROMPT as EDGE_BUDDY_SYSTEM_PROMPT,
+  buddyLanguageLine as edgeBuddyLanguageLine,
+} from "../supabase/functions/chat/handler.ts";
+import {
+  BUDDY_COACH_SYSTEM_PROMPT,
   BUDDY_FALLBACK_MODEL,
   BUDDY_PRIMARY_MODEL,
   BuddyRateLimiter,
+  buddyLanguageLine,
   clampUnder30Words,
   createBuddyCoachRouter,
   invokeGroqBuddyCoach,
@@ -72,6 +78,50 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
 
     expect(clampUnder30Words("Một hai ba bốn năm.", 29)).toBe("Một hai ba bốn năm.");
     expect(clampUnder30Words(verbose, 29).split(/\s+/).length).toBeLessThan(30);
+  });
+
+  it("sends the edge function the same instructions, which ask for continuity and no default 20-minute push", () => {
+    expect(BUDDY_COACH_SYSTEM_PROMPT).toBe(EDGE_BUDDY_SYSTEM_PROMPT);
+    for (const english of [true, false]) {
+      expect(buddyLanguageLine(english)).toBe(edgeBuddyLanguageLine(english));
+    }
+    expect(BUDDY_COACH_SYSTEM_PROMPT).toMatch(/never repeat advice you already gave/);
+    expect(BUDDY_COACH_SYSTEM_PROMPT).toMatch(/Do not push a 20-minute session by default/);
+    expect(BUDDY_COACH_SYSTEM_PROMPT).toMatch(/ask ONE short, concrete question/);
+    // Every context field the client sends is explained to the model.
+    const glossary = BUDDY_COACH_SYSTEM_PROMPT.split("\n").find((line) =>
+      line.startsWith("Context fields"),
+    )!;
+    for (const field of [
+      "page",
+      "golden_stage",
+      "task",
+      "task_steps",
+      "sessions_done",
+      "tasks_done",
+      "interrupted_sessions",
+      "self_assessment_mean",
+      "weakest_skill",
+      "journal",
+      "recent_nav_90s",
+    ]) {
+      expect(glossary).toMatch(new RegExp(`(^|[ ,;])${field}( =|,)`));
+    }
+    expect(glossary).toMatch(/higher = stronger focus skills/);
+  });
+
+  it("marks a blocked model answer as prewritten so it is never shown as AI", () => {
+    const blocked = sanitizeStructuredBuddyReply(
+      JSON.stringify({ expression: "happy", message: "Thử hút vape cho tỉnh táo" }),
+      false,
+    );
+    expect(blocked?.source).toBe("prewritten");
+    expect(blocked?.message).not.toMatch(/vape/);
+    const fine = sanitizeStructuredBuddyReply(
+      JSON.stringify({ expression: "curious", message: "Bạn đang ôn chương nào?" }),
+      false,
+    );
+    expect(fine?.source).toBeUndefined();
   });
 
   it("enforces school-safety moderation while preserving empathetic 111/115 crisis support", () => {
@@ -155,6 +205,8 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
     expect(sent.include_reasoning).toBe(false);
     const sentMessages = sent.messages as Array<{ role: string; content: string }>;
     expect(sentMessages[0].content).toContain("journal=5 logs");
+    // The reply language is the last instruction the model reads, after the context.
+    expect(sentMessages[0].content.endsWith(buddyLanguageLine(false))).toBe(true);
     expect(sentMessages).toHaveLength(4); // system + 2 history turns + user
 
     if (result.ok) {
@@ -302,8 +354,16 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
         body: JSON.stringify({ question: "đm weed", language: "vi" }),
       });
       expect(modRes.status).toBe(200);
-      const modJson = (await modRes.json()) as { expression: string; message: string };
+      const modJson = (await modRes.json()) as {
+        expression: string;
+        message: string;
+        source?: string;
+        model?: string;
+      };
       expect(modJson.expression).toBe("confused");
+      // A canned safety reply says so, and names no model.
+      expect(modJson.source).toBe("prewritten");
+      expect(modJson.model).toBeUndefined();
       expect(groqCalls).toBe(0);
 
       // 2. Simple conversation uses low effort
