@@ -46,6 +46,8 @@ const RESEARCH_PAGES = [
   "/ba-nha-dong-hanh",
   "/nghien-cuu",
   "/gioi-thieu-du-an",
+  "/hanh-trinh",
+  "/thao-luan",
 ];
 /** Opens the main-navigation menu that holds a page and returns its link. */
 const navLink = (group: string, name: string) => {
@@ -98,8 +100,6 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
         "/tro-choi",
         "/am-nhac",
         "/ban-dong-hanh",
-        "/thao-luan",
-        "/hanh-trinh",
         "/the-gioi-3d",
         "/giao-dien",
       ].sort(),

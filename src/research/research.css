@@ -332,32 +332,44 @@
   font-size: 13px;
   color: var(--subtext);
 }
+/*
+ * Stat tiles as a ruled strip, not cards. Every tile draws its left and top
+ * rule 1px outside itself; the strip clips them, so the tile that starts a
+ * row (wherever auto-fit wraps) shows no stray rule.
+ */
 .pb-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .pb-tile {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   align-content: start;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--raised, transparent);
+  margin: -1px 0 0 -1px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 .pb-tile-label {
   font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--subtext);
 }
 .pb-tile-value {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .pb-tile-formula {
   font-size: 12px;
-  color: var(--subtext);
+  line-height: 1.4;
+  color: var(--quiet, var(--subtext));
 }
 .pb-chart {
   position: relative;

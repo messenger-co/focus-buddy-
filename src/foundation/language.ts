@@ -13,6 +13,9 @@ document.documentElement.lang = language;
 /** Pick the text for the current language (for new code; older code uses
  * the build-time table in tooling/en.json). */
 export const tr = (vi: string, en: string) => (english ? en : vi);
+/** A number with a fixed count of decimals in the current language: 2,40 in Vietnamese, 2.40 in English. */
+export const decimal = (n: number, digits: number) =>
+  n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 /** The default nickname is saved in whichever language was active when the
  * profile was created; show it in the current language instead. */
 const DEFAULT_NAMES = ["Học sinh", "Student"];

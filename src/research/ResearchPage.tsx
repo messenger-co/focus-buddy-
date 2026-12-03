@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowRight,
   Download,
   FileJson,
   FlaskConical,
@@ -8,12 +9,12 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
-import { locale, tr } from "../foundation/language";
-import { campaignUrl } from "../foundation/campaignMedia";
+import { decimal, locale, tr } from "../foundation/language";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import { useHashTarget } from "../foundation/useHashTarget";
+import { findTask, textOf } from "../golden/taskBank";
 import IndexCard from "./IndexCard";
 import Journal7, { COMPLETIONS } from "./Journal7";
-import ResearchProgress from "./ResearchProgress";
 import Survey from "./Survey";
 import { readingStats } from "./analysis";
 import {
@@ -28,6 +29,12 @@ import {
 } from "./store";
 import { useResearch } from "./useResearch";
 import "./research.css";
+
+/** The task's title in the current language; ids from older task banks stay as saved. */
+const taskTitle = (id: string) => {
+  const task = findTask(id);
+  return task ? textOf(task.title) : id;
+};
 
 export function downloadText(name: string, content: string, type: string) {
   if (typeof URL.createObjectURL !== "function") return false;
@@ -72,9 +79,9 @@ export default function ResearchPage() {
           </p>
         </div>
         <img
-          src={campaignUrl("poster-digital-footprint.jpg")}
+          {...campaignImgProps("poster-digital-footprint.jpg", "(max-width: 640px) 92vw, 430px")}
           alt={tr("Áp phích Bộ chỉ số Popcorn Brain và Dấu chân số", "Popcorn Brain index and Digital Footprint poster")}
-          loading="lazy"
+          fetchPriority="high"
         />
       </header>
 
@@ -176,7 +183,7 @@ export default function ResearchPage() {
         </section>
       )}
 
-      <section className="card research-section">
+      <section className="card research-section" id="bo-chi-so">
         <div className="section-heading">
           <div>
             <span className="section-kicker">{tr("GIAI ĐOẠN 1 · ĐÁNH GIÁ", "STAGE 1 · ASSESSMENT")}</span>
@@ -213,7 +220,7 @@ export default function ResearchPage() {
                     {CRITERIA.map((c) => (
                       <td key={c.id}>{a.scores[c.id]}</td>
                     ))}
-                    <td><strong>{indexOf(a.scores).toFixed(2)}</strong></td>
+                    <td><strong>{decimal(indexOf(a.scores), 2)}</strong></td>
                   </tr>
                 ))}
               </tbody>
@@ -251,7 +258,7 @@ export default function ResearchPage() {
                 {data.golden.map((g) => (
                   <tr key={g.id}>
                     <td>{g.date}</td>
-                    <td>{g.taskId}</td>
+                    <td>{taskTitle(g.taskId)}</td>
                     <td>{g.focusedMinutes}{g.endedEarly ? tr(" (dừng sớm)", " (ended early)") : ""}</td>
                     <td>{tr(...COMPLETIONS[g.completion])}</td>
                     <td>{g.distractions}</td>
@@ -274,7 +281,15 @@ export default function ResearchPage() {
       <section className="card research-section">
         <span className="section-kicker">{tr("GIAI ĐOẠN 5 · THEO DÕI TIẾN BỘ", "STAGE 5 · TRACK PROGRESS")}</span>
         <h2>{tr("Tiến bộ của em", "Your progress")}</h2>
-        <ResearchProgress data={data} />
+        <p className="muted">
+          {tr(
+            "Biểu đồ Bộ chỉ số, nhật ký và các phiên 20 phút, kèm cách tính và bước tiếp theo gợi ý từ chính số liệu của em, nằm ở trang Tiến trình.",
+            "The charts for the index, the journal and the Golden 20 sessions, with how they are computed and a next step drawn from your own data, are on the Progress page.",
+          )}
+        </p>
+        <Link className="button secondary" to="/hanh-trinh">
+          {tr("Mở trang Tiến trình", "Open the Progress page")} <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
 
       {data.consent.granted && (

@@ -75,6 +75,11 @@ html[data-font-style="editorial"] {
 body {
   background: var(--study-paper, #f6f4ee);
 }
+/* Images carry width/height attributes so their box is reserved before they
+   load (no layout shift). Zero specificity: any class that sizes an image wins. */
+:where(.app img[width][height]) {
+  height: auto;
+}
 
 /* ---------- Typography ---------- */
 .app :is(h1, h2) {

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { soundscapes, type Soundscape } from "../focus3/settings";
 import { useAmbience } from "../focus3/useAmbience";
-import { campaignUrl } from "../foundation/campaignMedia";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import "./music.css";
 
 const MUSIC_PRESETS: ReadonlyArray<{
@@ -116,7 +116,7 @@ export default function Music() {
     <div className="music-page">
       <header className="music-hero music-hero-photo">
         <img
-          src={campaignUrl("students-library-reading.jpg")}
+          {...campaignImgProps("students-library-reading.jpg", "(max-width: 1240px) 100vw, 1200px")}
           alt="Học sinh Trường THCS Đồng Giao đọc sách tập trung trong thư viện"
           className="music-hero-bg"
           referrerPolicy="no-referrer"

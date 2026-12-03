@@ -53,7 +53,7 @@ describe("research record page", () => {
     names.forEach((name, i) =>
       fireEvent.click(screen.getByRole("button", { name: `${(i % 3) + 2} sao cho ${name}` })),
     );
-    expect(screen.getByText(/Chỉ số trung bình: 2.80/)).toBeTruthy();
+    expect(screen.getByText(/Chỉ số trung bình: 2,80/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Lưu lần đánh giá/ }));
     expect(readResearch().assessments).toHaveLength(1);
     expect(screen.getByText("Ban đầu")).toBeTruthy();

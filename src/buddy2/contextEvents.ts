@@ -228,7 +228,7 @@ export function describeRoute(pathname: string): RouteMeta {
     return { route: "/ban-dong-hanh", labelVi: "Bạn đồng hành", labelEn: "Buddy Studio" };
   }
   if (pathname.startsWith("/hanh-trinh")) {
-    return { route: "/hanh-trinh", labelVi: "Hành trình của bạn", labelEn: "Study Journey" };
+    return { route: "/hanh-trinh", labelVi: "Tiến trình", labelEn: "Progress" };
   }
   if (pathname.startsWith("/the-gioi-3d")) {
     return { route: "/the-gioi-3d", labelVi: "Phòng học 3D", labelEn: "3D Study Room" };

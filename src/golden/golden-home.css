@@ -1,105 +1,89 @@
 /*
- * Homepage hero: "20 PHÚT TẬP TRUNG VÀNG". A photograph under a dark scrim, with
- * the copy in light ink on the left. Colours over the photo are fixed (the scrim
- * keeps them legible in every theme); everything else uses the theme tokens.
+ * Homepage hero: "20 PHÚT TẬP TRUNG VÀNG". On wide screens the key visual
+ * fills the band at its own proportions and the copy sits in the dark space
+ * the illustration leaves on its left (about a third of its width). Narrower
+ * screens stack the visual above the copy. A rail beneath lists the five
+ * steps. Colours over the image are fixed (they read in every theme).
  */
 .gh-hero {
-  position: relative;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  min-height: 520px;
+  --gh-navy: #061226;
+  --gh-ink: #f4f1e8;
+  --gh-gold: #dcbb6c;
   margin: 0 0 var(--sp-7, 48px);
   border-radius: var(--radius-lg, 12px);
   overflow: hidden;
-  background: #101a15;
-  color: #f4f1e8;
+  background: var(--gh-navy);
+  color: var(--gh-ink);
+}
+.gh-hero-stage {
+  position: relative;
   isolation: isolate;
 }
 .gh-hero-img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 2000 / 820;
   object-fit: cover;
-  object-position: center 40%;
+  object-position: 50% 50%;
 }
 .gh-hero-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(90deg, rgba(10, 18, 14, 0.94) 0%, rgba(10, 18, 14, 0.86) 42%, rgba(10, 18, 14, 0.35) 78%, rgba(10, 18, 14, 0.2) 100%),
-    linear-gradient(0deg, rgba(10, 18, 14, 0.7) 0%, rgba(10, 18, 14, 0) 30%);
+  display: none;
 }
 .gh-hero-body {
-  align-self: center;
-  max-width: 760px;
-  padding: 56px 56px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas:
+    "kicker kicker"
+    "title actions"
+    "sub actions";
+  align-items: end;
+  gap: 0 48px;
+  padding: 32px 40px 28px;
 }
 .gh-kicker {
+  grid-area: kicker;
   display: block;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #dcbb6c;
+  color: var(--gh-gold);
 }
 .app .gh-hero h2 {
+  grid-area: title;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(34px, 4.4vw, 58px);
+  font-size: clamp(32px, 4.4vw, 48px);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.01em;
   color: #fbf8f0;
 }
 .gh-sub {
-  margin: 10px 0 0;
+  grid-area: sub;
+  margin: 12px 0 0;
   font-family: var(--font-display);
-  font-size: clamp(18px, 1.8vw, 23px);
+  font-size: clamp(18px, 2vw, 21px);
   font-style: italic;
   font-weight: 600;
-  color: #dcbb6c;
-}
-.gh-lead {
-  max-width: 54ch;
-  margin: 20px 0 0;
-  font-size: 16.5px;
-  line-height: 1.65;
-  color: rgba(244, 241, 232, 0.88);
-}
-.gh-steps {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid rgba(244, 241, 232, 0.22);
-}
-.gh-steps li {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  padding: 12px 12px 0 0;
-  font-size: 13px;
-  font-weight: 550;
   line-height: 1.35;
-  color: rgba(244, 241, 232, 0.9);
-}
-.gh-steps li span {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  color: #dcbb6c;
+  color: var(--gh-gold);
 }
 .gh-actions {
+  grid-area: actions;
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 32px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.app .gh-hero .gh-actions .button {
+  justify-content: center;
+  padding-inline: 18px;
+  letter-spacing: 0.05em;
+  white-space: normal;
+  text-align: center;
 }
 .app .gh-hero .button.primary {
   border-color: #c9a24a;
@@ -107,54 +91,144 @@
   color: #17140a;
 }
 .app .gh-hero .button.primary:hover {
-  border-color: #dcbb6c;
-  background: #dcbb6c;
+  border-color: var(--gh-gold);
+  background: var(--gh-gold);
   color: #17140a;
 }
 .app .gh-hero .button.secondary {
   border-color: rgba(244, 241, 232, 0.55);
+  background: transparent;
   color: #fbf8f0;
 }
 .app .gh-hero .button.secondary:hover {
   border-color: #fbf8f0;
   background: rgba(244, 241, 232, 0.08);
 }
-.gh-bot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 20px 0 0;
-  font-size: 13px;
-  color: rgba(244, 241, 232, 0.75);
+
+/*
+ * Wide screens: copy over the illustration's own empty left third. The image
+ * keeps its 2000 × 820 proportions; if the copy needs more height the image
+ * grows and loses a little of its left edge first (object-position 30 %),
+ * which keeps the popcorn brain and the students in view.
+ */
+@media (min-width: 1260px) {
+  .gh-hero-stage {
+    display: flex;
+    align-items: center;
+    aspect-ratio: 2000 / 820;
+  }
+  .gh-hero-img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    height: 100%;
+    aspect-ratio: auto;
+    object-position: 30% 50%;
+  }
+  .gh-hero-scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      rgba(6, 18, 38, 0.78) 0%,
+      rgba(6, 18, 38, 0.6) 22%,
+      rgba(6, 18, 38, 0) 34%
+    );
+  }
+  .gh-hero-body {
+    display: block;
+    box-sizing: border-box;
+    width: 31%;
+    padding: 36px 0 36px 44px;
+  }
+  .gh-kicker {
+    margin-bottom: 16px;
+  }
+  .app .gh-hero h2 {
+    font-size: clamp(36px, 3.1vw, 46px);
+  }
+  .gh-sub {
+    margin-top: 14px;
+  }
+  .gh-actions {
+    margin-top: 26px;
+  }
 }
-.gh-bot svg {
-  flex: none;
-  color: #dcbb6c;
+
+/* Rail: the five steps, then the note and the poster link. */
+.gh-hero-rail {
+  padding: 0 40px 16px;
+  border-top: 1px solid rgba(244, 241, 232, 0.12);
+  background: linear-gradient(180deg, rgba(3, 9, 20, 0.55), rgba(3, 9, 20, 0.85));
+}
+@media (min-width: 1260px) {
+  .gh-hero-rail {
+    padding-inline: 44px;
+  }
+}
+.gh-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gh-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 18px 16px 16px 0;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.35;
+  color: rgba(244, 241, 232, 0.92);
+}
+.gh-steps li + li {
+  padding-left: 16px;
+  border-left: 1px solid rgba(244, 241, 232, 0.12);
+}
+.gh-steps li span {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gh-gold);
 }
 .gh-hero-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(244, 241, 232, 0.08);
+}
+.gh-bot {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  padding: 14px 56px 18px;
-  border-top: 1px solid rgba(244, 241, 232, 0.12);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: rgba(244, 241, 232, 0.72);
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(244, 241, 232, 0.78);
+}
+.gh-bot svg {
+  flex: none;
+  color: var(--gh-gold);
 }
 .gh-poster-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 40px;
+  padding: 6px 16px;
   border: 1px solid rgba(244, 241, 232, 0.4);
   border-radius: 999px;
   background: transparent;
   color: #fbf8f0;
   font: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -165,60 +239,81 @@
   background: rgba(244, 241, 232, 0.1);
 }
 
+/* Tablets: one column of copy, the two actions side by side. */
 @media (max-width: 900px) {
-  .gh-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 4px;
+  .gh-hero-body {
+    display: block;
+    padding: 28px 32px 24px;
+  }
+  .gh-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+  .gh-hero-rail {
+    padding-inline: 32px;
   }
 }
 
-/* Phones: the photo becomes a header band above the copy. */
+@media (max-width: 1024px) {
+  .gh-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .gh-steps li:nth-child(4) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* Phones: full-bleed band, the copy in one column, steps as a list. */
 @media (max-width: 640px) {
   .gh-hero {
-    display: block;
-    min-height: 0;
-    margin-inline: -16px;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
     margin-bottom: var(--sp-6, 32px);
     border-radius: 0;
   }
   .gh-hero-img {
-    position: relative;
-    z-index: auto;
-    display: block;
-    height: 200px;
-  }
-  .gh-hero-scrim {
-    display: none;
+    aspect-ratio: 16 / 9;
+    object-position: 70% 50%;
   }
   .gh-hero-body {
+    display: block;
     padding: 24px 16px 8px;
   }
   .gh-kicker {
     margin-bottom: 12px;
   }
-  .gh-lead {
-    font-size: 15.5px;
-  }
-  .gh-steps {
-    grid-template-columns: 1fr;
-    margin-top: 20px;
-  }
-  .gh-steps li {
-    grid-template-columns: 32px 1fr;
-    align-items: baseline;
-    padding: 10px 0;
-    border-bottom: 1px solid rgba(244, 241, 232, 0.12);
-    font-size: 14.5px;
-  }
   .gh-actions {
     flex-direction: column;
     margin-top: 24px;
   }
-  .gh-actions .button {
-    justify-content: center;
-    width: 100%;
+  .gh-hero-rail {
+    margin-top: 16px;
+    padding: 0 16px 16px;
+  }
+  .gh-steps {
+    grid-template-columns: 1fr;
+  }
+  .gh-steps li,
+  .gh-steps li + li,
+  .gh-steps li:nth-child(4) {
+    padding: 12px 0;
+    border-left: 0;
+    border-bottom: 1px solid rgba(244, 241, 232, 0.1);
+    font-size: 14.5px;
+  }
+  .gh-steps li span {
+    min-width: 24px;
   }
   .gh-hero-foot {
-    padding: 12px 16px 16px;
+    padding-top: 14px;
+    border-top: 0;
+  }
+  .gh-bot {
+    align-items: flex-start;
+  }
+  .gh-bot svg {
+    margin-top: 2px;
   }
 }

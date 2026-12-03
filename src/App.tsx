@@ -130,7 +130,6 @@ import CampaignShowcase, {
   TopCampaignBanner,
 } from "./foundation/CampaignShowcase";
 import RecommendationsSection from "./foundation/RecommendationsSection";
-import IndexCard from "./research/IndexCard";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { GOLDEN_PREFIX } from "./golden/prefix";
@@ -146,6 +145,7 @@ const FloatingBuddy = lazy(() => import("./buddy2/FloatingBuddy"));
 const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
 const Journal = lazy(() => import("./foundation/Journal"));
+const ProgressReflection = lazy(() => import("./research/ProgressReflection"));
 const Games = lazy(() => import("./games/Games"));
 const Music = lazy(() => import("./music/Music"));
 const Challenges = lazy(() => import("./challenges/Challenges"));
@@ -225,8 +225,8 @@ const navItems: NavItem[] = [
   {
     to: "/hanh-trinh",
     icon: TrendingUp,
-    label: "Hành trình của bạn",
-    hint: "Thống kê và chuỗi ngày học",
+    label: "Tiến trình",
+    hint: "Số liệu của em và bước tiếp theo",
   },
   {
     to: "/nghien-cuu",
@@ -256,8 +256,9 @@ const navItems: NavItem[] = [
 const navPage = (to: string) => navItems.find((item) => item.to === to)!;
 /**
  * Primary navigation, built around the report's four solutions: two direct
- * links, the solution pages, the research pages and, only when a beta
- * feature is switched on in Settings, a "Beta" menu with its pages.
+ * links, the solution pages, the research pages, the student's progress and
+ * the discussion room, and, only when a beta feature is switched on in
+ * Settings, a "Beta" menu with its pages.
  */
 function navEntriesFor(beta: BetaFlags): NavEntry[] {
   const betaPages = BETA_FEATURES.filter((f) => f.route && beta[f.id]).map((f) =>
@@ -278,6 +279,8 @@ function navEntriesFor(beta: BetaFlags): NavEntry[] {
       label: "Nghiên cứu",
       items: ["/nghien-cuu", "/gioi-thieu-du-an"].map(navPage),
     },
+    navPage("/hanh-trinh"),
+    navPage("/thao-luan"),
     ...(betaPages.length
       ? [{ id: "beta", icon: FlaskConical, label: "Tính năng beta", items: betaPages }]
       : []),
@@ -1051,11 +1054,9 @@ function App() {
                 <Route
                   path="/thao-luan"
                   element={
-                    <BetaGate id="discussion" openSettings={openSettings}>
-                      <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
-                        <Discussion openAccount={() => setSettings(true)} />
-                      </Suspense>
-                    </BetaGate>
+                    <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
+                      <Discussion openAccount={() => setSettings(true)} />
+                    </Suspense>
                   }
                 />
                 <Route
@@ -1101,9 +1102,7 @@ function App() {
                 <Route
                   path="/hanh-trinh"
                   element={
-                    <BetaGate id="journey" openSettings={openSettings}>
-                      <ProgressPage buddy={buddy} now={now} />
-                    </BetaGate>
+                    <ProgressPage buddy={buddy} now={now} beta={beta} />
                   }
                 />
                 <Route
@@ -2369,7 +2368,21 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
     </>
   );
 }
-function ProgressPage({ buddy, now }: { buddy: Buddy; now: number }) {
+/**
+ * "Tiến trình": the research reflection (next step, week summary, charts)
+ * first. The free study journal stays; the focus-timer chart only appears
+ * when the free timer is on or has sessions, and levels, moods and
+ * achievements belong to the beta gamified home.
+ */
+function ProgressPage({
+  buddy,
+  now,
+  beta,
+}: {
+  buddy: Buddy;
+  now: number;
+  beta: BetaFlags;
+}) {
   const [settings] = useFocusSettings();
   const sessions = buddy.progress.focus_sessions.filter(
     (s) => s.status === "completed",
@@ -2413,120 +2426,123 @@ function ProgressPage({ buddy, now }: { buddy: Buddy; now: number }) {
     okay: { emoji: "◡", label: "Bình thường" },
     tired: { emoji: "☾", label: "Hơi mệt" },
   } as const;
+  const gamified = beta.gamifiedHome;
   return (
     <>
-      <PageTitle
-        eyebrow="NHÌN LẠI ĐỂ BƯỚC TIẾP"
-        title="Mỗi nỗ lực đều được ghi nhận"
-        description="Đây là hành trình của riêng bạn. Không cần so sánh, chỉ cần tiếp tục."
-      />
-      <div className="stats-row">
-        <Stat
-          icon={<Leaf size={21} />}
-          label="Cấp độ hiện tại"
-          value={String(buddy.progress.profile.level)}
-          unit="cấp"
-          color="mint"
-        />
-        <Stat
-          icon={<Clock3 size={21} />}
-          label="Phiên đã hoàn thành"
-          value={String(buddy.progress.counts?.focus ?? sessions.length)}
-          unit="phiên"
-          color="peach"
-        />
-        <Stat
-          icon={<BookOpen size={21} />}
-          label="Bài tập đã hoàn thành"
-          value={String(
-            buddy.progress.counts?.exercise ??
-              buddy.progress.completed_exercises.length,
-          )}
-          unit="bài"
-          color="lavender"
-        />
-      </div>
-      <section className="card chart-card">
-        <div className="section-heading">
-          <div>
-            <span className="section-kicker">ĐỀU ĐẶN TỪNG NGÀY</span>
-            <h2>7 ngày vừa qua</h2>
+      <Suspense fallback={<p>Đang mở tiến trình…</p>}>
+        <ProgressReflection now={now} />
+      </Suspense>
+      {gamified && (
+        <div className="stats-row">
+          <Stat
+            icon={<Leaf size={21} />}
+            label="Cấp độ hiện tại"
+            value={String(buddy.progress.profile.level)}
+            unit="cấp"
+            color="mint"
+          />
+          <Stat
+            icon={<Clock3 size={21} />}
+            label="Phiên đã hoàn thành"
+            value={String(buddy.progress.counts?.focus ?? sessions.length)}
+            unit="phiên"
+            color="peach"
+          />
+          <Stat
+            icon={<BookOpen size={21} />}
+            label="Bài tập đã hoàn thành"
+            value={String(
+              buddy.progress.counts?.exercise ??
+                buddy.progress.completed_exercises.length,
+            )}
+            unit="bài"
+            color="lavender"
+          />
+        </div>
+      )}
+      {(beta.focusTimer || sessions.length > 0) && (
+        <section className="card chart-card">
+          <div className="section-heading">
+            <div>
+              <span className="section-kicker">ĐỀU ĐẶN TỪNG NGÀY</span>
+              <h2>7 ngày vừa qua</h2>
+            </div>
+            <div className="chart-head-meta">
+              <span className="muted">
+                {total}{" "}
+                {inEnglish
+                  ? `min · avg ${avgMinutes}/day · ${streak}d streak`
+                  : `phút · TB ${avgMinutes} phút/ngày · ${streak} ngày liên tiếp`}
+              </span>
+              <span
+                className={`weekly-trend trend-${trend}`}
+                data-trend={trend}
+                title={trendNote}
+                aria-label={trendNote}
+              >
+                {trend === "up" ? (
+                  <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
+                ) : trend === "down" ? (
+                  <ArrowDownRight size={13} strokeWidth={2.5} aria-hidden="true" />
+                ) : (
+                  <Minus size={13} strokeWidth={2.5} aria-hidden="true" />
+                )}
+                <span>{trendShort}</span>
+              </span>
+            </div>
           </div>
-          <div className="chart-head-meta">
-            <span className="muted">
-              {total}{" "}
-              {inEnglish
-                ? `min · avg ${avgMinutes}/day · ${streak}d streak`
-                : `phút · TB ${avgMinutes} phút/ngày · ${streak} ngày liên tiếp`}
-            </span>
-            <span
-              className={`weekly-trend trend-${trend}`}
-              data-trend={trend}
-              title={trendNote}
-              aria-label={trendNote}
+          <div className="bar-chart-wrap">
+            <div
+              className="bar-chart"
+              role="img"
+              aria-label={days
+                .map(
+                  (d) =>
+                    `${dayLabel(d.day)}: ${d.minutes} ${inEnglish ? "min" : "phút"}`,
+                )
+                .join(", ")}
             >
-              {trend === "up" ? (
-                <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
-              ) : trend === "down" ? (
-                <ArrowDownRight size={13} strokeWidth={2.5} aria-hidden="true" />
-              ) : (
-                <Minus size={13} strokeWidth={2.5} aria-hidden="true" />
-              )}
-              <span>{trendShort}</span>
-            </span>
-          </div>
-        </div>
-        <div className="bar-chart-wrap">
-          <div
-            className="bar-chart"
-            role="img"
-            aria-label={days
-              .map(
-                (d) =>
-                  `${dayLabel(d.day)}: ${d.minutes} ${inEnglish ? "min" : "phút"}`,
-              )
-              .join(", ")}
-          >
-            {days.map((d) => {
-              const metGoal = d.minutes >= settings.dayGoal;
-              return (
-                <div
-                  className={`bar-column${metGoal ? " goal-met" : ""}`}
-                  key={d.day}
-                >
-                  <strong>{d.minutes}</strong>
-                  <div className="bar-track">
-                    <span
-                      className="bar-goal-mark"
-                      style={{ bottom: `${goalLineBottom}%` }}
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="bar-fill"
-                      style={{ height: `${(d.minutes / max) * 100}%` }}
-                    />
+              {days.map((d) => {
+                const metGoal = d.minutes >= settings.dayGoal;
+                return (
+                  <div
+                    className={`bar-column${metGoal ? " goal-met" : ""}`}
+                    key={d.day}
+                  >
+                    <strong>{d.minutes}</strong>
+                    <div className="bar-track">
+                      <span
+                        className="bar-goal-mark"
+                        style={{ bottom: `${goalLineBottom}%` }}
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="bar-fill"
+                        style={{ height: `${(d.minutes / max) * 100}%` }}
+                      />
+                    </div>
+                    <span>{dayLabel(d.day)}</span>
                   </div>
-                  <span>{dayLabel(d.day)}</span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+            <div className="chart-goal-caption">
+              <span className="chart-goal-swatch" aria-hidden="true" />
+              <span>
+                {inEnglish
+                  ? `Daily goal: ${settings.dayGoal} min`
+                  : `Mục tiêu ngày: ${settings.dayGoal} phút`}
+              </span>
+            </div>
           </div>
-          <div className="chart-goal-caption">
-            <span className="chart-goal-swatch" aria-hidden="true" />
-            <span>
-              {inEnglish
-                ? `Daily goal: ${settings.dayGoal} min`
-                : `Mục tiêu ngày: ${settings.dayGoal} phút`}
-            </span>
-          </div>
-        </div>
-        {!sessions.length && (
-          <p className="chart-empty">
-            Hoàn thành phiên tập trung đầu tiên để ghi nhận biểu đồ tuần.
-          </p>
-        )}
-      </section>
-      {recentMoods.length > 0 && (
+          {!sessions.length && (
+            <p className="chart-empty">
+              Hoàn thành phiên tập trung đầu tiên để ghi nhận biểu đồ tuần.
+            </p>
+          )}
+        </section>
+      )}
+      {gamified && recentMoods.length > 0 && (
         <section className="card mood-history-card">
           <div className="section-heading">
             <div>
@@ -2550,69 +2566,39 @@ function ProgressPage({ buddy, now }: { buddy: Buddy; now: number }) {
           </div>
         </section>
       )}
-      <DigitalFootprintCheck />
       <Suspense fallback={null}>
         <Journal />
       </Suspense>
-      <div className="section-heading standalone">
-        <h2>Những dấu mốc đáng nhớ</h2>
-        <Award size={22} />
-      </div>
-      <div className="achievement-grid">
-        {buddy.progress.achievements.map((a, i) => (
-          <div
-            className={`card achievement ${a.earned ? "earned" : ""}`}
-            key={a.id}
-          >
-            <span>
-              {i % 3 === 0 ? (
-                <Sprout size={29} />
-              ) : i % 3 === 1 ? (
-                <Flame size={29} />
-              ) : (
-                <Star size={29} />
-              )}
-            </span>
-            <h3>{a.title}</h3>
-            <p>{a.description}</p>
-            <small>{a.earned ? "Đã mở khóa" : "Đang chờ bạn khám phá"}</small>
+      {gamified && (
+        <>
+          <div className="section-heading standalone">
+            <h2>Những dấu mốc đáng nhớ</h2>
+            <Award size={22} />
           </div>
-        ))}
-      </div>
+          <div className="achievement-grid">
+            {buddy.progress.achievements.map((a, i) => (
+              <div
+                className={`card achievement ${a.earned ? "earned" : ""}`}
+                key={a.id}
+              >
+                <span>
+                  {i % 3 === 0 ? (
+                    <Sprout size={29} />
+                  ) : i % 3 === 1 ? (
+                    <Flame size={29} />
+                  ) : (
+                    <Star size={29} />
+                  )}
+                </span>
+                <h3>{a.title}</h3>
+                <p>{a.description}</p>
+                <small>{a.earned ? "Đã mở khóa" : "Đang chờ bạn khám phá"}</small>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </>
-  );
-}
-function DigitalFootprintCheck() {
-  return (
-    <section
-      className="card footprint-rubric-card"
-      aria-label="Bộ chỉ số Popcorn Brain và Dấu chân số"
-    >
-      <div className="footprint-grid">
-        <div className="footprint-poster-col">
-          <CampaignFigureCard
-            assetId="poster-digital-footprint"
-            eyebrow="TRƯỜNG THCS ĐỒNG GIAO"
-          />
-        </div>
-        <div className="footprint-rubric-col">
-          <div className="section-heading">
-            <div>
-              <span className="section-kicker">TỰ ĐÁNH GIÁ 5 TIÊU CHÍ</span>
-              <h2>Bộ chỉ số Dấu chân số</h2>
-            </div>
-            <NavLink className="text-link" to="/nghien-cuu">
-              {tr("Hồ sơ nghiên cứu", "Research record")} <ArrowRight size={14} />
-            </NavLink>
-          </div>
-          <p className="muted">
-            Chấm điểm trung thực cho bản thân mỗi tuần (1 đến 5 sao) để theo dõi
-            sự tiến bộ theo mô hình Popcorn Brain Reset.
-          </p>
-          <IndexCard compact />
-        </div>
-      </div>
-    </section>
   );
 }
 function SettingsModal({
@@ -2744,7 +2730,7 @@ function SettingsModal({
           </p>
         )}
       </section>
-      {buddy.cloudConfigured && beta.discussion && (
+      {buddy.cloudConfigured && (
         <section className="settings-section room-account">
           <h3>Phòng thảo luận & điều hành</h3>
           <p className="muted">

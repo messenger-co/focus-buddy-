@@ -20,7 +20,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { CHAT_MODEL } from "../chat";
-import { campaignUrl } from "../foundation/campaignMedia";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import { locale, tr } from "../foundation/language";
 import { AI_TIMEOUT_MS } from "../golden/aiCoach";
 import { WEIGHTS } from "../golden/select";
@@ -309,7 +309,7 @@ export default function ProjectPage() {
       <header className="pj-hero">
         <div className="pj-hero-media">
           <img
-            src={campaignUrl("students-library-reading.jpg")}
+            {...campaignImgProps("students-library-reading.jpg", "(max-width: 640px) 100vw, 600px")}
             alt={tr("Học sinh THCS Đồng Giao đọc sách trong thư viện", "Dong Giao students reading in the school library")}
           />
         </div>
@@ -633,7 +633,7 @@ export default function ProjectPage() {
             </ol>
           </div>
           <figure className="pj-poster">
-            <img src={campaignUrl("poster-20min-golden.jpg")} alt={tr("Áp phích 20 phút tập trung vàng", "Golden 20-minute focus poster")} loading="lazy" />
+            <img {...campaignImgProps("poster-20min-golden.jpg", "(max-width: 640px) 80vw, 320px")} alt={tr("Áp phích 20 phút tập trung vàng", "Golden 20-minute focus poster")} loading="lazy" />
             <figcaption>{tr("Áp phích chiến dịch của nhóm nghiên cứu", "The research team's campaign poster")}</figcaption>
           </figure>
         </div>

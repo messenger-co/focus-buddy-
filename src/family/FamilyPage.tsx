@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { locale, tr } from "../foundation/language";
-import { campaignUrl } from "../foundation/campaignMedia";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import { CampaignFigureCard } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
 import JoinPrompt from "../research/JoinPrompt";
@@ -270,9 +270,9 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
           </p>
         </div>
         <img
-          src={campaignUrl("poster-three-pillars.jpg")}
+          {...campaignImgProps("poster-three-pillars.jpg", "(max-width: 640px) 92vw, 430px")}
           alt={tr("Áp phích mô hình Ba nhà đồng hành", "Three-pillar partnership model poster")}
-          loading="lazy"
+          fetchPriority="high"
         />
       </header>
 

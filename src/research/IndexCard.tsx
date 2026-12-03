@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Save, Star } from "lucide-react";
-import { tr } from "../foundation/language";
+import { decimal, tr } from "../foundation/language";
 import {
   addAssessment,
   CRITERIA,
@@ -84,7 +84,7 @@ export default function IndexCard({ compact = false }: { compact?: boolean }) {
             <>
               <strong>
                 {tr("Chỉ số trung bình", "Average index")}:{" "}
-                {indexOf(scores as Scores).toFixed(2)}
+                {decimal(indexOf(scores as Scores), 2)}
               </strong>{" "}
               <span>
                 = {total} ÷ 5 · {tr("thang 1–5", "scale 1–5")}

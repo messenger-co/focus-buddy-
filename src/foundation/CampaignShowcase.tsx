@@ -11,7 +11,7 @@ import {
 import {
   CAMPAIGN_MEDIA,
   SURVEY_URL,
-  campaignUrl,
+  campaignImgProps,
   getCampaignAsset,
   type CampaignAsset,
   type CampaignCategory,
@@ -23,10 +23,13 @@ export function CampaignImage({
   asset,
   className = "",
   eager = false,
+  sizes = "(max-width: 640px) 92vw, 420px",
 }: {
   asset: CampaignAsset;
   className?: string;
   eager?: boolean;
+  /** Rendered width, for picking the right file from srcset. */
+  sizes?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const title = inEnglish ? asset.titleEn : asset.titleVi;
@@ -40,10 +43,10 @@ export function CampaignImage({
   }
   return (
     <img
-      src={campaignUrl(asset.file)}
+      {...campaignImgProps(asset.file, sizes)}
       alt={title}
       loading={eager ? "eager" : "lazy"}
-      decoding={eager ? "sync" : "async"}
+      decoding="async"
       referrerPolicy="no-referrer"
       className={className}
       onError={() => setFailed(true)}
@@ -123,7 +126,7 @@ export function CampaignLightbox({
               <ChevronLeft size={22} />
             </button>
           )}
-          <CampaignImage asset={current} className="campaign-lightbox-img" eager />
+          <CampaignImage asset={current} className="campaign-lightbox-img" eager sizes="100vw" />
           {items.length > 1 && (
             <button
               type="button"
@@ -178,7 +181,7 @@ export function CampaignFigureCard({
           onClick={() => setOpen(true)}
           aria-label={inEnglish ? `Inspect ${title}` : `Xem lớn ${title}`}
         >
-          <CampaignImage asset={asset} className="campaign-figure-img" />
+          <CampaignImage asset={asset} className="campaign-figure-img" sizes="(max-width: 640px) 40vw, 160px" />
         </button>
         <figcaption>
           {eyebrow && <span className="section-kicker">{eyebrow}</span>}
@@ -286,7 +289,7 @@ export function TopCampaignBanner() {
             onClick={() => setLightboxIdx(0)}
             aria-label={inEnglish ? `View full banner: ${title}` : `Xem toàn màn hình: ${title}`}
           >
-            <CampaignImage asset={banner} className="site-top-banner-img" eager />
+            <CampaignImage asset={banner} className="site-top-banner-img" sizes="(max-width: 640px) 92vw, 420px" />
           </button>
           <div className="site-top-banner-copy">
             <span className="site-top-banner-eyebrow">
@@ -427,7 +430,7 @@ export default function CampaignShowcase() {
               className="campaign-thumb-btn"
               onClick={() => openAsset(survey)}
             >
-              <CampaignImage asset={survey} className="campaign-thumb-img" eager />
+              <CampaignImage asset={survey} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
             </button>
             <div className="campaign-story-body">
               <span className="campaign-meta-line">
@@ -456,7 +459,7 @@ export default function CampaignShowcase() {
                   onClick={() => openAsset(guide)}
                   aria-label={inEnglish ? guide.titleEn : guide.titleVi}
                 >
-                  <CampaignImage asset={guide} className="campaign-thumb-img" eager />
+                  <CampaignImage asset={guide} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
                 </button>
                 <div className="campaign-subguide-copy">
                   <span className="campaign-meta-line">
@@ -478,7 +481,7 @@ export default function CampaignShowcase() {
                 onClick={() => openAsset(poster)}
                 aria-label={inEnglish ? poster.titleEn : poster.titleVi}
               >
-                <CampaignImage asset={poster} className="campaign-thumb-img" eager />
+                <CampaignImage asset={poster} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
               </button>
               <div className="campaign-poster-copy">
                 <span className="campaign-meta-line">
@@ -508,7 +511,7 @@ export default function CampaignShowcase() {
                 className="campaign-feed-item"
                 onClick={() => openAsset(story)}
               >
-                <CampaignImage asset={story} className="campaign-feed-img" eager />
+                <CampaignImage asset={story} className="campaign-feed-img" sizes="(max-width: 640px) 92vw, 360px" />
                 <div>
                   <strong>{inEnglish ? story.titleEn : story.titleVi}</strong>
                   <span>{inEnglish ? story.captionEn : story.captionVi}</span>
@@ -553,7 +556,7 @@ export default function CampaignShowcase() {
               onClick={() => openAsset(item)}
               title={inEnglish ? item.titleEn : item.titleVi}
             >
-              <CampaignImage asset={item} className="campaign-strip-img" eager />
+              <CampaignImage asset={item} className="campaign-strip-img" sizes="(max-width: 640px) 60vw, 220px" />
               <span>{inEnglish ? item.titleEn : item.titleVi}</span>
             </button>
           ))}
