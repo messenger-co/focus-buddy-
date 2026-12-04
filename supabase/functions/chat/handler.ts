@@ -1,4 +1,12 @@
 import { instructions, isMode, type StudyMode } from "./modes.ts";
+import { BUDDY_UNSAFE_RE } from "../_shared/buddySafety.ts";
+import {
+  BUDDY_COMPLETION_TOKENS,
+  SPEECH_EXTRA_TOKENS,
+  buddyCharacterId,
+  buddyCharacterLine,
+  buddySpeechLine,
+} from "../_shared/buddyPersona.ts";
 export const CHAT_MODEL = "openai/gpt-oss-120b";
 export const BUDDY_MODEL = "openai/gpt-oss-120b";
 export const BUDDY_FALLBACK_MODEL = "openai/gpt-oss-20b";
@@ -105,6 +113,7 @@ export const BUDDY_SYSTEM_PROMPT = [
   "If the message is vague or a key detail is missing, ask ONE short, concrete question instead of giving generic advice.",
   "Do not push a 20-minute session by default. Mention '20 phút tập trung vàng' (the site's 20-minute offline paper task) only when the student asks how to start studying or stay focused, or asks about that page, and never in two replies in a row. Often a better answer is a 2-5 minute first step, a desk or phone set-up, a break, how to use the page they are on, or a question back.",
   "No empty praise or clichés ('Cố lên nhé!', 'Bạn làm được mà!', 'You got this!').",
+  "Sound like a real young friend talking. In Vietnamese, you may open with one short interjection that fits the moment and your character, such as 'Ồ!', 'À…', 'Ừm…', 'Ơ?', 'A!', 'Ôi!', 'Úi!', 'Chà!' or 'À ha!' (surprise, realising, thinking, sympathy, delight). Use one in only some replies, never the same one twice in a row and never as filler. Let commas, '…', '!' and '?' carry the spoken rhythm; no emoji, sound effects or bracketed tags.",
   "Context fields come from the student's own device, shared with their permission: page = the Focus Buddy page open now; golden_stage = their step in the 20-minute flow (choose, prepare, evaluate, feedback); task = the paper task they picked; task_steps = the start of that task's steps exactly as their screen shows them (explain with these and never contradict them); sessions_done, tasks_done, interrupted_sessions = counts on this device; self_assessment_mean = average of their five 1-5 self-ratings (higher = stronger focus skills); weakest_skill = their lowest self-rating; journal = counts from their 7-day log; recent_nav_90s = pages opened in the last 90 seconds. Use a field only when it changes your advice, never recite the numbers, and never treat them as a diagnosis.",
   "LENGTH: the message must be under 30 words, 1-2 short sentences. Do not restate the question or open with filler.",
   "Return VALID JSON ONLY (no markdown code fences, no extra prose) with exactly this schema:",
@@ -167,9 +176,6 @@ const EXPRESSION_TO_ANIMATION: Record<string, string> = {
 
 const BUDDY_CRISIS_RE =
   /(tự\s*hại|tự\s*tử|muốn\s*chết|bị\s*bắt\s*nạt|bị\s*xâm\s*hại|bạo\s*lực\s*gia\s*đình|self[- ]?harm|suicide|kill\s*myself|want\s*to\s*die|being\s*bullied)/i;
-
-const BUDDY_UNSAFE_RE =
-  /(\b(?:đm|dm|đmm|dmm|đcm|dcm|vcl|vkl|vl|đéo|deo|địt|dit|cặc|cac|lồn|lon|đĩ|buồi|chó\s*đẻ|mẹ\s*mày|fuck|shit|bitch|cunt|nigger|faggot|retard|weed|cannabis|marijuana|cocaine|heroin|meth|ecstasy|cần\s*sa|ma\s*túy|ma\s*tuy|thuốc\s*lắc|shisha|bóng\s*cười|vape|pod\s*chill)\b)/i;
 
 const BUDDY_COACHING_EFFORT_RE =
   /(tập\s*trung|sao\s*nhãng|mất\s*tập\s*trung|điện\s*thoại|tiktok|youtube|shorts|reels|popcorn|nhật\s*ký|dấu\s*chân\s*số|20\s*phút|kế\s*hoạch|lịch\s*học|ôn\s*thi|kiểm\s*tra|mệt|buồn\s*ngủ|lười|chán|trì\s*hoãn|áp\s*lực|căng\s*thẳng|không\s*nhớ|đọc\s*lướt|bỏ\s*dở|focus|distract|phone|scroll|journal|plan|study|exam|tired|procrastinat|stress|overwhelm|stuck|habit|routine|why|how\s+do\s+i|làm\s*sao|tại\s*sao|giúp\s*mình|nên\s*làm\s*gì|bắt\s*đầu\s*từ\s*đâu)/i;
@@ -265,6 +271,8 @@ function validateBuddyBody(body: unknown): {
   recentConversation: Message[];
   english: boolean;
   reasoningEffort: BuddyReasoningEffort;
+  character: string;
+  voice: boolean;
 } {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new InputError("Nội dung yêu cầu không hợp lệ.");
@@ -335,18 +343,38 @@ function validateBuddyBody(body: unknown): {
     recentConversation,
     english: data.language === "en",
     reasoningEffort,
+    // Which Buddy character is speaking (an id from a fixed list) and whether
+    // its AI voice is on; neither carries anything personal.
+    character: buddyCharacterId(data.character),
+    voice: data.voice === true,
   };
+}
+
+/** Cleans the model's Vietnamese 'speech' text; empty when unusable. */
+function cleanBuddySpeech(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const text = clampUnder30Words(
+    raw
+      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/\[[^\]]{0,60}\]/g, " ")
+      .replace(/<[^>]{0,120}>/g, " "),
+    40,
+  ).slice(0, 320);
+  if (!text || BUDDY_UNSAFE_RE.test(text) || /(?:https?:\/\/|www\.)/i.test(text)) return "";
+  return text;
 }
 
 function sanitizeBuddyReply(
   rawText: string,
   english: boolean,
+  wantSpeech = false,
 ): {
   expression: string;
   animation: string;
   message: string;
   action?: { label: string; route?: string; kind: string };
   source?: "prewritten";
+  speech?: string;
 } | null {
   const trimmed = rawText.trim();
   if (!trimmed) return null;
@@ -407,19 +435,23 @@ function sanitizeBuddyReply(
   }
 
   if (BUDDY_UNSAFE_RE.test(cleanMessage) && !BUDDY_CRISIS_RE.test(cleanMessage)) {
+    const vi = "Mình giữ cuộc trò chuyện học tập lành mạnh nhé. Bạn đang học phần nào vậy?";
     return {
       expression: "relieved",
       animation: "idle",
       message: english
         ? "Let's keep our study chat respectful and focused. What are you working on right now?"
-        : "Mình giữ cuộc trò chuyện học tập lành mạnh nhé. Bạn đang học phần nào vậy?",
+        : vi,
       source: "prewritten",
+      ...(wantSpeech && english ? { speech: vi } : {}),
     };
   }
 
-  return action
+  const speech = wantSpeech && english ? cleanBuddySpeech(parsed?.speech) : "";
+  const reply = action
     ? { expression, animation, message: cleanMessage, action }
     : { expression, animation, message: cleanMessage };
+  return speech ? { ...reply, speech } : reply;
 }
 
 const ERROR_TEXT: Record<ChatErrorCode, readonly [string, string]> = {
@@ -807,13 +839,7 @@ export async function handleRequest(
   if (!configured(env)) return jsonError("not_configured", 503, headers);
 
   if (path === "/api/buddy") {
-    let parsedBuddy: {
-      question: string;
-      context: string;
-      recentConversation: Message[];
-      english: boolean;
-      reasoningEffort: BuddyReasoningEffort;
-    };
+    let parsedBuddy: ReturnType<typeof validateBuddyBody>;
     let buddyEnglish = false;
     try {
       const body = await readLimitedBody(request);
@@ -857,7 +883,12 @@ export async function handleRequest(
     if (moderated) {
       const responseHeaders = new Headers(headers);
       responseHeaders.set("Content-Type", "application/json; charset=utf-8");
-      return new Response(JSON.stringify(moderated), {
+      // Buddy's voice speaks Vietnamese only: an English reply carries its Vietnamese twin.
+      const speech =
+        parsedBuddy.voice && buddyEnglish
+          ? moderateBuddyText(parsedBuddy.question, false)?.message
+          : undefined;
+      return new Response(JSON.stringify(speech ? { ...moderated, speech } : moderated), {
         status: 200,
         headers: responseHeaders,
       });
@@ -883,9 +914,12 @@ export async function handleRequest(
     const primaryModel = env.GROQ_BUDDY_MODEL || BUDDY_MODEL;
     const fallbackModel = env.GROQ_BUDDY_FALLBACK_MODEL || BUDDY_FALLBACK_MODEL;
 
+    const wantSpeech = parsedBuddy.voice && buddyEnglish;
     const systemContent = [
       BUDDY_SYSTEM_PROMPT,
+      buddyCharacterLine(parsedBuddy.character),
       parsedBuddy.context ? `Permitted learning context: ${parsedBuddy.context}` : "",
+      wantSpeech ? buddySpeechLine() : "",
       buddyLanguageLine(buddyEnglish),
     ]
       .filter(Boolean)
@@ -927,7 +961,9 @@ export async function handleRequest(
               model,
               messages: groqMessages,
               stream: false,
-              max_completion_tokens: effort === "medium" ? 560 : 340,
+              max_completion_tokens:
+                BUDDY_COMPLETION_TOKENS[effort === "medium" ? "medium" : "low"] +
+              (wantSpeech ? SPEECH_EXTRA_TOKENS : 0),
               temperature: effort === "medium" ? 0.55 : 0.45,
               reasoning_effort: effort,
               include_reasoning: false,
@@ -955,7 +991,7 @@ export async function handleRequest(
           choices?: Array<{ message?: { content?: string } }>;
         };
         const rawContent = data?.choices?.[0]?.message?.content ?? "";
-        const reply = sanitizeBuddyReply(rawContent, buddyEnglish);
+        const reply = sanitizeBuddyReply(rawContent, buddyEnglish, wantSpeech);
         if (!reply) {
           return { ok: false, status: 502, unavailable: true };
         }

@@ -6,3 +6,6 @@ verify_jwt = false
 # Xác minh JWT trong hàm qua Auth /user; dùng khóa GROQ_MODERATION_API_KEY tách biệt với trợ lý AI.
 verify_jwt = false
 
+[functions.buddy-voice]
+# Xác minh phiên (kể cả phiên khách) trong hàm qua Auth /user; khóa VIENEU_API_KEY chỉ nằm ở máy chủ.
+verify_jwt = false

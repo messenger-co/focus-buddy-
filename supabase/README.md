@@ -16,6 +16,22 @@ curl -fsS https://lrihuhrfsnmkwcvouudd.supabase.co/functions/v1/chat/health
 
 Bản hàm mới trả `ready: true`, `studyModes: true` và tên mô hình khi cấu hình hợp lệ. Kiểm tra thêm bằng một câu hỏi ngắn trong ứng dụng để xác nhận đường đi qua Auth và nhà cung cấp. Trang mới cũng có thể gửi tùy chọn học cho bản hàm cũ. Xem [chi tiết yêu cầu và hạn mức](functions/README.md).
 
+## Giọng nói AI — BETA (VieNeu v4)
+
+Hàm `buddy-voice` đọc câu trả lời của Buddy bằng VieNeu v4, nhà cung cấp giọng nói duy nhất của trang. Trình duyệt chỉ phát âm thanh. Học sinh bật tính năng trong **Cài đặt Buddy → Giọng nói AI — BETA**. Tính năng tắt theo mặc định.
+
+1. Trong **Edge Function Secrets**, thêm `VIENEU_API_KEY` (khóa `vn_sk_…` của VieNeu). Chỉ điền khóa trong Supabase. Không đặt khóa trong biến `VITE_`, tệp `.env` của giao diện hay kho mã. Hàm dùng lại `ALLOWED_ORIGIN`, `SUPABASE_URL` và `SUPABASE_ANON_KEY` sẵn có.
+2. Có thể đặt hạn mức qua các secret `VOICE_MAX_CHARS`, `VOICE_USER_REQUESTS_PER_HOUR`, `VOICE_USER_CHARS_PER_DAY`, `VOICE_GLOBAL_CHARS_PER_DAY` và `VOICE_GLOBAL_REQUESTS_PER_MINUTE`. [Tệp mẫu](.env.edge.example) ghi giá trị mặc định. VieNeu tính tối thiểu 50 ký tự mỗi lần và nhân hệ số 1,7 × 1,3 cho v4.
+3. Triển khai hàm mới và triển khai lại `chat`. Bản `chat` mới thêm tính cách nhân vật, thán từ tự nhiên và trường `speech` tiếng Việt cho câu trả lời tiếng Anh.
+
+```sh
+supabase functions deploy buddy-voice --project-ref lrihuhrfsnmkwcvouudd
+supabase functions deploy chat --project-ref lrihuhrfsnmkwcvouudd
+curl -fsS https://lrihuhrfsnmkwcvouudd.supabase.co/functions/v1/buddy-voice/health
+```
+
+Kết quả đúng là `{"ready":true,"engine":"v4"}`. `config.toml` đặt `verify_jwt = false` cho `buddy-voice`: hàm tự kiểm tra phiên qua Auth (kể cả phiên khách), nguồn gọi, giọng nằm trong danh sách đã duyệt và hạn mức trước khi gọi VieNeu. Hàm không nhận giọng tùy ý và không ghi văn bản, mã người dùng hay khóa vào nhật ký. Khi VieNeu báo hết lượt (403), nhật ký có sự kiện `vieneu_account`; Buddy quay lại âm thanh blip và báo nhẹ "Giọng nói AI tạm thời không khả dụng".
+
 ## Phòng thảo luận có kiểm duyệt
 
 1. Chạy `npm run test:community` tại thư mục gốc. Workflow **Kiểm tra phòng học trực tuyến** chạy thêm `npm run test:community:network` trên dịch vụ Supabase tạm có Auth và Realtime. Để chạy ở máy riêng, cần Docker, Supabase CLI 3.2.0, psql và các cổng 57620–57622 còn trống. Trên dự án thử nghiệm, duyệt và áp dụng lần lượt [migration tạo phòng](migrations/202611190001_moderated_rooms.sql), [migration kênh riêng](migrations/202611200001_private_room_channels.sql) và [migration thông báo](migrations/202611200002_room_revisions.sql) trong SQL Editor bằng tài khoản quản trị. Migration chạy một giao dịch, tạo schema riêng và đóng phòng mặc định. Kiểm tra danh mục migration nếu dùng CLI để tránh áp dụng trùng.

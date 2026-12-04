@@ -1,0 +1,346 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../../cloud", () => ({
+  apiBaseUrl: "https://example.supabase.co/functions/v1",
+  apiConfigured: true,
+  cloudConfigured: true,
+  supabase: null,
+}));
+
+import { BUDDY_VOICES, CHARACTER_VOICES } from "../../../supabase/functions/buddy-voice/voices.ts";
+import { COMPANIONS } from "../../data";
+import { askBuddyCoach, resetBuddyCoachClientState } from "../coachApi";
+import { numberToWords, toSpokenVietnamese } from "./speechText";
+import { BuddyVoicePlayer, createFrameParser, type VoiceFailure } from "./voicePlayer";
+import {
+  DEFAULT_VOICE_PREFS,
+  VOICE_PREFS_KEY,
+  cleanVoicePrefs,
+  readVoicePrefs,
+  resetVoiceChoice,
+  voiceForCharacter,
+  writeVoicePrefs,
+} from "./voicePrefs";
+
+describe("spoken Vietnamese", () => {
+  it("reads numbers the Vietnamese way", () => {
+    expect(numberToWords(2026)).toBe("hai nghìn không trăm hai mươi sáu");
+    expect(numberToWords(105)).toBe("một trăm lẻ năm");
+    expect(numberToWords(21)).toBe("hai mươi mốt");
+    expect(numberToWords(15)).toBe("mười lăm");
+    expect(numberToWords(1_000_005)).toBe("một triệu không trăm lẻ năm");
+  });
+
+  it("drops markdown, emoji, links and bracket tags, and writes units, times and dates as words", () => {
+    expect(toSpokenVietnamese("Ồ! Bạn đã học **25 phút** rồi 🎉. Nghỉ 5 phút nhé! [cười]").text).toBe(
+      "Ồ! Bạn đã học hai mươi lăm phút rồi. Nghỉ năm phút nhé!",
+    );
+    expect(toSpokenVietnamese("Hẹn bạn lúc 19:30 ngày 12/5/2026, xem https://example.com nha :)").text).toBe(
+      "Hẹn bạn lúc mười chín giờ ba mươi phút ngày mười hai tháng năm năm hai nghìn không trăm hai mươi sáu, xem đường liên kết nha.",
+    );
+    expect(toSpokenVietnamese("Tăng 15%, nặng 3,5 kg, nghỉ 5-10 phút, 5 - 3 = 2").text).toBe(
+      "Tăng mười lăm phần trăm, nặng ba phẩy năm ki lô gam, nghỉ năm đến mười phút, năm trừ ba bằng hai.",
+    );
+    expect(toSpokenVietnamese("VD: x^2 + 2x = 0").text).toBe("ví dụ x bình phương cộng hai x bằng không.");
+    expect(toSpokenVietnamese("Làm BTVN trong SGK, k sao đâu").text).toBe(
+      "Làm bài tập về nhà trong sách giáo khoa, không sao đâu.",
+    );
+    expect(toSpokenVietnamese("<speak>Chào</speak> <break/> bạn").text).toBe("Chào bạn.");
+  });
+
+  it("never reads code or tables aloud and points to the screen instead", () => {
+    const code = toSpokenVietnamese("Đây là đoạn mã mẫu.\n```js\nconst a = 1;\n```\nBạn chạy thử nhé.");
+    expect(code.summarized).toBe(true);
+    expect(code.text).not.toMatch(/const|=|;/);
+    expect(code.text).toMatch(/màn hình/);
+    expect(toSpokenVietnamese("```\nx = 1\n```").text).toBe("Bạn xem chi tiết trên màn hình nhé.");
+  });
+
+  it("keeps long replies short and leaves nothing to say for emoji only", () => {
+    const long = Array.from({ length: 12 }, (_, i) => `Ý thứ ${i + 1} của bài hôm nay khá quan trọng với bạn.`).join(" ");
+    const spoken = toSpokenVietnamese(long);
+    expect(spoken.summarized).toBe(true);
+    expect(spoken.text.length).toBeLessThanOrEqual(280);
+    expect(spoken.text.endsWith("Phần còn lại bạn xem trên màn hình nhé.")).toBe(true);
+    expect(toSpokenVietnamese("🎉🎉 👍").text).toBe("");
+  });
+});
+
+describe("voice settings", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("are off by default and keep only curated voices", () => {
+    expect(readVoicePrefs()).toEqual(DEFAULT_VOICE_PREFS);
+    expect(DEFAULT_VOICE_PREFS.enabled).toBe(false);
+    localStorage.setItem(
+      VOICE_PREFS_KEY,
+      JSON.stringify({ enabled: true, autoVoice: false, manualVoices: { fox: "not-a-voice", owl: "bich-dao" }, speed: 9, volume: 4 }),
+    );
+    const prefs = readVoicePrefs();
+    expect(prefs.enabled).toBe(true);
+    expect(prefs.manualVoices).toEqual({ owl: "bich-dao" });
+    expect(prefs.speed).toBe(1.25);
+    expect(prefs.volume).toBe(1);
+    expect(cleanVoicePrefs("garbage")).toEqual(DEFAULT_VOICE_PREFS);
+  });
+
+  it("give every character its own recommended voice unless one was picked by hand", () => {
+    const ids = COMPANIONS.map((c) => c.id);
+    expect(new Set(ids)).toEqual(new Set(Object.keys(CHARACTER_VOICES)));
+    const defaults = ids.map((id) => voiceForCharacter(id, DEFAULT_VOICE_PREFS));
+    expect(new Set(defaults).size).toBe(ids.length);
+    for (const id of defaults) expect(BUDDY_VOICES.some((v) => v.id === id)).toBe(true);
+
+    writeVoicePrefs({ autoVoice: false, manualVoices: { cat: "lan-huong" } });
+    expect(voiceForCharacter("cat", readVoicePrefs())).toBe("lan-huong");
+    expect(voiceForCharacter("owl", readVoicePrefs())).toBe(CHARACTER_VOICES.owl);
+    resetVoiceChoice("cat");
+    expect(readVoicePrefs().autoVoice).toBe(true);
+    expect(voiceForCharacter("cat", readVoicePrefs())).toBe(CHARACTER_VOICES.cat);
+  });
+});
+
+/** A len32-frames body: each frame is a 4-byte big-endian length then PCM; 0 ends it. */
+function framesBody(frames: number[][], end = true): Uint8Array<ArrayBuffer> {
+  const parts: number[] = [];
+  for (const samples of frames) {
+    const size = samples.length * 2;
+    parts.push((size >>> 24) & 255, (size >>> 16) & 255, (size >>> 8) & 255, size & 255);
+    for (const s of samples) parts.push(s & 255, (s >> 8) & 255);
+  }
+  if (end) parts.push(0, 0, 0, 0);
+  return new Uint8Array(parts);
+}
+
+describe("frame parser", () => {
+  it("splits frames across chunk boundaries and stops at the end marker", () => {
+    const got: number[][] = [];
+    const parser = createFrameParser((pcm) => got.push([...pcm]));
+    const body = framesBody([[1, -2, 3], [4]]);
+    expect(parser.push(body.slice(0, 5))).toBe(false);
+    expect(parser.push(body.slice(5, 13))).toBe(false);
+    expect(parser.push(body.slice(13))).toBe(true);
+    expect(got).toEqual([[1, -2, 3], [4]]);
+  });
+
+  it("rejects an odd frame length", () => {
+    const parser = createFrameParser(() => {});
+    expect(() => parser.push(new Uint8Array([0, 0, 0, 3, 1, 2, 3]))).toThrow(/invalid audio frame/);
+  });
+});
+
+class FakeAudioContext {
+  static sources: Array<{ start: ReturnType<typeof vi.fn>; stopped: boolean }> = [];
+  state = "running";
+  currentTime = 0;
+  destination = {};
+  createGain() {
+    return { gain: { value: 1, setTargetAtTime: vi.fn() }, connect: vi.fn(), disconnect: vi.fn() };
+  }
+  createAnalyser() {
+    return {
+      fftSize: 64,
+      smoothingTimeConstant: 0,
+      connect: vi.fn(),
+      getFloatTimeDomainData: (wave: Float32Array) => wave.fill(0.2),
+    };
+  }
+  createBuffer(_channels: number, length: number, rate: number) {
+    const data = new Float32Array(length);
+    return { duration: length / rate, getChannelData: () => data };
+  }
+  createBufferSource() {
+    const source = {
+      buffer: null,
+      onended: null,
+      stopped: false,
+      start: vi.fn(),
+      stop() {
+        this.stopped = true;
+      },
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+    };
+    FakeAudioContext.sources.push(source);
+    return source;
+  }
+  resume() {
+    return Promise.resolve();
+  }
+}
+
+const SAMPLE_RATE = 8000;
+const pcm = (seconds: number) => Array.from({ length: Math.round(SAMPLE_RATE * seconds) }, (_, i) => (i % 40) * 200);
+
+function audioResponse(body: Uint8Array<ArrayBuffer>, headers: Record<string, string> = {}) {
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/octet-stream",
+      "X-Sample-Rate": String(SAMPLE_RATE),
+      "X-Stream-Format": "len32-frames",
+      ...headers,
+    },
+  });
+}
+
+describe("voice player", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    localStorage.clear();
+    FakeAudioContext.sources = [];
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockReset();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const request = {
+    text: "Chào bạn! Mình cùng học nhé.",
+    character: "fox",
+    voiceId: "tri-phuong",
+    speed: 1,
+    purpose: "reply" as const,
+    shareable: false,
+  };
+
+  const play = (player: BuddyVoicePlayer, req = request) =>
+    new Promise<{ started: boolean; failure?: VoiceFailure }>((resolve) => {
+      let started = false;
+      player.speak(req, {
+        onStart: () => (started = true),
+        onEnd: () => resolve({ started }),
+        onError: (failure) => resolve({ started, failure }),
+      });
+    });
+
+  it("streams PCM frames, sends only the line's data and replays from memory without a new request", async () => {
+    fetchMock.mockResolvedValue(audioResponse(framesBody([pcm(0.12), pcm(0.12)])));
+    const player = new BuddyVoicePlayer();
+    expect(await play(player)).toEqual({ started: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://example.supabase.co/functions/v1/buddy-voice/speak");
+    expect(JSON.parse(String(init.body))).toEqual({
+      text: request.text,
+      character: "fox",
+      voiceId: "tri-phuong",
+      speed: 1,
+      purpose: "reply",
+    });
+    // Two 0.12 s frames are joined into one 0.24 s buffer (no tiny buffers between them).
+    expect(FakeAudioContext.sources).toHaveLength(1);
+    expect(player.hasReplay(request)).toBe(true);
+    expect(await play(player)).toEqual({ started: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports the function's Vietnamese error and never plays anything", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ error: "Giọng nói AI tạm thời không khả dụng.", code: "voice_busy" }), {
+        status: 503,
+        headers: { "Content-Type": "application/json", "Retry-After": "30" },
+      }),
+    );
+    const result = await play(new BuddyVoicePlayer());
+    expect(result.started).toBe(false);
+    expect(result.failure).toMatchObject({ code: "voice_busy", message: "Giọng nói AI tạm thời không khả dụng.", retryAfterSec: 30 });
+    expect(FakeAudioContext.sources).toHaveLength(0);
+  });
+
+  it("treats a stream without its end marker as broken audio", async () => {
+    fetchMock.mockResolvedValue(audioResponse(framesBody([pcm(0.3)], false)));
+    const result = await play(new BuddyVoicePlayer());
+    expect(result.failure?.code).toBe("invalid_audio");
+    expect(FakeAudioContext.sources.every((s) => s.stopped)).toBe(true);
+  });
+
+  it("stop() cancels the request and the audio at once", async () => {
+    let signal: AbortSignal | undefined;
+    fetchMock.mockImplementation((_url: string, init: RequestInit) => {
+      signal = init.signal ?? undefined;
+      return new Promise(() => {});
+    });
+    const player = new BuddyVoicePlayer();
+    const onError = vi.fn();
+    player.speak(request, { onError });
+    await vi.waitFor(() => expect(signal).toBeDefined());
+    expect(player.active).toBe(true);
+    player.stop();
+    expect(signal?.aborted).toBe(true);
+    expect(player.active).toBe(false);
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("asks for nothing while the sound is still locked or the page is hidden", async () => {
+    class LockedContext extends FakeAudioContext {
+      state = "suspended";
+    }
+    vi.stubGlobal("AudioContext", LockedContext);
+    const locked = await play(new BuddyVoicePlayer());
+    expect(locked.failure).toMatchObject({ code: "autoplay_blocked", quiet: true });
+
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const result = await play(new BuddyVoicePlayer());
+    hidden.mockRestore();
+    expect(result.failure).toMatchObject({ code: "hidden", quiet: true });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps a daily character budget on this device", async () => {
+    localStorage.setItem(
+      "focus-buddy-ai-voice-usage-v1",
+      JSON.stringify({ day: new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10), chars: 3490 }),
+    );
+    const result = await play(new BuddyVoicePlayer());
+    expect(result.failure?.code).toBe("daily_limit");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("Buddy coach speech", () => {
+  beforeEach(() => resetBuddyCoachClientState());
+
+  it("gives prewritten English replies a Vietnamese twin only while the AI voice is on", async () => {
+    const fetcher = vi.fn();
+    const on = await askBuddyCoach({ question: "hi", contextSummary: "", english: true, voice: true }, fetcher);
+    expect(on.message).toMatch(/Hi!/);
+    expect(on.speech).toMatch(/^Chào bạn!/);
+    const off = await askBuddyCoach({ question: "hi", contextSummary: "", english: true }, fetcher);
+    expect(off.speech).toBeUndefined();
+    const vi1 = await askBuddyCoach({ question: "chào", contextSummary: "", english: false, voice: true }, fetcher);
+    expect(vi1.speech).toBeUndefined();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("sends the character and voice flag, and keeps the AI's Vietnamese speech", async () => {
+    const fetcher = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          expression: "happy",
+          message: "Try a 20-minute paper task first.",
+          speech: "Ừm… bạn thử một nhiệm vụ trên giấy hai mươi phút trước nhé.",
+          model: "openai/gpt-oss-120b",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    const reply = await askBuddyCoach(
+      {
+        question: "How do I stop checking my phone while revising history?",
+        contextSummary: "page=/ (home)",
+        english: true,
+        character: "owl",
+        voice: true,
+      },
+      fetcher,
+      () => 1_000_000,
+      async () => {},
+    );
+    const body = JSON.parse(String((fetcher.mock.calls[0] as [string, RequestInit])[1].body));
+    expect(body).toMatchObject({ character: "owl", voice: true, language: "en" });
+    expect(reply.source).toBe("ai");
+    expect(reply.speech).toBe("Ừm… bạn thử một nhiệm vụ trên giấy hai mươi phút trước nhé.");
+  });
+});

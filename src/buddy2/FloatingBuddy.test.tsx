@@ -263,7 +263,13 @@ describe("FloatingBuddy 2.0 component", () => {
         name: /Cài đặt âm thanh và quyền riêng tư|Audio and privacy settings/i,
       }),
     );
-    expect(screen.getByRole("checkbox")).toBeTruthy();
+    expect(
+      screen.getByRole("checkbox", { name: /Gợi ý theo ngữ cảnh|In-app context tips/i }),
+    ).toBeTruthy();
+    // The AI voice (BETA) is off by default.
+    expect(
+      (screen.getByRole("checkbox", { name: /Giọng nói AI|AI voice/i }) as HTMLInputElement).checked,
+    ).toBe(false);
     expect(
       screen.getByRole("button", { name: /Xóa lịch sử|Clear history/i }),
     ).toBeTruthy();

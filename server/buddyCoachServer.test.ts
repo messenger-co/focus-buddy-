@@ -412,4 +412,42 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  it("adds the character line and, for English replies with the AI voice on, a Vietnamese 'speech' field", async () => {
+    const bodies: Array<Record<string, unknown>> = [];
+    const fetcher = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)));
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  expression: "happy",
+                  animation: "happy",
+                  message: "Nice! Try one 5-minute step now.",
+                  speech: "Chà! Bạn thử một bước năm phút ngay nhé. <break/>",
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+    const english = validateBuddyRequestBody({ question: "I finished my math!", language: "en", character: "dragon", voice: true });
+    const result = await invokeGroqBuddyCoach(english, TEST_ENV, fetcher as unknown as typeof fetch);
+    expect(result.ok && result.reply.speech).toBe("Chà! Bạn thử một bước năm phút ngay nhé.");
+    const system = (bodies[0].messages as Array<{ content: string }>)[0].content;
+    expect(system).toContain("Your character: Rồng Đậu, a tiny young dragon");
+    expect(system).toContain("VOICE: also add a 'speech' field");
+    expect(system.endsWith(buddyLanguageLine(true))).toBe(true);
+
+    const vietnamese = validateBuddyRequestBody({ question: "Mình học xong Toán rồi!", language: "vi", character: "dragon", voice: true });
+    const viResult = await invokeGroqBuddyCoach(vietnamese, TEST_ENV, fetcher as unknown as typeof fetch);
+    expect(viResult.ok && viResult.reply.speech).toBeUndefined();
+    expect((bodies[1].messages as Array<{ content: string }>)[0].content).not.toContain("VOICE:");
+
+    expect(validateBuddyRequestBody({ question: "hi", character: "<script>", voice: "yes" })).toMatchObject({ character: "", voice: false });
+  });
 });

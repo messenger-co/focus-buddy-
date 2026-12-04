@@ -574,7 +574,11 @@ const STOP_LOCUS = 1700;
 const STOP_FADE = 0.012;
 
 /** Short non-verbal sounds that go with Buddy's reactions. */
-export type BuddyCue = "gasp" | "phew" | "hmm";
+/**
+ * Short non-speech cues. "prep" is the soft "getting ready to talk" murmur
+ * played while the AI voice is being prepared; it stops the moment speech starts.
+ */
+export type BuddyCue = "gasp" | "phew" | "hmm" | "prep";
 
 /**
  * Loudness trims per vowel, measured from rendered blips: open and front vowels pass more
@@ -1082,6 +1086,25 @@ export class BuddyBlipSynth {
           formants: HUM_FORMANTS,
           brightness: 1400,
           level: level * 0.22,
+        });
+      } else if (cue === "prep") {
+        // A tiny, quiet two-note murmur ("m-hm") while the AI voice gets ready.
+        const lift = 1 + (Math.random() - 0.5) * 0.08;
+        this.voice(ctx, now, {
+          hz: 360 * lift,
+          endHz: 390 * lift,
+          dur: 0.07,
+          formants: HUM_FORMANTS,
+          brightness: 1500,
+          level: level * 0.26,
+        });
+        this.voice(ctx, now + 0.1, {
+          hz: 410 * lift,
+          endHz: 380 * lift,
+          dur: 0.06,
+          formants: HUM_FORMANTS,
+          brightness: 1500,
+          level: level * 0.2,
         });
       } else {
         // "Hmm?": a short thoughtful hum that lifts at the end.

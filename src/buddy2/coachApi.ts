@@ -78,6 +78,11 @@ export interface BuddyCoachReply {
   latencyMs?: number;
   retryAfterSec?: number;
   error?: string;
+  /**
+   * The same reply in Vietnamese for Buddy's AI voice, which speaks only
+   * Vietnamese. Set only when the voice is on and the reply is in English.
+   */
+  speech?: string;
 }
 
 export interface BuddyCoachRequest {
@@ -86,6 +91,10 @@ export interface BuddyCoachRequest {
   recentConversation?: BuddyConversationTurn[];
   english: boolean;
   signal?: AbortSignal;
+  /** The Buddy character id (fox, owl…); its personality shapes the reply. */
+  character?: string;
+  /** True when Buddy's AI voice is on: English replies then also carry Vietnamese `speech`. */
+  voice?: boolean;
 }
 
 const VALID_ANIMATIONS = new Set<BuddyCoachAnimation>([
@@ -312,6 +321,7 @@ export function parseStructuredCoachResponse(raw: unknown): {
   action?: LocalCoachingAction;
   modelUsed?: string;
   reasoningEffort?: ReasoningEffort;
+  speech?: string;
 } | null {
   let obj: Record<string, unknown> | null = null;
   if (typeof raw === "string") {
@@ -383,7 +393,16 @@ export function parseStructuredCoachResponse(raw: unknown): {
 
   if (!message) return null;
 
-  return { expression, animation, message, action, modelUsed, reasoningEffort };
+  // Spoken Vietnamese for the AI voice (only sent when asked for); the voice
+  // function checks it again before speaking.
+  const speech =
+    typeof obj.speech === "string" && obj.speech.trim()
+      ? obj.speech.replace(/\s+/g, " ").trim().slice(0, 320)
+      : undefined;
+
+  return speech
+    ? { expression, animation, message, action, modelUsed, reasoningEffort, speech }
+    : { expression, animation, message, action, modelUsed, reasoningEffort };
 }
 
 /** Keeps Buddy output strictly under 30 words (default max 29 words, max 2 sentences). */
@@ -548,7 +567,8 @@ function sameOriginBuddyUrl(): string | null {
   return `${base}/api/ai/buddy`;
 }
 
-async function getBearerToken(): Promise<string | null> {
+/** A Supabase session token for Buddy's functions (a guest session when signed out). */
+export async function getBearerToken(): Promise<string | null> {
   if (!supabase) return null;
   try {
     const { data } = await supabase.auth.getSession();
@@ -621,15 +641,29 @@ export async function askBuddyCoach(
   pause: (ms: number, signal?: AbortSignal) => Promise<void> = pauseFor,
 ): Promise<BuddyCoachReply> {
   const question = req.question.trim().slice(0, 320);
+  // The AI voice speaks only Vietnamese: an English reply also carries its
+  // Vietnamese twin. Prewritten replies have one; the AI writes one when asked.
+  const wantSpeech = Boolean(req.voice && req.english);
+  const withSpeech = (
+    reply: BuddyCoachReply,
+    vietnamese: () => string | undefined,
+  ): BuddyCoachReply => {
+    if (!wantSpeech || !reply.message) return reply;
+    const speech = vietnamese();
+    return speech ? { ...reply, speech } : reply;
+  };
   if (!question) {
-    return {
-      expression: "curious",
-      animation: "curious",
-      message: req.english
-        ? "Ask me anything about staying focused or starting your next study block."
-        : "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
-      source: "local",
-    };
+    return withSpeech(
+      {
+        expression: "curious",
+        animation: "curious",
+        message: req.english
+          ? "Ask me anything about staying focused or starting your next study block."
+          : "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
+        source: "local",
+      },
+      () => "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
+    );
   }
 
   // Never consume AI quota on the secret easter egg trigger (a beta feature).
@@ -658,12 +692,17 @@ export async function askBuddyCoach(
     recentConversation,
   );
   if (localSimple) {
-    return localSimple;
+    return withSpeech(
+      localSimple,
+      () =>
+        localReactionReply(question, false, req.contextSummary, recentConversation)
+          ?.message,
+    );
   }
 
   // Redirect complex tutoring/homework questions to the main AI Tutor.
   if (isComplexTutoringQuestion(question)) {
-    return {
+    return withSpeech({
       expression: "curious",
       animation: "pointing",
       message: req.english
@@ -674,7 +713,7 @@ export async function askBuddyCoach(
         kind: "open-chat",
       },
       source: "local",
-    };
+    }, () => "Bài này cần hướng dẫn từng bước sâu hơn — mở Trợ lý AI chính để giải cùng bạn nhé.");
   }
 
   const intent = classifyBuddyIntent(
@@ -689,8 +728,11 @@ export async function askBuddyCoach(
   const context = req.contextSummary.slice(0, 420);
   // The whole context and conversation are part of the key: the same words mean
   // something else on another page or later in the chat.
+  const character = req.character ?? "";
   const cacheKey = [
     req.english ? "en" : "vi",
+    wantSpeech ? "speech" : "",
+    character,
     reasoningEffort,
     question.toLowerCase(),
     fingerprint(context),
@@ -710,11 +752,15 @@ export async function askBuddyCoach(
   const fallback = (
     why: string,
     extra: Partial<BuddyCoachReply> = {},
-  ): BuddyCoachReply => ({
-    ...offlineCoachReply(question, req.english, req.contextSummary, recentConversation),
-    ...extra,
-    error: why,
-  });
+  ): BuddyCoachReply =>
+    withSpeech(
+      {
+        ...offlineCoachReply(question, req.english, req.contextSummary, recentConversation),
+        ...extra,
+        error: why,
+      },
+      () => offlineCoachReply(question, false, req.contextSummary, recentConversation).message,
+    );
   const limitNote = (sec: number) =>
     req.english
       ? `AI question limit reached — try again in ${sec}s.`
@@ -790,6 +836,9 @@ export async function askBuddyCoach(
         language: req.english ? "en" : "vi",
         reasoningEffort,
         model: BUDDY_COACH_MODEL,
+        // Only the character id: the student's own name for Buddy is never sent.
+        ...(character ? { character } : {}),
+        ...(wantSpeech ? { voice: true } : {}),
       });
 
       let response = await fetcher(targetUrl, {
@@ -856,6 +905,7 @@ export async function askBuddyCoach(
           action: parsed.action,
           source: "local",
           latencyMs,
+          ...(wantSpeech && parsed.speech ? { speech: parsed.speech } : {}),
         };
       }
 
@@ -868,6 +918,7 @@ export async function askBuddyCoach(
         modelUsed: parsed.modelUsed,
         reasoningEffort: parsed.reasoningEffort ?? reasoningEffort,
         latencyMs,
+        ...(wantSpeech && parsed.speech ? { speech: parsed.speech } : {}),
       };
       putCache(cacheKey, reply, nowFn());
       return reply;

@@ -28,17 +28,10 @@ export default function RussianEgg({ close }: { close: () => void }) {
     void element.play().then(() => setSound("playing"))
       .catch(() => setSound("manual"));
   }
+  // The shout is shown as animated text only: the site never uses browser
+  // speech synthesis (VieNeu, through buddy-voice, is the only speech provider).
   function shoutInRussian() {
     setShout((value) => value + 1);
-    try {
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
-      window.speechSynthesis.cancel();
-      const phrase = new SpeechSynthesisUtterance("Эй! Три полоски! Танцуем!");
-      phrase.lang = "ru-RU";
-      phrase.rate = 1.15;
-      phrase.volume = .65;
-      window.speechSynthesis.speak(phrase);
-    } catch { /* Animated text remains available. */ }
   }
   useEffect(() => {
     const element = audio.current;
@@ -55,7 +48,6 @@ export default function RussianEgg({ close }: { close: () => void }) {
       element.pause();
       element.removeEventListener("canplay", ready);
       element.removeEventListener("error", broken);
-      window.speechSynthesis?.cancel();
     };
   }, []);
 
@@ -85,7 +77,6 @@ export default function RussianEgg({ close }: { close: () => void }) {
       if (left <= 0) {
         window.clearInterval(timer);
         audio.current?.pause();
-        window.speechSynthesis?.cancel();
         setStage("crashed"); // Fake crash is immediate: no shaking or delay.
       }
     }, 40);

@@ -7,6 +7,8 @@
  * - Articulated fixed-length AnimatedBuddySvg synced with authoritative state machine
  * - Paper-reading animation running concurrently with Groq gpt-oss-120b coach request
  * - Animal Crossing / Undertale-inspired Web Audio API dialogue blips (ZERO TTS!)
+ * - Optional "Giọng nói AI — BETA": VieNeu v4 speech streamed from the buddy-voice
+ *   Edge Function (never browser speech synthesis); blips remain the default and fallback
  * - Opt-in local context intelligence with transparent privacy controls
  * - Secret nav-bar pull-out Easter egg ("what's media pending approval" -> Giga Gallery)
  * - Complete suppression during active Golden Focus sessions
@@ -80,6 +82,11 @@ import {
   type BuddyMachineSnapshot,
   type BuddyState,
 } from "./stateMachine";
+import { PREVIEW_TEXT } from "../../supabase/functions/buddy-voice/voices.ts";
+import { toSpokenVietnamese } from "./voice/speechText";
+import { buddyVoice, type SpeakHandle } from "./voice/voicePlayer";
+import { useVoicePrefs, voiceForCharacter } from "./voice/voicePrefs";
+import { VoiceSettings, type VoiceUiState } from "./voice/VoiceSettings";
 import "./buddy2.css";
 
 const GigaGalleryOverlay = lazy(() => import("./GigaGalleryOverlay"));
@@ -115,6 +122,26 @@ interface ActiveDialogue {
   source?: string;
   done: boolean;
 }
+
+/** Options for one spoken line. */
+interface SpeakOptions {
+  action?: LocalCoachingAction;
+  animation?: BuddyCoachAnimation;
+  note?: string;
+  source?: string;
+  openBubble?: boolean;
+  point?: "left" | "right" | "up" | "down";
+  /** The Vietnamese twin of an English line: the AI voice speaks only Vietnamese. */
+  speech?: string;
+  /** Prewritten text with nothing personal: its audio may be kept across visits. */
+  shareable?: boolean;
+  /** Use the AI voice even when "Tự động đọc phản hồi" is off (the "Phát lại" button). */
+  forceVoice?: boolean;
+}
+
+const VOICE_UNAVAILABLE = english
+  ? "AI voice unavailable right now"
+  : "Giọng nói AI tạm thời không khả dụng";
 
 interface NavPulloutAnchor {
   top: number;
@@ -241,6 +268,11 @@ export default function FloatingBuddy({
   const reduced = Boolean(reducedMotionProp || systemReduced);
 
   const [prefs, setPrefsState] = useState<BuddyPrefs>(() => readBuddyPrefs());
+  // AI voice (BETA). Muting Buddy silences the voice and the blips alike.
+  const voicePrefs = useVoicePrefs();
+  const voiceOn = voicePrefs.enabled && !prefs.muted;
+  const voicePrefsRef = useRef(voicePrefs);
+  voicePrefsRef.current = voicePrefs;
   const [viewport, setViewport] = useState(getViewportSize);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   const isMobile = viewport.width <= 760;
@@ -309,6 +341,21 @@ export default function FloatingBuddy({
   const prevCancelledRef = useRef(cancelledSessionsCount);
   const recentTurnsRef = useRef<BuddyConversationTurn[]>([]);
 
+  // AI voice: the line being spoken, its animation frame, the preparation blips and the
+  // last spoken line (for "Phát lại").
+  const voiceRef = useRef<SpeakHandle | null>(null);
+  const voiceFrameRef = useRef<number | null>(null);
+  const prepTimerRef = useRef<number | null>(null);
+  const voiceRevealRef = useRef(false);
+  const lastVoiceLineRef = useRef<{
+    rawText: string;
+    expression: BuddyExpression;
+    options?: SpeakOptions;
+  } | null>(null);
+  const [canReplayVoice, setCanReplayVoice] = useState(false);
+  const [voiceState, setVoiceState] = useState<VoiceUiState>("idle");
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+
   const updatePrefs = useCallback((patch: (old: BuddyPrefs) => BuddyPrefs) => {
     setPrefsState((old) => {
       const next = patch(old);
@@ -323,6 +370,11 @@ export default function FloatingBuddy({
     buddyBlipSynth.setVolume(prefs.volume);
   }, [prefs.muted, prefs.volume]);
 
+  // The voice volume only changes the gain: nothing is made again.
+  useEffect(() => {
+    buddyVoice.setVolume(voicePrefs.volume);
+  }, [voicePrefs.volume]);
+
   // Toggle subtle visual feedback class on document body while nav bar is pulled out of bounds
   useEffect(() => {
     if (navPulloutVisible && !suppressed) {
@@ -335,13 +387,48 @@ export default function FloatingBuddy({
     };
   }, [navPulloutVisible, suppressed]);
 
+  /** Stops the AI voice at once: audio, its request, the mouth loop and the preparation blips. */
+  const stopVoice = useCallback(() => {
+    voiceRef.current?.cancel();
+    voiceRef.current = null;
+    if (voiceFrameRef.current !== null) {
+      cancelAnimationFrame(voiceFrameRef.current);
+      voiceFrameRef.current = null;
+    }
+    if (prepTimerRef.current !== null) {
+      window.clearTimeout(prepTimerRef.current);
+      prepTimerRef.current = null;
+    }
+    setVoiceState((state) => (state === "preparing" || state === "speaking" ? "idle" : state));
+  }, []);
+
+  /** Starts audio after a tap; the voice's audio is only unlocked while it is turned on. */
+  const unlockAudio = useCallback(() => {
+    buddyBlipSynth.unlock();
+    if (voicePrefsRef.current.enabled) buddyVoice.unlock();
+  }, []);
+
   const clearSpeechTimers = useCallback(() => {
+    stopVoice();
     if (speechTimerRef.current !== null) {
       window.clearTimeout(speechTimerRef.current);
       speechTimerRef.current = null;
     }
     setMouthOpen(false);
     buddyBlipSynth.stopAll();
+  }, [stopVoice]);
+
+  /** Moves Buddy's mouth with the loudness of the voice until the line settles. */
+  const runMouthLoop = useCallback((handle: SpeakHandle, onFrame?: () => boolean) => {
+    const frame = () => {
+      if (voiceRef.current !== handle) return;
+      if (onFrame && !onFrame()) return;
+      const level = buddyVoice.level();
+      setMouthOpen(level > 0.1);
+      setMouthVariant(level > 0.55 ? 2 : level > 0.25 ? 1 : 0);
+      voiceFrameRef.current = requestAnimationFrame(frame);
+    };
+    voiceFrameRef.current = requestAnimationFrame(frame);
   }, []);
 
   const clearSequenceTimers = useCallback(() => {
@@ -565,20 +652,10 @@ export default function FloatingBuddy({
     };
   }, [clearSpeechTimers, clearSequenceTimers]);
 
-  // Character-by-character typewriter + synchronized Web Audio dialogue blips
+  // Character-by-character typewriter + synchronized Web Audio dialogue blips, or, with
+  // "Giọng nói AI — BETA" on, the VieNeu voice with the text revealed as it is spoken.
   const speakDialogue = useCallback(
-    (
-      rawText: string,
-      expression: BuddyExpression,
-      options?: {
-        action?: LocalCoachingAction;
-        animation?: BuddyCoachAnimation;
-        note?: string;
-        source?: string;
-        openBubble?: boolean;
-        point?: "left" | "right" | "up" | "down";
-      },
-    ) => {
+    (rawText: string, expression: BuddyExpression, options?: SpeakOptions) => {
       clearSpeechTimers();
       const speed: DialogueSpeed = prefs.speed;
       // NFC keeps Vietnamese letters as single characters, matching the speech plan's steps.
@@ -605,7 +682,20 @@ export default function FloatingBuddy({
         setBubbleOpen(true);
       }
 
-      if (speed === "instant" || steps.length === 0) {
+      // The AI voice speaks Vietnamese only: an English line uses its Vietnamese twin and
+      // stays on blips when it has none. The screen always keeps the full original text.
+      const spokenSource = english ? options?.speech : text;
+      const spoken = spokenSource ? toSpokenVietnamese(spokenSource).text : "";
+      if (voicePrefs.enabled && spoken) {
+        lastVoiceLineRef.current = { rawText, expression, options };
+        setCanReplayVoice(true);
+      }
+      const useVoice = Boolean(
+        voiceOn && spoken && (voicePrefs.autoSpeak || options?.forceVoice),
+      );
+      const instant = speed === "instant" || steps.length === 0;
+
+      const showInstantly = (epochOpts: { force: true } | { expectedEpoch: number }) => {
         setDialogue({
           fullText: text,
           shownText: text,
@@ -615,90 +705,318 @@ export default function FloatingBuddy({
           source: options?.source,
           done: true,
         });
-        const settledState = resolveSettledState();
-        const m = setBuddyState(settledState, {
+        const m = setBuddyState(resolveSettledState(), {
           expression,
           pointDirection: pointDir,
-          force: true,
+          ...epochOpts,
         });
         scheduleSeq(() => {
           setBuddyState("idle", { expectedEpoch: m.epoch });
         }, 2100);
+      };
+
+      const settle = (epoch: number) => {
+        setMouthOpen(false);
+        setDialogue((cur) =>
+          cur ? { ...cur, shownText: text, done: true } : cur,
+        );
+        const settleState = resolveSettledState();
+        const m = setBuddyState(settleState, {
+          expression,
+          pointDirection: pointDir,
+          expectedEpoch: epoch,
+        });
+        scheduleSeq(() => {
+          setBuddyState("idle", { expectedEpoch: m.epoch });
+        }, 1850);
+      };
+
+      /** The original blip typewriter, from step `from` (0, or where the voice stopped). */
+      const runBlips = (from: number) => {
+        const talkingSnap = setBuddyState("talking", {
+          expression,
+          pointDirection: pointDir,
+          force: true,
+        });
+        const talkEpoch = talkingSnap.epoch;
+
+        let index = from;
+        let built = steps
+          .slice(0, from)
+          .map((step) => step.char)
+          .join("");
+
+        const tick = () => {
+          if (machineRef.current.epoch !== talkEpoch) return;
+          if (index >= steps.length) {
+            settle(talkEpoch);
+            return;
+          }
+
+          const step = steps[index++];
+          built += step.char;
+          setDialogue((cur) => (cur ? { ...cur, shownText: built } : cur));
+          setMouthOpen(step.mouthOpen);
+          setMouthVariant(step.mouthVariant);
+
+          if (step.speak) {
+            buddyBlipSynth.playBlip(expression, step.vowel, step.pitchRatio, {
+              consonant: step.consonant,
+              glide: step.glide,
+              accent: step.accent,
+              length: step.length,
+              spanMs: step.spanMs,
+              phraseEnd: step.phraseEnd,
+            });
+          }
+
+          speechTimerRef.current = window.setTimeout(tick, step.delayMs);
+        };
+
+        tick();
+      };
+
+      if (!useVoice) {
+        if (instant) {
+          showInstantly({ force: true });
+          return;
+        }
+        setDialogue({
+          fullText: text,
+          shownText: "",
+          expression,
+          action: options?.action,
+          note: options?.note,
+          source: options?.source,
+          done: false,
+        });
+        runBlips(0);
         return;
       }
 
-      const talkingSnap = setBuddyState("talking", {
-        expression,
-        pointDirection: pointDir,
-        force: true,
-      });
-      const talkEpoch = talkingSnap.epoch;
-
+      // Preparing the voice: a thinking face and a few soft "m-hm" blips until audio starts.
       setDialogue({
         fullText: text,
-        shownText: "",
+        shownText: instant ? text : "",
         expression,
         action: options?.action,
         note: options?.note,
         source: options?.source,
         done: false,
       });
-
-      let index = 0;
-      let built = "";
-
-      const tick = () => {
-        if (machineRef.current.epoch !== talkEpoch) return;
-        if (index >= steps.length) {
-          setMouthOpen(false);
-          setDialogue((cur) =>
-            cur ? { ...cur, shownText: text, done: true } : cur,
-          );
-          const settleState = resolveSettledState();
-          const m = setBuddyState(settleState, {
-            expression,
-            pointDirection: pointDir,
-            expectedEpoch: talkEpoch,
-          });
-          scheduleSeq(() => {
-            setBuddyState("idle", { expectedEpoch: m.epoch });
-          }, 1850);
-          return;
-        }
-
-        const step = steps[index++];
-        built += step.char;
-        setDialogue((cur) => (cur ? { ...cur, shownText: built } : cur));
-        setMouthOpen(step.mouthOpen);
-        setMouthVariant(step.mouthVariant);
-
-        if (step.speak) {
-          buddyBlipSynth.playBlip(expression, step.vowel, step.pitchRatio, {
-            consonant: step.consonant,
-            glide: step.glide,
-            accent: step.accent,
-            length: step.length,
-            spanMs: step.spanMs,
-            phraseEnd: step.phraseEnd,
-          });
-        }
-
-        speechTimerRef.current = window.setTimeout(tick, step.delayMs);
+      let epoch = setBuddyState("idle", {
+        expression: "thinking",
+        pointDirection: pointDir,
+        force: true,
+      }).epoch;
+      setVoiceState("preparing");
+      setVoiceNotice(null);
+      voiceRevealRef.current = instant;
+      let prepCount = 0;
+      const prepBlip = () => {
+        prepTimerRef.current = null;
+        if (machineRef.current.epoch !== epoch) return;
+        buddyBlipSynth.playCue("prep");
+        if (++prepCount < 6) prepTimerRef.current = window.setTimeout(prepBlip, 560);
       };
+      prepBlip();
 
-      tick();
+      let shownSteps = 0;
+      const prefixOf = (count: number) =>
+        steps
+          .slice(0, count)
+          .map((step) => step.char)
+          .join("");
+
+      const handle = buddyVoice.speak(
+        {
+          text: spoken,
+          character: kind,
+          voiceId: voiceForCharacter(kind, voicePrefs),
+          speed: voicePrefs.speed,
+          purpose: options?.source ? "reply" : "line",
+          // Digits may be the student's own numbers: such lines are kept in memory only.
+          shareable: Boolean(options?.shareable) && !/\d/.test(text),
+        },
+        {
+          onStart: () => {
+            if (prepTimerRef.current !== null) {
+              window.clearTimeout(prepTimerRef.current);
+              prepTimerRef.current = null;
+            }
+            // Never blips and speech together.
+            buddyBlipSynth.stopAll();
+            epoch = setBuddyState("talking", {
+              expression,
+              pointDirection: pointDir,
+              force: true,
+            }).epoch;
+            setVoiceState("speaking");
+            runMouthLoop(handle, () => {
+              if (machineRef.current.epoch !== epoch) {
+                // Something else took Buddy over (a drag, a new line): stop speaking.
+                stopVoice();
+                setMouthOpen(false);
+                setDialogue((cur) =>
+                  cur ? { ...cur, shownText: cur.fullText, done: true } : cur,
+                );
+                return false;
+              }
+              if (!voiceRevealRef.current) {
+                const { played, total } = handle.progress();
+                const next = Math.min(
+                  steps.length,
+                  Math.round((steps.length * played) / Math.max(total, 0.001)),
+                );
+                if (next > shownSteps) {
+                  shownSteps = next;
+                  const shown = prefixOf(next);
+                  setDialogue((cur) => (cur ? { ...cur, shownText: shown } : cur));
+                }
+              }
+              return true;
+            });
+          },
+          onEnd: () => {
+            if (voiceRef.current !== handle) return;
+            stopVoice();
+            setVoiceState("idle");
+            settle(epoch);
+          },
+          onError: (failure) => {
+            if (voiceRef.current !== handle) return;
+            stopVoice();
+            setMouthOpen(false);
+            if (failure.quiet) {
+              setVoiceState("idle");
+            } else {
+              // A subtle note under the line, then the original blips carry on.
+              setVoiceState("unavailable");
+              setVoiceNotice(failure.message);
+              setDialogue((cur) =>
+                cur
+                  ? { ...cur, note: cur.note ? `${cur.note} · ${VOICE_UNAVAILABLE}` : VOICE_UNAVAILABLE }
+                  : cur,
+              );
+            }
+            if (instant || voiceRevealRef.current) {
+              showInstantly({ force: true });
+              setDialogue((cur) =>
+                cur && !failure.quiet
+                  ? { ...cur, note: cur.note ? `${cur.note} · ${VOICE_UNAVAILABLE}` : VOICE_UNAVAILABLE }
+                  : cur,
+              );
+            } else {
+              runBlips(shownSteps);
+            }
+          },
+        },
+      );
+      voiceRef.current = handle;
     },
-    [prefs.speed, clearSpeechTimers, setBuddyState, scheduleSeq],
+    [
+      prefs.speed,
+      clearSpeechTimers,
+      setBuddyState,
+      scheduleSeq,
+      voiceOn,
+      voicePrefs,
+      kind,
+      runMouthLoop,
+      stopVoice,
+    ],
   );
 
   const revealDialogueNow = useCallback(() => {
     if (!dialogue || dialogue.done) return;
+    if (voiceRef.current) {
+      // The voice keeps speaking; only the text is shown in full.
+      voiceRevealRef.current = true;
+      setDialogue((cur) => (cur ? { ...cur, shownText: cur.fullText } : cur));
+      return;
+    }
     clearSpeechTimers();
     setDialogue((cur) =>
       cur ? { ...cur, shownText: cur.fullText, done: true } : cur,
     );
     setBuddyState("idle", { expression: dialogue.expression, force: true });
   }, [dialogue, clearSpeechTimers, setBuddyState]);
+
+  // Mute, turning the AI voice off or switching character stops speech at once; the
+  // line stays on screen in full.
+  useEffect(() => {
+    if (!voiceRef.current) return;
+    stopVoice();
+    setMouthOpen(false);
+    setDialogue((cur) =>
+      cur && !cur.done ? { ...cur, shownText: cur.fullText, done: true } : cur,
+    );
+    setBuddyState("idle", { force: true });
+  }, [voiceOn, kind, stopVoice, setBuddyState]);
+
+  /** "Nghe thử": the fixed preview line in the chosen voice (cached, so repeats are free). */
+  const previewVoice = useCallback(
+    (voiceId: string) => {
+      buddyVoice.unlock();
+      clearSpeechTimers();
+      setVoiceNotice(null);
+      setVoiceState("preparing");
+      const handle = buddyVoice.speak(
+        {
+          text: PREVIEW_TEXT,
+          character: kind,
+          voiceId,
+          speed: voicePrefsRef.current.speed,
+          purpose: "preview",
+          shareable: true,
+        },
+        {
+          onStart: () => {
+            setVoiceState("speaking");
+            setBuddyState("talking", { expression: "happy", force: true });
+            runMouthLoop(handle);
+          },
+          onEnd: () => {
+            if (voiceRef.current !== handle) return;
+            stopVoice();
+            setMouthOpen(false);
+            setVoiceState("idle");
+            setBuddyState("idle", { expression: "happy", force: true });
+          },
+          onError: (failure) => {
+            if (voiceRef.current !== handle) return;
+            stopVoice();
+            setMouthOpen(false);
+            setVoiceState(failure.quiet ? "idle" : "unavailable");
+            setVoiceNotice(failure.quiet ? null : failure.message);
+            setBuddyState("idle", { force: true });
+          },
+        },
+      );
+      voiceRef.current = handle;
+    },
+    [kind, clearSpeechTimers, runMouthLoop, stopVoice, setBuddyState],
+  );
+
+  /** "Phát lại": the last line again; finished audio replays without a new request. */
+  const replayVoice = useCallback(() => {
+    const line = lastVoiceLineRef.current;
+    if (!line) return;
+    buddyVoice.unlock();
+    speakDialogue(line.rawText, line.expression, { ...line.options, forceVoice: true });
+  }, [speakDialogue]);
+
+  /** "Dừng phát": silence now and show the whole line. */
+  const stopVoiceNow = useCallback(() => {
+    if (!voiceRef.current) return;
+    stopVoice();
+    setMouthOpen(false);
+    buddyBlipSynth.stopAll();
+    setDialogue((cur) =>
+      cur && !cur.done ? { ...cur, shownText: cur.fullText, done: true } : cur,
+    );
+    setBuddyState("idle", { force: true });
+  }, [stopVoice, setBuddyState]);
 
   // Context-aware local observer (strictly opt-in, zero API calls!)
   useEffect(() => {
@@ -773,9 +1091,29 @@ export default function FloatingBuddy({
     }
 
     if (bubbleOpen) {
+      const twin =
+        english && voicePrefsRef.current.enabled
+          ? evaluateLocalContext({
+              pathname: location.pathname,
+              history: nextHistory,
+              english: false,
+              goldenStage: location.pathname.startsWith("/tap-trung-vang")
+                ? goldenFlow.stage
+                : undefined,
+              completedSessionsCount,
+              interruptedSession,
+              justCompletedTask,
+              journalDistractionShare:
+                journalSum && journalSum.entries > 0
+                  ? journalSum.distractedStudyLogs / journalSum.entries
+                  : null,
+            })
+          : null;
       speakDialogue(suggestion.message, suggestion.expression, {
         action: suggestion.action,
         point: suggestion.point,
+        speech: twin?.id === suggestion.id ? twin.message : undefined,
+        shareable: true,
       });
     } else {
       setUnreadPulse(true);
@@ -940,7 +1278,7 @@ export default function FloatingBuddy({
   ]);
 
   const handleOpenGigaGallery = useCallback(() => {
-    buddyBlipSynth.unlock();
+    unlockAudio();
     setBubbleOpen(false);
     setSettingsOpen(false);
     setGalleryOpen(true);
@@ -977,7 +1315,11 @@ export default function FloatingBuddy({
           ? "Phew… okay, nav bar is back in place! Ready to focus?"
           : "Phù… thanh điều hướng về chỗ cũ rồi! Mình quay lại học tiếp nhé?",
         "relieved",
-        { openBubble: true },
+        {
+          openBubble: true,
+          speech: "Phù… thanh điều hướng về chỗ cũ rồi! Mình quay lại học tiếp nhé?",
+          shareable: true,
+        },
       );
     }, reduced ? 160 : 540);
   }, [setBuddyState, scheduleSeq, speakDialogue, reduced]);
@@ -988,7 +1330,7 @@ export default function FloatingBuddy({
       const text = rawText.trim();
       if (!text || suppressed) return;
 
-      buddyBlipSynth.unlock();
+      unlockAudio();
 
       // Intercept secret Giga Gallery nav-drag Easter egg locally (0 AI quota!)
       if (easterEggs && isSecretTrigger(text)) {
@@ -1082,12 +1424,18 @@ export default function FloatingBuddy({
         recentTurnsRef.current,
       );
       if (instantLocal) {
+        // The same prewritten reply in Vietnamese, for the AI voice.
+        const instantSpeech = english
+          ? localReactionReply(text, false, contextSummary, recentTurnsRef.current)?.message
+          : undefined;
         recordConversation(instantLocal.message);
         speakDialogue(instantLocal.message, instantLocal.expression, {
           action: instantLocal.action,
           animation: instantLocal.animation,
           source: replySourceLabel(instantLocal, english),
           openBubble: true,
+          speech: instantSpeech,
+          shareable: true,
         });
         return;
       }
@@ -1143,6 +1491,8 @@ export default function FloatingBuddy({
           recentConversation: recentTurnsRef.current,
           english,
           signal: controller.signal,
+          character: kind,
+          voice: voicePrefsRef.current.enabled,
         });
       } catch (err) {
         if (controller.signal.aborted) return;
@@ -1198,6 +1548,9 @@ export default function FloatingBuddy({
               note: reply.error,
               source: replySourceLabel(reply, english),
               openBubble: true,
+              speech: reply.speech,
+              // The AI's words may echo the student's question: memory only.
+              shareable: reply.source === "local" || reply.source === "fallback",
             },
           );
         }, reduced ? 90 : PAPER_PHASE_MS.foldAndTuck);
@@ -1219,6 +1572,7 @@ export default function FloatingBuddy({
       speakDialogue,
       triggerSecretEasterEgg,
       easterEggs,
+      kind,
     ],
   );
 
@@ -1238,7 +1592,7 @@ export default function FloatingBuddy({
     ) {
       return;
     }
-    buddyBlipSynth.unlock();
+    unlockAudio();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     dragRef.current = {
       pointerId: e.pointerId,
@@ -1312,7 +1666,7 @@ export default function FloatingBuddy({
     ) {
       return;
     }
-    buddyBlipSynth.unlock();
+    unlockAudio();
     setUnreadPulse(false);
     if (prefs.minimized) {
       updatePrefs((old) => ({ ...old, minimized: false }));
@@ -1324,6 +1678,10 @@ export default function FloatingBuddy({
             ? "Ready whenever you are — ask me how to focus or start a 20-minute block!"
             : "Mình ở đây nè! Hỏi mình cách tập trung hoặc bắt đầu 20 phút vàng nhé.",
           "happy",
+          {
+            speech: "Mình ở đây nè! Hỏi mình cách tập trung hoặc bắt đầu 20 phút vàng nhé.",
+            shareable: true,
+          },
         );
       }
       return;
@@ -1347,6 +1705,7 @@ export default function FloatingBuddy({
             ? "Oh, I'm awake! What are we studying next?"
             : "Ơ, mình dậy rồi nè! Bạn định học môn gì tiếp theo?",
           "surprised",
+          { speech: "Ơ, mình dậy rồi nè! Bạn định học môn gì tiếp theo?", shareable: true },
         );
       } else if (!dialogue) {
         speakDialogue(
@@ -1360,6 +1719,9 @@ export default function FloatingBuddy({
               route: "/tap-trung-vang",
               kind: "start-golden",
             },
+            speech:
+              "Chào bạn! Cần gợi ý chống sao nhãng hay mở ngay 20 phút tập trung vàng nào?",
+            shareable: true,
           },
         );
       } else {
@@ -1403,13 +1765,13 @@ export default function FloatingBuddy({
   };
 
   const handleWakeBuddy = () => {
-    buddyBlipSynth.unlock();
+    unlockAudio();
     updatePrefs((old) => ({ ...old, enabled: true, minimized: false }));
     setBuddyState("flying_in", { expression: "happy", force: true });
   };
 
   const handleActionClick = (action: LocalCoachingAction) => {
-    buddyBlipSynth.unlock();
+    unlockAudio();
     if (action.kind === "open-chat") {
       setBubbleOpen(false);
       onOpenMainChat?.();
@@ -1562,7 +1924,7 @@ export default function FloatingBuddy({
                 type="button"
                 className="b2-tool-btn"
                 onClick={() => {
-                  buddyBlipSynth.unlock();
+                  unlockAudio();
                   updatePrefs((old) => ({ ...old, muted: !old.muted }));
                 }}
                 aria-label={
@@ -1628,6 +1990,17 @@ export default function FloatingBuddy({
           {/* Transparent Audio, Speed & Privacy Panel */}
           {settingsOpen && (
             <div className="b2-settings-panel">
+              <VoiceSettings
+                english={english}
+                character={kind}
+                voiceState={voicePrefs.enabled ? voiceState : "off"}
+                notice={voiceNotice}
+                muted={prefs.muted}
+                canReplay={canReplayVoice}
+                onPreview={previewVoice}
+                onStop={stopVoiceNow}
+                onReplay={replayVoice}
+              />
               <div className="b2-setting-row">
                 <label htmlFor="b2-volume">
                   {english ? "Blip volume" : "Âm lượng giọng blip"}
@@ -1908,6 +2281,7 @@ export default function FloatingBuddy({
         className={`b2-root ${dragging ? "is-dragging" : ""} ${prefs.minimized ? `is-peeking edge-${peekEdge}` : ""} ${isMobile ? "is-mobile" : ""} ${isNavEggActive ? "is-nav-stunt" : ""}`}
         data-buddy-state={machine.state}
         data-buddy-expression={machine.expression}
+        data-voice-state={voicePrefs.enabled ? voiceState : "off"}
         initial={
           reduced
             ? { x: targetHomeX, y: targetHomeY, opacity: 1 }
