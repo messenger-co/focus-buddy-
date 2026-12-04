@@ -157,3 +157,117 @@
 .app .golden-card:hover {
   transform: translateY(-1px);
 }
+
+/* ---------- Press, hover and focus feedback (site-wide) ----------
+   These use the individual translate and scale properties, which compose with
+   any transform a component already sets. :where() keeps specificity at zero,
+   so a component's own styles still win. Durations come from the tokens above,
+   so reduced motion makes every change instant. */
+:where(.app) :where(.button, .icon-button, button[class*="chip"], a[class*="chip"]) {
+  transition:
+    background-color var(--motion-hover) var(--ease-out),
+    border-color var(--motion-hover) var(--ease-out),
+    color var(--motion-hover) var(--ease-out),
+    box-shadow var(--motion-hover) var(--ease-out),
+    translate var(--motion-hover) var(--ease-out),
+    scale var(--motion-instant) var(--ease-out);
+}
+:where(.app) :where(.button, .icon-button, button[class*="chip"], a[class*="chip"]):where(:active:not(:disabled)) {
+  scale: 0.97;
+}
+:where(.app) :where(.button) :where(svg) {
+  transition: translate var(--motion-hover) var(--ease-out);
+}
+:where(.app .route-view) :where(a[class*="card"], button[class*="card"], a[class*="tile"], button[class*="tile"]) {
+  transition:
+    translate var(--motion-hover) var(--ease-out),
+    box-shadow var(--motion-hover) var(--ease-out),
+    border-color var(--motion-hover) var(--ease-out),
+    background-color var(--motion-hover) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(.app) :where(.button, button[class*="chip"]):where(:hover:not(:disabled)) {
+    translate: 0 -1px;
+  }
+  /* A trailing icon (usually an arrow) nudges toward where the button goes. */
+  :where(.app) :where(.button):where(:hover:not(:disabled)) :where(svg:last-child:not(:first-child)) {
+    translate: 2px 0;
+  }
+  :where(.app .route-view) :where(a[class*="card"], button[class*="card"], a[class*="tile"], button[class*="tile"]):where(:hover) {
+    translate: 0 -3px;
+  }
+}
+:where(.app) :where(.button, .icon-button, button[class*="chip"], a[class*="chip"]):where(:active:not(:disabled)) {
+  translate: 0;
+}
+:where(.app) :where(input, textarea, select) {
+  transition:
+    border-color var(--motion-hover) var(--ease-out),
+    box-shadow var(--motion-hover) var(--ease-out),
+    background-color var(--motion-hover) var(--ease-out);
+}
+
+/* ---------- Content that appears in place ----------
+   Opened details, switched tab panels, notices and progress fills arrive with a
+   short fade instead of popping in. */
+.app details[open] > :not(summary) {
+  animation: fb-settle-in var(--motion-panel) var(--ease-out) backwards;
+}
+.app [role="tabpanel"]:not([hidden]) {
+  animation: fb-settle-in var(--motion-panel) var(--ease-out) backwards;
+}
+.app :is(.inline-notice, .notice, .toast) {
+  animation: fb-dialog-in var(--motion-panel) var(--ease-out) backwards;
+}
+.app .progress-track > span {
+  transform-origin: left center;
+  animation: fb-grow-x var(--motion-layout) var(--ease-out) backwards;
+  animation-delay: 120ms;
+}
+@keyframes fb-settle-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes fb-grow-x {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ---------- Route loading ----------
+   Shown while a page's code loads; a calm spinner, static under reduced motion. */
+.app .route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 40vh;
+  margin: 0;
+  color: var(--subtext, #5f6b62);
+  font-weight: 600;
+  animation: fb-fade-in var(--motion-panel) var(--ease-out) 150ms backwards;
+}
+.app .route-loading::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: fb-spin 0.8s linear infinite;
+}
+@keyframes fb-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .route-loading::before {
+    animation: none;
+  }
+}
+.app:is([data-motion="off"], [data-motion="minimal"]) .route-loading::before {
+  animation: none;
+}

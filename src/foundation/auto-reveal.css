@@ -1,0 +1,36 @@
+/*
+ * Site-wide scroll reveal (see autoReveal.ts). Applies only under .ar-on, which
+ * the script sets when motion is allowed. Waiting pieces are transparent but
+ * keep their size, so nothing shifts when they arrive. "backwards" fill leaves
+ * no transform behind once the entrance ends.
+ */
+.ar-on .ar-wait {
+  opacity: 0;
+}
+.ar-on .ar-in {
+  animation: fb-ar-in 560ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+  animation-delay: calc(var(--ar-i, 0) * 70ms);
+}
+@keyframes fb-ar-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-on :is(.ar-wait, .ar-in) {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .ar-on :is(.ar-wait, .ar-in) {
+  opacity: 1 !important;
+  animation: none !important;
+}
+@media print {
+  .ar-on :is(.ar-wait, .ar-in) {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

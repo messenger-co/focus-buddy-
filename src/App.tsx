@@ -122,6 +122,7 @@ import {
   switchLanguage,
 } from "./foundation/language";
 import Boundary from "./foundation/Boundary";
+import { useAutoReveal } from "./foundation/autoReveal";
 import StudyNook from "./foundation/StudyNook";
 import LocalBackup from "./foundation/LocalBackup";
 import SiteStatus from "./foundation/SiteStatus";
@@ -436,6 +437,14 @@ function App() {
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLElement>(null);
   const lastPath = useRef(location.pathname);
+  const routeView = useRef<HTMLDivElement>(null);
+  // Games and the 3D world run their own animation loops, so their pages skip the scroll reveal.
+  const playRoute = /^\/(?:tro-choi\/[^/]+|the-gioi-3d|voice-lab)/.test(location.pathname);
+  useAutoReveal(
+    routeView,
+    location.pathname,
+    !playRoute && appearance.motion !== "off" && appearance.motion !== "minimal",
+  );
   const [settings, setSettings] = useState(false);
   const [chat, setChat] = useState(false);
   const [russianEgg, setRussianEgg] = useState(false);
@@ -938,7 +947,7 @@ function App() {
               </div>
             )}
             <Boundary key={location.pathname}>
-              <div className="route-view">
+              <div className="route-view" ref={routeView}>
               <Routes>
                 <Route
                   path="/"
@@ -1018,7 +1027,7 @@ function App() {
                   path="/tro-choi/:slug?"
                   element={
                     <BetaGate id="games" openSettings={openSettings}>
-                    <Suspense fallback={<p>Đang mở trò chơi…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở trò chơi…</p>}>
                       <>
                         {rest && beta.focusTimer && (
                           <NavLink className="f3-break-banner" to="/tap-trung">
@@ -1048,7 +1057,7 @@ function App() {
                 <Route
                   path="/thu-thach"
                   element={
-                    <Suspense fallback={<p>Đang mở thử thách…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở thử thách…</p>}>
                       <Challenges />
                     </Suspense>
                   }
@@ -1057,7 +1066,7 @@ function App() {
                   path="/am-nhac"
                   element={
                     <BetaGate id="music" openSettings={openSettings}>
-                      <Suspense fallback={<p>Đang mở góc âm nhạc…</p>}>
+                      <Suspense fallback={<p className="route-loading" role="status">Đang mở góc âm nhạc…</p>}>
                         <Music />
                       </Suspense>
                     </BetaGate>
@@ -1066,7 +1075,7 @@ function App() {
                 <Route
                   path="/thao-luan"
                   element={
-                    <Suspense fallback={<p>Đang mở phòng thảo luận…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở phòng thảo luận…</p>}>
                       <Discussion openAccount={() => setSettings(true)} />
                     </Suspense>
                   }
@@ -1074,7 +1083,7 @@ function App() {
                 <Route
                   path="/tap-trung-vang"
                   element={
-                    <Suspense fallback={<p>Đang mở 20 phút tập trung vàng…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở 20 phút tập trung vàng…</p>}>
                       <GoldenFocus buddy={buddy} now={now} />
                     </Suspense>
                   }
@@ -1082,7 +1091,7 @@ function App() {
                 <Route
                   path="/nghien-cuu"
                   element={
-                    <Suspense fallback={<p>Đang mở hồ sơ nghiên cứu…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở hồ sơ nghiên cứu…</p>}>
                       <ResearchPage />
                     </Suspense>
                   }
@@ -1090,7 +1099,7 @@ function App() {
                 <Route
                   path="/gioi-thieu-du-an"
                   element={
-                    <Suspense fallback={<p>Đang mở trang giới thiệu dự án…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở trang giới thiệu dự án…</p>}>
                       <ProjectPage />
                     </Suspense>
                   }
@@ -1098,7 +1107,7 @@ function App() {
                 <Route
                   path="/popcorn-detox"
                   element={
-                    <Suspense fallback={<p>Đang mở chiến dịch Popcorn Brain Detox…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở chiến dịch Popcorn Brain Detox…</p>}>
                       <DetoxPage />
                     </Suspense>
                   }
@@ -1106,7 +1115,7 @@ function App() {
                 <Route
                   path="/ba-nha-dong-hanh"
                   element={
-                    <Suspense fallback={<p>Đang mở mô hình Ba nhà đồng hành…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở mô hình Ba nhà đồng hành…</p>}>
                       <FamilyPage openChat={() => setChat(true)} />
                     </Suspense>
                   }
@@ -1121,7 +1130,7 @@ function App() {
                   path="/giao-dien"
                   element={
                     <BetaGate id="themeStudio" openSettings={openSettings}>
-                    <Suspense fallback={<p>Đang tải giao diện…</p>}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang tải giao diện…</p>}>
                       <ThemeStudio
                         theme={buddy.progress.profile.theme}
                         onTheme={(theme) =>
@@ -1141,7 +1150,7 @@ function App() {
                   path="/the-gioi-3d/*"
                   element={
                     <BetaGate id="world3d" openSettings={openSettings}>
-                      <Suspense fallback={<p>Đang mở phòng học…</p>}>
+                      <Suspense fallback={<p className="route-loading" role="status">Đang mở phòng học…</p>}>
                         <World profile={buddy.progress.profile} />
                       </Suspense>
                     </BetaGate>
@@ -2451,7 +2460,7 @@ function ProgressPage({
   const gamified = beta.gamifiedHome;
   return (
     <>
-      <Suspense fallback={<p>Đang mở tiến trình…</p>}>
+      <Suspense fallback={<p className="route-loading" role="status">Đang mở tiến trình…</p>}>
         <ProgressReflection now={now} />
       </Suspense>
       {gamified && (
