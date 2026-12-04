@@ -1,0 +1,159 @@
+/*
+ * Focus Buddy motion system.
+ *
+ * One set of durations and easings for the whole site (the same values live in
+ * motionTokens.ts for motion components). Only transform and opacity animate;
+ * colours change with short transitions. With reduced motion (system setting
+ * or the app's "off"/"minimal" setting) every token collapses to 0 ms, so
+ * nothing moves and nothing waits.
+ */
+:root {
+  --motion-instant: 100ms;
+  --motion-hover: 150ms;
+  --motion-nav: 210ms;
+  --motion-panel: 260ms;
+  --motion-layout: 340ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 0ms;
+    --motion-hover: 0ms;
+    --motion-nav: 0ms;
+    --motion-panel: 0ms;
+    --motion-layout: 0ms;
+  }
+}
+.app:is([data-motion="off"], [data-motion="minimal"]) {
+  --motion-instant: 0ms;
+  --motion-hover: 0ms;
+  --motion-nav: 0ms;
+  --motion-panel: 0ms;
+  --motion-layout: 0ms;
+}
+
+/* ---------- Page content ----------
+   Only the routed content moves (the header and navigation stay put): a short
+   fade with 6 px of rise. "backwards" fill leaves no transform behind, so fixed
+   overlays inside a page keep the viewport as their containing block. */
+.app .route-view {
+  animation: fb-route-in var(--motion-nav) var(--ease-out) backwards;
+}
+@keyframes fb-route-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+/* ---------- Primary navigation ---------- */
+.app .topnav-link {
+  transition:
+    color var(--motion-hover) var(--ease-out),
+    background-color var(--motion-hover) var(--ease-out),
+    border-color var(--motion-hover) var(--ease-out);
+}
+.app .topnav-link:active {
+  transition-duration: var(--motion-instant);
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+}
+.app .topnav-toggle .topnav-caret {
+  transition: transform var(--motion-nav) var(--ease-out);
+}
+.app .topnav-panel {
+  transform-origin: top left;
+  animation: fb-pop-in var(--motion-nav) var(--ease-out) both;
+}
+.app .topnav-menu-link {
+  transition:
+    color var(--motion-hover) var(--ease-out),
+    background-color var(--motion-hover) var(--ease-out);
+}
+@keyframes fb-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.985);
+  }
+}
+
+/* ---------- Mobile drawer and its backdrop ----------
+   They open and close together; the closing copy ignores input so a tap goes
+   straight to the page underneath. */
+.app .sidebar.mobile-drawer {
+  animation: fb-drawer-in var(--motion-panel) var(--ease-out) both;
+}
+.app .sidebar-scrim {
+  animation: fb-fade-in var(--motion-panel) var(--ease-out) both;
+}
+.app .sidebar.mobile-drawer[data-state="closing"] {
+  animation: fb-drawer-out var(--motion-nav) var(--ease-in) both;
+  pointer-events: none;
+}
+.app .sidebar-scrim[data-state="closing"] {
+  animation: fb-fade-out var(--motion-nav) var(--ease-out) both;
+  pointer-events: none;
+}
+@keyframes fb-drawer-in {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fb-drawer-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+@keyframes fb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fb-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Dialogs and popovers ---------- */
+.app :is(.modal-backdrop, .gf-poster-modal) {
+  animation: fb-fade-in var(--motion-panel) var(--ease-out) both;
+}
+.app :is(.modal-backdrop > .modal, .gf-poster-dialog) {
+  animation: fb-dialog-in var(--motion-panel) var(--ease-out) both;
+}
+.app .dc-profile-popover {
+  transform-origin: top center;
+  animation: fb-pop-in var(--motion-nav) var(--ease-out) both;
+}
+@keyframes fb-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+}
+
+/* ---------- Controls ----------
+   Toggles, segmented choices and tabs share one colour transition; pressing
+   gives instant feedback without scaling. */
+.app :is([role="switch"], .beta-toggle, .f3-chime-toggle) {
+  transition:
+    color var(--motion-hover) var(--ease-out),
+    background-color var(--motion-hover) var(--ease-out),
+    border-color var(--motion-hover) var(--ease-out),
+    box-shadow var(--motion-hover) var(--ease-out);
+}
+.app :is(.button, .icon-button):active {
+  transition-duration: var(--motion-instant);
+}
+
+/* Cards may lift a little on hover, never jump. */
+.app .golden-card:hover {
+  transform: translateY(-1px);
+}

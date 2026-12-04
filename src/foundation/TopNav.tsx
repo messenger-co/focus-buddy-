@@ -49,6 +49,8 @@ export const matchesPath = (to: string, pathname: string) =>
 export const flattenNav = (entries: readonly NavEntry[]): NavItem[] =>
   entries.flatMap((entry) => (isNavGroup(entry) ? [...entry.items] : [entry]));
 
+import { SPRING_NAV } from "./motionTokens";
+
 const LIVE_PATH = "/tap-trung";
 const MENU_WIDTH = 300;
 
@@ -57,7 +59,7 @@ function ActivePill() {
     <motion.span
       layoutId="topnav-active"
       className="topnav-active-pill"
-      transition={{ type: "spring", stiffness: 480, damping: 38 }}
+      transition={SPRING_NAV}
       aria-hidden="true"
     />
   );

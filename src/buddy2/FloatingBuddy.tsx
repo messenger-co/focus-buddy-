@@ -678,6 +678,8 @@ export default function FloatingBuddy({
             glide: step.glide,
             accent: step.accent,
             length: step.length,
+            spanMs: step.spanMs,
+            phraseEnd: step.phraseEnd,
           });
         }
 

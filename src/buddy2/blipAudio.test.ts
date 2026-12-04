@@ -230,8 +230,16 @@ describe("Buddy 2.0 Web Audio dialogue blips (zero TTS)", () => {
     const { oscillators, fakeCtx, advanceTime } = installFakeAudioContext();
     const synth = new BuddyBlipSynth();
     synth.unlock();
+    expect(synth.voiceEngine).toBe("legato");
+    // Legato voice: a breath layer plus the plosive burst.
     expect(synth.playBlip("normal", "a", 1, { consonant: "stop" })).toBe(true);
-    expect(fakeCtx.createBufferSource).toHaveBeenCalledTimes(1);
+    expect(fakeCtx.createBufferSource).toHaveBeenCalledTimes(2);
+    // Classic voice (kept for A/B): the burst only.
+    synth.setEngine("classic");
+    advanceTime(0.1);
+    expect(synth.playBlip("normal", "a", 1, { consonant: "stop" })).toBe(true);
+    expect(fakeCtx.createBufferSource).toHaveBeenCalledTimes(3);
+    synth.setEngine("legato");
     // Blips never stack closer than 40 ms.
     advanceTime(0.02);
     expect(synth.playBlip("normal", "o", 1)).toBe(false);
@@ -280,6 +288,17 @@ describe("Buddy 2.0 Web Audio dialogue blips (zero TTS)", () => {
     synth.stopAll();
     expect(synth.emittedBlips).toBe(1);
     synth.dispose();
+  });
+
+  it("gives each syllable its time slot and keeps the voice going until punctuation", () => {
+    const plan = buildSpeechPlan("Xin chào bạn, nhỏ!", "normal", "normal");
+    const spoken = plan.filter((step) => step.speak);
+    expect(spoken).toHaveLength(4);
+    for (const step of spoken) expect(step.spanMs).toBeGreaterThan(40);
+    // Releases only before the comma and at the end; word gaps are covered by the voice.
+    expect(spoken.map((step) => step.phraseEnd)).toEqual([false, false, true, true]);
+    expect(spoken[0].spanMs).toBeGreaterThan(plan[0].delayMs + plan[1].delayMs);
+    expect(plan.filter((step) => !step.speak).every((step) => step.spanMs === 0)).toBe(true);
   });
 
   it("never touches window.speechSynthesis anywhere", () => {

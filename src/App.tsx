@@ -105,6 +105,7 @@ import {
   Users,
 } from "lucide-react";
 import { MotionConfig } from "motion/react";
+import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
 import {
@@ -158,6 +159,16 @@ const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
 const ProjectPage = lazy(() => import("./project/ProjectPage"));
 const DetoxPage = lazy(() => import("./campaign/DetoxPage"));
 const FamilyPage = lazy(() => import("./family/FamilyPage"));
+// Hidden developer voice lab: dev builds, or after localStorage "focus-buddy-dev" = "1".
+const VoiceLab = lazy(() => import("./buddy2/VoiceLab"));
+function voiceLabEnabled(): boolean {
+  if (import.meta.env.DEV) return true;
+  try {
+    return localStorage.getItem("focus-buddy-dev") === "1";
+  } catch {
+    return false;
+  }
+}
 type Buddy = ReturnType<typeof useBuddy>;
 const navItems: NavItem[] = [
   { to: "/", icon: Home, label: "Góc của bạn", hint: "Tổng quan hôm nay" },
@@ -549,6 +560,8 @@ function App() {
     frame = requestAnimationFrame(find);
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
+  // The drawer and its backdrop stay mounted for their exit animation.
+  const drawer = useExitPresence(menu, ms(DURATION.nav));
   function dismissMenu() {
     setMenu(false);
     requestAnimationFrame(() =>
@@ -699,10 +712,11 @@ function App() {
         >
           Bỏ qua điều hướng
         </a>
-        {menu && (
+        {drawer && (
           <>
             <button
               className="sidebar-scrim"
+              data-state={drawer}
               aria-label="Đóng trình đơn"
               tabIndex={-1}
               aria-hidden="true"
@@ -712,6 +726,9 @@ function App() {
               ref={menuPanel}
               id="main-sidebar"
               className="sidebar mobile-drawer sidebar-open"
+              data-state={drawer}
+              // While it slides out, the closing copy takes no focus or input.
+              inert={drawer === "closing"}
               role="dialog"
               aria-modal="true"
               aria-label="Trình đơn học tập"
@@ -1135,6 +1152,16 @@ function App() {
                     </BetaGate>
                   }
                 />
+                {voiceLabEnabled() && (
+                  <Route
+                    path="/voice-lab"
+                    element={
+                      <Suspense fallback={null}>
+                        <VoiceLab />
+                      </Suspense>
+                    }
+                  />
+                )}
                 <Route
                   path="*"
                   element={

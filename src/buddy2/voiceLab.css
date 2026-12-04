@@ -1,0 +1,46 @@
+.voice-lab {
+  display: grid;
+  gap: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 8px 0 48px;
+}
+.voice-lab h1 {
+  margin: 0;
+}
+.voice-lab-hint,
+.voice-lab-note {
+  margin: 0;
+  color: var(--subtext);
+  font-size: 13px;
+}
+.voice-lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: end;
+}
+.voice-lab-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 20px;
+}
+.voice-lab-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.voice-lab-field textarea,
+.voice-lab-field select {
+  font: inherit;
+}
+.voice-lab-field input[type="range"] {
+  min-height: 24px;
+}
+.voice-lab-wave {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}

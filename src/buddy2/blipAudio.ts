@@ -49,6 +49,14 @@ export interface SpeechStep {
   accent: number;
   /** Blip length multiplier (heavy tones and pauses make shorter or longer blips). */
   length: number;
+  /** Time the syllable owns, in ms (speaking steps only); the legato voice fills it. */
+  spanMs: number;
+  /**
+   * Whether the voice releases after this syllable: at punctuation or the end of the text.
+   * Between words the legato voice keeps going through the short word gap, like quick
+   * babble; only phrase breaks fall silent.
+   */
+  phraseEnd: boolean;
 }
 
 export interface BlipProfile {
@@ -371,6 +379,8 @@ export function buildSpeechPlan(
     glide: 1,
     accent: 1,
     length: 1,
+    spanMs: 0,
+    phraseEnd: false,
   });
 
   if (speed === "instant") return chars.map((c) => blank(c, 0));
@@ -472,6 +482,11 @@ export function buildSpeechPlan(
     return blank(c, Math.round(spec.charMs * tempo));
   });
   syllables.forEach((syl, k) => {
+    const next = syllables[k + 1];
+    // Characters between this syllable and the next: only spaces keep the voice going.
+    const between = next ? chars.slice(syl.end, next.start) : [];
+    const joined = !!next && between.every((ch) => /\s/.test(ch));
+    const gapMs = joined ? between.reduce((sum, ch) => sum + (/\s/.test(ch) ? Math.round(spec.wordGap * tempo) : 0), 0) : 0;
     const count = syl.end - syl.start;
     const total = Math.min(spec.maxSyllable, Math.max(spec.minSyllable, count * spec.charMs)) * tempo;
     let elapsed = 0;
@@ -490,6 +505,8 @@ export function buildSpeechPlan(
         glide: glideOf[k],
         accent: accentOf[k],
         length: lengthOf[k],
+        spanMs: onset ? Math.round(total) + gapMs : 0,
+        phraseEnd: onset && !joined,
       };
       elapsed += share;
     }
@@ -502,7 +519,59 @@ export interface BlipOptions {
   glide?: number;
   accent?: number;
   length?: number;
+  /** Time the syllable owns (ms), from the speech plan; the legato voice fills it. */
+  spanMs?: number;
+  /** Whether the voice releases after this syllable (punctuation or end of text). */
+  phraseEnd?: boolean;
+  /** Start time on the audio clock (offline rendering); defaults to now. */
+  at?: number;
 }
+
+/**
+ * "legato" (default): connected, breathy babble with gliding pitch and formants, the
+ * Animalese-inspired voice. "classic": the earlier one-blip-per-syllable voice, kept for
+ * A/B comparison in the developer voice lab.
+ */
+export type VoiceEngine = "legato" | "classic";
+
+/** Developer-lab adjustments; 1 means the tuned default for every factor. */
+export interface VoiceTuning {
+  /** Pitch multiplier. */
+  pitch: number;
+  /** Formant (mouth size) multiplier: above 1 is smaller and brighter. */
+  formant: number;
+  /** Consonant strength and length. */
+  articulation: number;
+  /** How far pitch moves between syllables (melody and jitter). */
+  variation: number;
+  /** Breath noise mixed into the voice. */
+  breath: number;
+}
+
+export const DEFAULT_VOICE_TUNING: Readonly<VoiceTuning> = {
+  pitch: 1,
+  formant: 1,
+  articulation: 1,
+  variation: 1,
+  breath: 1,
+};
+
+/* Legato voice constants (tuned with offline renders, see VoiceLab). */
+const LEGATO_PITCH = 1.12; // small, raised voice
+const LEGATO_FORMANT = 1.14; // shorter vocal tract than the classic voice
+const LEGATO_LEVEL = 0.42;
+const LEGATO_OVERLAP = 0.012; // seconds a syllable runs into the next inside a phrase
+const JOIN_WINDOW = 0.03; // a syllable starting this soon after the last one continues it
+const PITCH_JITTER = 0.025;
+/** Wider sentence melody than the classic voice: Animalese-style speech is sing-song. */
+const LEGATO_MELODY = 1.3;
+const BREATH_LEVEL = 0.09;
+/** Formant bandwidths (Hz): narrower than the classic voice for clearer vowel colour. */
+const FORMANT_BW: readonly [number, number, number] = [110, 140, 210];
+const LEGATO_FORMANT_GAIN: readonly [number, number, number] = [1, 0.72, 0.36];
+/** Where F2 starts after a plosive (a rough average locus). */
+const STOP_LOCUS = 1700;
+const STOP_FADE = 0.012;
 
 /** Short non-verbal sounds that go with Buddy's reactions. */
 export type BuddyCue = "gasp" | "phew" | "hmm";
@@ -522,14 +591,45 @@ const BLIP_LEVEL = 0.5;
  */
 export class BuddyBlipSynth {
   private ctx: AudioContext | null = null;
-  private bus: { ctx: AudioContext; input: GainNode } | null = null;
-  private wave: { ctx: AudioContext; wave: PeriodicWave } | null = null;
-  private noise: { ctx: AudioContext; buffer: AudioBuffer } | null = null;
+  private bus: { ctx: BaseAudioContext; input: GainNode } | null = null;
+  private wave: { ctx: BaseAudioContext; wave: PeriodicWave } | null = null;
+  private noise: { ctx: BaseAudioContext; buffer: AudioBuffer } | null = null;
   private activeNodes = new Set<AudioNode>();
   private lastBlipTime = -1;
   private muted = false;
   private volume = 0.65;
   private blipCount = 0;
+  private offline: BaseAudioContext | null = null;
+  private engine: VoiceEngine = "legato";
+  private tuning: VoiceTuning = { ...DEFAULT_VOICE_TUNING };
+  private random: () => number = Math.random;
+  /** End of the last legato syllable, so the next one can continue its pitch and vowel. */
+  private lastVoice: {
+    ctx: BaseAudioContext;
+    endsAt: number;
+    endHz: number;
+    formants: readonly [number, number, number];
+  } | null = null;
+
+  get voiceEngine(): VoiceEngine {
+    return this.engine;
+  }
+
+  setEngine(engine: VoiceEngine): void {
+    this.engine = engine;
+    this.lastVoice = null;
+  }
+
+  setTuning(tuning: Partial<VoiceTuning>): void {
+    this.tuning = { ...this.tuning, ...tuning };
+  }
+
+  /** Renders into an OfflineAudioContext instead of the live one (developer voice lab). */
+  attachOfflineContext(ctx: BaseAudioContext, random: () => number = Math.random): void {
+    this.offline = ctx;
+    this.random = random;
+    this.lastVoice = null;
+  }
 
   /** Expose count for automated QA/unit verification. */
   get emittedBlips(): number {
@@ -573,7 +673,8 @@ export class BuddyBlipSynth {
     }
   }
 
-  private readyContext(): AudioContext | null {
+  private readyContext(): BaseAudioContext | null {
+    if (this.offline) return this.offline;
     if (this.muted || this.volume <= 0.01) return null;
     if (!this.ctx && !this.unlock()) return null;
     const ctx = this.ctx;
@@ -586,7 +687,7 @@ export class BuddyBlipSynth {
    * Master bus. Levels are set per blip, so no compressor is used: a compressor's detector
    * starts from silence and would duck the first blip of a session.
    */
-  private busInput(ctx: AudioContext): AudioNode {
+  private busInput(ctx: BaseAudioContext): AudioNode {
     if (this.bus?.ctx === ctx) return this.bus.input;
     const input = ctx.createGain();
     input.gain.setValueAtTime(1, ctx.currentTime);
@@ -596,7 +697,7 @@ export class BuddyBlipSynth {
   }
 
   /** Soft glottal-like source: harmonics falling off as 1/n^1.3. */
-  private voiceSource(ctx: AudioContext): OscillatorNode {
+  private voiceSource(ctx: BaseAudioContext): OscillatorNode {
     const osc = ctx.createOscillator();
     if (typeof ctx.createPeriodicWave === "function" && typeof osc.setPeriodicWave === "function") {
       if (this.wave?.ctx !== ctx) {
@@ -613,7 +714,7 @@ export class BuddyBlipSynth {
     return osc;
   }
 
-  private noiseBuffer(ctx: AudioContext): AudioBuffer {
+  private noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
     if (this.noise?.ctx === ctx) return this.noise.buffer;
     const length = Math.max(1, Math.floor(ctx.sampleRate * 0.5));
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -642,7 +743,7 @@ export class BuddyBlipSynth {
    * `at` is the AudioContext start time.
    */
   private voice(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     at: number,
     spec: {
       hz: number;
@@ -707,9 +808,161 @@ export class BuddyBlipSynth {
     this.track(nodes, osc);
   }
 
+  /**
+   * One syllable of the legato voice. Inside a word the voice fills the syllable's whole slot
+   * and runs a little into the next one, which starts from the previous pitch and vowel
+   * (coarticulation), so words sound like quick connected babble instead of separate beeps.
+   * Consonants shape the start: a closure and burst for plosives, a hiss before the voice,
+   * a nasal hum, or a soft glide. A breath layer goes through the same formants, pitch gets a
+   * little random jitter, and longer syllables a slight vibrato.
+   */
+  private legato(
+    ctx: BaseAudioContext,
+    now: number,
+    profile: BlipProfile,
+    vowel: VowelClass,
+    pitchRatio: number,
+    options: BlipOptions,
+  ): void {
+    const t = this.tuning;
+    const art = Math.max(0.3, t.articulation);
+    const consonant = options.consonant ?? "none";
+    const slot = Math.max(0.045, (options.spanMs ?? profile.durationMs * 1.25) / 1000);
+    const wordEnd = options.phraseEnd ?? true;
+    const stretch = Math.max(0.75, Math.min(1.2, options.length ?? 1));
+    const dur = (wordEnd ? slot * 0.9 : slot + LEGATO_OVERLAP) * stretch;
+
+    const melody = 1 + (pitchRatio - 1) * LEGATO_MELODY * t.variation;
+    const jitter = 1 + (this.random() * 2 - 1) * PITCH_JITTER * t.variation;
+    const hz = Math.max(140, Math.min(1000, profile.baseHz * LEGATO_PITCH * t.pitch * melody * jitter));
+    const glide = (options.glide ?? 1) * (profile.pitchGlideRatio ?? 1);
+    const endHz = Math.max(120, Math.min(1100, hz * glide));
+
+    const prev = this.lastVoice;
+    const continuous = !!prev && prev.ctx === ctx && now <= prev.endsAt + JOIN_WINDOW && now >= prev.endsAt - 0.2;
+    const scale = profile.formantScale * LEGATO_FORMANT * t.formant;
+    const target = VOWEL_FORMANTS[vowel].map((f) => f * scale) as unknown as readonly [number, number, number];
+    const onset: readonly [number, number, number] =
+      consonant === "hum"
+        ? (HUM_FORMANTS.map((f) => f * scale) as unknown as readonly [number, number, number])
+        : consonant === "stop"
+          ? [target[0] * 0.55, STOP_LOCUS * scale, target[2]]
+          : consonant === "soft"
+            ? [target[0] * 0.75, target[1] * 0.8, target[2] * 0.95]
+            : continuous && prev
+              ? prev.formants
+              : [target[0] * 0.85, target[1] * 0.95, target[2]];
+    const startHz = continuous && prev ? prev.endHz : hz * (consonant === "stop" ? 1.05 : 0.96);
+
+    const voiceAt =
+      consonant === "hiss" ? now + 0.022 * art : consonant === "stop" ? now + 0.009 * art : now;
+    const peak = Math.max(
+      0.0002,
+      LEGATO_LEVEL * this.volume * profile.gainScale * (options.accent ?? 1) * VOWEL_GAIN[vowel],
+    );
+    // Vowel-to-vowel joins never fall silent; consonants close the voice briefly.
+    const from = continuous && (consonant === "none" || consonant === "soft") ? peak * 0.3 : 0.0001;
+    const end = voiceAt + dur;
+
+    const out = this.busInput(ctx);
+    const osc = this.voiceSource(ctx);
+    osc.frequency.setValueAtTime(startHz, voiceAt);
+    osc.frequency.exponentialRampToValueAtTime(hz, voiceAt + Math.min(0.03, dur * 0.35));
+    osc.frequency.exponentialRampToValueAtTime(endHz, end);
+    const nodes: AudioNode[] = [osc];
+
+    const mix = ctx.createGain();
+    mix.gain.setValueAtTime(1, voiceAt);
+    osc.connect(mix);
+    nodes.push(mix);
+
+    if (dur > 0.11) {
+      const lfo = ctx.createOscillator();
+      const depth = ctx.createGain();
+      lfo.frequency.setValueAtTime(5.5, voiceAt);
+      depth.gain.setValueAtTime(hz * 0.012, voiceAt);
+      lfo.connect(depth);
+      depth.connect(osc.frequency);
+      lfo.start(voiceAt);
+      lfo.stop(end + 0.02);
+      nodes.push(lfo, depth);
+    }
+
+    if (t.breath > 0) {
+      const breath = ctx.createBufferSource();
+      breath.buffer = this.noiseBuffer(ctx);
+      breath.loop = true;
+      const air = ctx.createGain();
+      air.gain.setValueAtTime(BREATH_LEVEL * t.breath, voiceAt);
+      breath.connect(air);
+      air.connect(mix);
+      breath.start(voiceAt, this.random() * 0.4);
+      breath.stop(end + 0.02);
+      nodes.push(breath, air);
+    }
+
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.setValueAtTime(profile.brightness * 1.15, voiceAt);
+    const env = ctx.createGain();
+    nodes.push(tone, env);
+    const move = consonant === "hum" ? 0.03 : 0.022;
+    target.forEach((freq, k) => {
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.frequency.setValueAtTime(onset[k], voiceAt);
+      band.frequency.linearRampToValueAtTime(freq, voiceAt + Math.min(move * art, dur * 0.5));
+      band.Q.setValueAtTime(Math.max(2.5, Math.min(14, freq / FORMANT_BW[k])), voiceAt);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(LEGATO_FORMANT_GAIN[k], voiceAt);
+      mix.connect(band);
+      band.connect(gain);
+      gain.connect(tone);
+      nodes.push(band, gain);
+    });
+    tone.connect(env);
+    env.connect(out);
+
+    // Rounded envelope: short attack, body, then either a soft word-final release or a
+    // partial fade that the next syllable covers.
+    env.gain.setValueAtTime(from, voiceAt);
+    env.gain.linearRampToValueAtTime(peak, voiceAt + 0.01);
+    // Each syllable keeps its own pulse (speech rhythm) while the dip between syllables
+    // stays above silence inside a phrase.
+    env.gain.setValueAtTime(peak, voiceAt + dur * 0.45);
+    env.gain.exponentialRampToValueAtTime(wordEnd ? 0.0001 : peak * 0.18, end);
+    if (!wordEnd) env.gain.linearRampToValueAtTime(0.0001, end + 0.01);
+
+    osc.start(voiceAt);
+    osc.stop(end + 0.02);
+    this.track(nodes, osc);
+
+    if (consonant === "stop") {
+      const front = vowel === "i" || vowel === "e";
+      this.noiseBurst(ctx, now, {
+        dur: 0.012 * art,
+        type: "bandpass",
+        freq: front ? 3200 : vowel === "o" || vowel === "u" ? 1300 : 2200,
+        q: 1.4,
+        level: peak * 0.5 * art,
+        attack: 0.002,
+      });
+    } else if (consonant === "hiss") {
+      this.noiseBurst(ctx, now, {
+        dur: 0.03 * art,
+        type: "highpass",
+        freq: 4500,
+        q: 0.7,
+        level: peak * 0.28 * art,
+        attack: 0.006,
+      });
+    }
+    this.lastVoice = { ctx, endsAt: end, endHz, formants: target };
+  }
+
   /** Short filtered noise: consonant attacks, paper sounds and breaths. */
   private noiseBurst(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     at: number,
     spec: { dur: number; type: BiquadFilterType; freq: number; endFreq?: number; q: number; level: number; attack?: number },
   ): void {
@@ -745,12 +998,17 @@ export class BuddyBlipSynth {
     const ctx = this.readyContext();
     if (!ctx) return false;
 
-    const now = ctx.currentTime;
-    // Never stack blips on top of each other.
-    if (this.lastBlipTime >= 0 && now - this.lastBlipTime < 0.04) return false;
+    const now = options.at ?? ctx.currentTime;
+    // Never stack live blips on top of each other (offline renders are scheduled exactly).
+    if (options.at === undefined && this.lastBlipTime >= 0 && now - this.lastBlipTime < 0.04) return false;
     this.lastBlipTime = now;
 
     try {
+      if (this.engine === "legato" && !profile.muffled) {
+        this.legato(ctx, now, profile, vowel, pitchRatio, options);
+        this.blipCount++;
+        return true;
+      }
       const consonant = profile.muffled ? "hum" : options.consonant ?? "none";
       const dur = (profile.durationMs / 1000) * (options.length ?? 1);
       const hz = Math.max(140, Math.min(900, profile.baseHz * pitchRatio));
@@ -865,21 +1123,40 @@ export class BuddyBlipSynth {
 
   /** Immediately silences and disconnects all active sounds (the master bus stays ready). */
   stopAll(): void {
+    this.lastVoice = null;
+    const bus = this.bus;
+    if (!bus || this.activeNodes.size === 0) {
+      this.activeNodes.clear();
+      return;
+    }
+    // Fade the bus out over a few milliseconds (a hard cut clicks), stop every source at the
+    // end of the fade and give the next sound a fresh bus.
+    const at = bus.ctx.currentTime + STOP_FADE;
+    try {
+      bus.input.gain.cancelScheduledValues?.(bus.ctx.currentTime);
+      bus.input.gain.setValueAtTime(bus.input.gain.value ?? 1, bus.ctx.currentTime);
+      bus.input.gain.linearRampToValueAtTime(0, at);
+    } catch {
+      /* fall through to stopping the sources */
+    }
+    this.bus = null;
     for (const node of this.activeNodes) {
       try {
         if ("stop" in node && typeof (node as OscillatorNode).stop === "function") {
-          (node as OscillatorNode).stop();
+          (node as OscillatorNode).stop(at);
         }
       } catch {
         /* ignore already stopped */
       }
+    }
+    this.activeNodes.clear();
+    setTimeout(() => {
       try {
-        node.disconnect();
+        bus.input.disconnect();
       } catch {
         /* ignore */
       }
-    }
-    this.activeNodes.clear();
+    }, 80);
   }
 
   /** Full teardown on app unmount. */
@@ -896,3 +1173,67 @@ export class BuddyBlipSynth {
 }
 
 export const buddyBlipSynth = new BuddyBlipSynth();
+
+/** Small seeded random generator, so offline renders are repeatable. */
+export function seededRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Renders `text` exactly as the dialogue would speak it (same plan, same timing) into an
+ * AudioBuffer, for the developer voice lab and offline measurements. `rate` speeds the
+ * whole plan up (above 1) or slows it down.
+ */
+export async function renderSpeech(
+  text: string,
+  expression: BuddyExpression,
+  speed: Exclude<DialogueSpeed, "instant">,
+  options: {
+    engine: VoiceEngine;
+    tuning?: Partial<VoiceTuning>;
+    volume?: number;
+    rate?: number;
+    seed?: number;
+    sampleRate?: number;
+  },
+): Promise<AudioBuffer | null> {
+  const Offline =
+    typeof window === "undefined"
+      ? undefined
+      : window.OfflineAudioContext ||
+        (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+  if (!Offline) return null;
+  const rate = Math.max(0.4, Math.min(2.5, options.rate ?? 1));
+  const plan = buildSpeechPlan(text, expression, speed);
+  const total = plan.reduce((sum, step) => sum + step.delayMs, 0) / rate / 1000 + 0.6;
+  const sampleRate = options.sampleRate ?? 44100;
+  const ctx = new Offline(1, Math.ceil(total * sampleRate), sampleRate);
+  const synth = new BuddyBlipSynth();
+  synth.attachOfflineContext(ctx, seededRandom(options.seed ?? 7));
+  synth.setEngine(options.engine);
+  synth.setTuning(options.tuning ?? {});
+  synth.setVolume(options.volume ?? 0.65);
+  let at = 0.05;
+  for (const step of plan) {
+    if (step.speak) {
+      synth.playBlip(expression, step.vowel, step.pitchRatio, {
+        consonant: step.consonant,
+        glide: step.glide,
+        accent: step.accent,
+        length: step.length,
+        spanMs: step.spanMs / rate,
+        phraseEnd: step.phraseEnd,
+        at,
+      });
+    }
+    at += step.delayMs / rate / 1000;
+  }
+  return ctx.startRendering();
+}
