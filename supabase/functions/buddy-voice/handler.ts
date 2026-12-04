@@ -532,7 +532,7 @@ async function readJsonBody(request: Request): Promise<unknown> {
 export function cleanSpeechText(raw: string): string {
   return raw
     .normalize("NFC")
-    .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, " ")
+    .replace(/[\u{0}-\u{1f}\u{7f}-\u{9f}\u{ad}\u{200b}-\u{200f}\u{2028}-\u{202e}\u{2060}-\u{206f}\u{feff}]/gu, " ")
     .replace(/\[[^\]]{0,60}\]/g, " ")
     .replace(/<[^>]{0,120}>/g, " ")
     .replace(/\s+/g, " ")

@@ -195,7 +195,7 @@ describe("discussion Groq + rule moderation", () => {
           { status: 200, headers: { "Content-Type": "application/json" } },
         ),
       )
-      // Call 3: Secondary llama-3.3-70b-versatile catches it
+      // Call 3: Secondary openai/gpt-oss-120b catches it
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
@@ -233,7 +233,7 @@ describe("discussion Groq + rule moderation", () => {
     });
     expect(secondaryCatch.decision).toBe("block");
     expect(secondaryCatch.engine).toBe("groq");
-    expect(secondaryCatch.model).toBe("llama-3.3-70b-versatile");
+    expect(secondaryCatch.model).toBe("openai/gpt-oss-120b");
     expect(secondaryCatch.category).toBe("harassment");
   });
 });

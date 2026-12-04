@@ -11,8 +11,8 @@
  *
  * Layer 2: Dedicated Groq AI Moderation using a SEPARATE API key (`GROQ_MODERATION_API_KEY`)
  *   never shared with the AI Tutor (`GROQ_API_KEY`). Supports both Llama Guard models and
- *   structured Vietnamese/English school-safety classification (`llama-3.3-70b-versatile` /
- *   `llama-3.1-8b-instant`).
+ *   structured Vietnamese/English school-safety classification (`openai/gpt-oss-20b`,
+ *   then `openai/gpt-oss-120b`).
  */
 
 export type ModerationDecision = "allow" | "block";
@@ -34,11 +34,9 @@ export interface ModerationResult {
   model?: string;
 }
 
-export const DEFAULT_MODERATION_MODEL = "meta-llama/llama-guard-4-12b";
-export const FALLBACK_GROQ_CLASSIFIER_MODELS = [
-  "llama-3.3-70b-versatile",
-  "llama-3.1-8b-instant",
-] as const;
+// Groq retired meta-llama/llama-guard-4-12b and the llama-3 classifiers.
+export const DEFAULT_MODERATION_MODEL = "openai/gpt-oss-20b";
+export const FALLBACK_GROQ_CLASSIFIER_MODELS = ["openai/gpt-oss-120b"] as const;
 export const MAX_DISCUSSION_MESSAGE_LENGTH = 500;
 
 const CONTROL_OR_BIDI_RE =
@@ -779,7 +777,9 @@ async function callGroqModerationModel(
     : {
         model,
         temperature: 0,
-        max_completion_tokens: 180,
+        // gpt-oss reasons first; keep it short and leave room for the verdict.
+        ...(/gpt-oss/i.test(model) ? { reasoning_effort: "low" } : {}),
+        max_completion_tokens: 600,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: GROQ_MODERATION_SYSTEM_PROMPT },
@@ -834,7 +834,7 @@ async function callGroqModerationModel(
  * - Layer 2: Groq API with dedicated GROQ_MODERATION_API_KEY (when configured).
  *   If configured with a Llama Guard model that returns safe or errors (since Llama Guard often
  *   misses Vietnamese slang, insults, and cannabis/weed), runs a secondary Vietnamese/English
- *   school-safety classifier using `llama-3.3-70b-versatile` / `llama-3.1-8b-instant`.
+ *   school-safety classifier using `openai/gpt-oss-120b`.
  */
 export async function moderateMessage(
   rawText: string,

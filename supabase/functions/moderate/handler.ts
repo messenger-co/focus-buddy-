@@ -1,4 +1,20 @@
-export const DEFAULT_MODERATION_MODEL = "meta-llama/llama-guard-4-12b";
+export const DEFAULT_MODERATION_MODEL = "openai/gpt-oss-20b";
+
+/**
+ * Models Groq still serves that follow the JSON moderation prompt. Groq retired
+ * meta-llama/llama-guard-4-12b and the llama-3 classifiers, so a
+ * GROQ_MODERATION_MODEL secret still naming one made every check fail with 502.
+ * Any other value falls back to the default.
+ */
+export const SUPPORTED_MODERATION_MODELS = new Set([
+  "openai/gpt-oss-20b",
+  "openai/gpt-oss-120b",
+]);
+
+export function pickModerationModel(configured: string): string {
+  const model = configured.trim();
+  return SUPPORTED_MODERATION_MODELS.has(model) ? model : DEFAULT_MODERATION_MODEL;
+}
 
 export interface ModerateEnv {
   SUPABASE_URL: string;
@@ -193,7 +209,7 @@ export async function handleModerateRequest(
       {
         ready,
         engine: ready ? "groq" : "rules",
-        ...(ready ? { model: env.GROQ_MODERATION_MODEL } : {}),
+        ...(ready ? { model: pickModerationModel(env.GROQ_MODERATION_MODEL) } : {}),
         message: ready
           ? "Hệ thống kiểm duyệt Groq đã sẵn sàng."
           : "Chưa cấu hình khóa GROQ_MODERATION_API_KEY.",
@@ -289,26 +305,22 @@ export async function handleModerateRequest(
     );
   }
 
-  const isLlamaGuard = /llama-guard/i.test(env.GROQ_MODERATION_MODEL);
+  const model = pickModerationModel(env.GROQ_MODERATION_MODEL);
 
   try {
-    const upstreamBody = isLlamaGuard
-      ? {
-          model: env.GROQ_MODERATION_MODEL,
-          temperature: 0,
-          max_completion_tokens: 48,
-          messages: [{ role: "user", content: text }],
-        }
-      : {
-          model: env.GROQ_MODERATION_MODEL,
-          temperature: 0,
-          max_completion_tokens: 180,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: JSON.stringify({ channel, message: text }) },
-          ],
-        };
+    const upstreamBody = {
+      model,
+      temperature: 0,
+      // gpt-oss reasons before answering; "low" keeps that short, and the
+      // budget leaves room for the reasoning plus the one-line JSON verdict.
+      reasoning_effort: "low",
+      max_completion_tokens: 600,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: JSON.stringify({ channel, message: text }) },
+      ],
+    };
 
     const upstream = await fetcher(
       "https://api.groq.com/openai/v1/chat/completions",
@@ -326,6 +338,8 @@ export async function handleModerateRequest(
     );
 
     if (!upstream.ok) {
+      // Status and model only: never the student's message.
+      console.error(`moderate: Groq ${upstream.status} for ${model}`);
       return jsonResponse(
         { error: "Dịch vụ kiểm duyệt Groq tạm bận. Hãy thử lại." },
         502,
@@ -337,41 +351,6 @@ export async function handleModerateRequest(
       choices?: { message?: { content?: string } }[];
     };
     const content = data.choices?.[0]?.message?.content?.trim() || "";
-
-    if (isLlamaGuard) {
-      const lower = content.toLowerCase();
-      if (lower.startsWith("safe")) {
-        return jsonResponse(
-          {
-            decision: "allow",
-            category: "safe",
-            reason: "Đã qua kiểm duyệt Groq AI.",
-            engine: "groq",
-            model: env.GROQ_MODERATION_MODEL,
-          },
-          200,
-          headers,
-        );
-      }
-      if (lower.startsWith("unsafe")) {
-        const category = /s7\b/i.test(content)
-          ? "personal_info"
-          : /s10\b/i.test(content)
-            ? "harassment"
-            : "unsafe_content";
-        return jsonResponse(
-          {
-            decision: "block",
-            category,
-            reason: "Groq AI AutoMod đánh giá nội dung chưa phù hợp với môi trường học đường.",
-            engine: "groq",
-            model: env.GROQ_MODERATION_MODEL,
-          },
-          200,
-          headers,
-        );
-      }
-    }
 
     const start = content.indexOf("{");
     const end = content.lastIndexOf("}");
@@ -410,7 +389,7 @@ export async function handleModerateRequest(
         category,
         reason,
         engine: "groq",
-        model: env.GROQ_MODERATION_MODEL,
+        model,
       },
       200,
       headers,

@@ -106,7 +106,9 @@ test("moderate accepts any origin listed in a comma-separated ALLOWED_ORIGIN", a
   const fetcher: typeof fetch = async (input) =>
     String(input).endsWith("/auth/v1/user")
       ? Response.json({ id: "11111111-2222-3333-4444-555555555555" })
-      : Response.json({ choices: [{ message: { content: "safe" } }] });
+      : Response.json({
+          choices: [{ message: { content: '{"decision":"allow","category":"safe","reason":"ok"}' } }],
+        });
   for (const origin of ["https://messenger-co.github.io", "http://localhost:5173"]) {
     const res = await handleModerateRequest(
       new Request("https://demo.supabase.co/functions/v1/moderate", {
@@ -151,4 +153,37 @@ test("moderate reports a busy auth service as 503, not as a bad session", async 
     async () => new Response("down", { status: 503 }),
   );
   assert.equal(res.status, 503);
+});
+
+test("moderate swaps a retired GROQ_MODERATION_MODEL for gpt-oss and asks for a JSON verdict", async () => {
+  const env = makeEnv({ GROQ_MODERATION_MODEL: "meta-llama/llama-guard-4-12b" });
+  let sent: Record<string, unknown> = {};
+  const fetcher: typeof fetch = async (input, init) => {
+    if (String(input).endsWith("/auth/v1/user")) {
+      return Response.json({ id: "11111111-2222-3333-4444-555555555555" });
+    }
+    sent = JSON.parse(String(init?.body));
+    return Response.json({
+      choices: [{ message: { content: '{"decision":"block","category":"harassment","reason":"x"}' } }],
+    });
+  };
+  const res = await handleModerateRequest(
+    new Request("https://demo.supabase.co/functions/v1/moderate", {
+      method: "POST",
+      headers: {
+        Origin: env.ALLOWED_ORIGIN.split(",")[0],
+        Authorization: "Bearer valid_test_jwt_token_1234567890",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ text: "nigge", channel: "tu-hoc" }),
+    }),
+    env,
+    fetcher,
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.decision, "block");
+  assert.equal(body.model, "openai/gpt-oss-20b");
+  assert.equal(sent.model, "openai/gpt-oss-20b");
+  assert.deepEqual(sent.response_format, { type: "json_object" });
 });
