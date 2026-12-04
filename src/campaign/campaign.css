@@ -434,3 +434,49 @@
     padding: 12px;
   }
 }
+
+/* Ba nhà đồng hành: every poster shows whole (no crop), beside its text and
+   at one shared width, so the three posters read as a set. */
+.family-page {
+  --family-poster-w: 300px;
+  /* Card padding (12px) and border (1px) on both sides. */
+  --family-card-w: calc(var(--family-poster-w) + 26px);
+}
+.family-page .research-hero {
+  grid-template-columns: minmax(0, 1fr) var(--family-poster-w);
+}
+.family-page .research-hero img,
+.family-page .campaign-figure-img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+.family-page .family-form {
+  grid-template-columns: minmax(0, 1fr) var(--family-card-w);
+}
+.family-page .campaign-figure-card.compact {
+  grid-template-columns: 1fr;
+  align-items: start;
+  padding: 12px;
+}
+.family-page .campaign-figure-trigger {
+  aspect-ratio: auto;
+}
+
+@media (max-width: 760px) {
+  .family-page .research-hero,
+  .family-page .family-form {
+    grid-template-columns: 1fr;
+  }
+  .family-page .research-hero img {
+    max-width: var(--family-poster-w);
+    justify-self: center;
+  }
+  .family-page .campaign-figure-card.compact {
+    width: 100%;
+    max-width: var(--family-card-w);
+    justify-self: center;
+  }
+}

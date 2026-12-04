@@ -255,7 +255,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
   useHashTarget();
   const joined = data.consent.granted;
   return (
-    <div className="research-page campaign-page">
+    <div className="research-page campaign-page family-page">
       <header className="research-hero">
         <div>
           <span className="section-kicker">
@@ -270,7 +270,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
           </p>
         </div>
         <img
-          {...campaignImgProps("poster-three-pillars.jpg", "(max-width: 640px) 92vw, 430px")}
+          {...campaignImgProps("poster-three-pillars.jpg", "(max-width: 640px) 300px, 320px")}
           alt={tr("Áp phích mô hình Ba nhà đồng hành", "Three-pillar partnership model poster")}
           fetchPriority="high"
         />
@@ -363,7 +363,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
             </p>
             {joined ? <RulesRecord data={data} /> : <JoinPrompt what={tr("việc gia đình đã ký", "that your family signed")} />}
           </div>
-          <CampaignFigureCard assetId="family-digital-rules" compact />
+          <CampaignFigureCard assetId="family-digital-rules" compact imageSizes="(max-width: 640px) 300px, 320px" />
         </div>
       </section>
 
@@ -387,7 +387,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
             </div>
             {joined ? <PledgeRecord data={data} /> : <JoinPrompt what={tr("cam kết của em", "your pledge")} />}
           </div>
-          <CampaignFigureCard assetId="focused-study-pledge" compact />
+          <CampaignFigureCard assetId="focused-study-pledge" compact imageSizes="(max-width: 640px) 300px, 320px" />
         </div>
       </section>
 

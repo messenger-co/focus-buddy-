@@ -162,10 +162,13 @@ export function CampaignFigureCard({
   assetId,
   eyebrow,
   compact = false,
+  imageSizes = "(max-width: 640px) 40vw, 160px",
 }: {
   assetId: string;
   eyebrow?: string;
   compact?: boolean;
+  /** `sizes` for the poster image; pages that show it larger pass their own. */
+  imageSizes?: string;
 }) {
   const [open, setOpen] = useState(false);
   const asset = getCampaignAsset(assetId);
@@ -181,7 +184,7 @@ export function CampaignFigureCard({
           onClick={() => setOpen(true)}
           aria-label={inEnglish ? `Inspect ${title}` : `Xem lớn ${title}`}
         >
-          <CampaignImage asset={asset} className="campaign-figure-img" sizes="(max-width: 640px) 40vw, 160px" />
+          <CampaignImage asset={asset} className="campaign-figure-img" sizes={imageSizes} />
         </button>
         <figcaption>
           {eyebrow && <span className="section-kicker">{eyebrow}</span>}
