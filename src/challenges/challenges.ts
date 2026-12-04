@@ -62,6 +62,71 @@ export const CHALLENGES: readonly FocusChallenge[] = [
     ]
   },
   {
+    id: "bat-coc-truc-tuyen",
+    title: "Giải mã cạm bẫy bắt cóc trực tuyến",
+    topic: "An toàn số · Kĩ năng tự bảo vệ",
+    scenario: "Người lạ trên mạng xưng là công an, nói em liên quan tới một vụ việc, yêu cầu giữ bí mật với gia đình, đến một nơi ở riêng, tắt điện thoại và gọi video. Cùng lúc, kẻ đó báo gia đình rằng em bị bắt cóc và đòi chuyển tiền. Em là thành viên đội tuyên truyền phòng chống bắt cóc trực tuyến.",
+    questions: [
+      { prompt: "Tình huống trên có những dấu hiệu đáng ngờ nào? Vì sao đây có thể là thủ đoạn bắt cóc trực tuyến?", rubric: "Nhận diện giả danh, đe dọa, yêu cầu giữ bí mật, cô lập học sinh và lừa gia đình chuyển tiền." },
+      { prompt: "Vì sao cần bảo vệ địa chỉ nhà, số điện thoại, lịch học và ảnh riêng tư khi dùng mạng xã hội?", rubric: "Hiểu nguy cơ thông tin cá nhân bị lợi dụng để theo dõi, dụ dỗ hoặc lừa đảo." },
+      { prompt: "Tin nhắn: “Em đang liên quan đến một vụ án. Nếu kể với bố mẹ, gia đình em sẽ gặp nguy hiểm. Hãy làm theo hướng dẫn của anh”. Chỉ ra hai điểm bất hợp lí và cách kiểm chứng an toàn.", rubric: "Tự xưng cơ quan chức năng nhưng đòi giữ bí mật, không cho liên hệ gia đình là bất thường; kiểm chứng qua cha mẹ và cơ quan chức năng bằng kênh chính thức." },
+      { prompt: "Nhận cuộc gọi, tin nhắn đe dọa, dụ đến nơi vắng người và đòi giữ bí mật, em làm gì? Nêu ít nhất 4 việc.", rubric: "Không làm theo; không tự đi gặp người lạ; báo ngay cha mẹ, thầy cô hoặc người lớn tin cậy; lưu bằng chứng, liên hệ công an khi cần." },
+      { prompt: "Viết thông điệp cảnh báo tối đa 15 từ giúp học sinh nhớ cách phòng tránh bắt cóc trực tuyến.", rubric: "Rõ ràng, dễ nhớ, có tính cảnh báo và hướng dẫn hành động." }
+    ]
+  },
+  {
+    id: "phong-chay",
+    title: "Chủ động phòng cháy – Bình tĩnh thoát hiểm",
+    topic: "Phòng cháy, chữa cháy · Kĩ năng thoát nạn",
+    scenario: "Buổi tối, gia đình em phát hiện khói bốc lên từ ổ cắm điện. Có người định dùng nước dội vào ổ điện, người khác muốn quay vào phòng lấy tài sản. Em là tuyên truyền viên phòng cháy, chữa cháy, đưa ra cách xử lí an toàn.",
+    questions: [
+      { prompt: "Vì sao không được dùng nước dập đám cháy từ thiết bị điện khi chưa ngắt điện? Nêu hai nguyên nhân thường gây cháy trong gia đình.", rubric: "Hiểu nguy cơ điện giật khi chưa ngắt nguồn; nêu nguyên nhân như chập điện, quá tải, bất cẩn khi đun nấu." },
+      { prompt: "Vì sao gia đình và nhà trường cần kiến thức, phương tiện phòng cháy, chữa cháy và lối thoát nạn an toàn?", rubric: "Nhận thức vai trò của phòng ngừa, chuẩn bị phương tiện và lối thoát nạn." },
+      { prompt: "Một bình chữa cháy chứa 4 lít chất chữa cháy. Gia đình có 3 bình. Tổng cộng bao nhiêu lít?", rubric: "Tính đúng: 4 × 3 = 12 lít." },
+      { prompt: "Khi phát hiện cháy trong nhà, em làm gì để bảo vệ bản thân? Nêu ít nhất 4 việc.", rubric: "Bình tĩnh báo động, gọi người lớn, thoát theo lối an toàn, cúi thấp khi có khói, gọi 114 khi đã an toàn; không quay lại lấy tài sản." },
+      { prompt: "Đề xuất 5 nguyên tắc phòng cháy, chữa cháy học sinh cần nhớ ở nhà và ở trường.", rubric: "Năm nguyên tắc cụ thể, thiết thực và phù hợp." }
+    ]
+  },
+  {
+    id: "ranh-gioi-an-toan",
+    title: "Ranh giới an toàn – Bảo vệ chính mình",
+    topic: "Bảo vệ cơ thể · Kĩ năng tự bảo vệ",
+    scenario: "Một học sinh thường nhận tin nhắn từ người quen, đề nghị gửi hình ảnh riêng tư và hứa tặng quà, dặn không được kể với cha mẹ, thầy cô. Khi gặp mặt, người đó có hành vi khiến em không thoải mái và đòi giữ bí mật. Em là tuyên truyền viên bảo vệ trẻ em.",
+    questions: [
+      { prompt: "Thế nào là xâm hại tình dục trẻ em? Nêu hai hành vi hoặc dấu hiệu cảnh báo nguy cơ.", rubric: "Hiểu đúng khái niệm; nhận diện hành vi xâm phạm cơ thể hoặc dụ dỗ liên quan tới hình ảnh nhạy cảm." },
+      { prompt: "Vì sao cần tôn trọng ranh giới cơ thể của người khác? Khi bị tiếp xúc khiến em không thoải mái, em có quyền làm gì?", rubric: "Hiểu quyền được bảo vệ, quyền từ chối và quyền tìm kiếm sự giúp đỡ." },
+      { prompt: "Tin nhắn: “Hãy gửi ảnh riêng tư cho anh, anh sẽ tặng quà và tuyệt đối không được kể với ai”. Chỉ ra hai dấu hiệu nguy hiểm và vì sao không làm theo.", rubric: "Nhận diện dụ dỗ bằng quà, yêu cầu giữ bí mật và đòi hình ảnh riêng tư." },
+      { prompt: "Bị đụng chạm không mong muốn hoặc bị ép gửi ảnh riêng tư, em làm gì? Nêu ít nhất 4 cách xử lí an toàn.", rubric: "Nói “Không”, rời khỏi tình huống, tìm người lớn tin cậy, lưu bằng chứng khi an toàn, báo cha mẹ, thầy cô hoặc gọi Tổng đài 111." },
+      { prompt: "Viết thông điệp tối đa 12 từ giúp học sinh nhớ cách bảo vệ cơ thể, phòng tránh xâm hại.", rubric: "Rõ ràng, dễ nhớ, có ý nghĩa bảo vệ bản thân." }
+    ]
+  },
+  {
+    id: "phong-duoi-nuoc",
+    title: "Vượt qua vùng nước nguy hiểm",
+    topic: "Phòng chống đuối nước · Hỗ trợ người gặp nạn",
+    scenario: "Chiều hè, một nhóm học sinh rủ nhau ra sông tắm. Một bạn bơi ra xa, bị đuối sức và chới với. Vài bạn hoảng hốt định nhảy xuống cứu, số khác đứng nhìn. Em là thành viên đội tuyên truyền phòng chống đuối nước.",
+    questions: [
+      { prompt: "Vì sao người có thể bị chìm hoặc đuối sức dưới nước? Nêu hai yếu tố làm tăng nguy cơ đuối nước.", rubric: "Hiểu nguy cơ; nêu yếu tố như không biết bơi, kiệt sức, nước chảy mạnh, nơi sâu nguy hiểm." },
+      { prompt: "Vì sao không tự ý bơi ở sông, hồ, ao, suối khi không có người lớn giám sát? Nêu hai địa điểm cần cảnh giác.", rubric: "Nhận thức nguy cơ khi bơi không có giám sát; nêu địa điểm như sông, hồ, ao, suối, kênh mương, hố công trình." },
+      { prompt: "Đi bộ 1,2 km tới bể bơi với tốc độ 4 km/giờ thì mất bao nhiêu phút?", rubric: "(1,2 : 4) × 60 = 18 phút." },
+      { prompt: "Thấy người chới với giữa dòng nước, em hỗ trợ thế nào mà không tự đặt mình vào nguy hiểm? Nêu ít nhất 4 việc.", rubric: "Hô hoán gọi người lớn; gọi 112 hoặc 114; đưa sào, dây, phao, vật nổi từ chỗ an toàn; không tự nhảy xuống cứu." },
+      { prompt: "Đề xuất 5 nguyên tắc phòng chống đuối nước cho học sinh THCS trong mùa hè.", rubric: "Năm nguyên tắc cụ thể, thiết thực." }
+    ]
+  },
+  {
+    id: "noi-khong-ma-tuy",
+    title: "Lựa chọn thông minh – Nói không với ma túy",
+    topic: "Phòng, chống ma túy · Kĩ năng từ chối",
+    scenario: "Một học sinh được người quen rủ thử thuốc lá điện tử chứa chất không rõ nguồn gốc: “Chỉ thử một lần thôi, không gây nghiện đâu!”. Người khác nhờ em cầm hộ một gói đồ lạ và hứa trả tiền. Em là tuyên truyền viên phòng, chống ma túy.",
+    questions: [
+      { prompt: "Ma túy gây tác hại gì cho não bộ, hệ thần kinh và sức khỏe? Nêu ít nhất hai tác hại.", rubric: "Nêu tác hại tới hệ thần kinh, trí nhớ, kiểm soát hành vi, sức khỏe thể chất và tinh thần." },
+      { prompt: "Vì sao không thử, sử dụng hoặc cầm giữ chất, đồ vật không rõ nguồn gốc theo lời nhờ? Hậu quả có thể là gì?", rubric: "Nhận thức nguy cơ bị lừa gạt, lợi dụng, vi phạm pháp luật, ảnh hưởng bản thân, gia đình, cộng đồng." },
+      { prompt: "Có người nói: “Dùng chất gây nghiện một lần không sao, khi nào muốn thì dừng”. Chỉ ra hai điểm sai và vì sao cần cảnh giác.", rubric: "Một lần cũng có thể nguy hiểm hoặc dẫn tới dùng tiếp; chất gây nghiện tạo lệ thuộc nên khó dừng." },
+      { prompt: "Bị rủ dùng chất không rõ nguồn gốc hoặc thử ma túy, em xử lí thế nào? Nêu ít nhất 4 việc.", rubric: "Kiên quyết từ chối; rời khỏi tình huống; không nhận, cầm giữ đồ lạ; báo cha mẹ, thầy cô hoặc người lớn tin cậy." },
+      { prompt: "Viết thông điệp tối đa 12 từ tuyên truyền phòng, chống ma túy học đường.", rubric: "Ngắn gọn, dễ nhớ, có ý nghĩa cảnh báo và phòng ngừa." }
+    ]
+  },
+  {
     id: "khong-bat-nat",
     title: "Nói không với bạo lực học đường",
     topic: "Tình bạn · Ứng xử văn minh",
@@ -72,6 +137,19 @@ export const CHALLENGES: readonly FocusChallenge[] = [
       { prompt: "Một bạn bị năm người chế giễu, cô lập trên mạng. Đây có thể là bạo lực học đường không? Vì sao?", rubric: "Trả lời có; giải thích hành vi bắt nạt, cô lập trên mạng." },
       { prompt: "Nếu chứng kiến bạn bị bắt nạt, em có thể làm ít nhất bốn việc gì để hỗ trợ an toàn?", rubric: "Không cổ vũ; báo người lớn; hỗ trợ an toàn; không chia sẻ video; động viên bạn." },
       { prompt: "Đề xuất năm việc xây dựng lớp đoàn kết, không có bạo lực.", rubric: "Năm hành động tích cực, cụ thể và thiết thực." }
+    ]
+  },
+  {
+    id: "nao-bong-ngo",
+    title: "Não bỏng ngô – Lấy lại sự tập trung",
+    topic: "Popcorn Brain · Rèn luyện tập trung",
+    scenario: "Minh hay xem video ngắn. Khi học, Minh chỉ tập trung được một lúc lại muốn xem tin nhắn, mạng xã hội; đọc văn bản dài thì dễ chán và quên nội dung. Em là thành viên nhóm “Đánh thức não bộ”, giúp Minh nhận diện thói quen và cải thiện khả năng tập trung.",
+    questions: [
+      { prompt: "Liên tục chuyển từ video này sang video khác, ứng dụng này sang ứng dụng khác ảnh hưởng thế nào tới chú ý và ghi nhớ khi học?", rubric: "Nêu được chú ý dễ bị gián đoạn, khó duy trì tập trung và ghi nhớ khi chuyển đổi liên tục." },
+      { prompt: "Nêu 3 biểu hiện của học sinh dùng nội dung số thiếu kiểm soát. Vì sao không vội kết luận một bạn mắc bệnh “Não bỏng ngô”?", rubric: "Nêu biểu hiện như dễ mất tập trung, hay kiểm tra điện thoại, khó kiên trì; hiểu Popcorn Brain là thuật ngữ mô tả, không phải chẩn đoán bệnh." },
+      { prompt: "Xem video giải trí giảm từ 3 giờ xuống 1 giờ 30 phút mỗi ngày. a) Mỗi ngày giảm bao nhiêu phút? b) Sau 7 ngày giảm bao nhiêu giờ?", rubric: "a) 90 phút; b) 90 × 7 = 630 phút = 10,5 giờ." },
+      { prompt: "Đang học mà muốn xem điện thoại vì có thông báo mới. Nêu 4 việc giúp hạn chế xao nhãng.", rubric: "Tắt thông báo, để điện thoại xa tầm tay, chọn chỗ yên tĩnh, hoàn thành từng nhiệm vụ trong 20 phút." },
+      { prompt: "Lập kế hoạch “20 phút tập trung vàng” của em: một nhiệm vụ cụ thể, cách loại bỏ xao nhãng và kết quả muốn đạt.", rubric: "Kế hoạch cụ thể, khả thi, có mục tiêu rõ và kết quả kiểm chứng được." }
     ]
   }
 ];
