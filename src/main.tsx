@@ -28,9 +28,11 @@ import App from "./App";
 
 installCompat();
 
-// Before the router reads the URL: a first-time visitor to the home page
-// starts on the project introduction.
-const landing = landingHash(window.location.hash, takeFirstVisit());
+// Before the router reads the URL: opening the site at its home page always
+// starts on the project introduction. Direct links to other pages stay put,
+// and moving around inside the app never redirects.
+takeFirstVisit();
+const landing = landingHash(window.location.hash, true);
 if (landing) window.history.replaceState(null, "", landing);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

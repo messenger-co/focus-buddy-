@@ -1,7 +1,7 @@
 /**
- * First visit: someone opening Focus Buddy for the first time lands on the
- * project introduction instead of the student home page. Returning visitors,
- * and anyone who opens a direct link to a page, are left where they are.
+ * Opening Focus Buddy at its home page lands on the project introduction
+ * (see main.tsx). Anyone who opens a direct link to a page is left where they
+ * are. The visit mark is still recorded for returning-visitor checks.
  */
 export const VISITED_KEY = "focus-buddy-visited-v1";
 export const LANDING_ROUTE = "/gioi-thieu-du-an";

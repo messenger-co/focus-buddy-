@@ -100,7 +100,6 @@ import {
   Palette,
   Box as BoxIcon,
   Megaphone,
-  Microscope,
   Presentation,
   Users,
 } from "lucide-react";
@@ -276,6 +275,7 @@ function navEntriesFor(beta: BetaFlags): NavEntry[] {
     navPage(f.route!),
   );
   return [
+    navPage("/gioi-thieu-du-an"),
     navPage("/"),
     navPage("/tap-trung-vang"),
     {
@@ -284,12 +284,7 @@ function navEntriesFor(beta: BetaFlags): NavEntry[] {
       label: "Giải pháp",
       items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"].map(navPage),
     },
-    {
-      id: "research",
-      icon: Microscope,
-      label: "Nghiên cứu",
-      items: ["/nghien-cuu", "/gioi-thieu-du-an"].map(navPage),
-    },
+    navPage("/nghien-cuu"),
     navPage("/hanh-trinh"),
     navPage("/thao-luan"),
     ...(betaPages.length

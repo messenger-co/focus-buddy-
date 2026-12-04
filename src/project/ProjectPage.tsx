@@ -336,7 +336,7 @@ export default function ProjectPage() {
   const change = REPORTED.after - REPORTED.before;
   const appTasks = TASK_BANK.filter((t) => !t.reviewed).length;
   const teamTasks = TASK_BANK.length - appTasks;
-  const library = getCampaignAsset("students-library-reading");
+  const library = getCampaignAsset("banner-yard");
   const page = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const figures = useRef<HTMLDivElement>(null);
@@ -577,7 +577,7 @@ export default function ProjectPage() {
                         <div className="pj-photo-frame">
                           <img
                             {...campaignImgProps(library.file, "(max-width: 1100px) 100vw, 860px")}
-                            alt={tr("Học sinh THCS Đồng Giao đọc sách trong thư viện", "Dong Giao students reading in the school library")}
+                            alt={tr("Lễ phát động chiến dịch Popcorn Brain Reset trên sân trường THCS Đồng Giao", "The Popcorn Brain Reset launch assembly in the Dong Giao Secondary schoolyard")}
                             loading="lazy"
                             decoding="async"
                           />
