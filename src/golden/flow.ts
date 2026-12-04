@@ -139,6 +139,6 @@ function safe(): Storage | null {
 
 /**
  * Id of the card for the step in progress (only one renders at a time), so a link to
- * `/tap-trung-vang#gf-current` lands on that step instead of the page hero.
+ * `/tap-trung-vang/nhiem-vu#gf-current` lands on that step instead of the page hero.
  */
 export const GOLDEN_CURRENT_STEP_ID = "gf-current";

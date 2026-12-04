@@ -9,6 +9,7 @@ import {
   type CSSProperties,
 } from "react";
 import {
+  Link,
   NavLink,
   Route,
   Routes,
@@ -133,7 +134,7 @@ import CampaignShowcase, {
 import RecommendationsSection from "./foundation/RecommendationsSection";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
-import { GOLDEN_PREFIX } from "./golden/prefix";
+import { GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
@@ -497,9 +498,11 @@ function App() {
   // Where the masthead clock leads: a golden session has its own page; other
   // sessions and breaks belong to the free timer, which is a beta page.
   const sessionPage = goldenActive
-    ? "/tap-trung-vang"
-    : (active || rest) && beta.focusTimer
-      ? "/tap-trung"
+    ? GOLDEN_TASK_PATH
+    : active || rest
+      ? beta.focusTimer
+        ? "/tap-trung"
+        : "/tap-trung-vang"
       : null;
   const now = useNow(
     Boolean(
@@ -645,7 +648,9 @@ function App() {
     act(async () => {
       await buddy.startFocus(plan);
       setSleepy(false);
-      navigate("/tap-trung");
+      // Stay on the timer that started it (leaving would also drop full screen).
+      if (location.pathname !== "/tap-trung" && location.pathname !== "/tap-trung-vang")
+        navigate(beta.focusTimer ? "/tap-trung" : "/tap-trung-vang");
     });
   const checkIn = (mood: Mood) =>
     act(
@@ -1083,7 +1088,38 @@ function App() {
                 <Route
                   path="/tap-trung-vang"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở 20 phút tập trung vàng…</p>}>
+                    // "20 phút tập trung vàng": the full-screen countdown timer, set to 20 minutes.
+                    <FocusPage
+                      title="20 phút tập trung vàng"
+                      autoFullscreen
+                      intro={
+                        <Link className="inline-link" to={GOLDEN_TASK_PATH}>
+                          Chọn nhiệm vụ 20 phút trên giấy và tự đánh giá
+                        </Link>
+                      }
+                      buddy={buddy}
+                      now={now}
+                      busy={busy}
+                      start={startWithPlan}
+                      cancel={() =>
+                        act(
+                          () => buddy.cancelFocus(),
+                          "Phiên đã kết thúc. Hãy quay lại khi bạn sẵn sàng.",
+                        )
+                      }
+                      finish={() =>
+                        act(
+                          () => buddy.completeFocus(),
+                          "Đã lưu phiên tập trung.",
+                        )
+                      }
+                    />
+                  }
+                />
+                <Route
+                  path={GOLDEN_TASK_PATH}
+                  element={
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở nhiệm vụ 20 phút…</p>}>
                       <GoldenFocus buddy={buddy} now={now} />
                     </Suspense>
                   }

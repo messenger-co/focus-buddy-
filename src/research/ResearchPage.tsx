@@ -271,7 +271,7 @@ export default function ResearchPage() {
         ) : (
           <p className="muted">
             {tr("Chưa có phiên nào được lưu.", "No sessions saved yet.")}{" "}
-            <Link className="inline-link" to="/tap-trung-vang">{tr("Bắt đầu 20 phút vàng", "Start a Golden 20")}</Link>
+            <Link className="inline-link" to="/tap-trung-vang/nhiem-vu">{tr("Bắt đầu 20 phút vàng", "Start a Golden 20")}</Link>
           </p>
         )}
       </section>

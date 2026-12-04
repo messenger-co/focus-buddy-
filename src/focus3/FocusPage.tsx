@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import { paletteLibrary } from "../foundation/themes";
 import { NavLink } from "react-router-dom";
@@ -146,6 +147,9 @@ export default function FocusPage({
   start,
   cancel,
   finish,
+  title = "Giờ tập trung",
+  autoFullscreen = false,
+  intro,
 }: {
   buddy: ReturnType<typeof useBuddy>;
   now: number;
@@ -153,6 +157,12 @@ export default function FocusPage({
   start: (p: FocusPlan) => Promise<void>;
   cancel: () => Promise<void>;
   finish: () => Promise<void>;
+  /** Page heading; "20 phút tập trung vàng" reuses this timer. */
+  title?: string;
+  /** Enter full screen as the countdown starts (the start press is the required user gesture). */
+  autoFullscreen?: boolean;
+  /** Extra content under the heading, such as a link to the paper-task flow. */
+  intro?: ReactNode;
 }) {
   const [settings, write] = useFocusSettings(),
     audio = useAmbience(settings.volume);
@@ -209,7 +219,11 @@ export default function FocusPage({
     if (active) {
       report(buddy.changeFocus(active.id, paused ? "resume" : "pause"));
     } else if (rest) dismiss();
-    else void start(plan);
+    else {
+      // Request full screen before the session call awaits, while the press still counts as a gesture.
+      if (autoFullscreen && !expanded) void full();
+      void start(plan);
+    }
   }
   async function full() {
     if (!root.current) return;
@@ -289,12 +303,13 @@ export default function FocusPage({
     >
       <header className="f3-heading">
         <div>
-          <h1>Giờ tập trung</h1>
+          <h1>{title}</h1>
           <p>
             {active?.goal ||
               rest?.goal ||
               "Chọn một việc vừa sức và dành thời gian cho nó."}
           </p>
+          {intro}
         </div>
         <button
           className="button secondary"

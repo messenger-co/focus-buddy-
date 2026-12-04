@@ -136,7 +136,7 @@ export function nextStep(data: ResearchData, now: number): NextStep {
       id: "golden",
       title: ["Làm một phiên 20 phút hôm nay", "Do one Golden 20 today"],
       why,
-      to: "/tap-trung-vang",
+      to: "/tap-trung-vang/nhiem-vu",
       action: ["Bắt đầu 20 phút", "Start 20 minutes"],
     };
   }
@@ -160,7 +160,7 @@ export function nextStep(data: ResearchData, now: number): NextStep {
       "Em đã có phiên 20 phút hôm nay và đã ghi đọc sâu trong tuần. Hẹn em ngày mai.",
       "You have today's session and a deep-reading entry this week. See you tomorrow.",
     ],
-    to: "/tap-trung-vang",
+    to: "/tap-trung-vang/nhiem-vu",
     action: ["Xem lại phản hồi", "Review feedback"],
   };
 }

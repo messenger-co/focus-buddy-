@@ -4,7 +4,7 @@ import { ArrowRight, Bot, Image as ImageIcon } from "lucide-react";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { CampaignLightbox } from "../foundation/CampaignShowcase";
 import { tr } from "../foundation/language";
-import { GOLDEN_CURRENT_STEP_ID } from "./flow";
+import { GOLDEN_TASK_PATH } from "./prefix";
 import "./golden-home.css";
 
 const STEPS = [
@@ -54,8 +54,8 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
             <div className="gh-actions">
               <Link
                 className="button primary gh-start"
-                // Straight to the step in progress; a running session opens its own full screen.
-                to={running ? "/tap-trung-vang" : `/tap-trung-vang#${GOLDEN_CURRENT_STEP_ID}`}
+                // The countdown timer; a running paper-task session goes back to its own step.
+                to={running ? GOLDEN_TASK_PATH : "/tap-trung-vang"}
               >
                 {running
                   ? tr("Quay lại phiên 20 phút", "Back to your 20 minutes")
