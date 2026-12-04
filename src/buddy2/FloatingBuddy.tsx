@@ -2328,6 +2328,12 @@ export default function FloatingBuddy({
             size={displaySize}
             reducedMotion={reduced}
           />
+          {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && (
+            // A standing hint while the bubble is closed; the button's own label covers screen readers.
+            <span className="b2-help-hint" aria-hidden="true">
+              {english ? "Tap me if you need help" : "Bấm vào tôi nếu bạn cần sự giúp đỡ"}
+            </span>
+          )}
           {unreadPulse && !bubbleOpen && !isNavEggActive && (
             <span className="b2-unread-indicator" aria-hidden="true">
               !
