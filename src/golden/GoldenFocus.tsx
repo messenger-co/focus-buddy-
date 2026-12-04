@@ -827,7 +827,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   placeholder={tr("Môn hoặc bài học (VD: Ngữ văn, Sang thu)…", "Subject or lesson (e.g. Literature)…")}
                   onChange={(e) => setFlow((f) => ({ ...f, subject: e.target.value }))}
                 />
-                <div className="gf-subject-chips" aria-label={tr("Gợi ý môn nhanh", "Quick subject picks")}>
+                <div className="gf-subject-chips" role="group" aria-label={tr("Gợi ý môn nhanh", "Quick subject picks")}>
                   {SUBJECT_PRESETS.map(([vi, en]) => {
                     const label = tr(vi, en);
                     const activeChip = flow.subject.trim().toLowerCase() === label.toLowerCase();
@@ -836,6 +836,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                         key={vi}
                         type="button"
                         className={activeChip ? "active" : ""}
+                        aria-pressed={activeChip}
                         onClick={() => setFlow((f) => ({ ...f, subject: activeChip ? "" : label }))}
                       >
                         {label}

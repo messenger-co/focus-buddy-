@@ -18,7 +18,7 @@ export default function JoinPrompt({ what }: { what: string }) {
           )}
         </p>
         <Link className="button secondary" to="/nghien-cuu">
-          {tr("Đến trang tham gia nghiên cứu", "Go to the research page")}
+          {tr("Tham gia nghiên cứu", "Join the study")}
         </Link>
       </div>
     </div>

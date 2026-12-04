@@ -26,7 +26,7 @@ describe("Popcorn Brain Detox page", () => {
   it("asks the student to join before anything is saved", () => {
     inRouter(<DetoxPage />);
     expect(screen.getByRole("heading", { name: "Chiến dịch POPCORN BRAIN DETOX" })).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Đến trang tham gia nghiên cứu" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Tham gia nghiên cứu" })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: /Đăng ký 24 giờ/ })).toBeNull();
   });
 

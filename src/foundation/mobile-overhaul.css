@@ -493,3 +493,54 @@ body {
     overflow-y: auto;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Touch targets: small controls get a larger hit area on phones and touch
+   screens without changing how they look.
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px), (pointer: coarse) {
+  .f3-swatch {
+    position: relative;
+  }
+  .f3-swatch::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+  }
+  .dc-category-toggle {
+    min-height: 40px;
+  }
+  .gf-subject-chips {
+    gap: 7px;
+  }
+  .gf-subject-chips button {
+    min-height: 36px;
+  }
+}
+
+/* The help label above Buddy fades after a few seconds so it does not sit over
+   page content. It returns each time the bubble closes, and on hover. */
+.b2-help-hint {
+  animation: b2-hint-out 360ms ease 10s forwards;
+}
+.b2-character-btn:is(:hover, :focus-visible) .b2-help-hint {
+  animation: none;
+}
+@media (max-width: 640px) {
+  .b2-help-hint {
+    animation-delay: 6s;
+  }
+}
+@keyframes b2-hint-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Headings and regions focused by script (route changes, step changes) are not
+   controls, so they show no focus ring. */
+:is(h1, h2, h3, section, article, div)[tabindex="-1"]:focus {
+  outline: none;
+}

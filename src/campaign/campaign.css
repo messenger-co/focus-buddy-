@@ -424,6 +424,11 @@
 .family-steps button.text-link {
   font-weight: 650;
 }
+/* Links run on inside the sentence instead of each taking a line of its own. */
+.family-steps .text-link {
+  display: inline;
+  font-size: inherit;
+}
 
 @media (max-width: 760px) {
   .family-roles,

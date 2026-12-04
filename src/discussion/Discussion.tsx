@@ -37,12 +37,15 @@ import {
   useDiscordDiscussion,
   type StudentProfile,
 } from "./useDiscordDiscussion";
-import { getCampaignAsset } from "../foundation/campaignMedia";
+import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import {
   CampaignImage,
   CampaignLightbox,
 } from "../foundation/CampaignShowcase";
 import "./discussion.css";
+
+/** Rendered width of a gallery tile, for picking the right file from srcset. */
+const PHOTO_SIZES = "(max-width: 640px) 92vw, 380px";
 
 const COMMUNITY_PHOTOS = [
   "poster-fanpage-launch",
@@ -1432,7 +1435,19 @@ export default function Discussion({
               className={`discussion-photo-tile${idx === 0 ? " featured" : ""}`}
               onClick={() => setGalleryIndex(idx)}
             >
-              <CampaignImage asset={photo} className="discussion-photo-img" />
+              <span className="discussion-photo-frame">
+                {/* A soft blurred copy fills the frame around portrait photos; same srcset, so no extra download. */}
+                <img
+                  {...campaignImgProps(photo.file, PHOTO_SIZES)}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="discussion-photo-backdrop"
+                />
+                <CampaignImage asset={photo} className="discussion-photo-img" sizes={PHOTO_SIZES} />
+              </span>
               <div className="discussion-photo-caption">
                 <strong>{photo.titleVi}</strong>
                 <span>{photo.captionVi}</span>

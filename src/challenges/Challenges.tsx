@@ -415,7 +415,7 @@ export default function Challenges() {
         <div className="golden-hero-copy">
           <header className="golden-header">
             <span className="golden-kicker">CHINH PHỤC TỪNG BƯỚC · THCS ĐỒNG GIAO</span>
-            <h1>20 phút tập trung vàng</h1>
+            <h1>20 phút thử thách</h1>
             <p>
               Năm thử thách liên môn cho học sinh lớp 6–9, dựa trên bộ câu hỏi
               của chiến dịch Popcorn Brain Reset.

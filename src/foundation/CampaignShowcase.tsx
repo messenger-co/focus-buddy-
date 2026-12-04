@@ -188,7 +188,7 @@ export function CampaignFigureCard({
         </button>
         <figcaption>
           {eyebrow && <span className="section-kicker">{eyebrow}</span>}
-          <h3>{title}</h3>
+          <strong className="campaign-figure-title">{title}</strong>
           <p>{caption}</p>
           <div className="campaign-figure-actions">
             <button

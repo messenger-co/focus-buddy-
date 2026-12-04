@@ -683,6 +683,12 @@
   display: grid;
   justify-items: start;
   gap: 8px;
+  min-width: 0;
+}
+.research-join .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 .research-join p {
   margin: 0;
