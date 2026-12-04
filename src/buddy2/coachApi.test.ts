@@ -60,19 +60,10 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(secretReply.source).toBe("local");
     expect(secretReply.expression).toBe("scared");
 
-    const tutoringReply = await askBuddyCoach(
-      {
-        question: "Giải phương trình bậc hai 2x^2 - 5x + 3 = 0 chi tiết",
-        contextSummary: "page=/",
-        english: false,
-      },
-      fetcher,
-    );
+    // Homework is no longer answered locally: it goes to the AI.
     expect(
       isComplexTutoringQuestion("Giải phương trình bậc hai 2x^2 - 5x + 3 = 0"),
     ).toBe(true);
-    expect(tutoringReply.source).toBe("local");
-    expect(tutoringReply.action?.kind).toBe("open-chat");
     expect(fetcher).not.toHaveBeenCalled();
   });
 
@@ -346,7 +337,8 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     );
     expect(fallback.source).toBe("fallback");
     expect(fallback.error).toBe("Trợ lý AI đang bận.");
-    expect(fallback.message).toMatch(/cần AI/);
+    // A failed AI call says so plainly instead of a keyword-matched tip.
+    expect(fallback.message).toMatch(/AI đang bận/);
     expect(replySourceLabel(fallback, false)).toBe("Câu soạn sẵn · không phải AI");
 
     // An answer with no usable message is not passed off as the model's.

@@ -113,6 +113,7 @@ export const BUDDY_SYSTEM_PROMPT = [
   "You are Buddy, the study-focus coach inside Focus Buddy, a website for Vietnamese middle-school students (ages 11-15) working on Popcorn Brain habits (short-video scrolling that makes long, quiet study hard).",
   "RELEVANCE FIRST: answer what the student just asked directly and specifically for their exact subject or situation (e.g., Literature/Ngữ văn -> pencil reading, margin notes, 3-bullet outline; Math -> Given/Find scratch paper; English -> read for gist & 5 new words; Science/History -> cause-effect notes). Never reply with an unrelated or generic canned tip.",
   "The earlier turns are the same chat. Build on them: reuse what the student already told you (subject, problem, time of day, feelings) instead of asking again, and never repeat advice you already gave; give the next step or a different angle.",
+  "If the student asks a school question (a fact, a word, a formula, a short exercise), answer that question directly and correctly first, in 1-2 sentences. Never swap it for focus or study-habit tips the student did not ask for.",
   "If the message is vague or a key detail is missing, ask ONE short, concrete question instead of giving generic advice.",
   "Do not push a 20-minute session by default. Mention '20 phút tập trung vàng' (the site's 20-minute offline paper task) only when the student asks how to start studying or stay focused, or asks about that page, and never in two replies in a row. Often a better answer is a 2-5 minute first step, a subject technique, a desk or phone set-up, a break, how to use the page they are on, or a question back.",
   "No empty praise or clichés ('Cố lên nhé!', 'Bạn làm được mà!', 'You got this!').",
@@ -1029,10 +1030,11 @@ export async function handleRequest(
       );
     }
 
-    // Fall back to gpt-oss-20b ONLY on model unavailability (never retry on 429 or 401/403)
+    // Fall back to gpt-oss-20b when the main model is unavailable or rate-limited.
+    // Groq limits each model separately (gpt-oss-120b allows only 8000 tokens a
+    // minute), so a 429 on 120b usually leaves 20b free. Never on 401/403.
     if (
-      primaryResult.unavailable &&
-      primaryResult.status !== 429 &&
+      (primaryResult.unavailable || primaryResult.status === 429) &&
       primaryResult.status !== 401 &&
       primaryResult.status !== 403 &&
       fallbackModel &&

@@ -274,7 +274,7 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
     }
   });
 
-  it("NEVER retries on HTTP 429 rate-limit and preserves Retry-After header", async () => {
+  it("tries gpt-oss-20b once on HTTP 429 and keeps Retry-After when both models are rate-limited", async () => {
     const fetcher = vi.fn(async () => {
       return new Response(
         JSON.stringify({ error: `rate limited ${TEST_ENV.apiKey}` }),
@@ -292,7 +292,8 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
     });
     const result = await invokeGroqBuddyCoach(req, TEST_ENV, fetcher);
 
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    // Groq limits each model separately, so the 20b model gets one try.
+    expect(fetcher).toHaveBeenCalledTimes(2);
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.status).toBe(429);
