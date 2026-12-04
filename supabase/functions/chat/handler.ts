@@ -297,7 +297,7 @@ function validateBuddyBody(body: unknown): {
     throw new InputError("Ngôn ngữ trả lời chưa được hỗ trợ.");
   }
   const question = data.question
-    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[\u{0}-\u{1f}\u{7f}]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (!question) {
@@ -306,7 +306,7 @@ function validateBuddyBody(body: unknown): {
   const context =
     typeof data.context === "string"
       ? data.context
-          .replace(/[\u0000-\u001f\u007f]/g, " ")
+          .replace(/[\u{0}-\u{1f}\u{7f}]/gu, " ")
           .replace(/\s+/g, " ")
           .trim()
           .slice(0, 420)
@@ -321,7 +321,7 @@ function validateBuddyBody(body: unknown): {
         typeof t.content === "string"
       ) {
         const content = t.content
-          .replace(/[\u0000-\u001f\u007f]/g, " ")
+          .replace(/[\u{0}-\u{1f}\u{7f}]/gu, " ")
           .replace(/\s+/g, " ")
           .trim()
           .slice(0, 220);
@@ -359,7 +359,7 @@ function cleanBuddySpeech(raw: unknown): string {
   if (typeof raw !== "string") return "";
   const text = clampUnder30Words(
     raw
-      .replace(/[\u0000-\u001f\u007f]/g, " ")
+      .replace(/[\u{0}-\u{1f}\u{7f}]/gu, " ")
       .replace(/\[[^\]]{0,60}\]/g, " ")
       .replace(/<[^>]{0,120}>/g, " "),
     40,
