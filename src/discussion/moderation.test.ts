@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { BUDDY_UNSAFE_RE } from "../../supabase/functions/_shared/buddySafety";
 import {
   DEFAULT_MODERATION_MODEL,
   moderateMessage,
@@ -8,6 +9,17 @@ import {
 } from "./moderation";
 
 describe("discussion Groq + rule moderation", () => {
+  it("blocks truncated and altered spellings of the n-word, not lookalike words", () => {
+    for (const text of ["nigge", "nigg", "niggaz", "n1gga", "Nigge ơi"]) {
+      expect(runRuleModeration(text).decision).toBe("block");
+      expect(BUDDY_UNSAFE_RE.test(text)).toBe(true);
+    }
+    for (const text of ["niggle", "night", "nighttime"]) {
+      expect(runRuleModeration(text).decision).toBe("allow");
+      expect(BUDDY_UNSAFE_RE.test(text)).toBe(false);
+    }
+  });
+
   it("allows clean secondary-student Vietnamese study questions without false positives", () => {
     const cleanSamples = [
       "Mọi người ơi bài phương trình bậc nhất trang 42 bước 1 đặt ẩn phụ thế nào?",

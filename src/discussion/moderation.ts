@@ -408,7 +408,13 @@ function compileTermPatterns(terms: string[]): RegExp[] {
 }
 
 const PROFANITY_PATTERNS = compileTermPatterns(PROFANITY_TERMS);
-const HARASSMENT_PATTERNS = compileTermPatterns(HARASSMENT_AND_HATE_TERMS);
+const HARASSMENT_PATTERNS = [
+  ...compileTermPatterns(HARASSMENT_AND_HATE_TERMS),
+  // The exact-word list above misses truncated or altered spellings of the
+  // n-word ("nigg", "nigge", "niggaz", "n1gg"...). Match the stem instead;
+  // "niggle"/"niggling" stay allowed.
+  /(^|[^\p{L}\p{N}])n+[i1!|]+g{2,}(?!l)[\p{L}\p{N}@]*/iu,
+];
 const UNSAFE_PATTERNS = compileTermPatterns(UNSAFE_SUBSTANCE_AND_NSFW_TERMS);
 
 // Extra obfuscation detector for masked or dotted slurs (e.g., f*ck, f.u.c.k, w33d, n1gg@, đ.m, v.c.l)
