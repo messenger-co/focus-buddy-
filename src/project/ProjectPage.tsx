@@ -7,7 +7,7 @@ import {
   Bot,
   ClipboardList,
   Database,
-  FlaskConical,
+  ListChecks,
   GraduationCap,
   House,
   Leaf,
@@ -344,8 +344,8 @@ export default function ProjectPage() {
   usePointerLight(cover);
   usePointerLight(figures, { x: 0, y: 0 });
 
-  const showDemo = () => {
-    const demo = document.getElementById("pj-demo");
+  const showSolutions = () => {
+    const demo = document.getElementById("giai-phap");
     demo?.scrollIntoView({ behavior: prefersLessMotion() ? "auto" : "smooth", block: "start" });
     demo?.focus({ preventScroll: true });
   };
@@ -385,16 +385,16 @@ export default function ProjectPage() {
           <div className="pj-intro-side" data-reveal="" style={delay(2)}>
             <p className="pj-intro-lead">
               {tr(
-                "Focus Buddy là công cụ can thiệp số hỗ trợ nghiên cứu này, gom bốn giải pháp của mô hình vào một nơi. Tính năng chính: 20 phút tập trung vàng.",
-                "Focus Buddy is the digital intervention tool supporting this research, bringing the model's four solutions together. Flagship feature: the Golden 20-minute focus.",
+                "Focus Buddy là ứng dụng đi cùng đề tài, giúp học sinh THCS luyện tập trung: mỗi ngày 20 phút học trên giấy, cất điện thoại sang một bên.",
+                "Focus Buddy is the app that goes with this project. It helps lower-secondary students practise focus: 20 minutes a day on paper, with the phone put away.",
               )}
             </p>
             <div className="pj-intro-actions">
               <Link className="button primary" to="/tap-trung-vang">
                 <Sparkles size={16} aria-hidden="true" /> {tr("Thử 20 phút tập trung vàng", "Try the Golden 20")}
               </Link>
-              <button type="button" className="button secondary" onClick={showDemo}>
-                <FlaskConical size={16} aria-hidden="true" /> {tr("Xem bản mô phỏng", "See the simulation")}
+              <button type="button" className="button secondary" onClick={showSolutions}>
+                <ListChecks size={16} aria-hidden="true" /> {tr("Xem bốn giải pháp", "See the four solutions")}
               </button>
             </div>
             <dl className="pj-intro-facts">
@@ -492,7 +492,7 @@ export default function ProjectPage() {
 
           <section id="thiet-ke" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-design">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("THIẾT KẾ NGHIÊN CỨU · THEO BÁO CÁO", "STUDY DESIGN · FROM THE REPORT")}</span>
+              <span className="pj-kicker">{tr("CÁCH NGHIÊN CỨU", "HOW WE STUDIED IT")}</span>
               <h2 id="pj-design">{tr("Nghiên cứu được tiến hành thế nào?", "How was the study done?")}</h2>
             </header>
             <dl className="pj-facts" data-reveal="">
@@ -533,12 +533,12 @@ export default function ProjectPage() {
 
           <section id="giai-phap" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-solutions">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("MÔ HÌNH CAN THIỆP · 4 GIẢI PHÁP", "INTERVENTION MODEL · 4 SOLUTIONS")}</span>
-              <h2 id="pj-solutions">{tr("Bốn giải pháp trong báo cáo và trong ứng dụng", "The four solutions, in the report and in the app")}</h2>
+              <span className="pj-kicker">{tr("BỐN GIẢI PHÁP", "FOUR SOLUTIONS")}</span>
+              <h2 id="pj-solutions">{tr("Bốn cách giúp học sinh tập trung hơn", "Four ways to help students focus")}</h2>
               <p className="pj-lead">
                 {tr(
-                  "Mỗi giải pháp ghi kết quả báo cáo đã nêu (dữ liệu lịch sử, không thu từ website) và chỗ làm giải pháp đó trong ứng dụng.",
-                  "Each solution gives the results stated in the report (historical data, not collected by this website) and where to do it in the app.",
+                  "Mỗi giải pháp kèm kết quả nhóm đã ghi trong báo cáo (không phải dữ liệu thu từ website) và nơi thực hành ngay trong ứng dụng.",
+                  "Each solution shows the result the team recorded in its report (not data collected by this website) and where to practise it in the app.",
                 )}
               </p>
             </header>
@@ -593,7 +593,7 @@ export default function ProjectPage() {
 
           <section id="ket-qua" tabIndex={-1} className="pj-chapter pj-findings" aria-labelledby="pj-findings">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("KẾT QUẢ ĐÃ BÁO CÁO · DỮ LIỆU LỊCH SỬ", "REPORTED RESULTS · HISTORICAL DATA")}</span>
+              <span className="pj-kicker">{tr("KẾT QUẢ", "RESULTS")}</span>
               <h2 id="pj-findings">{tr("Theo báo cáo nghiên cứu của nhóm", "From the research team's report")}</h2>
             </header>
             <div className="pj-figures" ref={figures} data-reveal="">
@@ -760,7 +760,7 @@ export default function ProjectPage() {
 
           <section id="giai-doan" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-stages">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("MÔ HÌNH CAN THIỆP", "INTERVENTION MODEL")}</span>
+              <span className="pj-kicker">{tr("CÁCH LÀM", "HOW IT WORKS")}</span>
               <h2 id="pj-stages">{tr("Năm giai đoạn của 20 phút tập trung vàng", "The five stages of the Golden 20")}</h2>
             </header>
             <div className="pj-split">
@@ -795,6 +795,53 @@ export default function ProjectPage() {
             </div>
           </section>
 
+          <section id="rieng-tu" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-ethics">
+            <header className="pj-chapter-head" data-reveal="">
+              <span className="pj-kicker">{tr("AN TOÀN VÀ RIÊNG TƯ", "SAFETY AND PRIVACY")}</span>
+              <h2 id="pj-ethics">{tr("Quyền riêng tư, ứng dụng và hạn chế", "Privacy, uses and limitations")}</h2>
+            </header>
+            <div className="pj-cols">
+              <div data-reveal="" style={delay(0)}>
+                <h3>
+                  <ShieldCheck size={17} aria-hidden="true" /> {tr("Bảo vệ quyền riêng tư", "Privacy protections")}
+                </h3>
+                <ul>
+                  <li>{tr("Tham gia tự nguyện, có hộp đồng ý; rút lui và xóa toàn bộ bất cứ lúc nào.", "Voluntary, with an explicit consent box; withdraw and delete everything any time.")}</li>
+                  <li>{tr("Chỉ tham gia khi cha mẹ hoặc người giám hộ đã ký Phiếu đồng ý (Phiếu IVd), như báo cáo yêu cầu.", "Students join only once a parent or guardian has signed the consent form (Phiếu IVd), as the report requires.")}</li>
+                  <li>{tr("Mã tham gia ngẫu nhiên (FB-XXXXXX) thay cho tên thật.", "A random participant code (FB-XXXXXX) replaces the real name.")}</li>
+                  <li>{tr("Số điện thoại, email trong ghi chú được ẩn khi xuất tệp và khi gửi cho AI.", "Phone numbers and emails in notes are hidden in exports and AI requests.")}</li>
+                  <li>{tr("Mỗi bản ghi lưu phiên bản công cụ để phân biệt kết quả giữa các phiên bản.", "Each record stores the tool version so results from different versions stay distinguishable.")}</li>
+                </ul>
+              </div>
+              <div data-reveal="" style={delay(1)}>
+                <h3>
+                  <GraduationCap size={17} aria-hidden="true" /> {tr("Ứng dụng trong giáo dục", "Educational uses")}
+                </h3>
+                <ul>
+                  <li>{tr("Một phiên 20 phút tập trung vàng trong giờ học hoặc giờ tự học.", "A Golden 20 session during class or self-study time.")}</li>
+                  <li>{tr("Học sinh tự nhìn lại thói quen số qua Nhật ký Dấu chân số.", "Students reflect on digital habits with the Digital Footprint journal.")}</li>
+                  <li>{tr("Thầy cô nhận tệp ẩn danh để tổng hợp theo lớp.", "Teachers receive anonymous files to summarise by class.")}</li>
+                </ul>
+              </div>
+              <div data-reveal="" style={delay(2)}>
+                <h3>
+                  <TriangleAlert size={17} aria-hidden="true" /> {tr("Hạn chế", "Limitations")}
+                </h3>
+                <ul>
+                  <li>{tr("Chỉ số, số lần xao nhãng và mức hoàn thành là tự báo cáo, có thể thiên lệch.", "The index, distraction counts and completion are self-reported and may be biased.")}</li>
+                  <li>{tr("Đồng hồ đo thời gian, không đo được sự chú ý; ứng dụng không kiểm tra được chế độ Không làm phiền.", "The timer measures time, not attention; the app cannot verify Do Not Disturb.")}</li>
+                  <li>{tr("Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.", "Website data has no control group, so it cannot prove effectiveness.")}</li>
+                  <li>{tr("Nhiệm vụ do ứng dụng soạn và mức độ khó chưa được nhóm nghiên cứu kiểm định.", "App-written tasks and their difficulty levels are not yet validated by the research team.")}</li>
+                  <li>{tr("Góp ý của AI có thể sai; dữ liệu trình duyệt có thể mất nếu xóa bộ nhớ.", "AI comments can be wrong; browser data can be lost if storage is cleared.")}</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <details className="pj-tech" id="ky-thuat" tabIndex={-1}>
+            <summary>
+              {tr("Thông tin kỹ thuật: bản mô phỏng, thuật toán, dữ liệu và phiên bản", "Technical details: simulation, algorithm, data and versions")}
+            </summary>
           <section className="pj-chapter" id="pj-demo" tabIndex={-1} aria-labelledby="pj-demo-title">
             <header className="pj-chapter-head" data-reveal="">
               <span className="pj-kicker">{tr("TRẢI NGHIỆM NGHIÊN CỨU", "TRY THE RESEARCH")}</span>
@@ -902,49 +949,6 @@ export default function ProjectPage() {
             </p>
           </section>
 
-          <section id="rieng-tu" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-ethics">
-            <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("TRÁCH NHIỆM NGHIÊN CỨU", "RESEARCH RESPONSIBILITY")}</span>
-              <h2 id="pj-ethics">{tr("Quyền riêng tư, ứng dụng và hạn chế", "Privacy, uses and limitations")}</h2>
-            </header>
-            <div className="pj-cols">
-              <div data-reveal="" style={delay(0)}>
-                <h3>
-                  <ShieldCheck size={17} aria-hidden="true" /> {tr("Bảo vệ quyền riêng tư", "Privacy protections")}
-                </h3>
-                <ul>
-                  <li>{tr("Tham gia tự nguyện, có hộp đồng ý; rút lui và xóa toàn bộ bất cứ lúc nào.", "Voluntary, with an explicit consent box; withdraw and delete everything any time.")}</li>
-                  <li>{tr("Chỉ tham gia khi cha mẹ hoặc người giám hộ đã ký Phiếu đồng ý (Phiếu IVd), như báo cáo yêu cầu.", "Students join only once a parent or guardian has signed the consent form (Phiếu IVd), as the report requires.")}</li>
-                  <li>{tr("Mã tham gia ngẫu nhiên (FB-XXXXXX) thay cho tên thật.", "A random participant code (FB-XXXXXX) replaces the real name.")}</li>
-                  <li>{tr("Số điện thoại, email trong ghi chú được ẩn khi xuất tệp và khi gửi cho AI.", "Phone numbers and emails in notes are hidden in exports and AI requests.")}</li>
-                  <li>{tr("Mỗi bản ghi lưu phiên bản công cụ để phân biệt kết quả giữa các phiên bản.", "Each record stores the tool version so results from different versions stay distinguishable.")}</li>
-                </ul>
-              </div>
-              <div data-reveal="" style={delay(1)}>
-                <h3>
-                  <GraduationCap size={17} aria-hidden="true" /> {tr("Ứng dụng trong giáo dục", "Educational uses")}
-                </h3>
-                <ul>
-                  <li>{tr("Một phiên 20 phút tập trung vàng trong giờ học hoặc giờ tự học.", "A Golden 20 session during class or self-study time.")}</li>
-                  <li>{tr("Học sinh tự nhìn lại thói quen số qua Nhật ký Dấu chân số.", "Students reflect on digital habits with the Digital Footprint journal.")}</li>
-                  <li>{tr("Thầy cô nhận tệp ẩn danh để tổng hợp theo lớp.", "Teachers receive anonymous files to summarise by class.")}</li>
-                </ul>
-              </div>
-              <div data-reveal="" style={delay(2)}>
-                <h3>
-                  <TriangleAlert size={17} aria-hidden="true" /> {tr("Hạn chế", "Limitations")}
-                </h3>
-                <ul>
-                  <li>{tr("Chỉ số, số lần xao nhãng và mức hoàn thành là tự báo cáo, có thể thiên lệch.", "The index, distraction counts and completion are self-reported and may be biased.")}</li>
-                  <li>{tr("Đồng hồ đo thời gian, không đo được sự chú ý; ứng dụng không kiểm tra được chế độ Không làm phiền.", "The timer measures time, not attention; the app cannot verify Do Not Disturb.")}</li>
-                  <li>{tr("Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.", "Website data has no control group, so it cannot prove effectiveness.")}</li>
-                  <li>{tr("Nhiệm vụ do ứng dụng soạn và mức độ khó chưa được nhóm nghiên cứu kiểm định.", "App-written tasks and their difficulty levels are not yet validated by the research team.")}</li>
-                  <li>{tr("Góp ý của AI có thể sai; dữ liệu trình duyệt có thể mất nếu xóa bộ nhớ.", "AI comments can be wrong; browser data can be lost if storage is cleared.")}</li>
-                </ul>
-              </div>
-            </div>
-          </section>
-
           <section id="phien-ban" tabIndex={-1} className="pj-chapter pj-transparency" aria-labelledby="pj-versions">
             <header className="pj-chapter-head" data-reveal="">
               <span className="pj-kicker">{tr("PHỤ LỤC KỸ THUẬT", "TECHNICAL APPENDIX")}</span>
@@ -963,6 +967,7 @@ export default function ProjectPage() {
               )}
             </p>
           </section>
+          </details>
         </div>
       </div>
     </div>

@@ -10,11 +10,8 @@ export const CHAPTERS = [
   { id: "giai-phap", vi: "Bốn giải pháp", en: "Four solutions" },
   { id: "ket-qua", vi: "Kết quả", en: "Results" },
   { id: "giai-doan", vi: "Năm giai đoạn", en: "Five stages" },
-  { id: "pj-demo", vi: "Bản mô phỏng", en: "Simulation" },
-  { id: "thuat-toan", vi: "Thuật toán", en: "Algorithm" },
-  { id: "du-lieu", vi: "Dữ liệu đi đâu", en: "Where data goes" },
   { id: "rieng-tu", vi: "Quyền riêng tư", en: "Privacy" },
-  { id: "phien-ban", vi: "Phiên bản", en: "Versions" },
+  { id: "ky-thuat", vi: "Kỹ thuật", en: "Technical" },
 ] as const;
 const IDS = CHAPTERS.map((c) => c.id);
 
@@ -102,6 +99,8 @@ export default function ChapterRail() {
     const target = document.getElementById(id);
     if (!target) return;
     event.preventDefault();
+    // The technical chapter is a folded panel: open it so the jump lands on its content.
+    if (target instanceof HTMLDetailsElement) target.open = true;
     target.scrollIntoView({ behavior: prefersLessMotion() ? "auto" : "smooth", block: "start" });
     target.focus({ preventScroll: true });
   };

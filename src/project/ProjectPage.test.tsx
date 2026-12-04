@@ -52,7 +52,7 @@ describe("project page", () => {
     ]);
     expect(design.getByRole("link", { name: "Mở phiếu khảo sát" }).getAttribute("href")).toBe("/nghien-cuu#khao-sat");
 
-    const model = within(screen.getByRole("heading", { name: "Bốn giải pháp trong báo cáo và trong ứng dụng" }).closest("section")!);
+    const model = within(screen.getByRole("heading", { name: "Bốn cách giúp học sinh tập trung hơn" }).closest("section")!);
     expect(model.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
       "/popcorn-detox",
       "/nghien-cuu",
@@ -115,14 +115,11 @@ describe("project page", () => {
         "Bốn giải pháp",
         "Kết quả",
         "Năm giai đoạn",
-        "Bản mô phỏng",
-        "Thuật toán",
-        "Dữ liệu đi đâu",
         "Quyền riêng tư",
-        "Phiên bản",
+        "Kỹ thuật",
       ]);
       // Every chapter link names a section that exists on the page.
-      for (const a of links) expect(document.getElementById(a.getAttribute("data-chapter")!)?.tagName).toBe("SECTION");
+      for (const a of links) expect(document.getElementById(a.getAttribute("data-chapter")!)?.tagName).toMatch(/^(SECTION|DETAILS)$/);
 
       fireEvent.click(rail.getByRole("link", { name: "Kết quả" }));
       const findings = document.getElementById("ket-qua")!;

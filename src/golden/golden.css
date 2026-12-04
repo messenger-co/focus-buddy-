@@ -1338,3 +1338,31 @@ html.gf-zen-open {
 .gf-zen .text-link {
   font-size: 13px;
 }
+
+/* The library photo is shown whole beside the title rather than cropped behind it. */
+.gf-hero-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 0;
+}
+.gf-hero-photo {
+  position: static;
+  order: 2;
+  height: auto;
+  object-fit: contain;
+}
+.gf-hero-scrim {
+  display: none;
+}
+.gf-hero-content {
+  order: 1;
+}
+@media (max-width: 760px) {
+  .gf-hero-banner {
+    grid-template-columns: 1fr;
+  }
+  .gf-hero-photo {
+    order: 0;
+  }
+}

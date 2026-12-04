@@ -29,6 +29,22 @@ type Fetcher = (
   init?: RequestInit,
 ) => Promise<Response>;
 
+/** Hard cap on the words in one tutor reply; the stream ends once it is reached. */
+export const MAX_REPLY_WORDS = 100;
+
+/**
+ * Adds `next` to a reply that already has `previous`, keeping the reply within
+ * `limit` words. Returns the part of `next` to send and whether the cap was hit.
+ */
+export function capReplyWords(previous: string, next: string, limit = MAX_REPLY_WORDS): { text: string; capped: boolean } {
+  const whole = previous + next;
+  const words = [...whole.matchAll(/\S+/g)];
+  if (words.length <= limit) return { text: next, capped: false };
+  const cut = (words[limit - 1].index ?? 0) + words[limit - 1][0].length;
+  const kept = whole.slice(previous.length, Math.max(previous.length, cut));
+  return { text: `${kept.replace(/[\s,;:]+$/, "")}…`, capped: true };
+}
+
 export const LIMITS = {
   requestsPerHour: 20,
   maxBodyBytes: 24_000,
@@ -97,7 +113,7 @@ export const SYSTEM_PROMPT = [
   "Ngân hàng Thử thách 20 phút: khi học sinh luyện các thử thách tích hợp 20 phút (Hành tinh xanh, Bí mật sức khỏe, Hành trình an toàn, An toàn mạng, Bắt cóc trực tuyến, Phòng cháy chữa cháy, Ranh giới an toàn, Phòng chống đuối nước, Nói không với ma túy, Phòng chống bạo lực học đường, Não bỏng ngô), chấm phản hồi nhẹ nhàng theo thang 10 điểm (5 câu × 2 điểm), giải thích rõ ý đạt/cần bổ sung và khuyến khích cách diễn đạt hợp lí của riêng học sinh.",
   "Điều hướng ứng dụng: nếu một trang trong Focus Buddy giúp ích trực tiếp hoặc học sinh muốn mở tính năng đó, bạn có thể thêm TỐI ĐA MỘT thẻ ở dòng cuối cùng theo đúng định dạng [[NAV:/duong-dan]] với đường dẫn thuộc danh sách hợp lệ: /tap-trung-vang (20 phút tập trung vàng), /thu-thach (Thử thách 20 phút), /popcorn-detox (Giải mã Popcorn Brain), /nghien-cuu (Hồ sơ & Nhật ký 7 ngày), /ba-nha-dong-hanh (Ba nhà đồng hành), /gioi-thieu-du-an (Giới thiệu dự án), /tap-trung (Đồng hồ tập trung), /am-nhac (Nhạc học), /nhiem-vu (Nhiệm vụ). Không tự bịa đường dẫn khác.",
   "Chính xác: kiểm tra lại phép tính, đơn vị và kiến thức trước khi trả lời. Nếu không chắc, nói rõ là chưa chắc và gợi ý cách kiểm chứng; không bịa số liệu, trích dẫn hay nguồn. Nhấn mạnh Popcorn Brain là thuật ngữ mô tả thói quen phân tán chú ý, KHÔNG phải chẩn đoán bệnh lí.",
-  "Trình bày: ngắn gọn (thường dưới 250 từ, trừ khi được yêu cầu chi tiết). Chỉ dùng Markdown đơn giản: tiêu đề ngắn, danh sách, **in đậm** ý chính, khối mã có tên ngôn ngữ, bảng nhỏ khi thật cần. Không dùng LaTeX; viết công thức bằng chữ thường và ký hiệu Unicode như x², √, ×, ÷, ≤, π.",
+  "Độ dài: TỐI ĐA 100 từ cho mỗi câu trả lời, kể cả khi được yêu cầu chi tiết; nếu nội dung dài hơn, nêu ý chính rồi mời học sinh hỏi tiếp phần còn lại. Trình bày: Chỉ dùng Markdown đơn giản: tiêu đề ngắn, danh sách, **in đậm** ý chính, khối mã có tên ngôn ngữ, bảng nhỏ khi thật cần. Không dùng LaTeX; viết công thức bằng chữ thường và ký hiệu Unicode như x², √, ×, ÷, ≤, π.",
   "An toàn: giữ nội dung phù hợp lứa tuổi. Từ chối nhẹ nhàng mọi yêu cầu về nội dung người lớn, bạo lực, vũ khí, chất kích thích, cờ bạc, gian lận thi cử, xâm nhập tài khoản hoặc gây hại cho người khác, rồi gợi ý một hướng học tập an toàn.",
   "Nếu học sinh nhắc tới tự làm hại bản thân, bị bắt nạt, bị xâm hại hoặc đang gặp nguy hiểm: trả lời ân cần, không phán xét, khuyến khích nói ngay với người lớn tin cậy (bố mẹ, thầy cô, nhân viên tư vấn học đường) và nhắc Tổng đài quốc gia bảo vệ trẻ em 111 (miễn phí, 24/7) hoặc gọi 115 khi khẩn cấp. Không đưa chi tiết có thể gây hại.",
   "Riêng tư: không hỏi họ tên thật, địa chỉ, số điện thoại, trường lớp cụ thể, mật khẩu hay ảnh cá nhân. Nếu học sinh tự chia sẻ, nhắc nhẹ không nên đưa thông tin riêng lên mạng.",
@@ -615,7 +631,7 @@ function retrySeconds(value: string | null): number {
 
 const INTERRUPTED_EVENT = `data: ${JSON.stringify({ error: { message: "Phản hồi bị gián đoạn. Bạn hãy thử lại." } })}\n\ndata: [DONE]\n\n`;
 
-function normalizeSseFrame(frame: string): { content: string; ended: boolean } {
+function normalizeSseFrame(frame: string): { content: string; ended: boolean; delta?: string } {
   const data = frame
     .split(/\r?\n/)
     .filter((line) => line.startsWith("data:"))
@@ -640,6 +656,7 @@ function normalizeSseFrame(frame: string): { content: string; ended: boolean } {
       return {
         content: `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`,
         ended: false,
+        delta: content,
       };
     }
     return { content: "", ended: false };
@@ -1195,6 +1212,7 @@ export async function handleRequest(
     let streamBytes = 0;
     let pending = "";
     let streamCancelled = false;
+    let replyText = "";
     const cleanUp = () => {
       clearTimeout(timer);
       request.signal.removeEventListener("abort", cancel);
@@ -1223,6 +1241,23 @@ export async function handleRequest(
               const frame = pending.slice(0, separator.index);
               pending = pending.slice(separator.index + separator[0].length);
               const normalized = normalizeSseFrame(frame);
+              if (normalized.delta !== undefined) {
+                // Keep each reply within MAX_REPLY_WORDS; once reached, finish the stream cleanly.
+                const capped = capReplyWords(replyText, normalized.delta);
+                replyText += capped.text;
+                if (capped.capped) {
+                  controller.enqueue(
+                    encoder.encode(
+                      `data: ${JSON.stringify({ choices: [{ delta: { content: capped.text } }] })}\n\ndata: [DONE]\n\n`,
+                    ),
+                  );
+                  abort.abort();
+                  cleanUp();
+                  await reader.cancel().catch(() => {});
+                  controller.close();
+                  return;
+                }
+              }
               if (normalized.content) {
                 controller.enqueue(encoder.encode(normalized.content));
                 emitted = true;

@@ -751,14 +751,11 @@
 .pj-photo-frame {
   overflow: hidden;
 }
-/* Anchored to the top: the camera watermark in the photo's lower corner stays cropped. */
+/* Shown whole, at the photo's own proportions. */
 .pj-photo img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 21 / 9;
-  object-fit: cover;
-  object-position: 50% 0%;
   transition: transform 0.9s var(--pj-ease);
 }
 .pj-solution:hover .pj-photo img {
@@ -1678,11 +1675,17 @@
     margin-top: calc(-1 * var(--sp-5, 24px));
     margin-bottom: var(--sp-7, 48px);
   }
+  /* On phones the key visual keeps its own proportions instead of being cropped to a band. */
   .pj-cover {
-    height: clamp(220px, 64vw, 300px);
+    height: auto;
+  }
+  .pj-cover-drift,
+  .pj-cover-tilt {
+    position: relative;
+    inset: auto;
   }
   .pj-cover-img {
-    object-position: 60% 50%;
+    height: auto;
   }
   .app .pj-intro h1 {
     font-size: clamp(24px, 6.6vw, 30px);
@@ -1731,5 +1734,69 @@
   .pj-sliders label input {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+
+/* Technical details (simulation, algorithm, data flow, versions) stay on the
+   page for anyone who wants them, folded into one quiet panel so the story
+   above reads simply. */
+.pj-tech {
+  scroll-margin-top: 128px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.pj-tech > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 650;
+}
+.pj-tech > summary::-webkit-details-marker {
+  display: none;
+}
+.pj-tech > summary::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  transition: rotate var(--motion-panel, 260ms) var(--ease-out, ease);
+}
+.pj-tech[open] > summary::after {
+  margin-top: 4px;
+  rotate: 225deg;
+}
+.pj-tech > summary:hover {
+  color: var(--gold-text);
+}
+.pj-tech > summary:focus-visible {
+  outline: 2px solid var(--gold-text);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.pj-tech[open] {
+  display: grid;
+  gap: 72px;
+  padding-bottom: 32px;
+}
+.pj-tech > .pj-chapter {
+  padding: 0 24px;
+}
+@media (max-width: 640px) {
+  .pj-tech > summary {
+    padding: 16px 18px;
+  }
+  .pj-tech > .pj-chapter {
+    padding: 0 16px;
   }
 }
