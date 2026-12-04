@@ -70,32 +70,33 @@ export function palette(id: string, accent: number | null = null) {
   if (accent === null && id === "charcoal") return { ...RESEARCH_DARK };
   const [key, , h, dark] =
     paletteLibrary.find((t) => t[0] === id) ?? paletteLibrary[0];
-  const s = key === "minimal" || key === "charcoal" ? 9 : 35;
+  const s = key === "minimal" || key === "charcoal" ? 9 : 34;
+  const neutralSat = key === "minimal" || key === "charcoal" ? 5 : 10;
   const color = (sat: number, light: number, hue = h as number) =>
-    `hsl(${hue} ${sat}% ${light}%)`;
-  const highlight = color(48, dark ? 76 : 32, accent ?? h);
+    `hsl(${hue} ${Math.round(sat)}% ${light}%)`;
+  const highlight = color(44, dark ? 76 : 30, accent ?? h);
   const studyAccent = color(
-    accent === null ? s + 5 : 46,
-    dark ? 35 : 32,
+    accent === null ? Math.min(44, s + 8) : 44,
+    dark ? 34 : 24,
     accent ?? h,
   );
   return {
-    "--study-ink": color(s, dark ? 88 : 21),
+    "--study-ink": color(Math.min(26, s), dark ? 92 : 16),
     "--study-accent": studyAccent,
     // Text and icons drawn in the accent colour. Light themes use the accent itself; dark themes
-    // use the light highlight tint, because the 35 % accent is a fill shade that sits too close
+    // use the light highlight tint, because the 34 % accent is a fill shade that sits too close
     // to the dark surfaces to read as text.
     "--study-accent-text": dark ? highlight : studyAccent,
-    "--study-pale": color(s, dark ? 18 : 95),
-    "--study-mid": color(s + 3, dark ? 24 : 86),
-    "--study-line": color(s / 1.8, dark ? 33 : 83),
-    "--study-paper": color(s / 1.7, dark ? 10 : 97),
-    "--study-card": color(s / 1.6, dark ? 14 : 99),
-    "--panel": color(s / 1.6, dark ? 14 : 99),
-    "--raised": color(s / 1.7, dark ? 19 : 96),
-    "--text": color(s / 1.5, dark ? 91 : 18),
-    "--subtext": color(s / 2, dark ? 77 : 33),
-    "--quiet": color(s / 2, dark ? 72 : 39),
+    "--study-pale": color(neutralSat + 4, dark ? 15 : 94),
+    "--study-mid": color(neutralSat + 8, dark ? 21 : 88),
+    "--study-line": color(neutralSat, dark ? 24 : 85),
+    "--study-paper": color(neutralSat, dark ? 8 : 96),
+    "--study-card": color(Math.max(4, neutralSat - 4), dark ? 12 : 99),
+    "--panel": color(Math.max(4, neutralSat - 4), dark ? 12 : 99),
+    "--raised": color(neutralSat, dark ? 15 : 95),
+    "--text": color(neutralSat, dark ? 92 : 14),
+    "--subtext": color(neutralSat, dark ? 72 : 36),
+    "--quiet": color(neutralSat, dark ? 62 : 46),
     "--highlight": highlight,
   };
 }

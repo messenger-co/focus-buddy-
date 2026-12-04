@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ANIMAL_CROSSING_SAMPLE_PATHS,
   BuddyBlipSynth,
   EXPRESSION_AUDIO_PROFILES,
   MIN_BLIP_GAP_MS,
+  StreamingTextBlipSync,
   analyzeCharPhonetics,
   buildSpeechPlan,
   consonantClassOf,
+  extractVoicedSlices,
   syllableOnsets,
   type SpeechStep,
 } from "./blipAudio";
@@ -316,4 +319,93 @@ describe("Buddy 2.0 Web Audio dialogue blips (zero TTS)", () => {
     expect(speakSpy).not.toHaveBeenCalled();
     synth.dispose();
   });
+
+  it("extracts voiced syllable grains from Animal Crossing PCM and plays short synced grains instead of continuous audio", () => {
+    expect(ANIMAL_CROSSING_SAMPLE_PATHS).toHaveLength(2);
+    // Build a synthetic 0.6s PCM buffer: two voiced syllables separated by silence.
+    const sr = 16000;
+    const pcm = new Float32Array(Math.round(sr * 0.6));
+    for (let i = Math.round(sr * 0.05); i < Math.round(sr * 0.18); i++) {
+      pcm[i] = 0.6 * Math.sin((2 * Math.PI * 440 * i) / sr);
+    }
+    for (let i = Math.round(sr * 0.30); i < Math.round(sr * 0.52); i++) {
+      pcm[i] = 0.5 * Math.sin((2 * Math.PI * 880 * i) / sr);
+    }
+    const slices = extractVoicedSlices(pcm, sr);
+    expect(slices.length).toBeGreaterThanOrEqual(3);
+    for (const s of slices) {
+      expect(s.durationSec).toBeGreaterThanOrEqual(0.05);
+      expect(s.durationSec).toBeLessThanOrEqual(0.115);
+      // Silent gap (0.19s..0.29s) must never be included as a grain start.
+      expect(s.startSec < 0.19 || s.startSec >= 0.29).toBe(true);
+    }
+
+    const { fakeCtx, advanceTime } = installFakeAudioContext();
+    const synth = new BuddyBlipSynth();
+    synth.unlock();
+    const loaded = synth.loadSampleBuffers([
+      { sampleRate: sr, getChannelData: () => pcm } as unknown as AudioBuffer,
+    ]);
+    expect(loaded).toBe(slices.length);
+    expect(synth.samplesReady).toBe(true);
+
+    expect(synth.playBlip("happy", "i", 1.05, { spanMs: 80 })).toBe(true);
+    expect(fakeCtx.createBufferSource).toHaveBeenCalledTimes(1);
+    const firstSource = fakeCtx.createBufferSource.mock.results[0].value;
+    // Must pass (when, offset, shortDuration) — never full unclipped buffer playback!
+    const [, startOffset, playDur] = firstSource.start.mock.calls[0];
+    expect(startOffset).toBeGreaterThanOrEqual(0);
+    expect(playDur).toBeLessThanOrEqual(0.13);
+
+    advanceTime(0.09);
+    expect(synth.playBlip("normal", "o", 0.96, { spanMs: 75 })).toBe(true);
+    expect(fakeCtx.createBufferSource).toHaveBeenCalledTimes(2);
+    synth.dispose();
+  });
+
+  it("syncs StreamingTextBlipSync strictly to incoming text and pauses immediately when text stops appearing", () => {
+    vi.useFakeTimers();
+    try {
+      const { advanceTime } = installFakeAudioContext();
+      const synth = new BuddyBlipSynth();
+      synth.unlock();
+      const sync = new StreamingTextBlipSync(synth, "normal");
+
+      expect(sync.isSpeaking).toBe(false);
+      sync.feed("Chào");
+      expect(sync.isSpeaking).toBe(true);
+      const afterFirst = synth.emittedBlips;
+      expect(afterFirst).toBe(1);
+
+      // Drain remaining characters of "Chào" -> text stops -> MUST pause automatically!
+      advanceTime(0.1);
+      vi.advanceTimersByTime(250);
+      expect(sync.isSpeaking).toBe(false);
+      const duringPause = synth.emittedBlips;
+
+      // Stay silent during a 600ms streaming stall (no new text arriving)
+      advanceTime(0.6);
+      vi.advanceTimersByTime(600);
+      expect(synth.emittedBlips).toBe(duringPause);
+      expect(sync.isSpeaking).toBe(false);
+
+      // Punctuation alone emits zero blips
+      sync.feed("... ");
+      vi.advanceTimersByTime(300);
+      expect(synth.emittedBlips).toBe(duringPause);
+
+      // New text arrives -> resumes speaking in sync!
+      advanceTime(0.1);
+      sync.feed("bạn!");
+      expect(synth.emittedBlips).toBeGreaterThan(duringPause);
+
+      sync.stop();
+      expect(sync.isSpeaking).toBe(false);
+      expect(sync.pendingLength).toBe(0);
+      synth.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
+

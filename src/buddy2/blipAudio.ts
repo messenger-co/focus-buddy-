@@ -589,9 +589,160 @@ const VOWEL_GAIN: Record<VowelClass, number> = { a: 1, e: 1.27, i: 0.81, o: 1.24
 /** Peak level of one blip (tuned for about -13 dBFS peaks at volume 0.65). */
 const BLIP_LEVEL = 0.5;
 
+/** Real Animal Crossing voice sample banks shipped in /public/assets/aistudio/. */
+export const ANIMAL_CROSSING_SAMPLE_PATHS = [
+  "assets/aistudio/animal-crossing-isabelle-voice-clips-no-background-music-youtubemp3free_750820b8.mp3",
+  "assets/aistudio/animal_crossing_a8a01859.mp3",
+] as const;
+
+export interface VoicedSampleSlice {
+  startSec: number;
+  durationSec: number;
+  peak: number;
+  /** Rough spectral brightness in [0, 1] from zero-crossing rate. */
+  brightness: number;
+}
+
+interface SampleGrain extends VoicedSampleSlice {
+  buffer: AudioBuffer;
+}
+
+/**
+ * Pure PCM analyzer: extracts short, clean voiced syllable grains (55–105 ms)
+ * from an Animal Crossing audio buffer, skipping silent gaps and cutting at
+ * low-energy valleys so every text-synced blip sounds crisp with zero clicks.
+ */
+export function extractVoicedSlices(
+  samples: Float32Array,
+  sampleRate: number,
+  options: { minMs?: number; maxMs?: number; targetMs?: number } = {},
+): VoicedSampleSlice[] {
+  if (!samples.length || !Number.isFinite(sampleRate) || sampleRate <= 0) return [];
+  const minMs = options.minMs ?? 55;
+  const maxMs = options.maxMs ?? 105;
+  const targetMs = options.targetMs ?? 78;
+  const frameLen = Math.max(1, Math.round(sampleRate * 0.01)); // 10 ms analysis hop
+  const frameCount = Math.floor(samples.length / frameLen);
+  if (frameCount === 0) return [];
+
+  const rms = new Float32Array(frameCount);
+  let maxRms = 0;
+  for (let f = 0; f < frameCount; f++) {
+    let sum = 0;
+    const base = f * frameLen;
+    for (let i = 0; i < frameLen; i++) {
+      const v = samples[base + i];
+      sum += v * v;
+    }
+    const r = Math.sqrt(sum / frameLen);
+    rms[f] = r;
+    if (r > maxRms) maxRms = r;
+  }
+  if (maxRms < 0.01) return [];
+
+  const threshold = Math.max(0.018, maxRms * 0.16);
+  const spans: Array<[number, number]> = [];
+  let start = -1;
+  for (let f = 0; f < frameCount; f++) {
+    if (rms[f] >= threshold) {
+      if (start < 0) start = f;
+    } else if (start >= 0) {
+      spans.push([start, f]);
+      start = -1;
+    }
+  }
+  if (start >= 0) spans.push([start, frameCount]);
+
+  const minFrames = Math.max(2, Math.round(minMs / 10));
+  const maxFrames = Math.max(minFrames + 1, Math.round(maxMs / 10));
+  const targetFrames = Math.max(minFrames, Math.min(maxFrames, Math.round(targetMs / 10)));
+
+  const rawSlices: Array<{ startSec: number; durationSec: number; peak: number; zcr: number }> = [];
+  const pushSlice = (sFrame: number, eFrame: number) => {
+    if (eFrame - sFrame < minFrames) return;
+    const sIdx = sFrame * frameLen;
+    const eIdx = Math.min(samples.length, eFrame * frameLen);
+    let peak = 0;
+    let crossings = 0;
+    let prev = samples[sIdx] ?? 0;
+    for (let i = sIdx; i < eIdx; i++) {
+      const v = samples[i];
+      const a = Math.abs(v);
+      if (a > peak) peak = a;
+      if ((v >= 0 && prev < 0) || (v < 0 && prev >= 0)) crossings++;
+      prev = v;
+    }
+    if (peak < 0.02) return;
+    const durSec = (eIdx - sIdx) / sampleRate;
+    const zcr = crossings / Math.max(1, eIdx - sIdx);
+    rawSlices.push({
+      startSec: sIdx / sampleRate,
+      durationSec: durSec,
+      peak,
+      zcr,
+    });
+  };
+
+  for (const [s, e] of spans) {
+    const len = e - s;
+    if (len < minFrames) continue;
+    if (len <= maxFrames) {
+      pushSlice(s, e);
+      continue;
+    }
+    // Split long voiced passages into syllable-sized grains at local RMS valleys.
+    let cursor = s;
+    while (e - cursor >= minFrames) {
+      if (e - cursor <= maxFrames) {
+        pushSlice(cursor, e);
+        break;
+      }
+      const ideal = cursor + targetFrames;
+      const lo = Math.max(cursor + minFrames, ideal - 2);
+      const hi = Math.min(e - minFrames, cursor + maxFrames);
+      let cut = Math.min(ideal, hi);
+      let bestEnergy = Infinity;
+      for (let f = lo; f <= hi; f++) {
+        if (rms[f] < bestEnergy) {
+          bestEnergy = rms[f];
+          cut = f;
+        }
+      }
+      pushSlice(cursor, cut);
+      cursor = cut;
+    }
+  }
+
+  if (rawSlices.length === 0) return [];
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const s of rawSlices) {
+    if (s.zcr < minZ) minZ = s.zcr;
+    if (s.zcr > maxZ) maxZ = s.zcr;
+  }
+  const spanZ = Math.max(1e-6, maxZ - minZ);
+  return rawSlices.map((s) => ({
+    startSec: s.startSec,
+    durationSec: s.durationSec,
+    peak: s.peak,
+    brightness: Math.max(0, Math.min(1, (s.zcr - minZ) / spanZ)),
+  }));
+}
+
+function resolvePublicAssetUrl(relativePath: string): string {
+  const base =
+    (typeof import.meta !== "undefined" &&
+      (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL) ||
+    "/";
+  const normalizedBase = base.endsWith("/") ? base : `${base}/`;
+  return `${normalizedBase}${relativePath.replace(/^\/+/, "")}`;
+}
+
 /**
  * Reusable Web Audio dialogue synthesizer.
- * Zero external files, zero TTS APIs, a single shared AudioContext.
+ * Uses sliced Animal Crossing Animalese sample grains synced per syllable
+ * (falling back seamlessly to the formant synth when samples are not loaded).
+ * Zero TTS APIs, a single shared AudioContext.
  */
 export class BuddyBlipSynth {
   private ctx: AudioContext | null = null;
@@ -607,6 +758,10 @@ export class BuddyBlipSynth {
   private engine: VoiceEngine = "legato";
   private tuning: VoiceTuning = { ...DEFAULT_VOICE_TUNING };
   private random: () => number = Math.random;
+  private useSamples = true;
+  private sampleGrains: SampleGrain[] = [];
+  private sampleLoadPromise: Promise<number> | null = null;
+  private sampleCursor = 0;
   /** End of the last legato syllable, so the next one can continue its pitch and vowel. */
   private lastVoice: {
     ctx: BaseAudioContext;
@@ -617,6 +772,18 @@ export class BuddyBlipSynth {
 
   get voiceEngine(): VoiceEngine {
     return this.engine;
+  }
+
+  get samplesReady(): boolean {
+    return this.sampleGrains.length > 0;
+  }
+
+  get sampleGrainCount(): number {
+    return this.sampleGrains.length;
+  }
+
+  setUseSamples(enabled: boolean): void {
+    this.useSamples = enabled;
   }
 
   setEngine(engine: VoiceEngine): void {
@@ -671,10 +838,68 @@ export class BuddyBlipSynth {
       if (this.ctx.state === "suspended") {
         void this.ctx.resume().catch(() => {});
       }
+      if (this.useSamples && !this.samplesReady) {
+        void this.preloadAnimalCrossingSamples();
+      }
       return true;
     } catch {
       return false;
     }
+  }
+
+  /** Extracts voiced syllable grains from pre-decoded AudioBuffers (also used by unit tests). */
+  loadSampleBuffers(buffers: readonly AudioBuffer[]): number {
+    const grains: SampleGrain[] = [];
+    for (const buffer of buffers) {
+      if (!buffer || typeof buffer.getChannelData !== "function") continue;
+      const samples = buffer.getChannelData(0);
+      const slices = extractVoicedSlices(samples, buffer.sampleRate || 44100);
+      for (const slice of slices) {
+        grains.push({ ...slice, buffer });
+      }
+    }
+    // Sort by brightness so vowel classes map cleanly to warmer vs. brighter Animalese grains.
+    grains.sort((a, b) => a.brightness - b.brightness);
+    this.sampleGrains = grains;
+    return grains.length;
+  }
+
+  /** Asynchronously fetches & decodes the bundled Animal Crossing voice clips into syllable grains. */
+  preloadAnimalCrossingSamples(fetcher: typeof fetch | undefined = typeof fetch === "function" ? fetch : undefined): Promise<number> {
+    if (this.sampleGrains.length > 0) return Promise.resolve(this.sampleGrains.length);
+    if (this.sampleLoadPromise) return this.sampleLoadPromise;
+    const ctx = this.ctx;
+    if (!ctx || typeof ctx.decodeAudioData !== "function" || !fetcher) {
+      return Promise.resolve(0);
+    }
+
+    const load = (async () => {
+      const decoded: AudioBuffer[] = [];
+      for (const relPath of ANIMAL_CROSSING_SAMPLE_PATHS) {
+        try {
+          const url = resolvePublicAssetUrl(relPath);
+          const res = await fetcher(url);
+          if (!res.ok) continue;
+          const arr = await res.arrayBuffer();
+          if (!arr.byteLength) continue;
+          const buf = await ctx.decodeAudioData(arr.slice(0));
+          decoded.push(buf);
+        } catch {
+          /* ignore individual asset load/decode failure; synth fallback stays active */
+        }
+      }
+      if (decoded.length > 0) {
+        return this.loadSampleBuffers(decoded);
+      }
+      return 0;
+    })().finally(() => {
+      if (this.sampleGrains.length === 0) {
+        this.sampleLoadPromise = null;
+      }
+    });
+
+    this.sampleLoadPromise = load;
+    return load;
   }
 
   private readyContext(): BaseAudioContext | null {
@@ -990,6 +1215,84 @@ export class BuddyBlipSynth {
     this.track([src, filter, env], src);
   }
 
+  /**
+   * Plays ONE short Animal Crossing syllable grain (55–110 ms) synced to a single
+   * text reveal step. Never loops or plays a full recording—so any pause in text
+   * output produces an immediate, natural silence.
+   */
+  private playSampleGrain(
+    ctx: BaseAudioContext,
+    now: number,
+    profile: BlipProfile,
+    vowel: VowelClass,
+    pitchRatio: number,
+    options: BlipOptions,
+  ): void {
+    const total = this.sampleGrains.length;
+    if (total === 0) return;
+
+    // Pick a brightness-matched slice bucket per vowel so speech sounds lively and natural.
+    let lo = 0;
+    let hi = total;
+    if (total >= 6) {
+      const third = Math.floor(total / 3);
+      if (vowel === "o" || vowel === "u") {
+        lo = 0;
+        hi = Math.max(2, third + 1);
+      } else if (vowel === "i" || vowel === "e") {
+        lo = Math.max(0, total - third - 1);
+        hi = total;
+      } else {
+        lo = Math.max(0, Math.floor(total * 0.2));
+        hi = Math.min(total, Math.ceil(total * 0.85));
+      }
+    }
+    const bucketLen = Math.max(1, hi - lo);
+    const step = (this.sampleCursor % 2 === 0 ? 1 : 3);
+    this.sampleCursor = (this.sampleCursor + step) % Math.max(1, total);
+    const grain = this.sampleGrains[lo + (this.sampleCursor % bucketLen)];
+
+    // Hard-cap duration to a single syllable slot so silence starts immediately when text pauses.
+    const slotSec = (options.spanMs ?? profile.durationMs * 1.15) / 1000;
+    const dur = Math.max(0.052, Math.min(0.115, Math.min(grain.durationSec, Math.max(0.068, slotSec * 0.92))));
+
+    const moodRate = Math.max(0.86, Math.min(1.18, profile.baseHz / 370));
+    const startRate = Math.max(
+      0.82,
+      Math.min(1.28, (0.96 + (pitchRatio - 1) * 0.5) * moodRate * this.tuning.pitch),
+    );
+    const glide = (options.glide ?? 1) * (profile.pitchGlideRatio ?? 1);
+    const endRate = Math.max(0.78, Math.min(1.34, startRate * (0.6 + 0.4 * glide)));
+
+    const src = ctx.createBufferSource();
+    src.buffer = grain.buffer;
+    if (src.playbackRate) {
+      src.playbackRate.setValueAtTime(startRate, now);
+      if (Math.abs(endRate - startRate) > 0.015 && typeof src.playbackRate.exponentialRampToValueAtTime === "function") {
+        src.playbackRate.exponentialRampToValueAtTime(endRate, now + dur);
+      }
+    }
+
+    const env = ctx.createGain();
+    const norm = grain.peak > 0.015 ? Math.min(1.35, 0.55 / grain.peak) : 1;
+    const peakGain = Math.max(
+      0.0002,
+      Math.min(0.85, 0.5 * norm * this.volume * profile.gainScale * (options.accent ?? 1)),
+    );
+    const attack = Math.min(0.007, dur * 0.16);
+    const releaseStart = Math.max(now + attack + 0.01, now + dur - 0.015);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(peakGain, now + attack);
+    env.gain.setValueAtTime(peakGain, releaseStart);
+    env.gain.linearRampToValueAtTime(0.0001, now + dur);
+
+    src.connect(env);
+    env.connect(this.busInput(ctx));
+    src.start(now, grain.startSec, dur + 0.01);
+    src.stop(now + dur + 0.015);
+    this.track([src, env], src);
+  }
+
   /** Plays one syllable blip for the given mood. Returns false when nothing was played. */
   playBlip(
     expression: BuddyExpression,
@@ -1008,6 +1311,11 @@ export class BuddyBlipSynth {
     this.lastBlipTime = now;
 
     try {
+      if (!this.offline && this.useSamples && this.sampleGrains.length > 0 && !profile.muffled) {
+        this.playSampleGrain(ctx, now, profile, vowel, pitchRatio, options);
+        this.blipCount++;
+        return true;
+      }
       if (this.engine === "legato" && !profile.muffled) {
         this.legato(ctx, now, profile, vowel, pitchRatio, options);
         this.blipCount++;
@@ -1196,6 +1504,129 @@ export class BuddyBlipSynth {
 }
 
 export const buddyBlipSynth = new BuddyBlipSynth();
+
+const MARKDOWN_SYNTAX_RE = /[*#`_~|>[\]()]/;
+
+/**
+ * Text-output-synchronized Animalese audio driver for streaming or typewriter
+ * assistant replies. Plays short Animalese syllable grains ONLY while new
+ * visible text is arriving, and pauses IMMEDIATELY whenever text stops appearing
+ * (whitespace, punctuation, streaming stalls, completion, or mute).
+ */
+export class StreamingTextBlipSync {
+  private synth: BuddyBlipSynth;
+  private expression: BuddyExpression;
+  private queue: string[] = [];
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private inWord = false;
+  private charsSinceBlip = 0;
+  private speaking = false;
+
+  constructor(synth: BuddyBlipSynth = buddyBlipSynth, expression: BuddyExpression = "normal") {
+    this.synth = synth;
+    this.expression = expression;
+  }
+
+  get isSpeaking(): boolean {
+    return this.speaking;
+  }
+
+  get pendingLength(): number {
+    return this.queue.length;
+  }
+
+  setExpression(expression: BuddyExpression): void {
+    this.expression = expression;
+  }
+
+  /** Feed newly appeared assistant text delta; resumes blips strictly for that new text. */
+  feed(delta: string): void {
+    if (!delta) return;
+    const chars = Array.from(delta.normalize("NFC"));
+    // Keep queue bounded so bursts never trail far behind visible text.
+    if (this.queue.length > 96) {
+      this.queue = this.queue.slice(-48);
+    }
+    this.queue.push(...chars);
+    if (!this.timer) {
+      this.speaking = true;
+      this.step();
+    }
+  }
+
+  /** Immediately halts playback and clears queued text (used on stop, mute, or unmount). */
+  stop(): void {
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    this.queue = [];
+    this.inWord = false;
+    this.charsSinceBlip = 0;
+    this.speaking = false;
+    this.synth.stopAll();
+  }
+
+  private step(): void {
+    this.timer = null;
+    while (this.queue.length > 0) {
+      const ch = this.queue.shift()!;
+      if (MARKDOWN_SYNTAX_RE.test(ch)) {
+        continue;
+      }
+      const p = analyzeCharPhonetics(ch);
+      if (p.isWhitespace) {
+        this.inWord = false;
+        this.charsSinceBlip = 0;
+        // Brief silent gap between words — pause cleanly if queue is now empty.
+        if (this.queue.length > 0) {
+          this.timer = setTimeout(() => this.step(), 32);
+        } else {
+          this.speaking = false;
+        }
+        return;
+      }
+      if (p.isPunctuation) {
+        this.inWord = false;
+        this.charsSinceBlip = 0;
+        let pauseMs = /[.!?…\n]/.test(ch) ? 150 : 85;
+        // Collapse repeated punctuation (e.g. "...") and trailing spaces into one clean pause.
+        while (this.queue.length > 0) {
+          const next = analyzeCharPhonetics(this.queue[0]);
+          if (next.isPunctuation || next.isWhitespace) {
+            if (/[.!?…\n]/.test(this.queue[0])) pauseMs = 150;
+            this.queue.shift();
+          } else {
+            break;
+          }
+        }
+        if (this.queue.length > 0) {
+          this.timer = setTimeout(() => this.step(), pauseMs);
+        } else {
+          this.speaking = false;
+        }
+        return;
+      }
+
+      // Emit one Animalese grain at word onset or every ~4 letters inside long words.
+      const shouldBlip = !this.inWord || this.charsSinceBlip >= 4;
+      this.inWord = true;
+      if (shouldBlip) {
+        this.charsSinceBlip = 0;
+        const pitchRatio = Math.max(0.86, Math.min(1.18, p.toneFactor));
+        this.synth.playBlip(this.expression, p.vowel, pitchRatio, {
+          spanMs: 82,
+          phraseEnd: this.queue.length === 0,
+        });
+        this.timer = setTimeout(() => this.step(), 78);
+        return;
+      }
+      this.charsSinceBlip++;
+    }
+    // Queue exhausted -> text stopped appearing -> pause immediately!
+    this.speaking = false;
+  }
+}
 
 /** Small seeded random generator, so offline renders are repeatable. */
 export function seededRandom(seed: number): () => number {

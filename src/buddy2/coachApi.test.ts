@@ -428,5 +428,16 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(
       offlineCoachReply("Bị sao nhãng điện thoại", false, "journal=12 logs, 10 distracted study notes").message,
     ).toContain("Nhật ký");
+
+    // Subject-specific focus question ("how to focus when studying literature") gets tailored Literature advice.
+    const lit = offlineCoachReply("how to focus when studying literature", true, "page=/");
+    expect(lit.message.toLowerCase()).toMatch(/literature|pencil|outline/);
+    expect(lit.message.split(/\s+/).length).toBeLessThan(30);
+    expect(lit.action?.route).toBe("/tap-trung-vang");
+
+    // Direct navigation requests point to the exact allowlisted page.
+    const nav = offlineCoachReply("Mở trang giải mã popcorn brain", false, "page=/");
+    expect(nav.action?.route).toBe("/popcorn-detox");
+    expect(nav.animation).toBe("pointing");
   });
 });

@@ -81,7 +81,9 @@ function createSupabaseAiProxyRouter() {
       return;
     }
     const controller = new AbortController();
-    req.on("close", () => controller.abort());
+    res.on("close", () => {
+      if (!res.writableEnded) controller.abort();
+    });
     try {
       const upstream = await fetch(`${supaOrigin}/functions/v1/chat`, {
         method: "POST",
@@ -147,7 +149,9 @@ function createSupabaseAiProxyRouter() {
     }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 14_000);
-    req.on("close", () => controller.abort());
+    res.on("close", () => {
+      if (!res.writableEnded) controller.abort();
+    });
     try {
       const upstream = await fetch(`${supaOrigin}/functions/v1/chat/buddy`, {
         method: "POST",

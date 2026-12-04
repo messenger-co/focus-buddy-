@@ -24,15 +24,15 @@ import {
 } from "./stateMachine";
 import type { LocalCoachingAction } from "./contextEvents";
 import { betaForPath, readBeta } from "../foundation/beta";
+import {
+  ALLOWLISTED_ASSISTANT_ROUTES,
+  detectDirectNavigationIntent,
+  matchChallengeBank,
+  matchStudyQuestion,
+} from "./questionBank";
 
-/** The pages the coach may send a student to (the routes its instructions list). */
-const COACH_ROUTES = new Set([
-  "/tap-trung-vang",
-  "/tap-trung",
-  "/am-nhac",
-  "/nghien-cuu",
-  "/nhiem-vu",
-]);
+/** The pages the coach may send a student to (strictly allowlisted internal routes). */
+const COACH_ROUTES = ALLOWLISTED_ASSISTANT_ROUTES;
 /** Where an action kind goes when the model names no usable page. */
 const KIND_ROUTE: Partial<Record<NonNullable<LocalCoachingAction["kind"]>, string>> = {
   "start-golden": "/tap-trung-vang",
@@ -452,6 +452,71 @@ export function offlineCoachReply(
     /distracted study notes/i.test(contextSummary) &&
     !/(^|[^0-9])0 distracted study notes/i.test(contextSummary);
 
+  // 1. Explicit navigation requests ("mở trang giải mã popcorn brain", "open 20-min challenges", etc.)
+  const navMatch = detectDirectNavigationIntent(question, english, page);
+  if (navMatch) {
+    return {
+      expression: "happy",
+      animation: "pointing",
+      message: clampShortCoachMessage(navMatch.shortMessage, 29),
+      action: offer({
+        label: english ? navMatch.destination.labelEn : navMatch.destination.labelVi,
+        route: navMatch.destination.route,
+        kind: navMatch.destination.kind,
+      }),
+      source: "fallback",
+    };
+  }
+
+  // 2. Integrated 20-Minute Challenges from the project's question bank (CAU_HOI_CHATBOT)
+  const challengeMatch = matchChallengeBank(question);
+  if (challengeMatch) {
+    const ch = challengeMatch.challenge;
+    const msg = challengeMatch.wantsRubric
+      ? english
+        ? `Open the main AI Assistant for the full 10-point answer key to ${ch.titleEn}!`
+        : `Mở Trợ lý AI để xem trọn bộ đáp án & thang điểm 10 cho ${ch.title} nhé!`
+      : english
+        ? `${ch.titleEn} has 5 tasks in 20 minutes—open Challenges or AI Assistant to practice!`
+        : `${ch.title} gồm 5 nhiệm vụ trong 20 phút — mở trang Thử thách hoặc Trợ lý AI để làm ngay nhé!`;
+    return {
+      expression: "happy",
+      animation: "pointing",
+      message: clampShortCoachMessage(msg, 29),
+      action:
+        challengeMatch.wantsRubric
+          ? {
+              label: english ? "Open AI Assistant" : "Mở Trợ lý AI",
+              kind: "open-chat",
+            }
+          : offer({
+              label: english ? "Open 20-Min Challenges" : "Mở Thử thách 20 phút",
+              route: "/thu-thach",
+              kind: "navigate",
+            }),
+      source: "fallback",
+    };
+  }
+
+  // 3. Subject-specific and Popcorn Brain focus guidance (e.g. Literature, Math, English, Science, History)
+  const studyMatch = matchStudyQuestion(question, english, page);
+  if (studyMatch && !(hasDistractedJournal && studyMatch.entry.id === "cut-short-videos")) {
+    return {
+      expression: studyMatch.entry.expression,
+      animation: studyMatch.entry.animation,
+      message: clampShortCoachMessage(studyMatch.shortMessage, 29),
+      action:
+        studyMatch.route && studyMatch.actionLabel
+          ? offer({
+              label: studyMatch.actionLabel,
+              route: studyMatch.route,
+              kind: studyMatch.actionKind ?? "navigate",
+            })
+          : undefined,
+      source: "fallback",
+    };
+  }
+
   if (/(mệt|buồn ngủ|chán|lười|tired|sleepy|bored|burnout|exhausted)/i.test(q)) {
     return {
       expression: "relieved",
@@ -536,8 +601,8 @@ export function offlineCoachReply(
     expression: "curious",
     animation: "curious",
     message: english
-      ? "That one needs the AI, which isn't available right now. I can still help with distraction, tiredness or your journal."
-      : "Câu này cần AI trả lời mà lúc này AI chưa dùng được. Mình vẫn gợi ý được về sao nhãng, mệt mỏi hay nhật ký.",
+      ? "That one needs the AI, which isn't available right now. I can still help with subjects, focus habits, challenges, or navigation."
+      : "Câu này cần AI trả lời mà lúc này AI chưa dùng được. Mình vẫn gợi ý được về môn học, tập trung, thử thách hay mở trang.",
     source: "fallback",
   };
 }
@@ -889,8 +954,26 @@ export async function askBuddyCoach(
       }
 
       // A button that opens the page the student is already on would do nothing.
-      if (parsed.action?.route && parsed.action.route === pageOf(context)) {
+      const activePage = pageOf(context);
+      if (parsed.action?.route && parsed.action.route === activePage) {
         parsed.action = undefined;
+      }
+      if (!parsed.action) {
+        const directNav = detectDirectNavigationIntent(
+          question,
+          req.english,
+          activePage,
+        );
+        if (directNav && directNav.destination.route !== activePage) {
+          parsed.action = {
+            label: req.english
+              ? directNav.destination.labelEn
+              : directNav.destination.labelVi,
+            route: directNav.destination.route,
+            kind: directNav.destination.kind,
+          };
+          parsed.animation = "pointing";
+        }
       }
 
       // Both servers name the model only on text the model wrote. Their safety replies

@@ -1,0 +1,633 @@
+Câo hỏi chatbot
+Tôi đề xuất một bài tập tích hợp mang tên “THỬ THÁCH 20 PHÚT – GIẢI CỨU HÀNH TINH XANH”. Bài tập kết hợp kiến thức KHTN, KHXH và kĩ năng sống, có tình huống gần gũi, không đòi hỏi kiến thức chuyên sâu nên học sinh cả khối 6, 7, 8, 9 đều có thể thực hiện.
+Dành cho khối 6–9
+20 phút
+Green Classrooms: How K-12 Environmental Education Shapes Fu
+thinkacademy.ca
+THỬ THÁCH 20 PHÚT
+GIẢI CỨU HÀNH TINH XANH
+Một tình huống – Nhiều kiến thức – Một hành động thiết thực.
+1. Tình huống
+Sau giờ ra chơi, sân trường xuất hiện nhiều chai nhựa, túi nilon và vỏ bánh kẹo. Một số vòi nước vẫn đang chảy, trong khi thùng rác chưa được phân loại. Nhóm em được giao nhiệm vụ xây dựng kế hoạch giúp lớp học và nhà trường trở nên xanh, sạch, tiết kiệm tài nguyên hơn.
+2. Nhiệm vụ thử thách
+Hãy đọc tình huống và hoàn thành 5 nhiệm vụ sau trong 20 phút.
+Câu 1. Kiến thức KHTN
+Vì sao rác thải nhựa gây ảnh hưởng lâu dài đến môi trường? Hãy nêu hai việc làm giúp giảm lượng rác thải nhựa trong trường học.
+Câu 2. Kiến thức KHXH
+Theo em, việc giữ gìn vệ sinh trường học không chỉ là trách nhiệm của nhân viên lao công mà còn là trách nhiệm của những ai? Vì sao?
+Câu 3. Tư duy và giải quyết vấn đề
+Lớp em có 30 học sinh. Mỗi học sinh sử dụng một chai nhựa dùng một lần mỗi ngày. Nếu cả lớp giảm được một nửa số chai nhựa sử dụng trong 5 ngày học, lớp sẽ giảm được bao nhiêu chai nhựa?
+Câu 4. Kĩ năng sống
+Trên đường vào lớp, em nhìn thấy một bạn vứt vỏ bánh xuống sân trường. Em sẽ ứng xử như thế nào để vừa nhắc nhở bạn, vừa giữ được sự thân thiện?
+Câu 5. Sáng tạo và hành động
+Hãy nghĩ ra một khẩu hiệu ngắn (không quá 12 từ) để vận động các bạn cùng bảo vệ môi trường trường học.
+3. Phân bổ thời gian
+Thời gian | Nhiệm vụ
+3 phút | Đọc tình huống, xác định vấn đề
+5 phút | Trả lời câu 1 và 2
+4 phút | Giải quyết câu 3
+4 phút | Xử lí tình huống câu 4
+4 phút | Sáng tạo khẩu hiệu câu 5
+
+4. Đáp án và hướng dẫn đánh giá dành cho Chatbot
+Câu | Nội dung cần đạt | Điểm
+1 | Nêu được tác hại của rác nhựa và hai giải pháp phù hợp | 2
+2 | Nhận thức được trách nhiệm chung của học sinh, nhà trường và cộng đồng | 2
+3 | \(30 \times 5 \times 50\% = 75\) chai | 2
+4 | Biết nhắc nhở lịch sự, không chế giễu hoặc gây mâu thuẫn | 2
+5 | Khẩu hiệu ngắn gọn, sáng tạo, có thông điệp tích cực | 2
+Tổng |  | 10
+
+Lưu ý: Với câu 1, học sinh có thể nêu những tác hại và giải pháp khác nhau nếu hợp lí. Không nên yêu cầu tất cả học sinh trả lời giống hệt đáp án mẫu.
+5. Cách sử dụng trong chương trình “20 PHÚT TẬP TRUNG VÀNG”
+- Chatbot giới thiệu tình huống, giao lần lượt 5 nhiệm vụ và thiết lập đồng hồ 20 phút.
+- Học sinh tập trung suy nghĩ, làm bài độc lập, không trò chuyện với Chatbot trong thời gian thực hiện.
+- Hết giờ, học sinh gửi câu trả lời để Chatbot kiểm tra, chấm điểm và giải thích.
+- Chatbot ghi nhận kết quả, hỏi học sinh tự đánh giá mức độ tập trung và gợi ý nội dung cần rèn luyện tiếp.
+Điểm tôi đánh giá cao ở bài tập này: Học sinh khối 6 có thể trả lời bằng những hiểu biết và trải nghiệm hằng ngày; học sinh khối 8, 9 có thể phát triển câu trả lời sâu hơn, đưa ra giải pháp sáng tạo. Như vậy, cùng một nhiệm vụ nhưng không tạo cảm giác quá dễ với lớp trên hoặc quá khó với lớp dưới.
+Tôi thiết kế tiếp Thử thách số 2, thay đổi chủ đề để học sinh không cảm thấy lặp lại. Bài tập này tích hợp kiến thức KHTN, KHXH, Toán học và kĩ năng sống, phù hợp với cả bốn khối 6, 7, 8, 9.
+THỬ THÁCH 20 PHÚT SỐ 2
+GIẢI MÃ “BÍ MẬT SỨC KHỎE”
+Chủ đề: Dinh dưỡng – Vận động – Sức khỏe tinh thần
+Thời gian: 20 phút
+1. Tình huống
+Gần đây, một số học sinh trong trường thường xuyên thức khuya, bỏ bữa sáng, sử dụng điện thoại nhiều giờ và ít vận động. Một số bạn cảm thấy mệt mỏi, khó tập trung trong giờ học.
+Em hãy trở thành một “Đại sứ sức khỏe học đường” và tìm giải pháp giúp các bạn xây dựng lối sống lành mạnh.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức KHTN (2 điểm)
+Vì sao cơ thể cần được cung cấp đủ nước mỗi ngày? Hãy nêu hai dấu hiệu thường gặp khi cơ thể thiếu nước.
+Câu 2. Kiến thức KHXH (2 điểm)
+Theo em, thói quen thức khuya, bỏ bữa sáng và ít vận động có thể ảnh hưởng như thế nào đến việc học tập và sinh hoạt của học sinh?
+Câu 3. Tư duy và tính toán (2 điểm)
+Một học sinh dành 3 giờ mỗi ngày để xem video giải trí. Nếu giảm thời gian này xuống còn 1 giờ mỗi ngày thì sau 7 ngày, học sinh đó tiết kiệm được bao nhiêu giờ?
+Câu 4. Kĩ năng sống (2 điểm)
+Một người bạn thường xuyên buồn bã, ít giao tiếp, thức khuya chơi điện thoại và không muốn tham gia hoạt động tập thể. Em sẽ làm gì để giúp bạn?
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy xây dựng một thời gian biểu ngắn gồm 4 việc làm giúp học sinh có sức khỏe tốt và học tập tập trung hơn.
+3. Hướng dẫn đánh giá
+- Câu 1: Nêu được vai trò của nước và hai dấu hiệu thiếu nước phù hợp.
+- Câu 2: Phân tích được ảnh hưởng đến sức khỏe, tinh thần và khả năng học tập.
+- Câu 3: Tính đúng: (3 – 1) × 7 = 14 giờ.
+- Câu 4: Biết lắng nghe, chia sẻ, động viên và khuyến khích bạn tìm sự hỗ trợ từ người lớn đáng tin cậy khi cần.
+- Câu 5: Đề xuất được 4 việc làm thiết thực, hợp lí và có thể thực hiện.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Hoàn thành câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành thời gian biểu câu 5.
+Cách tích hợp vào Chatbot “Cứu trợ tập trung”
+Sau khi học sinh hoàn thành, Chatbot có thể hỏi thêm 3 câu tự đánh giá:
+- Em có hoàn thành đủ 5 nhiệm vụ trong 20 phút không?
+- Em có bị phân tâm trong quá trình làm bài không? Nếu có, nguyên nhân là gì?
+- Em tự đánh giá khả năng tập trung của mình ở mức nào (1–5)?
+Tôi thiết kế tiếp Thử thách số 3 với chủ đề an toàn giao thông. Bài tập có tình huống thực tế, kết hợp KHTN, KHXH, Toán học, tư duy và kĩ năng sống; học sinh cả khối 6, 7, 8, 9 đều có thể tham gia.
+THỬ THÁCH 20 PHÚT SỐ 3
+GIẢI MÃ “HÀNH TRÌNH AN TOÀN”
+Chủ đề: An toàn giao thông – Văn hóa ứng xử – Kĩ năng tự bảo vệ
+Thời gian: 20 phút
+1. Tình huống
+Trên đường đến trường, em nhìn thấy một nhóm học sinh đi xe đạp dàn hàng ngang, vừa đi vừa nói chuyện. Một bạn khác vừa điều khiển xe đạp điện vừa sử dụng điện thoại. Tại ngã tư gần trường, một số người đi bộ còn băng qua đường khi đèn tín hiệu chưa cho phép.
+Em được giao nhiệm vụ trở thành tuyên truyền viên an toàn giao thông, đưa ra những giải pháp giúp học sinh đến trường an toàn.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức KHTN (2 điểm)
+Khi một phương tiện đang chuyển động, vì sao người điều khiển không thể dừng xe ngay lập tức khi phát hiện chướng ngại vật? Nêu một yếu tố có thể làm tăng nguy cơ va chạm.
+Câu 2. Kiến thức KHXH (2 điểm)
+Vì sao người tham gia giao thông cần tuân thủ đèn tín hiệu, biển báo và quy định giao thông? Điều gì có thể xảy ra nếu mọi người tùy tiện đi theo ý mình?
+Câu 3. Tư duy và tính toán (2 điểm)
+Một học sinh đi từ nhà đến trường với quãng đường 2 km. Nếu đi với tốc độ trung bình 10 km/giờ thì cần bao nhiêu phút để đến trường?
+Câu 4. Kĩ năng sống (2 điểm)
+Em nhìn thấy một người bạn vừa đi xe đạp điện vừa sử dụng điện thoại. Em sẽ khuyên bạn như thế nào để bạn nhận ra nguy hiểm mà không cảm thấy bị xúc phạm?
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy đề xuất 3 việc làm thiết thực để xây dựng hình ảnh học sinh THCS tham gia giao thông văn minh, an toàn.
+3. Hướng dẫn đánh giá
+- Câu 1: Hiểu được quán tính và thời gian phản ứng; nêu được yếu tố như tốc độ cao, mất tập trung hoặc đường trơn.
+- Câu 2: Nêu được ý nghĩa của việc tuân thủ quy định và hậu quả của hành vi tùy tiện.
+- Câu 3: Tính đúng: (2 : 10 \times 60 = 12) phút.
+- Câu 4: Biết lựa chọn lời khuyên lịch sự, chân thành, hướng bạn dừng việc sử dụng điện thoại khi điều khiển phương tiện.
+- Câu 5: Đưa ra được 3 việc làm cụ thể, phù hợp với học sinh.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Trả lời câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành câu 5.
+Gợi ý sử dụng: Sau khi chấm bài, Chatbot có thể yêu cầu học sinh tự nêu một hành vi tham gia giao thông mà bản thân cần thay đổi. Câu trả lời này giúp chuyển kiến thức thành cam kết hành động thực tế.
+Tôi thiết kế tiếp Thử thách số 5 với chủ đề an toàn mạng. Bài tập tập trung vào nhận diện lừa đảo trực tuyến, bảo vệ thông tin cá nhân và ứng xử có trách nhiệm trên không gian mạng. Nội dung phù hợp với học sinh cả khối 6, 7, 8, 9.
+THỬ THÁCH 20 PHÚT SỐ 5
+GIẢI MÃ “CẠM BẪY KHÔNG GIAN MẠNG”
+Chủ đề: An toàn mạng – Bảo vệ thông tin cá nhân – Kĩ năng ứng xử số
+Thời gian: 20 phút
+1. Tình huống
+Một buổi tối, em nhận được tin nhắn từ tài khoản lạ với nội dung: “Bạn đã trúng thưởng một chiếc điện thoại. Hãy nhấn vào đường link và nhập họ tên, số điện thoại, mật khẩu để nhận quà”.
+Cùng lúc đó, một người tự xưng là bạn học trên mạng xã hội nhắn tin hỏi địa chỉ nhà và đề nghị gặp riêng. Một số bạn trong lớp còn chia sẻ hình ảnh, thông tin cá nhân của người khác lên mạng mà chưa được đồng ý.
+Em được giao nhiệm vụ trở thành “Đại sứ an toàn mạng”, giúp các bạn nhận diện nguy cơ và sử dụng Internet an toàn.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức về công nghệ số (2 điểm)
+Vì sao không nên nhấn vào đường link lạ hoặc cung cấp mật khẩu, mã OTP cho người khác? Hãy nêu hai nguy cơ có thể xảy ra.
+Câu 2. Kiến thức KHXH (2 điểm)
+Theo em, vì sao cần tôn trọng quyền riêng tư và không tự ý đăng tải hình ảnh, thông tin cá nhân của người khác lên mạng xã hội?
+Câu 3. Tư duy và tính toán (2 điểm)
+Một học sinh dành 2 giờ mỗi ngày để sử dụng Internet, trong đó có 45 phút học tập và thời gian còn lại để giải trí. Hỏi trong 7 ngày, học sinh đó dành bao nhiêu giờ cho hoạt động giải trí?
+Câu 4. Kĩ năng sống (2 điểm)
+Một người quen qua mạng đề nghị em gửi ảnh cá nhân và giữ bí mật cuộc trò chuyện, không kể với cha mẹ hay thầy cô. Em sẽ xử lí như thế nào?
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy đề xuất 5 nguyên tắc giúp học sinh THCS sử dụng mạng Internet an toàn, văn minh và có trách nhiệm.
+3. Hướng dẫn đánh giá
+- Câu 1: Nhận diện được nguy cơ mất tài khoản, lộ thông tin cá nhân, bị lừa đảo hoặc chiếm đoạt tài sản.
+- Câu 2: Hiểu được ý nghĩa của quyền riêng tư và sự tôn trọng người khác trên mạng.
+- Câu 3: Thời gian giải trí mỗi ngày: 120 – 45 = 75 phút. Trong 7 ngày: 75 × 7 = 525 phút = 8 giờ 45 phút.
+- Câu 4: Không gửi ảnh, không cung cấp thông tin riêng tư; dừng trao đổi, lưu lại bằng chứng và báo cho cha mẹ, giáo viên hoặc người lớn đáng tin cậy.
+- Câu 5: Đưa ra được 5 nguyên tắc cụ thể, thiết thực và phù hợp.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Trả lời câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành câu 5.
+Gợi ý tích hợp Chatbot “Cứu trợ tập trung”
+Sau khi học sinh hoàn thành bài tập, Chatbot đưa ra một tình huống bổ sung:
+“Nếu phát hiện một người lạ đang sử dụng tài khoản giả để nhắn tin đe dọa hoặc dụ dỗ một bạn trong lớp, em sẽ làm gì?”
+Chatbot đánh giá câu trả lời theo 4 tiêu chí:
+- Không làm theo yêu cầu của đối tượng.
+- Không tiếp tục cung cấp thông tin cá nhân.
+- Lưu lại tin nhắn, hình ảnh làm bằng chứng; chặn và báo cáo tài khoản khi phù hợp.
+- Báo ngay cho cha mẹ, giáo viên hoặc người lớn đáng tin cậy để được hỗ trợ.
+Điểm nhấn của thử thách: Học sinh không chỉ trả lời câu hỏi kiến thức mà còn được luyện cách xử lí những tình huống có thể gặp trong đời sống trực tuyến, đặc biệt là nguy cơ lừa đảo, dụ dỗ và xâm phạm quyền riêng tư.
+Tôi thiết kế Thử thách số 6 tập trung vào tình huống bắt cóc trực tuyến – một nội dung rất thiết thực đối với học sinh THCS. Bài tập giúp các em nhận diện thủ đoạn dụ dỗ, giả danh, đe dọa và biết cách tìm kiếm sự trợ giúp khi gặp nguy hiểm.
+THỬ THÁCH 20 PHÚT SỐ 6
+GIẢI MÃ “CẠM BẪY BẮT CÓC TRỰC TUYẾN”
+Chủ đề: Nhận diện bắt cóc trực tuyến – Phòng tránh dụ dỗ, lừa đảo – Kĩ năng tự bảo vệ
+Thời gian: 20 phút
+1. Tình huống
+Một học sinh nhận được tin nhắn từ người lạ trên mạng xã hội. Người này tự giới thiệu là nhân viên công an, thông báo em có liên quan đến một vụ việc và yêu cầu em giữ bí mật, không kể với gia đình. Sau đó, đối tượng hướng dẫn em chuyển đến một nơi ở riêng, tắt điện thoại và gọi video để chứng minh mình đang làm theo yêu cầu.
+Cùng lúc, đối tượng liên hệ với gia đình, đưa ra thông tin sai lệch rằng học sinh đang bị bắt cóc và yêu cầu chuyển tiền để giải cứu.
+Em được giao nhiệm vụ trở thành thành viên đội tuyên truyền phòng chống bắt cóc trực tuyến, giúp các bạn nhận diện và phòng tránh thủ đoạn này.
+2. Nhiệm vụ thử thách
+Câu 1. Nhận diện tình huống (2 điểm)
+Theo em, tình huống trên có những dấu hiệu đáng ngờ nào? Vì sao đây có thể là thủ đoạn bắt cóc trực tuyến?
+Câu 2. Kiến thức xã hội và pháp luật (2 điểm)
+Vì sao học sinh cần bảo vệ thông tin cá nhân như địa chỉ nhà, số điện thoại, lịch trình học tập và hình ảnh riêng tư khi tham gia mạng xã hội?
+Câu 3. Tư duy và xử lí thông tin (2 điểm)
+Một đối tượng gửi tin nhắn với nội dung: “Em đang liên quan đến một vụ án. Nếu kể với bố mẹ, gia đình em sẽ gặp nguy hiểm. Hãy làm theo hướng dẫn của anh”.
+Hãy chỉ ra hai điểm bất hợp lí trong lời nhắn trên và nêu cách kiểm chứng thông tin an toàn.
+Câu 4. Kĩ năng sống (2 điểm)
+Nếu nhận được cuộc gọi hoặc tin nhắn đe dọa, dụ dỗ đến nơi vắng người và yêu cầu giữ bí mật, em sẽ làm gì? Hãy nêu ít nhất 4 việc cần thực hiện.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy xây dựng một thông điệp cảnh báo ngắn (không quá 15 từ) giúp học sinh ghi nhớ cách phòng tránh bắt cóc trực tuyến.
+3. Hướng dẫn đánh giá
+- Câu 1: Nhận diện được hành vi giả danh, đe dọa, yêu cầu giữ bí mật, cô lập học sinh và lừa gia đình chuyển tiền.
+- Câu 2: Hiểu được nguy cơ thông tin cá nhân bị lợi dụng để theo dõi, dụ dỗ hoặc lừa đảo.
+- Câu 3: Nhận ra việc tự xưng cơ quan chức năng nhưng yêu cầu giữ bí mật, không cho liên hệ gia đình là dấu hiệu bất thường; cần kiểm chứng qua cha mẹ và cơ quan chức năng bằng kênh chính thức.
+- Câu 4: Không làm theo yêu cầu; không tự ý đi gặp người lạ; báo ngay cho cha mẹ, giáo viên hoặc người lớn đáng tin cậy; lưu lại bằng chứng và liên hệ cơ quan công an khi cần.
+- Câu 5: Thông điệp rõ ràng, dễ nhớ, có tính cảnh báo và hướng dẫn hành động.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Hoàn thành câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Sáng tạo thông điệp câu 5.
+Gợi ý tích hợp vào Chatbot “Cứu trợ tập trung”
+Sau khi học sinh hoàn thành bài tập, Chatbot đưa ra tình huống nâng cao:
+“Một người lạ gọi điện cho em, yêu cầu em đến một địa điểm theo chỉ dẫn và tuyệt đối không được báo cho bố mẹ. Em sẽ làm gì?”
+Chatbot đánh giá theo 4 nguyên tắc:
+- Bình tĩnh, không làm theo yêu cầu.
+- Không tự ý đến địa điểm hẹn gặp.
+- Báo ngay cho cha mẹ, giáo viên hoặc người lớn đáng tin cậy.
+- Lưu bằng chứng và nhờ người lớn liên hệ cơ quan công an khi cần.
+Thông điệp cốt lõi dành cho học sinh
+Không tin người lạ – Không giữ bí mật nguy hiểm – Không tự ý đi gặp – Luôn báo người lớn.
+Lưu ý chuyên môn: Bài tập nên giúp học sinh hiểu rằng “bắt cóc trực tuyến” thường là thủ đoạn thao túng, đe dọa, cô lập nạn nhân qua mạng để khiến các em tự làm theo yêu cầu, đồng thời có thể lừa gia đình chuyển tiền. Không phải mọi tin nhắn từ người lạ đều là bắt cóc trực tuyến, nhưng những dấu hiệu trên cần được cảnh giác và kiểm chứng ngay.
+Tôi thiết kế Thử thách số 7 với chủ đề phòng cháy, chữa cháy và cứu nạn, cứu hộ. Bài tập kết hợp kiến thức KHTN, Toán học, hiểu biết xã hội và kĩ năng tự bảo vệ, phù hợp với học sinh khối 6, 7, 8, 9.
+THỬ THÁCH 20 PHÚT SỐ 7
+GIẢI MÃ “CHỦ ĐỘNG PHÒNG CHÁY – BÌNH TĨNH THOÁT HIỂM”
+Chủ đề: Phòng cháy, chữa cháy – Kĩ năng thoát nạn – Bảo vệ bản thân
+Thời gian: 20 phút
+1. Tình huống
+Một buổi tối, gia đình em đang sinh hoạt thì bất ngờ phát hiện khói bốc lên từ khu vực ổ cắm điện. Một số thành viên hoảng sợ, có người định dùng nước dội vào ổ điện, người khác lại muốn quay vào phòng lấy tài sản.
+Em hãy trở thành một tuyên truyền viên phòng cháy, chữa cháy, đưa ra cách xử lí an toàn để bảo vệ bản thân và gia đình.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức KHTN (2 điểm)
+Vì sao không được dùng nước để dập đám cháy xuất phát từ thiết bị điện khi chưa ngắt nguồn điện? Nêu hai nguyên nhân thường gây cháy trong gia đình.
+Câu 2. Kiến thức xã hội (2 điểm)
+Vì sao mỗi gia đình và nhà trường cần trang bị kiến thức, phương tiện phòng cháy, chữa cháy và xây dựng lối thoát nạn an toàn?
+Câu 3. Tư duy và tính toán (2 điểm)
+Một bình chữa cháy có dung tích chất chữa cháy 4 lít. Một gia đình chuẩn bị 3 bình như vậy. Hỏi tổng lượng chất chữa cháy là bao nhiêu lít?
+Câu 4. Kĩ năng sống (2 điểm)
+Khi phát hiện có cháy trong nhà, em cần thực hiện những việc gì để bảo vệ bản thân? Hãy nêu ít nhất 4 việc làm.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy đề xuất 5 nguyên tắc phòng cháy, chữa cháy mà mỗi học sinh cần ghi nhớ và thực hiện trong gia đình, trường học.
+3. Hướng dẫn đánh giá
+- Câu 1: Hiểu nguy cơ điện giật khi dùng nước chữa cháy điện chưa được ngắt nguồn; nêu được các nguyên nhân như chập điện, quá tải, bất cẩn khi đun nấu.
+- Câu 2: Nhận thức được vai trò của phòng ngừa, chuẩn bị phương tiện và lối thoát nạn.
+- Câu 3: Tính đúng: 4 × 3 = 12 lít.
+- Câu 4: Bình tĩnh báo động, gọi người lớn, nhanh chóng thoát ra theo lối an toàn, cúi thấp người khi có khói, gọi 114 khi an toàn. Không quay lại lấy tài sản.
+- Câu 5: Nêu được 5 nguyên tắc cụ thể, thiết thực và phù hợp.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Trả lời câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành câu 5.
+Gợi ý tích hợp Chatbot “Cứu trợ tập trung”
+Sau khi hoàn thành bài tập, Chatbot đưa ra tình huống nâng cao:
+“Em đang ở tầng 2, phát hiện khói dày bốc lên từ cầu thang. Em định chạy xuống cầu thang để thoát ra ngoài. Em sẽ xử lí thế nào?”
+Chatbot đánh giá theo các nguyên tắc:
+- Không lao vào khu vực có khói dày hoặc lửa.
+- Báo động, gọi 114 và thông báo vị trí của mình.
+- Nếu đường thoát bị khói, lửa chặn, đóng cửa ngăn khói, tìm vị trí an toàn, dùng vật liệu phù hợp che khe cửa và ra hiệu cho lực lượng cứu hộ.
+- Không nhảy từ trên cao xuống, không quay lại lấy đồ đạc.
+- Làm theo hướng dẫn của lực lượng chữa cháy, cứu nạn, cứu hộ.
+Thông điệp ghi nhớ
+Phòng cháy hơn chữa cháy – Phát hiện sớm – Báo động nhanh – Thoát nạn an toàn.
+Lưu ý khi sử dụng trong nhà trường: Đây là bài tập tình huống, không thay thế hướng dẫn thực hành phòng cháy, chữa cháy. Không yêu cầu học sinh tự chữa cháy điện hoặc tiếp cận đám cháy; ưu tiên báo động, thoát nạn và gọi lực lượng chuyên nghiệp qua số 114.
+Tôi thiết kế Thử thách số 8 với chủ đề phòng chống xâm hại tình dục trẻ em. Bài tập hướng đến việc giúp học sinh nhận biết hành vi xâm phạm ranh giới cơ thể, biết nói “Không”, thoát khỏi tình huống nguy hiểm và tìm kiếm sự trợ giúp. Nội dung phù hợp với học sinh khối 6, 7, 8, 9, sử dụng ngôn ngữ nhẹ nhàng, không mô tả tình huống nhạy cảm hoặc gây tổn thương tâm lí.
+THỬ THÁCH 20 PHÚT SỐ 8
+GIẢI MÃ “RANH GIỚI AN TOÀN – BẢO VỆ CHÍNH MÌNH”
+Chủ đề: Phòng chống xâm hại tình dục – Bảo vệ cơ thể – Kĩ năng tự bảo vệ
+Thời gian: 20 phút
+1. Tình huống
+Một học sinh thường xuyên nhận được tin nhắn từ một người quen, đề nghị gửi hình ảnh riêng tư và hứa sẽ tặng quà nếu em đồng ý. Người này còn dặn em không được kể với cha mẹ, thầy cô. Trong một lần gặp mặt, người đó có hành vi khiến em cảm thấy không thoải mái và yêu cầu em giữ bí mật.
+Em được giao nhiệm vụ trở thành tuyên truyền viên bảo vệ trẻ em, giúp các bạn nhận biết nguy cơ và biết cách bảo vệ bản thân.
+2. Nhiệm vụ thử thách
+Câu 1. Nhận diện kiến thức (2 điểm)
+Theo em, thế nào là xâm hại tình dục trẻ em? Hãy nêu hai hành vi hoặc dấu hiệu có thể cảnh báo nguy cơ xâm hại.
+Câu 2. Hiểu biết và quyền trẻ em (2 điểm)
+Vì sao mỗi người cần tôn trọng ranh giới cơ thể của người khác? Khi một hành vi tiếp xúc khiến em không thoải mái, em có quyền làm gì?
+Câu 3. Tư duy và nhận diện nguy cơ (2 điểm)
+Một người nhắn tin cho em: “Hãy gửi ảnh riêng tư cho anh, anh sẽ tặng quà và tuyệt đối không được kể với ai”.
+Hãy chỉ ra hai dấu hiệu nguy hiểm trong lời nhắn và giải thích vì sao em không nên làm theo.
+Câu 4. Kĩ năng sống (2 điểm)
+Nếu gặp tình huống bị đụng chạm không mong muốn hoặc bị ép gửi hình ảnh riêng tư, em sẽ làm gì? Hãy nêu ít nhất 4 cách xử lí an toàn.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy sáng tạo một thông điệp ngắn (không quá 12 từ) giúp học sinh ghi nhớ cách bảo vệ cơ thể và phòng tránh xâm hại.
+3. Hướng dẫn đánh giá
+- Câu 1: Hiểu đúng khái niệm, nhận diện được hành vi xâm phạm cơ thể hoặc dụ dỗ liên quan đến hình ảnh nhạy cảm.
+- Câu 2: Hiểu quyền được bảo vệ, quyền từ chối và quyền tìm kiếm sự giúp đỡ.
+- Câu 3: Nhận diện được hành vi dụ dỗ bằng quà tặng, yêu cầu giữ bí mật và đòi hỏi hình ảnh riêng tư.
+- Câu 4: Biết nói “Không”, rời khỏi tình huống nguy hiểm, tìm người lớn đáng tin cậy, lưu giữ bằng chứng khi an toàn và báo cho cha mẹ, giáo viên hoặc cơ quan có trách nhiệm.
+- Câu 5: Thông điệp rõ ràng, dễ nhớ, có ý nghĩa bảo vệ bản thân.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Trả lời câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành câu 5.
+Gợi ý tích hợp Chatbot “Cứu trợ tập trung”
+Sau khi hoàn thành bài tập, Chatbot đưa ra tình huống bổ sung:
+“Một người quen yêu cầu em giữ bí mật về hành vi khiến em không thoải mái và nói rằng nếu kể với cha mẹ thì em sẽ gặp rắc rối. Em sẽ làm gì?”
+Chatbot đánh giá câu trả lời theo 4 nguyên tắc:
+- Nhận biết mình có quyền từ chối mọi hành vi tiếp xúc không mong muốn.
+- Không làm theo yêu cầu giữ bí mật gây nguy hiểm.
+- Tìm đến cha mẹ, thầy cô hoặc người lớn đáng tin cậy để chia sẻ.
+- Nếu cần hỗ trợ bảo vệ trẻ em, gọi Tổng đài quốc gia bảo vệ trẻ em 111.
+Thông điệp dành cho học sinh
+Cơ thể em là của em – Em có quyền nói KHÔNG – Đừng giữ bí mật khi bị xâm hại – Hãy tìm người giúp đỡ.
+Lưu ý khi triển khai tại trường: Không yêu cầu học sinh kể lại trải nghiệm xâm hại cá nhân trước tập thể. Không trách móc hoặc nghi ngờ người chia sẻ. Nếu học sinh tiết lộ đang bị xâm hại, giáo viên cần bình tĩnh lắng nghe, bảo đảm an toàn, không tự điều tra hoặc đối chất với người bị tố cáo, đồng thời thực hiện quy trình bảo vệ trẻ em của nhà trường và kết nối cơ quan có trách nhiệm.
+Tôi thiết kế Thử thách số 9 với chủ đề phòng chống đuối nước và kỹ năng cứu đuối an toàn. Bài tập tích hợp kiến thức KHTN, Toán học, kĩ năng sống và xử lí tình huống, phù hợp với học sinh cả khối 6, 7, 8, 9.
+THỬ THÁCH 20 PHÚT SỐ 9
+GIẢI MÃ “VƯỢT QUA VÙNG NƯỚC NGUY HIỂM”
+Chủ đề: Phòng chống đuối nước – Kĩ năng tự bảo vệ – Hỗ trợ người gặp nạn
+Thời gian: 20 phút
+1. Tình huống
+Trong một buổi chiều hè, một nhóm học sinh rủ nhau ra sông tắm. Một bạn bơi ra xa bờ, bất ngờ bị đuối sức và chới với giữa dòng nước. Một số bạn hoảng hốt, định nhảy xuống nước để cứu bạn, trong khi những người khác đứng nhìn.
+Em hãy trở thành thành viên đội tuyên truyền phòng chống đuối nước, đưa ra cách xử lí an toàn để bảo vệ bản thân và hỗ trợ người gặp nạn.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức KHTN (2 điểm)
+Vì sao con người có thể bị chìm hoặc đuối sức khi ở dưới nước? Nêu hai yếu tố làm tăng nguy cơ đuối nước.
+Câu 2. Kiến thức xã hội (2 điểm)
+Vì sao học sinh không nên tự ý đi bơi ở sông, hồ, ao, suối khi không có người lớn giám sát? Hãy nêu hai địa điểm có nguy cơ đuối nước cần cảnh giác.
+Câu 3. Tư duy và tính toán (2 điểm)
+Một học sinh đi bộ từ nhà đến bể bơi an toàn với quãng đường 1,2 km, tốc độ trung bình 4 km/giờ. Hỏi bạn đó cần bao nhiêu phút để đến nơi?
+Câu 4. Kĩ năng sống (2 điểm)
+Khi nhìn thấy một người đang chới với giữa dòng nước, em sẽ làm gì để hỗ trợ mà không đặt bản thân vào nguy hiểm? Hãy nêu ít nhất 4 việc cần thực hiện.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy đề xuất 5 nguyên tắc phòng chống đuối nước mà học sinh THCS cần ghi nhớ trong mùa hè.
+3. Hướng dẫn đánh giá
+- Câu 1: Hiểu được nguy cơ đuối nước; nêu được các yếu tố như không biết bơi, kiệt sức, dòng nước chảy mạnh hoặc bơi ở nơi sâu, nguy hiểm.
+- Câu 2: Nhận thức được nguy cơ khi bơi không có giám sát; nêu được các địa điểm nguy hiểm.
+- Câu 3: Tính đúng: (1,2 : 4) × 60 = 18 phút.
+- Câu 4: Biết hô hoán, gọi người lớn và lực lượng cứu hộ; gọi 112 hoặc 114 khi cần; dùng sào, dây, phao hoặc vật nổi đưa cho nạn nhân từ vị trí an toàn; không tự ý nhảy xuống nước cứu người.
+- Câu 5: Đưa ra được 5 nguyên tắc cụ thể, thiết thực.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Trả lời câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành câu 5.
+Gợi ý tích hợp Chatbot “Cứu trợ tập trung”
+Sau khi hoàn thành bài tập, Chatbot đưa ra tình huống nâng cao:
+“Bạn em bị ngã xuống ao, đang chới với và kêu cứu. Em không biết bơi. Em sẽ làm gì?”
+Chatbot đánh giá theo 4 nguyên tắc:
+- Hô hoán thật to để gọi người lớn và những người xung quanh.
+- Gọi lực lượng cứu hộ, cấp cứu; có thể gọi 112 hoặc 114.
+- Tìm vật nổi, dây, sào dài để hỗ trợ nạn nhân từ trên bờ hoặc vị trí an toàn.
+- Không nhảy xuống nước, không lao ra vùng nguy hiểm để cứu người.
+Thông điệp ghi nhớ
+Không tắm sông, hồ tự phát – Không bơi khi không có người giám sát – Không tự ý nhảy xuống cứu người đuối nước.
+Lưu ý quan trọng: Cần phân biệt giữa cứu người đuối nước và tự lao xuống nước cứu người. Với học sinh THCS, ưu tiên phương pháp cứu gián tiếp từ nơi an toàn: hô hoán, gọi trợ giúp, đưa vật nổi, dây hoặc sào cho người gặp nạn. Học sinh không được tự ý thực hiện cứu hộ dưới nước khi chưa được huấn luyện.
+ĐÁP ÁN THỬ THÁCH 20 PHÚT SỐ 9
+GIẢI MÃ “VƯỢT QUA VÙNG NƯỚC NGUY HIỂM”
+Câu 1. Kiến thức KHTN (2 điểm)
+- Con người có thể bị chìm khi không duy trì được khả năng nổi và giữ đường thở trên mặt nước. Khi bị đuối sức, hoảng loạn hoặc hít phải nước, nguy cơ đuối nước tăng cao.
+- Hai yếu tố làm tăng nguy cơ đuối nước:
+- Không biết bơi hoặc không có kĩ năng an toàn dưới nước.
+- Bơi ở nơi nước sâu, dòng chảy mạnh, không có người giám sát.
+Câu 2. Kiến thức xã hội (2 điểm)
+Học sinh không nên tự ý đi bơi ở sông, hồ, ao, suối vì:
+- Có thể gặp vùng nước sâu, dòng chảy xiết hoặc địa hình đáy nước nguy hiểm.
+- Không có người giám sát và phương tiện cứu hộ khi xảy ra sự cố.
+Hai địa điểm cần cảnh giác: sông, hồ, ao, suối, kênh mương, hố nước công trình.
+Câu 3. Tư duy và tính toán (2 điểm)
+Thời gian đi từ nhà đến bể bơi:
+\[ t=\frac{1,2}{4}\times 60=18\text{ phút} \]
+Đáp án: 18 phút.
+Câu 4. Kĩ năng sống (2 điểm)
+Khi thấy người bị đuối nước, cần:
+- Bình tĩnh, hô hoán để gọi người lớn và người xung quanh hỗ trợ.
+- Gọi lực lượng cứu hộ qua số 112 hoặc 114; gọi cấp cứu 115 khi cần.
+- Tìm dây, sào dài, phao hoặc vật nổi để đưa cho nạn nhân từ vị trí an toàn.
+- Không tự ý nhảy xuống nước cứu người khi chưa được huấn luyện.
+Khi nạn nhân được đưa lên bờ, cần gọi cấp cứu, kiểm tra phản ứng và hô hấp; nếu không thở bình thường, người biết sơ cứu cần tiến hành hồi sức tim phổi theo hướng dẫn của nhân viên cấp cứu.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Có thể đề xuất 5 nguyên tắc:
+- Không tự ý tắm, bơi ở sông, hồ, ao, suối.
+- Chỉ bơi tại địa điểm an toàn, có người giám sát.
+- Sử dụng áo phao khi tham gia hoạt động dưới nước theo yêu cầu an toàn.
+- Không đùa nghịch, xô đẩy hoặc chạy nhảy ở khu vực bờ nước.
+- Biết cách hô hoán, gọi trợ giúp và cứu người bằng phương pháp gián tiếp an toàn.
+Thang điểm tổng hợp
+Câu | Nội dung đánh giá | Điểm
+1 | Hiểu nguy cơ đuối nước, nêu hai yếu tố nguy hiểm | 2
+2 | Giải thích được lí do và nêu địa điểm nguy hiểm | 2
+3 | Tính đúng 18 phút | 2
+4 | Nêu được các bước hỗ trợ người gặp nạn an toàn | 2
+5 | Đề xuất được 5 nguyên tắc phòng chống đuối nước | 2
+Tổng |  | 10
+
+Lưu ý khi chấm: Chấp nhận những cách diễn đạt khác đáp án mẫu nếu đúng kiến thức, hợp lí và bảo đảm an toàn. Đặc biệt, ở câu 4, cần đánh giá cao việc học sinh biết không tự ý nhảy xuống nước cứu người khi chưa có kĩ năng.
+Tôi thiết kế Thử thách số 10 với chủ đề phòng, chống ma túy học đường. Bài tập giúp học sinh nhận diện nguy cơ bị dụ dỗ sử dụng ma túy, hiểu tác hại đối với sức khỏe và biết cách từ chối, tìm kiếm sự hỗ trợ. Nội dung phù hợp với học sinh khối 6, 7, 8, 9.
+THỬ THÁCH 20 PHÚT SỐ 10
+GIẢI MÃ “LỰA CHỌN THÔNG MINH – NÓI KHÔNG VỚI MA TÚY”
+Chủ đề: Phòng, chống ma túy – Bảo vệ sức khỏe – Kĩ năng từ chối
+Thời gian: 20 phút
+1. Tình huống
+Một học sinh được người quen rủ thử một loại thuốc lá điện tử có chứa chất không rõ nguồn gốc với lời giới thiệu: “Chỉ thử một lần thôi, không gây nghiện đâu!”. Một người khác còn đề nghị em cầm hộ một gói đồ lạ và hứa sẽ trả tiền.
+Em được giao nhiệm vụ trở thành tuyên truyền viên phòng, chống ma túy, giúp các bạn nhận diện nguy cơ và biết cách tự bảo vệ mình.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức KHTN (2 điểm)
+Ma túy có thể gây ra những tác hại gì đối với não bộ, hệ thần kinh và sức khỏe con người? Hãy nêu ít nhất hai tác hại.
+Câu 2. Kiến thức xã hội (2 điểm)
+Vì sao học sinh không nên thử, sử dụng hoặc cầm giữ những chất, đồ vật không rõ nguồn gốc theo lời nhờ của người khác? Hành vi này có thể gây ra những hậu quả gì?
+Câu 3. Tư duy và nhận diện nguy cơ (2 điểm)
+Một người nói: “Sử dụng chất gây nghiện một lần sẽ không sao, khi nào muốn thì có thể dừng lại”.
+Em hãy chỉ ra hai điểm sai trong lời nói trên và giải thích vì sao cần cảnh giác.
+Câu 4. Kĩ năng sống (2 điểm)
+Nếu bị bạn bè rủ rê sử dụng chất không rõ nguồn gốc hoặc thử ma túy, em sẽ xử lí như thế nào? Hãy nêu ít nhất 4 việc cần làm.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy sáng tạo một thông điệp ngắn (không quá 12 từ) để tuyên truyền phòng, chống ma túy trong học đường.
+3. Hướng dẫn đánh giá
+- Câu 1: Nêu được các tác hại như ảnh hưởng hệ thần kinh, trí nhớ, khả năng kiểm soát hành vi, sức khỏe thể chất và tinh thần.
+- Câu 2: Nhận thức được nguy cơ bị lừa gạt, lợi dụng, vi phạm pháp luật và ảnh hưởng đến bản thân, gia đình, cộng đồng.
+- Câu 3: Hiểu rằng chất gây nghiện có thể dẫn đến lệ thuộc; không thể chủ quan cho rằng thử một lần luôn an toàn hoặc dễ dàng dừng lại.
+- Câu 4: Kiên quyết từ chối, rời khỏi tình huống, không nhận hoặc cầm giữ đồ vật không rõ nguồn gốc, báo cho cha mẹ, thầy cô hoặc người lớn đáng tin cậy.
+- Câu 5: Thông điệp ngắn gọn, dễ nhớ, có ý nghĩa cảnh báo và phòng ngừa.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Trả lời câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí tình huống câu 4.
+- 5 phút: Hoàn thành câu 5.
+Gợi ý tích hợp Chatbot “Cứu trợ tập trung”
+Sau khi hoàn thành bài tập, Chatbot đưa ra tình huống nâng cao:
+“Một người bạn nhờ em giữ hộ một gói kẹo lạ và nói rằng đó là đồ bình thường. Sau đó em biết có người nghi ngờ gói đồ chứa chất ma túy. Em sẽ làm gì?”
+Chatbot đánh giá theo 4 nguyên tắc:
+- Không nhận, không sử dụng, không nếm thử hoặc tự ý vận chuyển gói đồ.
+- Không tự mở, kiểm tra hay tiếp xúc với chất nghi vấn.
+- Báo ngay cho cha mẹ, giáo viên hoặc người lớn đáng tin cậy.
+- Nhờ người lớn thông báo cơ quan chức năng khi có dấu hiệu vi phạm.
+Thông điệp ghi nhớ
+Không thử – Không nhận giữ – Không vận chuyển – Chủ động nói KHÔNG với ma túy.
+Lưu ý khi triển khai: Nên mở rộng nội dung cảnh báo về thuốc lá điện tử, các sản phẩm không rõ nguồn gốc và thủ đoạn dụ dỗ học sinh. Tuy nhiên, cần phân biệt rõ: không phải mọi thuốc lá điện tử đều được xác định là ma túy; nguy cơ ở đây là sản phẩm có thể chứa chất gây nghiện hoặc chất cấm mà học sinh không nhận biết được.
+đáp án
+Dưới đây là đáp án tham khảo và thang điểm cho Thử thách số 10 – Giải mã “Lựa chọn thông minh – Nói không với ma túy”. Có thể sử dụng để tích hợp vào Chatbot “Cứu trợ tập trung”.
+ĐÁP ÁN THỬ THÁCH 20 PHÚT SỐ 10
+GIẢI MÃ “LỰA CHỌN THÔNG MINH – NÓI KHÔNG VỚI MA TÚY”
+Câu 1. Kiến thức KHTN (2 điểm)
+Ma túy gây nhiều tác hại đối với sức khỏe con người:
+- Làm tổn thương não bộ và hệ thần kinh, ảnh hưởng đến trí nhớ, khả năng tư duy và kiểm soát hành vi.
+- Gây lệ thuộc, ảnh hưởng đến sức khỏe thể chất và tinh thần.
+- Làm tăng nguy cơ mắc các bệnh nguy hiểm, ảnh hưởng đến học tập và cuộc sống.
+Câu 2. Kiến thức xã hội (2 điểm)
+Học sinh không nên thử, sử dụng hoặc cầm giữ chất, đồ vật không rõ nguồn gốc vì:
+- Có thể bị dụ dỗ sử dụng chất gây nghiện hoặc chất cấm.
+- Có nguy cơ bị lợi dụng để vận chuyển, cất giữ chất cấm.
+- Có thể ảnh hưởng đến sức khỏe, tương lai và dẫn đến những hậu quả pháp lí.
+Câu 3. Tư duy và nhận diện nguy cơ (2 điểm)
+Hai điểm sai trong lời nói:
+- Sai thứ nhất: Cho rằng thử một lần sẽ không gây nguy hiểm. Thực tế, chỉ một lần sử dụng cũng có thể gây ngộ độc, phản ứng nguy hiểm hoặc dẫn đến những lần sử dụng tiếp theo.
+- Sai thứ hai: Cho rằng có thể dễ dàng dừng lại bất cứ lúc nào. Một số chất gây nghiện có khả năng tạo sự lệ thuộc, khiến người sử dụng khó kiểm soát hành vi và khó từ bỏ.
+Câu 4. Kĩ năng sống (2 điểm)
+Khi bị rủ rê sử dụng chất không rõ nguồn gốc hoặc thử ma túy, cần:
+- Kiên quyết từ chối, không tò mò thử dù chỉ một lần.
+- Rời khỏi nơi có nguy cơ bị dụ dỗ.
+- Không nhận, cầm giữ hoặc vận chuyển đồ vật không rõ nguồn gốc.
+- Báo ngay cho cha mẹ, giáo viên hoặc người lớn đáng tin cậy để được hỗ trợ.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Một số thông điệp tham khảo:
+- “Tuổi trẻ không ma túy – Tương lai luôn tươi sáng.”
+- “Nói không với ma túy – Bảo vệ chính mình.”
+- “Không thử dù chỉ một lần – Vững vàng trước cám dỗ.”
+- “Sống lành mạnh – Học tập tốt – Tránh xa ma túy.”
+Thang điểm tổng hợp
+Câu | Nội dung đánh giá | Điểm
+1 | Nêu được tác hại của ma túy đối với sức khỏe | 2
+2 | Nhận diện được nguy cơ và hậu quả | 2
+3 | Chỉ ra và giải thích được hai quan niệm sai lầm | 2
+4 | Đề xuất được ít nhất 4 cách xử lí an toàn | 2
+5 | Thông điệp đúng chủ đề, ngắn gọn, sáng tạo | 2
+Tổng |  | 10
+
+Lưu ý khi chấm: Chấp nhận các cách diễn đạt khác đáp án mẫu nếu đúng kiến thức, hợp lí và thể hiện được khả năng tự bảo vệ. Đặc biệt, cần đánh giá cao việc học sinh biết từ chối, tránh xa tình huống nguy hiểm và chủ động tìm kiếm sự trợ giúp.
+THỬ THÁCH 20 PHÚT SỐ 11
+GIẢI MÃ “NÓI KHÔNG VỚI BẠO LỰC HỌC ĐƯỜNG”
+Chủ đề: Phòng chống bạo lực học đường – Ứng xử văn minh – Kĩ năng giải quyết mâu thuẫn
+Thời gian: 20 phút
+1. Tình huống
+Trong lớp em, một học sinh thường xuyên bị các bạn đặt biệt danh chế giễu, cô lập khỏi hoạt động tập thể. Một hôm, mâu thuẫn giữa các bạn trở nên căng thẳng. Có người quay video cảnh xô xát rồi đăng lên mạng xã hội để thu hút lượt xem. Một số học sinh khác biết sự việc nhưng im lặng vì sợ bị liên lụy.
+Em được giao nhiệm vụ trở thành thành viên nhóm “Trường học thân thiện”, góp phần xây dựng môi trường học tập an toàn, không có bạo lực.
+2. Nhiệm vụ thử thách
+Câu 1. Nhận diện kiến thức (2 điểm)
+Bạo lực học đường là gì? Hãy nêu 3 biểu hiện của bạo lực học đường mà em biết.
+Câu 2. Kiến thức xã hội (2 điểm)
+Theo em, bạo lực học đường có thể gây ra những hậu quả gì đối với nạn nhân, người gây bạo lực và tập thể lớp?
+Câu 3. Tư duy và giải quyết vấn đề (2 điểm)
+Một học sinh bị 5 bạn trong lớp chế giễu, cô lập trên mạng xã hội. Theo em, hành vi này có phải là bạo lực học đường không? Vì sao?
+Câu 4. Kĩ năng sống (2 điểm)
+Nếu chứng kiến một bạn bị đánh hoặc bị chế giễu, cô lập, em sẽ làm gì? Hãy nêu ít nhất 4 việc làm phù hợp để hỗ trợ bạn và bảo đảm an toàn.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy đề xuất 5 việc làm thiết thực để xây dựng lớp học đoàn kết, thân thiện, không có bạo lực học đường.
+3. Hướng dẫn đánh giá
+- Câu 1: Hiểu được khái niệm; nhận diện được bạo lực thể chất, tinh thần, lời nói và bạo lực trên không gian mạng.
+- Câu 2: Nêu được hậu quả về sức khỏe, tâm lí, học tập, các mối quan hệ và môi trường giáo dục.
+- Câu 3: Trả lời đúng là có. Chế giễu, cô lập và xúc phạm trên mạng có thể là biểu hiện của bạo lực tinh thần, bạo lực mạng.
+- Câu 4: Không cổ vũ, tham gia
+Dưới đây là đáp án tham khảo và thang điểm cho Thử thách số 11 – Giải mã “Nói không với bạo lực học đường”. Có thể sử dụng để tích hợp vào Chatbot “Cứu trợ tập trung”.
+ĐÁP ÁN THỬ THÁCH 20 PHÚT SỐ 11
+GIẢI MÃ “NÓI KHÔNG VỚI BẠO LỰC HỌC ĐƯỜNG”
+Câu 1. Nhận diện kiến thức (2 điểm)
+Bạo lực học đường là những hành vi cố ý gây tổn hại về thể chất, tinh thần, danh dự hoặc quyền lợi của học sinh trong môi trường giáo dục.
+Ba biểu hiện:
+- Bạo lực thể chất: Đánh, đấm, đá, xô đẩy, gây thương tích.
+- Bạo lực tinh thần: Chửi mắng, đe dọa, chế giễu, cô lập bạn.
+- Bạo lực trên không gian mạng: Đăng tải hình ảnh, video xúc phạm, tung tin sai sự thật, nhắn tin đe dọa hoặc bắt nạt người khác.
+Câu 2. Kiến thức xã hội (2 điểm)
+Bạo lực học đường gây ra nhiều hậu quả:
+- Đối với nạn nhân: Bị tổn thương thể chất, lo lắng, sợ hãi, mất tự tin, sa sút học tập.
+- Đối với người gây bạo lực: Có thể bị xử lí kỉ luật, ảnh hưởng đến quá trình học tập, hình thành hành vi ứng xử tiêu cực và có thể phải chịu trách nhiệm theo quy định pháp luật.
+- Đối với tập thể lớp: Mất đoàn kết, tạo môi trường học tập thiếu an toàn, ảnh hưởng đến chất lượng giáo dục.
+Câu 3. Tư duy và giải quyết vấn đề (2 điểm)
+Trả lời: Có.
+Vì việc chế giễu, xúc phạm và cố tình cô lập bạn trên mạng xã hội là những biểu hiện của bạo lực tinh thần và có thể là bạo lực trên không gian mạng.
+Hành vi này có thể khiến nạn nhân xấu hổ, lo lắng, tổn thương tâm lí, mất tự tin và ngại đến trường.
+Câu 4. Kĩ năng sống (2 điểm)
+Khi chứng kiến một bạn bị đánh hoặc bị chế giễu, cô lập, cần:
+- Không tham gia, cổ vũ hoặc kích động hành vi bạo lực.
+- Nhanh chóng báo giáo viên, nhân viên nhà trường hoặc người lớn đáng tin cậy.
+- Nếu an toàn, hỗ trợ bạn bị ảnh hưởng rời khỏi nơi nguy hiểm.
+- Động viên, lắng nghe và khuyến khích bạn tìm kiếm sự giúp đỡ.
+- Không quay phim, phát tán hình ảnh hoặc bình luận xúc phạm nạn nhân.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Có thể đề xuất 5 việc làm:
+- Tôn trọng, đoàn kết và giúp đỡ bạn bè.
+- Không dùng lời nói xúc phạm, chế giễu hoặc đe dọa người khác.
+- Biết kiềm chế cảm xúc, giải quyết mâu thuẫn bằng đối thoại.
+- Không tham gia, cổ vũ hoặc chia sẻ video bạo lực.
+- Chủ động báo giáo viên khi phát hiện hành vi bắt nạt, bạo lực học đường.
+Một số khẩu hiệu tham khảo:
+- “Trường học hạnh phúc – Nói không với bạo lực.”
+- “Tôn trọng sự khác biệt – Lan tỏa yêu thương.”
+- “Không bắt nạt – Không im lặng – Cùng nhau bảo vệ bạn bè.”
+Thang điểm tổng hợp
+Câu | Nội dung đánh giá | Điểm
+1 | Hiểu khái niệm, nêu được các biểu hiện bạo lực học đường | 2
+2 | Phân tích được hậu quả đối với các đối tượng | 2
+3 | Nhận diện và giải thích đúng hành vi bạo lực trên mạng | 2
+4 | Đề xuất được cách xử lí an toàn, phù hợp | 2
+5 | Đưa ra được 5 việc làm thiết thực | 2
+Tổng |  | 10
+
+Lưu ý khi chấm: Chấp nhận những câu trả lời khác đáp án mẫu nếu hợp lí, đúng bản chất vấn đề và thể hiện được thái độ phản đối bạo lực. Đặc biệt, cần đánh giá cao khả năng biết tìm kiếm sự trợ giúp, bảo vệ nạn nhân và không đặt bản thân vào tình huống nguy hiểm.
+Tôi thiết kế Thử thách số 12 với chủ đề “Não bỏng ngô” (Popcorn Brain), gắn trực tiếp với đề tài nghiên cứu của cô. Bài tập tích hợp KHTN, Toán học, hiểu biết xã hội và kĩ năng tự điều chỉnh thói quen số, phù hợp với học sinh khối 6, 7, 8, 9.
+THỬ THÁCH 20 PHÚT SỐ 12
+GIẢI MÃ “NÃO BỎNG NGÔ – LẤY LẠI SỰ TẬP TRUNG”
+Chủ đề: Popcorn Brain – Thói quen sử dụng thiết bị số – Rèn luyện khả năng tập trung
+Thời gian: 20 phút
+1. Tình huống
+Minh thường xuyên xem video ngắn trên điện thoại. Mỗi khi học bài, Minh chỉ tập trung được một lúc lại muốn kiểm tra tin nhắn, mạng xã hội. Khi đọc một văn bản dài, Minh dễ chán, thường chuyển sang việc khác và đôi khi không nhớ nội dung vừa đọc.
+Một người bạn cho rằng Minh có biểu hiện liên quan đến “Não bỏng ngô” (Popcorn Brain).
+Em hãy trở thành một thành viên của nhóm “Đánh thức não bộ”, giúp Minh nhận diện thói quen chưa phù hợp và tìm cách cải thiện khả năng tập trung.
+2. Nhiệm vụ thử thách
+Câu 1. Kiến thức KHTN (2 điểm)
+Theo em, việc liên tục chuyển từ video này sang video khác, từ ứng dụng này sang ứng dụng khác có thể ảnh hưởng như thế nào đến khả năng chú ý và ghi nhớ khi học tập?
+Câu 2. Nhận diện và hiểu biết xã hội (2 điểm)
+Hãy nêu 3 biểu hiện thường gặp ở học sinh có thói quen sử dụng nội dung số thiếu kiểm soát, dễ bị xao nhãng trong học tập. Vì sao không nên vội kết luận một học sinh mắc bệnh “Não bỏng ngô”?
+Câu 3. Tư duy và tính toán (2 điểm)
+Một học sinh dành 3 giờ mỗi ngày để xem video giải trí. Sau khi điều chỉnh thói quen, bạn giảm xuống còn 1 giờ 30 phút mỗi ngày.
+a) Mỗi ngày bạn đã giảm được bao nhiêu phút?
+b) Sau 7 ngày, tổng thời gian giảm được là bao nhiêu giờ?
+Câu 4. Kĩ năng tự điều chỉnh (2 điểm)
+Khi đang học bài, em liên tục muốn kiểm tra điện thoại vì có thông báo mới. Hãy nêu 4 việc em có thể thực hiện để hạn chế xao nhãng và duy trì tập trung.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Hãy xây dựng một kế hoạch “20 phút tập trung vàng” của bản thân, gồm:
+- Một nhiệm vụ học tập cụ thể.
+- Cách loại bỏ yếu tố gây xao nhãng.
+- Kết quả em muốn đạt được sau 20 phút.
+3. Hướng dẫn đánh giá
+- Câu 1: Nêu được khả năng chú ý dễ bị gián đoạn, khó duy trì tập trung và ghi nhớ nội dung khi thường xuyên chuyển đổi hoạt động.
+- Câu 2: Nhận diện được các biểu hiện như dễ mất tập trung, thường xuyên kiểm tra điện thoại, khó kiên trì đọc hoặc hoàn thành nhiệm vụ. Hiểu Popcorn Brain là thuật ngữ mô tả hiện tượng, không phải một chẩn đoán bệnh lí.
+- Câu 3:
+- a) 90 phút.
+- b) 90 × 7 = 630 phút = 10,5 giờ.
+- Câu 4: Biết tắt thông báo, đặt điện thoại xa tầm tay, chọn không gian yên tĩnh, tập trung hoàn thành từng nhiệm vụ.
+- Câu 5: Kế hoạch cụ thể, hợp lí, có thể thực hiện và có mục tiêu rõ ràng.
+Tổng điểm: 10 điểm.
+4. Phân bổ thời gian
+- 3 phút: Đọc tình huống.
+- 5 phút: Hoàn thành câu 1 và câu 2.
+- 3 phút: Giải quyết câu 3.
+- 4 phút: Xử lí câu 4.
+- 5 phút: Xây dựng kế hoạch ở câu 5.
+Gợi ý tích hợp Chatbot “Cứu trợ tập trung”
+Sau khi hoàn thành bài tập, Chatbot đưa ra thử thách bổ sung:
+“Em đang đọc sách được 5 phút thì muốn mở điện thoại xem video. Hãy lựa chọn cách xử lí để tiếp tục đọc tập trung trong 20 phút.”
+Chatbot đánh giá theo 4 tiêu chí:
+- Nhận diện được yếu tố gây xao nhãng.
+- Biết trì hoãn mong muốn kiểm tra điện thoại.
+- Chủ động tạo môi trường học tập yên tĩnh.
+- Kiên trì hoàn thành nhiệm vụ đã đặt ra.
+Thông điệp ghi nhớ
+Giảm lướt vô thức – Tăng trải nghiệm thực – Rèn luyện tập trung mỗi ngày.
+Điểm đặc biệt của thử thách này: Câu 5 có thể liên kết trực tiếp với chương trình “20 PHÚT TẬP TRUNG VÀNG”. Học sinh không chỉ trả lời câu hỏi mà còn tự xây dựng kế hoạch và thực hành rèn luyện sự tập trung. Đây cũng là một minh chứng phù hợp để đánh giá hiệu quả giải pháp 3 trong đề tài nghiên cứu.
+Dưới đây là đáp án tham khảo và thang điểm cho Thử thách số 12 – Giải mã “Não bỏng ngô – Lấy lại sự tập trung”. Nội dung có thể sử dụng để tích hợp vào Chatbot “Cứu trợ tập trung”.
+ĐÁP ÁN THỬ THÁCH 20 PHÚT SỐ 12
+GIẢI MÃ “NÃO BỎNG NGÔ – LẤY LẠI SỰ TẬP TRUNG”
+Câu 1. Kiến thức KHTN (2 điểm)
+Việc liên tục chuyển đổi giữa các video và ứng dụng có thể:
+- Làm gián đoạn quá trình chú ý, khiến học sinh khó duy trì tập trung vào một nhiệm vụ.
+- Khiến việc tiếp nhận, ghi nhớ và xử lí thông tin trong học tập kém hiệu quả.
+- Hình thành thói quen thường xuyên tìm kiếm nội dung mới, khó kiên trì với hoạt động cần suy nghĩ lâu dài.
+Câu 2. Nhận diện và hiểu biết xã hội (2 điểm)
+Ba biểu hiện thường gặp:
+- Dễ mất tập trung khi đọc sách hoặc nghe giảng trong thời gian dài.
+- Thường xuyên muốn kiểm tra điện thoại, tin nhắn, mạng xã hội khi đang học.
+- Nhanh chán, dễ chuyển sang hoạt động khác khi chưa hoàn thành nhiệm vụ.
+Không nên vội kết luận học sinh mắc bệnh Popcorn Brain vì đây là thuật ngữ mô tả hiện tượng hoặc biểu hiện liên quan đến sự phân tán chú ý, không phải một chẩn đoán bệnh lí. Cần xem xét thói quen sử dụng thiết bị số và các yếu tố khác ảnh hưởng đến khả năng tập trung.
+Câu 3. Tư duy và tính toán (2 điểm)
+a) Thời gian giảm mỗi ngày:
+\[ 180-90=90\text{ phút} \]
+b) Thời gian giảm sau 7 ngày:
+\[ 90\times7=630\text{ phút} \]
+\[ 630:60=10,5\text{ giờ} \]
+Đáp án:
+- a) 90 phút/ngày.
+- b) 10,5 giờ/7 ngày.
+Câu 4. Kĩ năng tự điều chỉnh (2 điểm)
+Khi đang học mà muốn kiểm tra điện thoại, em có thể:
+- Tắt thông báo từ các ứng dụng giải trí, mạng xã hội.
+- Đặt điện thoại xa tầm tay hoặc để ở nơi quy định.
+- Chọn không gian yên tĩnh, chuẩn bị đầy đủ đồ dùng học tập.
+- Đặt mục tiêu hoàn thành một nhiệm vụ trong 20 phút trước khi nghỉ giải lao.
+Câu 5. Sáng tạo và hành động (2 điểm)
+Kế hoạch mẫu: 20 phút tập trung vàng
+Nội dung | Kế hoạch thực hiện
+Nhiệm vụ | Đọc và tìm hiểu một văn bản Ngữ văn
+Loại bỏ xao nhãng | Tắt thông báo, đặt điện thoại xa bàn học
+Thời gian | Tập trung liên tục 20 phút
+Kết quả mong muốn | Nắm được nội dung chính và ghi lại 3 ý quan trọng
+
+Học sinh có thể lựa chọn nhiệm vụ khác như giải Toán, học từ vựng tiếng Anh, đọc sách hoặc ôn tập KHTN, miễn là kế hoạch cụ thể và phù hợp.
+Thang điểm tổng hợp
+Câu | Nội dung đánh giá | Điểm
+1 | Hiểu ảnh hưởng của việc chuyển đổi liên tục giữa các nội dung số | 2
+2 | Nhận diện biểu hiện và hiểu đúng thuật ngữ Popcorn Brain | 2
+3 | Tính đúng thời gian giảm sử dụng thiết bị | 2
+4 | Đề xuất được các biện pháp hạn chế xao nhãng | 2
+5 | Xây dựng được kế hoạch tập trung khả thi | 2
+Tổng |  | 10
+
+Gợi ý tiêu chí đánh giá riêng cho Chatbot
+Ở câu 5, Chatbot không nên chỉ chấm đúng hoặc sai mà cần đánh giá theo 4 tiêu chí:
+- Mục tiêu học tập rõ ràng.
+- Biện pháp hạn chế xao nhãng cụ thể.
+- Thời gian thực hiện phù hợp.
+- Kết quả mong muốn có thể kiểm chứng.
+Lưu ý: Có thể chấp nhận nhiều phương án trả lời khác nhau nếu hợp lí. Mục tiêu quan trọng nhất là giúp học sinh biết tự nhận diện thói quen chưa phù hợp và chủ động rèn luyện khả năng tập trung, không phải gán nhãn các em mắc “bệnh Não bỏng ngô”.

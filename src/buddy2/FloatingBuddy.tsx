@@ -1809,8 +1809,16 @@ export default function FloatingBuddy({
     position.y < 290 && !isMobile ? "below" : "above";
 
   const quickPrompts = english
-    ? ["How do I avoid phone distractions?", "Pick a 20-minute offline step"]
-    : ["Cách tránh sao nhãng điện thoại?", "Gợi ý 1 bước học 20 phút"];
+    ? [
+        "How to focus when studying literature?",
+        "How do I avoid phone distractions?",
+        "Open 20-Minute Challenges",
+      ]
+    : [
+        "Làm sao tập trung khi học Ngữ văn?",
+        "Cách tránh sao nhãng điện thoại?",
+        "Mở trang Thử thách 20 phút",
+      ];
 
   // Lifted clear of a data-buddy-avoid control, except mid-drag, where Buddy follows the finger.
   const targetHomeY =

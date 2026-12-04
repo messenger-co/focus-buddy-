@@ -3,6 +3,7 @@ import type { ChatMessage } from "../chat";
 export interface Turn extends ChatMessage {
   source: "live" | "sample";
   incomplete?: boolean;
+  curated?: boolean;
 }
 const optKey = "focus-buddy-assistant-history-enabled-v1";
 const dataKey = "focus-buddy-assistant-history-v1";
@@ -34,6 +35,7 @@ export function readHistory(): Turn[] {
                 source: row.source,
                 content: row.content.slice(0, 16000),
                 incomplete: row.incomplete === true,
+                ...(row.curated === true ? { curated: true } : {}),
               },
             ]
           : [],

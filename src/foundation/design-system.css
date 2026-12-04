@@ -1,0 +1,1388 @@
+/* ==========================================================================
+   Focus Buddy — Institutional Editorial Design System
+   Archival neutral surfaces, deep botanical forest authority, antique gold
+   accents for the Golden 20 intervention, Vietnamese serif + sans typography,
+   crisp 1px hairlines, full light & dark mode parity.
+
+   NOTE: All component/page rules are scoped under `.app` so they deterministically
+   outrank Vite lazy-loaded route CSS chunks without needing `!important`.
+   ========================================================================== */
+
+:root {
+  --ds-font-sans: "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-font-display: "Playfair Display", "Merriweather", Georgia, "Times New Roman", serif;
+  --ds-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ds-forest-deep: #10281e;
+  --ds-forest: #174532;
+  --ds-forest-mid: #1f5c43;
+  --ds-gold: #9a6b1e;
+  --ds-gold-bright: #d4a652;
+  --ds-gold-soft: rgba(154, 107, 30, 0.1);
+  --ds-ivory: #f6f4ee;
+  --ds-ink-on-dark: #f5f3ec;
+  --ds-muted-on-dark: rgba(240, 243, 238, 0.78);
+
+  --ds-r-xs: 4px;
+  --ds-r-sm: 6px;
+  --ds-r-md: 8px;
+  --ds-r-lg: 12px;
+
+  --ds-shadow-xs: 0 1px 2px rgba(14, 28, 20, 0.04);
+  --ds-shadow-sm: 0 4px 14px rgba(14, 28, 20, 0.055);
+  --ds-shadow-md: 0 14px 34px rgba(12, 24, 18, 0.1);
+  --ds-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-body: var(--ds-font-sans);
+  --font-display: var(--ds-font-display);
+}
+
+/* Respect user font-style selector while elevating default editorial typography */
+html[data-font-style="editorial"] {
+  --font-body: var(--ds-font-sans);
+  --font-display: var(--ds-font-display);
+  font-feature-settings: normal;
+}
+
+html[data-font-style="magazine"] {
+  --font-body: var(--ds-font-sans);
+  --font-display: "Merriweather", "Playfair Display", Georgia, serif;
+}
+
+html[data-font-style="classic"] {
+  --font-body: var(--ds-font-sans);
+  --font-display: var(--ds-font-sans);
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Clean archival canvas: no noisy radial glow blobs */
+.app .workspace,
+.app .workspace.workspace-topnav {
+  background: var(--study-paper);
+}
+
+.app .workspace.workspace-topnav main {
+  max-width: 1220px;
+  padding: 24px 32px 72px;
+}
+
+/* --------------------------------------------------------------------------
+   Typography Discipline
+   -------------------------------------------------------------------------- */
+
+.app h1,
+.app h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--text);
+}
+
+.app h3,
+.app h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+
+.app .eyebrow,
+.app .section-kicker,
+.app .pj-kicker {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--study-accent-text, var(--study-accent));
+}
+
+.app .timer-number,
+.app .gf-clock span,
+.app .pj-figure strong,
+.app .pb-tile-value,
+.app .research-code,
+.app .gf-score-chip,
+.app .gf-points,
+.app .pj-score,
+.app .pj-points,
+.app .rh-stat-value {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons & Inputs — Calm, Crisp, Architectural
+   -------------------------------------------------------------------------- */
+
+.app .button {
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: var(--ds-r-md);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  transition:
+    background-color 0.16s var(--ds-ease),
+    border-color 0.16s var(--ds-ease),
+    color 0.16s var(--ds-ease),
+    box-shadow 0.16s var(--ds-ease);
+}
+
+.app .button.primary {
+  background: var(--study-accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: var(--ds-shadow-xs);
+}
+
+.app .button.primary:hover:enabled {
+  filter: brightness(1.07);
+}
+
+.app .button.secondary {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.app .button.secondary:hover:enabled {
+  background: var(--study-pale);
+  border-color: var(--study-accent);
+  color: var(--study-ink);
+}
+
+.app .card {
+  border-radius: var(--ds-r-lg);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--ds-shadow-xs);
+  padding: 24px 26px;
+}
+
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app textarea,
+.app select {
+  border-radius: var(--ds-r-md);
+  border-color: var(--line);
+}
+
+/* --------------------------------------------------------------------------
+   Site Header & Top Navigation — Quiet Institutional Authority
+   -------------------------------------------------------------------------- */
+
+.app .site-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 1px 0 rgba(16, 40, 30, 0.04);
+}
+
+.app .masthead-bar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.app .masthead-inner {
+  max-width: 1220px;
+  height: 58px;
+  padding: 0 32px;
+}
+
+.app .masthead-brand {
+  gap: 11px;
+}
+
+.app .masthead-brand .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--ds-r-md);
+  transform: none;
+  background: var(--ds-forest);
+  color: var(--ds-ivory);
+  box-shadow: none;
+}
+
+.app[data-palette="dark"] .masthead-brand .brand-mark {
+  background: color-mix(in srgb, var(--highlight) 20%, var(--raised));
+  color: var(--highlight);
+  border: 1px solid color-mix(in srgb, var(--highlight) 32%, transparent);
+}
+
+.app .masthead-brand-copy strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.app .masthead-brand-copy small {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--subtext);
+}
+
+.app .masthead-tools {
+  gap: 7px;
+}
+
+.app .masthead-ai-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--study-accent);
+  background: var(--study-accent);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.app .masthead-ai-btn:hover {
+  filter: brightness(1.07);
+}
+
+.app .masthead-tools .topbar-tool {
+  height: 36px;
+  min-width: 36px;
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--subtext);
+  font-weight: 600;
+}
+
+.app .masthead-tools .topbar-tool:hover {
+  background: var(--study-pale);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.app .masthead-tools .mode-tag {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--subtext);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.app .masthead-tools .mode-tag.online {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--subtext);
+}
+
+.app .masthead-tools .mode-tag > span {
+  width: 6px;
+  height: 6px;
+}
+
+.app .masthead-account-btn {
+  height: 36px;
+  padding: 3px 10px 3px 4px;
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  background: transparent;
+}
+
+.app .masthead-account-btn:hover {
+  background: var(--study-pale);
+  border-color: var(--line);
+}
+
+.app .masthead-account-btn .avatar.small {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--ds-r-sm);
+}
+
+.app[data-palette="dark"] .masthead-account-btn .avatar.small {
+  background: color-mix(in srgb, var(--highlight) 18%, var(--raised));
+  color: var(--highlight);
+}
+
+/* Horizontal Category Bar: Deep Matte Forest Editorial Strip */
+.app .topnav-strip {
+  background: var(--ds-forest-deep);
+  border-top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.app[data-palette="dark"] .topnav-strip {
+  background: #0c1712;
+  border-bottom: 1px solid var(--line);
+}
+
+.app .topnav-inner {
+  max-width: 1220px;
+  padding: 0 32px;
+  gap: 2px;
+}
+
+.app .topnav-link {
+  position: relative;
+  padding: 11px 14px;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  color: rgba(244, 246, 243, 0.78);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.004em;
+  background: transparent;
+}
+
+.app .topnav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.app .topnav-link.active {
+  background: transparent;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.app .topnav-active-pill {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.app .topnav-active-pill::after {
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 0;
+  background: var(--ds-gold-bright);
+}
+
+.app .topnav-link.featured,
+.app .topnav-link.featured:not(.active) {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  color: #f3d595;
+  font-weight: 600;
+}
+
+.app .topnav-link.featured:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fae6b8;
+}
+
+.app .topnav-link.featured.active {
+  background: transparent;
+  color: #fae6b8;
+}
+
+.app .topnav-link svg {
+  opacity: 0.8;
+}
+
+.app .topnav-link.featured svg {
+  color: var(--ds-gold-bright);
+  opacity: 1;
+}
+
+.app .topnav-link.active svg {
+  opacity: 1;
+}
+
+.app .topnav-menu {
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  box-shadow: var(--ds-shadow-md);
+  padding: 6px;
+}
+
+.app .topnav-menu-link {
+  border-radius: var(--ds-r-sm);
+}
+
+.app .topnav-scroll {
+  background: var(--ds-forest-deep);
+}
+
+/* --------------------------------------------------------------------------
+   Homepage Greeting Strip & Research Evidence Band
+   -------------------------------------------------------------------------- */
+
+.app .rh-masthead-line {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app .rh-masthead-line .eyebrow {
+  margin-bottom: 4px;
+}
+
+.app .rh-masthead-line h1 {
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.2;
+  margin: 0;
+  color: var(--text);
+}
+
+.app .rh-masthead-line p {
+  font-size: 13.5px;
+  color: var(--subtext);
+  margin: 4px 0 0;
+  max-width: 64ch;
+}
+
+.app .rh-masthead-line .date-chip {
+  border-radius: var(--ds-r-sm);
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--subtext);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+/* Editorial Research Evidence Strip (verified historical findings) */
+.app .rh-evidence {
+  margin: 22px 0 24px;
+  background: var(--panel);
+  border-radius: var(--ds-r-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--ds-shadow-xs);
+  overflow: hidden;
+}
+
+.app .rh-evidence-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 16px 24px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app .rh-evidence-head h2 {
+  font-size: clamp(18px, 1.9vw, 22px);
+  margin: 3px 0 0;
+  line-height: 1.25;
+}
+
+.app .rh-evidence-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--study-accent-text, var(--study-accent));
+  text-decoration: none;
+}
+
+.app .rh-evidence-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app .rh-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app .rh-evidence-item {
+  padding: 18px 22px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+
+.app .rh-evidence-item + .rh-evidence-item {
+  border-left: 1px solid var(--line);
+}
+
+.app .rh-stat-value {
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--study-ink);
+}
+
+.app .rh-stat-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.38;
+}
+
+.app .rh-stat-detail {
+  font-size: 12px;
+  color: var(--subtext);
+  line-height: 1.45;
+}
+
+.app .rh-evidence-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--raised);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--subtext);
+}
+
+.app .rh-evidence-foot svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--study-accent-text, var(--study-accent));
+}
+
+/* --------------------------------------------------------------------------
+   Homepage Four Solutions Architectural Hub
+   -------------------------------------------------------------------------- */
+
+.app .rh-hub {
+  padding: 24px 26px;
+  gap: 16px;
+}
+
+.app .rh-hub-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app .rh-hub > h2,
+.app .rh-hub-head h2 {
+  font-size: clamp(20px, 2.2vw, 26px);
+  margin: 4px 0 0;
+  line-height: 1.24;
+}
+
+.app .rh-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-r-md);
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.app .rh-card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--panel);
+  padding: 18px 18px 16px;
+  gap: 8px;
+  transition: background-color 0.16s var(--ds-ease);
+}
+
+.app .rh-card + .rh-card {
+  border-left: 1px solid var(--line);
+}
+
+.app .rh-card:hover {
+  background: var(--raised);
+}
+
+.app .rh-kicker {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--study-accent-text, var(--study-accent));
+}
+
+.app .rh-card h3 {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.38;
+  color: var(--text);
+}
+
+.app .rh-card > p {
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: var(--subtext);
+}
+
+.app .rh-status {
+  border-radius: var(--ds-r-sm);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  padding: 7px 9px;
+  font-size: 11.8px;
+  font-weight: 550;
+  color: var(--text);
+}
+
+.app .rh-link {
+  margin-top: 4px;
+  font-size: 12.8px;
+  font-weight: 650;
+  color: var(--study-accent-text, var(--study-accent));
+}
+
+.app .rh-link:hover {
+  color: var(--text);
+}
+
+.app .rh-hub .assistant-card.rh-chat {
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  padding: 14px 18px;
+  transition: border-color 0.16s var(--ds-ease), background-color 0.16s var(--ds-ease);
+}
+
+.app .rh-hub .assistant-card.rh-chat:hover {
+  border-color: var(--study-accent);
+  background: var(--study-pale);
+}
+
+.app .rh-hub .assistant-card.rh-chat > span {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ds-r-md);
+  background: var(--ds-forest);
+  color: var(--ds-ivory);
+}
+
+.app[data-palette="dark"] .rh-hub .assistant-card.rh-chat > span {
+  background: color-mix(in srgb, var(--highlight) 18%, var(--panel));
+  color: var(--highlight);
+}
+
+.app .rh-hub .assistant-card.rh-chat strong {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.app .rh-hub .assistant-card.rh-chat small {
+  font-size: 12.5px;
+  color: var(--subtext);
+  margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Top Campaign Banner & Editorial Showcase — Clean Archival Framing
+   -------------------------------------------------------------------------- */
+
+.app .site-top-banner {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-xs);
+  margin: 22px 0 22px;
+}
+
+.app[data-palette="dark"] .site-top-banner {
+  background: var(--panel);
+}
+
+.app .site-top-banner-media {
+  border-radius: var(--ds-r-md);
+  box-shadow: none;
+}
+
+.app .site-top-banner-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.app .site-top-banner-link {
+  border-radius: var(--ds-r-sm);
+}
+
+.app .campaign-editorial {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.app .campaign-editorial-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.app .campaign-story-card,
+.app .campaign-subguide-card,
+.app .campaign-poster-row,
+.app .campaign-feed-col,
+.app .campaign-strip-bar,
+.app .campaign-figure-card {
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-xs);
+}
+
+.app .campaign-thumb-btn,
+.app .campaign-subguide-thumb,
+.app .campaign-poster-thumb,
+.app .campaign-feed-img,
+.app .campaign-strip-tile {
+  border-radius: var(--ds-r-md);
+}
+
+/* --------------------------------------------------------------------------
+   Golden Focus (/tap-trung-vang) — Refined Scientific Coaching Interface
+   -------------------------------------------------------------------------- */
+
+.app .gf-hero-banner {
+  border-radius: var(--ds-r-lg);
+  min-height: clamp(220px, 27vw, 290px);
+  background: var(--ds-forest-deep);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.app .gf-hero-scrim {
+  background: linear-gradient(
+    96deg,
+    rgba(13, 33, 24, 0.94) 0%,
+    rgba(16, 40, 30, 0.84) 56%,
+    rgba(16, 40, 30, 0.36) 100%
+  );
+}
+
+.app .gf-hero-kicker {
+  color: var(--ds-gold-bright);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  font-weight: 650;
+}
+
+.app .gf-hero-content h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(28px, 3.8vw, 42px);
+  letter-spacing: -0.02em;
+  color: var(--ds-ink-on-dark);
+}
+
+.app .gf-hero-lead {
+  color: var(--ds-muted-on-dark);
+  font-size: 14.5px;
+}
+
+.app .gf-hero-actions .gf-hero-cta {
+  background: var(--ds-gold-bright);
+  color: #14221a;
+  border-color: transparent;
+}
+
+.app .gf-hero-actions .gf-hero-cta:hover {
+  background: #e1b869;
+  filter: none;
+}
+
+.app .gf-poster-btn {
+  border-radius: var(--ds-r-md);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(16, 40, 30, 0.56);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+/* Hairline architectural 5-step rail */
+.app .gf-steps {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--ds-r-md);
+  overflow: hidden;
+  background: var(--panel);
+}
+
+.app .gf-steps li {
+  border: 0;
+  border-radius: 0;
+  padding: 12px 14px;
+  background: var(--panel);
+  position: relative;
+}
+
+.app .gf-steps li + li {
+  border-left: 1px solid var(--line);
+}
+
+.app .gf-steps li.current {
+  border-color: transparent;
+  box-shadow: inset 0 -2px 0 var(--study-accent);
+  background: var(--study-pale);
+}
+
+.app .gf-step-no {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ds-r-sm);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app .gf-controls {
+  border-radius: var(--ds-r-md);
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+
+.app .gf-grade-pills button,
+.app .gf-energy-card,
+.app .gf-choice label {
+  border-radius: var(--ds-r-sm);
+}
+
+/* Task pick card: clean archival framing, restrained metadata tags */
+.app .gf-pick {
+  border-radius: var(--ds-r-lg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--task-accent, var(--study-accent));
+  background: var(--panel);
+  padding: 20px 22px;
+}
+
+.app .gf-pick-head {
+  gap: 8px;
+}
+
+.app .gf-badge,
+.app .gf-type-tag,
+.app .gf-source-tag {
+  border-radius: var(--ds-r-xs);
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.app .gf-badge {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.app .gf-badge.ai {
+  background: var(--study-pale);
+  border-color: var(--study-accent);
+  color: var(--study-ink);
+}
+
+.app .gf-type-tag {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--subtext);
+}
+
+.app .gf-source-tag {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--subtext);
+}
+
+.app .gf-source-tag.approved {
+  border-color: color-mix(in srgb, var(--study-accent) 40%, var(--line));
+  background: transparent;
+  color: var(--study-accent-text, var(--study-accent));
+}
+
+.app .gf-pick h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(20px, 2.2vw, 24px);
+}
+
+.app .gf-why {
+  border-radius: var(--ds-r-md);
+  background: var(--raised);
+}
+
+/* Cứu trợ tập trung AI Coach — clean editorial tool panel */
+.app .gf-coach {
+  border-radius: var(--ds-r-lg);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  padding: 18px 20px;
+}
+
+.app .gf-coach-avatar {
+  border-radius: var(--ds-r-md);
+  background: var(--ds-forest);
+  box-shadow: none;
+}
+
+.app[data-palette="dark"] .gf-coach-avatar {
+  background: color-mix(in srgb, var(--highlight) 20%, var(--panel));
+  color: var(--highlight);
+}
+
+.app .gf-coach-status {
+  border-radius: var(--ds-r-xs);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.app .gf-subject-chips button,
+.app .gf-source-tabs button,
+.app .gf-type-filters button,
+.app .gf-dnd-tabs button {
+  border-radius: var(--ds-r-sm);
+}
+
+.app .gf-option-btn {
+  border-radius: var(--ds-r-md);
+  border-left-width: 2px;
+}
+
+.app .gf-print,
+.app .gf-dnd,
+.app .gf-evidence-group,
+.app .gf-trend,
+.app .gf-feedback {
+  border-radius: var(--ds-r-md);
+}
+
+.app .gf-evidence-group.measured,
+.app .gf-evidence-group.self-report {
+  background: var(--raised);
+  border-color: var(--line);
+}
+
+.app[data-palette="dark"] .gf-points {
+  background: rgba(52, 168, 108, 0.18);
+  color: #a9efc8;
+}
+
+.app[data-palette="dark"] .gf-points.minus {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+}
+
+/* Minimal distraction-free Step 3 active focus view */
+.app .gf-zen {
+  background: var(--study-paper);
+}
+
+.app .gf-zen-type {
+  border-radius: var(--ds-r-xs);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--subtext);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app .gf-zen h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Research (/nghien-cuu), Project (/gioi-thieu-du-an), Campaign & Family
+   -------------------------------------------------------------------------- */
+
+.app .research-hero {
+  border-radius: var(--ds-r-lg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 26px 28px;
+}
+
+.app .research-hero h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.app .research-hero img {
+  border-radius: var(--ds-r-md);
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+
+.app .research-tag {
+  border-radius: var(--ds-r-xs);
+}
+
+.app .pb-index-row,
+.app .dcs-day,
+.app .dcs-form,
+.app .dcs-table-wrap,
+.app .pb-tile,
+.app .pb-option,
+.app .research-activity li,
+.app .research-join,
+.app .research-guardian.missing {
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--study-accent);
+  background: var(--raised);
+}
+
+.app .dcs-table th,
+.app .pj-table th {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.app .pj-section {
+  border-radius: var(--ds-r-lg);
+  background: var(--panel);
+  box-shadow: var(--ds-shadow-xs);
+}
+
+.app .pj-hero {
+  border-radius: var(--ds-r-lg);
+  background: var(--ds-forest-deep);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.app .pj-hero .pj-kicker {
+  color: var(--ds-gold-bright);
+}
+
+.app .pj-hero .pj-hero-copy h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ds-ink-on-dark);
+}
+
+.app .pj-hero .pj-hero-copy p {
+  color: var(--ds-muted-on-dark);
+}
+
+.app .pj-hero .button.primary {
+  background: var(--ds-gold-bright);
+  color: #14221a;
+  border-color: transparent;
+}
+
+.app .pj-hero .button.primary:hover {
+  background: #e1b869;
+  filter: none;
+}
+
+.app .pj-hero .button.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--ds-ink-on-dark);
+}
+
+.app .pj-hero .button.secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.app .pj-findings {
+  border-style: solid;
+  border-width: 1px;
+  border-top: 3px solid var(--ds-gold);
+  background: var(--panel);
+}
+
+.app[data-palette="dark"] .pj-findings {
+  background: var(--panel);
+  border-top-color: var(--ds-gold-bright);
+}
+
+.app .pj-figure,
+.app .pj-timeline li,
+.app .pj-solution,
+.app .pj-stages li,
+.app .pj-arch > li,
+.app .pj-versions div,
+.app .pj-ranked > li,
+.app .pj-sliders,
+.app .pj-table-block,
+.app .pj-table-wrap,
+.app .pj-note,
+.app .pj-results,
+.app .pj-sim-badge {
+  border-radius: var(--ds-r-md);
+}
+
+.app .pj-poster img {
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.app .pj-stage-no {
+  border-radius: var(--ds-r-sm);
+  font-family: var(--ds-font-mono);
+  font-weight: 600;
+}
+
+.app .pj-date,
+.app .pj-data-tag,
+.app .pj-chip,
+.app .pj-score {
+  border-radius: var(--ds-r-xs);
+}
+
+.app .detox-status,
+.app .reading-entry,
+.app .campaign-activities article,
+.app .family-roles div,
+.app .family-list,
+.app .family-sign,
+.app .family-tools li,
+.app .family-message {
+  border-radius: var(--ds-r-md);
+}
+
+/* --------------------------------------------------------------------------
+   Discussion Hub, AI Assistant Modal, Settings Modal, Games & Music
+   -------------------------------------------------------------------------- */
+
+.app .dc-shell,
+.app .dc-entry-card {
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.app .dc-welcome-icon,
+.app .dc-composer-box,
+.app .dc-automod-card {
+  border-radius: var(--ds-r-md);
+}
+
+.app .ai-turn {
+  border-radius: var(--ds-r-md);
+}
+
+.app .ai-composer {
+  border-radius: var(--ds-r-md);
+}
+
+.app .ai-composer button {
+  background: var(--study-accent);
+  border-radius: var(--ds-r-sm);
+}
+
+.app .modal {
+  border-radius: var(--ds-r-lg);
+  box-shadow: var(--ds-shadow-md);
+}
+
+.app .modal-head h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.app .page-footer {
+  margin-top: 40px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--subtext);
+}
+
+/* --------------------------------------------------------------------------
+   Buddy 2.0 Floating Character UI — Harmonized Speech Bubble & Controls
+   (Fox SVG anatomy, expressions, paper-reading & Web Audio blips untouched)
+   -------------------------------------------------------------------------- */
+
+.app .b2-bubble {
+  border-radius: var(--ds-r-lg);
+  border: 1px solid var(--line);
+  box-shadow: var(--ds-shadow-md);
+  padding: 13px 14px;
+}
+
+.app .b2-bubble::before {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-color: var(--line);
+}
+
+.app .b2-bubble-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.app .b2-bubble-role {
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+.app .b2-dialogue-text {
+  font-family: var(--font-body);
+  font-size: 13.8px;
+  line-height: 1.55;
+}
+
+.app .b2-quick-chip,
+.app .b2-context-action,
+.app .b2-input,
+.app .b2-send-btn,
+.app .b2-tool-btn,
+.app .b2-settings-panel {
+  border-radius: var(--ds-r-md);
+}
+
+.app .b2-recall-btn {
+  border-radius: var(--ds-r-md);
+  border: 1px solid var(--line);
+  box-shadow: var(--ds-shadow-sm);
+  font-size: 12.8px;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive & Mobile Polish (Tablet & Phone)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1120px) {
+  .app .rh-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app .rh-card:nth-child(4) {
+    border-left: 0;
+  }
+  .app .rh-card:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
+  }
+  .app .rh-evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .rh-evidence-item:nth-child(3) {
+    border-left: 0;
+  }
+  .app .rh-evidence-item:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 920px) {
+  .app .masthead-inner,
+  .app .topnav-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .app .workspace.workspace-topnav main {
+    padding: 18px 16px 64px;
+  }
+}
+
+@media (max-width: 768px) {
+  .app .masthead-inner {
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .app .topnav-inner {
+    padding: 0 12px;
+  }
+
+  .app .topnav-link {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 12.8px;
+  }
+
+  .app .rh-masthead-line {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+
+  .app .rh-evidence-head {
+    padding: 14px 16px 12px;
+  }
+
+  .app .rh-evidence-item {
+    padding: 14px 16px;
+  }
+
+  .app .rh-evidence-foot {
+    padding: 10px 16px;
+  }
+
+  .app .rh-hub {
+    padding: 18px 16px;
+  }
+
+  .app .rh-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .app .rh-card + .rh-card {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .app .card {
+    padding: 18px 16px;
+  }
+
+  .app .research-hero {
+    padding: 18px 16px;
+  }
+
+  .app .gf-steps {
+    border-radius: var(--ds-r-md);
+  }
+
+  .app .gf-steps li + li {
+    border-left: 1px solid var(--line);
+  }
+
+  .app .gf-pick {
+    padding: 16px;
+  }
+
+  .app .gf-coach {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app .rh-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+  .app .rh-evidence-item + .rh-evidence-item {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .app .masthead-brand-copy strong {
+    font-size: 15.5px;
+  }
+}

@@ -2884,6 +2884,8 @@ function ChatModal({
   close: () => void;
 }) {
   const en = document.documentElement.lang.startsWith("en");
+  const navigate = useNavigate();
+  const location = useLocation();
   return (
     <Modal
       title={
@@ -2902,6 +2904,11 @@ function ChatModal({
         configured={buddy.apiConfigured}
         profile={buddy.progress.profile}
         plannerOnly={plannerOnly}
+        currentPath={location.pathname}
+        onNavigate={(route) => {
+          close();
+          navigate(route);
+        }}
       />
     </Modal>
   );

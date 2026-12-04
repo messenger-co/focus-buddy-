@@ -6,7 +6,22 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { ArrowUp, BookOpen, ChevronDown, FileText, LoaderCircle, Paperclip, Square, Trash2, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  BookOpen,
+  ChevronDown,
+  Compass,
+  FileText,
+  Library,
+  LoaderCircle,
+  Paperclip,
+  Square,
+  Trash2,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { streamChat, getChatReadiness, ChatRateLimitError } from "../chat";
 import type { Profile } from "../state";
 import {
@@ -24,13 +39,35 @@ import {
 } from "./attachments";
 import { Answer, CopyButton } from "./Answer";
 import { findPersonalInfo } from "./privacy";
+import {
+  CURATED_QUESTION_BANK_CHIPS,
+  buildGroundedAssistantReply,
+  detectDirectNavigationIntent,
+  extractSafeNavActions,
+  isRouteAvailable,
+  matchChallengeBank,
+  stripNavMarkers,
+  type QuestionCategory,
+} from "../buddy2/questionBank";
+import { StreamingTextBlipSync, buddyBlipSynth } from "../buddy2/blipAudio";
 import "./assistant.css";
+
+const ASSISTANT_SOUND_KEY = "focus-buddy-assistant-sound-v1";
+function readSoundEnabled(): boolean {
+  try {
+    return localStorage.getItem(ASSISTANT_SOUND_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
 
 const Companion = lazy(() => import("../components/Companion"));
 export default function Assistant({
   configured,
   profile,
   plannerOnly = false,
+  currentPath = "/",
+  onNavigate,
 }: {
   configured: boolean;
   profile: Profile;
@@ -39,6 +76,8 @@ export default function Assistant({
    * planning and breaking study tasks down. The other modes are a beta feature.
    */
   plannerOnly?: boolean;
+  currentPath?: string;
+  onNavigate?: (route: string) => void;
 }) {
   const lang: Language = document.documentElement.lang.startsWith("en")
     ? "en"
@@ -57,21 +96,53 @@ export default function Assistant({
     [attempt, setAttempt] = useState(0),
     [clear, setClear] = useState(false),
     [cooldown, setCooldown] = useState(0);
+  const [soundOn, setSoundOn] = useState<boolean>(readSoundEnabled);
+  const [bankOpen, setBankOpen] = useState<boolean>(false);
+  const [bankTab, setBankTab] = useState<QuestionCategory>("subjects");
   const [readiness, setReadiness] = useState<Awaited<
     ReturnType<typeof getChatReadiness>
   > | null>(null);
   // Text the student confirmed sending despite a privacy warning.
   const privacyOk = useRef("");
   const controller = useRef<AbortController | null>(null),
+    revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null),
+    blipSync = useRef<StreamingTextBlipSync | null>(null),
+    soundOnRef = useRef<boolean>(soundOn),
     inputEl = useRef<HTMLTextAreaElement>(null),
     fileInput = useRef<HTMLInputElement>(null),
     attachmentIndex = useRef(0),
     log = useRef<HTMLDivElement>(null),
     nearBottom = useRef(true);
   const latest = useRef(turns);
+  soundOnRef.current = soundOn;
+  if (!blipSync.current) {
+    blipSync.current = new StreamingTextBlipSync(buddyBlipSynth, "normal");
+  }
   function update(rows: Turn[]) {
     latest.current = rows;
     setTurns(rows);
+  }
+  function toggleSound() {
+    const nextVal = !soundOn;
+    setSoundOn(nextVal);
+    soundOnRef.current = nextVal;
+    try {
+      localStorage.setItem(ASSISTANT_SOUND_KEY, nextVal ? "1" : "0");
+    } catch {
+      /* ignore storage failure */
+    }
+    if (!nextVal) {
+      blipSync.current?.stop();
+    } else {
+      buddyBlipSynth.setMuted(false);
+      buddyBlipSynth.unlock();
+    }
+  }
+  function clearLocalReveal() {
+    if (revealTimer.current) {
+      clearTimeout(revealTimer.current);
+      revealTimer.current = null;
+    }
   }
   useEffect(() => {
     if (!configured || offline) return;
@@ -89,6 +160,8 @@ export default function Assistant({
       const request = controller.current;
       controller.current = null;
       request?.abort();
+      clearLocalReveal();
+      blipSync.current?.stop();
     },
     [],
   );
@@ -110,10 +183,11 @@ export default function Assistant({
   const source = live || wantsAI ? "live" : "sample";
   const displayed = turns.filter((r) => r.source === source);
   function stop() {
+    clearLocalReveal();
+    blipSync.current?.stop();
     const request = controller.current;
-    if (!request) return;
     controller.current = null;
-    request.abort();
+    request?.abort();
     setBusy(false);
     const rows = latest.current.filter((row) => row.content.trim());
     update(rows);
@@ -157,24 +231,89 @@ export default function Assistant({
       if (fileInput.current) fileInput.current.value = "";
     }
   }
-  async function send(e?: FormEvent) {
+  function revealGroundedReply(nextTurns: Turn[], fullText: string, replySource: "live" | "sample") {
+    clearLocalReveal();
+    blipSync.current?.stop();
+    const reduced =
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || fullText.length <= 24) {
+      const end: Turn[] = [
+        ...nextTurns,
+        {
+          role: "assistant",
+          source: replySource,
+          content: fullText,
+          ...(replySource === "live" ? { curated: true } : {}),
+        },
+      ];
+      update(end);
+      saveHistory(end);
+      return;
+    }
+    setBusy(true);
+    let shown = 0;
+    const chunkSize = 26;
+    const tick = () => {
+      const slice = fullText.slice(shown, shown + chunkSize);
+      shown += slice.length;
+      if (soundOnRef.current && slice) {
+        blipSync.current?.feed(slice);
+      }
+      const done = shown >= fullText.length;
+      const rows: Turn[] = [
+        ...nextTurns,
+        {
+          role: "assistant",
+          source: replySource,
+          content: fullText.slice(0, shown),
+          incomplete: !done,
+          ...(replySource === "live" ? { curated: true } : {}),
+        },
+      ];
+      update(rows);
+      if (done) {
+        revealTimer.current = null;
+        setBusy(false);
+        saveHistory(rows);
+        setNotice(t("Đã trả lời xong.", "Answer complete."));
+        return;
+      }
+      const tail = slice.slice(-1);
+      const delay = /[.!?…\n]/.test(tail) ? 165 : /[,;:]/.test(tail) ? 115 : 72;
+      revealTimer.current = setTimeout(tick, delay);
+    };
+    tick();
+  }
+
+  async function send(e?: FormEvent, overrideText?: string) {
     e?.preventDefault();
+    const rawText = overrideText !== undefined ? overrideText : input;
+    const activeBlocked = blocked && overrideText === undefined;
     if (
-      (!input.trim() && !attachments.length) ||
+      (!rawText.trim() && !attachments.length) ||
       busy ||
       readingAttachment ||
       controller.current ||
-      blocked ||
+      activeBlocked ||
       (live && cooldown > Date.now())
     ) return;
+    if (blocked && overrideText !== undefined) {
+      setOffline(true);
+    }
+    if (soundOnRef.current) {
+      buddyBlipSynth.setMuted(false);
+      buddyBlipSynth.unlock();
+    }
     if (attachments.length && !live) {
       setError(t("Chỉ gửi tệp khi AI đã kết nối.", "Attachments require a live AI connection."));
       return;
     }
-    const personal = live ? findPersonalInfo(input) : null;
-    if (personal && privacyOk.current !== input) {
+    const personal = live ? findPersonalInfo(rawText) : null;
+    if (personal && privacyOk.current !== rawText) {
       // Ask once; pressing Send again with the same text means "send anyway".
-      privacyOk.current = input;
+      privacyOk.current = rawText;
       setError(
         personal === "email"
           ? t(
@@ -190,7 +329,7 @@ export default function Assistant({
       return;
     }
     privacyOk.current = "";
-    const question = input.trim() || t(
+    const question = rawText.trim() || t(
       "Hãy giúp mình đọc và hiểu tài liệu đính kèm.",
       "Please help me understand the attached document.",
     );
@@ -213,9 +352,11 @@ export default function Assistant({
       ? "\n\n📎 " + attachments.map((file) => file.name).join(", ")
       : "");
     const submittedFiles = attachments;
+    const replySource: "live" | "sample" =
+      live && !(blocked && overrideText !== undefined) ? "live" : "sample";
     const next = [
       ...turns,
-      { role: "user" as const, content: visibleQuestion, source } as Turn,
+      { role: "user" as const, content: visibleQuestion, source: replySource } as Turn,
     ].slice(-38);
     nearBottom.current = true;
     setInput("");
@@ -223,25 +364,18 @@ export default function Assistant({
     setError("");
     setNotice("");
     setClear(false);
-    if (!live) {
-      const sample =
-        mode === "tutor" && /mệt|buồn|nghỉ|tired/i.test(question)
-          ? modes.coach
-          : modes[mode];
-      const end: Turn[] = [
-        ...next,
-        {
-          role: "assistant",
-          source: "sample",
-          content: lang === "vi" ? sample.example : sample.exampleEn,
-        },
-      ];
-      update(end);
-      saveHistory(end);
+    setBankOpen(false);
+
+    const directNav = detectDirectNavigationIntent(question, lang === "en", currentPath);
+    const directChallenge = !submittedFiles.length ? matchChallengeBank(question) : null;
+    if (!live || directNav || directChallenge) {
+      const grounded = buildGroundedAssistantReply(question, lang === "en", currentPath);
+      revealGroundedReply(next, grounded.content, replySource);
       return;
     }
     const req = new AbortController();
     controller.current = req;
+    blipSync.current?.stop();
     setBusy(true);
     let reply = "";
     const response = (incomplete: boolean): Turn[] => [
@@ -276,6 +410,10 @@ export default function Assistant({
         (part) => {
           if (controller.current !== req) return;
           reply += part;
+          if (soundOnRef.current) {
+            const spokenPart = part.replace(/\[\[NAV:[^\]]*\]\]/gi, "");
+            if (spokenPart) blipSync.current?.feed(spokenPart);
+          }
           update(response(true));
         },
         req.signal,
@@ -381,7 +519,89 @@ export default function Assistant({
                   )}
           </p>
         </div>
+        <div className="ai-header-actions">
+          <button
+            type="button"
+            className={`ai-bank-toggle${bankOpen ? " is-active" : ""}`}
+            aria-expanded={bankOpen}
+            aria-label={t("Ngân hàng câu hỏi", "Question bank")}
+            title={t("Ngân hàng câu hỏi & lối tắt", "Question bank & shortcuts")}
+            onClick={() => setBankOpen((v) => !v)}
+          >
+            <Library size={15} aria-hidden="true" />
+            <span>{t("Ngân hàng câu hỏi", "Question bank")}</span>
+          </button>
+          <button
+            type="button"
+            className={`ai-sound-toggle${soundOn ? " is-on" : ""}`}
+            aria-pressed={soundOn}
+            aria-label={
+              soundOn
+                ? t("Tắt âm thanh nói của trợ lý", "Mute assistant voice blips")
+                : t("Bật âm thanh nói của trợ lý", "Unmute assistant voice blips")
+            }
+            title={
+              soundOn
+                ? t("Âm thanh đồng bộ theo chữ đang bật", "Text-synced voice blips on")
+                : t("Âm thanh đang tắt", "Voice blips muted")
+            }
+            onClick={toggleSound}
+          >
+            {soundOn ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
+          </button>
+        </div>
       </header>
+      {bankOpen && (
+        <div className="ai-question-bank" role="region" aria-label={t("Ngân hàng câu hỏi và lối tắt", "Question bank and shortcuts")}>
+          <div className="ai-bank-tabs" role="tablist">
+            {(
+              [
+                ["subjects", t("Theo môn học", "Subjects")],
+                ["focus", t("Tập trung & Popcorn", "Focus & Popcorn")],
+                ["challenges", t("11 Thử thách 20p", "20-Min Challenges")],
+                ["navigate", t("Mở nhanh trang", "Quick Navigate")],
+              ] as const
+            ).map(([cat, label]) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={bankTab === cat}
+                className={`ai-bank-tab${bankTab === cat ? " is-active" : ""}`}
+                onClick={() => setBankTab(cat)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="ai-bank-list">
+            {CURATED_QUESTION_BANK_CHIPS.filter(
+              (chip) =>
+                chip.category === bankTab &&
+                (!chip.route || isRouteAvailable(chip.route)),
+            ).map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                className={`ai-bank-chip${chip.route ? " is-nav" : ""}`}
+                disabled={busy}
+                onClick={() => {
+                  if (chip.route && onNavigate) {
+                    onNavigate(chip.route);
+                    return;
+                  }
+                  const text = lang === "en" ? chip.promptEn : chip.promptVi;
+                  void send(undefined, text);
+                }}
+              >
+                {chip.route && <Compass size={13} aria-hidden="true" />}
+                <span>{lang === "en" ? chip.labelEn : chip.labelVi}</span>
+                {chip.route && <ArrowRight size={13} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="ai-options">
         {plannerOnly ? (
           <p className="ai-mode ai-mode-fixed">
@@ -488,14 +708,17 @@ export default function Assistant({
             </p>
             <div className="ai-starter-grid">
               {[
-                lang === "vi" ? modes[mode].prompt : modes[mode].english,
                 t(
-                  "Giúp mình lập kế hoạch ôn tập 20 phút không xao nhãng.",
-                  "Help me build a 20-minute distraction-free study plan.",
+                  "Làm sao tập trung khi học Ngữ văn?",
+                  "How to focus when studying literature?",
                 ),
                 t(
-                  "Giải thích ngắn gọn cách vượt qua cảm giác khó tập trung khi đọc sách.",
-                  "Explain a simple way to stay focused while reading a long chapter.",
+                  "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung",
+                  "Give me Challenge 12: Decode Popcorn Brain & Reclaim Focus",
+                ),
+                t(
+                  "Mở giúp mình trang 20 phút tập trung vàng",
+                  "Take me to 20-Minute Golden Focus",
                 ),
               ].map((promptText) => (
                 <button
@@ -503,8 +726,7 @@ export default function Assistant({
                   type="button"
                   className="ai-starter-chip"
                   onClick={() => {
-                    setInput(promptText);
-                    inputEl.current?.focus();
+                    void send(undefined, promptText);
                   }}
                 >
                   {promptText}
@@ -513,42 +735,68 @@ export default function Assistant({
             </div>
           </div>
         )}
-        {displayed.map((row, i) => (
-          <article
-            key={i}
-            className={`ai-turn ai-${row.role}`}
-            aria-label={
-              row.role === "user"
-                ? t("Bạn", "You")
-                : t("Bạn đồng hành", "Buddy")
-            }
-          >
-            <small>
-              {row.role === "user"
-                ? t("Bạn", "You")
-                : live
-                  ? "Buddy · Groq"
-                  : t("Ví dụ ngoại tuyến", "Offline example")}
-            </small>
-            {row.role === "user" ? (
-              <p className="ai-question">{row.content}</p>
-            ) : row.content ? (
-              <Answer text={row.content} lang={lang} />
-            ) : (
-              <span>{t("Đang suy nghĩ…", "Thinking…")}</span>
-            )}
-            {row.role === "assistant" &&
-              row.content &&
-              (!busy || i < displayed.length - 1) && (
-                <div className="ai-turn-tools">
-                  {row.incomplete && (
-                    <span>{t("Trả lời dở", "Partial answer")}</span>
-                  )}
-                  <CopyButton lang={lang} text={row.content} />
+        {displayed.map((row, i) => {
+          const prevUser = i > 0 && displayed[i - 1]?.role === "user" ? displayed[i - 1].content : "";
+          const cleanContent = row.role === "assistant" ? stripNavMarkers(row.content) : row.content;
+          const navActions =
+            row.role === "assistant" && cleanContent && onNavigate && (!busy || i < displayed.length - 1)
+              ? extractSafeNavActions(prevUser, row.content, lang === "en", currentPath)
+              : [];
+          return (
+            <article
+              key={i}
+              className={`ai-turn ai-${row.role}`}
+              aria-label={
+                row.role === "user"
+                  ? t("Bạn", "You")
+                  : t("Bạn đồng hành", "Buddy")
+              }
+            >
+              <small>
+                {row.role === "user"
+                  ? t("Bạn", "You")
+                  : row.curated
+                    ? t("Ngân hàng Focus Buddy", "Focus Buddy Bank")
+                    : live
+                      ? "Buddy · Groq"
+                      : t("Trợ lý học tập ngoại tuyến", "Offline study coach")}
+              </small>
+              {row.role === "user" ? (
+                <p className="ai-question">{row.content}</p>
+              ) : cleanContent ? (
+                <Answer text={cleanContent} lang={lang} />
+              ) : (
+                <span>{t("Đang suy nghĩ…", "Thinking…")}</span>
+              )}
+              {navActions.length > 0 && (
+                <div className="ai-nav-actions" role="group" aria-label={t("Chuyển nhanh tới trang liên quan", "Quick navigation")}>
+                  {navActions.map((dest) => (
+                    <button
+                      key={dest.route}
+                      type="button"
+                      className="ai-nav-action"
+                      onClick={() => onNavigate?.(dest.route)}
+                    >
+                      <Compass size={14} aria-hidden="true" />
+                      <span>{lang === "en" ? dest.labelEn : dest.labelVi}</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  ))}
                 </div>
               )}
-          </article>
-        ))}
+              {row.role === "assistant" &&
+                cleanContent &&
+                (!busy || i < displayed.length - 1) && (
+                  <div className="ai-turn-tools">
+                    {row.incomplete && (
+                      <span>{t("Trả lời dở", "Partial answer")}</span>
+                    )}
+                    <CopyButton lang={lang} text={cleanContent} />
+                  </div>
+                )}
+            </article>
+          );
+        })}
       </div>
       <div role="status" className="ai-notice">
         {notice}
