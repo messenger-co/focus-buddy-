@@ -700,21 +700,8 @@ export async function askBuddyCoach(
     );
   }
 
-  // Redirect complex tutoring/homework questions to the main AI Tutor.
-  if (isComplexTutoringQuestion(question)) {
-    return withSpeech({
-      expression: "curious",
-      animation: "pointing",
-      message: req.english
-        ? "That needs step-by-step tutoring — open the main AI Tutor for a full walkthrough."
-        : "Bài này cần hướng dẫn từng bước sâu hơn — mở Trợ lý AI chính để giải cùng bạn nhé.",
-      action: {
-        label: req.english ? "Open AI Tutor" : "Mở Trợ lý AI",
-        kind: "open-chat",
-      },
-      source: "local",
-    }, () => "Bài này cần hướng dẫn từng bước sâu hơn — mở Trợ lý AI chính để giải cùng bạn nhé.");
-  }
+  // Homework questions go to the AI too: it answers short ones directly and
+  // offers the main AI Tutor (action "open-chat") for long solutions.
 
   const intent = classifyBuddyIntent(
     question,
@@ -748,6 +735,29 @@ export async function askBuddyCoach(
   const existing = inFlight.get(cacheKey);
   if (existing) return existing;
 
+  /**
+   * The AI was reached (or is rate-limited) but gave no answer. A topic tip
+   * matched on keywords would often answer a different question, so Buddy
+   * says plainly that it could not answer and asks to resend.
+   */
+  const busy = (why: string, extra: Partial<BuddyCoachReply> = {}): BuddyCoachReply => {
+    const busyText = (english: boolean) =>
+      english
+        ? "I couldn't answer that just now because the AI is busy. Please send it again in a moment."
+        : "Mình chưa trả lời được câu này vì AI đang bận. Bạn gửi lại sau ít giây nhé.";
+    return withSpeech(
+      {
+        expression: "nervous",
+        animation: "nervous",
+        message: busyText(req.english),
+        source: "fallback",
+        ...extra,
+        error: why,
+      },
+      () => busyText(false),
+    );
+  };
+
   /** A prewritten reply; `why` says why the AI did not answer (shown under the reply). */
   const fallback = (
     why: string,
@@ -769,7 +779,7 @@ export async function askBuddyCoach(
   // Respect HTTP 429 backoff window without spamming upstream.
   if (rateLimitedUntil > now) {
     const waitSec = Math.max(1, Math.ceil((rateLimitedUntil - now) / 1000));
-    return fallback(limitNote(waitSec), { retryAfterSec: waitSec });
+    return busy(limitNote(waitSec), { retryAfterSec: waitSec });
   }
 
   // Offline check.
@@ -794,7 +804,7 @@ export async function askBuddyCoach(
   if (slotAt - now > COOLDOWN_MS) {
     // Another message is already waiting for the slot (the bubble cancels the
     // previous message, so this takes several senders at once).
-    return fallback(
+    return busy(
       req.english
         ? "Too many messages at once — try again in a few seconds."
         : "Bạn gửi nhanh quá, thử lại sau vài giây nhé.",
@@ -865,14 +875,14 @@ export async function askBuddyCoach(
             ? Math.min(300, Math.ceil(retryHeader))
             : 45;
         rateLimitedUntil = nowFn() + retryAfterSec * 1000;
-        return fallback(limitNote(retryAfterSec), {
+        return busy(limitNote(retryAfterSec), {
           retryAfterSec,
           latencyMs: Math.max(0, nowFn() - startedAt),
         });
       }
 
       if (!response.ok) {
-        return fallback(
+        return busy(
           req.english ? "The AI coach is busy right now." : "Trợ lý AI đang bận.",
           { latencyMs: Math.max(0, nowFn() - startedAt) },
         );
@@ -882,7 +892,7 @@ export async function askBuddyCoach(
       const parsed = parseStructuredCoachResponse(data);
       const latencyMs = Math.max(0, nowFn() - startedAt);
       if (!parsed) {
-        return fallback(
+        return busy(
           req.english ? "The AI's answer was unreadable." : "AI trả lời sai định dạng.",
           { latencyMs },
         );
@@ -926,7 +936,7 @@ export async function askBuddyCoach(
       if (req.signal?.aborted) {
         throw err;
       }
-      return fallback(
+      return busy(
         req.english ? "Couldn't reach the AI coach." : "Chưa kết nối được trợ lý AI.",
         { latencyMs: Math.max(0, nowFn() - startedAt) },
       );

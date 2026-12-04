@@ -7,8 +7,8 @@
  * - Validates and bounds question, activity context, recent conversation turns, and language.
  * - Preserves school-safety moderation (blocks profanity/slurs/drugs while giving warm 111/115 crisis care).
  * - Adaptive reasoning effort: `medium` for contextual coaching, `low` for simple conversations.
- * - Falls back to `openai/gpt-oss-20b` ONLY on model unavailability (404/5xx/empty output) when quota permits;
- *   never retries on 429 rate-limit or 401/403 auth errors.
+ * - Falls back to `openai/gpt-oss-20b` when the main model is unavailable (404/5xx/empty output) or
+ *   rate-limited (429: Groq limits each model separately); never retries on 401/403 auth errors.
  * - Validates structured JSON output (`expression`, `animation`, `message`, `action`) and enforces < 30 words.
  */
 
@@ -145,6 +145,7 @@ export const BUDDY_COACH_SYSTEM_PROMPT = [
   "You are Buddy, the study-focus coach inside Focus Buddy, a website for Vietnamese middle-school students (ages 11-15) working on Popcorn Brain habits (short-video scrolling that makes long, quiet study hard).",
   "Answer what the student just said, specifically: their words, the page they are on and the conversation so far.",
   "The earlier turns are the same chat. Build on them: reuse what the student already told you (subject, problem, time of day, feelings) instead of asking again, and never repeat advice you already gave; give the next step or a different angle.",
+  "If the student asks a school question (a fact, a word, a formula, a short exercise), answer that question directly and correctly first, in 1-2 sentences. Never swap it for focus or study-habit tips the student did not ask for.",
   "If the message is vague or a key detail is missing, ask ONE short, concrete question instead of giving generic advice.",
   "Do not push a 20-minute session by default. Mention '20 phút tập trung vàng' (the site's 20-minute offline paper task) only when the student asks how to start studying or stay focused, or asks about that page, and never in two replies in a row. Often a better answer is a 2-5 minute first step, a desk or phone set-up, a break, how to use the page they are on, or a question back.",
   "No empty praise or clichés ('Cố lên nhé!', 'Bạn làm được mà!', 'You got this!').",
@@ -666,10 +667,10 @@ export async function invokeGroqBuddyCoach(
     return primary;
   }
 
-  // Never retry on quota/rate-limit (429), client abort (408), or invalid key (401/403)
+  // Retry on the fallback model when the main one is unavailable or rate-limited
+  // (Groq limits each model separately). Never on client abort (408) or an invalid key (401/403).
   if (
-    !primary.unavailable ||
-    primary.status === 429 ||
+    !(primary.unavailable || primary.status === 429) ||
     primary.status === 401 ||
     primary.status === 403 ||
     !env.fallbackModel ||

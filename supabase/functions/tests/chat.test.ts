@@ -520,7 +520,7 @@ test("đường dẫn /buddy dùng BUDDY_GROQ_API với openai/gpt-oss-120b, rea
   assert.ok(!JSON.stringify(json).includes(buddyEnv.BUDDY_GROQ_API!));
 });
 
-test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 503, nhưng không gọi lại khi 429", async () => {
+test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 503 hoặc 429, chỉ một lần", async () => {
   const calledModels: string[] = [];
   const makeReq = (q: string) =>
     new Request("https://edge.example/functions/v1/chat/buddy", {
@@ -565,7 +565,7 @@ test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 
   const fbJson = await fallbackRes.json();
   assert.equal(fbJson.model, "openai/gpt-oss-20b");
 
-  // 429 must NOT retry on fallback model
+  // 429: Groq limits each model separately, so 20b gets exactly one try.
   let callsOn429 = 0;
   const rlRes = await handleRequest(
     makeReq("Mình hay bị sao nhãng khi đọc sách"),
@@ -580,7 +580,7 @@ test("đường dẫn /buddy dự phòng sang openai/gpt-oss-20b khi 120B lỗi 
     },
   );
   assert.equal(rlRes.status, 429);
-  assert.equal(callsOn429, 1);
+  assert.equal(callsOn429, 2);
   assert.equal(rlRes.headers.get("Retry-After"), "35");
 });
 
