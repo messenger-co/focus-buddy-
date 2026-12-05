@@ -7,9 +7,12 @@ import {
   CheckCircle2,
   Clock3,
   Copy,
+  Lightbulb,
+  MessageCircle,
   Pause,
   Play,
   RotateCcw,
+  ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { CHALLENGES, type FocusChallenge } from "./challenges";
@@ -28,6 +31,12 @@ type ChallengeRun = {
   answers: string[];
   marks: number[];
   focusRating: number;
+  /** Thời gian làm bài (ms) lúc chuyển sang tự đánh giá. */
+  usedMs?: number;
+  /** Câu trả lời cho tình huống nâng cao sau bài. */
+  followUpAnswer?: string;
+  /** Em có bị phân tâm khi làm bài không (tự trả lời). */
+  distracted?: boolean | null;
 };
 type ScoreMap = Record<string, { best: number; attempts: number }>;
 
@@ -111,6 +120,13 @@ function loadRun(): ChallengeRun | null {
         data.focusRating <= 5
           ? data.focusRating
           : 0,
+      usedMs:
+        typeof data.usedMs === "number" && data.usedMs >= 0
+          ? Math.min(data.usedMs, DURATION_MS)
+          : undefined,
+      followUpAnswer:
+        typeof data.followUpAnswer === "string" ? data.followUpAnswer.slice(0, 1800) : "",
+      distracted: typeof data.distracted === "boolean" ? data.distracted : null,
     };
   } catch {
     return null;
@@ -125,6 +141,48 @@ const timerText = (ms: number) => {
 const wordCount = (text: string) =>
   text.trim() ? text.trim().split(/\s+/).length : 0;
 
+/** The five parts of the document's time plan, and the question each part covers. */
+const PLAN_PARTS = ["Đọc tình huống", "Câu 1–2", "Câu 3", "Câu 4", "Câu 5"] as const;
+const QUESTION_PART = [1, 1, 2, 3, 4] as const;
+
+/** Which part of the time plan the elapsed time falls in (the last part once time is up). */
+function currentPart(plan: readonly number[], elapsedMs: number): number {
+  let end = 0;
+  for (let i = 0; i < plan.length; i++) {
+    end += plan[i] * 60_000;
+    if (elapsedMs < end) return i;
+  }
+  return plan.length - 1;
+}
+
+/** The student's work as plain text, for copying or for asking the AI tutor for feedback. */
+function summaryText(challenge: FocusChallenge, run: ChallengeRun, forTutor: boolean): string {
+  const number = CHALLENGES.indexOf(challenge) + 1;
+  const total = run.marks.reduce((sum, value) => sum + value, 0);
+  const limit = forTutor ? 500 : 1800;
+  const answer = (text: string | undefined) => {
+    const clean = text?.trim() || "";
+    if (!clean) return "(chưa viết)";
+    return clean.length > limit ? `${clean.slice(0, limit)}…` : clean;
+  };
+  return [
+    forTutor
+      ? `Mình vừa làm Thử thách 20 phút số ${number}: ${challenge.title}. Hãy nhận xét ngắn từng câu theo tiêu chí (mỗi câu tối đa 2 điểm) và gợi ý một điều cần rèn thêm.`
+      : `20 PHÚT THỬ THÁCH SỐ ${number}: ${challenge.title}`,
+    `Chủ đề: ${challenge.topic}`,
+    ...(forTutor ? [] : [`Tự đánh giá: ${total}/10 điểm`]),
+    "",
+    ...challenge.questions.map(
+      (q, i) =>
+        `Câu ${i + 1} (${challenge.skills[i]}): ${q.prompt}\nTrả lời: ${answer(run.answers[i])}` +
+        (forTutor ? "" : `\nĐiểm tự chấm: ${run.marks[i] || 0}/2`),
+    ),
+    ...(challenge.followUp && run.followUpAnswer?.trim()
+      ? [`Tình huống nâng cao: ${challenge.followUp.prompt}\nTrả lời: ${answer(run.followUpAnswer)}`]
+      : []),
+  ].join("\n\n");
+}
+
 function ChallengeForm({
   challenge,
   run,
@@ -133,6 +191,7 @@ function ChallengeForm({
   togglePause,
   finish,
   leave,
+  openChat,
 }: {
   challenge: FocusChallenge;
   run: ChallengeRun;
@@ -141,8 +200,9 @@ function ChallengeForm({
   togglePause: () => void;
   finish: () => void;
   leave: () => void;
+  openChat?: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "summary" | "tutor">("");
   const paused = Boolean(run.pausedAt);
   const effectiveNow = run.pausedAt ?? now;
   const elapsed = Math.max(0, effectiveNow - run.startedAt - (run.pausedMs ?? 0));
@@ -151,24 +211,21 @@ function ChallengeForm({
   const total = run.marks.reduce((sum, value) => sum + value, 0);
   const answeredCount = run.answers.filter((a) => a.trim().length > 0).length;
 
-  const copySummary = () => {
-    const lines = [
-      `20 PHÚT TẬP TRUNG VÀNG: ${challenge.title}`,
-      `Chủ đề: ${challenge.topic}`,
-      `Tự đánh giá: ${total}/10 điểm`,
-      "",
-      ...challenge.questions.map(
-        (q, i) =>
-          `Câu ${i + 1}: ${q.prompt}\nTrả lời: ${run.answers[i]?.trim() || "(chưa viết)"}\nĐiểm tự chấm: ${run.marks[i] || 0}/2`,
-      ),
-    ].join("\n\n");
-    void navigator.clipboard
-      ?.writeText(lines)
+  const number = CHALLENGES.indexOf(challenge) + 1;
+  const plan = challenge.plan;
+  const part = plan && !reviewing ? currentPart(plan, elapsed) : -1;
+  const usedMs = run.usedMs ?? elapsed;
+  const copy = (kind: "summary" | "tutor") =>
+    navigator.clipboard
+      ?.writeText(summaryText(challenge, run, kind === "tutor"))
       .then(() => {
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1800);
+        setCopied(kind);
+        window.setTimeout(() => setCopied(""), 2400);
+        return true;
       })
-      .catch(() => {});
+      .catch(() => false) ?? Promise.resolve(false);
+  const askTutor = () => {
+    void copy("tutor").then(() => openChat?.());
   };
 
   return (
@@ -177,7 +234,7 @@ function ChallengeForm({
         <ArrowLeft size={17} /> Chọn thử thách khác
       </button>
       <header className="golden-header">
-        <span className="golden-kicker">20 PHÚT TẬP TRUNG VÀNG</span>
+        <span className="golden-kicker">20 PHÚT THỬ THÁCH · SỐ {number}</span>
         <h1>{challenge.title}</h1>
         <p>{challenge.topic}</p>
         <div className="golden-clock-bar">
@@ -188,7 +245,7 @@ function ChallengeForm({
           >
             <Clock3 size={20} />{" "}
             {reviewing
-              ? "Đã hoàn thành"
+              ? `Đã hoàn thành · ${timerText(usedMs)}`
               : paused
                 ? `${timerText(left)} · Tạm dừng`
                 : timerText(left)}
@@ -208,11 +265,31 @@ function ChallengeForm({
           </span>
         </div>
       </header>
-      <section className="golden-scenario">
+      {plan && !reviewing && (
+        <ol className="golden-plan" aria-label="Phân bổ thời gian 20 phút">
+          {plan.map((minutes, index) => (
+            <li
+              key={PLAN_PARTS[index]}
+              className={index === part ? "is-now" : index < part ? "is-done" : ""}
+              aria-current={index === part ? "step" : undefined}
+              style={{ flexGrow: minutes }}
+            >
+              <span>{PLAN_PARTS[index]}</span>
+              <small>{minutes} phút</small>
+            </li>
+          ))}
+        </ol>
+      )}
+      <section className={`golden-scenario${part === 0 ? " is-now" : ""}`}>
         <h2>
           <BookOpen size={20} /> Tình huống
         </h2>
         <p>{challenge.scenario}</p>
+        {challenge.safety && (
+          <p className="golden-safety">
+            <ShieldAlert size={16} aria-hidden="true" /> {challenge.safety}
+          </p>
+        )}
       </section>
       {reviewing && (
         <section className="golden-result" aria-live="polite">
@@ -230,9 +307,14 @@ function ChallengeForm({
         {challenge.questions.map((question, index) => {
           const text = run.answers[index] || "";
           return (
-            <section className="golden-question" key={index}>
+            <section
+              className={`golden-question${part === QUESTION_PART[index] ? " is-now" : ""}`}
+              key={index}
+            >
               <div className="golden-question-heading">
-                <span>Câu {index + 1}</span>
+                <span>
+                  Câu {index + 1} · {challenge.skills[index]}
+                </span>
                 <small>
                   {wordCount(text)} từ · Tối đa 2 điểm
                 </small>
@@ -304,8 +386,73 @@ function ChallengeForm({
           </button>
         </div>
       ) : (
+        <>
+          {challenge.followUp && (
+            <section className="golden-question golden-followup">
+              <div className="golden-question-heading">
+                <span>
+                  <Lightbulb size={15} aria-hidden="true" /> Thử thêm · Tình huống nâng cao
+                </span>
+                <small>Không tính điểm</small>
+              </div>
+              <h3>{challenge.followUp.prompt}</h3>
+              <label className="golden-answer-label" htmlFor="golden-followup-answer">
+                Câu trả lời của em
+              </label>
+              <textarea
+                id="golden-followup-answer"
+                rows={3}
+                maxLength={1800}
+                value={run.followUpAnswer || ""}
+                onChange={(event) => update({ followUpAnswer: event.target.value })}
+                placeholder="Viết cách em sẽ xử lí..."
+              />
+              {challenge.followUp.principles && (
+                <details className="golden-principles">
+                  <summary>Viết xong rồi? Xem các nguyên tắc để tự đối chiếu</summary>
+                  <ol>
+                    {challenge.followUp.principles.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+            </section>
+          )}
+          {challenge.motto && (
+            <p className="golden-motto">
+              <span>Thông điệp ghi nhớ</span>
+              {challenge.motto}
+            </p>
+          )}
         <div className="golden-reflection">
           <h2>Nhìn lại cách em tập trung</h2>
+          <p>
+            {`Em đã viết ${answeredCount}/5 câu trong ${timerText(usedMs)} phút${
+              answeredCount === 5 && usedMs <= DURATION_MS ? ", đủ cả 5 nhiệm vụ trong 20 phút." : "."
+            }`}
+          </p>
+          <p>Em có bị phân tâm trong lúc làm bài không?</p>
+          <div className="golden-marks" role="group" aria-label="Em có bị phân tâm không">
+            {[
+              [false, "Không, em tập trung suốt"],
+              [true, "Có, đôi lúc"],
+            ].map(([value, label]) => (
+              <button
+                key={String(value)}
+                type="button"
+                aria-pressed={run.distracted === value}
+                onClick={() => update({ distracted: value as boolean })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {run.distracted && (
+            <p className="golden-small">
+              Lần sau, thử để điện thoại ở phòng khác và tắt thông báo trước khi bấm bắt đầu.
+            </p>
+          )}
           <p>Em tự đánh giá mức độ tập trung của mình trong thử thách này:</p>
           <div
             className="golden-marks"
@@ -328,25 +475,38 @@ function ChallengeForm({
             biết ứng dụng vào thực tế.
           </p>
           <div className="golden-reflection-actions">
+            {openChat && (
+              <button className="button secondary" type="button" onClick={askTutor}>
+                {copied === "tutor" ? <Check size={16} /> : <MessageCircle size={16} />}
+                Nhờ Trợ lý AI nhận xét
+              </button>
+            )}
             <button
               className="button secondary"
               type="button"
-              onClick={copySummary}
+              onClick={() => void copy("summary")}
             >
-              {copied ? <Check size={16} /> : <Copy size={16} />}
-              {copied ? "Đã sao chép bài làm" : "Sao chép bài làm"}
+              {copied === "summary" ? <Check size={16} /> : <Copy size={16} />}
+              {copied === "summary" ? "Đã sao chép bài làm" : "Sao chép bài làm"}
             </button>
             <button className="button primary" type="button" onClick={leave}>
               <RotateCcw size={16} /> Chọn thử thách mới
             </button>
           </div>
+          {copied === "tutor" && (
+            <p className="golden-small" role="status">
+              Đã sao chép bài làm. Dán vào ô chat của Trợ lý AI để nhận nhận xét. Nhận xét của AI có thể sai; hãy
+              đối chiếu với tiêu chí.
+            </p>
+          )}
         </div>
+        </>
       )}
     </div>
   );
 }
 
-export default function Challenges() {
+export default function Challenges({ openChat }: { openChat?: () => void } = {}) {
   const [run, setRun] = useState<ChallengeRun | null>(loadRun);
   const [scores, setScores] = useState<ScoreMap>(loadScores);
   const [now, setNow] = useState(Date.now());
@@ -399,12 +559,17 @@ export default function Challenges() {
             return { ...current, pausedAt: ts };
           });
         }}
-        finish={() =>
-          setRun((current) =>
-            current ? { ...current, phase: "review", pausedAt: null } : current,
-          )
-        }
+        finish={() => {
+          const ts = Date.now();
+          setRun((current) => {
+            if (!current) return current;
+            const end = current.pausedAt ?? ts;
+            const used = Math.max(0, end - current.startedAt - (current.pausedMs ?? 0));
+            return { ...current, phase: "review", pausedAt: null, usedMs: Math.min(used, DURATION_MS) };
+          });
+        }}
         leave={leaveRun}
+        openChat={openChat}
       />
     );
   }
@@ -417,15 +582,15 @@ export default function Challenges() {
             <span className="golden-kicker">CHINH PHỤC TỪNG BƯỚC · THCS ĐỒNG GIAO</span>
             <h1>20 phút thử thách</h1>
             <p>
-              Năm thử thách liên môn cho học sinh lớp 6–9, dựa trên bộ câu hỏi
-              của chiến dịch Popcorn Brain Reset.
+              {CHALLENGES.length} thử thách liên môn cho học sinh lớp 6–9, dựa trên
+              bộ câu hỏi của chiến dịch Popcorn Brain Reset.
             </p>
           </header>
           <div className="golden-intro">
             <Clock3 size={22} />
             <span>
-              Chọn một tình huống, trả lời 5 câu trong 20 phút và tự đánh giá theo
-              thang 10 điểm. Không cần AI hoặc tài khoản.
+              Chọn một tình huống, trả lời 5 câu trong 20 phút theo gợi ý phân bổ
+              thời gian, rồi tự đánh giá theo thang 10 điểm. Không cần AI hoặc tài khoản.
               {completedCount > 0 && ` · Đã hoàn thành ${completedCount}/${CHALLENGES.length} thử thách.`}
             </span>
           </div>
@@ -468,6 +633,8 @@ export default function Challenges() {
                     answers: ["", "", "", "", ""],
                     marks: [0, 0, 0, 0, 0],
                     focusRating: 0,
+                    followUpAnswer: "",
+                    distracted: null,
                   });
                 }}
                 type="button"

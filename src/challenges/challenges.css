@@ -25,7 +25,7 @@
 .golden-scenario h2{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:8px}
 .golden-scenario p{font-size:14px;line-height:1.7}
 .golden-question-list{display:grid;gap:16px}
-.golden-question-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--highlight);font-weight:700;margin-bottom:12px}
+.golden-question-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;color:var(--highlight);font-weight:700;margin-bottom:12px}
 .golden-question-heading span{background:var(--study-pale);border-radius:10px;padding:5px 12px;font-size:13px}
 .golden-question-heading small{color:var(--subtext);font-weight:500;font-size:12px;font-variant-numeric:tabular-nums}
 .golden-question h3{font-size:16px;margin-bottom:14px;line-height:1.7}
@@ -49,3 +49,24 @@
 .golden-small{font-size:12.5px;line-height:1.7;margin-top:16px;color:var(--subtext)}
 @media(max-width:650px){.golden-card,.golden-question,.golden-scenario,.golden-reflection{padding:17px}.golden-header{padding:26px 20px}.golden-header:after{right:-10px;font-size:110px}.golden-result{padding:14px}}
 @media(prefers-reduced-motion:reduce){.golden-card{transition:none}.golden-card:hover{transform:none}}
+/* Time plan from the source document: the part the clock is in now is highlighted. */
+.golden-plan{list-style:none;margin:0 0 18px;padding:0;display:flex;gap:6px}
+.golden-plan li{flex-basis:0;min-width:0;display:grid;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid var(--study-line);background:var(--panel);color:var(--subtext);font-size:12.5px;line-height:1.3;transition:background .3s,border-color .3s,color .3s}
+.golden-plan li span{font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.golden-plan li small{font-variant-numeric:tabular-nums}
+.golden-plan li.is-done{background:var(--study-pale);opacity:.75}
+.golden-plan li.is-now{background:var(--study-accent);border-color:var(--study-accent);color:#fff}
+.golden-plan li.is-now span{color:#fff}
+.golden-scenario.is-now,.golden-question.is-now{border-color:var(--study-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--study-accent) 22%,transparent)}
+.golden-question-heading span{display:inline-flex;align-items:center;gap:6px}
+.golden-safety{display:flex!important;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--study-pale);font-size:13px!important;line-height:1.6}
+.golden-safety svg{flex:none;margin-top:3px;color:var(--highlight)}
+.golden-followup{margin-top:16px}
+.golden-principles{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--study-pale);font-size:13.5px;line-height:1.65}
+.golden-principles summary{cursor:pointer;font-weight:700;color:var(--highlight)}
+.golden-principles ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
+.golden-motto{margin:16px 0 0;padding:16px 20px;border-radius:16px;border:1px dashed var(--study-accent);background:var(--panel);font-size:15px;font-weight:700;line-height:1.55;color:var(--study-ink)}
+.golden-motto span{display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--highlight)}
+.golden-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:650px){.golden-plan{flex-wrap:wrap}.golden-plan li{flex:1 1 30%!important}}
+@media(prefers-reduced-motion:reduce){.golden-plan li{transition:none}}

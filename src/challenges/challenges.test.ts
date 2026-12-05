@@ -23,4 +23,11 @@ describe("Twenty-minute study challenges", () => {
     expect(byId("phong-duoi-nuoc")?.questions[2].rubric).toContain("18 phút");
     expect(byId("nao-bong-ngo")?.questions[2].rubric).toContain("10,5 giờ");
   });
+  it("labels every question with its skill and keeps each time plan to 20 minutes", () => {
+    for (const challenge of CHALLENGES) {
+      expect(challenge.skills).toHaveLength(5);
+      if (challenge.plan) expect(challenge.plan.reduce((sum, minutes) => sum + minutes, 0)).toBe(20);
+      if (challenge.followUp?.principles) expect(challenge.followUp.principles.length).toBeGreaterThanOrEqual(4);
+    }
+  });
 });

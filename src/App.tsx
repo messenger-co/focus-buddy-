@@ -1063,7 +1063,7 @@ function App() {
                   path="/thu-thach"
                   element={
                     <Suspense fallback={<p className="route-loading" role="status">Đang mở thử thách…</p>}>
-                      <Challenges />
+                      <Challenges openChat={() => setChat(true)} />
                     </Suspense>
                   }
                 />
