@@ -705,7 +705,7 @@ test("capReplyWords keeps a reply within the word limit across chunks", () => {
 });
 
 test("a tutor reply stops at MAX_REPLY_WORDS words and still ends cleanly", async () => {
-  const words = Array.from({ length: 150 }, (_, i) => `từ${i}`);
+  const words = Array.from({ length: 500 }, (_, i) => `từ${i}`);
   const chunks = words
     .map((w) => `data: ${JSON.stringify({ choices: [{ delta: { content: ` ${w}` } }] })}\n\n`)
     .join("") + "data: [DONE]\n\n";
@@ -735,6 +735,7 @@ test("chatbot theo quy trình Ngắt nhiễu trước – AI kích hoạt – T�
   // Trung thực: chỉ dựa vào kết quả và tự báo cáo, không làm thay học sinh.
   assert.match(SYSTEM_PROMPT, /không thể biết học sinh có thực sự tập trung/);
   assert.match(SYSTEM_PROMPT, /không làm thay học sinh/);
+  assert.match(SYSTEM_PROMPT, /không nêu số trang, tên bài hay tác phẩm/);
   assert.match(SYSTEM_PROMPT, /không nói là phương pháp đầu tiên trên thế giới/);
   assert.match(BUDDY_SYSTEM_PROMPT, /Ngắt nhiễu trước – AI kích hoạt – Tự tập trung/);
   assert.match(BUDDY_SYSTEM_PROMPT, /never claim to/);
