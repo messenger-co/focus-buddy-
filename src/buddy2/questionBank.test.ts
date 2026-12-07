@@ -9,6 +9,7 @@ import {
   isRouteAvailable,
   matchChallengeBank,
   matchStudyQuestion,
+  sessionRoutineReply,
   stripNavMarkers,
 } from "./questionBank";
 
@@ -105,5 +106,27 @@ describe("Student Question Bank, 20-Minute Challenges & Safe Navigation", () => 
     // Never suggests navigating to the page already open
     expect(extractSafeNavActions("Học Văn", raw, false, "/tap-trung-vang")).toEqual([]);
     expect(CURATED_QUESTION_BANK_CHIPS.length).toBeGreaterThanOrEqual(20);
+  });
+});
+
+describe("Chatbot routine replies without the AI", () => {
+  it("answers the task request and the session report honestly, with the golden page", () => {
+    const task = buildGroundedAssistantReply("Giao cho mình một nhiệm vụ 20 phút", false, "/");
+    expect(task.content).toContain("Ngắt nhiễu");
+    expect(task.content).toContain("đặt điện thoại ngoài tầm nhìn");
+    expect(task.actions.map((a) => a.route)).toEqual(["/tap-trung-vang"]);
+
+    const report = buildGroundedAssistantReply(
+      "Báo cáo phiên 20 phút của mình\n- Nhiệm vụ: Đọc hiểu văn bản\n- Kết quả (số câu đúng hoặc phần làm xong): 4/5",
+      false,
+      "/tap-trung-vang",
+    );
+    expect(report.content).toContain("chưa phải nhận xét của AI");
+    expect(report.content).toContain("tự đánh giá");
+    expect(report.actions).toEqual([]);
+
+    expect(sessionRoutineReply("My 20-minute session report\n- Task: reading", true)).toContain("not AI feedback");
+    expect(sessionRoutineReply("Give me a 20-minute task", true)).toContain("Do Not Disturb");
+    expect(sessionRoutineReply("Làm sao tập trung khi học Ngữ văn?", false)).toBeNull();
   });
 });

@@ -9,6 +9,8 @@ import {
   buddyLanguageLine,
   capReplyWords,
   MAX_REPLY_WORDS,
+  SYSTEM_PROMPT,
+  BUDDY_SYSTEM_PROMPT,
   type Env,
 } from "../chat/handler.ts";
 
@@ -719,4 +721,21 @@ test("a tutor reply stops at MAX_REPLY_WORDS words and still ends cleanly", asyn
   assert.equal(reply.trim().split(/\s+/).length, MAX_REPLY_WORDS);
   assert.ok(reply.endsWith("…"));
   assert.ok(text.trimEnd().endsWith("data: [DONE]"));
+});
+
+test("chatbot theo quy trình Ngắt nhiễu trước – AI kích hoạt – Tự tập trung", () => {
+  assert.match(SYSTEM_PROMPT, /Ngắt nhiễu trước – AI kích hoạt – Tự tập trung/);
+  // Đầu phiên: nhiệm vụ trên giấy, ngắt nhiễu, hết 20 phút mới quay lại.
+  assert.match(SYSTEM_PROMPT, /1–2 phút/);
+  assert.match(SYSTEM_PROMPT, /đặt điện thoại ngoài tầm nhìn/);
+  // Cuối phiên: bốn ý báo cáo và phản hồi có gợi ý phiên tiếp theo.
+  for (const item of ["đã hoàn thành nhiệm vụ chưa", "làm đúng được bao nhiêu câu", "có giữ đủ 20 phút không", "có bị xao nhãng không"])
+    assert.ok(SYSTEM_PROMPT.includes(item), item);
+  assert.match(SYSTEM_PROMPT, /gợi ý nhiệm vụ cho phiên tiếp theo/);
+  // Trung thực: chỉ dựa vào kết quả và tự báo cáo, không làm thay học sinh.
+  assert.match(SYSTEM_PROMPT, /không thể biết học sinh có thực sự tập trung/);
+  assert.match(SYSTEM_PROMPT, /không làm thay học sinh/);
+  assert.match(SYSTEM_PROMPT, /không nói là phương pháp đầu tiên trên thế giới/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /Ngắt nhiễu trước – AI kích hoạt – Tự tập trung/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /never claim to/);
 });

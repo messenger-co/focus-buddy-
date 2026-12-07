@@ -62,6 +62,30 @@ function readSoundEnabled(): boolean {
 }
 
 const Companion = lazy(() => import("../components/Companion"));
+
+/**
+ * The report a student brings back to the chatbot after the 20 minutes: the
+ * task, time, result, completion and self-reported distractions.
+ */
+export function sessionReportTemplate(lang: Language): string {
+  return lang === "en"
+    ? [
+        "My 20-minute session report",
+        "- Task: ",
+        "- Time worked: ",
+        "- Result (questions right or parts done): ",
+        "- Finished the task: ",
+        "- Distractions (how many, why): ",
+      ].join("\n")
+    : [
+        "Báo cáo phiên 20 phút của mình",
+        "- Nhiệm vụ: ",
+        "- Thời gian làm: ",
+        "- Kết quả (số câu đúng hoặc phần làm xong): ",
+        "- Hoàn thành nhiệm vụ: ",
+        "- Xao nhãng (mấy lần, vì sao): ",
+      ].join("\n");
+}
 export default function Assistant({
   configured,
   profile,
@@ -707,6 +731,38 @@ export default function Assistant({
               )}
             </p>
             <div className="ai-starter-grid">
+              {/* "Ngắt nhiễu trước – AI kích hoạt – Tự tập trung": the chatbot
+                  gives the task before the 20 minutes and takes the report after. */}
+              <button
+                type="button"
+                className="ai-starter-chip"
+                onClick={() => {
+                  void send(
+                    undefined,
+                    t("Giao cho mình một nhiệm vụ 20 phút", "Give me a 20-minute task"),
+                  );
+                }}
+              >
+                {t("Giao cho mình một nhiệm vụ 20 phút", "Give me a 20-minute task")}
+              </button>
+              <button
+                type="button"
+                className="ai-starter-chip"
+                onClick={() => {
+                  const report = sessionReportTemplate(lang);
+                  setInput(report);
+                  requestAnimationFrame(() => {
+                    const box = inputEl.current;
+                    if (!box) return;
+                    // Cursor after "Nhiệm vụ: " so the student starts typing there.
+                    const at = report.indexOf(": ") + 2;
+                    box.focus();
+                    box.setSelectionRange(at, at);
+                  });
+                }}
+              >
+                {t("Báo cáo kết quả sau 20 phút", "Report my 20-minute session")}
+              </button>
               {[
                 t(
                   "Làm sao tập trung khi học Ngữ văn?",
@@ -715,10 +771,6 @@ export default function Assistant({
                 t(
                   "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung",
                   "Give me Challenge 12: Decode Popcorn Brain & Reclaim Focus",
-                ),
-                t(
-                  "Mở giúp mình trang 20 phút tập trung vàng",
-                  "Take me to 20-Minute Golden Focus",
                 ),
               ].map((promptText) => (
                 <button
@@ -850,7 +902,7 @@ export default function Assistant({
           ref={inputEl}
           value={input}
           disabled={blocked}
-          rows={2}
+          rows={Math.min(6, Math.max(2, input.split("\n").length))}
           maxLength={4000}
           placeholder={t("Viết câu hỏi của bạn…", "Write your question…")}
           onChange={(e) => setInput(e.target.value)}

@@ -14,7 +14,7 @@ export const instructions = {
   cards:
     "Tạo tối đa sáu thẻ ghi nhớ. Mỗi thẻ có mặt trước là một câu hỏi gợi nhớ và mặt sau là câu trả lời ngắn.",
   planner:
-    "Lập kế hoạch dựa vào thời gian và mục tiêu được cung cấp. Chia thành phiên học, nghỉ và mốc tự kiểm tra.",
+    "Lập kế hoạch dựa vào thời gian và mục tiêu được cung cấp. Chia thành các phiên tập trung 20 phút làm trên sách, vở hoặc giấy, nghỉ ngắn và mốc tự kiểm tra.",
   coding:
     "Hướng dẫn lập trình: giải thích ý tưởng, đưa ví dụ tối giản trong khối mã có tên ngôn ngữ và cách tự kiểm tra.",
   writing:

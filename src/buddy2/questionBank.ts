@@ -1844,6 +1844,54 @@ export function matchStudyQuestion(
  * Generates a grounded, directly relevant local/offline Assistant reply
  * (used when the online AI is unavailable, busy, or in offline demo mode).
  */
+/**
+ * Offline replies for the two chatbot moments of "Ngắt nhiễu trước – AI kích
+ * hoạt – Tự tập trung": asking for a task before the 20 minutes and bringing
+ * the report back after them. These are fixed text, not AI feedback.
+ */
+export function sessionRoutineReply(question: string, english: boolean): string | null {
+  const text = normalizeSearchText(question);
+  if (text.startsWith("bao cao phien 20 phut") || text.startsWith("my 20-minute session report")) {
+    return english
+      ? [
+          "### Thanks for your report",
+          "The AI assistant is offline, so this is not AI feedback and your answers were not checked.",
+          "1. **Check yourself:** compare your answers with the book or the task's checklist.",
+          "2. **Save it:** fill in the self-check step on **20-Minute Golden Focus** to save the result on this device and see your progress across sessions.",
+          "3. **Next session:** if you got distracted, put your phone further away before you start.",
+          "",
+          "Only you know how focused you were: this report is your own self-assessment.",
+        ].join("\n")
+      : [
+          "### Cảm ơn bạn đã báo cáo",
+          "Trợ lý AI đang ngoại tuyến nên đây chưa phải nhận xét của AI và bài làm chưa được kiểm tra.",
+          "1. **Tự đối chiếu:** so câu trả lời với sách hoặc phần tự kiểm tra của nhiệm vụ.",
+          "2. **Lưu kết quả:** ghi ở bước tự đánh giá của trang **20 phút tập trung vàng** để lưu trên thiết bị và xem tiến bộ qua các phiên.",
+          "3. **Phiên sau:** nếu có lúc xao nhãng, hãy đặt điện thoại xa hơn trước khi bắt đầu.",
+          "",
+          "Chỉ bạn biết mình đã tập trung thế nào: báo cáo này là phần tự đánh giá của bạn.",
+        ].join("\n");
+  }
+  if (text.includes("giao cho minh mot nhiem vu 20 phut") || text.includes("give me a 20-minute task")) {
+    return english
+      ? [
+          "### Disconnect first, then focus",
+          "1. **Get a task:** open **20-Minute Golden Focus**, it suggests a paper task that fits your energy.",
+          "2. **Disconnect:** notifications off, Do Not Disturb on, phone out of sight, books and paper ready.",
+          "3. **Focus for 20 minutes:** work on paper without looking at the screen.",
+          "4. **Come back:** when time is up, tell me what you finished and whether you got distracted.",
+        ].join("\n")
+      : [
+          "### Ngắt nhiễu trước, rồi tự tập trung",
+          "1. **Nhận nhiệm vụ:** mở trang **20 phút tập trung vàng**, trang sẽ gợi ý nhiệm vụ làm trên giấy hợp với sức của bạn.",
+          "2. **Ngắt nhiễu:** tắt thông báo, bật Không làm phiền, đặt điện thoại ngoài tầm nhìn, chuẩn bị sẵn sách vở.",
+          "3. **Tập trung 20 phút:** làm bài trên giấy, không nhìn màn hình.",
+          "4. **Quay lại báo cáo:** hết giờ, kể cho mình bạn đã làm được gì và có bị xao nhãng không.",
+        ].join("\n");
+  }
+  return null;
+}
+
 export function buildGroundedAssistantReply(
   question: string,
   english: boolean,
@@ -1866,6 +1914,15 @@ export function buildGroundedAssistantReply(
     return {
       content: formatChallengeMarkdown(ch.challenge, ch.wantsRubric, english),
       actions,
+    };
+  }
+
+  const routine = sessionRoutineReply(question, english);
+  if (routine) {
+    const golden = findNavDestination("/tap-trung-vang");
+    return {
+      content: routine,
+      actions: golden && currentPath !== golden.route ? [golden] : [],
     };
   }
 
