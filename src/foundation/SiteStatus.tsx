@@ -3,7 +3,30 @@ import { AlertCircle, CloudOff, RefreshCw, X } from "lucide-react";
 import "./siteStatus.css";
 
 type UpdateState="idle"|"available"|"error";
-/** A service-worker update is informational: never reload an active study session. */
+const RELOAD_KEY="focus-buddy-update-reloaded";
+/** How long after loading a new version may still replace the page by itself. */
+export const AUTO_RELOAD_WINDOW_MS=15_000;
+/** Separate so tests can observe the reload. */
+export const page={reload:()=>window.location.reload()};
+let touched=false;
+if(typeof window!=="undefined"){
+  const mark=()=>{touched=true;};
+  for(const type of ["pointerdown","keydown"])
+    window.addEventListener(type,mark,{capture:true,once:true});
+}
+/** A new version found while the page is still loading replaces it at once.
+ * Once the student has started using the page, never reload an active study
+ * session: only offer the update. */
+function reloadIfFresh():boolean{
+  if(touched||performance.now()>AUTO_RELOAD_WINDOW_MS)return false;
+  try{
+    // One automatic reload per tab, so a broken deploy cannot loop.
+    if(sessionStorage.getItem(RELOAD_KEY))return false;
+    sessionStorage.setItem(RELOAD_KEY,"1");
+  }catch{return false;}
+  page.reload();
+  return true;
+}
 export default function SiteStatus() {
   const [online,setOnline]=useState(
     ()=>typeof navigator==="undefined"||navigator.onLine!==false,
@@ -33,6 +56,7 @@ export default function SiteStatus() {
     let installing:ServiceWorker|null=null;
     const announce=()=>{
       if(!live)return;
+      if(reloadIfFresh())return;
       setUpdate("available");
       setDismissed(false);
     };

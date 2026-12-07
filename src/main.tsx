@@ -48,7 +48,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     void navigator.serviceWorker
-      .register(import.meta.env.BASE_URL + "offline.js")
+      // Never take the worker script from the HTTP cache, and look for a new
+      // version every time the page loads.
+      .register(import.meta.env.BASE_URL + "offline.js", { updateViaCache: "none" })
+      .then((registration) => registration.update())
       .catch(() => {});
   });
 }

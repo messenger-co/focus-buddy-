@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import SiteStatus from "./SiteStatus";
+import SiteStatus, { AUTO_RELOAD_WINDOW_MS, page } from "./SiteStatus";
 
 const originalWorker=Object.getOwnPropertyDescriptor(navigator,"serviceWorker");
 const originalOnline=Object.getOwnPropertyDescriptor(navigator,"onLine");
@@ -17,8 +17,13 @@ function connectedWorker() {
   Object.defineProperty(navigator,"onLine",{configurable:true,value:true});
   return {registration,container};
 }
+let reload:ReturnType<typeof vi.spyOn>;
 beforeEach(()=>{
   Object.defineProperty(navigator,"onLine",{configurable:true,value:true});
+  sessionStorage.clear();
+  reload=vi.spyOn(page,"reload").mockImplementation(()=>{});
+  // Default: the student has been on the page for a while.
+  vi.spyOn(performance,"now").mockReturnValue(AUTO_RELOAD_WINDOW_MS+1);
 });
 afterEach(()=>{
   cleanup();
@@ -41,6 +46,21 @@ describe("service-worker update and offline status",()=>{
     expect(screen.getByRole("button",{name:"Tải phiên bản mới"})).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"Để cập nhật sau"}));
     expect(screen.queryByText(/Focus Buddy có bản mới/)).toBeNull();
+    expect(reload).not.toHaveBeenCalled();
+  });
+  it("loads a new version found while the page is still opening, only once per tab",async()=>{
+    vi.spyOn(performance,"now").mockReturnValue(2_000);
+    const {container}=connectedWorker();
+    render(<SiteStatus/>);
+    await waitFor(()=>expect(container.getRegistration).toHaveBeenCalledTimes(1));
+    container.controller={id:"new"};
+    act(()=>{container.dispatchEvent(new Event("controllerchange"));});
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Focus Buddy có bản mới/)).toBeNull();
+    container.controller={id:"newer"};
+    act(()=>{container.dispatchEvent(new Event("controllerchange"));});
+    expect(reload).toHaveBeenCalledTimes(1);
+    await waitFor(()=>expect(screen.getByText(/Focus Buddy có bản mới/)).toBeTruthy());
   });
   it("detects an installed waiting worker before controller swap",async()=>{
     const {registration}=connectedWorker();
