@@ -390,8 +390,13 @@ export default function Assistant({
     setClear(false);
     setBankOpen(false);
 
-    const directNav = detectDirectNavigationIntent(question, lang === "en", currentPath);
-    const directChallenge = !submittedFiles.length ? matchChallengeBank(question) : null;
+    const isSessionReport =
+      /^(?:báo\s*cáo\s*phiên\s*20\s*phút|my\s*20-minute\s*session\s*report)/i.test(question);
+    const directNav = isSessionReport
+      ? null
+      : detectDirectNavigationIntent(question, lang === "en", currentPath);
+    const directChallenge =
+      !submittedFiles.length && !isSessionReport ? matchChallengeBank(question) : null;
     if (!live || directNav || directChallenge) {
       const grounded = buildGroundedAssistantReply(question, lang === "en", currentPath);
       revealGroundedReply(next, grounded.content, replySource);

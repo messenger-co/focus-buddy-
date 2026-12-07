@@ -726,24 +726,50 @@ test("a tutor reply stops at MAX_REPLY_WORDS words and still ends cleanly", asyn
 
 test("chatbot theo quy trình Ngắt nhiễu trước – AI kích hoạt – Tự tập trung", () => {
   assert.match(SYSTEM_PROMPT, /Ngắt nhiễu trước – AI kích hoạt – Tự tập trung/);
-  // Đầu phiên: nhiệm vụ trên giấy, ngắt nhiễu, hết 20 phút mới quay lại.
+  // Đầu phiên: 1–2 phút, giao theo "bài em đang học", hỏi đúng môn nếu chưa biết, ngắt nhiễu, thêm [[NAV:/tap-trung-vang]].
   assert.match(SYSTEM_PROMPT, /1–2 phút/);
-  assert.match(SYSTEM_PROMPT, /đặt điện thoại ngoài tầm nhìn/);
-  // Cuối phiên: bốn ý báo cáo và phản hồi có gợi ý phiên tiếp theo.
-  for (const item of ["đã hoàn thành nhiệm vụ chưa", "làm đúng được bao nhiêu câu", "có giữ đủ 20 phút không", "có bị xao nhãng không"])
+  assert.match(SYSTEM_PROMPT, /chưa biết môn thì chỉ hỏi MỘT câu về môn/);
+  assert.match(SYSTEM_PROMPT, /bài em đang học/);
+  assert.match(SYSTEM_PROMPT, /tắt thông báo, bật Không làm phiền, đặt điện thoại ngoài tầm nhìn, sẵn sách vở/);
+  assert.match(SYSTEM_PROMPT, /Cuối tin thêm \[\[NAV:\/tap-trung-vang\]\] để thiết lập phiên 20 phút/);
+  // Trong phiên: trả lời ngắn điều cần để làm tiếp rồi đưa về giấy.
+  assert.match(SYSTEM_PROMPT, /Trong phiên.*trả lời thật ngắn.*đặt điện thoại ngoài tầm nhìn/);
+  // Cuối phiên: bốn ý báo cáo, thứ tự phản hồi, không nhận đã lưu, ghi (tự báo cáo).
+  for (const item of [
+    "đã hoàn thành nhiệm vụ chưa",
+    "làm đúng được bao nhiêu câu",
+    "có giữ đủ 20 phút không",
+    "có bị xao nhãng không, mấy lần, vì sao",
+    "**Ghi nhận:**",
+    "**Kết quả:**",
+    "**Thời gian:**",
+    "**Cần chú ý:**",
+    "**Phiên tiếp theo:**",
+    "gợi ý nhiệm vụ cho phiên tiếp theo",
+    "(tự báo cáo)",
+    "không nói là đã lưu",
+    "tự lưu ở bước tự đánh giá",
+  ]) {
     assert.ok(SYSTEM_PROMPT.includes(item), item);
-  assert.match(SYSTEM_PROMPT, /gợi ý nhiệm vụ cho phiên tiếp theo/);
-  // Trung thực: chỉ dựa vào kết quả và tự báo cáo, không làm thay học sinh.
+  }
+  // Trung thực: chỉ dựa vào kết quả và tự báo cáo, không làm thay, không bịa trang/lớp/tên bài, không nhận đầu tiên trên thế giới.
   assert.match(SYSTEM_PROMPT, /không thể biết học sinh có thực sự tập trung/);
   assert.match(SYSTEM_PROMPT, /không làm thay học sinh/);
-  assert.match(SYSTEM_PROMPT, /không nêu số trang, tên bài hay tác phẩm/);
+  assert.match(SYSTEM_PROMPT, /không nêu số trang, tên bài hay tác phẩm hoặc lớp/);
   assert.match(SYSTEM_PROMPT, /không nói là phương pháp đầu tiên trên thế giới/);
+
+  // Floating Buddy: same routine, casual young-friend tone, no rigid template, up to 80 words for task/feedback.
   assert.match(BUDDY_SYSTEM_PROMPT, /Ngắt nhiễu trước – AI kích hoạt – Tự tập trung/);
-  assert.match(BUDDY_SYSTEM_PROMPT, /never claim to/);
-  // Buddy follows the same routine, casually: a task with distraction blocking, then feedback.
   assert.match(BUDDY_SYSTEM_PROMPT, /not a ritual: no fixed template/);
-  assert.match(BUDDY_SYSTEM_PROMPT, /put the phone out of sight/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /if you do not know the subject yet, just ask which one/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /bài bạn đang học/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /turn off notifications, turn on Do Not Disturb, put the phone out of sight and get their books ready/);
   assert.match(BUDDY_SYSTEM_PROMPT, /'start-golden' action/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /mid-session, answer only what they need to keep going and nudge them back to their paper/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /whether they got distracted, how often and why/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /never say you saved anything/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /self-assessment step of '20 phút tập trung vàng'/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /never claim to/);
   assert.match(BUDDY_SYSTEM_PROMPT, /never do the task for them/);
   assert.match(BUDDY_SYSTEM_PROMPT, /never add a page number, grade/);
   assert.match(BUDDY_SYSTEM_PROMPT, /first or only one in the world/);
