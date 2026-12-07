@@ -41,6 +41,14 @@ export function buddySpeechLine(): string {
 }
 
 /**
+ * Longest Buddy message. Most replies stay under 30 words (the prompt asks for
+ * that); only a 20-minute session task or the feedback after a session may run
+ * longer, so the hard limits leave room for those.
+ */
+export const BUDDY_MAX_MESSAGE_WORDS = 80;
+export const BUDDY_MAX_MESSAGE_SENTENCES = 6;
+
+/**
  * Completion budget per reasoning effort. gpt-oss counts its hidden reasoning
  * against max_completion_tokens, and at "medium" it can think for 550+ tokens
  * before writing: with too small a budget the answer comes back empty and the

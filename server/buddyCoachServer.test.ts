@@ -12,7 +12,7 @@ import {
   BUDDY_PRIMARY_MODEL,
   BuddyRateLimiter,
   buddyLanguageLine,
-  clampUnder30Words,
+  clampBuddyWords,
   createBuddyCoachRouter,
   invokeGroqBuddyCoach,
   moderateBuddyInput,
@@ -21,6 +21,7 @@ import {
   validateBuddyRequestBody,
   type BuddyServerEnv,
 } from "./buddyCoachServer";
+import { BUDDY_MAX_MESSAGE_WORDS } from "../supabase/functions/_shared/buddyPersona.ts";
 
 const TEST_ENV: BuddyServerEnv = {
   apiKey: "gsk_test_secret_buddy_key_do_not_leak_123456",
@@ -54,8 +55,8 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
     ).toBe("medium");
   });
 
-  it("validates structured JSON, enforces <30 words, validates animation, and strips unsafe routes", () => {
-    const verbose = Array(42).fill("từ").join(" ");
+  it("validates structured JSON, enforces the word limit, validates animation, and strips unsafe routes", () => {
+    const verbose = Array(120).fill("từ").join(" ");
     const reply = sanitizeStructuredBuddyReply(
       JSON.stringify({
         expression: "happy",
@@ -73,11 +74,12 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
     expect(reply).not.toBeNull();
     expect(reply!.expression).toBe("happy");
     expect(reply!.animation).toBe("pointing");
-    expect(reply!.message.split(/\s+/).length).toBeLessThan(30);
+    expect(reply!.message.split(/\s+/).length).toBe(BUDDY_MAX_MESSAGE_WORDS);
     expect(reply!.action?.route).toBeUndefined();
 
-    expect(clampUnder30Words("Một hai ba bốn năm.", 29)).toBe("Một hai ba bốn năm.");
-    expect(clampUnder30Words(verbose, 29).split(/\s+/).length).toBeLessThan(30);
+    expect(clampBuddyWords("Một hai ba bốn năm.", 29)).toBe("Một hai ba bốn năm.");
+    expect(clampBuddyWords(verbose, 29).split(/\s+/).length).toBeLessThan(30);
+    expect(clampBuddyWords("Một. Hai. Ba.")).toBe("Một. Hai.");
   });
 
   it("sends the edge function the same instructions, which ask for continuity and no default 20-minute push", () => {

@@ -5,6 +5,8 @@ import {
   BUDDY_FALLBACK_MODEL,
   askBuddyCoach,
   buddyAskedLast,
+  BUDDY_MAX_MESSAGE_SENTENCES,
+  BUDDY_MAX_MESSAGE_WORDS,
   clampShortCoachMessage,
   classifyBuddyIntent,
   isComplexTutoringQuestion,
@@ -14,6 +16,10 @@ import {
   replySourceLabel,
   resetBuddyCoachClientState,
 } from "./coachApi";
+import {
+  BUDDY_MAX_MESSAGE_SENTENCES as SHARED_MAX_SENTENCES,
+  BUDDY_MAX_MESSAGE_WORDS as SHARED_MAX_WORDS,
+} from "../../supabase/functions/_shared/buddyPersona";
 
 describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota optimization)", () => {
   beforeEach(() => {
@@ -77,13 +83,13 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(classifyBuddyIntent("Cảm ơn nhé!", "page=/")).toBe("local_reaction");
   });
 
-  it("parses structured JSON with animation and clamps replies strictly under 30 words", () => {
+  it("parses structured JSON with animation and clamps replies to BUDDY_MAX_MESSAGE_WORDS", () => {
     const parsed = parseStructuredCoachResponse(
       {
         expression: "happy",
         animation: "pointing",
         message:
-          "First calm sentence. Second helpful sentence. Third sentence should be dropped.",
+          "One. Two. Three. Four. Five. Six. Seventh sentence should be dropped.",
         action: {
           label: "Start 20m",
           route: "/tap-trung-vang",
@@ -95,13 +101,17 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     );
     expect(parsed?.expression).toBe("happy");
     expect(parsed?.animation).toBe("pointing");
-    expect(parsed?.message).toBe("First calm sentence. Second helpful sentence.");
+    expect(parsed?.message).toBe("One. Two. Three. Four. Five. Six.");
     expect(parsed?.action?.route).toBe("/tap-trung-vang");
     expect(parsed?.modelUsed).toBe("openai/gpt-oss-120b");
     expect(parsed?.reasoningEffort).toBe("medium");
 
     const clamped = clampShortCoachMessage(Array(50).fill("word").join(" "));
     expect(clamped.split(/\s+/).length).toBeLessThan(30);
+    const long = parseStructuredCoachResponse({ message: Array(120).fill("word").join(" ") });
+    expect(long?.message.split(/\s+/).length).toBe(BUDDY_MAX_MESSAGE_WORDS);
+    expect(BUDDY_MAX_MESSAGE_WORDS).toBe(SHARED_MAX_WORDS);
+    expect(BUDDY_MAX_MESSAGE_SENTENCES).toBe(SHARED_MAX_SENTENCES);
   });
 
   it("sends adaptive effort & recentConversation, caches/deduplicates calls, and enforces HTTP 429 backoff", async () => {

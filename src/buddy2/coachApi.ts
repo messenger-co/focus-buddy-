@@ -10,7 +10,7 @@
  * - Simple reactions (greetings, thanks, quick acks, laughs, farewells, secret Easter egg, complex tutoring redirects)
  *   are handled locally with ZERO API calls. An "ok" or "haha" that answers a question Buddy just asked goes
  *   to the coach instead, so the conversation continues.
- * - Replies are strictly validated (expression, animation, safe action route) and clamped under 30 words.
+ * - Replies are strictly validated (expression, animation, safe action route) and clamped to BUDDY_MAX_MESSAGE_WORDS.
  * - Preserves caching, request deduplication, cooldowns, timeout protection, HTTP 429 backoff, and context-aware offline fallback.
  * - Every reply says where it came from (`source`): only text the model wrote is "ai"/"cache"; prewritten
  *   replies (local, offline fallback, the server's safety replies) are never labelled as AI.
@@ -310,7 +310,7 @@ export function parseBuddyAnimation(
 }
 
 /**
- * Validates and clamps structured JSON or plain text from the coach into a compact (<30 words) reply.
+ * Validates and clamps structured JSON or plain text from the coach into a compact reply.
  * Returns null when nothing usable is left, so the caller falls back to a reply that is
  * labelled as prewritten instead of passing canned text off as the model's.
  */
@@ -338,7 +338,11 @@ export function parseStructuredCoachResponse(raw: unknown): {
       }
     }
     if (!obj && trimmed.length >= 2) {
-      const message = clampShortCoachMessage(trimmed);
+      const message = clampShortCoachMessage(
+        trimmed,
+        BUDDY_MAX_MESSAGE_WORDS,
+        BUDDY_MAX_MESSAGE_SENTENCES,
+      );
       return message ? { expression: "normal", animation: "idle", message } : null;
     }
   } else if (raw && typeof raw === "object" && !Array.isArray(raw)) {
@@ -350,7 +354,11 @@ export function parseStructuredCoachResponse(raw: unknown): {
   }
 
   const expression = parseBuddyExpression(obj.expression);
-  const message = clampShortCoachMessage(obj.message);
+  const message = clampShortCoachMessage(
+    obj.message,
+    BUDDY_MAX_MESSAGE_WORDS,
+    BUDDY_MAX_MESSAGE_SENTENCES,
+  );
   let animation = parseBuddyAnimation(obj.animation, expression);
 
   let action: LocalCoachingAction | undefined;
@@ -405,8 +413,16 @@ export function parseStructuredCoachResponse(raw: unknown): {
     : { expression, animation, message, action, modelUsed, reasoningEffort };
 }
 
-/** Keeps Buddy output strictly under 30 words (default max 29 words, max 2 sentences). */
-export function clampShortCoachMessage(text: string, maxWords = 29): string {
+/**
+ * Longest coach message, the same as in supabase/functions/_shared/buddyPersona.ts
+ * (a test keeps them equal). Most replies stay under 30 words; only a 20-minute
+ * session task or the feedback after a session may run longer.
+ */
+export const BUDDY_MAX_MESSAGE_WORDS = 80;
+export const BUDDY_MAX_MESSAGE_SENTENCES = 6;
+
+/** Keeps Buddy output short (default max 29 words and 2 sentences). */
+export function clampShortCoachMessage(text: string, maxWords = 29, maxSentences = 2): string {
   const singleLine = text
     .replace(/^```(?:json)?|```$/gi, "")
     .replace(/\s+/g, " ")
@@ -414,7 +430,7 @@ export function clampShortCoachMessage(text: string, maxWords = 29): string {
   if (!singleLine) return "";
   const sentences = singleLine.match(/[^.!?…]+[.!?…]?/g) ?? [singleLine];
   const kept = sentences
-    .slice(0, 2)
+    .slice(0, maxSentences)
     .map((s) => s.trim())
     .filter(Boolean)
     .join(" ");

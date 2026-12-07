@@ -13,6 +13,7 @@ import {
   BUDDY_SYSTEM_PROMPT,
   type Env,
 } from "../chat/handler.ts";
+import { BUDDY_MAX_MESSAGE_WORDS } from "../_shared/buddyPersona.ts";
 
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const env: Env = {
@@ -739,4 +740,47 @@ test("chatbot theo quy trình Ngắt nhiễu trước – AI kích hoạt – T�
   assert.match(SYSTEM_PROMPT, /không nói là phương pháp đầu tiên trên thế giới/);
   assert.match(BUDDY_SYSTEM_PROMPT, /Ngắt nhiễu trước – AI kích hoạt – Tự tập trung/);
   assert.match(BUDDY_SYSTEM_PROMPT, /never claim to/);
+  // Buddy follows the same routine, casually: a task with distraction blocking, then feedback.
+  assert.match(BUDDY_SYSTEM_PROMPT, /not a ritual: no fixed template/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /put the phone out of sight/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /'start-golden' action/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /never do the task for them/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /never add a page number, grade/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /first or only one in the world/);
+  assert.match(BUDDY_SYSTEM_PROMPT, /up to 80 words/);
+});
+
+test("a Buddy session task gets the medium budget, keeps its sentences and stops at BUDDY_MAX_MESSAGE_WORDS", async () => {
+  const buddyEnv: Env = { ...env, BUDDY_GROQ_API: "gsk_buddy_dedicated_secret_must_not_leak" };
+  const ask = async (message: string) => {
+    let effort = "";
+    const response = await handleRequest(
+      new Request("https://edge.example/functions/v1/chat/buddy", {
+        method: "POST",
+        headers: {
+          Origin: env.ALLOWED_ORIGIN,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${"x".repeat(30)}`,
+        },
+        body: JSON.stringify({ question: "Giao mình một nhiệm vụ môn Toán", language: "vi" }),
+      }),
+      buddyEnv,
+      async (url, init) => {
+        if (String(url).includes("supabase")) return Response.json({ id: USER_ID });
+        effort = JSON.parse(String(init?.body)).reasoning_effort;
+        return Response.json({
+          choices: [{ message: { content: JSON.stringify({ expression: "happy", message }) } }],
+        });
+      },
+    );
+    assert.equal(response.status, 200);
+    return { effort, text: (await response.json()).message as string };
+  };
+  const task =
+    "Làm 5 bài nhân số hữu tỉ trong phần luyện tập của bài bạn đang học. Đọc đề, ghi Đã biết và Cần tìm rồi mới giải. Tắt thông báo, đặt điện thoại ngoài tầm nhìn, chuẩn bị sẵn sách vở. Xong thì bấm bắt đầu 20 phút nhé.";
+  const short = await ask(task);
+  assert.equal(short.effort, "medium");
+  assert.equal(short.text, task);
+  const long = await ask(Array(120).fill("từ").join(" "));
+  assert.equal(long.text.split(/\s+/).length, BUDDY_MAX_MESSAGE_WORDS);
 });

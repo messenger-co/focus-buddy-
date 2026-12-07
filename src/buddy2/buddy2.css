@@ -246,6 +246,14 @@
   gap: 8px;
 }
 
+/* A session task or feedback can run to 80 words: it scrolls inside the desktop
+   bubble instead of growing off screen (the mobile sheet already scrolls). */
+.b2-bubble:not(.is-sheet) .b2-dialogue-body {
+  max-height: min(42vh, 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .b2-dialogue-text {
   text-align: left;
   font-size: 14px;
