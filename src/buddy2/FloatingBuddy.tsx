@@ -10,13 +10,10 @@
  * - Optional "Giọng nói AI — BETA": VieNeu v4 speech streamed from the buddy-voice
  *   Edge Function (never browser speech synthesis); blips remain the default and fallback
  * - Opt-in local context intelligence with transparent privacy controls
- * - Secret nav-bar pull-out Easter egg ("what's media pending approval" -> Giga Gallery)
  * - Complete suppression during active Golden Focus sessions
  */
 
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -32,7 +29,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   EyeOff,
-  Film,
   Minimize2,
   Send,
   Shield,
@@ -76,7 +72,6 @@ import {
 } from "./contextEvents";
 import {
   INITIAL_SNAPSHOT,
-  isSecretTrigger,
   transitionBuddy,
   type BuddyExpression,
   type BuddyMachineSnapshot,
@@ -88,8 +83,6 @@ import { buddyVoice, type SpeakHandle } from "./voice/voicePlayer";
 import { useVoicePrefs, voiceForCharacter } from "./voice/voicePrefs";
 import { VoiceSettings, type VoiceUiState } from "./voice/VoiceSettings";
 import "./buddy2.css";
-
-const GigaGalleryOverlay = lazy(() => import("./GigaGalleryOverlay"));
 
 export interface FloatingBuddyProps {
   kind: CompanionKind;
@@ -108,8 +101,6 @@ export interface FloatingBuddyProps {
   onOpenMainChat?: () => void;
   /** Optional reduced motion override from app appearance settings. */
   reducedMotion?: boolean;
-  /** Secret phrases and the Giga Gallery. A beta feature: the app passes false unless it is switched on. */
-  easterEggs?: boolean;
 }
 
 interface ActiveDialogue {
@@ -143,22 +134,6 @@ const VOICE_UNAVAILABLE = english
   ? "AI voice unavailable right now"
   : "Giọng nói AI tạm thời không khả dụng";
 
-interface NavPulloutAnchor {
-  top: number;
-  bottom: number;
-  right: number;
-  buddyGrabX: number;
-  buddyGrabY: number;
-  buddyDragX: number;
-  buddyDragY: number;
-}
-
-interface FlightArc {
-  xs: number[];
-  ys: number[];
-  duration: number;
-}
-
 const AVATAR_SIZE_DESKTOP = 104;
 const AVATAR_SIZE_MOBILE = 74;
 
@@ -186,69 +161,6 @@ function clampPosition(
   };
 }
 
-/** Computes a smooth quadratic Bézier arc between two viewport coordinates. */
-function buildParabolicArc(
-  fromX: number,
-  fromY: number,
-  toX: number,
-  toY: number,
-  liftPx: number,
-  duration: number,
-): FlightArc {
-  const ctrlX = (fromX + toX) / 2;
-  const ctrlY = Math.max(4, Math.min(fromY, toY) - liftPx);
-  const steps = [0, 0.25, 0.5, 0.75, 1];
-  const xs = steps.map((t) => {
-    const u = 1 - t;
-    return Math.round(u * u * fromX + 2 * u * t * ctrlX + t * t * toX);
-  });
-  const ys = steps.map((t) => {
-    const u = 1 - t;
-    return Math.round(u * u * fromY + 2 * u * t * ctrlY + t * t * toY);
-  });
-  return { xs, ys, duration };
-}
-
-/** Measures the live top navigation bar so Buddy jumps accurately onto its edge. */
-function measureNavBarAnchor(
-  avatarSize: number,
-  vw: number,
-  isMobile: boolean,
-): NavPulloutAnchor {
-  const el =
-    (typeof document !== "undefined" &&
-      (document.querySelector(".topnav-strip") ||
-        document.querySelector(".site-header") ||
-        document.querySelector("nav"))) ||
-    null;
-
-  const rect = el?.getBoundingClientRect();
-  const hasRealRect = Boolean(rect && rect.width > 120 && rect.height > 20);
-  const navTop = hasRealRect ? Math.max(8, Math.round(rect!.top)) : isMobile ? 56 : 74;
-  const navBottom = hasRealRect ? Math.round(rect!.bottom) : navTop + 44;
-  const navRight = hasRealRect
-    ? Math.min(vw - 8, Math.round(rect!.right))
-    : vw - 16;
-
-  const grabX = Math.max(
-    12,
-    Math.min(vw - avatarSize - (isMobile ? 28 : 56), navRight - avatarSize * 0.9),
-  );
-  const grabY = Math.max(4, Math.round(navTop - avatarSize * 0.34));
-  const dragX = Math.min(vw - avatarSize - 6, grabX + (isMobile ? 22 : 44));
-  const dragY = Math.max(8, grabY + (isMobile ? 16 : 12));
-
-  return {
-    top: navTop,
-    bottom: navBottom,
-    right: navRight,
-    buddyGrabX: grabX,
-    buddyGrabY: grabY,
-    buddyDragX: dragX,
-    buddyDragY: dragY,
-  };
-}
-
 export default function FloatingBuddy({
   kind,
   color,
@@ -260,7 +172,6 @@ export default function FloatingBuddy({
   cancelledSessionsCount = 0,
   onOpenMainChat,
   reducedMotion: reducedMotionProp = false,
-  easterEggs = true,
 }: FloatingBuddyProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -301,12 +212,6 @@ export default function FloatingBuddy({
   const [dialogue, setDialogue] = useState<ActiveDialogue | null>(null);
   const [unreadPulse, setUnreadPulse] = useState(false);
 
-  // Secret Nav-Bar Pull-Out & Giga Gallery state
-  const [navAnchor, setNavAnchor] = useState<NavPulloutAnchor | null>(null);
-  const [navPulloutVisible, setNavPulloutVisible] = useState(false);
-  const [navPulloutExpanded, setNavPulloutExpanded] = useState(false);
-  const [galleryOpen, setGalleryOpen] = useState(false);
-  const [activeArc, setActiveArc] = useState<FlightArc | null>(null);
 
   // Dragging refs
   const containerRef = useRef<HTMLDivElement>(null);
@@ -374,18 +279,6 @@ export default function FloatingBuddy({
   useEffect(() => {
     buddyVoice.setVolume(voicePrefs.volume);
   }, [voicePrefs.volume]);
-
-  // Toggle subtle visual feedback class on document body while nav bar is pulled out of bounds
-  useEffect(() => {
-    if (navPulloutVisible && !suppressed) {
-      document.body.classList.add("b2-nav-pulled");
-    } else {
-      document.body.classList.remove("b2-nav-pulled");
-    }
-    return () => {
-      document.body.classList.remove("b2-nav-pulled");
-    };
-  }, [navPulloutVisible, suppressed]);
 
   /** Stops the AI voice at once: audio, its request, the mouth loop and the preparation blips. */
   const stopVoice = useCallback(() => {
@@ -588,9 +481,7 @@ export default function FloatingBuddy({
       suppressed ||
       !prefs.enabled ||
       prefs.minimized ||
-      bubbleOpen ||
-      navPulloutVisible ||
-      galleryOpen
+      bubbleOpen
     ) {
       return;
     }
@@ -611,8 +502,6 @@ export default function FloatingBuddy({
     prefs.enabled,
     prefs.minimized,
     bubbleOpen,
-    navPulloutVisible,
-    galleryOpen,
     setBuddyState,
   ]);
 
@@ -624,10 +513,6 @@ export default function FloatingBuddy({
       abortRef.current?.abort();
       setBubbleOpen(false);
       setSettingsOpen(false);
-      setGalleryOpen(false);
-      setNavPulloutVisible(false);
-      setNavPulloutExpanded(false);
-      setActiveArc(null);
       setBuddyState("hidden", { force: true });
     } else if (prefs.enabled && machineRef.current.state === "hidden") {
       setBuddyState(prefs.minimized ? "peeking" : "flying_in", { force: true });
@@ -648,7 +533,6 @@ export default function FloatingBuddy({
       clearSequenceTimers();
       abortRef.current?.abort();
       buddyBlipSynth.stopAll();
-      document.body.classList.remove("b2-nav-pulled");
     };
   }, [clearSpeechTimers, clearSequenceTimers]);
 
@@ -1073,7 +957,7 @@ export default function FloatingBuddy({
     ) {
       return;
     }
-    if (machineRef.current.busy || galleryOpen || navPulloutVisible) return;
+    if (machineRef.current.busy) return;
 
     lastSuggestionIdRef.current = suggestion.id;
     lastSuggestionAtRef.current = now;
@@ -1142,187 +1026,11 @@ export default function FloatingBuddy({
     prefs.contextAware,
     prefs.minimized,
     bubbleOpen,
-    galleryOpen,
-    navPulloutVisible,
     updatePrefs,
     speakDialogue,
     setBuddyState,
     scheduleSeq,
   ]);
-
-  // Secret Nav-Bar Jump & Out-of-Bounds Drag Easter Egg -> reveals ONLY "Giga Gallery"
-  const triggerSecretEasterEgg = useCallback(() => {
-    if (suppressed) return;
-    clearSpeechTimers();
-    clearSequenceTimers();
-    abortRef.current?.abort();
-    setSettingsOpen(false);
-    setBubbleOpen(false);
-    setDialogue(null);
-    setGalleryOpen(false);
-    setNavPulloutVisible(false);
-    setNavPulloutExpanded(false);
-    setActiveArc(null);
-
-    const anchor = measureNavBarAnchor(avatarSize, viewport.width, isMobile);
-    setNavAnchor(anchor);
-
-    const homeX = position.x;
-    const homeY = Math.max(88, position.y - keyboardOffset - avoidLift);
-
-    // Step 1: Abrupt shock freeze — wide eyes, shrunk pupils, raised brows, CLOSED squiggly mouth
-    const s1 = setBuddyState("scared_freeze", {
-      expression: "scared",
-      force: true,
-    });
-    const eggEpoch = s1.epoch;
-    // A startled closed-mouth "mm!" squeak: the scared face keeps its mouth shut.
-    buddyBlipSynth.playCue("gasp");
-
-    const freezeMs = reduced ? 160 : 820;
-    const jumpMs = reduced ? 140 : 620;
-    const grabMs = reduced ? 100 : 260;
-    const dragMs = reduced ? 180 : 860;
-    const returnMs = reduced ? 140 : 580;
-
-    // Step 2: Smooth curved parabolic jump onto the top navigation bar
-    scheduleSeq(() => {
-      if (machineRef.current.epoch !== eggEpoch) return;
-      setActiveArc(
-        buildParabolicArc(
-          homeX,
-          homeY,
-          anchor.buddyGrabX,
-          anchor.buddyGrabY,
-          isMobile ? 42 : 68,
-          jumpMs / 1000,
-        ),
-      );
-      setBuddyState("jumping_to_nav", {
-        expression: "scared",
-        expectedEpoch: eggEpoch,
-      });
-
-      // Step 3: Land & grip the navigation bar edge with both short paws
-      scheduleSeq(() => {
-        if (machineRef.current.epoch !== eggEpoch) return;
-        setActiveArc(null);
-        setNavPulloutVisible(true);
-        setBuddyState("grabbing_nav", {
-          expression: "scared",
-          expectedEpoch: eggEpoch,
-        });
-        buddyBlipSynth.playPaperRustle("pull");
-
-        // Step 4: Pull & drag the bar visibly out of bounds, revealing ONLY "Giga Gallery"
-        scheduleSeq(() => {
-          if (machineRef.current.epoch !== eggEpoch) return;
-          setNavPulloutExpanded(true);
-          setBuddyState("dragging_nav", {
-            expression: "scared",
-            expectedEpoch: eggEpoch,
-          });
-          buddyBlipSynth.playPaperRustle("unfold");
-
-          // Step 5: Hop cleanly back down to home corner while pulled-out "Giga Gallery" stays ready
-          scheduleSeq(() => {
-            if (machineRef.current.epoch !== eggEpoch) return;
-            setActiveArc(
-              buildParabolicArc(
-                anchor.buddyDragX,
-                anchor.buddyDragY,
-                homeX,
-                homeY,
-                isMobile ? 32 : 52,
-                returnMs / 1000,
-              ),
-            );
-            setBuddyState("returning_from_nav", {
-              expression: "relieved",
-              expectedEpoch: eggEpoch,
-            });
-
-            scheduleSeq(() => {
-              if (machineRef.current.epoch !== eggEpoch) return;
-              setActiveArc(null);
-              const settle = setBuddyState("peeking_relieved", {
-                expression: "relieved",
-                expectedEpoch: eggEpoch,
-              });
-              buddyBlipSynth.playCue("phew");
-              scheduleSeq(() => {
-                setBuddyState("idle", {
-                  expression: "normal",
-                  expectedEpoch: settle.epoch,
-                });
-              }, reduced ? 160 : 950);
-            }, returnMs);
-          }, dragMs);
-        }, grabMs);
-      }, jumpMs);
-    }, freezeMs);
-  }, [
-    suppressed,
-    avatarSize,
-    viewport.width,
-    isMobile,
-    position.x,
-    position.y,
-    keyboardOffset,
-    avoidLift,
-    reduced,
-    clearSpeechTimers,
-    clearSequenceTimers,
-    setBuddyState,
-    scheduleSeq,
-  ]);
-
-  const handleOpenGigaGallery = useCallback(() => {
-    unlockAudio();
-    setBubbleOpen(false);
-    setSettingsOpen(false);
-    setGalleryOpen(true);
-    setBuddyState("embarrassed_hide", {
-      expression: "embarrassed",
-      force: true,
-    });
-  }, [setBuddyState]);
-
-  const handleRetractNavPullout = useCallback(() => {
-    setNavPulloutExpanded(false);
-    setNavPulloutVisible(false);
-    setActiveArc(null);
-    if (machineRef.current.state === "dragging_nav" || machineRef.current.state === "grabbing_nav") {
-      setBuddyState("idle", { force: true });
-    }
-  }, [setBuddyState]);
-
-  const handleCloseGigaGallery = useCallback(() => {
-    setGalleryOpen(false);
-    setNavPulloutExpanded(false);
-    setNavPulloutVisible(false);
-    setActiveArc(null);
-    const s = setBuddyState("peeking_relieved", {
-      expression: "relieved",
-      force: true,
-    });
-    const relEpoch = s.epoch;
-    buddyBlipSynth.playCue("phew");
-    scheduleSeq(() => {
-      if (machineRef.current.epoch !== relEpoch) return;
-      speakDialogue(
-        english
-          ? "Phew… okay, nav bar is back in place! Ready to focus?"
-          : "Phù… thanh điều hướng về chỗ cũ rồi! Mình quay lại học tiếp nhé?",
-        "relieved",
-        {
-          openBubble: true,
-          speech: "Phù… thanh điều hướng về chỗ cũ rồi! Mình quay lại học tiếp nhé?",
-          shareable: true,
-        },
-      );
-    }, reduced ? 160 : 540);
-  }, [setBuddyState, scheduleSeq, speakDialogue, reduced]);
 
   // Local simple reaction fast path + Paper-reading animation concurrent with Groq gpt-oss-120b request
   const submitMessage = useCallback(
@@ -1332,19 +1040,11 @@ export default function FloatingBuddy({
 
       unlockAudio();
 
-      // Intercept secret Giga Gallery nav-drag Easter egg locally (0 AI quota!)
-      if (easterEggs && isSecretTrigger(text)) {
-        setInputValue("");
-        triggerSecretEasterEgg();
-        return;
-      }
-
       // Cancel any in-flight request, arc, or speech cleanly (handles rapid consecutive messages)
       clearSpeechTimers();
       clearSequenceTimers();
       abortRef.current?.abort();
-      setActiveArc(null);
-
+  
       setInputValue("");
       setBubbleOpen(true);
       setSettingsOpen(false);
@@ -1570,8 +1270,6 @@ export default function FloatingBuddy({
       setBuddyState,
       scheduleSeq,
       speakDialogue,
-      triggerSecretEasterEgg,
-      easterEggs,
       kind,
     ],
   );
@@ -1695,8 +1393,7 @@ export default function FloatingBuddy({
       clearSpeechTimers();
       clearSequenceTimers();
       abortRef.current?.abort();
-      setActiveArc(null);
-      setBuddyState("idle", { force: true });
+        setBuddyState("idle", { force: true });
     } else {
       setBubbleOpen(true);
       if (machine.state === "sleeping") {
@@ -1735,7 +1432,6 @@ export default function FloatingBuddy({
     clearSpeechTimers();
     clearSequenceTimers();
     abortRef.current?.abort();
-    setActiveArc(null);
     setBubbleOpen(false);
     setSettingsOpen(false);
     updatePrefs((old) => ({ ...old, minimized: true }));
@@ -1747,11 +1443,8 @@ export default function FloatingBuddy({
     clearSequenceTimers();
     abortRef.current?.abort();
     recentTurnsRef.current = [];
-    setActiveArc(null);
     setBubbleOpen(false);
     setSettingsOpen(false);
-    setNavPulloutVisible(false);
-    setNavPulloutExpanded(false);
     const snap = setBuddyState("flying_out", {
       expression: "happy",
       force: true,
@@ -1827,30 +1520,6 @@ export default function FloatingBuddy({
       : restingHomeY;
 
   const rootMotion = (() => {
-    if (activeArc && !reduced) {
-      return {
-        animate: { x: activeArc.xs, y: activeArc.ys, opacity: 1 },
-        transition: {
-          duration: activeArc.duration,
-          ease: [0.22, 1, 0.36, 1] as const,
-        },
-      };
-    }
-    if (machine.state === "grabbing_nav" && navAnchor) {
-      return {
-        animate: { x: navAnchor.buddyGrabX, y: navAnchor.buddyGrabY, opacity: 1 },
-        transition: { duration: reduced ? 0.1 : 0.2, ease: "easeOut" as const },
-      };
-    }
-    if (machine.state === "dragging_nav" && navAnchor) {
-      return {
-        animate: { x: navAnchor.buddyDragX, y: navAnchor.buddyDragY, opacity: 1 },
-        transition: {
-          duration: reduced ? 0.12 : 0.72,
-          ease: [0.22, 1, 0.36, 1] as const,
-        },
-      };
-    }
     if (machine.state === "flying_out" && !reduced) {
       return {
         animate: { x: targetHomeX + 52, y: targetHomeY - 56, opacity: 0 },
@@ -2222,66 +1891,6 @@ export default function FloatingBuddy({
 
   return (
     <>
-      {/* Out-of-bounds pulled navigation bar extension — reveals ONLY "Giga Gallery" */}
-      <AnimatePresence>
-        {navPulloutVisible && navAnchor && (
-          <motion.div
-            className="b2-nav-pullout"
-            data-testid="giga-nav-pullout"
-            role="region"
-            aria-label="Giga Gallery"
-            style={{
-              top: `${Math.max(40, navAnchor.bottom - 6)}px`,
-              right: `${Math.max(10, viewport.width - navAnchor.right)}px`,
-            }}
-            initial={
-              reduced
-                ? { opacity: 0 }
-                : { opacity: 0, scaleX: 0.25, x: -34, y: -12, rotate: 0 }
-            }
-            animate={
-              navPulloutExpanded
-                ? {
-                    opacity: 1,
-                    scaleX: 1,
-                    x: isMobile ? 4 : 18,
-                    y: isMobile ? 10 : 8,
-                    rotate: reduced ? 0 : -2.2,
-                  }
-                : {
-                    opacity: 0.9,
-                    scaleX: 0.55,
-                    x: -14,
-                    y: -4,
-                    rotate: 0,
-                  }
-            }
-            exit={reduced ? { opacity: 0 } : { opacity: 0, scaleX: 0.3, x: -24, y: -10 }}
-            transition={{ duration: reduced ? 0.12 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span className="b2-nav-pullout-seam" aria-hidden="true" />
-            <button
-              type="button"
-              className="b2-giga-trigger"
-              data-testid="giga-gallery-trigger"
-              onClick={handleOpenGigaGallery}
-            >
-              <Film size={16} aria-hidden="true" />
-              <span>Giga Gallery</span>
-            </button>
-            <button
-              type="button"
-              className="b2-nav-pullout-close"
-              onClick={handleRetractNavPullout}
-              aria-label={english ? "Slide nav bar back" : "Thu thanh điều hướng lại"}
-              title={english ? "Close" : "Đóng"}
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* GPU-composited Floating Buddy Root */}
       <motion.div
         ref={containerRef}
@@ -2352,18 +1961,6 @@ export default function FloatingBuddy({
 
       {isMobile && sheetHost && createPortal(bubbleLayer, sheetHost)}
 
-      {/* Giga Gallery Overlay (Lazy-loaded only when user clicks Giga Gallery) */}
-      <AnimatePresence>
-        {galleryOpen && (
-          <Suspense fallback={null}>
-            <GigaGalleryOverlay
-              open={galleryOpen}
-              reducedMotion={reduced}
-              onClose={handleCloseGigaGallery}
-            />
-          </Suspense>
-        )}
-      </AnimatePresence>
     </>
   );
 }

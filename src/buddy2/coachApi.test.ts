@@ -52,20 +52,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       "waving",
     );
 
-    // The secret trigger is a beta feature (Easter eggs), off unless switched on.
-    localStorage.setItem("focus-buddy-beta-v1", JSON.stringify({ easterEggs: true }));
-    const secretReply = await askBuddyCoach(
-      {
-        question: "what's media pending approval?",
-        contextSummary: "page=/",
-        english: true,
-      },
-      fetcher,
-    );
-    localStorage.removeItem("focus-buddy-beta-v1");
-    expect(secretReply.source).toBe("local");
-    expect(secretReply.expression).toBe("scared");
-
     // Homework is no longer answered locally: it goes to the AI.
     expect(
       isComplexTutoringQuestion("Giải phương trình bậc hai 2x^2 - 5x + 3 = 0"),

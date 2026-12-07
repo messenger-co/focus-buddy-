@@ -1254,7 +1254,6 @@ function App() {
             completedTasksCount={completedTasksCount}
             cancelledSessionsCount={cancelledSessionsCount}
             onOpenMainChat={() => setChat(true)}
-            easterEggs={beta.easterEggs}
             reducedMotion={
               appearance.motion === "off" || appearance.motion === "minimal"
             }

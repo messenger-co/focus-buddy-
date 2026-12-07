@@ -19,7 +19,6 @@
 import { apiBaseUrl, apiConfigured, supabase } from "../cloud";
 import {
   parseBuddyExpression,
-  isSecretTrigger,
   type BuddyExpression,
 } from "./stateMachine";
 import type { LocalCoachingAction } from "./contextEvents";
@@ -745,16 +744,6 @@ export async function askBuddyCoach(
       },
       () => "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
     );
-  }
-
-  // Never consume AI quota on the secret easter egg trigger (a beta feature).
-  if (readBeta().easterEggs && isSecretTrigger(question)) {
-    return {
-      expression: "scared",
-      animation: "idle",
-      message: "",
-      source: "local",
-    };
   }
 
   const recentConversation = (req.recentConversation ?? [])

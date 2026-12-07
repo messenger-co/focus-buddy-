@@ -203,56 +203,6 @@ describe("FloatingBuddy 2.0 component", () => {
     expect(screen.queryByTestId("buddy2-root")).toBeNull();
   });
 
-  it("triggers secret nav-bar drag Easter egg locally with closed squiggly mouth, reveals ONLY Giga Gallery, opens 10 videos, and closes cleanly on Escape", async () => {
-    const askSpy = vi.spyOn(coachApi, "askBuddyCoach");
-    renderBuddy();
-    fireEvent.click(
-      screen.getByRole("button", { name: /Trò chuyện với Buddy|Talk to Buddy/i }),
-    );
-    const input = screen.getByRole("textbox", {
-      name: /Nhắn tin cho Buddy|Message Buddy/i,
-    });
-    fireEvent.change(input, {
-      target: { value: "what's media pending approval" },
-    });
-    fireEvent.submit(input.closest("form")!);
-
-    expect(askSpy).not.toHaveBeenCalled();
-
-    // Immediately enters scared freeze with strictly closed squiggly mouth
-    const root = screen.getByTestId("buddy2-root");
-    expect(root.getAttribute("data-buddy-state")).toBe("scared_freeze");
-    expect(root.querySelector('[data-mouth="closed-squiggly"]')).toBeTruthy();
-
-    // Buddy jumps on nav bar & drags out ONLY one option: "Giga Gallery"
-    const gigaTrigger = await screen.findByTestId(
-      "giga-gallery-trigger",
-      {},
-      { timeout: 4000 },
-    );
-    expect(gigaTrigger.textContent).toContain("Giga Gallery");
-
-    // Clicking Giga Gallery opens the secret video gallery with 10 safe clips
-    fireEvent.click(gigaTrigger);
-    const overlay = await screen.findByTestId(
-      "giga-gallery-overlay",
-      {},
-      { timeout: 4000 },
-    );
-    expect(overlay).toBeTruthy();
-    expect(screen.getAllByRole("option")).toHaveLength(10);
-
-    // Escape closes gallery, retracts nav pull-out, and returns Buddy relieved
-    fireEvent.keyDown(window, { key: "Escape" });
-    await waitFor(() => {
-      expect(screen.queryByTestId("giga-gallery-overlay")).toBeNull();
-      expect(screen.queryByTestId("giga-nav-pullout")).toBeNull();
-    });
-    expect(["peeking_relieved", "talking"]).toContain(
-      screen.getByTestId("buddy2-root").getAttribute("data-buddy-state"),
-    );
-  });
-
   it("exposes audio, privacy, minimize, and dismiss/recall controls", async () => {
     renderBuddy();
     fireEvent.click(

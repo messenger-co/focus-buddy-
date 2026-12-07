@@ -5,7 +5,6 @@ import {
   allowsOpenMouth,
   isEasterEggState,
   isPaperState,
-  isSecretTrigger,
   parseBuddyExpression,
   transitionBuddy,
 } from "./stateMachine";
@@ -73,17 +72,5 @@ describe("Buddy 2.0 state machine", () => {
     expect(parseBuddyExpression("CURIOUS")).toBe("curious");
     expect(parseBuddyExpression("unknown_value")).toBe("normal");
     expect(parseBuddyExpression(null)).toBe("normal");
-  });
-
-  it("matches secret video trigger across case, punctuation, curly apostrophes, and minor typos", () => {
-    expect(isSecretTrigger("what's media pending approval")).toBe(true);
-    expect(isSecretTrigger("What’s media pending approval???")).toBe(true);
-    expect(isSecretTrigger("WHAT'S MEDIA PENDING APPROVAL?!")).toBe(true);
-    expect(isSecretTrigger("whats media pending approval")).toBe(true);
-    expect(isSecretTrigger("what is media pending approval")).toBe(true);
-    expect(isSecretTrigger("whats medai pending aproval")).toBe(true);
-    expect(isSecretTrigger("what's media pending approval please")).toBe(true);
-    expect(isSecretTrigger("how do I focus on math")).toBe(false);
-    expect(isSecretTrigger("media")).toBe(false);
   });
 });
