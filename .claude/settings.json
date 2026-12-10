@@ -1,4 +1,16 @@
 {
+  "env": {
+    "ENABLE_TOOL_SEARCH": "true"
+  },
+  "permissions": {
+    "deny": [
+      "Read(node_modules/**)",
+      "Read(dist/**)",
+      "Read(.next/**)",
+      "Read(*.lock)",
+      "Read(package-lock.json)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
