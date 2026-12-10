@@ -23,7 +23,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2000 / 820;
+  aspect-ratio: 1560 / 640;
   object-fit: cover;
   object-position: 50% 50%;
 }
@@ -107,15 +107,15 @@
 
 /*
  * Wide screens: copy over the illustration's own empty left third. The image
- * keeps its 2000 × 820 proportions; if the copy needs more height the image
+ * keeps its 1560 × 640 proportions; if the copy needs more height the image
  * grows and loses a little of its left edge first (object-position 30 %),
- * which keeps the popcorn brain and the students in view.
+ * which keeps the golden line and the students in view.
  */
 @media (min-width: 1260px) {
   .gh-hero-stage {
     display: flex;
     align-items: center;
-    aspect-ratio: 2000 / 820;
+    aspect-ratio: 1560 / 640;
   }
   .gh-hero-img {
     position: absolute;
@@ -275,7 +275,8 @@
   }
   .gh-hero-img {
     aspect-ratio: 16 / 9;
-    object-position: 70% 50%;
+    /* Keeps all three students in the 16:9 crop. */
+    object-position: 90% 50%;
   }
   .gh-hero-body {
     display: block;
