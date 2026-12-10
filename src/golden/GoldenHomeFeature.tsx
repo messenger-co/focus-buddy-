@@ -51,7 +51,8 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
             <p className="gh-sub">
               {tr("Hai mươi phút ngoại tuyến, một nhiệm vụ trên giấy", "Twenty minutes offline, one task on paper")}
             </p>
-            <div className="gh-actions">
+            {/* Buddy rises above the main actions rather than sitting on them (phones). */}
+            <div className="gh-actions" data-buddy-avoid="">
               <Link
                 className="button primary gh-start"
                 // The countdown timer; a running paper-task session goes back to its own step.

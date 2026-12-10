@@ -205,6 +205,19 @@ export default function FloatingBuddy({
   machineRef.current = machine;
 
   const [bubbleOpen, setBubbleOpen] = useState(false);
+  // On a phone the standing "tap me" hint sits over the page content, so it
+  // shows for a few seconds after load and goes once the student scrolls.
+  const [hintGone, setHintGone] = useState(false);
+  useEffect(() => {
+    if (!isMobile || hintGone) return;
+    const hide = () => setHintGone(true);
+    const timer = window.setTimeout(hide, 6000);
+    window.addEventListener("scroll", hide, { passive: true, capture: true, once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", hide, { capture: true });
+    };
+  }, [isMobile, hintGone]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [mouthOpen, setMouthOpen] = useState(false);
@@ -1945,7 +1958,7 @@ export default function FloatingBuddy({
             size={displaySize}
             reducedMotion={reduced}
           />
-          {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && (
+          {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && !(isMobile && hintGone) && (
             // A standing hint while the bubble is closed; the button's own label covers screen readers.
             <span className="b2-help-hint" aria-hidden="true">
               {english ? "Tap me if you need help" : "Bấm vào tôi nếu bạn cần sự giúp đỡ"}
