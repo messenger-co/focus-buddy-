@@ -24,7 +24,7 @@ import { CHAT_MODEL } from "../chat";
 import { CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { locale, tr } from "../foundation/language";
-import { CountUp, usePointerLight, useReveal } from "../foundation/motion";
+import { CountUp, useLampReady, usePointerLight, useReveal } from "../foundation/motion";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { AI_TIMEOUT_MS } from "../golden/aiCoach";
 import { WEIGHTS } from "../golden/select";
@@ -306,6 +306,7 @@ function solutions() {
 }
 
 /** Stagger index for a revealed element (see project.css: --d). */
+const delay = (i: number) => ({ "--d": i }) as CSSProperties;
 
 /**
  * Before and after on the index's 1–5 scale. Decorative: every number it
@@ -342,6 +343,7 @@ export default function ProjectPage() {
   const cover = useRef<HTMLDivElement>(null);
   const figures = useRef<HTMLDivElement>(null);
   useReveal(page);
+  useLampReady(cover, ".pj-cover-img");
   usePointerLight(cover);
   usePointerLight(figures, { x: 0, y: 0 });
 
@@ -353,6 +355,7 @@ export default function ProjectPage() {
 
   return (
     <div className="pj-page" ref={page}>
+      <div className="pj-progress" aria-hidden="true" />
       <header className="pj-head">
         <div className="pj-cover" ref={cover}>
           <div className="pj-cover-drift">
@@ -455,26 +458,26 @@ export default function ProjectPage() {
               <h3 className="pj-label" data-reveal="">
                 {tr("Khảo sát đầu vào với 1.338 học sinh, tháng 9/2026", "Baseline survey of 1,338 students, September 2026")}
               </h3>
-              <dl className="pj-baseline-figures" data-reveal="">
-                <div>
+              <dl className="pj-baseline-figures reveal-stagger" data-reveal="">
+                <div style={delay(0)}>
                   <dt>{tr("chưa hiểu rõ hiện tượng Popcorn Brain", "did not clearly understand Popcorn Brain")}</dt>
                   <dd>
                     <CountUp value={70.9} digits={1} suffix="%" />
                   </dd>
                 </div>
-                <div>
+                <div style={delay(1)}>
                   <dt>{tr("giải trí trên thiết bị số từ 2 giờ mỗi ngày trở lên", "spent 2 hours or more a day on screen entertainment")}</dt>
                   <dd>
                     <CountUp value={13.5} digits={1} suffix="%" />
                   </dd>
                 </div>
-                <div>
+                <div style={delay(2)}>
                   <dt>{tr("tự đánh giá khả năng tập trung tốt hoặc rất tốt", "rated their focus good or very good")}</dt>
                   <dd>
                     <CountUp value={39.5} digits={1} suffix="%" />
                   </dd>
                 </div>
-                <div>
+                <div style={delay(3)}>
                   <dt>
                     {tr(
                       "tương quan giữa thời gian xem video ngắn và khả năng tập trung trong học tập (p < 0,001)",
@@ -502,9 +505,9 @@ export default function ProjectPage() {
             <h3 className="pj-subhead" data-reveal="">
               {tr("Năm bước, từ tháng 9 đến tháng 11/2026", "Five steps, September to November 2026")}
             </h3>
-            <ol className="pj-timeline" data-reveal="">
+            <ol className="pj-timeline reveal-stagger" data-reveal="">
               {STUDY_STEPS.map((s, i) => (
-                <li key={s.dates[0]} className={i === 2 ? "is-main" : undefined}>
+                <li key={s.dates[0]} className={i === 2 ? "is-main" : undefined} style={delay(i)}>
                   <span className="pj-date">
                     {tr("Bước", "Step")} {i + 1}: {pair(s.dates)}
                   </span>
@@ -905,8 +908,8 @@ export default function ProjectPage() {
             <header className="pj-chapter-head" data-reveal="">
               <h2 id="pj-arch">{tr("Dữ liệu đi đâu?", "Where does the data go?")}</h2>
             </header>
-            <ol className="pj-arch" data-reveal="">
-              <li>
+            <ol className="pj-arch reveal-stagger" data-reveal="">
+              <li style={delay(0)}>
                 <MonitorSmartphone size={20} aria-hidden="true" />
                 <h3>{tr("Thiết bị của học sinh", "Student's device")}</h3>
                 <ul>
@@ -916,7 +919,7 @@ export default function ProjectPage() {
                   <li>{tr("Bộ chọn nhiệm vụ theo quy tắc (ngoại tuyến)", "Rule-based task selector (offline)")}</li>
                 </ul>
               </li>
-              <li>
+              <li style={delay(1)}>
                 <Server size={20} aria-hidden="true" />
                 <h3>Supabase</h3>
                 <ul>
@@ -925,7 +928,7 @@ export default function ProjectPage() {
                   <li>{tr("Edge Function moderate: kiểm duyệt phòng thảo luận", "Moderate Edge Function: discussion moderation")}</li>
                 </ul>
               </li>
-              <li>
+              <li style={delay(2)}>
                 <Bot size={20} aria-hidden="true" />
                 <h3>Groq</h3>
                 <ul>

@@ -21,11 +21,17 @@ function finePointer(): boolean {
 }
 
 const REVEAL_MARGIN = "0px 0px -8% 0px";
+/** Most 60ms steps a revealed piece waits, so nothing waits longer than 240ms. */
+const REVEAL_STEPS = 4;
 
 /**
  * Reveals every `[data-reveal]` element inside `root` as it scrolls into view.
  * The root gets `motion-on` before the first paint, so elements start hidden
  * only when they will be revealed; each element gets `is-in` once.
+ *
+ * Pieces that arrive together are ordered top to bottom, then left to right,
+ * and wait one step each (`--rv`). A piece landing in the top half of the
+ * screen, where the reader already is, starts at once.
  */
 export function useReveal(root: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
@@ -34,10 +40,16 @@ export function useReveal(root: RefObject<HTMLElement | null>) {
     host.classList.add("motion-on");
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add("is-in");
-          observer.unobserve(entry.target);
+        const arrived = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+        let step = 0;
+        for (const entry of arrived) {
+          const node = entry.target as HTMLElement;
+          observer.unobserve(node);
+          const inReach = entry.boundingClientRect.top < window.innerHeight / 2;
+          node.style.setProperty("--rv", String(inReach ? 0 : Math.min(step++, REVEAL_STEPS)));
+          node.classList.add("is-in");
         }
       },
       { rootMargin: REVEAL_MARGIN },
@@ -102,6 +114,52 @@ export function usePointerLight(root: RefObject<HTMLElement | null>, drift = { x
       if (light) light.style.transform = "";
     };
   }, [root, driftX, driftY]);
+}
+
+/** Longest wait for a key visual before its lamp starts anyway (slow network, failed decode). */
+const LAMP_WAIT_MS = 4000;
+
+/**
+ * Marks `host` with `lamp-ready` once its key visual (`img`) has loaded and
+ * decoded, so the "lamp on" entrance starts from the real picture instead of
+ * an empty frame. Until then CSS keeps the picture hidden over the frame's own
+ * dusk colour. A cached picture is ready at once; a failed or slow one is
+ * released after LAMP_WAIT_MS so it is never held back for good.
+ */
+export function useLampReady(host: RefObject<HTMLElement | null>, imgSelector: string) {
+  useLayoutEffect(() => {
+    const box = host.current;
+    const img = box?.querySelector<HTMLImageElement>(imgSelector);
+    if (!box || !img) return;
+    let done = false;
+    let frame = 0;
+    const mark = () => box.classList.add("lamp-ready");
+    const ready = () => {
+      if (done) return;
+      done = true;
+      // Next frame, so the hidden picture is painted at dusk on the lamp's first frame, not lit.
+      if (typeof window.requestAnimationFrame === "function") frame = window.requestAnimationFrame(mark);
+      else mark();
+    };
+    const decode = () => {
+      if (typeof img.decode === "function") img.decode().then(ready, ready);
+      else ready();
+    };
+    if (img.complete && img.naturalWidth > 0) decode();
+    else {
+      img.addEventListener("load", decode, { once: true });
+      img.addEventListener("error", ready, { once: true });
+    }
+    const timer = window.setTimeout(ready, LAMP_WAIT_MS);
+    return () => {
+      done = true;
+      window.clearTimeout(timer);
+      if (frame) window.cancelAnimationFrame(frame);
+      img.removeEventListener("load", decode);
+      img.removeEventListener("error", ready);
+      box.classList.remove("lamp-ready");
+    };
+  }, [host, imgSelector]);
 }
 
 const COUNT_MS = 1400;

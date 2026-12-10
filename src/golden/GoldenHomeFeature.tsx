@@ -1,11 +1,23 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Bot, Image as ImageIcon } from "lucide-react";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { CampaignLightbox } from "../foundation/CampaignShowcase";
 import { tr } from "../foundation/language";
+import { useLampReady, usePointerLight } from "../foundation/motion";
 import { GOLDEN_TASK_PATH } from "./prefix";
 import "./golden-home.css";
+
+/** Session flag: the hero's full opening sequence plays once per visit. */
+const INTRO_SEEN = "fb-home-intro-seen";
+
+function introSeen(): boolean {
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN) === "1";
+  } catch {
+    return false;
+  }
+}
 
 const STEPS = [
   ["Tự đánh giá", "Self-check"],
@@ -27,12 +39,26 @@ const STEPS = [
 export default function GoldenHomeFeature({ running }: { running: boolean }) {
   const [posterOpen, setPosterOpen] = useState(false);
   const originalPoster = getCampaignAsset("poster-20min-golden");
+  const stage = useRef<HTMLDivElement>(null);
+  // Read once on mount; the flag is written after paint so a re-render never cuts the sequence short.
+  const [intro] = useState(() => !introSeen());
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN, "1");
+    } catch {
+      // Private mode without storage: the sequence simply plays on each open.
+    }
+  }, []);
+  useLampReady(stage, ".gh-hero-img");
+  usePointerLight(stage, { x: 14, y: 8 });
 
   return (
     <>
-      <section className="gh-hero" aria-labelledby="gh-title">
-        <div className="gh-hero-stage">
+      {/* The hero runs its own opening sequence, so the site-wide scroll reveal leaves it alone. */}
+      <section className={`gh-hero${intro ? " gh-intro" : ""}`} aria-labelledby="gh-title" data-no-reveal="">
+        <div className="gh-hero-stage" ref={stage}>
           <img
+            data-tilt=""
             className="gh-hero-img"
             {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1260px) 100vw, 1204px")}
             alt={tr(
@@ -43,6 +69,7 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
             decoding="async"
           />
           <div className="gh-hero-scrim" aria-hidden="true" />
+          <span className="gh-hero-light" data-light="" aria-hidden="true" />
           <div className="gh-hero-body">
             <h2 id="gh-title">{tr("20 phút tập trung vàng", "Golden 20-minute focus")}</h2>
             <p className="gh-sub">
@@ -68,7 +95,7 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
         <div className="gh-hero-rail">
           <ol className="gh-steps" aria-label={tr("Năm bước của phiên", "The five steps of a session")}>
             {STEPS.map(([vi, en], i) => (
-              <li key={vi}>
+              <li key={vi} style={{ "--i": i } as CSSProperties}>
                 <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 {tr(vi, en)}
               </li>

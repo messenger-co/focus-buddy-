@@ -364,6 +364,10 @@
     transform: rotate(7deg);
   }
 }
+/* A new toast's icon bobs twice so the eye finds it, then rests. */
+.toast > svg {
+  animation: badge-bob 1.2s ease 2;
+}
 @keyframes badge-bob {
   0%,
   100% {

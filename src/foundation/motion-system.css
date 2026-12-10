@@ -15,6 +15,7 @@
   --motion-layout: 340ms;
   --motion-lamp: 1100ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-focus: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-lamp: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 }
@@ -51,24 +52,166 @@
   }
 }
 
-/* ---------- Lamp on ----------
-   The site's one authored moment. A page that opens on its key visual (the
-   home hero, the project cover) brings the picture up from dusk to full light,
-   the way a desk lamp warms when it is switched on. The words are readable from
-   the first frame; only the picture's light changes. The light waits for the
-   page's own fade (--motion-nav) so the dusk is actually seen, and eases in and
-   out so it warms across the whole second instead of all at once. With reduced
-   motion both tokens are 0 ms and the picture is simply lit. */
+/* ---------- Lamp on, eyes in focus ----------
+   The site's authored moment. A page that opens on its key visual (the home
+   hero, the project cover) brings the picture up from dusk to full light, the
+   way a desk lamp warms when it is switched on, and pulls it from a soft blur
+   into focus while it does: the project's whole idea (scattered attention
+   settling on one thing) in one second. The light waits for the page's own fade
+   (--motion-nav) so the dusk is actually seen, and eases in and out so it warms
+   across the whole second instead of all at once. With reduced motion both
+   tokens are 0 ms and the picture is simply lit and sharp. */
 @keyframes fb-lamp-on {
   from {
-    filter: brightness(0.42) saturate(0.65);
+    filter: brightness(0.42) saturate(0.65) blur(8px);
   }
   to {
-    filter: brightness(1) saturate(1);
+    filter: brightness(1) saturate(1) blur(0);
   }
 }
-.app .gh-hero-img {
-  animation: fb-lamp-on var(--motion-lamp) var(--ease-lamp) var(--motion-nav) backwards;
+/* The picture settles from a slight zoom, so the blur's soft edge stays
+   outside the frame. Uses `scale`, which composes with the pointer drift. */
+@keyframes fb-lamp-settle {
+  from {
+    scale: 1.07;
+  }
+}
+/* The lamp starts once the picture has decoded (useLampReady adds lamp-ready);
+   until then the frame shows its own dusk navy, never an empty or half-painted
+   picture. With reduced motion the picture simply shows when it arrives. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]):not([data-motion="minimal"]) .app :is(.gh-hero-stage, .pj-cover):not(.lamp-ready) :is(.gh-hero-img, .pj-cover-img) {
+    visibility: hidden;
+  }
+}
+.app .lamp-ready > .gh-hero-img {
+  animation:
+    fb-lamp-on var(--motion-lamp) var(--ease-lamp) var(--motion-nav) backwards,
+    fb-lamp-settle calc(var(--motion-lamp) * 1.6) var(--ease-focus) backwards;
+}
+
+/* First open of the home page in a visit: once the lamp is warming, the title
+   comes into focus, then the line under it and the two actions, and a golden
+   thread runs along the five steps, lighting each number as it passes. Later
+   visits in the same session skip straight to the lit page (the lamp alone),
+   so nobody waits through it twice. */
+@keyframes fb-focus-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(8px);
+  }
+  65% {
+    filter: blur(0);
+  }
+}
+@keyframes fb-thread {
+  from {
+    scale: 0 1;
+    opacity: 1;
+  }
+  72% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  to {
+    scale: 1 1;
+    opacity: 0;
+  }
+}
+@keyframes fb-step-light {
+  from {
+    color: rgba(238, 240, 247, 0.28);
+  }
+  45% {
+    color: #ffe2a3;
+    text-shadow: 0 0 14px rgba(240, 196, 110, 0.85);
+  }
+}
+.app .gh-intro {
+  --gh-cue: calc(var(--motion-nav) + var(--motion-lamp) * 0.35);
+}
+/* :where() keeps this shared rule weaker than the per-element delays below. */
+.app .gh-intro :where(h2, .gh-sub, .gh-actions) {
+  animation: fb-focus-in calc(var(--motion-lamp) * 0.7) var(--ease-focus) backwards;
+}
+.app .gh-intro h2 {
+  animation-delay: var(--gh-cue);
+}
+.app .gh-intro .gh-sub {
+  animation-delay: calc(var(--gh-cue) + var(--motion-lamp) * 0.14);
+}
+.app .gh-intro .gh-actions {
+  animation-delay: calc(var(--gh-cue) + var(--motion-lamp) * 0.26);
+}
+.app .gh-hero-rail {
+  position: relative;
+}
+.app .gh-hero-rail::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f0c46e 18%, #ffe2a3 60%, #f0c46e);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The thread runs at an even pace so each number lights just as it passes:
+   the draw takes 72 % of 1.25 lamps (0.9 lamp) and the five numbers sit at
+   10 %, 30 % … 90 % of the rail, so they peak 0.18 lamp apart. */
+.app .gh-intro .gh-hero-rail::before {
+  animation: fb-thread calc(var(--motion-lamp) * 1.25) linear calc(var(--gh-cue) + var(--motion-lamp) * 0.2) backwards;
+}
+.app .gh-intro .gh-steps li > span {
+  animation: fb-step-light calc(var(--motion-lamp) * 0.6) var(--ease-out) backwards;
+  animation-delay: calc(var(--gh-cue) + var(--motion-lamp) * (0.02 + var(--i, 0) * 0.18));
+}
+
+/* On a wide screen with a mouse, a warm pool of lamp light follows the pointer
+   over the picture and the picture drifts a few pixels against it (see
+   usePointerLight). Never on touch screens, never with reduced motion. */
+.app .gh-hero-light {
+  display: none;
+}
+@media (min-width: 1260px) and (hover: hover) and (pointer: fine) {
+  .app .gh-hero-img {
+    transition:
+      transform 1.2s var(--ease-focus),
+      scale 1.2s var(--ease-focus);
+  }
+  .app .gh-hero-light {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 640px;
+    height: 640px;
+    margin: -320px 0 0 -320px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(240, 196, 110, 0.22), rgba(240, 196, 110, 0.06) 55%, transparent);
+    mix-blend-mode: screen;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-out);
+    will-change: transform;
+  }
+  .app .is-lit > .gh-hero-light {
+    opacity: 1;
+  }
+  /* The drift needs a hair of bleed so the frame edge never shows. */
+  .app .is-lit > .gh-hero-img {
+    scale: 1.025;
+  }
+}
+/* Narrower layouts stack the picture above the copy with no bleed, so it stays put. */
+@media (max-width: 1259px) {
+  .app .gh-hero-img[data-tilt] {
+    transform: none !important;
+  }
 }
 
 /* ---------- Primary navigation ---------- */

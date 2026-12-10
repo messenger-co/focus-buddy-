@@ -1826,6 +1826,17 @@
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--panel);
+  transition:
+    border-color var(--motion-hover, 0.18s) var(--ease-out, ease),
+    box-shadow var(--motion-panel, 0.2s) var(--ease-out, ease),
+    translate var(--motion-hover, 0.18s) var(--ease-out, ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-card:hover {
+    border-color: var(--study-accent);
+    box-shadow: 0 8px 20px rgba(15, 42, 28, 0.07);
+    translate: 0 -2px;
+  }
 }
 
 /* The first suggestion is the one to start with: a full accent outline on a

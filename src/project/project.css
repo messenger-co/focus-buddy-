@@ -72,19 +72,70 @@
   object-fit: cover;
   object-position: 58% 50%;
 }
-/* The cover settles while it comes up to full light (fb-lamp-on, in the
-   motion system): one entrance, not two. */
-.motion-on .pj-cover-img {
+/* The cover comes up to full light and into focus (fb-lamp-on, in the motion
+   system) while it starts a slow settle that keeps drifting for nine seconds,
+   so the picture is still alive while the title is read. */
+.motion-on .lamp-ready .pj-cover-img {
   animation:
-    pj-cover-in 3.2s cubic-bezier(0.16, 1, 0.3, 1) both,
+    pj-cover-in 9s cubic-bezier(0.25, 1, 0.5, 1) both,
     fb-lamp-on var(--motion-lamp, 1100ms) var(--ease-lamp) var(--motion-nav, 210ms) backwards;
 }
 @keyframes pj-cover-in {
   from {
-    transform: scale(1.1);
+    transform: scale(1.14);
   }
   to {
     transform: scale(1.05);
+  }
+}
+/* As the cover scrolls away the picture drifts a little slower than the page. */
+@supports (animation-timeline: view()) {
+  .motion-on .pj-cover-drift {
+    animation: pj-cover-drift linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 100%;
+  }
+  @keyframes pj-cover-drift {
+    to {
+      transform: translate3d(0, 22%, 0);
+    }
+  }
+}
+
+/* Reading progress: a golden thread along the top edge of the window that
+   grows with the scroll, so a reader always knows how much of the report is
+   left. Scroll-driven, so it costs nothing per frame; browsers without scroll
+   timelines simply do not show it. */
+.pj-progress {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .motion-on .pj-progress {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 60;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold, #c9a24d), #f0c46e);
+    transform-origin: left center;
+    pointer-events: none;
+    animation: pj-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes pj-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+@media print {
+  .pj-progress {
+    display: none !important;
   }
 }
 /* A soft light that follows the mouse (moved with transform, never repainted). */
@@ -1659,8 +1710,9 @@
     height: auto;
   }
   /* The entrance zoom settles at full size, so the edges of the picture stay in view. */
-  .motion-on .pj-cover-img {
+  .motion-on .lamp-ready .pj-cover-img {
     animation-name: pj-cover-in-phone, fb-lamp-on;
+    animation-duration: 3.2s, var(--motion-lamp, 1100ms);
   }
   @keyframes pj-cover-in-phone {
     from {

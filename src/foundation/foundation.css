@@ -495,7 +495,8 @@ html[data-font-style="classic"] {
 .habit-item.done .habit-box {
   background: var(--study-accent);
   border-color: var(--study-accent);
-  animation: habit-check-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  /* A small spring: the box overshoots once, so ticking a habit feels done. */
+  animation: habit-check-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .habit-icon {
   flex: none;
@@ -585,7 +586,8 @@ html[data-font-style="classic"] {
   animation: xp-float 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 @keyframes habit-check-pop {
-  0% { transform: scale(0.8); }
+  0% { transform: scale(0.72); }
+  55% { transform: scale(1.16); }
   100% { transform: scale(1); }
 }
 @keyframes xp-float {

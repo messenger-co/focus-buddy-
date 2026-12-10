@@ -1,0 +1,57 @@
+/*
+ * Site-wide scroll reveal (see autoReveal.ts): "coming into focus". Applies only
+ * under .ar-on, which the script sets when motion is allowed. Waiting pieces are
+ * transparent but keep their size, so nothing shifts when they arrive. Each
+ * piece rises a little and sharpens from a light blur; the blur is gone by 40 %
+ * of the entrance, so text is readable while it is still settling. Supporting
+ * material, so it is quick: 520 ms and at most 240 ms of stagger.
+ * "backwards" fill leaves no transform or filter behind once the entrance ends.
+ */
+.ar-on .ar-wait {
+  opacity: 0;
+}
+.ar-on .ar-in {
+  animation: fb-ar-in 520ms var(--ease-focus, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  animation-delay: calc(var(--ar-i, 0) * 60ms);
+}
+@keyframes fb-ar-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    filter: blur(4px);
+  }
+  40% {
+    filter: blur(0);
+  }
+}
+
+/* Phones: the same rise without the blur, which costs more on small GPUs. */
+@media (max-width: 640px) {
+  .ar-on .ar-in {
+    animation-name: fb-ar-in-phone;
+    animation-duration: 460ms;
+  }
+}
+@keyframes fb-ar-in-phone {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-on :is(.ar-wait, .ar-in) {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .ar-on :is(.ar-wait, .ar-in) {
+  opacity: 1 !important;
+  animation: none !important;
+}
+@media print {
+  .ar-on :is(.ar-wait, .ar-in) {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}

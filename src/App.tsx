@@ -107,6 +107,7 @@ import { MotionConfig } from "motion/react";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
+import { useAutoReveal } from "./foundation/autoReveal";
 import {
   dailySpotlight,
   firstStepHint,
@@ -435,6 +436,13 @@ function App() {
   const menuPanel = useRef<HTMLElement>(null);
   const lastPath = useRef(location.pathname);
   const routeView = useRef<HTMLDivElement>(null);
+  // Games and the 3D world run their own animation loops, so their pages skip the scroll reveal.
+  const playRoute = /^\/(?:tro-choi\/[^/]+|the-gioi-3d|voice-lab)/.test(location.pathname);
+  useAutoReveal(
+    routeView,
+    location.pathname,
+    !playRoute && appearance.motion !== "off" && appearance.motion !== "minimal",
+  );
   const [settings, setSettings] = useState(false);
   const [chat, setChat] = useState(false);
   const [sleepy, setSleepy] = useState(false);
@@ -2012,7 +2020,10 @@ function DailyHabitsCard({ buddy, busy }: { buddy: Buddy; busy: boolean }) {
           amount: res.awarded_xp,
           seq: (prev?.seq ?? 0) + 1,
         }));
-        popTimer.current = window.setTimeout(() => setXpPop(null), 950);
+        // The chip clears itself when its float animation ends, so it never
+        // vanishes mid-fade on a busy frame; the timer covers reduced motion,
+        // where the animation does not run.
+        popTimer.current = window.setTimeout(() => setXpPop(null), 1400);
       }
     } catch {
       /* Lỗi đã được hiển thị qua trạng thái buddy.error. */
@@ -2078,7 +2089,16 @@ function DailyHabitsCard({ buddy, busy }: { buddy: Buddy; busy: boolean }) {
               </span>
               {showPop && (
                 <>
-                  <span key={xpPop.seq} className="habit-xp-pop" aria-hidden="true">
+                  <span
+                    key={xpPop.seq}
+                    className="habit-xp-pop"
+                    aria-hidden="true"
+                    onAnimationEnd={() => {
+                      if (popTimer.current !== null) window.clearTimeout(popTimer.current);
+                      popTimer.current = null;
+                      setXpPop(null);
+                    }}
+                  >
                     +{xpPop.amount} XP
                   </span>
                   <span key={`b-${xpPop.seq}`} className="spark-burst" aria-hidden="true">

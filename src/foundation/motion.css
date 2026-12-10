@@ -1,12 +1,77 @@
 /*
- * Scroll and count-up motion (see motion.tsx). Text is never hidden: words are
- * on the page from the first frame, so nothing depends on a scroll observer
- * firing. `[data-reveal]` only marks where a page's own decorative strokes
- * (chapter rules, the timeline line, chart bars) draw in once they scroll into
- * view; those rules live with the page's CSS under `.motion-on`.
+ * Scroll reveal and count-up (see motion.tsx). Everything here applies only
+ * under .motion-on, which the script sets when motion is allowed. Reduced
+ * motion (system or app setting) and print always show the finished page.
+ *
+ * `[data-reveal]` pieces come into focus as they scroll into view: they rise
+ * a little and sharpen from a light blur that is gone within a quarter second
+ * (the same material as the site-wide reveal in auto-reveal.css). The page's
+ * own decorative strokes (chapter rules, the timeline line, chart bars) draw
+ * in at the same moment; those rules live with the page's CSS under
+ * `.motion-on`.
+ *
+ * The script sets `--rv` on each piece as it arrives: pieces arriving together
+ * wait one 60ms step each in reading order, anything landing in the top half
+ * of the screen starts at once, and nothing waits longer than 240ms.
  */
 .motion-on {
   --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.motion-on [data-reveal] {
+  transition:
+    opacity 0.6s var(--reveal-ease),
+    translate 0.6s var(--reveal-ease),
+    filter 0.24s var(--reveal-ease);
+  transition-delay: calc(var(--rv, 0) * 60ms);
+}
+.motion-on [data-reveal]:not(.is-in) {
+  opacity: 0;
+  translate: 0 20px;
+  filter: blur(4px);
+}
+
+/*
+ * A revealed group whose children arrive one after another (each child sets
+ * --d, its place in the group). The group itself does not move, so the
+ * children do not fade twice. The last child still starts within 240ms.
+ */
+.motion-on .reveal-stagger[data-reveal]:not(.is-in) {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+.motion-on .reveal-stagger > * {
+  transition:
+    opacity 0.52s var(--reveal-ease),
+    translate 0.52s var(--reveal-ease),
+    filter 0.22s var(--reveal-ease);
+  transition-delay: calc(min(var(--rv, 0) + var(--d, 0), 4) * 60ms);
+}
+.motion-on .reveal-stagger:not(.is-in) > * {
+  opacity: 0;
+  translate: 0 14px;
+  filter: blur(4px);
+}
+
+/* Phones: the same rise without the blur, which costs more on small GPUs. */
+@media (max-width: 640px) {
+  .motion-on :is([data-reveal], .reveal-stagger > *) {
+    filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-on [data-reveal],
+  .motion-on .reveal-stagger > * {
+    opacity: 1 !important;
+    translate: none !important;
+    filter: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .motion-on :is([data-reveal], .reveal-stagger > *) {
+  opacity: 1 !important;
+  translate: none !important;
+  filter: none !important;
 }
 
 .count-up {
@@ -27,6 +92,12 @@
 }
 
 @media print {
+  .motion-on :is([data-reveal], .reveal-stagger > *) {
+    opacity: 1 !important;
+    translate: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
   .count-up-live {
     display: none !important;
   }
