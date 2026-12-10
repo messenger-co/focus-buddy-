@@ -445,9 +445,7 @@ export default function CampaignShowcase() {
     "focused-study-pledge",
   ].map(getCampaignAsset);
   const studentStories = [
-    getCampaignAsset("students-library-wisdom"),
     getCampaignAsset("students-standee-1"),
-    getCampaignAsset("students-standee-2"),
     getCampaignAsset("students-standee-3"),
     getCampaignAsset("students-standee-4"),
   ];

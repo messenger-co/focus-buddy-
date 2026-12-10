@@ -64,42 +64,6 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
     focus: "90% 50%",
   },
   {
-    id: "students-library-reading",
-    file: "students-library-reading.jpg",
-    category: "students",
-    titleVi: "Giờ đọc sách sâu tại thư viện THCS Đồng Giao",
-    titleEn: "Deep Reading Hour at Dong Giao Library",
-    captionVi:
-      "Học sinh hưởng ứng Ngày Sách và Văn hóa đọc Việt Nam — rèn luyện sự bền bỉ của tư duy.",
-    captionEn:
-      "Students practicing distraction-free reading together in the school library.",
-    aspect: "landscape",
-  },
-  {
-    id: "students-library-wisdom",
-    file: "students-library-wisdom.jpg",
-    category: "students",
-    titleVi: "Đọc sách là nuôi dưỡng trí tuệ",
-    titleEn: "Reading Nourishes the Mind",
-    captionVi:
-      "Không gian tự đọc yên tĩnh, không điện thoại — nơi các bạn cùng nhau tạo thói quen đọc sâu.",
-    captionEn:
-      "A calm phone-free reading room where students build daily study endurance.",
-    aspect: "landscape",
-  },
-  {
-    id: "students-standee-2",
-    file: "students-standee-2.jpg",
-    category: "students",
-    titleVi: "Học sinh tìm hiểu về Não quá tải vì màn hình",
-    titleEn: "Students Exploring Screen Overload Poster",
-    captionVi:
-      "Các bạn học sinh thảo luận trực tiếp tại sân trường về thông điệp Giảm lướt — Tăng tập trung.",
-    captionEn:
-      "Students discussing screen-overload cues together in the school courtyard.",
-    aspect: "portrait",
-  },
-  {
     id: "students-standee-3",
     file: "students-standee-3.jpg",
     category: "students",

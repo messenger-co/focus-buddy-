@@ -574,11 +574,12 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       <header className="gf-hero-banner">
         <img
           className="gf-hero-photo"
-          {...campaignImgProps("students-library-reading.jpg", "(max-width: 1240px) 100vw, 1200px")}
+          {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1240px) 100vw, 1200px")}
           fetchPriority="high"
+          style={{ objectPosition: "75% 50%" }}
           alt={tr(
-            "Học sinh THCS Đồng Giao đọc sách và học tập tập trung tại thư viện",
-            "Dong Giao Secondary School students reading and focusing in the library",
+            "Ba học sinh làm bài trên giấy, điện thoại úp vào khay",
+            "Three students working on paper, their phones face-down in a tray",
           )}
           decoding="async"
         />

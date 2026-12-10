@@ -48,11 +48,8 @@ import "./discussion.css";
 const PHOTO_SIZES = "(max-width: 640px) 92vw, 380px";
 
 const COMMUNITY_PHOTOS = [
-  "students-library-reading",
-  "students-library-wisdom",
   "students-standee-1",
   "students-standee-4",
-  "students-standee-2",
   "students-standee-3",
 ].map(getCampaignAsset);
 

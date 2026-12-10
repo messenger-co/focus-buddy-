@@ -91,37 +91,12 @@
   ],
   "width": 896
  },
- "students-library-reading.jpg": {
-  "height": 1155,
-  "variants": [
-   480,
-   960,
-   1600
-  ],
-  "width": 2048
- },
- "students-library-wisdom.jpg": {
-  "height": 725,
-  "variants": [
-   480,
-   960
-  ],
-  "width": 1286
- },
  "students-standee-1.jpg": {
   "height": 1286,
   "variants": [
    480
   ],
   "width": 725
- },
- "students-standee-2.jpg": {
-  "height": 2048,
-  "variants": [
-   480,
-   960
-  ],
-  "width": 1155
  },
  "students-standee-3.jpg": {
   "height": 2048,
