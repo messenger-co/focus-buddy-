@@ -26,6 +26,6 @@ describe("campaignMedia catalog", () => {
     expect(getCampaignAsset("poster-20min-golden").file).toBe(
       "poster-20min-golden.jpg",
     );
-    expect(getCampaignAsset("missing-id").id).toBe("banner-yard");
+    expect(getCampaignAsset("missing-id").id).toBe(CAMPAIGN_MEDIA[0].id);
   });
 });

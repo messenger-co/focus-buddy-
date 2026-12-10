@@ -19,7 +19,6 @@ export const BETA_IDS = [
   "world3d",
   "themeStudio",
   "tutorModes",
-  "easterEggs",
 ] as const;
 export type BetaId = (typeof BETA_IDS)[number];
 export type BetaFlags = Record<BetaId, boolean>;
@@ -104,13 +103,6 @@ export const BETA_FEATURES: readonly BetaFeature[] = [
     en: "AI tutor modes",
     hintVi: "11 chế độ trò chuyện của trợ lý (gia sư, luyện đề, viết…). Khi tắt, Chatbot chỉ giữ việc lập kế hoạch và chia nhỏ nhiệm vụ.",
     hintEn: "The assistant's 11 chat modes (tutor, practice, writing…). When off, the chatbot only plans and breaks tasks down.",
-  },
-  {
-    id: "easterEggs",
-    vi: "Trứng phục sinh",
-    en: "Easter eggs",
-    hintVi: "Chế độ bí mật và các hiệu ứng ẩn.",
-    hintEn: "Secret modes and hidden effects.",
   },
 ];
 

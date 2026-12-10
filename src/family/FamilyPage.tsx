@@ -12,8 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { locale, tr } from "../foundation/language";
-import { campaignImgProps } from "../foundation/campaignMedia";
-import { CampaignFigureCard } from "../foundation/CampaignShowcase";
+import { CampaignFigureCard, CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
 import JoinPrompt from "../research/JoinPrompt";
 import {
@@ -256,7 +255,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
   const joined = data.consent.granted;
   return (
     <div className="research-page campaign-page family-page">
-      <header className="research-hero">
+      <header className="research-hero no-media">
         <div>
           <span className="section-kicker">
             <House size={14} aria-hidden="true" /> {tr("GIẢI PHÁP 4 · MÔ HÌNH", "SOLUTION 4 · MODEL")}
@@ -268,12 +267,8 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
               "School, family and student work closely together so you build sensible device habits, manage your own time and use technology to support learning.",
             )}
           </p>
+          <CampaignPosterLink assetId="poster-three-pillars" />
         </div>
-        <img
-          {...campaignImgProps("poster-three-pillars.jpg", "(max-width: 640px) 300px, 320px")}
-          alt={tr("Áp phích mô hình Ba nhà đồng hành", "Three-pillar partnership model poster")}
-          fetchPriority="high"
-        />
       </header>
 
       <section className="card research-section" aria-labelledby="family-model-title">

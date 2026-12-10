@@ -682,6 +682,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--campaign-focus, 50% 50%);
   display: block;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -880,6 +881,7 @@
   width: 100%;
   height: 98px;
   object-fit: cover;
+  object-position: var(--campaign-focus, 50% 50%);
   border-radius: 7px;
   display: block;
 }
@@ -933,6 +935,80 @@
   object-fit: contain;
   display: block;
   transition: transform 0.25s ease;
+}
+
+/* Wide photos would shrink to a thin strip under `contain`; crop them instead. */
+.campaign-figure-card.is-wide .campaign-figure-img {
+  object-fit: cover;
+  object-position: var(--campaign-focus, 50% 50%);
+}
+
+/* Solution-page hero photo (Research, Detox): a wide photo cropped to its subject. */
+.campaign-hero-photo {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  align-self: center;
+}
+
+.campaign-hero-photo-media {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 14px);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--study-pale);
+  cursor: zoom-in;
+}
+
+/* Beats the poster rules on .research-hero img, which show a poster whole. */
+.research-hero img.campaign-hero-photo-img,
+.app .research-hero img.campaign-hero-photo-img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: var(--campaign-focus, 50% 50%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: transform 0.3s ease;
+}
+
+.campaign-hero-photo-media:hover .campaign-hero-photo-img {
+  transform: scale(1.02);
+}
+
+.campaign-hero-photo figcaption {
+  font-size: 13px;
+}
+
+.campaign-poster-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+.research-hero.no-media,
+.family-page .research-hero.no-media {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A wide photo beside a page title: image on top, caption below. */
+.golden-hero-split .campaign-figure-card.is-wide {
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+.golden-hero-split .campaign-figure-card.is-wide .campaign-figure-trigger {
+  aspect-ratio: 16 / 10;
+  height: auto;
+  max-height: none;
 }
 
 .campaign-figure-trigger:hover .campaign-figure-img {

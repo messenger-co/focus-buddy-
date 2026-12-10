@@ -596,9 +596,10 @@ export default function Challenges({ openChat }: { openChat?: () => void } = {})
           </div>
         </div>
         <CampaignFigureCard
-          assetId="poster-20min-golden"
-          eyebrow="ÁP PHÍCH THỬ THÁCH"
+          assetId="card-reset-guide"
+          eyebrow="MỘT PHIÊN 20 PHÚT"
           compact
+          imageSizes="(max-width: 640px) 92vw, 420px"
         />
       </div>
       <div className="golden-cards">

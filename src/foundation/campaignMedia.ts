@@ -11,6 +11,12 @@ export interface CampaignAsset {
   captionVi: string;
   captionEn: string;
   aspect: "wide" | "landscape" | "portrait" | "square";
+  /**
+   * CSS object-position for cropped thumbnails, when the subject is off-centre
+   * (the wide card photos keep their subject on the right). The lightbox always
+   * shows the whole image.
+   */
+  focus?: string;
   href?: string;
 }
 
@@ -18,20 +24,8 @@ export const SURVEY_URL = "https://forms.gle/S7DkTXp4hMgwZwic8";
 
 export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
   {
-    id: "banner-yard",
-    file: "campaign-banner-yard.jpg",
-    category: "poster",
-    titleVi: "THCS Đồng Giao · Popcorn Brain Reset",
-    titleEn: "Dong Giao Secondary · Popcorn Brain Reset",
-    captionVi:
-      "Lễ phát động toàn trường: Giảm sao nhãng — Tăng tập trung — Làm chủ công nghệ.",
-    captionEn:
-      "School-wide launch assembly: Reduce distraction, deepen focus, master technology.",
-    aspect: "wide",
-  },
-  {
     id: "survey-popcorn",
-    file: "card-survey-popcorn.jpg",
+    file: "card-survey-popcorn.webp",
     category: "guide",
     titleVi: "Khảo sát tìm hiểu về Não bỏng ngô",
     titleEn: "Popcorn Brain Awareness Survey",
@@ -39,116 +33,35 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
       "Cùng tìm hiểu nhận thức, thói quen dùng thiết bị số và mức độ tập trung của học sinh.",
     captionEn:
       "Join the student survey on digital habits and everyday focus.",
-    aspect: "landscape",
+    aspect: "wide",
+    focus: "85% 50%",
     href: SURVEY_URL,
   },
   {
-    id: "poster-detox",
-    file: "poster-popcorn-detox.jpg",
-    category: "poster",
-    titleVi: "Chiến dịch Popcorn Brain Detox",
-    titleEn: "Popcorn Brain Detox Campaign",
-    captionVi:
-      "24h Không Bỏng Ngô, nhật ký đọc sâu và bài tập tương tác giúp rèn luyện sự tập trung.",
-    captionEn:
-      "24h screen detox, deep reading journal, and focus quizzes for students.",
-    aspect: "portrait",
-  },
-  {
-    id: "poster-three-pillars",
-    file: "poster-three-pillars.jpg",
-    category: "poster",
-    titleVi: "Mô hình Ba nhà đồng hành",
-    titleEn: "Three-Pillar Partnership Model",
-    captionVi:
-      "Nhà trường — Gia đình — Học sinh cùng xây dựng hành trình tập trung số 5 bước.",
-    captionEn:
-      "School, family, and students working together across five structured steps.",
-    aspect: "portrait",
-  },
-  {
-    id: "family-digital-rules",
-    file: "family-digital-rules.jpg",
-    category: "guide",
-    titleVi: "Quy tắc gia đình số · 5 Không – 5 Có",
-    titleEn: "Family Digital Rules · 5 Don'ts – 5 Dos",
-    captionVi:
-      "Phiếu cam kết của Giải pháp 4: cha mẹ và con cùng ký, cùng thực hiện mỗi ngày.",
-    captionEn:
-      "The Solution 4 family form: parents and students sign it and follow it every day.",
-    aspect: "portrait",
-  },
-  {
-    id: "focused-study-pledge",
-    file: "focused-study-pledge.jpg",
-    category: "guide",
-    titleVi: "Cam kết học tập tập trung",
-    titleEn: "Focused Study Pledge",
-    captionVi:
-      "Làm chủ sự chú ý – Học hiệu quả hơn – Phát triển bản thân mỗi ngày!",
-    captionEn:
-      "Own your attention, learn better and grow every day.",
-    aspect: "portrait",
-  },
-  {
-    id: "poster-20min-golden",
-    file: "poster-20min-golden.jpg",
-    category: "poster",
-    titleVi: "20 phút tập trung vàng · Focus Buddy Bot",
-    titleEn: "20 Golden Focus Minutes · Focus Buddy Bot",
-    captionVi:
-      "Thử thách 20 phút tập trung trọn vẹn kết hợp công cụ hẹn giờ và trợ lý AI học tập.",
-    captionEn:
-      "A 20-minute deep-focus challenge powered by the study timer and AI tutor.",
-    aspect: "portrait",
-  },
-  {
-    id: "poster-digital-footprint",
-    file: "poster-digital-footprint.jpg",
-    category: "poster",
-    titleVi: "Bộ chỉ số Popcorn Brain & Dấu chân số",
-    titleEn: "Popcorn Brain & Digital Footprint Index",
-    captionVi:
-      "5 tiêu chí tự đánh giá: Duy trì chú ý, Kiểm soát sao nhãng, Đọc sâu, Kiên trì và Tự chủ thiết bị.",
-    captionEn:
-      "Five self-check pillars covering sustained attention, deep reading, and device control.",
-    aspect: "portrait",
-  },
-  {
     id: "card-what-to-know",
-    file: "card-what-to-know.jpg",
+    file: "card-what-to-know.webp",
     category: "guide",
     titleVi: "Não bỏng ngô — Điều các bạn cần biết",
     titleEn: "Popcorn Brain — What Students Should Know",
     captionVi:
-      "Nhận diện tình trạng não quen với video ngắn, thông báo liên tục và mất kiên nhẫn khi đọc.",
+      "Minh họa một cảnh quen thuộc: thông báo và video ngắn liên tục kéo sự chú ý ra khỏi trang vở đang mở.",
     captionEn:
-      "Understand how rapid short-form feeds fragment attention during study.",
-    aspect: "landscape",
+      "A familiar scene: a steady stream of notifications and short videos pulls attention away from the open notebook.",
+    aspect: "wide",
+    focus: "88% 50%",
   },
   {
     id: "card-reset-guide",
-    file: "card-reset-guide.jpg",
+    file: "card-reset-guide.webp",
     category: "guide",
     titleVi: "Tắt nhịp xao nhãng, bật chế độ tập trung",
     titleEn: "Switch Off Distraction, Turn On Focus",
     captionVi:
-      "So sánh trực quan tác hại của video ngắn và 3 thói quen vàng để lấy lại nhịp học sâu.",
+      "Chọn một nhiệm vụ trên giấy, úp điện thoại vào khay rồi học trọn 20 phút — nhịp của phiên 20 phút tập trung vàng.",
     captionEn:
-      "Visual guide comparing distraction symptoms with three practical focus habits.",
-    aspect: "landscape",
-  },
-  {
-    id: "poster-fanpage-launch",
-    file: "poster-fanpage-launch.jpg",
-    category: "poster",
-    titleVi: "Ra mắt không gian Popcorn Brain Reset",
-    titleEn: "Popcorn Brain Reset Community Launch",
-    captionVi:
-      "Cùng nhận diện Não bỏng ngô, rèn đọc sâu và chia sẻ bí quyết dùng công nghệ lành mạnh.",
-    captionEn:
-      "Spot Popcorn Brain, practice deep reading, and share healthy digital habits.",
-    aspect: "square",
+      "Pick one paper task, put the phone face-down in a tray, then study for a full 20 minutes: the rhythm of a Golden 20 session.",
+    aspect: "wide",
+    focus: "90% 50%",
   },
   {
     id: "students-library-reading",
@@ -220,6 +133,102 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
       "Hoạt động tuyên truyền sinh động giúp học sinh tự nhận biết thói quen dùng thiết bị của bản thân.",
     captionEn:
       "Peer-led recess discussions around the school campaign posters.",
+    aspect: "portrait",
+  },
+  {
+    id: "banner-yard",
+    file: "campaign-banner-yard.jpg",
+    category: "poster",
+    titleVi: "THCS Đồng Giao · Popcorn Brain Reset",
+    titleEn: "Dong Giao Secondary · Popcorn Brain Reset",
+    captionVi:
+      "Lễ phát động toàn trường: Giảm sao nhãng — Tăng tập trung — Làm chủ công nghệ.",
+    captionEn:
+      "School-wide launch assembly: Reduce distraction, deepen focus, master technology.",
+    aspect: "wide",
+  },
+  {
+    id: "poster-20min-golden",
+    file: "poster-20min-golden.jpg",
+    category: "poster",
+    titleVi: "20 phút tập trung vàng · Focus Buddy Bot",
+    titleEn: "20 Golden Focus Minutes · Focus Buddy Bot",
+    captionVi:
+      "Thử thách 20 phút tập trung trọn vẹn kết hợp công cụ hẹn giờ và trợ lý AI học tập.",
+    captionEn:
+      "A 20-minute deep-focus challenge powered by the study timer and AI tutor.",
+    aspect: "portrait",
+  },
+  {
+    id: "poster-detox",
+    file: "poster-popcorn-detox.jpg",
+    category: "poster",
+    titleVi: "Chiến dịch Popcorn Brain Detox",
+    titleEn: "Popcorn Brain Detox Campaign",
+    captionVi:
+      "24h Không Bỏng Ngô, nhật ký đọc sâu và bài tập tương tác giúp rèn luyện sự tập trung.",
+    captionEn:
+      "24h screen detox, deep reading journal, and focus quizzes for students.",
+    aspect: "portrait",
+  },
+  {
+    id: "poster-three-pillars",
+    file: "poster-three-pillars.jpg",
+    category: "poster",
+    titleVi: "Mô hình Ba nhà đồng hành",
+    titleEn: "Three-Pillar Partnership Model",
+    captionVi:
+      "Nhà trường — Gia đình — Học sinh cùng xây dựng hành trình tập trung số 5 bước.",
+    captionEn:
+      "School, family, and students working together across five structured steps.",
+    aspect: "portrait",
+  },
+  {
+    id: "poster-digital-footprint",
+    file: "poster-digital-footprint.jpg",
+    category: "poster",
+    titleVi: "Bộ chỉ số Popcorn Brain & Dấu chân số",
+    titleEn: "Popcorn Brain & Digital Footprint Index",
+    captionVi:
+      "5 tiêu chí tự đánh giá: Duy trì chú ý, Kiểm soát sao nhãng, Đọc sâu, Kiên trì và Tự chủ thiết bị.",
+    captionEn:
+      "Five self-check pillars covering sustained attention, deep reading, and device control.",
+    aspect: "portrait",
+  },
+  {
+    id: "poster-fanpage-launch",
+    file: "poster-fanpage-launch.jpg",
+    category: "poster",
+    titleVi: "Ra mắt không gian Popcorn Brain Reset",
+    titleEn: "Popcorn Brain Reset Community Launch",
+    captionVi:
+      "Cùng nhận diện Não bỏng ngô, rèn đọc sâu và chia sẻ bí quyết dùng công nghệ lành mạnh.",
+    captionEn:
+      "Spot Popcorn Brain, practice deep reading, and share healthy digital habits.",
+    aspect: "square",
+  },
+  {
+    id: "family-digital-rules",
+    file: "family-digital-rules.jpg",
+    category: "guide",
+    titleVi: "Quy tắc gia đình số · 5 Không – 5 Có",
+    titleEn: "Family Digital Rules · 5 Don'ts – 5 Dos",
+    captionVi:
+      "Phiếu cam kết của Giải pháp 4: cha mẹ và con cùng ký, cùng thực hiện mỗi ngày.",
+    captionEn:
+      "The Solution 4 family form: parents and students sign it and follow it every day.",
+    aspect: "portrait",
+  },
+  {
+    id: "focused-study-pledge",
+    file: "focused-study-pledge.jpg",
+    category: "guide",
+    titleVi: "Cam kết học tập tập trung",
+    titleEn: "Focused Study Pledge",
+    captionVi:
+      "Làm chủ sự chú ý – Học hiệu quả hơn – Phát triển bản thân mỗi ngày!",
+    captionEn:
+      "Own your attention, learn better and grow every day.",
     aspect: "portrait",
   },
 ] as const;

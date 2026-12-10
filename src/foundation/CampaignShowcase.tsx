@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -23,11 +23,14 @@ export function CampaignImage({
   asset,
   className = "",
   eager = false,
+  priority = false,
   sizes = "(max-width: 640px) 92vw, 420px",
 }: {
   asset: CampaignAsset;
   className?: string;
   eager?: boolean;
+  /** Above-the-fold hero image: ask the browser to fetch it first. */
+  priority?: boolean;
   /** Rendered width, for picking the right file from srcset. */
   sizes?: string;
 }) {
@@ -45,10 +48,13 @@ export function CampaignImage({
     <img
       {...campaignImgProps(asset.file, sizes)}
       alt={title}
-      loading={eager ? "eager" : "lazy"}
+      loading={eager || priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       referrerPolicy="no-referrer"
       className={className}
+      // Thumbnail classes read this to keep an off-centre subject in frame.
+      style={asset.focus ? ({ "--campaign-focus": asset.focus } as CSSProperties) : undefined}
       onError={() => setFailed(true)}
     />
   );
@@ -177,7 +183,9 @@ export function CampaignFigureCard({
 
   return (
     <>
-      <figure className={`campaign-figure-card${compact ? " compact" : ""}`}>
+      <figure
+        className={`campaign-figure-card${compact ? " compact" : ""}${asset.aspect === "wide" ? " is-wide" : ""}`}
+      >
         <button
           type="button"
           className="campaign-figure-trigger"
@@ -196,7 +204,7 @@ export function CampaignFigureCard({
               className="text-link"
               onClick={() => setOpen(true)}
             >
-              {inEnglish ? "View full poster" : "Xem ảnh rõ nét"}
+              {inEnglish ? "View full image" : "Xem ảnh rõ nét"}
             </button>
             {asset.href && (
               <a
@@ -221,6 +229,71 @@ export function CampaignFigureCard({
         />
       )}
     </>
+  );
+}
+
+/** Text link that opens one original campaign poster in the lightbox. */
+export function CampaignPosterLink({ assetId }: { assetId: string }) {
+  const [open, setOpen] = useState(false);
+  const poster = getCampaignAsset(assetId);
+  return (
+    <>
+      <button type="button" className="text-link campaign-poster-link" onClick={() => setOpen(true)}>
+        <ImageIcon size={13} aria-hidden="true" />
+        {inEnglish ? `Original campaign poster: ${poster.titleEn}` : `Áp phích gốc của chiến dịch: ${poster.titleVi}`}
+      </button>
+      {open && (
+        <CampaignLightbox
+          items={[poster]}
+          index={0}
+          onClose={() => setOpen(false)}
+          onIndex={() => {}}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * Hero photo for a solution page: a wide campaign photo cropped to its subject
+ * (the lightbox shows it whole), with the original poster one click away.
+ */
+export function CampaignHeroPhoto({
+  assetId,
+  posterId,
+  sizes = "(max-width: 760px) 92vw, 440px",
+}: {
+  assetId: string;
+  posterId?: string;
+  sizes?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const asset = getCampaignAsset(assetId);
+  const title = inEnglish ? asset.titleEn : asset.titleVi;
+  return (
+    <figure className="campaign-hero-photo">
+      <button
+        type="button"
+        className="campaign-hero-photo-media"
+        onClick={() => setOpen(true)}
+        aria-label={inEnglish ? `View full image: ${title}` : `Xem toàn ảnh: ${title}`}
+      >
+        <CampaignImage asset={asset} className="campaign-hero-photo-img" priority sizes={sizes} />
+      </button>
+      {posterId && (
+        <figcaption>
+          <CampaignPosterLink assetId={posterId} />
+        </figcaption>
+      )}
+      {open && (
+        <CampaignLightbox
+          items={[asset]}
+          index={0}
+          onClose={() => setOpen(false)}
+          onIndex={() => {}}
+        />
+      )}
+    </figure>
   );
 }
 
@@ -263,6 +336,8 @@ export function TopCampaignBanner() {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const { hidden, hide } = useCampaignBanner();
   const banner = getCampaignAsset("banner-yard");
+  // The lightbox browses the whole catalogue, starting at the banner.
+  const bannerIndex = Math.max(0, CAMPAIGN_MEDIA.indexOf(banner));
   const title = inEnglish ? banner.titleEn : banner.titleVi;
   if (hidden) return null;
 
@@ -289,7 +364,7 @@ export function TopCampaignBanner() {
           <button
             type="button"
             className="site-top-banner-media"
-            onClick={() => setLightboxIdx(0)}
+            onClick={() => setLightboxIdx(bannerIndex)}
             aria-label={inEnglish ? `View full banner: ${title}` : `Xem toàn màn hình: ${title}`}
           >
             <CampaignImage asset={banner} className="site-top-banner-img" sizes="(max-width: 640px) 92vw, 420px" />
@@ -323,7 +398,7 @@ export function TopCampaignBanner() {
               <button
                 type="button"
                 className="site-top-banner-link"
-                onClick={() => setLightboxIdx(0)}
+                onClick={() => setLightboxIdx(bannerIndex)}
               >
                 <Images size={13} aria-hidden="true" />
                 <span>{inEnglish ? "Inspect banner" : "Xem toàn ảnh"}</span>
@@ -343,6 +418,9 @@ export function TopCampaignBanner() {
     </>
   );
 }
+
+const countOf = (category: CampaignCategory) =>
+  CAMPAIGN_MEDIA.filter((item) => item.category === category).length;
 
 /** Dan Tri inspired editorial gallery strip on Dashboard featuring THCS Dong Giao campaign & student photos. */
 export default function CampaignShowcase() {
@@ -534,9 +612,9 @@ export default function CampaignShowcase() {
           {(
             [
               ["all", inEnglish ? `All (${CAMPAIGN_MEDIA.length})` : `Tất cả (${CAMPAIGN_MEDIA.length})`],
-              ["students", inEnglish ? "Students (6)" : "Học sinh Đồng Giao (6)"],
-              ["poster", inEnglish ? "Posters (6)" : "Áp phích chiến dịch (6)"],
-              ["guide", inEnglish ? "Guides & Survey (3)" : "Cẩm nang & Khảo sát (3)"],
+              ["students", inEnglish ? `Students (${countOf("students")})` : `Học sinh Đồng Giao (${countOf("students")})`],
+              ["poster", inEnglish ? `Posters (${countOf("poster")})` : `Áp phích chiến dịch (${countOf("poster")})`],
+              ["guide", inEnglish ? `Guides & Survey (${countOf("guide")})` : `Cẩm nang & Khảo sát (${countOf("guide")})`],
             ] as const
           ).map(([id, label]) => (
             <button

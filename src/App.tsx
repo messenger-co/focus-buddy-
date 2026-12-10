@@ -139,7 +139,6 @@ import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
-import { russianShortcut } from "./easterEgg/russianShortcut";
 import { BETA_FEATURES, useBeta, type BetaFlags } from "./foundation/beta";
 import { BetaGate, BetaSettings } from "./foundation/BetaControls";
 import ResearchHome from "./research/ResearchHome";
@@ -154,7 +153,6 @@ const Challenges = lazy(() => import("./challenges/Challenges"));
 const Discussion = lazy(() => import("./discussion/Discussion"));
 const BuddyStudio = lazy(() => import("./components/BuddyStudio"));
 const Companion = lazy(() => import("./components/Companion"));
-const RussianEgg = lazy(() => import("./easterEgg/RussianEgg"));
 const ResearchPage = lazy(() => import("./research/ResearchPage"));
 const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
 const ProjectPage = lazy(() => import("./project/ProjectPage"));
@@ -448,20 +446,6 @@ function App() {
   );
   const [settings, setSettings] = useState(false);
   const [chat, setChat] = useState(false);
-  const [russianEgg, setRussianEgg] = useState(false);
-  useEffect(() => {
-    // A beta feature: the shortcut does nothing unless Easter eggs are on.
-    if (!beta.easterEggs) return;
-    const handler = (event: KeyboardEvent) => {
-      if (!russianShortcut(event)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      // Never persist: reload always exits this Easter egg.
-      setRussianEgg(true);
-    };
-    window.addEventListener("keydown", handler, true);
-    return () => window.removeEventListener("keydown", handler, true);
-  }, [beta.easterEggs]);
   const [sleepy, setSleepy] = useState(false);
   const [toast, setToast] = useState("");
   const [busy, setBusy] = useState(false);
@@ -492,8 +476,7 @@ function App() {
   const goldenActive = Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX));
   const buddySuppressed =
     goldenActive ||
-    (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage) ||
-    russianEgg;
+    (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage);
   const rest = latestBreak(buddy.progress.focus_sessions);
   // Where the masthead clock leads: a golden session has its own page; other
   // sessions and breaks belong to the free timer, which is a beta page.
@@ -697,7 +680,6 @@ function App() {
     >
       <div
         data-theme={buddy.progress.profile.theme}
-        data-easter={russianEgg ? "russian" : undefined}
         data-palette={dark ? "dark" : "light"}
         data-motion={appearance.motion}
         data-backdrop={appearance.backdrop}
@@ -1268,17 +1250,6 @@ function App() {
             plannerOnly={!beta.tutorModes}
             close={() => setChat(false)}
           />
-        )}
-        {russianEgg && (
-          <Suspense
-            fallback={
-              <div className="russian-egg-loading" role="status">
-                Открываем секретный режим…
-              </div>
-            }
-          >
-            <RussianEgg close={() => setRussianEgg(false)} />
-          </Suspense>
         )}
       </div>
     </MotionConfig>
