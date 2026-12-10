@@ -10,7 +10,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { decimal, locale, tr } from "../foundation/language";
-import { campaignImgProps } from "../foundation/campaignMedia";
 import { useHashTarget } from "../foundation/useHashTarget";
 import { findTask, textOf } from "../golden/taskBank";
 import IndexCard from "./IndexCard";
@@ -29,6 +28,7 @@ import {
 } from "./store";
 import { useResearch } from "./useResearch";
 import "./research.css";
+import { CampaignHeroPhoto } from "../foundation/CampaignShowcase";
 
 /** The task's title in the current language; ids from older task banks stay as saved. */
 const taskTitle = (id: string) => {
@@ -78,11 +78,7 @@ export default function ResearchPage() {
             )}
           </p>
         </div>
-        <img
-          {...campaignImgProps("poster-digital-footprint.jpg", "(max-width: 640px) 92vw, 430px")}
-          alt={tr("Áp phích Bộ chỉ số Popcorn Brain và Dấu chân số", "Popcorn Brain index and Digital Footprint poster")}
-          fetchPriority="high"
-        />
+        <CampaignHeroPhoto assetId="survey-popcorn" posterId="poster-digital-footprint" />
       </header>
 
       <section className="card research-consent">

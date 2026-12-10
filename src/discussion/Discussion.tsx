@@ -48,7 +48,7 @@ import "./discussion.css";
 const PHOTO_SIZES = "(max-width: 640px) 92vw, 380px";
 
 const COMMUNITY_PHOTOS = [
-  "poster-fanpage-launch",
+  "students-library-reading",
   "students-library-wisdom",
   "students-standee-1",
   "students-standee-4",

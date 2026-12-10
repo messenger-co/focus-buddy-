@@ -10,8 +10,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { locale, tr } from "../foundation/language";
-import { campaignImgProps } from "../foundation/campaignMedia";
-import { CampaignFigureCard } from "../foundation/CampaignShowcase";
+import { CampaignFigureCard, CampaignHeroPhoto } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
 import { vietnamDay } from "../state";
 import { readingStats } from "../research/analysis";
@@ -581,11 +580,7 @@ export default function DetoxPage() {
             )}
           </p>
         </div>
-        <img
-          {...campaignImgProps("poster-popcorn-detox.jpg", "(max-width: 640px) 92vw, 430px")}
-          alt={tr("Áp phích chiến dịch Popcorn Brain Detox", "Popcorn Brain Detox campaign poster")}
-          fetchPriority="high"
-        />
+        <CampaignHeroPhoto assetId="card-what-to-know" posterId="poster-detox" />
       </header>
 
       <section className="card research-section" id="thu-thach-24h" aria-labelledby="detox-title">
