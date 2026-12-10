@@ -73,9 +73,18 @@
   gap: 10px 14px;
   margin-top: 4px;
 }
-.gf-hero-cta {
-  padding: 11px 18px;
+.gf-hero-banner .gf-hero-cta {
+  padding: 11px 19px;
   font-size: 14px;
+  font-weight: 750;
+  background: #e8be5e;
+  color: #12231a;
+  border-color: transparent;
+}
+.gf-hero-banner .gf-hero-cta:hover,
+.gf-hero-banner .gf-hero-cta:focus-visible {
+  background: #f2cc72;
+  color: #0e1c15;
 }
 .gf-poster-btn {
   display: inline-flex;
@@ -412,16 +421,16 @@
 
 /* Featured Recommendation Card */
 .gf-pick {
-  padding: 18px;
-  border: 1px solid var(--study-line);
-  border-left: 4px solid var(--task-accent, var(--study-accent));
+  padding: 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--task-accent, var(--study-accent)) 36%, var(--study-line));
   border-radius: 16px;
-  background: linear-gradient(135deg, var(--task-tint, var(--study-pale)), var(--study-card) 48%);
+  background: linear-gradient(140deg, var(--task-tint, var(--study-pale)), var(--study-card) 46%);
+  box-shadow: 0 8px 24px rgba(15, 34, 24, 0.05);
 }
 .gf-pick-layout {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
+  gap: 18px;
   align-items: start;
 }
 .gf-pick-body {
@@ -430,8 +439,9 @@
   min-width: 0;
 }
 .gf-pick h3 {
-  font-size: clamp(19px, 2.2vw, 23px);
-  line-height: 1.25;
+  font-size: clamp(20px, 2.3vw, 25px);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
 }
 .gf-pick p {
   margin: 0;
@@ -439,57 +449,76 @@
 .gf-pick-meta {
   color: var(--subtext);
   font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.gf-pick-diff {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.gf-diff-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 11px;
+}
+.gf-diff-bars i {
+  width: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.gf-diff-bars i:nth-child(1) {
+  height: 5px;
+}
+.gf-diff-bars i:nth-child(2) {
+  height: 8px;
+}
+.gf-diff-bars i:nth-child(3) {
+  height: 11px;
+}
+.gf-diff-bars i.filled {
+  background: var(--task-accent, var(--study-accent));
 }
 .gf-pick-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 6px;
   align-items: center;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--subtext);
 }
-.gf-badge {
+.gf-meta-origin {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
-  border-radius: 8px;
-  background: var(--study-mid);
   color: var(--study-ink);
-  font-size: 12px;
   font-weight: 750;
 }
-.gf-badge.ai {
-  background: #ede9fe;
-  color: #4c1d95;
+.gf-meta-origin.ai {
+  color: #5b21b6;
 }
-.gf-type-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 8px;
-  background: var(--task-tint);
+[data-palette="dark"] .gf-meta-origin.ai {
+  color: #c4b5fd;
+}
+.gf-meta-sep {
+  opacity: 0.5;
+}
+.gf-meta-type {
   color: var(--task-ink, var(--text));
-  font-size: 12px;
-  font-weight: 750;
+  font-weight: 700;
 }
-.gf-source-tag {
-  font-size: 12px;
-  font-weight: 650;
-  padding: 3px 9px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--subtext);
-}
-.gf-source-tag.approved {
-  border-color: rgba(31, 111, 84, 0.35);
+.gf-meta-source.approved {
   color: #165941;
-  background: rgba(31, 111, 84, 0.08);
+  font-weight: 700;
 }
-[data-palette="dark"] .gf-source-tag.approved {
+[data-palette="dark"] .gf-meta-source.approved {
   color: #8ce2bd;
-  background: rgba(31, 111, 84, 0.22);
 }
-[data-palette="dark"] .gf-type-tag {
+[data-palette="dark"] .gf-meta-type {
   color: var(--text);
 }
 
@@ -660,10 +689,10 @@
 .gf-ai-note {
   display: grid;
   gap: 4px;
-  padding: 10px 12px;
-  border-left: 3px solid #2b835f;
-  border-radius: 8px;
-  background: rgba(31, 111, 84, 0.08);
+  padding: 11px 14px;
+  border: 1px solid rgba(31, 111, 84, 0.3);
+  border-radius: 10px;
+  background: rgba(31, 111, 84, 0.07);
 }
 .gf-ai-note p {
   margin: 0;
@@ -787,30 +816,30 @@
 .gf-option-btn {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   width: 100%;
   height: 100%;
   text-align: left;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--task-accent, var(--study-accent));
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--panel);
   color: var(--text);
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 .gf-option-btn:hover,
 .gf-option-btn:focus-visible {
   border-color: var(--task-accent, var(--study-accent));
-  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 34, 24, 0.07);
+  transform: translateY(-2px);
 }
 .gf-option-text {
   min-width: 0;
 }
 .gf-option-text strong {
   display: block;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.3;
 }
 .gf-option-text small {
@@ -820,9 +849,8 @@
 
 /* Preparation & Device-specific DND */
 .gf-print {
-  padding: 16px;
-  border: 1px dashed var(--study-line);
-  border-left: 4px solid var(--task-accent, var(--study-accent));
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--task-accent, var(--study-accent)) 36%, var(--study-line));
   border-radius: 14px;
   background: var(--study-card);
 }
@@ -905,18 +933,61 @@
 }
 .gf-checks {
   display: grid;
-  gap: 8px;
+  gap: 9px;
+}
+.gf-readiness {
+  display: grid;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--raised, var(--panel));
+}
+.gf-readiness.ready {
+  border-color: var(--study-accent);
+  background: var(--study-pale);
+}
+.gf-readiness-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--subtext);
+}
+.gf-readiness.ready .gf-readiness-row {
+  color: var(--study-ink);
+  font-weight: 650;
+}
+.gf-readiness-row strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--text);
+}
+.gf-readiness-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--study-mid);
+  overflow: hidden;
+}
+.gf-readiness-track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--study-accent);
+  transition: width 0.22s ease;
 }
 .gf-checks label {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 9px 12px;
-  border-radius: 10px;
+  padding: 10px 13px;
+  border-radius: 11px;
   border: 1px solid var(--line);
   background: var(--panel);
   font-weight: 550;
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 .gf-checks label.checked {
   border-color: var(--study-accent);
@@ -958,27 +1029,58 @@ html.gf-zen-open {
 .gf-zen-type {
   font-size: 12px;
   font-weight: 750;
-  padding: 3px 10px;
-  border-radius: 8px;
-  background: var(--task-tint);
-  color: var(--text);
-  border: 1px solid var(--task-accent);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--task-accent, var(--study-accent));
 }
 .gf-zen h1 {
   margin: 0;
   font-size: clamp(22px, 3vw, 29px);
 }
 .gf-clock {
-  --done: 0deg;
+  position: relative;
+  width: min(276px, 72vw);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  align-content: center;
-  width: min(264px, 68vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(closest-side, var(--study-card) 86%, transparent 87%),
-    conic-gradient(var(--study-accent) var(--done), var(--study-mid) 0);
+}
+.gf-clock-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gf-clock-halo {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  opacity: 0.65;
+}
+.gf-clock-ticks line {
+  stroke: var(--subtext);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.gf-clock-track,
+.gf-clock-arc {
+  fill: none;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+}
+.gf-clock-track {
+  stroke: var(--study-mid);
+}
+.gf-clock-arc {
+  stroke: var(--study-accent);
+  transition: stroke-dashoffset 0.35s ease;
+}
+.gf-clock-face {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
 }
 .gf-clock span {
   font-size: clamp(46px, 9vw, 66px);
@@ -988,6 +1090,14 @@ html.gf-zen-open {
 }
 .gf-clock small {
   color: var(--subtext);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gf-clock-arc,
+  .gf-readiness-track span,
+  .gf-option-btn {
+    transition: none;
+  }
 }
 .gf-zen-note {
   max-width: 50ch;

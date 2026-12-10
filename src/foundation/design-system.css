@@ -863,57 +863,16 @@ body {
   border-radius: var(--ds-r-sm);
 }
 
-/* Task pick card: clean archival framing, restrained metadata tags */
+/* Task pick card: clean archival framing, restrained typographic metadata */
 .app .gf-pick {
   border-radius: var(--ds-r-lg);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--task-accent, var(--study-accent));
-  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--task-accent, var(--study-accent)) 36%, var(--line));
+  background: linear-gradient(140deg, var(--task-tint, var(--study-pale)), var(--panel) 48%);
   padding: 20px 22px;
 }
 
 .app .gf-pick-head {
-  gap: 8px;
-}
-
-.app .gf-badge,
-.app .gf-type-tag,
-.app .gf-source-tag {
-  border-radius: var(--ds-r-xs);
-  padding: 3px 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.app .gf-badge {
-  background: var(--raised);
-  border: 1px solid var(--line);
-  color: var(--text);
-}
-
-.app .gf-badge.ai {
-  background: var(--study-pale);
-  border-color: var(--study-accent);
-  color: var(--study-ink);
-}
-
-.app .gf-type-tag {
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--subtext);
-}
-
-.app .gf-source-tag {
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--subtext);
-}
-
-.app .gf-source-tag.approved {
-  border-color: color-mix(in srgb, var(--study-accent) 40%, var(--line));
-  background: transparent;
-  color: var(--study-accent-text, var(--study-accent));
+  gap: 6px;
 }
 
 .app .gf-pick h3 {
@@ -961,7 +920,6 @@ body {
 
 .app .gf-option-btn {
   border-radius: var(--ds-r-md);
-  border-left-width: 2px;
 }
 
 .app .gf-print,
@@ -994,12 +952,8 @@ body {
 }
 
 .app .gf-zen-type {
-  border-radius: var(--ds-r-xs);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--subtext);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

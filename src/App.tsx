@@ -1073,13 +1073,16 @@ function App() {
                 <Route
                   path="/tap-trung-vang"
                   element={
-                    // "20 phút tập trung vàng": the full-screen countdown timer, set to 20 minutes.
+                    // "20 phút tập trung vàng": mission-first full-screen countdown timer, set to 20 minutes.
                     <FocusPage
                       title="20 phút tập trung vàng"
                       autoFullscreen
+                      requireMission
                       intro={
-                        <Link className="inline-link" to={GOLDEN_TASK_PATH}>
-                          Chọn nhiệm vụ 20 phút trên giấy và tự đánh giá
+                        <Link className="f3-protocol-link" to={GOLDEN_TASK_PATH}>
+                          <Sparkles size={14} aria-hidden="true" />
+                          <span>Mở quy trình 5 bước nghiên cứu đầy đủ (Không làm phiền & Tự đánh giá)</span>
+                          <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                       }
                       buddy={buddy}

@@ -170,7 +170,7 @@ const SIMPLE_BYE_RE =
   /^(?:bye|bye\s*bye|tạm\s*biệt|bai|ngủ\s*ngon|good\s*night|see\s*ya|hẹn\s*gặp\s*lại)(?:\s*(?:nhé|nha|ạ|nè|bạn|buddy))?[\s!.,?~]*$/i;
 
 const CONTEXTUAL_COACHING_RE =
-  /(tập\s*trung|sao\s*nhãng|mất\s*tập\s*trung|điện\s*thoại|tiktok|youtube|shorts|reels|popcorn|nhật\s*ký|dấu\s*chân\s*số|20\s*phút|kế\s*hoạch|lịch\s*học|ôn\s*thi|kiểm\s*tra|mệt|buồn\s*ngủ|lười|chán|trì\s*hoãn|áp\s*lực|căng\s*thẳng|không\s*nhớ|đọc\s*lướt|bỏ\s*dở|focus|distract|phone|scroll|journal|plan|study|exam|tired|procrastinat|stress|overwhelm|stuck|habit|routine|why|how\s+do\s+i|làm\s*sao|tại\s*sao|giúp\s*mình|nên\s*làm\s*gì|bắt\s*đầu\s*từ\s*đâu)/i;
+  /(tập\s*trung|sao\s*nhãng|mất\s*tập\s*trung|điện\s*thoại|tiktok|youtube|shorts|reels|popcorn|nhật\s*ký|dấu\s*chân\s*số|20\s*phút|nhiệm\s*vụ|báo\s*cáo|task|report|kế\s*hoạch|lịch\s*học|ôn\s*thi|kiểm\s*tra|mệt|buồn\s*ngủ|lười|chán|trì\s*hoãn|áp\s*lực|căng\s*thẳng|không\s*nhớ|đọc\s*lướt|bỏ\s*dở|focus|distract|phone|scroll|journal|plan|study|exam|tired|procrastinat|stress|overwhelm|stuck|habit|routine|why|how\s+do\s+i|làm\s*sao|tại\s*sao|giúp\s*mình|nên\s*làm\s*gì|bắt\s*đầu\s*từ\s*đâu)/i;
 
 /** Classifies a student message as local simple reaction, simple low-effort chat, or medium-effort contextual coaching. */
 export function classifyBuddyIntent(

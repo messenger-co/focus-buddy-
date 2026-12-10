@@ -53,6 +53,14 @@ describe("buddyCoachServer (openai/gpt-oss-120b + BUDDY_GROQ_API)", () => {
         ],
       ),
     ).toBe("medium");
+
+    expect(
+      selectReasoningEffort("Giao mình một nhiệm vụ môn Toán", "page=/", []),
+    ).toBe("medium");
+
+    expect(
+      selectReasoningEffort("Báo cáo kết quả 4/5 câu", "page=/", []),
+    ).toBe("medium");
   });
 
   it("validates structured JSON, enforces the word limit, validates animation, and strips unsafe routes", () => {

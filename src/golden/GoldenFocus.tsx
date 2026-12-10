@@ -465,10 +465,37 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             className="gf-clock"
             role="timer"
             aria-label={tr(`Còn ${clockText(left)}`, `${clockText(left)} left`)}
-            style={{ "--done": `${done * 360}deg` } as CSSProperties}
           >
-            <span>{clockText(left)}</span>
-            <small>{golden.paused_at ? tr("Đang tạm dừng", "Paused") : tr("còn lại", "left")}</small>
+            <svg className="gf-clock-svg" viewBox="0 0 240 240" aria-hidden="true">
+              <circle className="gf-clock-halo" cx="120" cy="120" r="114" />
+              <g className="gf-clock-ticks">
+                {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+                  <line
+                    key={deg}
+                    x1="120"
+                    y1="14"
+                    x2="120"
+                    y2={deg % 90 === 0 ? "22" : "18"}
+                    transform={`rotate(${deg} 120 120)`}
+                  />
+                ))}
+              </g>
+              <circle className="gf-clock-track" cx="120" cy="120" r="98" />
+              <circle
+                className="gf-clock-arc"
+                cx="120"
+                cy="120"
+                r="98"
+                pathLength="100"
+                strokeDasharray="100"
+                strokeDashoffset={100 * (1 - done)}
+                transform="rotate(-90 120 120)"
+              />
+            </svg>
+            <div className="gf-clock-face">
+              <span>{clockText(left)}</span>
+              <small>{golden.paused_at ? tr("Đang tạm dừng", "Paused") : tr("còn lại", "left")}</small>
+            </div>
           </div>
           <h1 id="gf-zen-title" tabIndex={-1}>
             {zenTask ? textOf(zenTask.title) : golden.goal || tr("Nhiệm vụ 20 phút", "20-minute task")}
@@ -719,16 +746,20 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                 <TaskCategoryIllustration type={task.type} />
                 <div className="gf-pick-body">
                   <div className="gf-pick-head">
-                    <span className={`gf-badge${aiTask?.taskId === task.id ? " ai" : ""}`}>
-                      {aiTask?.taskId === task.id ? <Bot size={13} /> : <ShieldCheck size={13} />}
-                      {task.id !== recommendedId
-                        ? tr("Em tự chọn", "Your choice")
-                        : aiTask
-                          ? tr("AI gợi ý", "AI suggestion")
-                          : tr("Gợi ý theo quy tắc", "Rule-based suggestion")}
+                    <span className={`gf-meta-origin${aiTask?.taskId === task.id ? " ai" : ""}`}>
+                      {aiTask?.taskId === task.id ? <Bot size={13} aria-hidden="true" /> : <ShieldCheck size={13} aria-hidden="true" />}
+                      <span>
+                        {task.id !== recommendedId
+                          ? tr("Em tự chọn", "Your choice")
+                          : aiTask
+                            ? tr("AI gợi ý", "AI suggestion")
+                            : tr("Gợi ý theo quy tắc", "Rule-based suggestion")}
+                      </span>
                     </span>
-                    <span className="gf-type-tag">{tr(taskIdentity.tagVi, taskIdentity.tagEn)}</span>
-                    <span className={`gf-source-tag ${task.reviewed ? "approved" : "practice"}`}>
+                    <span className="gf-meta-sep" aria-hidden="true">·</span>
+                    <span className="gf-meta-type">{tr(taskIdentity.tagVi, taskIdentity.tagEn)}</span>
+                    <span className="gf-meta-sep" aria-hidden="true">·</span>
+                    <span className={`gf-meta-source ${task.reviewed ? "approved" : "practice"}`}>
                       {task.reviewed
                         ? tr("Nghiên cứu đã duyệt", "Approved research task")
                         : tr("Luyện tập bổ trợ · chờ duyệt", "Practice task · unreviewed")}
@@ -738,7 +769,12 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   <h3 id="gf-pick-title">{textOf(task.title)}</h3>
 
                   <p className="gf-pick-meta">
-                    <span>
+                    <span className="gf-pick-diff">
+                      <span className="gf-diff-bars" aria-hidden="true">
+                        {[1, 2, 3].map((n) => (
+                          <i key={n} className={n <= task.difficulty ? "filled" : ""} />
+                        ))}
+                      </span>
                       {tr("Độ khó", "Difficulty")}{" "}
                       <strong>{task.difficulty}/3</strong>
                     </span>
@@ -1090,6 +1126,21 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
 
           <fieldset className="gf-checks">
             <legend>{tr("Trước khi bắt đầu", "Before you start")}</legend>
+            <div className={`gf-readiness${flow.checks.length === CHECKLIST.length ? " ready" : ""}`}>
+              <div className="gf-readiness-row">
+                <span>
+                  {flow.checks.length === CHECKLIST.length
+                    ? tr("Đã sẵn sàng cất thiết bị và bắt đầu!", "Ready to put devices away and begin!")
+                    : tr("Hoàn thành đủ 4 bước ngắt nhiễu để mở khóa đồng hồ", "Complete all 4 disconnect steps to unlock the timer")}
+                </span>
+                <strong>
+                  {flow.checks.length}/{CHECKLIST.length}
+                </strong>
+              </div>
+              <div className="gf-readiness-track" aria-hidden="true">
+                <span style={{ width: `${Math.round((flow.checks.length / CHECKLIST.length) * 100)}%` }} />
+              </div>
+            </div>
             {CHECKLIST.map((id) => (
               <label key={id} className={flow.checks.includes(id) ? "checked" : ""}>
                 <input
