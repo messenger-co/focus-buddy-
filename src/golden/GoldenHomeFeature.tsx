@@ -17,10 +17,10 @@ const STEPS = [
 
 /**
  * Homepage hero for the project's core intervention, "20 PHÚT TẬP TRUNG VÀNG".
- * The project's key visual (a "popcorn" brain turning into a connected one,
- * then students working on paper) fills the band uncropped on wide screens,
- * and the title and actions sit in the dark space the illustration leaves on
- * its left. Narrower screens stack the visual above the copy. The rail lists
+ * The project's key visual (scattered "popcorn" distractions gathering into a
+ * golden line of focus, then students working on paper with their phones put
+ * away) fills the band uncropped on wide screens, and the title and actions
+ * sit in the dark space the image leaves on its left. Narrower screens stack the visual above the copy. The rail lists
  * the five steps; the original vertical campaign poster stays available in
  * full through the lightbox.
  */
@@ -36,8 +36,8 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
             className="gh-hero-img"
             {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1260px) 100vw, 1204px")}
             alt={tr(
-              "Minh họa: bộ não “bỏng ngô” bị thông báo kéo đi chuyển thành bộ não kết nối, bên cạnh học sinh đang làm bài trên giấy",
-              "Illustration: a “popcorn” brain pulled at by notifications becomes a connected brain, beside students working on paper",
+              "Những hạt “bỏng ngô” xao nhãng tụ lại thành một dải sáng tập trung, dẫn tới ba học sinh đang làm bài trên giấy, điện thoại úp vào khay",
+              "Scattered “popcorn” distractions gather into a golden line of focus that leads to three students working on paper, their phones face-down in a tray",
             )}
             fetchPriority="high"
             decoding="async"
