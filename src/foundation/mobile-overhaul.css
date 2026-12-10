@@ -421,15 +421,6 @@ body {
   .masthead-tools .topbar-lang {
     display: none;
   }
-
-  .campaign-poster-row {
-    grid-template-columns: 76px minmax(0, 1fr);
-    gap: 10px;
-  }
-
-  .campaign-poster-thumb {
-    width: 76px;
-  }
 }
 
 /* --------------------------------------------------------------------------

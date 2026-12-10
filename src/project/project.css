@@ -1124,6 +1124,18 @@
 .pj-poster:hover img {
   transform: scale(1.03);
 }
+/* The routine photo is wide; crop it to the student and her desk. */
+.pj-poster-photo .pj-photo-frame {
+  aspect-ratio: 4 / 3;
+}
+.pj-poster-photo img {
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--campaign-focus, 50% 50%);
+}
+.pj-poster-photo .campaign-poster-link {
+  margin-top: 6px;
+}
 
 /* ---------- 06 Simulation ---------- */
 .pj-lab {

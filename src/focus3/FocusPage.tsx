@@ -69,6 +69,7 @@ import {
   selectedPlan,
   type Soundscape,
 } from "./settings";
+import { useBeta } from "../foundation/beta";
 import { useAmbience, playChime } from "./useAmbience";
 import { enableNotifications, notificationsSupported } from "./alerts";
 import "./focus.css";
@@ -167,6 +168,9 @@ export default function FocusPage({
   const [settings, write] = useFocusSettings(),
     audio = useAmbience(settings.volume);
   const { look } = useWardrobe();
+  // Points and the games link belong to beta features; without them the page
+  // stays a plain study timer.
+  const beta = useBeta();
   const [taskName, setTaskName] = useState(""),
     [confirm, setConfirm] = useState(false),
     [expanded, setExpanded] = useState(false),
@@ -402,8 +406,9 @@ export default function FocusPage({
           {confirm && active && (
             <div className="f3-confirm">
               <p>
-                Kết thúc phiên sớm sẽ không cộng điểm. Ghi chú của bạn vẫn được
-                lưu.
+                {beta.gamifiedHome
+                  ? "Kết thúc phiên sớm sẽ không cộng điểm. Ghi chú của bạn vẫn được lưu."
+                  : "Kết thúc phiên sớm? Ghi chú của bạn vẫn được lưu."}
               </p>
               <button
                 className="button secondary"
@@ -478,10 +483,12 @@ export default function FocusPage({
                     : "Phiên sẽ được khôi phục khi mở lại trang."
                   : watch
                     ? "Bấm giờ và tự kết thúc khi hoàn thành."
-                    : `Hoàn thành phiên này nhận ${studyReward(plan.minutes * MINUTE)} điểm.`}
+                    : beta.gamifiedHome
+                      ? `Hoàn thành phiên này nhận ${studyReward(plan.minutes * MINUTE)} điểm.`
+                      : "Cất điện thoại ra xa tầm mắt trước khi bắt đầu."}
             </p>
           )}
-          {!rest && (
+          {!rest && beta.games && (
             <NavLink className="focus-games-link" to="/tro-choi">
               <Gamepad2 size={16} />
               Chơi một ván tập trung

@@ -687,8 +687,7 @@
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.campaign-thumb-btn:hover .campaign-thumb-img,
-.campaign-poster-thumb:hover .campaign-thumb-img {
+.campaign-thumb-btn:hover .campaign-thumb-img {
   transform: scale(1.03);
 }
 
@@ -706,15 +705,13 @@
   color: var(--study-accent-text, var(--study-accent));
 }
 
-.campaign-story-body h3,
-.campaign-poster-copy h3 {
+.campaign-story-body h3 {
   font-size: 16px;
   line-height: 1.35;
   color: var(--study-ink);
 }
 
-.campaign-story-body p,
-.campaign-poster-copy p {
+.campaign-story-body p {
   font-size: 13px;
   line-height: 1.55;
   color: var(--subtext);
@@ -728,36 +725,6 @@
   gap: 7px;
   padding: 9px 16px;
   font-size: 13px;
-}
-
-.campaign-poster-col {
-  display: grid;
-  gap: 14px;
-}
-
-.campaign-poster-row {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  padding: 11px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.campaign-poster-thumb {
-  width: 92px;
-  aspect-ratio: 3 / 4;
-  border-radius: 9px;
-  overflow: hidden;
-  padding: 0;
-  background: var(--study-pale);
-}
-
-.campaign-poster-copy {
-  display: grid;
-  gap: 5px;
 }
 
 .campaign-feed-col {
@@ -813,6 +780,21 @@
 
 .campaign-feed-item:hover {
   background: var(--study-pale);
+}
+
+/* Posters and forms, listed as documents beside the photos. */
+.campaign-doc-item {
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+
+.campaign-doc-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--study-pale);
+  color: var(--study-ink);
 }
 
 .campaign-feed-img {

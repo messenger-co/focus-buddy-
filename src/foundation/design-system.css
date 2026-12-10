@@ -741,7 +741,6 @@ body {
 
 .app .campaign-story-card,
 .app .campaign-subguide-card,
-.app .campaign-poster-row,
 .app .campaign-feed-col,
 .app .campaign-strip-bar,
 .app .campaign-figure-card {
@@ -751,7 +750,6 @@ body {
 
 .app .campaign-thumb-btn,
 .app .campaign-subguide-thumb,
-.app .campaign-poster-thumb,
 .app .campaign-feed-img,
 .app .campaign-strip-tile {
   border-radius: var(--ds-r-md);

@@ -623,7 +623,10 @@ function App() {
         );
       void act(
         () => buddy.completeFocus(),
-        `Đã hoàn thành phiên học · +${studyReward(elapsedMs(active, now))} điểm.`,
+        // Points are part of the beta gamified home; say nothing about them otherwise.
+        beta.gamifiedHome
+          ? `Đã hoàn thành phiên học · +${studyReward(elapsedMs(active, now))} điểm.`
+          : "Đã hoàn thành phiên học.",
       );
     }
   }, [active?.id, remaining]);

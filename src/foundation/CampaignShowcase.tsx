@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  FileText,
   Image as ImageIcon,
   Images,
   Sparkles,
@@ -433,11 +434,16 @@ export default function CampaignShowcase() {
     getCampaignAsset("card-what-to-know"),
     getCampaignAsset("card-reset-guide"),
   ];
-  const featuredPosters = [
-    getCampaignAsset("poster-20min-golden"),
-    getCampaignAsset("poster-detox"),
-    getCampaignAsset("poster-three-pillars"),
-  ];
+  // Posters and printed forms are listed as documents: the lightbox shows each in full.
+  const campaignDocs = [
+    "poster-20min-golden",
+    "poster-detox",
+    "poster-three-pillars",
+    "poster-digital-footprint",
+    "poster-fanpage-launch",
+    "family-digital-rules",
+    "focused-study-pledge",
+  ].map(getCampaignAsset);
   const studentStories = [
     getCampaignAsset("students-library-wisdom"),
     getCampaignAsset("students-standee-1"),
@@ -553,27 +559,35 @@ export default function CampaignShowcase() {
           </div>
         </div>
 
-        <div className="campaign-poster-col">
-          {featuredPosters.map((poster) => (
-            <article key={poster.id} className="campaign-poster-row">
+        <aside
+          className="campaign-feed-col campaign-docs-col"
+          aria-label={inEnglish ? "Campaign posters and forms" : "Áp phích và phiếu của chiến dịch"}
+        >
+          <div className="campaign-feed-title">
+            <h3>{inEnglish ? "Posters & Forms" : "Áp phích & phiếu chiến dịch"}</h3>
+            <span>
+              {inEnglish ? `${campaignDocs.length} documents` : `${campaignDocs.length} tài liệu`}
+            </span>
+          </div>
+          <div className="campaign-feed-list">
+            {campaignDocs.map((doc) => (
               <button
+                key={doc.id}
                 type="button"
-                className="campaign-poster-thumb"
-                onClick={() => openAsset(poster)}
-                aria-label={inEnglish ? poster.titleEn : poster.titleVi}
+                className="campaign-feed-item campaign-doc-item"
+                onClick={() => openAsset(doc)}
               >
-                <CampaignImage asset={poster} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
+                <div className="campaign-doc-icon" aria-hidden="true">
+                  <FileText size={17} />
+                </div>
+                <div>
+                  <strong>{inEnglish ? doc.titleEn : doc.titleVi}</strong>
+                  <span>{inEnglish ? doc.captionEn : doc.captionVi}</span>
+                </div>
               </button>
-              <div className="campaign-poster-copy">
-                <span className="campaign-meta-line">
-                  {inEnglish ? "Campaign Poster" : "Áp phích tuyên truyền"}
-                </span>
-                <h3>{inEnglish ? poster.titleEn : poster.titleVi}</h3>
-                <p>{inEnglish ? poster.captionEn : poster.captionVi}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+            ))}
+          </div>
+        </aside>
 
         <aside className="campaign-feed-col" aria-label={inEnglish ? "Student activities" : "Hoạt động học sinh"}>
           <div className="campaign-feed-title">

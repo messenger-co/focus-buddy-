@@ -21,6 +21,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { CHAT_MODEL } from "../chat";
+import { CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { locale, tr } from "../foundation/language";
 import { CountUp, usePointerLight, useReveal } from "../foundation/motion";
@@ -337,6 +338,7 @@ export default function ProjectPage() {
   const appTasks = TASK_BANK.filter((t) => !t.reviewed).length;
   const teamTasks = TASK_BANK.length - appTasks;
   const library = getCampaignAsset("banner-yard");
+  const routine = getCampaignAsset("card-reset-guide");
   const page = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const figures = useRef<HTMLDivElement>(null);
@@ -781,16 +783,23 @@ export default function ProjectPage() {
                   ))}
                 </ol>
               </div>
-              <figure className="pj-poster" data-reveal="" style={delay(2)}>
+              <figure className="pj-poster pj-poster-photo" data-reveal="" style={delay(2)}>
                 <div className="pj-photo-frame">
                   <img
-                    {...campaignImgProps("poster-20min-golden.jpg", "(max-width: 640px) 80vw, 320px")}
-                    alt={tr("Áp phích 20 phút tập trung vàng", "Golden 20-minute focus poster")}
+                    {...campaignImgProps(routine.file, "(max-width: 640px) 80vw, 360px")}
+                    alt={tr(
+                      "Một học sinh viết vào vở, điện thoại úp trong khay gỗ, đồng hồ đặt trên bàn",
+                      "A student writing in a notebook, with the phone face-down in a wooden tray and a clock on the desk",
+                    )}
                     loading="lazy"
                     decoding="async"
+                    style={{ "--campaign-focus": routine.focus } as CSSProperties}
                   />
                 </div>
-                <figcaption>{tr("Áp phích chiến dịch của nhóm nghiên cứu", "The research team's campaign poster")}</figcaption>
+                <figcaption>
+                  {tr(routine.captionVi, routine.captionEn)}{" "}
+                  <CampaignPosterLink assetId="poster-20min-golden" />
+                </figcaption>
               </figure>
             </div>
           </section>
