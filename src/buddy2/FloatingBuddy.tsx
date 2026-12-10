@@ -205,14 +205,16 @@ export default function FloatingBuddy({
   machineRef.current = machine;
 
   const [bubbleOpen, setBubbleOpen] = useState(false);
-  // On a phone the standing "tap me" hint sits over the page content, so it
-  // shows for a few seconds after load and goes once the student scrolls.
+  // The standing "tap me" hint sits over the page content, so it shows for a
+  // few seconds after load and then goes (on a phone also once the student
+  // scrolls). The timer, not the CSS fade, removes it, so it also goes when
+  // reduced motion turns the fade off; it waits for the 360 ms fade to finish.
   const [hintGone, setHintGone] = useState(false);
   useEffect(() => {
-    if (!isMobile || hintGone) return;
+    if (hintGone) return;
     const hide = () => setHintGone(true);
-    const timer = window.setTimeout(hide, 6000);
-    window.addEventListener("scroll", hide, { passive: true, capture: true, once: true });
+    const timer = window.setTimeout(hide, isMobile ? 6400 : 10400);
+    if (isMobile) window.addEventListener("scroll", hide, { passive: true, capture: true, once: true });
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("scroll", hide, { capture: true });
@@ -1958,7 +1960,7 @@ export default function FloatingBuddy({
             size={displaySize}
             reducedMotion={reduced}
           />
-          {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && !(isMobile && hintGone) && (
+          {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && !hintGone && (
             // A standing hint while the bubble is closed; the button's own label covers screen readers.
             <span className="b2-help-hint" aria-hidden="true">
               {english ? "Tap me if you need help" : "Bấm vào tôi nếu bạn cần sự giúp đỡ"}

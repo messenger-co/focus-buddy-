@@ -64,9 +64,6 @@ export default function RecommendationsSection({
     >
       <div className="rec-header">
         <div>
-          <span className="section-kicker">
-            {inEnglish ? "Tailored to your pace" : "Đề xuất theo tiến độ của bạn"}
-          </span>
           <h2>{inEnglish ? "Recommended next steps" : "Gợi ý trọng tâm hôm nay"}</h2>
         </div>
         <div
@@ -101,14 +98,14 @@ export default function RecommendationsSection({
             key={item.id}
             className={`rec-card${idx === 0 && filter === "all" ? " rec-card-lead" : ""}`}
           >
+            <h3>{item.title}</h3>
             <div className="rec-card-meta">
-              <span className="rec-card-kicker">
+              <span className="rec-card-category">
                 {categoryIcon(item.category, item.id)}
                 <span>{item.kicker}</span>
               </span>
               <span className="rec-card-duration">{item.duration}</span>
             </div>
-            <h3>{item.title}</h3>
             <p>{item.reason}</p>
             <div className="rec-card-foot">
               <button

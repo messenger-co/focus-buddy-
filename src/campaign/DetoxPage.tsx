@@ -3,8 +3,6 @@ import {
   BookOpen,
   CalendarClock,
   Hourglass,
-  Leaf,
-  Megaphone,
   NotebookPen,
   Plus,
   Trash2,
@@ -563,14 +561,11 @@ export default function DetoxPage() {
     <div className="research-page campaign-page">
       <header className="research-hero">
         <div>
-          <span className="section-kicker">
-            <Leaf size={14} aria-hidden="true" /> {tr("Giải pháp 1: chiến dịch", "Solution 1: campaign")}
-          </span>
           <h1>{tr("Chiến dịch Popcorn Brain Detox", "The Popcorn Brain Detox campaign")}</h1>
           <p>
             {tr(
-              "Thanh lọc thói quen số, đánh thức não bộ và kết nối trải nghiệm thực.",
-              "Clean up digital habits, wake the brain up and reconnect with real experiences.",
+              "Giải pháp 1 của đề tài: thanh lọc thói quen số, đánh thức não bộ và kết nối trải nghiệm thực.",
+              "Solution 1 of the study: clean up digital habits, wake the brain up and reconnect with real experiences.",
             )}
           </p>
           <p className="campaign-slogan">
@@ -584,9 +579,6 @@ export default function DetoxPage() {
       </header>
 
       <section className="card research-section" id="thu-thach-24h" aria-labelledby="detox-title">
-        <span className="section-kicker">
-          <Hourglass size={14} aria-hidden="true" /> {tr("Hoạt động 1: thử thách", "Activity 1: challenge")}
-        </span>
         <h2 id="detox-title">{tr("Thử thách “24 giờ không Bỏng ngô”", "The “24 hours without popcorn” challenge")}</h2>
         <p className="muted">
           {tr(
@@ -598,10 +590,7 @@ export default function DetoxPage() {
       </section>
 
       <section className="card research-section" id="doc-sau" aria-labelledby="reading-title">
-        <span className="section-kicker">
-          <BookOpen size={14} aria-hidden="true" /> {tr("Hoạt động 2: Popcorn Brain Reset", "Activity 2: Popcorn Brain Reset")}
-        </span>
-        <h2 id="reading-title">{tr("Deep Reading Journal · Tắt nhịp sao nhãng, bật chế độ đọc sâu", "Deep Reading Journal · Switch off distraction, switch on deep reading")}</h2>
+        <h2 id="reading-title">{tr("Deep Reading Journal: tắt nhịp sao nhãng, bật chế độ đọc sâu", "Deep Reading Journal: switch off distraction, switch on deep reading")}</h2>
         <p className="muted">
           {tr(
             "Mỗi tuần, em tự chọn một cuốn sách phù hợp, đọc tập trung 20–30 phút tại thư viện trường, ghi lại nội dung, ý tưởng và bài học em tâm đắc, rồi kể lại cảm nhận cho bạn bè.",
@@ -612,9 +601,6 @@ export default function DetoxPage() {
       </section>
 
       <section className="card research-section" aria-labelledby="campaign-more-title">
-        <span className="section-kicker">
-          <Megaphone size={14} aria-hidden="true" /> {tr("Hoạt động cùng nhà trường", "With your school")}
-        </span>
         <h2 id="campaign-more-title">{tr("Các hoạt động khác của chiến dịch", "More campaign activities")}</h2>
         <div className="campaign-activities">
           <article>

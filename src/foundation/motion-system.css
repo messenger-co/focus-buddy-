@@ -13,7 +13,9 @@
   --motion-nav: 210ms;
   --motion-panel: 260ms;
   --motion-layout: 340ms;
+  --motion-lamp: 1100ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-lamp: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -23,6 +25,7 @@
     --motion-nav: 0ms;
     --motion-panel: 0ms;
     --motion-layout: 0ms;
+    --motion-lamp: 0ms;
   }
 }
 .app:is([data-motion="off"], [data-motion="minimal"]) {
@@ -31,6 +34,7 @@
   --motion-nav: 0ms;
   --motion-panel: 0ms;
   --motion-layout: 0ms;
+  --motion-lamp: 0ms;
 }
 
 /* ---------- Page content ----------
@@ -45,6 +49,26 @@
     opacity: 0;
     transform: translate3d(0, 6px, 0);
   }
+}
+
+/* ---------- Lamp on ----------
+   The site's one authored moment. A page that opens on its key visual (the
+   home hero, the project cover) brings the picture up from dusk to full light,
+   the way a desk lamp warms when it is switched on. The words are readable from
+   the first frame; only the picture's light changes. The light waits for the
+   page's own fade (--motion-nav) so the dusk is actually seen, and eases in and
+   out so it warms across the whole second instead of all at once. With reduced
+   motion both tokens are 0 ms and the picture is simply lit. */
+@keyframes fb-lamp-on {
+  from {
+    filter: brightness(0.42) saturate(0.65);
+  }
+  to {
+    filter: brightness(1) saturate(1);
+  }
+}
+.app .gh-hero-img {
+  animation: fb-lamp-on var(--motion-lamp) var(--ease-lamp) var(--motion-nav) backwards;
 }
 
 /* ---------- Primary navigation ---------- */

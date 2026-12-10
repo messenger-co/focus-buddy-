@@ -120,7 +120,7 @@ export default function MissionSelector({
             ) : (
               <>
                 <Compass size={14} aria-hidden="true" />
-                {tr("Bước 1 bắt buộc · Chọn nhiệm vụ trước khi bấm giờ", "Required Step 1 · Choose a mission before starting")}
+                {tr("Bước 1 bắt buộc: chọn nhiệm vụ trước khi bấm giờ", "Required step 1: choose a mission before starting")}
               </>
             )}
           </span>

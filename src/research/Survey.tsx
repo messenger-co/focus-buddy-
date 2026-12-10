@@ -14,8 +14,8 @@ import {
 import { useResearch } from "./useResearch";
 
 export const ROUNDS: Record<SurveyRound, [string, string]> = {
-  pre: ["Lần 1 · Trước tác động", "Round 1 · Before the intervention"],
-  post: ["Lần 2 · Sau tác động", "Round 2 · After the intervention"],
+  pre: ["Lần 1: trước tác động", "Round 1: before the intervention"],
+  post: ["Lần 2: sau tác động", "Round 2: after the intervention"],
 };
 export const HELPFUL: Record<ChatbotHelpful, [string, string]> = {
   yes: ["Có, Chatbot giúp em chia nhỏ nhiệm vụ", "Yes, the chatbot helped me break tasks down"],

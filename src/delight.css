@@ -29,10 +29,6 @@
 }
 .nav-item.selected {
   background: linear-gradient(110deg, #e0ecd8, #eff4e9);
-  box-shadow: inset 3px 0 #7d9d68;
-}
-.page-heading {
-  animation: garden-enter 0.55s ease both;
 }
 .page-heading h1 {
   letter-spacing: -1px;
@@ -44,7 +40,6 @@
 .stat-card {
   box-shadow: 0 4px 18px #35513604;
   border-color: #e5eadf;
-  animation: garden-enter 0.5s ease both;
   transition:
     transform 0.2s,
     box-shadow 0.2s;
@@ -84,7 +79,6 @@
   background: linear-gradient(115deg, #e5efda, #f0f3d9 56%, #e0ecd9);
   border-color: #d2dfc5;
   box-shadow: 0 8px 25px #6b80570a;
-  animation: garden-enter 0.6s 0.08s ease both;
 }
 .hero-copy h2 {
   font-size: 32px;
@@ -155,10 +149,6 @@
 .friend-plant {
   animation: leaf-sway 6s ease-in-out infinite;
   transform-origin: bottom;
-}
-.card,
-.daily-thought {
-  animation: garden-enter 0.5s 0.1s ease both;
 }
 .card {
   box-shadow: 0 3px 17px #344d3e04;
@@ -297,9 +287,6 @@
 .toast {
   animation: toast-rise 0.3s ease both;
 }
-.toast > svg {
-  animation: badge-bob 1.2s ease 2;
-}
 .modal {
   animation: modal-arrive 0.2s ease both;
 }
@@ -353,16 +340,6 @@
 }
 .chat-disclaimer {
   font-size: 10px;
-}
-@keyframes garden-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 @keyframes slow-orbit {
   to {

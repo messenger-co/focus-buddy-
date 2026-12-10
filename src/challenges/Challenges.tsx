@@ -234,9 +234,8 @@ function ChallengeForm({
         <ArrowLeft size={17} /> Chọn thử thách khác
       </button>
       <header className="golden-header">
-        <span className="golden-kicker">20 phút thử thách, số {number}</span>
         <h1>{challenge.title}</h1>
-        <p>{challenge.topic}</p>
+        <p>Thử thách số {number}: {challenge.topic}</p>
         <div className="golden-clock-bar">
           <div
             className="golden-clock"
@@ -579,7 +578,6 @@ export default function Challenges({ openChat }: { openChat?: () => void } = {})
       <div className="golden-hero-split">
         <div className="golden-hero-copy">
           <header className="golden-header">
-            <span className="golden-kicker">Chinh phục từng bước</span>
             <h1>20 phút thử thách</h1>
             <p>
               {CHALLENGES.length} thử thách liên môn cho học sinh lớp 6–9, dựa trên
@@ -597,7 +595,6 @@ export default function Challenges({ openChat }: { openChat?: () => void } = {})
         </div>
         <CampaignFigureCard
           assetId="card-reset-guide"
-          eyebrow="Một phiên 20 phút"
           compact
           imageSizes="(max-width: 640px) 92vw, 420px"
         />

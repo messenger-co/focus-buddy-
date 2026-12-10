@@ -41,7 +41,6 @@ export default function HomeFindings() {
   return (
     <section className="hf" aria-labelledby="hf-title">
       <header className="hf-head">
-        <span className="section-kicker">{tr("Kết quả đã báo cáo", "Reported results")}</span>
         <h2 id="hf-title">{tr("Sau 7 tuần tác động, theo báo cáo của nhóm", "After seven weeks, according to the team's report")}</h2>
         <p>
           {tr(

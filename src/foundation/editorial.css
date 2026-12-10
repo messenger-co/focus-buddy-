@@ -103,14 +103,16 @@ body {
   letter-spacing: -0.005em;
   color: var(--text);
 }
-/* Labels above a heading name the stage or section in plain sentence case,
-   in the ink colour, at reading size. */
-.app :is(.eyebrow, .section-kicker, .pj-kicker, .gh-kicker, .rh-kicker, .campaign-kicker) {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 600;
+/* A stage or category label rides after its heading, smaller and quieter,
+   so the heading leads and the label still reads as part of its name. */
+.app .heading-meta {
+  display: inline-block;
+  margin-left: 0.45em;
+  font-size: max(13px, 0.6em);
+  font-weight: 500;
   letter-spacing: 0;
-  color: var(--study-accent-text);
+  color: var(--subtext);
+  white-space: nowrap;
 }
 .app .page-heading {
   align-items: flex-end;
@@ -125,8 +127,17 @@ body {
   line-height: 1.6;
   color: var(--subtext);
 }
-.app p {
+.app :is(p, li, dd, figcaption) {
   text-wrap: pretty;
+}
+
+/* A poster thumbnail inside a card is part of that card: no second frame. */
+.app .card .campaign-figure-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 .app :is(h1, h2) {
   text-wrap: balance;
@@ -312,10 +323,11 @@ body {
   border-radius: var(--radius-sm);
   font-size: 14.5px;
 }
-.app .sidebar .nav-item.active {
+.app .sidebar .nav-item:is(.active, .selected) {
+  box-shadow: none;
   background: var(--study-pale);
-  color: var(--study-ink);
-  box-shadow: inset 3px 0 0 var(--study-accent);
+  color: var(--study-accent-text);
+  font-weight: 600;
 }
 .app .sidebar .drawer-group-label {
   font-size: 13px;
@@ -497,9 +509,6 @@ body {
 .app :is(.gf-hero-banner, .music-hero) h1 {
   color: #f7f8fc;
 }
-.app :is(.gf-hero-kicker, .music-hero .section-kicker) {
-  color: #f0c46e;
-}
 
 /* Section headings inside cards are set in the text face; the display serif
    is kept for page and section titles where it has room. */
@@ -527,11 +536,6 @@ body {
 .app :is(.chip, .pill, .tag, .badge, .gf-tag, .golden-tag) {
   border-radius: var(--radius-sm);
   box-shadow: none;
-}
-
-/* Over the hero photo the kicker keeps its light gold. */
-.app .gh-hero .gh-kicker {
-  color: #f0c46e;
 }
 
 /* ---------- Canvas ---------- */
@@ -568,11 +572,7 @@ body {
   border-radius: 0;
   background: transparent;
 }
-.app .golden-kicker {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--study-accent-text);
-}
+
 .app .golden-header h1 {
   font-size: var(--fs-h1);
   letter-spacing: -0.01em;
@@ -583,7 +583,8 @@ body {
 }
 .app .golden-intro {
   border-radius: var(--radius);
-  border-left: 3px solid var(--gold);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  background: color-mix(in srgb, var(--gold) 7%, var(--panel));
 }
 .app :is(.golden-card, .golden-question, .golden-scenario, .golden-reflection) {
   border-radius: var(--radius-lg);
@@ -853,12 +854,11 @@ body {
   width: 1px;
   background: var(--notebook-margin);
 }
+/* On a phone the icon stacks above the task, so there is no margin column
+   for the red rule; the ruled lines alone carry the page. */
 @media (max-width: 700px) {
   .app .gf-pick-body::before {
     display: none;
-  }
-  .app .gf-pick {
-    box-shadow: inset 3px 0 0 var(--notebook-margin);
   }
 }
 
@@ -918,6 +918,31 @@ body {
   .app .masthead-brand .brand-mark {
     display: none;
   }
+}
+
+/* ---------- Browser surfaces ----------
+   Selection, caret, scrollbars, placeholders and native controls take the
+   ink colours instead of the browser's default blue and grey. */
+html {
+  scrollbar-color: #a9aec4 transparent;
+}
+html[data-palette="dark"] {
+  scrollbar-color: #3b4466 transparent;
+}
+.app {
+  accent-color: var(--study-accent);
+  caret-color: var(--study-accent-text);
+}
+.app ::selection {
+  background: color-mix(in srgb, var(--study-accent) 26%, transparent);
+  color: inherit;
+}
+.app ::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.app :is(time, td) {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

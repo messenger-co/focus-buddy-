@@ -60,7 +60,6 @@ import {
   TrendingUp,
   Wind,
   X,
-  Zap,
 } from "lucide-react";
 import {
   readFocusSettings,
@@ -123,7 +122,6 @@ import {
   switchLanguage,
 } from "./foundation/language";
 import Boundary from "./foundation/Boundary";
-import { useAutoReveal } from "./foundation/autoReveal";
 import StudyNook from "./foundation/StudyNook";
 import LocalBackup from "./foundation/LocalBackup";
 import SiteStatus from "./foundation/SiteStatus";
@@ -437,13 +435,6 @@ function App() {
   const menuPanel = useRef<HTMLElement>(null);
   const lastPath = useRef(location.pathname);
   const routeView = useRef<HTMLDivElement>(null);
-  // Games and the 3D world run their own animation loops, so their pages skip the scroll reveal.
-  const playRoute = /^\/(?:tro-choi\/[^/]+|the-gioi-3d|voice-lab)/.test(location.pathname);
-  useAutoReveal(
-    routeView,
-    location.pathname,
-    !playRoute && appearance.motion !== "off" && appearance.motion !== "minimal",
-  );
   const [settings, setSettings] = useState(false);
   const [chat, setChat] = useState(false);
   const [sleepy, setSleepy] = useState(false);
@@ -1262,12 +1253,10 @@ function App() {
   );
 }
 function PageTitle({
-  eyebrow,
   title,
   description,
   children,
 }: {
-  eyebrow: string;
   title: string;
   description: string;
   children?: ReactNode;
@@ -1275,7 +1264,6 @@ function PageTitle({
   return (
     <div className="page-heading">
       <div>
-        <div className="eyebrow">{eyebrow}</div>
         <h1>{title}</h1>
         <p>{description}</p>
       </div>
@@ -1445,7 +1433,6 @@ function GamifiedHome({
   return (
     <>
       <PageTitle
-        eyebrow={timeCtx.eyebrow}
         title={`${inEnglish ? "Hello" : "Chào"} ${displayName(buddy.progress.profile.display_name)},`}
         description={timeCtx.subtitle}
       >
@@ -1823,10 +1810,6 @@ function GamifiedHome({
           >
             <div className="spotlight-top">
               <div className="spotlight-copy">
-                <span className="spotlight-kicker">
-                  <Zap size={13} aria-hidden="true" />
-                  {inEnglish ? "TODAY'S SPOTLIGHT" : "Thử thách hôm nay"}
-                </span>
                 <h2>{spotlight.title}</h2>
                 <p>{spotlight.summary}</p>
               </div>
@@ -1863,7 +1846,6 @@ function GamifiedHome({
           <section className="card missions-card">
             <div className="section-heading">
               <div>
-                <span className="section-kicker">Từng bước nhỏ</span>
                 <h2>Nhiệm vụ khởi đầu</h2>
               </div>
               <NavLink className="text-link" to="/nhiem-vu">
@@ -1938,7 +1920,6 @@ function GamifiedHome({
             </button>
           </section>
           <section id="mood-checkin-card" className="card mood-card">
-            <span className="section-kicker">Lắng nghe bản thân</span>
             <h2>Hôm nay bạn thấy sao?</h2>
             <p>
               {mood
@@ -2046,7 +2027,6 @@ function DailyHabitsCard({ buddy, busy }: { buddy: Buddy; busy: boolean }) {
     >
       <div className="section-heading habits-head">
         <div>
-          <span className="section-kicker">Chăm sóc bản thân</span>
           <h2>Thói quen hôm nay</h2>
         </div>
         <span className={`habits-counter ${allDone ? "complete" : ""}`}>
@@ -2250,19 +2230,16 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
   return (
     <>
       <PageTitle
-        eyebrow="Học một điều mới"
         title="Những nhiệm vụ nhỏ, niềm vui lớn"
         description="Khám phá theo nhịp của bạn. Mỗi lần thử đều là một cơ hội để học."
       />
       <div className="campaign-pair-grid">
         <CampaignFigureCard
           assetId="card-what-to-know"
-          eyebrow="Hiểu về não bỏng ngô"
           compact
         />
         <CampaignFigureCard
           assetId="card-reset-guide"
-          eyebrow="Cẩm nang tập trung"
           compact
         />
       </div>
@@ -2275,7 +2252,6 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
       </section>
       <div className="section-heading standalone">
         <div>
-          <span className="section-kicker">Vừa học, vừa khám phá</span>
           <h2>Thử thách dành cho bạn</h2>
         </div>
         <span className="muted">
@@ -2325,10 +2301,9 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
               ) : (
                 <BookOpen size={40} strokeWidth={1.3} />
               )}
-              <span>{String(idx + 1).padStart(2, "0")}</span>
             </span>
-            <span className="section-kicker">{ex.subject}</span>
             <h3>{ex.title}</h3>
+            <span className="exercise-subject">{ex.subject}</span>
             <p>{ex.question}</p>
             <div>
               <span className="reward-tag">
@@ -2507,7 +2482,6 @@ function ProgressPage({
         <section className="card chart-card">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">Đều đặn từng ngày</span>
               <h2>7 ngày vừa qua</h2>
             </div>
             <div className="chart-head-meta">
@@ -2589,7 +2563,6 @@ function ProgressPage({
         <section className="card mood-history-card">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">Nhịp cảm xúc</span>
               <h2>Điểm danh gần đây</h2>
             </div>
             <span className="muted">{buddy.progress.check_ins.length} ngày</span>

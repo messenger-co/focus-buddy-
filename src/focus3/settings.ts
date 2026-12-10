@@ -40,7 +40,7 @@ const defaults: FocusSettings = {
   tasks: [],
   dayGoal: 40,
   weekGoal: 200,
-  look: "leaf",
+  look: "lavender",
   sound: "off",
   volume: 50,
   chime: true,

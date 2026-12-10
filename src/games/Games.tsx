@@ -700,7 +700,6 @@ export default function Games({
         <>
           <header className="arcade-lobby-heading game-hub-hero">
             <div className="game-hub-hero-copy">
-              <span className="section-kicker">Giải lao thông minh, rèn phản xạ</span>
               <h1>Trò chơi tập trung</h1>
               <p>
                 Chọn một thử thách ngắn cùng{" "}

@@ -43,9 +43,6 @@ export default function ProgressReflection({ now }: { now: number }) {
   return (
     <div className="pr-page">
       <header className="pr-head">
-        <span className="section-kicker">
-          {tr("Tiến trình của em", "Your progress")}
-        </span>
         <h1>
           {tr("Nhìn lại để bước tiếp", "Look back, then take the next step")}
         </h1>
@@ -78,8 +75,8 @@ export default function ProgressReflection({ now }: { now: number }) {
           <div>
             <dt>
               {tr(
-                "Phiên 20 phút · 7 ngày qua",
-                "Golden 20 sessions · last 7 days",
+                "Phiên 20 phút trong 7 ngày qua",
+                "Golden 20 sessions in the last 7 days",
               )}
             </dt>
             <dd className="pr-value">{week.length}</dd>
@@ -162,9 +159,6 @@ export default function ProgressReflection({ now }: { now: number }) {
 
       {data.consent.granted && (
         <section className="pr-charts" aria-labelledby="pr-charts-title">
-          <span className="section-kicker">
-            {tr("Biểu đồ và cách tính", "Charts and how they are computed")}
-          </span>
           <h2 id="pr-charts-title">
             {tr(
               "Tiến bộ của em qua từng lần ghi",

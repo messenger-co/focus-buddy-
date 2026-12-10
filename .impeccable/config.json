@@ -5,5 +5,38 @@
       "maxFindings": 5,
       "maxChars": 8000
     }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/games/**"
+        ],
+        "createdAt": "2026-12-10T08:02:07.236Z",
+        "reason": "Claude: game key caps and letter tiles use a thicker bottom edge as press depth (.pad-key:active collapses it); a literal physical affordance, not a card stripe"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "src/foundation/foundation.css"
+        ],
+        "createdAt": "2026-12-10T08:02:07.245Z",
+        "reason": "Claude: opt-in graph-paper backdrop a student picks in the appearance settings; the default backdrop is plain"
+      },
+      {
+        "rule": "radial-spotlight-glow",
+        "value": "*",
+        "files": [
+          "src/project/project.css"
+        ],
+        "createdAt": "2026-12-10T08:19:48.876Z",
+        "reason": "Claude: .pj-table-wrap uses the scroll-shadow overflow cue (local paper covers over scroll-attached edge shadows) on horizontally scrollable tables; functional, not a decorative glow"
+      }
+    ]
   }
 }

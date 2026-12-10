@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   Download,
   FileJson,
-  FlaskConical,
   Lock,
   ShieldCheck,
   Trash2,
@@ -62,13 +61,6 @@ export default function ResearchPage() {
     <div className="research-page">
       <header className="research-hero">
         <div>
-          <span className="section-kicker">
-            <FlaskConical size={14} />{" "}
-            {tr(
-              "Nghiên cứu Popcorn Brain tại THCS Đồng Giao, Tây Sơn, Quang Trung",
-              "Popcorn Brain study at Dong Giao, Tay Son and Quang Trung secondary schools",
-            )}
-          </span>
           <h1>{tr("Hồ sơ nghiên cứu của em", "My research record")}</h1>
           <p>
             {tr(
@@ -164,9 +156,6 @@ export default function ResearchPage() {
 
       {data.consent.granted && (
         <section className="card research-section" id="khao-sat">
-          <span className="section-kicker">
-            {tr("Khảo sát trước và sau tác động", "Survey before and after")}
-          </span>
           <h2>{tr("Phiếu khảo sát Popcorn Brain", "Popcorn Brain survey")}</h2>
           <p className="muted">
             {tr(
@@ -181,8 +170,7 @@ export default function ResearchPage() {
       <section className="card research-section" id="bo-chi-so">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">{tr("Giai đoạn 1: đánh giá", "Stage 1: assessment")}</span>
-            <h2>{tr("Bộ chỉ số Popcorn Brain", "Popcorn Brain index")}</h2>
+            <h2>{tr("Bộ chỉ số Popcorn Brain", "Popcorn Brain index")} <span className="heading-meta">{tr("Giai đoạn 1", "Stage 1")}</span></h2>
           </div>
         </div>
         <p className="muted">
@@ -226,15 +214,13 @@ export default function ResearchPage() {
 
       {data.consent.granted && (
         <section className="card research-section" id="nhat-ky">
-          <span className="section-kicker">{tr("Giai đoạn 1: nhật ký", "Stage 1: journal")}</span>
-          <h2>{tr("Nhật ký Dấu chân số 7 ngày", "7-day Digital Footprint journal")}</h2>
+          <h2>{tr("Nhật ký Dấu chân số 7 ngày", "7-day Digital Footprint journal")} <span className="heading-meta">{tr("Giai đoạn 1", "Stage 1")}</span></h2>
           <Journal7 />
         </section>
       )}
 
       <section className="card research-section">
-        <span className="section-kicker">{tr("Giai đoạn 3–4: phiên tập trung", "Stages 3–4: focus sessions")}</span>
-        <h2>{tr("Các phiên 20 phút tập trung vàng", "Golden 20-minute sessions")}</h2>
+        <h2>{tr("Các phiên 20 phút tập trung vàng", "Golden 20-minute sessions")} <span className="heading-meta">{tr("Giai đoạn 3–4", "Stages 3–4")}</span></h2>
         {data.golden.length ? (
           <div className="dcs-table-wrap" tabIndex={0}>
             <table className="dcs-table">
@@ -274,8 +260,7 @@ export default function ResearchPage() {
       {data.consent.granted && <ActivitySummary data={data} />}
 
       <section className="card research-section">
-        <span className="section-kicker">{tr("Giai đoạn 5: theo dõi tiến bộ", "Stage 5: track progress")}</span>
-        <h2>{tr("Tiến bộ của em", "Your progress")}</h2>
+        <h2>{tr("Tiến bộ của em", "Your progress")} <span className="heading-meta">{tr("Giai đoạn 5", "Stage 5")}</span></h2>
         <p className="muted">
           {tr(
             "Biểu đồ Bộ chỉ số, nhật ký và các phiên 20 phút, kèm cách tính và bước tiếp theo gợi ý từ chính số liệu của em, nằm ở trang Tiến trình.",
@@ -372,8 +357,7 @@ function ActivitySummary({ data }: { data: ResearchData }) {
   const f = data.family;
   return (
     <section className="card research-section">
-      <span className="section-kicker">{tr("Giải pháp 1 và 4: hoạt động", "Solutions 1 and 4: activities")}</span>
-      <h2>{tr("Chiến dịch Detox và Ba nhà đồng hành", "Detox campaign and the three-way partnership")}</h2>
+      <h2>{tr("Chiến dịch Detox và Ba nhà đồng hành", "Detox campaign and the three-way partnership")} <span className="heading-meta">{tr("Giải pháp 1 và 4", "Solutions 1 and 4")}</span></h2>
       <ul className="research-activity">
         <li>
           <strong>{tr("Thử thách 24 giờ không Bỏng ngô", "24 hours without Popcorn challenge")}</strong>

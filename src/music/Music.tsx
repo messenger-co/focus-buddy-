@@ -124,7 +124,6 @@ export default function Music() {
         />
         <div className="music-hero-scrim" aria-hidden="true" />
         <div className="music-hero-content">
-          <span className="music-kicker"><Headphones size={16}/> Góc âm nhạc cho giờ tập trung</span>
           <h1>Nhạc nhẹ cho góc học tập</h1>
           <p>Nghe âm thanh nền có sẵn ngay cả khi ngoại tuyến, hoặc lưu playlist công khai từ YouTube Music cho giờ học tập trung.</p>
           <div className="music-quick-presets" role="group" aria-label="Gợi ý chế độ âm thanh học tập">

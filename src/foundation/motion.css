@@ -1,39 +1,12 @@
 /*
- * Scroll reveal and count-up (see motion.tsx). Everything here applies only
- * under .motion-on, which the script sets when motion is allowed. Reduced
- * motion (system or app setting) and print always show the finished page.
+ * Scroll and count-up motion (see motion.tsx). Text is never hidden: words are
+ * on the page from the first frame, so nothing depends on a scroll observer
+ * firing. `[data-reveal]` only marks where a page's own decorative strokes
+ * (chapter rules, the timeline line, chart bars) draw in once they scroll into
+ * view; those rules live with the page's CSS under `.motion-on`.
  */
 .motion-on {
-  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-.motion-on [data-reveal] {
-  transition:
-    opacity 0.8s var(--reveal-ease),
-    transform 0.8s var(--reveal-ease);
-  transition-delay: calc(var(--d, 0) * 90ms);
-}
-.motion-on [data-reveal]:not(.is-in) {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0);
-}
-
-/*
- * A revealed group whose children arrive one after another (each child sets
- * --d). The group itself does not move, so the children do not fade twice.
- */
-.motion-on .reveal-stagger[data-reveal]:not(.is-in) {
-  opacity: 1;
-  transform: none;
-}
-.motion-on .reveal-stagger > * {
-  transition:
-    opacity 0.7s var(--reveal-ease),
-    transform 0.7s var(--reveal-ease);
-  transition-delay: calc(var(--d, 0) * 90ms + 120ms);
-}
-.motion-on .reveal-stagger:not(.is-in) > * {
-  opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .count-up {
@@ -53,23 +26,7 @@
   color: transparent;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .motion-on [data-reveal],
-  .motion-on .reveal-stagger > * {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-html:is([data-motion="off"], [data-motion="minimal"]) .motion-on :is([data-reveal], .reveal-stagger > *) {
-  opacity: 1 !important;
-  transform: none !important;
-}
 @media print {
-  .motion-on :is([data-reveal], .reveal-stagger > *) {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
   .count-up-live {
     display: none !important;
   }

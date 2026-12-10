@@ -306,7 +306,6 @@ function solutions() {
 }
 
 /** Stagger index for a revealed element (see project.css: --d). */
-const delay = (i: number) => ({ "--d": i }) as CSSProperties;
 
 /**
  * Before and after on the index's 1–5 scale. Decorative: every number it
@@ -374,9 +373,6 @@ export default function ProjectPage() {
         </div>
         <div className="pj-intro">
           <div className="pj-intro-main" data-reveal="">
-            <span className="pj-kicker">
-              {tr("Cuộc thi Khoa học kỹ thuật cấp tỉnh, lĩnh vực Khoa học xã hội và hành vi", "Provincial Science and Engineering Fair, Social and Behavioural Sciences")}
-            </span>
             <h1>
               {tr(
                 "Nghiên cứu hiện tượng Popcorn Brain ở học sinh THCS và xây dựng mô hình can thiệp có ứng dụng trí tuệ nhân tạo (AI) nhằm cải thiện khả năng tập trung trong học tập",
@@ -384,7 +380,7 @@ export default function ProjectPage() {
               )}
             </h1>
           </div>
-          <div className="pj-intro-side" data-reveal="" style={delay(2)}>
+          <div className="pj-intro-side" data-reveal="">
             <p className="pj-intro-lead">
               {tr(
                 "Focus Buddy là ứng dụng đi cùng đề tài, giúp học sinh THCS luyện tập trung: mỗi ngày 20 phút học trên giấy, cất điện thoại sang một bên.",
@@ -424,7 +420,6 @@ export default function ProjectPage() {
         <div className="pj-chapters">
           <section id="van-de" tabIndex={-1} className="pj-chapter pj-problem" aria-labelledby="pj-problem">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Vấn đề", "THE PROBLEM")}</span>
               <h2 id="pj-problem">{tr("“Não bỏng ngô” là gì?", "What is “Popcorn Brain”?")}</h2>
             </header>
             <div className="pj-problem-grid">
@@ -443,7 +438,7 @@ export default function ProjectPage() {
                   )}
                 </p>
               </div>
-              <div className="pj-goals-block" data-reveal="" style={delay(1)}>
+              <div className="pj-goals-block" data-reveal="">
                 <h3 className="pj-label">{tr("Mục tiêu", "Objectives")}</h3>
                 <ol className="pj-goals">
                   <li>{tr("Tìm hiểu hiện tượng Popcorn Brain ở học sinh THCS.", "Study the Popcorn Brain phenomenon in lower-secondary students.")}</li>
@@ -460,26 +455,26 @@ export default function ProjectPage() {
               <h3 className="pj-label" data-reveal="">
                 {tr("Khảo sát đầu vào với 1.338 học sinh, tháng 9/2026", "Baseline survey of 1,338 students, September 2026")}
               </h3>
-              <dl className="pj-baseline-figures reveal-stagger" data-reveal="">
-                <div style={delay(0)}>
+              <dl className="pj-baseline-figures" data-reveal="">
+                <div>
                   <dt>{tr("chưa hiểu rõ hiện tượng Popcorn Brain", "did not clearly understand Popcorn Brain")}</dt>
                   <dd>
                     <CountUp value={70.9} digits={1} suffix="%" />
                   </dd>
                 </div>
-                <div style={delay(1)}>
+                <div>
                   <dt>{tr("giải trí trên thiết bị số từ 2 giờ mỗi ngày trở lên", "spent 2 hours or more a day on screen entertainment")}</dt>
                   <dd>
                     <CountUp value={13.5} digits={1} suffix="%" />
                   </dd>
                 </div>
-                <div style={delay(2)}>
+                <div>
                   <dt>{tr("tự đánh giá khả năng tập trung tốt hoặc rất tốt", "rated their focus good or very good")}</dt>
                   <dd>
                     <CountUp value={39.5} digits={1} suffix="%" />
                   </dd>
                 </div>
-                <div style={delay(3)}>
+                <div>
                   <dt>
                     {tr(
                       "tương quan giữa thời gian xem video ngắn và khả năng tập trung trong học tập (p < 0,001)",
@@ -494,7 +489,6 @@ export default function ProjectPage() {
 
           <section id="thiet-ke" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-design">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Cách nghiên cứu", "How we studied it")}</span>
               <h2 id="pj-design">{tr("Nghiên cứu được tiến hành thế nào?", "How was the study done?")}</h2>
             </header>
             <dl className="pj-facts" data-reveal="">
@@ -508,9 +502,9 @@ export default function ProjectPage() {
             <h3 className="pj-subhead" data-reveal="">
               {tr("Năm bước, từ tháng 9 đến tháng 11/2026", "Five steps, September to November 2026")}
             </h3>
-            <ol className="pj-timeline reveal-stagger" data-reveal="">
+            <ol className="pj-timeline" data-reveal="">
               {STUDY_STEPS.map((s, i) => (
-                <li key={s.dates[0]} className={i === 2 ? "is-main" : undefined} style={delay(i)}>
+                <li key={s.dates[0]} className={i === 2 ? "is-main" : undefined}>
                   <span className="pj-date">
                     {tr("Bước", "Step")} {i + 1}: {pair(s.dates)}
                   </span>
@@ -535,7 +529,6 @@ export default function ProjectPage() {
 
           <section id="giai-phap" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-solutions">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Bốn giải pháp", "Four solutions")}</span>
               <h2 id="pj-solutions">{tr("Bốn cách giúp học sinh tập trung hơn", "Four ways to help students focus")}</h2>
               <p className="pj-lead">
                 {tr(
@@ -554,9 +547,8 @@ export default function ProjectPage() {
                     </span>
                     <div className="pj-solution-main">
                       <h3 id={`pj-solution-${s.no}`}>
-                        <span className="pj-solution-kicker">
-                          <Icon size={14} aria-hidden="true" /> {tr(`Giải pháp ${s.no}`, `Solution ${s.no}`)}
-                        </span>
+                        <span className="pj-sr">{tr(`Giải pháp ${s.no}: `, `Solution ${s.no}: `)}</span>
+                        <Icon size={18} aria-hidden="true" className="pj-solution-icon" />
                         {s.title}
                       </h3>
                       <p>{s.about}</p>
@@ -595,7 +587,6 @@ export default function ProjectPage() {
 
           <section id="ket-qua" tabIndex={-1} className="pj-chapter pj-findings" aria-labelledby="pj-findings">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Kết quả", "RESULTS")}</span>
               <h2 id="pj-findings">{tr("Theo báo cáo nghiên cứu của nhóm", "From the research team's report")}</h2>
             </header>
             <div className="pj-figures" ref={figures} data-reveal="">
@@ -682,7 +673,7 @@ export default function ProjectPage() {
                   </table>
                 </div>
               </div>
-              <div className="pj-table-block" data-reveal="" style={delay(1)}>
+              <div className="pj-table-block" data-reveal="">
                 <h3 id="pj-index-caption" className="pj-caption">
                   {tr(
                     "Bộ chỉ số Popcorn Brain, n = 360 (Bảng 1, thang 1–5, M ± SD)",
@@ -762,7 +753,6 @@ export default function ProjectPage() {
 
           <section id="giai-doan" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-stages">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Cách làm", "HOW IT WORKS")}</span>
               <h2 id="pj-stages">{tr("Năm giai đoạn của 20 phút tập trung vàng", "The five stages of the Golden 20")}</h2>
             </header>
             <div className="pj-split">
@@ -783,7 +773,7 @@ export default function ProjectPage() {
                   ))}
                 </ol>
               </div>
-              <figure className="pj-poster pj-poster-photo" data-reveal="" style={delay(2)}>
+              <figure className="pj-poster pj-poster-photo" data-reveal="">
                 <div className="pj-photo-frame">
                   <img
                     {...campaignImgProps(routine.file, "(max-width: 640px) 80vw, 360px")}
@@ -806,11 +796,10 @@ export default function ProjectPage() {
 
           <section id="rieng-tu" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-ethics">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("An toàn và riêng tư", "Safety and privacy")}</span>
               <h2 id="pj-ethics">{tr("Quyền riêng tư, ứng dụng và hạn chế", "Privacy, uses and limitations")}</h2>
             </header>
             <div className="pj-cols">
-              <div data-reveal="" style={delay(0)}>
+              <div data-reveal="">
                 <h3>
                   <ShieldCheck size={17} aria-hidden="true" /> {tr("Bảo vệ quyền riêng tư", "Privacy protections")}
                 </h3>
@@ -822,7 +811,7 @@ export default function ProjectPage() {
                   <li>{tr("Mỗi bản ghi lưu phiên bản công cụ để phân biệt kết quả giữa các phiên bản.", "Each record stores the tool version so results from different versions stay distinguishable.")}</li>
                 </ul>
               </div>
-              <div data-reveal="" style={delay(1)}>
+              <div data-reveal="">
                 <h3>
                   <GraduationCap size={17} aria-hidden="true" /> {tr("Ứng dụng trong giáo dục", "Educational uses")}
                 </h3>
@@ -832,7 +821,7 @@ export default function ProjectPage() {
                   <li>{tr("Thầy cô nhận tệp ẩn danh để tổng hợp theo lớp.", "Teachers receive anonymous files to summarise by class.")}</li>
                 </ul>
               </div>
-              <div data-reveal="" style={delay(2)}>
+              <div data-reveal="">
                 <h3>
                   <TriangleAlert size={17} aria-hidden="true" /> {tr("Hạn chế", "Limitations")}
                 </h3>
@@ -853,7 +842,6 @@ export default function ProjectPage() {
             </summary>
           <section className="pj-chapter" id="pj-demo" tabIndex={-1} aria-labelledby="pj-demo-title">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Trải nghiệm nghiên cứu", "Try the research")}</span>
               <h2 id="pj-demo-title">{tr("Bộ chọn nhiệm vụ hoạt động thế nào?", "How does the task selector work?")}</h2>
               <p className="pj-lead">
                 {tr(
@@ -869,7 +857,6 @@ export default function ProjectPage() {
 
           <section id="thuat-toan" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-algo">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Thuật toán giải thích được", "Explainable algorithm")}</span>
               <h2 id="pj-algo">{tr("Quy tắc chấm điểm nhiệm vụ", "Task scoring rules")}</h2>
             </header>
             <div className="pj-two">
@@ -894,7 +881,7 @@ export default function ProjectPage() {
                   </tbody>
                 </table>
               </div>
-              <ul className="pj-points-list" data-reveal="" style={delay(1)}>
+              <ul className="pj-points-list" data-reveal="">
                 <li>{tr("Độ khó hôm nay: năng lượng Thấp/Vừa/Cao → 1/2/3; phiên trước chưa xong → giảm 1 bậc; hai phiên gần nhất hoàn thành tốt (tự chấm ≥ 4) → tăng 1 bậc.", "Today's level: energy Low/Medium/High → 1/2/3; last session unfinished → one level easier; last two sessions done well (rating ≥ 4) → one level harder.")}</li>
                 <li>{tr("Nếu học sinh đã đồng ý ghi Nhật ký Dấu chân số 7 ngày, các tín hiệu như thời lượng giải trí cao, lượt học có sao nhãng hoặc nhiệm vụ chưa hoàn thành sẽ cộng +1.5 cho nhiệm vụ rèn tiêu chí tương ứng.", "When a student consents to the 7-day Digital Footprint journal, logged signals such as high entertainment share, distracted study logs or unfinished tasks add +1.5 to tasks training that criterion.")}</li>
                 <li>{tr("Chỉ xét nhiệm vụ phù hợp lớp của em. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.", "Only tasks for the student's grade count. Ties keep task-bank order.")}</li>
@@ -916,11 +903,10 @@ export default function ProjectPage() {
 
           <section id="du-lieu" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-arch">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Kiến trúc kỹ thuật", "Technical architecture")}</span>
               <h2 id="pj-arch">{tr("Dữ liệu đi đâu?", "Where does the data go?")}</h2>
             </header>
-            <ol className="pj-arch reveal-stagger" data-reveal="">
-              <li style={delay(0)}>
+            <ol className="pj-arch" data-reveal="">
+              <li>
                 <MonitorSmartphone size={20} aria-hidden="true" />
                 <h3>{tr("Thiết bị của học sinh", "Student's device")}</h3>
                 <ul>
@@ -930,7 +916,7 @@ export default function ProjectPage() {
                   <li>{tr("Bộ chọn nhiệm vụ theo quy tắc (ngoại tuyến)", "Rule-based task selector (offline)")}</li>
                 </ul>
               </li>
-              <li style={delay(1)}>
+              <li>
                 <Server size={20} aria-hidden="true" />
                 <h3>Supabase</h3>
                 <ul>
@@ -939,7 +925,7 @@ export default function ProjectPage() {
                   <li>{tr("Edge Function moderate: kiểm duyệt phòng thảo luận", "Moderate Edge Function: discussion moderation")}</li>
                 </ul>
               </li>
-              <li style={delay(2)}>
+              <li>
                 <Bot size={20} aria-hidden="true" />
                 <h3>Groq</h3>
                 <ul>
@@ -960,7 +946,6 @@ export default function ProjectPage() {
 
           <section id="phien-ban" tabIndex={-1} className="pj-chapter pj-transparency" aria-labelledby="pj-versions">
             <header className="pj-chapter-head" data-reveal="">
-              <span className="pj-kicker">{tr("Phụ lục kỹ thuật", "Technical appendix")}</span>
               <h2 id="pj-versions">{tr("Phiên bản và minh bạch", "Versions and transparency")}</h2>
             </header>
             <dl className="pj-versions" data-reveal="">

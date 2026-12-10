@@ -43,14 +43,7 @@
   padding: clamp(20px, 3.2vw, 34px);
   color: #f8faf8;
 }
-.gf-hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  color: rgba(238, 240, 247, 0.8);
-}
+
 .gf-hero-content h1 {
   margin: 0;
   font-size: clamp(28px, 4vw, 44px);
@@ -142,12 +135,6 @@
   object-fit: contain;
   border-radius: 12px;
   background: #f5f2e8;
-}
-
-.gf-zen .section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 /* Five-step progress */

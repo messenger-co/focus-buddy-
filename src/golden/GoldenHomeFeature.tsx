@@ -44,9 +44,6 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
           />
           <div className="gh-hero-scrim" aria-hidden="true" />
           <div className="gh-hero-body">
-            <span className="gh-kicker">
-              {tr("Can thiệp chính của đề tài Popcorn Brain", "The core intervention of the Popcorn Brain study")}
-            </span>
             <h2 id="gh-title">{tr("20 phút tập trung vàng", "Golden 20-minute focus")}</h2>
             <p className="gh-sub">
               {tr("Hai mươi phút ngoại tuyến, một nhiệm vụ trên giấy", "Twenty minutes offline, one task on paper")}

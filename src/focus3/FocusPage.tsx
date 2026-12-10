@@ -449,7 +449,7 @@ export default function FocusPage({
               {rest
                 ? "Giờ nghỉ"
                 : requireMission
-                  ? "Bước 2 · Phiên tập trung"
+                  ? "Bước 2: phiên tập trung"
                   : name}
             </strong>
             <span className="f3-phase-text">
@@ -595,7 +595,7 @@ export default function FocusPage({
                   : watch
                     ? "Thời gian đã học"
                     : startBlockedByMission
-                      ? "Đang khóa · chọn nhiệm vụ"
+                      ? "Đang khóa: chọn nhiệm vụ trước"
                       : "Phút và giây"}
               </span>
             </div>

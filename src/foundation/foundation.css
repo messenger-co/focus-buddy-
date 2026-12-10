@@ -495,7 +495,7 @@ html[data-font-style="classic"] {
 .habit-item.done .habit-box {
   background: var(--study-accent);
   border-color: var(--study-accent);
-  animation: habit-check-pop 0.32s cubic-bezier(0.22, 1.35, 0.36, 1);
+  animation: habit-check-pop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .habit-icon {
   flex: none;
@@ -585,8 +585,7 @@ html[data-font-style="classic"] {
   animation: xp-float 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 @keyframes habit-check-pop {
-  0% { transform: scale(0.72); }
-  55% { transform: scale(1.18); }
+  0% { transform: scale(0.8); }
   100% { transform: scale(1); }
 }
 @keyframes xp-float {
@@ -1018,10 +1017,6 @@ html[data-palette="dark"] {
 .app[data-palette="dark"] .exercise-art {
   color: var(--text);
 }
-.app[data-palette="dark"] .exercise-art span {
-  color: var(--text);
-  opacity: 0.24;
-}
 .app[data-palette="dark"] :is(.stat-icon.mint, .mission-icon.mint) {
   color: #9ddcb4;
 }
@@ -1186,73 +1181,11 @@ html[data-palette="dark"] {
   color: var(--text);
 }
 .app[data-palette="dark"]
-  :is(
-    .focus-games-link,
-    .music-kicker,
-    .music-external,
-    .music-copy,
-    .music-item-select[aria-pressed="true"],
-    .golden-kicker,
-    .golden-back,
-    .golden-card small,
-    .golden-index,
-    .golden-question-heading,
-    .topic-join,
-    .room-back,
-    .room-status-retry,
-    .text-link
-  ) {
+  :is(.focus-games-link, .music-external, .music-copy, .music-item-select[aria-pressed="true"], .golden-back, .golden-card small, .golden-index, .golden-question-heading, .topic-join, .room-back, .room-status-retry, .text-link) {
   color: var(--highlight);
 }
 .app[data-palette="dark"]
-  :is(
-    .card p,
-    .section-kicker,
-    .hero-copy p,
-    .date-chip,
-    .stat-label,
-    .page-heading p,
-    .adventure-card-copy p,
-    .adventure-title p,
-    .arcade-lobby-heading p,
-    .game-card-copy p,
-    .arcade-readout p,
-    .game-card-copy small,
-    .adventure-type,
-    .friend-rest,
-    .breadcrumb,
-    .mission-row span,
-    .shelf-caption,
-    .mood-card h2,
-    .friend-card h2,
-    .studio-label,
-    .studio-swatches button > strong,
-    .studio-friend > strong,
-    .studio-accessories button > strong,
-    .studio-panel-title p,
-    .studio-save-note,
-    .buddy-name-form small,
-    .studio-bottom-note,
-    .studio-tabs > button,
-    .scene-choice small,
-    .discussion-heading p,
-    .topic-card p,
-    .room-guidance p,
-    .chat-note p,
-    .golden-question-heading small,
-    .golden-answer-label,
-    .golden-small,
-    .music-section-head small,
-    .music-item-select small,
-    .music-empty,
-    .page-footer,
-    .mode-tag,
-    .timer-note,
-    .goal-hint,
-    .form-label,
-    .hero-label,
-    .muted
-  ) {
+  :is(.card p, .hero-copy p, .date-chip, .stat-label, .page-heading p, .adventure-card-copy p, .adventure-title p, .arcade-lobby-heading p, .game-card-copy p, .arcade-readout p, .game-card-copy small, .adventure-type, .friend-rest, .breadcrumb, .mission-row span, .shelf-caption, .mood-card h2, .friend-card h2, .studio-label, .studio-swatches button > strong, .studio-friend > strong, .studio-accessories button > strong, .studio-panel-title p, .studio-save-note, .buddy-name-form small, .studio-bottom-note, .studio-tabs > button, .scene-choice small, .discussion-heading p, .topic-card p, .room-guidance p, .chat-note p, .golden-question-heading small, .golden-answer-label, .golden-small, .music-section-head small, .music-item-select small, .music-empty, .page-footer, .mode-tag, .timer-note, .goal-hint, .form-label, .hero-label, .muted) {
   color: var(--subtext);
 }
 .app[data-palette="dark"]
@@ -1847,23 +1780,7 @@ html[data-palette="dark"] {
   display: grid;
   gap: 3px;
 }
-.spotlight-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #b45309;
-}
-.app[data-palette="dark"] .spotlight-kicker {
-  color: #fbbf24;
-}
-.spotlight-card.done .spotlight-kicker {
-  color: var(--study-accent-text, var(--study-accent));
-}
-.app[data-palette="dark"] .spotlight-card.done .spotlight-kicker {
-  color: #86efac;
-}
+
 .spotlight-copy h2 {
   font-size: 16.5px;
   margin: 0;

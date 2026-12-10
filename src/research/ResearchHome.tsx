@@ -11,8 +11,7 @@ import {
   Timer,
 } from "lucide-react";
 import CampaignShowcase, { TopCampaignBanner } from "../foundation/CampaignShowcase";
-import { timeOfDayContext } from "../foundation/engagement";
-import { english, locale, tr } from "../foundation/language";
+import { locale, tr } from "../foundation/language";
 import GoldenHomeFeature from "../golden/GoldenHomeFeature";
 import HomeFindings from "./HomeFindings";
 import { readingStats } from "./analysis";
@@ -89,7 +88,6 @@ export default function ResearchHome({
   const [arrivedAt] = useState(() => Date.now());
   const clock = Math.max(now, arrivedAt);
   const joined = data.consent.granted;
-  const greeting = timeOfDayContext(clock, english);
   const reading = readingStats(data);
   const f = data.family;
   const cards: Card[] = [
@@ -185,8 +183,7 @@ export default function ResearchHome({
     <>
       <div className="page-heading rh-intro">
         <div>
-          <div className="eyebrow">{greeting.eyebrow}</div>
-          <h1>{tr(`Chào ${name},`, `Hello ${name},`)}</h1>
+                    <h1>{tr(`Chào ${name},`, `Hello ${name},`)}</h1>
           <p>
             {tr(
               "Focus Buddy là ứng dụng của đề tài nghiên cứu Popcorn Brain ở học sinh THCS: bốn giải pháp của đề tài trong một ứng dụng. Mọi ghi chép nghiên cứu chỉ lưu trên thiết bị này.",
@@ -207,7 +204,6 @@ export default function ResearchHome({
       <GoldenHomeFeature running={goldenRunning} />
       <HomeFindings />
       <section className="research-section rh-hub" aria-labelledby="rh-title">
-        <span className="section-kicker">{tr("Đề tài Popcorn Brain", "The Popcorn Brain study")}</span>
         <h2 id="rh-title">{tr("Hành trình của em qua bốn giải pháp", "Your path through the four solutions")}</h2>
         {!joined && (
           <div className="research-join" role="note">
@@ -230,10 +226,10 @@ export default function ResearchHome({
             const Icon = card.icon;
             return (
               <li key={card.id} className={`rh-card rh-${card.id}`}>
-                <span className="rh-kicker">
-                  <Icon size={16} aria-hidden="true" /> {pair(card.kicker)}
-                </span>
-                <h3 id={`rh-${card.id}-title`}>{pair(card.title)}</h3>
+                <h3 id={`rh-${card.id}-title`}>
+                  <Icon size={18} aria-hidden="true" className="rh-title-icon" />
+                  {pair(card.title)} <span className="heading-meta">{pair(card.kicker)}</span>
+                </h3>
                 <p>{pair(card.about)}</p>
                 {joined && (
                   <ul className="rh-status" aria-label={tr("Tiến độ của em", "Your progress")}>

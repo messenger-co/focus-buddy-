@@ -410,8 +410,8 @@
 .topnav-menu-link.active {
   background: var(--study-pale);
 }
-.topnav-menu-link.active {
-  box-shadow: inset 3px 0 0 var(--study-accent);
+.topnav-menu-link.active strong {
+  color: var(--study-accent-text);
 }
 .topnav-menu-link:focus-visible {
   outline: 2px solid var(--study-accent);
@@ -518,14 +518,6 @@
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-}
-
-.campaign-editorial-head .section-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--study-accent-text, var(--study-accent));
-  margin-bottom: 6px;
 }
 
 .campaign-editorial-head h2 {
@@ -1275,11 +1267,6 @@
   gap: 10px;
 }
 
-.music-hero-photo .music-kicker {
-  color: #fde68a;
-  margin-bottom: 0;
-}
-
 .music-hero-photo h1 {
   color: #ffffff;
   margin-bottom: 0;
@@ -1346,7 +1333,7 @@
   width: 3px;
   border-radius: 2px;
   background: currentColor;
-  animation: music-eq-bounce 0.9s ease-in-out infinite;
+  animation: music-eq-level 0.9s ease-in-out infinite;
 }
 
 .music-eq i:nth-child(1) {
@@ -1364,7 +1351,7 @@
   animation-delay: 0.4s;
 }
 
-@keyframes music-eq-bounce {
+@keyframes music-eq-level {
   0%,
   100% {
     transform: scaleY(0.45);
@@ -1709,12 +1696,6 @@
   min-width: 0;
 }
 
-.site-top-banner-eyebrow {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--study-accent-text, var(--study-accent));
-}
-
 .site-top-banner-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1845,17 +1826,13 @@
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--panel);
-  transition: border-color 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease;
 }
 
-.rec-card:hover {
-  border-color: var(--study-accent);
-  box-shadow: 0 8px 20px rgba(15, 42, 28, 0.07);
-  transform: translateY(-2px);
-}
-
+/* The first suggestion is the one to start with: a full accent outline on a
+   faint tint, not a stripe along one edge. */
 .rec-card-lead {
-  border-top: 2px solid var(--study-accent);
+  border-color: color-mix(in srgb, var(--study-accent) 55%, var(--line));
+  background: color-mix(in srgb, var(--study-accent) 4%, var(--panel));
 }
 
 .rec-card-meta {
@@ -1865,13 +1842,18 @@
   gap: 8px;
 }
 
-.rec-card-kicker {
+.rec-card-category {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--study-accent-text, var(--study-accent));
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--study-accent-text);
+}
+
+.rec-card-category svg {
+  flex: none;
 }
 
 .rec-card-duration {
@@ -2103,7 +2085,6 @@
     animation: none;
   }
 }
-
 
 /* Mobile drawer slides in instead of popping. */
 .app .sidebar.mobile-drawer {

@@ -225,7 +225,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     enableBeta();
     mount("/nhiem-vu");
     fireEvent.click(
-      screen.getByRole("button", { name: /01.*Khám phá quy luật/ }),
+      screen.getByRole("button", { name: /^Khám phá quy luật/ }),
     );
     let dialog = screen.getByRole("dialog");
     fireEvent.click(
@@ -238,7 +238,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     expect(await within(dialog).findByText("Đúng rồi! +30 điểm")).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("button", { name: "Hoàn tất" }));
     fireEvent.click(
-      screen.getByRole("button", { name: /01.*Khám phá quy luật/ }),
+      screen.getByRole("button", { name: /^Khám phá quy luật/ }),
     );
     dialog = screen.getByRole("dialog");
     fireEvent.click(

@@ -24,7 +24,7 @@ describe("Twenty-minute challenge run", () => {
     fireEvent.click(cards[cards.length - 1]);
 
     expect(screen.getByRole("heading", { level: 1, name: "Não bỏng ngô – Lấy lại sự tập trung" })).toBeTruthy();
-    expect(screen.getByText("20 phút thử thách, số 11")).toBeTruthy();
+    expect(screen.getByText(/^Thử thách số 11:/)).toBeTruthy();
     expect(screen.getByText("Câu 4 · Kĩ năng tự điều chỉnh")).toBeTruthy();
     const plan = screen.getByRole("list", { name: "Phân bổ thời gian 20 phút" });
     expect(plan.querySelector("[aria-current=step]")?.textContent).toContain("Đọc tình huống");

@@ -923,9 +923,6 @@ export default function Discussion({
           >
             {/* Discord-style Channel Welcome Header */}
             <div className="dc-welcome">
-              <div className="dc-welcome-icon" aria-hidden="true">
-                <Hash size={26} />
-              </div>
               <h3>Chào mừng đến với #{activeChannel.slug}</h3>
               <p>{activeChannel.topic}</p>
               <div className="dc-welcome-prompt">
@@ -1411,9 +1408,6 @@ export default function Discussion({
       >
         <div className="section-heading">
           <div>
-            <span className="section-kicker">
-              Cộng đồng học sinh THCS Đồng Giao
-            </span>
             <h2>Lan tỏa thói quen đọc sâu & học tập trung</h2>
           </div>
           <button

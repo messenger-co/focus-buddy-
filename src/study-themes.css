@@ -81,9 +81,6 @@
   background: linear-gradient(110deg, var(--study-mid), var(--study-pale));
   color: var(--study-ink);
 }
-.app .nav-item.selected {
-  box-shadow: inset 3px 0 var(--study-accent);
-}
 .app .button.primary,
 .app .chat-launch {
   background-color: var(--study-accent);

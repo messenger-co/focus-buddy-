@@ -167,12 +167,10 @@ export function CampaignLightbox({
 /** Single editorial poster/photo spotlight reusable on subpages (Challenges, Progress, Missions, Discussion). */
 export function CampaignFigureCard({
   assetId,
-  eyebrow,
   compact = false,
   imageSizes = "(max-width: 640px) 40vw, 160px",
 }: {
   assetId: string;
-  eyebrow?: string;
   compact?: boolean;
   /** `sizes` for the poster image; pages that show it larger pass their own. */
   imageSizes?: string;
@@ -196,8 +194,7 @@ export function CampaignFigureCard({
           <CampaignImage asset={asset} className="campaign-figure-img" sizes={imageSizes} />
         </button>
         <figcaption>
-          {eyebrow && <span className="section-kicker">{eyebrow}</span>}
-          <strong className="campaign-figure-title">{title}</strong>
+                    <strong className="campaign-figure-title">{title}</strong>
           <p>{caption}</p>
           <div className="campaign-figure-actions">
             <button
@@ -371,11 +368,6 @@ export function TopCampaignBanner() {
             <CampaignImage asset={banner} className="site-top-banner-img" sizes="(max-width: 640px) 92vw, 420px" />
           </button>
           <div className="site-top-banner-copy">
-            <span className="site-top-banner-eyebrow">
-              {inEnglish
-                ? "Dong Giao Secondary School digital focus campaign"
-                : "Chiến dịch tập trung số của Trường THCS Đồng Giao"}
-            </span>
             <p className="site-top-banner-title">
               {inEnglish
                 ? "Popcorn Brain Reset — Reduce distraction, deepen focus, master technology"
@@ -471,12 +463,6 @@ export default function CampaignShowcase() {
     >
       <div className="campaign-editorial-head">
         <div>
-          <span className="section-kicker">
-            <Sparkles size={13} aria-hidden="true" />
-            {inEnglish
-              ? "From the Dong Giao Secondary School campaign"
-              : "Chuyên mục chiến dịch, Trường THCS Đồng Giao"}
-          </span>
           <h2>
             {inEnglish
               ? "Popcorn Brain Reset in Action"

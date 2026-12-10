@@ -96,8 +96,8 @@
   display: grid;
   gap: 4px;
   padding: 10px 12px;
-  border-left: 3px solid var(--study-accent);
-  border-radius: 0 10px 10px 0;
+  border: 1px solid color-mix(in srgb, var(--study-accent) 18%, transparent);
+  border-radius: 10px;
   background: var(--study-pale);
   font-size: 13.5px;
 }
@@ -247,20 +247,19 @@
 }
 
 /* Activities run with the school */
+/* Activities sit in ruled columns of the card, not in boxes inside it. */
 .campaign-activities {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 10px;
+  gap: 20px 24px;
   margin: 10px 0 14px;
 }
 .campaign-activities article {
   display: grid;
   align-content: start;
   gap: 6px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--raised, var(--panel));
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 .campaign-activities p {
   margin: 0;
@@ -276,13 +275,15 @@
   gap: 10px;
   margin-top: 10px;
 }
+.family-roles {
+  column-gap: 24px;
+}
 .family-roles div {
   display: grid;
+  align-content: start;
   gap: 4px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--raised, var(--panel));
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
   font-size: 13.5px;
 }
 .family-roles span {
@@ -307,10 +308,6 @@
 }
 .family-list {
   margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--raised, var(--panel));
 }
 .family-list h3 {
   display: flex;

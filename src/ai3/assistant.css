@@ -155,10 +155,9 @@
 }
 .ai-markdown blockquote {
   margin: 6px 0;
-  padding: 4px 10px;
-  border-left: 3px solid var(--study-accent, #2f7d57);
-  background: #687d7514;
-  border-radius: 0 6px 6px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--line);
+  color: var(--subtext);
 }
 .ai-markdown hr {
   border: 0;

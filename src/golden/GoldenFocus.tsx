@@ -19,7 +19,6 @@ import {
   Printer,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Square,
   Timer,
   Wand2,
@@ -452,7 +451,6 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
     return (
       <div className="gf-zen" role="region" aria-label={tr("Phiên 20 phút tập trung vàng", "Golden 20-minute session")}>
         <div className="gf-zen-inner">
-          <span className="section-kicker">{tr("Bước 3: 20 phút ngoại tuyến", "Step 3: 20 minutes offline")}</span>
           {zenIdentity && (
             <span
               className="gf-zen-type"
@@ -585,10 +583,6 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         />
         <div className="gf-hero-scrim" aria-hidden="true" />
         <div className="gf-hero-content">
-          <span className="gf-hero-kicker">
-            <Sparkles size={14} aria-hidden="true" />
-            {tr("Can thiệp chính của Popcorn Brain Reset", "Core intervention of Popcorn Brain Reset")}
-          </span>
           <h1>{tr("20 phút tập trung vàng", "Golden 20-minute focus")}</h1>
           <p className="gf-hero-lead">
             {tr(

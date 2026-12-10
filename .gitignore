@@ -19,3 +19,6 @@ test-results/
 !supabase/.env.edge.example
 
 /supabase/.temp/
+
+# Impeccable motion-capture and screenshot evidence (local review only)
+.impeccable/review/

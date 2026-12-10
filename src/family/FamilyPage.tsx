@@ -5,10 +5,6 @@ import {
   Check,
   CheckCircle2,
   ClipboardSignature,
-  House,
-  MessagesSquare,
-  MonitorSmartphone,
-  Users,
   X,
 } from "lucide-react";
 import { locale, tr } from "../foundation/language";
@@ -257,14 +253,11 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
     <div className="research-page campaign-page family-page">
       <header className="research-hero no-media">
         <div>
-          <span className="section-kicker">
-            <House size={14} aria-hidden="true" /> {tr("Giải pháp 4: mô hình", "Solution 4: model")}
-          </span>
           <h1>{tr("Ba nhà đồng hành – Một hành trình tập trung số", "Three homes together – one digital focus journey")}</h1>
           <p>
             {tr(
-              "Nhà trường, gia đình và học sinh phối hợp chặt chẽ để em hình thành thói quen dùng thiết bị số hợp lý, tự giác quản lý thời gian và dùng công nghệ để hỗ trợ việc học.",
-              "School, family and student work closely together so you build sensible device habits, manage your own time and use technology to support learning.",
+              "Giải pháp 4 của đề tài: nhà trường, gia đình và học sinh phối hợp chặt chẽ để em hình thành thói quen dùng thiết bị số hợp lý, tự giác quản lý thời gian và dùng công nghệ để hỗ trợ việc học.",
+              "Solution 4 of the study: school, family and student work closely together so you build sensible device habits, manage your own time and use technology to support learning.",
             )}
           </p>
           <CampaignPosterLink assetId="poster-three-pillars" />
@@ -272,9 +265,6 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
       </header>
 
       <section className="card research-section" aria-labelledby="family-model-title">
-        <span className="section-kicker">
-          <Users size={14} aria-hidden="true" /> {tr("Ba chủ thể, năm bước", "Three partners, five steps")}
-        </span>
         <h2 id="family-model-title">{tr("Mỗi người một vai", "Everyone has a role")}</h2>
         <div className="family-roles">
           <div>
@@ -303,7 +293,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
               <b>{tr("Thống nhất quy tắc:", "Agree on rules:")}</b>{" "}
               {tr("Cùng nhau đặt ra quy tắc gia đình số, cam kết dành thời gian hợp lý cho việc học, giải trí và nghỉ ngơi.", "Set the family digital rules together and commit to sensible time for study, fun and rest.")}{" "}
               <Link className="text-link" to="/ba-nha-dong-hanh#quy-tac">{tr("Quy tắc gia đình số", "Family Digital Rules")}</Link>
-              {" · "}
+              {tr(" và ", " and ")}
               <Link className="text-link" to="/ba-nha-dong-hanh#cam-ket">{tr("Cam kết học tập tập trung", "Focused Study Pledge")}</Link>
             </span>
           </li>
@@ -332,9 +322,6 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
       </section>
 
       <section className="card research-section" id="quy-tac" aria-labelledby="family-rules-title">
-        <span className="section-kicker">
-          <House size={14} aria-hidden="true" /> {tr("Gia đình cùng ký", "Signed by the family")}
-        </span>
         <h2 id="family-rules-title">{tr("Quy tắc gia đình số", "Family Digital Rules")}</h2>
         <p className="muted">{tr("Cùng con sử dụng công nghệ thông minh", "Using technology wisely, together")}</p>
         <div className="family-form">
@@ -363,9 +350,6 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
       </section>
 
       <section className="card research-section" id="cam-ket" aria-labelledby="pledge-title">
-        <span className="section-kicker">
-          <ClipboardSignature size={14} aria-hidden="true" /> {tr("Học sinh ký, giáo viên xác nhận", "Signed by you, confirmed by your teacher")}
-        </span>
         <h2 id="pledge-title">{tr("Cam kết học tập tập trung", "Focused Study Pledge")}</h2>
         <p className="muted">{tr("Làm chủ sự chú ý – Học hiệu quả hơn – Phát triển bản thân mỗi ngày!", "Own your attention – Learn better – Grow every day!")}</p>
         <div className="family-form">
@@ -387,9 +371,6 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
       </section>
 
       <section className="card research-section" id="cong-cu" aria-labelledby="tools-title">
-        <span className="section-kicker">
-          <MonitorSmartphone size={14} aria-hidden="true" /> {tr("Hướng dẫn công nghệ", "Technology guidance")}
-        </span>
         <h2 id="tools-title">{tr("Công cụ quản lý thời gian màn hình", "Screen-time tools")}</h2>
         <p className="muted">
           {tr(
@@ -408,9 +389,6 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
       </section>
 
       <section className="card research-section" aria-labelledby="support-title">
-        <span className="section-kicker">
-          <MessagesSquare size={14} aria-hidden="true" /> {tr("Hỗ trợ", "SUPPORT")}
-        </span>
         <h2 id="support-title">{tr("Lập kế hoạch và hỏi khi cần", "Plan ahead and ask for help")}</h2>
         <div className="campaign-activities">
           <article>
