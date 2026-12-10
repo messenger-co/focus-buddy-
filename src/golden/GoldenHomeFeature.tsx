@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bot, Image as ImageIcon } from "lucide-react";
+import { Bot, Image as ImageIcon } from "lucide-react";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { CampaignLightbox } from "../foundation/CampaignShowcase";
 import { tr } from "../foundation/language";
@@ -9,7 +9,7 @@ import "./golden-home.css";
 
 const STEPS = [
   ["Tự đánh giá", "Self-check"],
-  ["Nhận nhiệm vụ · 1–2 phút", "Get a task · 1–2 min"],
+  ["Nhận nhiệm vụ (1–2 phút)", "Get a task (1–2 min)"],
   ["20 phút trên giấy, thiết bị ngoài tầm mắt", "20 minutes on paper, devices out of sight"],
   ["Tự đánh giá lại", "Reflect"],
   ["Nhận phản hồi", "Get feedback"],
@@ -45,9 +45,9 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
           <div className="gh-hero-scrim" aria-hidden="true" />
           <div className="gh-hero-body">
             <span className="gh-kicker">
-              {tr("Can thiệp chính · Đề tài Popcorn Brain", "Core intervention · The Popcorn Brain study")}
+              {tr("Can thiệp chính của đề tài Popcorn Brain", "The core intervention of the Popcorn Brain study")}
             </span>
-            <h2 id="gh-title">{tr("20 PHÚT TẬP TRUNG VÀNG", "GOLDEN 20-MINUTE FOCUS")}</h2>
+            <h2 id="gh-title">{tr("20 phút tập trung vàng", "Golden 20-minute focus")}</h2>
             <p className="gh-sub">
               {tr("Hai mươi phút ngoại tuyến, một nhiệm vụ trên giấy", "Twenty minutes offline, one task on paper")}
             </p>
@@ -61,7 +61,6 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
                 {running
                   ? tr("Quay lại phiên 20 phút", "Back to your 20 minutes")
                   : tr("Bắt đầu 20 phút tập trung vàng", "Start the Golden 20")}
-                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link className="button secondary gh-about" to="/gioi-thieu-du-an">
                 {tr("Tìm hiểu dự án nghiên cứu", "About the research project")}

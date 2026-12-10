@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
   BookOpen,
   Clock3,
   Compass,
@@ -66,7 +65,7 @@ export default function RecommendationsSection({
       <div className="rec-header">
         <div>
           <span className="section-kicker">
-            {inEnglish ? "TAILORED TO YOUR PACE" : "ĐỀ XUẤT THEO TIẾN ĐỘ CỦA BẠN"}
+            {inEnglish ? "Tailored to your pace" : "Đề xuất theo tiến độ của bạn"}
           </span>
           <h2>{inEnglish ? "Recommended next steps" : "Gợi ý trọng tâm hôm nay"}</h2>
         </div>
@@ -118,7 +117,6 @@ export default function RecommendationsSection({
                 onClick={() => onSelect(item)}
               >
                 <span>{item.actionLabel}</span>
-                <ArrowRight size={14} aria-hidden="true" />
               </button>
             </div>
           </article>

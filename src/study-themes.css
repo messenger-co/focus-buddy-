@@ -1,10 +1,10 @@
 .app {
-  --study-ink: #284c3e;
-  --study-accent: #38674e;
-  --study-pale: #eff5e7;
-  --study-mid: #d1e2b6;
-  --study-line: #cfdec9;
-  --study-paper: #f8faf4;
+  --study-ink: #1b2440;
+  --study-accent: #3f3a9e;
+  --study-pale: #ecebfa;
+  --study-mid: #d6d3f3;
+  --study-line: #d9dceb;
+  --study-paper: #f3f4f8;
 }
 .app[data-theme="tide"] {
   --study-ink: #244c60;

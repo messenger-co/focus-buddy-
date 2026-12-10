@@ -25,7 +25,7 @@ afterEach(() => {
 describe("Popcorn Brain Detox page", () => {
   it("asks the student to join before anything is saved", () => {
     inRouter(<DetoxPage />);
-    expect(screen.getByRole("heading", { name: "Chiến dịch POPCORN BRAIN DETOX" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Chiến dịch Popcorn Brain Detox" })).toBeTruthy();
     expect(screen.getAllByRole("link", { name: "Tham gia nghiên cứu" })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: /Đăng ký 24 giờ/ })).toBeNull();
   });
@@ -88,7 +88,7 @@ describe("Ba nhà đồng hành page", () => {
     inRouter(<FamilyPage openChat={openChat} />);
     expect(screen.getByText("Không vừa ăn vừa xem điện thoại.")).toBeTruthy();
     expect(screen.getByText("Có sự đồng hành, làm gương và nhắc nhở của cha mẹ.")).toBeTruthy();
-    expect(screen.getByText(/BỚT LƯỚT – TĂNG TẬP TRUNG – SỐNG TRỌN TỪNG KHOẢNH KHẮC!/)).toBeTruthy();
+    expect(screen.getByText(/bớt lướt, tăng tập trung, sống trọn từng khoảnh khắc!/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Gia đình em đã ký bản giấy Quy tắc gia đình số" }));
     expect(readResearch().family.rulesSignedAt).not.toBeNull();

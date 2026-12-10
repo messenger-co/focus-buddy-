@@ -1,5 +1,5 @@
 export const paletteLibrary = [
-  ["meadow", "Đồng cỏ", 143, false],
+  ["meadow", "Đèn bàn", 244, false],
   ["tide", "Thủy triều", 182, false],
   ["dusk", "Chạng vạng", 277, false],
   ["minimal", "Tối giản sáng", 204, false],
@@ -27,42 +27,44 @@ export function isDarkTheme(id: string): boolean {
   return Boolean(paletteLibrary.find((t) => t[0] === id)?.[3]);
 }
 /**
- * The product's own palette: a deep forest green with warm neutral paper,
- * tuned by hand for the default light theme ("meadow") and the default dark
- * theme the dark-mode button switches to ("charcoal"). Other themes from the
- * theme studio are generated below.
+ * The product's own palette, taken from the campaign photos: a night-navy
+ * desk, cool notebook paper with ô-li ruling, and the violet "mực tím" ink
+ * Vietnamese students write with. It is tuned by hand for the default light
+ * theme ("meadow", shown as "Đèn bàn") and the default dark theme the
+ * dark-mode button switches to ("charcoal"). Other themes from the theme
+ * studio are generated below.
  */
 const RESEARCH_LIGHT = {
-  "--study-ink": "hsl(156 38% 15%)",
-  "--study-accent": "hsl(156 44% 24%)",
-  "--study-accent-text": "hsl(156 44% 24%)",
-  "--study-pale": "hsl(150 20% 94%)",
-  "--study-mid": "hsl(150 18% 86%)",
-  "--study-line": "hsl(40 13% 84%)",
-  "--study-paper": "hsl(45 22% 96%)",
-  "--study-card": "hsl(45 33% 99%)",
-  "--panel": "hsl(45 33% 99%)",
-  "--raised": "hsl(42 20% 95%)",
-  "--text": "hsl(155 16% 12%)",
-  "--subtext": "hsl(150 7% 31%)",
-  "--quiet": "hsl(150 6% 38%)",
-  "--highlight": "hsl(156 44% 24%)",
+  "--study-ink": "hsl(225 41% 18%)",
+  "--study-accent": "hsl(243 46% 42%)",
+  "--study-accent-text": "hsl(243 46% 42%)",
+  "--study-pale": "hsl(244 60% 95%)",
+  "--study-mid": "hsl(246 57% 89%)",
+  "--study-line": "hsl(230 31% 89%)",
+  "--study-paper": "hsl(228 26% 96%)",
+  "--study-card": "hsl(0 0% 100%)",
+  "--panel": "hsl(0 0% 100%)",
+  "--raised": "hsl(227 31% 94%)",
+  "--text": "hsl(226 32% 15%)",
+  "--subtext": "hsl(228 17% 35%)",
+  "--quiet": "hsl(228 14% 43%)",
+  "--highlight": "hsl(243 46% 42%)",
 };
 const RESEARCH_DARK = {
-  "--study-ink": "hsl(42 18% 90%)",
-  "--study-accent": "hsl(156 38% 32%)",
-  "--study-accent-text": "hsl(150 36% 74%)",
-  "--study-pale": "hsl(156 14% 15%)",
-  "--study-mid": "hsl(156 14% 21%)",
-  "--study-line": "hsl(150 6% 25%)",
-  "--study-paper": "hsl(150 8% 8%)",
-  "--study-card": "hsl(150 7% 11%)",
-  "--panel": "hsl(150 7% 11%)",
-  "--raised": "hsl(150 6% 14%)",
-  "--text": "hsl(42 18% 92%)",
-  "--subtext": "hsl(40 6% 73%)",
-  "--quiet": "hsl(40 5% 68%)",
-  "--highlight": "hsl(150 36% 74%)",
+  "--study-ink": "hsl(230 32% 93%)",
+  "--study-accent": "hsl(243 52% 56%)",
+  "--study-accent-text": "hsl(244 77% 83%)",
+  "--study-pale": "hsl(230 41% 20%)",
+  "--study-mid": "hsl(231 37% 26%)",
+  "--study-line": "hsl(227 32% 24%)",
+  "--study-paper": "hsl(227 43% 10%)",
+  "--study-card": "hsl(226 40% 14%)",
+  "--panel": "hsl(226 40% 14%)",
+  "--raised": "hsl(227 39% 18%)",
+  "--text": "hsl(229 31% 93%)",
+  "--subtext": "hsl(228 20% 75%)",
+  "--quiet": "hsl(228 17% 67%)",
+  "--highlight": "hsl(244 77% 83%)",
 };
 
 export function palette(id: string, accent: number | null = null) {

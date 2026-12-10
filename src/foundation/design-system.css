@@ -10,8 +10,8 @@
 
 :root {
   --ds-font-sans: "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ds-font-display: "Playfair Display", "Merriweather", Georgia, "Times New Roman", serif;
-  --ds-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-font-display: var(--ds-font-sans);
+  --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ds-forest-deep: #10281e;
   --ds-forest: #174532;
@@ -46,7 +46,7 @@ html[data-font-style="editorial"] {
 
 html[data-font-style="magazine"] {
   --font-body: var(--ds-font-sans);
-  --font-display: "Merriweather", "Playfair Display", Georgia, serif;
+  --font-display: "Merriweather", Georgia, serif;
 }
 
 html[data-font-style="classic"] {
@@ -99,8 +99,6 @@ body {
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--study-accent-text, var(--study-accent));
 }
 
@@ -114,7 +112,8 @@ body {
 .app .pj-score,
 .app .pj-points,
 .app .rh-stat-value {
-  font-family: var(--ds-font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-variant-numeric: tabular-nums;
 }
 
@@ -616,10 +615,10 @@ body {
 }
 
 .app .rh-kicker {
-  font-family: var(--ds-font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.05em;
   color: var(--study-accent-text, var(--study-accent));
 }
 
@@ -779,7 +778,6 @@ body {
 .app .gf-hero-kicker {
   color: var(--ds-gold-bright);
   font-size: 11px;
-  letter-spacing: 0.13em;
   font-weight: 650;
 }
 
@@ -846,7 +844,8 @@ body {
   width: 24px;
   height: 24px;
   border-radius: var(--ds-r-sm);
-  font-family: var(--ds-font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   font-weight: 600;
 }
@@ -953,8 +952,6 @@ body {
 
 .app .gf-zen-type {
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .app .gf-zen h1 {
@@ -1094,7 +1091,8 @@ body {
 
 .app .pj-stage-no {
   border-radius: var(--ds-r-sm);
-  font-family: var(--ds-font-mono);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 

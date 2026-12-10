@@ -27,13 +27,13 @@ export function timeOfDayContext(nowMs: number, english = false): TimeContext {
     return english
       ? {
           period: "morning",
-          eyebrow: "FRESH MORNING START",
+          eyebrow: "Fresh morning start",
           subtitle: "Kick off the day with one focused block before distractions pile up.",
           buddyLine: "Ready to tackle your top priority this morning?",
         }
       : {
           period: "morning",
-          eyebrow: "BUỔI SÁNG TỈNH TÁO",
+          eyebrow: "Buổi sáng tỉnh táo",
           subtitle: "Khởi động ngày mới bằng một phiên tập trung gọn gàng trước khi bận rộn.",
           buddyLine: "Sáng nay mình cùng giải quyết việc quan trọng nhất nhé!",
         };
@@ -42,13 +42,13 @@ export function timeOfDayContext(nowMs: number, english = false): TimeContext {
     return english
       ? {
           period: "afternoon",
-          eyebrow: "AFTERNOON MOMENTUM",
+          eyebrow: "Afternoon momentum",
           subtitle: "Keep a steady rhythm — short focused blocks add up fast.",
           buddyLine: "Steady afternoon pace wins the day. I'm right here with you!",
         }
       : {
           period: "afternoon",
-          eyebrow: "NHỊP HỌC BUỔI CHIỀU",
+          eyebrow: "Nhịp học buổi chiều",
           subtitle: "Giữ nhịp độ đều đặn — từng khối thời gian nhỏ sẽ tạo ra khác biệt lớn.",
           buddyLine: "Buổi chiều giữ nhịp đều là tuyệt nhất, mình ở ngay đây!",
         };
@@ -57,13 +57,13 @@ export function timeOfDayContext(nowMs: number, english = false): TimeContext {
     return english
       ? {
           period: "evening",
-          eyebrow: "EVENING DEEP FOCUS",
+          eyebrow: "Evening deep focus",
           subtitle: "Wrap up today's goal cleanly so you can unwind guilt-free.",
           buddyLine: "One focused sprint tonight and we cross the finish line!",
         }
       : {
           period: "evening",
-          eyebrow: "BUỔI TỐI TẬP TRUNG",
+          eyebrow: "Buổi tối tập trung",
           subtitle: "Hoàn tất nốt mục tiêu hôm nay rồi nghỉ ngơi thật trọn vẹn.",
           buddyLine: "Còn một chặng nhỏ tối nay thôi, cùng về đích nhé!",
         };
@@ -71,13 +71,13 @@ export function timeOfDayContext(nowMs: number, english = false): TimeContext {
   return english
     ? {
         period: "late",
-        eyebrow: "QUIET LATE-NIGHT DESK",
+        eyebrow: "Quiet late-night desk",
         subtitle: "Wrap up one calm session and get a good night's rest.",
         buddyLine: "It's peaceful out here — one short session, then time to rest.",
       }
     : {
         period: "late",
-        eyebrow: "GÓC HỌC ĐÊM YÊN TĨNH",
+        eyebrow: "Góc học đêm yên tĩnh",
         subtitle: "Hoàn thành một phiên ngắn yên tĩnh rồi nhớ nghỉ ngơi sớm giữ sức nhé.",
         buddyLine: "Đêm yên tĩnh lắm, xong phiên ngắn này mình cùng nghỉ nhé.",
       };

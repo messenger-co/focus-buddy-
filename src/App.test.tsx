@@ -83,7 +83,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     // By default only the pages the research needs are in the navigation.
     expect(navHrefs()).toEqual([...RESEARCH_PAGES].sort());
     expect(
-      screen.getByRole("heading", { name: "20 PHÚT TẬP TRUNG VÀNG" }),
+      screen.getByRole("heading", { name: "20 phút tập trung vàng" }),
     ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: /Bắt đầu 20 phút tập trung vàng/ }).getAttribute("href"),

@@ -741,8 +741,6 @@
   color: var(--study-accent-text, var(--study-accent));
   font-size: 12px;
   font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .rh-status {
   display: grid;

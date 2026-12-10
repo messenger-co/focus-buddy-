@@ -140,8 +140,8 @@ export default function SelectionDemo() {
       <p className="pj-sim-badge" role="note">
         <FlaskConical size={14} aria-hidden="true" />
         {tr(
-          "DỮ LIỆU MÔ PHỎNG · không phải học sinh thật. Chạy hoàn toàn trên trình duyệt: không cần mạng, không gọi AI, không lưu gì.",
-          "SIMULATED DATA · not real students. Runs entirely in the browser: no network, no AI call, nothing saved.",
+          "Dữ liệu mô phỏng · không phải học sinh thật. Chạy hoàn toàn trên trình duyệt: không cần mạng, không gọi AI, không lưu gì.",
+          "Simulated data · not real students. Runs entirely in the browser: no network, no AI call, nothing saved.",
         )}
       </p>
       <div className="pj-demo-grid">

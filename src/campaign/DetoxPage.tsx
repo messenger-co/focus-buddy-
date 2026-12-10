@@ -564,9 +564,9 @@ export default function DetoxPage() {
       <header className="research-hero">
         <div>
           <span className="section-kicker">
-            <Leaf size={14} aria-hidden="true" /> {tr("GIẢI PHÁP 1 · CHIẾN DỊCH", "SOLUTION 1 · CAMPAIGN")}
+            <Leaf size={14} aria-hidden="true" /> {tr("Giải pháp 1: chiến dịch", "Solution 1: campaign")}
           </span>
-          <h1>{tr("Chiến dịch POPCORN BRAIN DETOX", "The POPCORN BRAIN DETOX campaign")}</h1>
+          <h1>{tr("Chiến dịch Popcorn Brain Detox", "The Popcorn Brain Detox campaign")}</h1>
           <p>
             {tr(
               "Thanh lọc thói quen số, đánh thức não bộ và kết nối trải nghiệm thực.",
@@ -585,7 +585,7 @@ export default function DetoxPage() {
 
       <section className="card research-section" id="thu-thach-24h" aria-labelledby="detox-title">
         <span className="section-kicker">
-          <Hourglass size={14} aria-hidden="true" /> {tr("HOẠT ĐỘNG 1 · THỬ THÁCH", "ACTIVITY 1 · CHALLENGE")}
+          <Hourglass size={14} aria-hidden="true" /> {tr("Hoạt động 1: thử thách", "Activity 1: challenge")}
         </span>
         <h2 id="detox-title">{tr("Thử thách “24 giờ không Bỏng ngô”", "The “24 hours without popcorn” challenge")}</h2>
         <p className="muted">
@@ -599,7 +599,7 @@ export default function DetoxPage() {
 
       <section className="card research-section" id="doc-sau" aria-labelledby="reading-title">
         <span className="section-kicker">
-          <BookOpen size={14} aria-hidden="true" /> {tr("HOẠT ĐỘNG 2 · POPCORN BRAIN RESET", "ACTIVITY 2 · POPCORN BRAIN RESET")}
+          <BookOpen size={14} aria-hidden="true" /> {tr("Hoạt động 2: Popcorn Brain Reset", "Activity 2: Popcorn Brain Reset")}
         </span>
         <h2 id="reading-title">{tr("Deep Reading Journal · Tắt nhịp sao nhãng, bật chế độ đọc sâu", "Deep Reading Journal · Switch off distraction, switch on deep reading")}</h2>
         <p className="muted">
@@ -613,12 +613,12 @@ export default function DetoxPage() {
 
       <section className="card research-section" aria-labelledby="campaign-more-title">
         <span className="section-kicker">
-          <Megaphone size={14} aria-hidden="true" /> {tr("HOẠT ĐỘNG CÙNG NHÀ TRƯỜNG", "WITH YOUR SCHOOL")}
+          <Megaphone size={14} aria-hidden="true" /> {tr("Hoạt động cùng nhà trường", "With your school")}
         </span>
         <h2 id="campaign-more-title">{tr("Các hoạt động khác của chiến dịch", "More campaign activities")}</h2>
         <div className="campaign-activities">
           <article>
-            <h3>{tr("Fanpage “POPCORN BRAIN RESET”", "The “POPCORN BRAIN RESET” fanpage")}</h3>
+            <h3>{tr("Fanpage “Popcorn Brain Reset”", "The “Popcorn Brain Reset” fanpage")}</h3>
             <p>
               {tr(
                 "Nhóm nghiên cứu lập và quản trị fanpage, đăng kiến thức về Popcorn Brain, cảnh báo tác hại khi lạm dụng thiết bị số, mẹo rèn sự tập trung và sản phẩm sáng tạo của học sinh. Hỏi thầy cô để có đường dẫn fanpage của trường.",
@@ -630,8 +630,8 @@ export default function DetoxPage() {
             <h3>{tr("Bản tin “Popcorn Brain”: thi sáng tác truyện tranh", "“Popcorn Brain” newsletter: comic contest")}</h3>
             <p>
               {tr(
-                "Chủ đề “POPCORN BRAIN – Tắt nhịp sao nhãng, bật tư duy sâu”. Bài tiêu biểu được trưng bày ở thư viện và đăng lên fanpage.",
-                "Theme: “POPCORN BRAIN – Switch off distraction, switch on deep thinking”. The best entries are shown in the library and on the fanpage.",
+                "Chủ đề “Popcorn Brain – Tắt nhịp sao nhãng, bật tư duy sâu”. Bài tiêu biểu được trưng bày ở thư viện và đăng lên fanpage.",
+                "Theme: “Popcorn Brain – Switch off distraction, switch on deep thinking”. The best entries are shown in the library and on the fanpage.",
               )}
             </p>
           </article>

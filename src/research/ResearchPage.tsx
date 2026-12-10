@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight,
   Download,
   FileJson,
   FlaskConical,
@@ -66,8 +65,8 @@ export default function ResearchPage() {
           <span className="section-kicker">
             <FlaskConical size={14} />{" "}
             {tr(
-              "NGHIÊN CỨU POPCORN BRAIN · THCS ĐỒNG GIAO, TÂY SƠN, QUANG TRUNG",
-              "POPCORN BRAIN STUDY · DONG GIAO, TAY SON, QUANG TRUNG SECONDARY",
+              "Nghiên cứu Popcorn Brain tại THCS Đồng Giao, Tây Sơn, Quang Trung",
+              "Popcorn Brain study at Dong Giao, Tay Son and Quang Trung secondary schools",
             )}
           </span>
           <h1>{tr("Hồ sơ nghiên cứu của em", "My research record")}</h1>
@@ -90,7 +89,7 @@ export default function ResearchPage() {
             <p>
               {tr("Mã tham gia ẩn danh", "Anonymous participant code")}: <strong className="research-code">{data.participant}</strong>
               {data.consent.at && (
-                <span className="muted"> · {tr("đồng ý lúc", "agreed on")} {date(data.consent.at)}</span>
+                <span className="muted">, {tr("đồng ý lúc", "agreed on")} {date(data.consent.at)}</span>
               )}
             </p>
             <p className="muted">
@@ -166,7 +165,7 @@ export default function ResearchPage() {
       {data.consent.granted && (
         <section className="card research-section" id="khao-sat">
           <span className="section-kicker">
-            {tr("KHẢO SÁT · TRƯỚC VÀ SAU TÁC ĐỘNG", "SURVEY · BEFORE AND AFTER")}
+            {tr("Khảo sát trước và sau tác động", "Survey before and after")}
           </span>
           <h2>{tr("Phiếu khảo sát Popcorn Brain", "Popcorn Brain survey")}</h2>
           <p className="muted">
@@ -182,7 +181,7 @@ export default function ResearchPage() {
       <section className="card research-section" id="bo-chi-so">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">{tr("GIAI ĐOẠN 1 · ĐÁNH GIÁ", "STAGE 1 · ASSESSMENT")}</span>
+            <span className="section-kicker">{tr("Giai đoạn 1: đánh giá", "Stage 1: assessment")}</span>
             <h2>{tr("Bộ chỉ số Popcorn Brain", "Popcorn Brain index")}</h2>
           </div>
         </div>
@@ -227,14 +226,14 @@ export default function ResearchPage() {
 
       {data.consent.granted && (
         <section className="card research-section" id="nhat-ky">
-          <span className="section-kicker">{tr("GIAI ĐOẠN 1 · NHẬT KÝ", "STAGE 1 · JOURNAL")}</span>
+          <span className="section-kicker">{tr("Giai đoạn 1: nhật ký", "Stage 1: journal")}</span>
           <h2>{tr("Nhật ký Dấu chân số 7 ngày", "7-day Digital Footprint journal")}</h2>
           <Journal7 />
         </section>
       )}
 
       <section className="card research-section">
-        <span className="section-kicker">{tr("GIAI ĐOẠN 3–4 · PHIÊN TẬP TRUNG", "STAGES 3–4 · FOCUS SESSIONS")}</span>
+        <span className="section-kicker">{tr("Giai đoạn 3–4: phiên tập trung", "Stages 3–4: focus sessions")}</span>
         <h2>{tr("Các phiên 20 phút tập trung vàng", "Golden 20-minute sessions")}</h2>
         {data.golden.length ? (
           <div className="dcs-table-wrap" tabIndex={0}>
@@ -275,7 +274,7 @@ export default function ResearchPage() {
       {data.consent.granted && <ActivitySummary data={data} />}
 
       <section className="card research-section">
-        <span className="section-kicker">{tr("GIAI ĐOẠN 5 · THEO DÕI TIẾN BỘ", "STAGE 5 · TRACK PROGRESS")}</span>
+        <span className="section-kicker">{tr("Giai đoạn 5: theo dõi tiến bộ", "Stage 5: track progress")}</span>
         <h2>{tr("Tiến bộ của em", "Your progress")}</h2>
         <p className="muted">
           {tr(
@@ -284,7 +283,7 @@ export default function ResearchPage() {
           )}
         </p>
         <Link className="button secondary" to="/hanh-trinh">
-          {tr("Mở trang Tiến trình", "Open the Progress page")} <ArrowRight size={16} aria-hidden="true" />
+          {tr("Mở trang Tiến trình", "Open the Progress page")}
         </Link>
       </section>
 
@@ -373,7 +372,7 @@ function ActivitySummary({ data }: { data: ResearchData }) {
   const f = data.family;
   return (
     <section className="card research-section">
-      <span className="section-kicker">{tr("GIẢI PHÁP 1 VÀ 4 · HOẠT ĐỘNG", "SOLUTIONS 1 AND 4 · ACTIVITIES")}</span>
+      <span className="section-kicker">{tr("Giải pháp 1 và 4: hoạt động", "Solutions 1 and 4: activities")}</span>
       <h2>{tr("Chiến dịch Detox và Ba nhà đồng hành", "Detox campaign and the three-way partnership")}</h2>
       <ul className="research-activity">
         <li>
@@ -392,8 +391,8 @@ function ActivitySummary({ data }: { data: ResearchData }) {
           <span>
             {reading
               ? tr(
-                  `${reading.sessions} lần đọc · trung bình ${reading.avgMinutes} phút liên tục.`,
-                  `${reading.sessions} sessions · ${reading.avgMinutes} continuous minutes on average.`,
+                  `${reading.sessions} lần đọc, trung bình ${reading.avgMinutes} phút liên tục.`,
+                  `${reading.sessions} sessions, ${reading.avgMinutes} continuous minutes on average.`,
                 )
               : tr("Chưa có phiếu nào.", "No entries yet.")}
           </span>

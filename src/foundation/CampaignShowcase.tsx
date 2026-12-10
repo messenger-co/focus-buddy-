@@ -349,7 +349,7 @@ export function TopCampaignBanner() {
         aria-label={
           inEnglish
             ? "Dong Giao Secondary School Popcorn Brain Reset Banner"
-            : "Biểu ngữ Chiến dịch Popcorn Brain Reset · Trường THCS Đồng Giao"
+            : "Biểu ngữ chiến dịch Popcorn Brain Reset của Trường THCS Đồng Giao"
         }
       >
         <button
@@ -373,8 +373,8 @@ export function TopCampaignBanner() {
           <div className="site-top-banner-copy">
             <span className="site-top-banner-eyebrow">
               {inEnglish
-                ? "DONG GIAO SECONDARY SCHOOL · DIGITAL FOCUS CAMPAIGN"
-                : "TRƯỜNG THCS ĐỒNG GIAO · CHIẾN DỊCH TẬP TRUNG SỐ"}
+                ? "Dong Giao Secondary School digital focus campaign"
+                : "Chiến dịch tập trung số của Trường THCS Đồng Giao"}
             </span>
             <p className="site-top-banner-title">
               {inEnglish
@@ -466,7 +466,7 @@ export default function CampaignShowcase() {
       aria-label={
         inEnglish
           ? "Dong Giao Secondary School Popcorn Brain Reset Campaign"
-          : "Chiến dịch Popcorn Brain Reset · Trường THCS Đồng Giao"
+          : "Chiến dịch Popcorn Brain Reset của Trường THCS Đồng Giao"
       }
     >
       <div className="campaign-editorial-head">
@@ -474,8 +474,8 @@ export default function CampaignShowcase() {
           <span className="section-kicker">
             <Sparkles size={13} aria-hidden="true" />
             {inEnglish
-              ? "DONG GIAO SECONDARY SCHOOL · EDITORIAL FEATURE"
-              : "TRƯỜNG THCS ĐỒNG GIAO · CHUYÊN MỤC CHIẾN DỊCH"}
+              ? "From the Dong Giao Secondary School campaign"
+              : "Chuyên mục chiến dịch, Trường THCS Đồng Giao"}
           </span>
           <h2>
             {inEnglish
@@ -519,7 +519,7 @@ export default function CampaignShowcase() {
             </button>
             <div className="campaign-story-body">
               <span className="campaign-meta-line">
-                {inEnglish ? "Lead Feature · Student Survey" : "Tiêu điểm · Khảo sát học sinh 3 phút"}
+                {inEnglish ? "Student survey" : "Khảo sát học sinh 3 phút"}
               </span>
               <h3>{inEnglish ? survey.titleEn : survey.titleVi}</h3>
               <p>{inEnglish ? survey.captionEn : survey.captionVi}</p>

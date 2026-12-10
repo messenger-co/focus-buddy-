@@ -54,7 +54,7 @@ export default function BuddyGarden({ profile }: { profile: Profile }) {
   return (
     <div className="garden-play">
       <header className="garden-heading">
-        <span><Flower2 size={18}/> TRÒ CHƠI CÙNG BUDDY</span>
+        <span><Flower2 size={18}/> Trò chơi cùng Buddy</span>
         <h1>Vườn hoa lấp lánh</h1>
         <p>Một trò chơi quan sát ngắn trong giờ nghỉ. Tìm 10 bông hoa phát sáng trước khi hết một phút.</p>
       </header>

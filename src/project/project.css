@@ -8,8 +8,12 @@
 .pj-page {
   --pj-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pj-navy: #061226;
-  --pj-ink: #f4f1e8;
-  --pj-gold-soft: #dcbb6c;
+  --pj-ink: #eef0f7;
+  --pj-gold-soft: #f0c46e;
+  /* Labels, chapter numbers and the active chapter use the ink colour, as on
+     every other page; lamp gold stays on the bars and rules that mark the
+     intervention itself. */
+  --gold-text: var(--study-accent-text);
 }
 .pj-sr {
   position: absolute;
@@ -33,8 +37,6 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--quiet);
 }
 .pj-lead {
@@ -230,8 +232,6 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--quiet);
 }
 .pj-rail ol {
@@ -511,8 +511,6 @@
   padding-top: 3px;
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--gold-text);
 }
 .pj-facts dd {
@@ -586,7 +584,6 @@
   display: block;
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--gold-text);
 }
@@ -669,8 +666,6 @@
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--gold-text);
 }
 .pj-solution-main > p {
@@ -711,8 +706,6 @@
   margin-bottom: 10px;
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--quiet);
 }
 .pj-results ul {
@@ -799,7 +792,7 @@
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: lining-nums tabular-nums;
-  color: #fbf8f0;
+  color: #f7f8fc;
 }
 .pj-figure strong svg {
   flex: none;
@@ -868,7 +861,7 @@
 .pj-db-scale {
   height: 40px;
   margin-top: 14px;
-  color: #fbf8f0;
+  color: #f7f8fc;
 }
 .pj-db-scale::before {
   top: 8px;
@@ -932,8 +925,8 @@
   background:
     linear-gradient(90deg, var(--study-paper) 40%, transparent) left / 28px 100% no-repeat local,
     linear-gradient(270deg, var(--study-paper) 40%, transparent) right / 28px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgba(20, 28, 24, 0.16), transparent) left / 12px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgba(20, 28, 24, 0.16), transparent) right / 12px 100% no-repeat scroll;
+    radial-gradient(farthest-side at 0 50%, rgba(20, 28, 51, 0.16), transparent) left / 12px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(20, 28, 51, 0.16), transparent) right / 12px 100% no-repeat scroll;
 }
 @media (min-width: 1101px) {
   .app .pj-tables .pj-caption {
@@ -960,8 +953,6 @@
   background: transparent;
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--quiet);
 }
 .pj-table td:last-child,
@@ -1502,8 +1493,6 @@
 .pj-versions dt {
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--quiet);
 }
 .pj-versions dd {

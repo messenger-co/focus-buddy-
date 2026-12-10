@@ -510,7 +510,7 @@
 .garden-promo:hover{transform:translateY(-2px);box-shadow:0 10px 24px #33492d1a}
 .garden-promo-icon{display:grid;place-items:center;min-width:63px;height:63px;border-radius:18px;background:#ffffffa9;color:var(--study-accent-text,var(--study-accent))}
 .garden-promo>span:nth-child(2){display:grid;gap:5px;flex:1}
-.garden-promo small{font-size:10px;letter-spacing:.9px;font-weight:750;color:var(--study-accent-text,var(--study-accent))}
+.garden-promo small{font-size:10px;font-weight:750;color:var(--study-accent-text,var(--study-accent))}
 .garden-promo strong{font-size:19px}
 .garden-promo em{font-size:12px;font-style:normal;line-height:1.7}
 @media(max-width:480px){.garden-promo{gap:12px;padding:15px}.garden-promo-icon{min-width:50px;height:50px}}
@@ -521,7 +521,7 @@
 .buddy-feature-game:hover{transform:translateY(-3px);box-shadow:0 13px 27px #324d3719}
 .buddy-feature-emoji{display:grid;place-items:center;min-width:75px;height:75px;border-radius:23px;font-size:42px;background:#ffffffa0}
 .buddy-feature-game>div{display:grid;gap:7px}
-.buddy-feature-game small{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--study-accent-text,var(--study-accent))}
+.buddy-feature-game small{font-size:10px;font-weight:800;color:var(--study-accent-text,var(--study-accent))}
 .buddy-feature-game h2{font-size:20px}
 .buddy-feature-game p{font-size:12px;line-height:1.65}
 .buddy-feature-game>div>span{display:flex;align-items:center;gap:7px;color:var(--study-accent-text,var(--study-accent));font-size:12px;font-weight:700}

@@ -44,11 +44,11 @@ describe("project page", () => {
     expect(design.getByText(/N = 1\.338; sau tác động N = 1\.332; theo dõi chuyên sâu n = 360/)).toBeTruthy();
     expect(design.getByText(/Điều 4 Thông tư 84\/2026\/TT-BGDĐT.*Phiếu IVd.*mã hóa ẩn danh/)).toBeTruthy();
     expect(design.getAllByRole("listitem").map((li) => li.querySelector(".pj-date")?.textContent)).toEqual([
-      "Bước 1 · 01/09 – 15/09/2026",
-      "Bước 2 · 16/09 – 30/09/2026",
-      "Bước 3 · 01/10 – 20/11/2026",
-      "Bước 4 · 21/11 – 23/11/2026",
-      "Bước 5 · 24/11 – 25/11/2026",
+      "Bước 1: 01/09 – 15/09/2026",
+      "Bước 2: 16/09 – 30/09/2026",
+      "Bước 3: 01/10 – 20/11/2026",
+      "Bước 4: 21/11 – 23/11/2026",
+      "Bước 5: 24/11 – 25/11/2026",
     ]);
     expect(design.getByRole("link", { name: "Mở phiếu khảo sát" }).getAttribute("href")).toBe("/nghien-cuu#khao-sat");
 
@@ -146,7 +146,7 @@ describe("selection demo", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     render(<SelectionDemo />);
-    expect(screen.getByRole("note").textContent).toMatch(/DỮ LIỆU MÔ PHỎNG/);
+    expect(screen.getByRole("note").textContent).toMatch(/Dữ liệu mô phỏng/);
     fireEvent.click(screen.getByRole("button", { name: "Hồ sơ mô phỏng B" }));
     fireEvent.click(screen.getByText(/Xem yêu cầu sẽ gửi tới AI/));
     expect(fetchSpy).not.toHaveBeenCalled();

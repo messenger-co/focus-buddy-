@@ -700,7 +700,7 @@ export default function Games({
         <>
           <header className="arcade-lobby-heading game-hub-hero">
             <div className="game-hub-hero-copy">
-              <span className="section-kicker">GIẢI LAO THÔNG MINH · RÈN PHẢN XẠ</span>
+              <span className="section-kicker">Giải lao thông minh, rèn phản xạ</span>
               <h1>Trò chơi tập trung</h1>
               <p>
                 Chọn một thử thách ngắn cùng{" "}
@@ -800,7 +800,7 @@ export default function Games({
                     <Flower2 size={31} />
                   </span>
                   <span>
-                    <small>TRÒ CHƠI CÙNG BUDDY · 1 PHÚT</small>
+                    <small>Trò chơi cùng Buddy, 1 phút</small>
                     <strong>Vườn hoa lấp lánh</strong>
                     <em>
                       Tìm 10 bông hoa phát sáng. Một cuộc phiêu lưu nhỏ trong giờ
@@ -820,7 +820,7 @@ export default function Games({
                       <Footprints size={30} strokeWidth={1.75} />
                     </span>
                     <div>
-                      <small>NHẢY · THỬ PHẢN XẠ · CẤP ĐỘ TĂNG DẦN</small>
+                      <small>Nhảy, thử phản xạ, cấp độ tăng dần</small>
                       <h2>Buddy Runner</h2>
                       <p>
                         Trò chơi giống khủng long offline, nhưng chính Buddy của

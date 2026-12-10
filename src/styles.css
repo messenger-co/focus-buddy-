@@ -141,7 +141,6 @@ input:focus {
 .brand small {
   display: block;
   font-family: var(--font-body);
-  letter-spacing: 0.08em;
   font-size: 10.5px;
   color: #9ba59c;
   font-weight: 600;
@@ -149,7 +148,6 @@ input:focus {
 }
 .sidebar-label {
   font-size: 10.5px;
-  letter-spacing: 0.08em;
   font-weight: 600;
   color: #9da69e;
   margin: 0 16px 15px;
@@ -324,7 +322,6 @@ main {
 }
 .eyebrow {
   font-size: 12px;
-  letter-spacing: 0.07em;
   color: #929d8c;
   margin-bottom: 8px;
   font-weight: 600;
@@ -446,7 +443,6 @@ h1 {
 }
 .hero-label {
   font-size: 12px;
-  letter-spacing: 0.07em;
   font-weight: 600;
   display: flex;
   gap: 7px;

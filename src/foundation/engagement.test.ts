@@ -40,7 +40,7 @@ describe("engagement helpers", () => {
     // 16:30 UTC = 23:30 VN (late)
     const late = Date.parse("2026-11-26T16:30:00Z");
     expect(timeOfDayContext(late).period).toBe("late");
-    expect(timeOfDayContext(late, true).eyebrow).toContain("LATE-NIGHT");
+    expect(timeOfDayContext(late, true).eyebrow).toContain("late-night");
   });
 
   it("builds a 21-day study heatmap with 5 intensity levels", () => {

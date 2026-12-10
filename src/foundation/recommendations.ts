@@ -45,7 +45,7 @@ export function buildStudyRecommendations(
       id: "resume-focus",
       category: "focus",
       priority: 100,
-      kicker: en ? "ACTIVE SESSION" : "PHIÊN ĐANG DIỄN RA",
+      kicker: en ? "Active session" : "Phiên đang diễn ra",
       title: en
         ? "Return to your active focus timer"
         : "Quay lại phiên tập trung đang chạy",
@@ -62,7 +62,7 @@ export function buildStudyRecommendations(
       id: "first-focus-block",
       category: "focus",
       priority: ctx.mood === "tired" ? 86 : 98,
-      kicker: en ? "DEEP FOCUS" : "KHỞI ĐỘNG NHỊP HỌC",
+      kicker: en ? "Deep focus" : "Khởi động nhịp học",
       title: en
         ? `Start a ${startMins}-minute distraction-free block`
         : `Mở phiên tập trung ${startMins} phút không xao nhãng`,
@@ -88,7 +88,7 @@ export function buildStudyRecommendations(
       id: "finish-daily-goal",
       category: "focus",
       priority: 95,
-      kicker: en ? "DAILY TARGET" : "HOÀN TẤT MỤC TIÊU NGÀY",
+      kicker: en ? "Daily target" : "Hoàn tất mục tiêu ngày",
       title: en
         ? `${remainingToday} min left to reach your daily goal`
         : `Còn ${remainingToday} phút để chạm mốc hôm nay`,
@@ -108,7 +108,7 @@ export function buildStudyRecommendations(
       id: "goal-met-reset",
       category: "balance",
       priority: 82,
-      kicker: en ? "COGNITIVE RESET" : "NGHỈ NGƠI CÓ CHỦ ĐÍCH",
+      kicker: en ? "Cognitive reset" : "Nghỉ ngơi có chủ đích",
       title: en
         ? "Daily focus goal reached — take a 5-min reset"
         : "Đã đạt mục tiêu ngày — giải lao ngắn 5 phút",
@@ -125,7 +125,7 @@ export function buildStudyRecommendations(
     id: "ambient-audio",
     category: "balance",
     priority: ctx.mood === "tired" ? 96 : ctx.hour >= 20 ? 84 : 74,
-    kicker: en ? "QUIET ENVIRONMENT" : "KHÔNG GIAN ÂM THANH",
+    kicker: en ? "Quiet environment" : "Không gian âm thanh",
     title: en
       ? "Turn on Library ambience to block background noise"
       : "Bật âm thanh thư viện để giảm tiếng ồn xung quanh",
@@ -148,7 +148,7 @@ export function buildStudyRecommendations(
       id: "active-recall-mission",
       category: "practice",
       priority: ctx.todayMinutes >= 15 ? 92 : 85,
-      kicker: en ? "ACTIVE RECALL" : "ÔN LUYỆN CHỦ ĐỘNG",
+      kicker: en ? "Active recall" : "Ôn luyện chủ động",
       title: en
         ? `Complete 1 study exercise (${remainingEx} remaining)`
         : `Giải 1 bài luyện tập (${remainingEx} bài chưa làm)`,
@@ -165,7 +165,7 @@ export function buildStudyRecommendations(
     id: "golden-20min-challenge",
     category: "focus",
     priority: ctx.weekTrend === "down" ? 94 : 79,
-    kicker: en ? "WEEKLY MOMENTUM" : "THỬ THÁCH TẬP TRUNG",
+    kicker: en ? "Weekly momentum" : "Thử thách tập trung",
     title:
       ctx.weekTrend === "down"
         ? en
@@ -191,7 +191,7 @@ export function buildStudyRecommendations(
     id: "ai-study-outline",
     category: "practice",
     priority: 81,
-    kicker: en ? "GUIDED REASONING" : "HỖ TRỢ TƯ DUY",
+    kicker: en ? "Guided reasoning" : "Hỗ trợ tư duy",
     title: en
       ? "Ask AI Tutor to outline a difficult chapter"
       : "Nhờ Trợ lý AI tóm tắt dàn ý hoặc gợi ý bài khó",
@@ -207,7 +207,7 @@ export function buildStudyRecommendations(
     id: "digital-footprint-audit",
     category: "balance",
     priority: ctx.habitsDone < 2 ? 83 : 72,
-    kicker: en ? "DIGITAL SELF-CHECK" : "CHỈ SỐ DẤU CHÂN SỐ",
+    kicker: en ? "Digital self-check" : "Chỉ số dấu chân số",
     title: en
       ? "Review your 5-pillar Popcorn Brain Digital Footprint"
       : "Tự đánh giá 5 tiêu chí Dấu chân số tuần này",

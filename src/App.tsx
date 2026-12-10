@@ -625,7 +625,7 @@ function App() {
         () => buddy.completeFocus(),
         // Points are part of the beta gamified home; say nothing about them otherwise.
         beta.gamifiedHome
-          ? `Đã hoàn thành phiên học · +${studyReward(elapsedMs(active, now))} điểm.`
+          ? `Đã hoàn thành phiên học, +${studyReward(elapsedMs(active, now))} điểm.`
           : "Đã hoàn thành phiên học.",
       );
     }
@@ -739,10 +739,10 @@ function App() {
                   <Sprout size={23} />
                 </span>
                 <span>
-                  Bạn Đồng Hành<small>THCS ĐỒNG GIAO · POPCORN BRAIN RESET</small>
+                  Bạn Đồng Hành<small>THCS Đồng Giao, Popcorn Brain Reset</small>
                 </span>
               </NavLink>
-              <div className="sidebar-label">KHÔNG GIAN HỌC TẬP</div>
+              <div className="sidebar-label">Không gian học tập</div>
               <nav aria-label="Điều hướng di động">
                 {navEntries.map((entry) =>
                   isNavGroup(entry) ? (
@@ -824,7 +824,7 @@ function App() {
                     </span>
                     <span className="masthead-brand-copy">
                       <strong>Focus Buddy</strong>
-                      <small>THCS Đồng Giao · Popcorn Brain Reset</small>
+                      <small>Popcorn Brain Reset, THCS Đồng Giao</small>
                     </span>
                   </NavLink>
                 </div>
@@ -890,7 +890,7 @@ function App() {
                     className={`mode-tag ${buddy.mode === "online" ? "online" : ""}`}
                     title={
                       buddy.cloudConnected || buddy.mode === "online"
-                        ? "Đã kết nối máy chủ Supabase · Nhấn để kiểm tra chi tiết"
+                        ? "Đã kết nối máy chủ Supabase. Nhấn để xem chi tiết."
                         : "Nhấn để kiểm tra kết nối máy chủ Supabase"
                     }
                   >
@@ -1712,11 +1712,11 @@ function GamifiedHome({
                 )}
                 {active
                   ? active.paused_at
-                    ? "PHIÊN HỌC TẠM DỪNG"
-                    : "ĐANG TẬP TRUNG"
+                    ? "Phiên học tạm dừng"
+                    : "Đang tập trung"
                   : rest
-                    ? "GIỜ NGHỈ"
-                    : "PHIÊN HỌC TIẾP THEO"}
+                    ? "Giờ nghỉ"
+                    : "Phiên học tiếp theo"}
               </span>
               <h2>
                 {active
@@ -1825,7 +1825,7 @@ function GamifiedHome({
               <div className="spotlight-copy">
                 <span className="spotlight-kicker">
                   <Zap size={13} aria-hidden="true" />
-                  {inEnglish ? "TODAY'S SPOTLIGHT" : "THỬ THÁCH HÔM NAY"}
+                  {inEnglish ? "TODAY'S SPOTLIGHT" : "Thử thách hôm nay"}
                 </span>
                 <h2>{spotlight.title}</h2>
                 <p>{spotlight.summary}</p>
@@ -1863,7 +1863,7 @@ function GamifiedHome({
           <section className="card missions-card">
             <div className="section-heading">
               <div>
-                <span className="section-kicker">TỪNG BƯỚC NHỎ</span>
+                <span className="section-kicker">Từng bước nhỏ</span>
                 <h2>Nhiệm vụ khởi đầu</h2>
               </div>
               <NavLink className="text-link" to="/nhiem-vu">
@@ -1875,7 +1875,7 @@ function GamifiedHome({
           <section className="daily-thought">
             <span className="quote-mark">“</span>
             <div>
-              <span>MỘT LỜI NHẮN NHỎ</span>
+              <span>Một lời nhắn nhỏ</span>
               <p>{DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length]}</p>
             </div>
             <button
@@ -1938,7 +1938,7 @@ function GamifiedHome({
             </button>
           </section>
           <section id="mood-checkin-card" className="card mood-card">
-            <span className="section-kicker">LẮNG NGHE BẢN THÂN</span>
+            <span className="section-kicker">Lắng nghe bản thân</span>
             <h2>Hôm nay bạn thấy sao?</h2>
             <p>
               {mood
@@ -2046,7 +2046,7 @@ function DailyHabitsCard({ buddy, busy }: { buddy: Buddy; busy: boolean }) {
     >
       <div className="section-heading habits-head">
         <div>
-          <span className="section-kicker">CHĂM SÓC BẢN THÂN</span>
+          <span className="section-kicker">Chăm sóc bản thân</span>
           <h2>Thói quen hôm nay</h2>
         </div>
         <span className={`habits-counter ${allDone ? "complete" : ""}`}>
@@ -2250,19 +2250,19 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
   return (
     <>
       <PageTitle
-        eyebrow="HỌC MỘT ĐIỀU MỚI"
+        eyebrow="Học một điều mới"
         title="Những nhiệm vụ nhỏ, niềm vui lớn"
         description="Khám phá theo nhịp của bạn. Mỗi lần thử đều là một cơ hội để học."
       />
       <div className="campaign-pair-grid">
         <CampaignFigureCard
           assetId="card-what-to-know"
-          eyebrow="HIỂU VỀ NÃO BỎNG NGÔ"
+          eyebrow="Hiểu về não bỏng ngô"
           compact
         />
         <CampaignFigureCard
           assetId="card-reset-guide"
-          eyebrow="CẨM NANG TẬP TRUNG"
+          eyebrow="Cẩm nang tập trung"
           compact
         />
       </div>
@@ -2275,7 +2275,7 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
       </section>
       <div className="section-heading standalone">
         <div>
-          <span className="section-kicker">VỪA HỌC, VỪA KHÁM PHÁ</span>
+          <span className="section-kicker">Vừa học, vừa khám phá</span>
           <h2>Thử thách dành cho bạn</h2>
         </div>
         <span className="muted">
@@ -2507,7 +2507,7 @@ function ProgressPage({
         <section className="card chart-card">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">ĐỀU ĐẶN TỪNG NGÀY</span>
+              <span className="section-kicker">Đều đặn từng ngày</span>
               <h2>7 ngày vừa qua</h2>
             </div>
             <div className="chart-head-meta">
@@ -2589,7 +2589,7 @@ function ProgressPage({
         <section className="card mood-history-card">
           <div className="section-heading">
             <div>
-              <span className="section-kicker">NHỊP CẢM XÚC</span>
+              <span className="section-kicker">Nhịp cảm xúc</span>
               <h2>Điểm danh gần đây</h2>
             </div>
             <span className="muted">{buddy.progress.check_ins.length} ngày</span>

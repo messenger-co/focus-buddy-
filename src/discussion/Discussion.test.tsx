@@ -66,7 +66,7 @@ describe("Discord-style discussion hub with entry profile gate & Groq moderation
     expect(screen.queryByText("Groq AutoMod")).toBeNull();
     expect(screen.queryByText(/KIỂM DUYỆT TỰ ĐỘNG/)).toBeNull();
     expect(screen.queryByText("Minh 8A")).toBeNull();
-    expect(screen.getByText(/HỌC SINH TRỰC TUYẾN — 1/)).toBeTruthy();
+    expect(screen.getByText(/Học sinh trực tuyến \(1\)/)).toBeTruthy();
   });
 
   it("switches channels and allows sending clean study messages", async () => {

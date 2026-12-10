@@ -166,7 +166,6 @@ html[data-font-style="classic"] {
 }
 .app .hero-label {
   font-size: 12px;
-  letter-spacing: 0.07em;
   font-weight: 600;
 }
 .app :is(
@@ -1854,7 +1853,6 @@ html[data-palette="dark"] {
   gap: 5px;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
   color: #b45309;
 }
 .app[data-palette="dark"] .spotlight-kicker {

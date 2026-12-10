@@ -404,7 +404,7 @@ export default function BuddyStudio({
                   <h2>Tùy chỉnh phong cách</h2>
                   <p>Chọn bảng màu và phụ kiện cho nhân vật đồng hành.</p>
                 </div>
-                <h3 className="studio-label">MÀU CHIẾC KHĂN</h3>
+                <h3 className="studio-label">Màu chiếc khăn</h3>
                 <div className="studio-swatches">
                   {COLORS.map((color) => (
                     <button
@@ -420,7 +420,7 @@ export default function BuddyStudio({
                     </button>
                   ))}
                 </div>
-                <h3 className="studio-label">PHỤ KIỆN</h3>
+                <h3 className="studio-label">Phụ kiện</h3>
                 <div className="studio-accessories">
                   {ACCESSORIES.map((item) => (
                     <button

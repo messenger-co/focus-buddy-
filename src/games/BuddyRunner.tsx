@@ -256,7 +256,7 @@ export default function BuddyRunner({ profile }: { profile: Profile }) {
   return (
     <div className="runner-page">
       <header className="runner-header">
-        <span><Footprints size={19}/> BUDDY RUN · TRÒ CHƠI NGOẠI TUYẾN</span>
+        <span><Footprints size={19}/> Buddy Run, trò chơi ngoại tuyến</span>
         <h1>Buddy chạy vượt chướng ngại</h1>
         <p>Lấy cảm hứng từ trò khủng long ngoại tuyến: nhảy qua những gốc cây, đạt mốc điểm để lên cấp. Chơi không cần Internet.</p>
       </header>

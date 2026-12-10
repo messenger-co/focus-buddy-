@@ -1,7 +1,7 @@
 .golden-challenge{max-width:1120px;margin:0 auto;color:var(--study-ink);padding-bottom:36px}
 .golden-header{position:relative;overflow:hidden;padding:34px clamp(20px,4vw,44px);border:1px solid var(--study-line);border-radius:28px;background:linear-gradient(120deg,var(--study-mid),var(--study-pale));margin-bottom:22px}
 .golden-header:after{content:"✦";position:absolute;font-size:140px;right:28px;top:-42px;color:#ffffff40;pointer-events:none}
-.golden-kicker{display:block;font-size:12px;letter-spacing:2px;font-weight:800;color:var(--highlight);margin-bottom:10px}
+.golden-kicker{display:block;font-size:12px;font-weight:800;color:var(--highlight);margin-bottom:10px}
 .golden-header h1{font-size:clamp(27px,4vw,44px);line-height:1.2;letter-spacing:-1px;margin-bottom:10px;position:relative;z-index:1}
 .golden-header p{font-size:14px;position:relative;z-index:1;max-width:720px}
 .golden-intro{display:flex;align-items:flex-start;gap:13px;border-radius:17px;padding:18px;background:var(--panel);border:1px solid var(--study-line);margin-bottom:20px;line-height:1.7;font-size:14px}
@@ -66,7 +66,7 @@
 .golden-principles summary{cursor:pointer;font-weight:700;color:var(--highlight)}
 .golden-principles ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
 .golden-motto{margin:16px 0 0;padding:16px 20px;border-radius:16px;border:1px dashed var(--study-accent);background:var(--panel);font-size:15px;font-weight:700;line-height:1.55;color:var(--study-ink)}
-.golden-motto span{display:block;margin-bottom:4px;font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--highlight)}
+.golden-motto span{display:block;margin-bottom:4px;font-size:11.5px;color:var(--highlight)}
 .golden-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:650px){.golden-plan{flex-wrap:wrap}.golden-plan li{flex:1 1 30%!important}}
 @media(prefers-reduced-motion:reduce){.golden-plan li{transition:none}}

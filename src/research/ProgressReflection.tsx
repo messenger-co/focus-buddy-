@@ -66,7 +66,7 @@ export default function ProgressReflection({ now }: { now: number }) {
           <p>{pair(step.why)}</p>
         </div>
         <Link className="button primary pr-next-action" to={step.to}>
-          {pair(step.action)} <ArrowRight size={16} aria-hidden="true" />
+          {pair(step.action)}
         </Link>
       </section>
 

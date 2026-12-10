@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight,
   BookOpen,
   ClipboardList,
   House,
@@ -29,8 +28,8 @@ function surveyStatus(data: ResearchData) {
   const done = (round: "pre" | "post") => data.surveys.some((s) => s.round === round);
   const mark = (ok: boolean) => (ok ? tr("đã làm", "done") : tr("chưa làm", "not yet"));
   return tr(
-    `Lần 1: ${mark(done("pre"))} · Lần 2: ${mark(done("post"))}`,
-    `Round 1: ${mark(done("pre"))} · Round 2: ${mark(done("post"))}`,
+    `Lần 1: ${mark(done("pre"))}, lần 2: ${mark(done("post"))}`,
+    `Round 1: ${mark(done("pre"))}, round 2: ${mark(done("post"))}`,
   );
 }
 
@@ -208,7 +207,7 @@ export default function ResearchHome({
       <GoldenHomeFeature running={goldenRunning} />
       <HomeFindings />
       <section className="research-section rh-hub" aria-labelledby="rh-title">
-        <span className="section-kicker">{tr("ĐỀ TÀI POPCORN BRAIN", "THE POPCORN BRAIN STUDY")}</span>
+        <span className="section-kicker">{tr("Đề tài Popcorn Brain", "The Popcorn Brain study")}</span>
         <h2 id="rh-title">{tr("Hành trình của em qua bốn giải pháp", "Your path through the four solutions")}</h2>
         {!joined && (
           <div className="research-join" role="note">
@@ -248,7 +247,7 @@ export default function ResearchHome({
                   to={card.to}
                   aria-describedby={`rh-${card.id}-title`}
                 >
-                  {pair(card.action)} <ArrowRight size={14} aria-hidden="true" />
+                  {pair(card.action)}
                 </Link>
               </li>
             );
@@ -262,7 +261,6 @@ export default function ResearchHome({
             <strong>{tr("Chatbot “Cứu trợ tập trung”", "“Focus Rescue” chatbot")}</strong>
             <small>{tr("Lập kế hoạch, chia nhỏ nhiệm vụ học tập", "Plan and break your study tasks into steps")}</small>
           </div>
-          <ArrowRight size={18} aria-hidden="true" />
         </button>
       </section>
       <TopCampaignBanner />

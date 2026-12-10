@@ -36,8 +36,6 @@
   padding-top: 6px;
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--gold-text);
 }
 .pr-next-body h2 {

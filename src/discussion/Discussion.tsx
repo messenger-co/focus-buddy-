@@ -1276,7 +1276,7 @@ export default function Discussion({
             {rightTab === "members" ? (
               <div className="dc-members-pane">
                 <div className="dc-member-group">
-                  <h3>HỌC SINH TRỰC TUYẾN — {studentMembers.length}</h3>
+                  <h3>Học sinh trực tuyến ({studentMembers.length})</h3>
                   {studentMembers.length === 0 ? (
                     <p className="dc-member-empty">
                       Chưa có bạn nào trong phòng. Hãy chọn tên để bắt đầu trao đổi!
@@ -1359,7 +1359,7 @@ export default function Discussion({
                 </div>
 
                 <div className="dc-automod-log">
-                  <h3>NHẬT KÝ KIỂM DUYỆT GẦN ĐÂY</h3>
+                  <h3>Nhật ký kiểm duyệt gần đây</h3>
                   {moderationLog.length === 0 ? (
                     <p className="dc-log-empty">
                       Chưa có lượt kiểm duyệt mới trong phiên này. Thử gửi tin nhắn
@@ -1412,7 +1412,7 @@ export default function Discussion({
         <div className="section-heading">
           <div>
             <span className="section-kicker">
-              CỘNG ĐỒNG HỌC SINH THCS ĐỒNG GIAO
+              Cộng đồng học sinh THCS Đồng Giao
             </span>
             <h2>Lan tỏa thói quen đọc sâu & học tập trung</h2>
           </div>

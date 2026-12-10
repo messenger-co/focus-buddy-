@@ -88,8 +88,8 @@
 
 /* Chart: a table drawn as paired bars. Colours validated for CVD and contrast. */
 .hf-chart {
-  --hf-before: #b8893a;
-  --hf-after: #1d7f55;
+  --hf-before: #c08a2e;
+  --hf-after: #5650c4;
   margin: 0;
   padding: 24px 28px 20px;
   border: 1px solid var(--line);
@@ -97,8 +97,8 @@
   background: var(--panel);
 }
 .app[data-palette="dark"] .hf-chart {
-  --hf-before: #b98c40;
-  --hf-after: #43b386;
+  --hf-before: #c89238;
+  --hf-after: #8f88f0;
 }
 .hf-chart figcaption {
   display: flex;
@@ -231,7 +231,7 @@
 .app .rh-hub .research-join {
   margin-bottom: var(--sp-5, 24px);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--gold, #c9a24a);
+  border-left: 3px solid var(--gold, #e6aa3c);
   border-radius: var(--radius-sm, 4px);
   background: var(--panel);
 }
@@ -257,7 +257,6 @@
 .app .rh-kicker {
   font-size: 12px;
   font-weight: 650;
-  letter-spacing: 0.12em;
   color: var(--gold-text);
 }
 .app .rh-card h3 {

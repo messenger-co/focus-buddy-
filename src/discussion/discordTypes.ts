@@ -67,9 +67,9 @@ export interface ModerationStatusInfo {
 }
 
 export const CHANNEL_CATEGORIES: { id: ChannelCategoryId; label: string }[] = [
-  { id: "general", label: "CHUNG & TỰ HỌC" },
-  { id: "subjects", label: "MÔN HỌC & GỠ BÀI" },
-  { id: "lounge", label: "GIỜ NGHỈ & CỘNG ĐỒNG" },
+  { id: "general", label: "Chung & tự học" },
+  { id: "subjects", label: "Môn học & gỡ bài" },
+  { id: "lounge", label: "Giờ nghỉ & cộng đồng" },
 ];
 
 export const DISCORD_CHANNELS: DiscordChannel[] = [

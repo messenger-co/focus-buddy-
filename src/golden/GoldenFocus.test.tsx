@@ -173,6 +173,6 @@ describe("Golden 20-minute focus", () => {
     });
     writeResearch(withJournal);
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
-    expect(screen.getByText(/Nhật ký 7 ngày: 1 lượt · 100% giải trí/)).toBeTruthy();
+    expect(screen.getByText(/Nhật ký 7 ngày: 1 lượt, 100% giải trí/)).toBeTruthy();
   });
 });
