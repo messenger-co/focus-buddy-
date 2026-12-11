@@ -31,6 +31,7 @@ import { WEIGHTS } from "../golden/select";
 import { TASK_BANK } from "../golden/taskBank";
 import { INSTRUMENT_VERSION, INTERVENTION_VERSION, JOURNAL_VERSION } from "../research/store";
 import ChapterRail from "./ChapterRail";
+import PopcornDemo from "./PopcornDemo";
 import SelectionDemo from "./SelectionDemo";
 import "./project.css";
 
@@ -345,6 +346,7 @@ export default function ProjectPage() {
                 </ol>
               </div>
             </div>
+            <PopcornDemo />
             <div className="pj-baseline">
               <h3 className="pj-label" data-reveal="">
                 Khảo sát đầu vào với 1.338 học sinh, tháng 9/2026

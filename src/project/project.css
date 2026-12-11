@@ -1835,3 +1835,295 @@
     padding: 0 16px;
   }
 }
+
+/* ---------- 20-second illustration: reading while notifications arrive ---------- */
+.pd {
+  display: grid;
+  gap: 14px;
+  max-width: 780px;
+  margin-top: 40px;
+}
+.pd-head h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+.pd-head p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--subtext);
+}
+.pd-frame {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--panel);
+}
+.pd-passage,
+.pd-preview {
+  max-width: 64ch;
+  margin: 0;
+  padding: 28px 28px 72px;
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.pd-idle {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 250px;
+  padding: 24px;
+  text-align: center;
+}
+/* The passage waits, unreadable, until the visitor starts. */
+.pd-preview {
+  position: absolute;
+  inset: 0;
+  filter: blur(5px);
+  opacity: 0.4;
+  text-align: left;
+  pointer-events: none;
+  user-select: none;
+}
+.pd-idle > :not(.pd-preview) {
+  position: relative;
+}
+.pd-idle small {
+  max-width: 44ch;
+  font-size: 13px;
+  color: var(--subtext);
+}
+.pd-start {
+  min-height: 46px;
+  padding-inline: 22px;
+}
+.pd-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Made-up notifications, drawn like a phone's banners. */
+.pd-note {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: min(300px, 80%);
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 12px 28px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.08);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: pd-note-in 340ms var(--ease-out-quint, ease-out) both;
+}
+.pd-note.is-popping {
+  pointer-events: none;
+  animation: pd-note-pop 220ms ease-in forwards;
+}
+.pd-note-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--study-accent) 14%, transparent);
+  color: var(--study-accent-text, var(--study-accent));
+}
+.pd-note-body {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.pd-note-body strong {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pd-note-body span {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--subtext);
+}
+.pd-note-time {
+  align-self: start;
+  font-size: 12px;
+  color: var(--subtext);
+}
+.pd-tl {
+  top: 12px;
+  left: 12px;
+}
+.pd-tr {
+  top: 12px;
+  right: 12px;
+}
+.pd-ml {
+  top: 38%;
+  left: 7%;
+}
+.pd-mr {
+  top: 30%;
+  right: 7%;
+}
+.pd-bl {
+  bottom: 60px;
+  left: 12px;
+}
+.pd-br {
+  bottom: 60px;
+  right: 12px;
+}
+@keyframes pd-note-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+}
+@keyframes pd-note-pop {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+.pd-run-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.pd-progress {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+.pd-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--study-accent);
+  transform-origin: left;
+  animation: pd-progress 20s linear both;
+}
+@keyframes pd-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pd-question,
+.pd-result {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  min-height: 250px;
+  padding: 28px;
+}
+.pd-question > p {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+.pd-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pd-option {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font: inherit;
+  font-weight: 650;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms var(--ease-out-quint, ease-out);
+}
+.pd-option:hover {
+  border-color: var(--study-accent);
+  background: color-mix(in srgb, var(--study-accent) 8%, var(--panel));
+}
+.pd-option:active {
+  transform: scale(0.97);
+}
+.pd-result h4 {
+  margin: 0;
+  font-size: 17px;
+}
+.pd-result p {
+  max-width: 64ch;
+  margin: 0;
+  line-height: 1.65;
+}
+.pd-summary strong {
+  font-variant-numeric: tabular-nums;
+}
+.pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pd-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.pd-question > p:focus,
+.pd-result h4:focus {
+  outline: none;
+}
+@media (max-width: 640px) {
+  .pd-passage,
+  .pd-preview {
+    padding: 20px 18px 76px;
+    font-size: 16px;
+  }
+  .pd-frame,
+  .pd-idle,
+  .pd-question,
+  .pd-result {
+    min-height: 300px;
+  }
+  .pd-question,
+  .pd-result {
+    padding: 22px 18px;
+  }
+  .pd-note {
+    width: min(270px, 86%);
+  }
+  .pd-ml,
+  .pd-mr {
+    top: 36%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-note,
+  .pd-note.is-popping {
+    animation-duration: 1ms;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) :is(.pd-note, .pd-note.is-popping) {
+  animation-duration: 1ms;
+}
