@@ -200,7 +200,7 @@ export default function SelectionDemo() {
           </fieldset>
         </div>
         <div className="pj-demo-output" aria-live="polite">
-          <h4>Kết quả của bộ quy tắc</h4>
+          <h3>Kết quả của bộ quy tắc</h3>
           <ul className="pj-level">
             {level.reasons.map((r) => (
               <li key={r.code}>{r.vi}</li>

@@ -138,11 +138,11 @@ export default function MissionSelector({
       {selected && onLaunch && (
         <div className="f3-mission-launch-bar" role="status">
           <div className="f3-mission-launch-info">
+            <strong>{selected.title}</strong>
             <span className="f3-mission-launch-kicker">
               <Check size={14} aria-hidden="true" />
               Nhiệm vụ sẵn sàng
             </span>
-            <strong>{selected.title}</strong>
           </div>
           <button
             type="button"

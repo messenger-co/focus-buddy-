@@ -487,10 +487,10 @@ export default function CampaignShowcase() {
               <CampaignImage asset={survey} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
             </button>
             <div className="campaign-story-body">
-              <span className="campaign-meta-line">
-                Khảo sát học sinh 3 phút
-              </span>
               <h3>{survey.titleVi}</h3>
+              <span className="campaign-meta-line">
+                Dành cho học sinh, mất khoảng 3 phút
+              </span>
               <p>{survey.captionVi}</p>
               <a
                 href={SURVEY_URL}
@@ -516,10 +516,10 @@ export default function CampaignShowcase() {
                   <CampaignImage asset={guide} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
                 </button>
                 <div className="campaign-subguide-copy">
+                  <h4>{guide.titleVi}</h4>
                   <span className="campaign-meta-line">
                     Cẩm nang học sinh
                   </span>
-                  <h4>{guide.titleVi}</h4>
                 </div>
               </article>
             ))}

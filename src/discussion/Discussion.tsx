@@ -184,15 +184,17 @@ function EntryProfileGate({
     >
       <div className="dc-entry-card">
         <div className="dc-entry-head">
-          <div className="dc-entry-badge">
-            <UserCheck size={16} aria-hidden="true" />
-            <span>THCS Đồng Giao · {onlineCount} trực tuyến</span>
-          </div>
           <h2 id="dc-entry-title">Chọn tên & ảnh đại diện trước khi vào phòng</h2>
           <p>
             Đặt tên hiển thị và biểu tượng riêng để các bạn dễ nhận ra, tránh
             trùng tên hoặc trùng ảnh đại diện trong nhóm thảo luận.
           </p>
+          <div className="dc-entry-badge">
+            <UserCheck size={16} aria-hidden="true" />
+            <span>
+              THCS Đồng Giao, <span className="tabular-nums">{onlineCount}</span> bạn đang trực tuyến
+            </span>
+          </div>
         </div>
 
         <div className="dc-entry-preview">

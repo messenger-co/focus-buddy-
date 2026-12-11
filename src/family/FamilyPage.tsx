@@ -363,7 +363,7 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
         <ToolsRecord data={data} />
         <p className="muted campaign-hint">
           Mỗi ngày trong Nhật ký Dấu chân số, em có thể ghi số phút công cụ hiển thị để so sánh với thời gian em tự ghi.{" "}
-          <Link className="text-link" to="/nghien-cuu">Mở nhật ký</Link>
+          <Link className="inline-link" to="/nghien-cuu">Mở nhật ký</Link>
         </p>
       </section>
 

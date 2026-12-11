@@ -606,3 +606,44 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .button.primary::afte
     display: none;
   }
 }
+
+/* ---------- Touch targets ----------
+   On touch screens each standalone control is at least 44 px tall, so a thumb
+   lands on it without precision. Mouse layouts keep their denser sizing, and
+   links inside sentences keep their line height. */
+@media (pointer: coarse) {
+  .app :is(
+      .filter-tab,
+      .gh-poster-chip,
+      .pj-chip,
+      .pj-solution-link,
+      .campaign-poster-link,
+      .campaign-figure-actions .text-link,
+      .rh-link,
+      .site-footer-mark,
+      .f3-mission-tabs button,
+      .f3-shuffle-btn,
+      .f3-preset-btn,
+      .f3-chime-toggle,
+      .f3-clear-done,
+      .dc-channel-btn,
+      .dc-automod-btn,
+      .dc-category-toggle,
+      .dc-buddy-choice,
+      .dc-tool-btn,
+      select,
+      input[type="range"]
+    ) {
+    min-height: 44px;
+  }
+  .app :is(.campaign-poster-link, .campaign-figure-actions .text-link, .rh-link, .site-footer-mark) {
+    align-items: center;
+  }
+  .app :is(.f3-icon, .f3-fs-btn, .dc-icon-btn, .dc-tool-btn, .footprint-star) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app .f3-swatch::after {
+    inset: -8px;
+  }
+}

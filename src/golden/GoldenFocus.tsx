@@ -820,12 +820,11 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   onChange={(e) => setFlow((f) => ({ ...f, subject: e.target.value }))}
                 />
                 <div className="gf-subject-chips" role="group" aria-label="Gợi ý môn nhanh">
-                  {SUBJECT_PRESETS.map((vi) => {
-                    const label = vi;
+                  {SUBJECT_PRESETS.map((label) => {
                     const activeChip = flow.subject.trim().toLowerCase() === label.toLowerCase();
                     return (
                       <button
-                        key={vi}
+                        key={label}
                         type="button"
                         className={activeChip ? "active" : ""}
                         aria-pressed={activeChip}
