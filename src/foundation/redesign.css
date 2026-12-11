@@ -2075,13 +2075,6 @@
     height: 32px;
     padding: 0 7px;
   }
-  .masthead-tools .topbar-lang {
-    font-size: 12px;
-    padding: 0 8px;
-  }
-  .masthead-tools .topbar-lang svg {
-    display: none;
-  }
   .app .mobile-menu {
     width: 32px;
     height: 32px;

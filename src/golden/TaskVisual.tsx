@@ -6,9 +6,7 @@ export type TaskIdentity = {
   tint: string;
   ink: string;
   tagVi: string;
-  tagEn: string;
   focusVi: string;
-  focusEn: string;
 };
 
 export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
@@ -18,9 +16,7 @@ export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
     tint: "rgba(31, 111, 84, 0.11)",
     ink: "#134e3a",
     tagVi: "Đọc sâu văn bản",
-    tagEn: "Deep reading",
     focusVi: "Giảm đọc lướt, nắm cấu trúc ý chính trên giấy",
-    focusEn: "Slow down skimming and map core ideas on paper",
   },
   "quan-sat": {
     type: "quan-sat",
@@ -28,9 +24,7 @@ export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
     tint: "rgba(29, 95, 138, 0.11)",
     ink: "#154363",
     tagVi: "Quan sát chi tiết",
-    tagEn: "Close observation",
     focusVi: "Giữ ánh nhìn bền bỉ vào sự vật, hình ảnh thực tế",
-    focusEn: "Sustain attention on real objects, figures and patterns",
   },
   "tri-nho": {
     type: "tri-nho",
@@ -38,9 +32,7 @@ export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
     tint: "rgba(107, 70, 163, 0.11)",
     ink: "#4a2e75",
     tagVi: "Ghi nhớ chủ động",
-    tagEn: "Active recall",
     focusVi: "Tự kiểm tra trí nhớ bằng thẻ giấy không phụ thuộc màn hình",
-    focusEn: "Retrieve knowledge on paper without screen prompts",
   },
   "tu-duy": {
     type: "tu-duy",
@@ -48,9 +40,7 @@ export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
     tint: "rgba(180, 105, 20, 0.12)",
     ink: "#7c4509",
     tagVi: "Tư duy & lập luận",
-    tagEn: "Structured reasoning",
     focusVi: "Giải từng bước có lý do, kiên trì với bài khó",
-    focusEn: "Work step by step and persist through harder problems",
   },
   "hoc-thuat": {
     type: "hoc-thuat",
@@ -58,9 +48,7 @@ export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
     tint: "rgba(159, 77, 32, 0.12)",
     ink: "#6d3110",
     tagVi: "Học thuật · Tình huống",
-    tagEn: "Academic scenario",
     focusVi: "Tình huống nghiên cứu có phiếu tiêu chí tự đối chiếu",
-    focusEn: "Research-team scenario paired with a self-check rubric",
   },
 };
 
@@ -152,9 +140,7 @@ export type DeviceDndGuide = {
   label: string;
   shortLabel: string;
   stepsVi: readonly string[];
-  stepsEn: readonly string[];
   tipVi: string;
-  tipEn: string;
 };
 
 export const DEVICE_DND_GUIDES: readonly DeviceDndGuide[] = [
@@ -167,13 +153,7 @@ export const DEVICE_DND_GUIDES: readonly DeviceDndGuide[] = [
       "Chạm vào Tập trung (Focus) → chọn Không làm phiền.",
       "Úp màn hình xuống bàn hoặc để máy sang bàn khác trong 20 phút.",
     ],
-    stepsEn: [
-      "Swipe down from the top-right corner to open Control Centre.",
-      "Tap Focus → select Do Not Disturb.",
-      "Place the screen face down or move the device out of reach for 20 minutes.",
-    ],
     tipVi: "Nếu cần nghe chuông báo hết giờ, hãy đặt hẹn giờ bằng đồng hồ ngoài hoặc bật chế độ Im lặng thay vì chặn toàn bộ âm thanh.",
-    tipEn: "If you want to hear the time-up chime, use a desk clock or leave alarms allowed.",
   },
   {
     id: "android",
@@ -184,13 +164,7 @@ export const DEVICE_DND_GUIDES: readonly DeviceDndGuide[] = [
       "Chạm biểu tượng Không làm phiền (Do Not Disturb) để bật.",
       "Để điện thoại úp xuống hoặc đặt ngoài tầm mắt trước khi bấm bắt đầu.",
     ],
-    stepsEn: [
-      "Swipe down twice from the top of the screen to open Quick Settings.",
-      "Tap Do Not Disturb (exact wording varies slightly by phone brand).",
-      "Put your phone face down or out of sight before pressing start.",
-    ],
     tipVi: "Một số máy Android có thêm Chế độ Tập trung (Digital Wellbeing) giúp tạm ẩn thông báo ứng dụng giải trí.",
-    tipEn: "Most Android phones also offer Focus Mode in Digital Wellbeing to pause distracting apps.",
   },
   {
     id: "windows",
@@ -201,13 +175,7 @@ export const DEVICE_DND_GUIDES: readonly DeviceDndGuide[] = [
       "Bật biểu tượng Không làm phiền (hình chuông gạch chéo) ở góc trên khung thông báo.",
       "Thu nhỏ các thẻ mạng xã hội và đặt vở, bút ngay trước mặt.",
     ],
-    stepsEn: [
-      "Press Win + N to open the Notification Centre in the bottom-right corner.",
-      "Toggle Do not disturb (crossed bell icon) at the top of the panel.",
-      "Close social-media tabs and place your notebook and pen in front of you.",
-    ],
     tipVi: "Em có thể gập nhẹ màn hình hoặc quay máy sang bên khi đang làm bài trên giấy.",
-    tipEn: "You can dim or angle the laptop screen away while working on paper.",
   },
   {
     id: "macos",
@@ -218,13 +186,7 @@ export const DEVICE_DND_GUIDES: readonly DeviceDndGuide[] = [
       "Chọn Tập trung (Focus) → Không làm phiền trong 1 giờ hoặc đến khi tắt.",
       "Đặt điện thoại ở xa bàn học và tập trung hoàn toàn trên giấy.",
     ],
-    stepsEn: [
-      "Click Control Centre in the top-right corner of the menu bar.",
-      "Choose Focus → Do Not Disturb.",
-      "Keep your phone away from the desk and work strictly on paper.",
-    ],
     tipVi: "Nếu dùng chung Apple ID với iPhone, bật Tập trung trên Mac có thể tự đồng bộ sang điện thoại.",
-    tipEn: "If Focus sharing is enabled on your Apple ID, turning it on syncs to iPhone too.",
   },
 ];
 

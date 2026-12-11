@@ -28,81 +28,61 @@ export type BetaFeature = {
   /** Route served only while the feature is on. */
   route?: string;
   vi: string;
-  en: string;
   hintVi: string;
-  hintEn: string;
 };
 
 export const BETA_FEATURES: readonly BetaFeature[] = [
   {
     id: "gamifiedHome",
     vi: "Trang chủ trò chơi hóa",
-    en: "Gamified home page",
     hintVi: "Điểm thưởng, chuỗi ngày, mục tiêu phút học, thói quen, tâm trạng, thử thách hôm nay và bạn đồng hành trên trang chủ.",
-    hintEn: "Points, streaks, minute goals, habits, mood, today's spotlight and the companion on the home page.",
   },
   {
     id: "focusTimer",
     route: "/tap-trung",
     vi: "Giờ tập trung tự do",
-    en: "Free focus timer",
     hintVi: "Đồng hồ Pomodoro, bấm giờ và âm thanh nền, ngoài phiên 20 phút tập trung vàng.",
-    hintEn: "Pomodoro, stopwatch and ambient sound, outside the Golden 20-minute session.",
   },
   {
     id: "missions",
     route: "/nhiem-vu",
     vi: "Nhiệm vụ học tập",
-    en: "Study missions",
     hintVi: "Nhiệm vụ và bài luyện hằng ngày có tính điểm.",
-    hintEn: "Daily missions and exercises that earn points.",
   },
   {
     id: "games",
     route: "/tro-choi",
     vi: "Trò chơi tập trung",
-    en: "Focus games",
     hintVi: "Các trò chơi ngắn rèn chú ý.",
-    hintEn: "Short attention games.",
   },
   {
     id: "music",
     route: "/am-nhac",
     vi: "Góc âm nhạc",
-    en: "Music corner",
     hintVi: "Nhạc nền và danh sách phát cho giờ học.",
-    hintEn: "Background music and playlists for study time.",
   },
   {
     id: "companion",
     route: "/ban-dong-hanh",
     vi: "Xưởng bạn đồng hành",
-    en: "Companion studio",
     hintVi: "Chăm sóc và trang trí người bạn nhỏ.",
-    hintEn: "Look after and dress up your companion.",
   },
   {
     id: "world3d",
     route: "/the-gioi-3d",
     vi: "Phòng học 3D",
-    en: "3D study room",
     hintVi: "Không gian học tập 3D.",
-    hintEn: "A 3D study space.",
   },
   {
     id: "themeStudio",
     route: "/giao-dien",
     vi: "Xưởng giao diện",
-    en: "Theme studio",
     hintVi: "Màu sắc, hình nền và bố cục tùy chỉnh. Nút sáng/tối vẫn luôn có.",
-    hintEn: "Custom colours, backgrounds and layout. The light/dark switch is always available.",
   },
   {
     id: "tutorModes",
     vi: "Các chế độ gia sư AI",
-    en: "AI tutor modes",
     hintVi: "11 chế độ trò chuyện của trợ lý (gia sư, luyện đề, viết…). Khi tắt, Chatbot chỉ giữ việc lập kế hoạch và chia nhỏ nhiệm vụ.",
-    hintEn: "The assistant's 11 chat modes (tutor, practice, writing…). When off, the chatbot only plans and breaks tasks down.",
   },
 ];
 

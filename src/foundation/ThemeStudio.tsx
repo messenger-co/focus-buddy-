@@ -9,7 +9,6 @@ import {
   type FontScale,
   type FontStyle,
 } from "./appearance";
-import { language, switchLanguage } from "./language";
 const widgets = {
   habits: "Thói quen hằng ngày",
   missions: "Nhiệm vụ",
@@ -192,18 +191,6 @@ export default function ThemeStudio({
                   {n}
                 </option>
               ))}
-            </select>
-          </label>
-          <label>
-            Ngôn ngữ giao diện
-            <select
-              value={language}
-              onChange={(e) =>
-                switchLanguage(e.target.value === "en" ? "en" : "vi")
-              }
-            >
-              <option value="vi">Tiếng Việt</option>
-              <option value="en">English</option>
             </select>
           </label>
           <div className="work-settings-footer">

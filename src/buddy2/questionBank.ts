@@ -5,9 +5,7 @@ export type NavActionKind = "navigate" | "start-golden" | "open-research";
 export interface NavDestination {
   route: string;
   labelVi: string;
-  labelEn: string;
   descriptionVi: string;
-  descriptionEn: string;
   kind: NavActionKind;
   keywords: readonly string[];
 }
@@ -24,9 +22,7 @@ export interface ChatbotChallenge {
   number: number;
   id: string;
   title: string;
-  titleEn: string;
   topic: string;
-  topicEn: string;
   durationMin: number;
   scenario: string;
   questions: readonly ChallengeTask[];
@@ -43,11 +39,8 @@ export interface StudyQuestionEntry {
   id: string;
   category: QuestionCategory;
   promptVi: string;
-  promptEn: string;
   shortVi: string;
-  shortEn: string;
   detailedVi: string;
-  detailedEn: string;
   expression: "happy" | "curious" | "relieved" | "normal";
   animation: "pointing" | "curious" | "happy" | "peeking_relieved" | "idle";
   route?: string;
@@ -64,9 +57,7 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/tap-trung-vang",
     labelVi: "20 phút tập trung vàng",
-    labelEn: "20-Min Golden Focus",
     descriptionVi: "Phiên 20 phút đọc, viết, tư duy trên giấy không điện thoại",
-    descriptionEn: "20-minute offline paper reading, writing, and thinking session",
     kind: "start-golden",
     keywords: [
       "tap trung vang",
@@ -81,9 +72,7 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/thu-thach",
     labelVi: "Thử thách 20 phút",
-    labelEn: "20-Min Challenges",
     descriptionVi: "Bộ thử thách tình huống tích hợp 5 nhiệm vụ trong 20 phút",
-    descriptionEn: "Integrated 5-task 20-minute real-world focus challenges",
     kind: "navigate",
     keywords: [
       "thu thach",
@@ -102,9 +91,7 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/popcorn-detox",
     labelVi: "Giải mã Popcorn Brain",
-    labelEn: "Popcorn Brain Detox",
     descriptionVi: "Hiểu cơ chế Não bỏng ngô và lộ trình giảm lướt video ngắn",
-    descriptionEn: "Understand Popcorn Brain and cut short-video scrolling",
     kind: "navigate",
     keywords: [
       "giai ma popcorn brain",
@@ -125,9 +112,7 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/nghien-cuu",
     labelVi: "Hồ sơ & Nhật ký 7 ngày",
-    labelEn: "Research & 7-Day Journal",
     descriptionVi: "Tự đánh giá tập trung, Nhật ký Dấu chân số 7 ngày và biểu đồ",
-    descriptionEn: "Self-assessment, 7-day Digital Footprint journal, and progress",
     kind: "open-research",
     keywords: [
       "nghien cuu",
@@ -146,9 +131,7 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/ba-nha-dong-hanh",
     labelVi: "Ba nhà đồng hành",
-    labelEn: "Family & School Pillars",
     descriptionVi: "Quy ước sử dụng thiết bị số giữa gia đình, nhà trường và học sinh",
-    descriptionEn: "Family, school, and student digital balance agreements",
     kind: "navigate",
     keywords: [
       "ba nha",
@@ -164,9 +147,7 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/gioi-thieu-du-an",
     labelVi: "Giới thiệu dự án",
-    labelEn: "Project Overview",
     descriptionVi: "Mục tiêu, số liệu khảo sát và 3 giải pháp của Focus Buddy",
-    descriptionEn: "Goals, survey data, and the 3 solutions of Focus Buddy",
     kind: "navigate",
     keywords: [
       "gioi thieu",
@@ -180,63 +161,49 @@ export const ASSISTANT_NAV_DESTINATIONS: readonly NavDestination[] = [
   {
     route: "/tap-trung",
     labelVi: "Đồng hồ tập trung",
-    labelEn: "Focus Timer",
     descriptionVi: "Bộ đếm thời gian học tự chọn",
-    descriptionEn: "Custom study focus timer",
     kind: "navigate",
     keywords: ["dong ho", "timer", "pomodoro", "bam gio", "dem nguoc"],
   },
   {
     route: "/am-nhac",
     labelVi: "Nhạc học tập trung",
-    labelEn: "Study Music",
     descriptionVi: "Âm thanh nhẹ giúp giữ nhịp học yên tĩnh",
-    descriptionEn: "Calm ambient sounds for quiet studying",
     kind: "navigate",
     keywords: ["am nhac", "nhac", "music", "tieng mua", "lofi", "ambient"],
   },
   {
     route: "/nhiem-vu",
     labelVi: "Nhiệm vụ học tập",
-    labelEn: "Study Missions",
     descriptionVi: "Danh sách việc cần làm và chia nhỏ bài tập",
-    descriptionEn: "Task checklist and study missions",
     kind: "navigate",
     keywords: ["nhiem vu", "missions", "todo", "danh sach viec", "checklist"],
   },
   {
     route: "/tro-choi",
     labelVi: "Trò chơi rèn tập trung",
-    labelEn: "Focus Games",
     descriptionVi: "Trò chơi nhỏ rèn quan sát và trí nhớ sau giờ học",
-    descriptionEn: "Short observation and memory focus games",
     kind: "navigate",
     keywords: ["tro choi", "game", "games", "choi"],
   },
   {
     route: "/thao-luan",
     labelVi: "Phòng thảo luận",
-    labelEn: "Discussion Room",
     descriptionVi: "Trao đổi cách học cùng bạn bè có kiểm duyệt an toàn",
-    descriptionEn: "Moderated peer study discussion room",
     kind: "navigate",
     keywords: ["thao luan", "phong chat", "cong dong", "discussion", "community"],
   },
   {
     route: "/ban-dong-hanh",
     labelVi: "Tùy chỉnh Buddy",
-    labelEn: "Buddy Studio",
     descriptionVi: "Chọn nhân vật, màu sắc và phụ kiện cho Buddy",
-    descriptionEn: "Customize Buddy species, color, and accessories",
     kind: "navigate",
     keywords: ["ban dong hanh", "tuy chinh buddy", "doi nhan vat", "studio", "avatar"],
   },
   {
     route: "/giao-dien",
     labelVi: "Giao diện & Chế độ tối",
-    labelEn: "Appearance & Dark Mode",
     descriptionVi: "Chỉnh màu nền, cỡ chữ và chế độ giảm chuyển động",
-    descriptionEn: "Adjust theme, dark mode, and reduced motion",
     kind: "navigate",
     keywords: ["giao dien", "che do toi", "dark mode", "theme", "appearance"],
   },
@@ -285,9 +252,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 1,
     id: "hanh-tinh-xanh",
     title: "Thử thách 1: Giải cứu Hành tinh xanh",
-    titleEn: "Challenge 1: Save the Green Planet",
     topic: "Môi trường · KHTN · KHXH · Toán · Kĩ năng sống",
-    topicEn: "Environment · Science · Civic Duty · Math · Life Skills",
     durationMin: 20,
     scenario:
       "Sau giờ ra chơi, sân trường xuất hiện nhiều chai nhựa, túi nilon và vỏ bánh kẹo. Một số vòi nước vẫn đang chảy, trong khi thùng rác chưa được phân loại. Nhóm em được giao nhiệm vụ xây dựng kế hoạch giúp lớp học và nhà trường xanh, sạch, tiết kiệm tài nguyên hơn.",
@@ -357,9 +322,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 2,
     id: "bi-mat-suc-khoe",
     title: "Thử thách 2: Giải mã “Bí mật sức khỏe”",
-    titleEn: "Challenge 2: Decode the Health Secret",
     topic: "Dinh dưỡng · Vận động · Sức khỏe tinh thần",
-    topicEn: "Nutrition · Movement · Mental Wellbeing",
     durationMin: 20,
     scenario:
       "Gần đây, một số học sinh thường xuyên thức khuya, bỏ bữa sáng, dùng điện thoại nhiều giờ và ít vận động nên cảm thấy mệt mỏi, khó tập trung trong giờ học. Em hãy trở thành 'Đại sứ sức khỏe học đường' tìm giải pháp.",
@@ -430,9 +393,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 3,
     id: "hanh-trinh-an-toan",
     title: "Thử thách 3: Giải mã “Hành trình an toàn”",
-    titleEn: "Challenge 3: Decode the Safe Journey",
     topic: "An toàn giao thông · Văn hóa ứng xử · Kĩ năng tự bảo vệ",
-    topicEn: "Traffic Safety · Civic Behavior · Self-Protection",
     durationMin: 20,
     scenario:
       "Trên đường đến trường, một nhóm học sinh đi xe đạp dàn hàng ngang nói chuyện; một bạn vừa đi xe đạp điện vừa dùng điện thoại; ở ngã tư có người băng qua khi đèn chưa cho phép. Em là tuyên truyền viên an toàn giao thông.",
@@ -498,9 +459,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 5,
     id: "an-toan-mang",
     title: "Thử thách 5: Giải mã “Cạm bẫy không gian mạng”",
-    titleEn: "Challenge 5: Decode Cyberspace Traps",
     topic: "An toàn mạng · Bảo vệ thông tin cá nhân · Ứng xử số",
-    topicEn: "Cyber Safety · Personal Privacy · Digital Citizenship",
     durationMin: 20,
     scenario:
       "Buổi tối, em nhận tin nhắn từ tài khoản lạ báo trúng thưởng điện thoại và yêu cầu nhấn link nhập họ tên, SĐT, mật khẩu. Đồng thời, một người tự xưng bạn học hỏi địa chỉ nhà và rủ gặp riêng; vài bạn trong lớp tự ý đăng ảnh người khác.",
@@ -571,9 +530,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 6,
     id: "bat-coc-truc-tuyen",
     title: "Thử thách 6: Giải mã “Cạm bẫy bắt cóc trực tuyến”",
-    titleEn: "Challenge 6: Decode Online Kidnapping Scams",
     topic: "Nhận diện bắt cóc trực tuyến · Phòng tránh thao túng · Tự bảo vệ",
-    topicEn: "Online Kidnapping Scams · Anti-Manipulation · Self-Protection",
     durationMin: 20,
     scenario:
       "Người lạ trên mạng tự xưng công an báo học sinh liên quan đến vụ việc, yêu cầu giữ bí mật với gia đình, chuyển đến chỗ ở riêng, tắt điện thoại và gọi video chứng minh; đồng thời nhắn gia đình đòi tiền chuộc.",
@@ -645,9 +602,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 7,
     id: "phong-chay-chua-chay",
     title: "Thử thách 7: Giải mã “Chủ động phòng cháy – Bình tĩnh thoát hiểm”",
-    titleEn: "Challenge 7: Fire Safety & Calm Escape",
     topic: "Phòng cháy chữa cháy · Thoát nạn · Bảo vệ bản thân",
-    topicEn: "Fire Prevention · Safe Escape · Personal Safety",
     durationMin: 20,
     scenario:
       "Buổi tối ở nhà bất ngờ có khói bốc lên từ ổ cắm điện. Có người định dội nước vào ổ điện, người khác định quay vào phòng lấy tài sản. Em là tuyên truyền viên PCCC hướng dẫn cách xử lí an toàn.",
@@ -718,9 +673,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 8,
     id: "ranh-gioi-an-toan",
     title: "Thử thách 8: Giải mã “Ranh giới an toàn – Bảo vệ chính mình”",
-    titleEn: "Challenge 8: Safe Boundaries & Self-Protection",
     topic: "Phòng chống xâm hại trẻ em · Quyền trẻ em · Kĩ năng tự bảo vệ",
-    topicEn: "Child Protection · Safe Boundaries · Self-Protection",
     durationMin: 20,
     scenario:
       "Một người quen thường nhắn tin đề nghị gửi ảnh riêng tư, hứa tặng quà và dặn giữ bí mật với bố mẹ, thầy cô; khi gặp mặt còn có hành vi khiến học sinh khó chịu. Em là tuyên truyền viên bảo vệ trẻ em.",
@@ -792,9 +745,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 9,
     id: "phong-chong-duoi-nuoc",
     title: "Thử thách 9: Giải mã “Vượt qua vùng nước nguy hiểm”",
-    titleEn: "Challenge 9: Drowning Prevention & Safe Rescue",
     topic: "Phòng chống đuối nước · Kĩ năng tự bảo vệ · Hỗ trợ an toàn",
-    topicEn: "Drowning Prevention · Water Safety · Indirect Rescue",
     durationMin: 20,
     scenario:
       "Chiều hè, nhóm học sinh rủ ra sông tắm. Một bạn bơi ra xa bị đuối sức chới với giữa dòng. Vài bạn hoảng hốt định nhảy xuống cứu, số khác đứng nhìn. Em hướng dẫn cách xử lí an toàn.",
@@ -866,9 +817,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 10,
     id: "noi-khong-voi-ma-tuy",
     title: "Thử thách 10: Giải mã “Lựa chọn thông minh – Nói không với ma túy”",
-    titleEn: "Challenge 10: Smart Choices — Say No to Drugs",
     topic: "Phòng chống ma túy học đường · Bảo vệ sức khỏe · Kĩ năng từ chối",
-    topicEn: "Drug Prevention · Health Protection · Refusal Skills",
     durationMin: 20,
     scenario:
       "Học sinh được rủ thử một loại thuốc lá điện tử chứa chất không rõ nguồn gốc với lời dụ 'chỉ thử một lần, không nghiện đâu', và có người nhờ cầm hộ gói đồ lạ trả tiền. Em là tuyên truyền viên phòng chống ma túy.",
@@ -939,9 +888,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 11,
     id: "khong-bat-nat",
     title: "Thử thách 11: Giải mã “Nói không với bạo lực học đường”",
-    titleEn: "Challenge 11: Say No to School Bullying",
     topic: "Phòng chống bạo lực học đường · Ứng xử văn minh · Giải quyết mâu thuẫn",
-    topicEn: "Anti-Bullying · Respectful Communication · Conflict Resolution",
     durationMin: 20,
     scenario:
       "Trong lớp, một bạn bị đặt biệt danh chế giễu, cô lập; khi xảy ra xô xát có người quay video đăng mạng câu view, còn vài bạn biết nhưng im lặng vì sợ liên lụy. Em thuộc nhóm 'Trường học thân thiện'.",
@@ -1008,9 +955,7 @@ export const CHATBOT_CHALLENGE_BANK: readonly ChatbotChallenge[] = [
     number: 12,
     id: "nao-bong-ngo",
     title: "Thử thách 12: Giải mã “Não bỏng ngô – Lấy lại sự tập trung”",
-    titleEn: "Challenge 12: Decode Popcorn Brain & Reclaim Focus",
     topic: "Popcorn Brain · Thói quen số · Rèn luyện tập trung",
-    topicEn: "Popcorn Brain · Digital Habits · Focus Training",
     durationMin: 20,
     scenario:
       "Minh hay xem video ngắn trên điện thoại. Khi học, Minh chỉ tập trung một lúc lại muốn kiểm tra tin nhắn; đọc văn bản dài dễ chán và nhanh quên. Em thuộc nhóm 'Đánh thức não bộ' giúp Minh cải thiện sự tập trung.",
@@ -1096,11 +1041,8 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "focus-literature",
     category: "subjects",
     promptVi: "Làm sao tập trung khi học Ngữ văn?",
-    promptEn: "How to focus when studying literature?",
     shortVi:
       "Cầm bút chì đọc từng đoạn Văn, gạch 1 chi tiết đắt và ghi 3 gạch đầu dòng ý chính ra giấy, để điện thoại xa bàn nhé.",
-    shortEn:
-      "Read literature with a pencil, underline one key phrase per paragraph, jot a 3-bullet outline on paper, and keep your phone away.",
     detailedVi: [
       "### Cách giữ tập trung khi học Ngữ văn",
       "Văn bản dài dễ làm mắt đọc lướt nếu chỉ nhìn thụ động. Hãy chuyển sang **đọc chủ động trên giấy**:",
@@ -1110,16 +1052,6 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
       "4. **Cắt xao nhãng trong 20 phút:** Bật Không làm phiền, để điện thoại xa tầm tay và đặt mục tiêu xong đúng 1 văn bản hoặc 1 đoạn nghị luận.",
       "",
       "Bạn đang đọc tác phẩm hay chuẩn bị viết bài nghị luận nào? Nhắn tên bài để mình chia bước nhỏ hơn nhé.",
-    ].join("\n"),
-    detailedEn: [
-      "### How to stay focused when studying Literature",
-      "Long texts invite skimming when you only read with your eyes. Switch to **active paper reading**:",
-      "1. **Read with a pencil:** After each paragraph, underline one vivid detail and jot a 3–5 word note in the margin.",
-      "2. **Sketch a 3-bullet outline:** Write *Main idea → 1 quote/evidence → Why it matters* so your brain has a clear target.",
-      "3. **Read tough passages softly aloud:** Hearing the rhythm breaks daydreaming and keeps you anchored to the text.",
-      "4. **Run one 20-minute offline block:** Silence notifications, put your phone in another room, and aim to finish one scene or paragraph.",
-      "",
-      "Which text or essay topic are you working on right now?",
     ].join("\n"),
     expression: "curious",
     animation: "pointing",
@@ -1150,11 +1082,8 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "focus-math",
     category: "subjects",
     promptVi: "Làm sao tập trung và đỡ bí khi học Toán?",
-    promptEn: "How to focus when studying math?",
     shortVi:
       "Chia nháp làm 2 cột Đã biết – Cần tìm, tự thử 5 phút cho 1 bài trước rồi mới kiểm tra lời giải nhé.",
-    shortEn:
-      "Split scratch paper into Given and Find, try one problem solo for 5 minutes, then check only the stuck step.",
     detailedVi: [
       "### Cách tập trung và đỡ bí khi học Toán",
       "1. **Đừng nhìn bài quá lâu mà không viết:** Chia giấy nháp thành 2 cột **Đã biết** và **Cần tìm**, vẽ hình hoặc viết lại giả thiết ngay.",
@@ -1163,15 +1092,6 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
       "4. **Kiểm tra ngược kết quả:** Thay nghiệm hoặc ước lượng độ lớn để luyện thói quen tỉnh táo.",
       "",
       "Bạn đang ôn Đại số hay Hình học? Gửi đề bài nếu muốn mình gợi ý bước đầu nhé.",
-    ].join("\n"),
-    detailedEn: [
-      "### How to stay focused when studying Math",
-      "1. **Start writing immediately:** Split scratch paper into **Given** and **Find**, sketch the diagram, or rewrite the equation.",
-      "2. **One problem, 5 focused minutes:** Attempt one manageable problem without checking answers or your phone.",
-      "3. **Circle the exact stuck step:** Write down what is missing (a formula, sign check, or theorem) instead of giving up.",
-      "4. **Plug your answer back in:** Quick self-checks keep attention sharp and catch small slips.",
-      "",
-      "Are you working on algebra or geometry right now?",
     ].join("\n"),
     expression: "curious",
     animation: "curious",
@@ -1196,24 +1116,14 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "focus-english",
     category: "subjects",
     promptVi: "Cách tập trung học từ vựng và đọc Tiếng Anh?",
-    promptEn: "How to focus when studying English?",
     shortVi:
       "Đọc hết đoạn Tiếng Anh lấy ý chính trước, chỉ gạch tối đa 5 từ mới rồi tự đặt 1 câu ngắn cho mỗi từ nhé.",
-    shortEn:
-      "Read the English passage once for gist, underline at most 5 new words, then write one short sentence per word.",
     detailedVi: [
       "### Cách tập trung học Tiếng Anh hiệu quả",
       "1. **Đọc lấy ý trước, tra từ sau:** Đọc liền một đoạn không dừng tra từng từ để mạch tập trung không bị đứt.",
       "2. **Giới hạn 5 từ mới mỗi phiên:** Gạch tối đa 5 từ quan trọng, đọc to phát âm và tự đặt 1 câu gắn với đời sống của em.",
       "3. **Che nghĩa tự kiểm tra (Active Recall):** Gấp vở lại, nhìn từ tiếng Việt viết lại từ tiếng Anh sau 10 phút.",
       "4. **Tách điện thoại khi học từ:** Dùng giấy nhớ hoặc sổ tay thay vì mở nhiều tab từ điển dễ bị kéo sang mạng xã hội.",
-    ].join("\n"),
-    detailedEn: [
-      "### How to stay focused when studying English",
-      "1. **Read for gist first:** Finish one paragraph before checking a dictionary so you do not break your flow.",
-      "2. **Cap at 5 new words per block:** Say each word aloud and write one personal example sentence on paper.",
-      "3. **Cover and recall:** Hide the definitions and test yourself from memory after 10 minutes.",
-      "4. **Use paper flashcards:** Keeping vocabulary off your phone prevents notification detours.",
     ].join("\n"),
     expression: "happy",
     animation: "curious",
@@ -1236,24 +1146,14 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "focus-science",
     category: "subjects",
     promptVi: "Làm sao nhớ bài Khoa học tự nhiên (Lý, Hóa, Sinh)?",
-    promptEn: "How to focus and remember Science (Physics, Chemistry, Biology)?",
     shortVi:
       "Với mỗi bài KHTN, tóm tắt thành 3 dòng trên giấy: Hiện tượng – Nguyên nhân – 1 ví dụ đời thường rồi gấp sách tự nói lại nhé.",
-    shortEn:
-      "Summarize each science topic on paper in 3 lines: Phenomenon, Cause, and 1 Everyday Example, then explain it closed-book.",
     detailedVi: [
       "### Cách học tập trung môn Khoa học tự nhiên (Lý – Hóa – Sinh)",
       "1. **Khung 3 dòng cho mỗi khái niệm:** Ghi ra giấy: *Hiện tượng là gì? → Vì sao xảy ra? → 1 ví dụ ngoài đời*.",
       "2. **Vẽ sơ đồ nhỏ thay vì chép dài:** Mũi tên nhân quả hoặc hình vẽ đơn giản giúp mắt và tay cùng tham gia.",
       "3. **Tự giảng lại không nhìn sách:** Đóng vở và giải thích lại bằng lời của em trong 60 giây — chỗ nào ngập ngừng là chỗ cần xem lại.",
       "4. **Kiểm tra đơn vị ngay khi làm bài tập:** Ghi rõ đơn vị (m/s, N, mol, °C) để không mất điểm oan.",
-    ].join("\n"),
-    detailedEn: [
-      "### How to focus when studying Science",
-      "1. **Use the 3-line card:** Write *What happens → Why it happens → 1 real-world example* on paper.",
-      "2. **Draw simple cause-and-effect arrows:** Sketching keeps your hands and eyes engaged instead of glazing over.",
-      "3. **Teach it closed-book in 60 seconds:** Where you pause shows the exact gap to review.",
-      "4. **Check units on every calculation:** Labeling units keeps your reasoning grounded.",
     ].join("\n"),
     expression: "curious",
     animation: "curious",
@@ -1279,24 +1179,14 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "focus-history-geo",
     category: "subjects",
     promptVi: "Cách học Lịch sử, Địa lí đỡ chán và không học vẹt?",
-    promptEn: "How to focus when studying History or Geography?",
     shortVi:
       "Vẽ trục thời gian 3–5 mốc theo chuỗi Nguyên nhân → Diễn biến → Kết quả trên giấy, rồi tự che mốc thử nhớ lại nhé.",
-    shortEn:
-      "Sketch a 3–5 point Cause → Event → Result timeline on paper, then cover the dates and test yourself from memory.",
     detailedVi: [
       "### Cách tập trung học Lịch sử & Địa lí không nhàm chán",
       "1. **Biến bài học thành câu chuyện 3 bước:** *Vì sao xảy ra? → Chuyện gì diễn ra? → Kết quả để lại gì?*",
       "2. **Vẽ trục thời gian hoặc sơ đồ vùng trên 1 mặt giấy:** Tối đa 5 mốc/ý chính để não dễ quét lại.",
       "3. **Gắn bản đồ & biểu đồ (với Địa lí):** Tự đặt 1 câu hỏi 'Tại sao vùng này có đặc điểm đó?' thay vì đọc thuộc lòng.",
       "4. **Tự kiểm tra 3 phút cuối:** Gấp sách và kể lại 3 mốc quan trọng nhất bằng lời của em.",
-    ].join("\n"),
-    detailedEn: [
-      "### How to stay focused on History & Geography",
-      "1. **Turn facts into a 3-step story:** *Cause → Turning point → Result*.",
-      "2. **Sketch a 1-page timeline or map:** Limit it to 5 key milestones so your eyes stay engaged.",
-      "3. **Ask one 'why here?' question for Geography:** Connect climate, terrain, and human activity.",
-      "4. **Close the book for 3 minutes:** Recall the 3 biggest takeaways in your own words.",
     ].join("\n"),
     expression: "curious",
     animation: "curious",
@@ -1319,11 +1209,8 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "popcorn-brain-explain",
     category: "focus",
     promptVi: "Não bỏng ngô (Popcorn Brain) là gì? Mình có bị bệnh không?",
-    promptEn: "What is Popcorn Brain? Is it a medical disorder?",
     shortVi:
       "Popcorn Brain chỉ là thuật ngữ mô tả thói quen phân tán chú ý do lướt nội dung nhanh, KHÔNG phải chẩn đoán bệnh lí nhé.",
-    shortEn:
-      "Popcorn Brain describes a fast-scrolling distraction habit, NOT a medical diagnosis—you can retrain focus with small offline habits.",
     detailedVi: [
       "### Não bỏng ngô (Popcorn Brain) là gì?",
       "- **Không phải chẩn đoán bệnh lí:** Đây là thuật ngữ mô tả hiện tượng não quen với nhịp chuyển nhanh của video ngắn, thông báo liên tục nên thấy chán khi đọc sách hoặc học bài yên tĩnh.",
@@ -1331,12 +1218,6 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
       "- **Cách rèn lại sự tập trung:** Giảm lướt vô thức trước giờ học, bật Không làm phiền, để điện thoại xa bàn và luyện mỗi ngày một phiên **20 phút tập trung vàng** trên giấy.",
       "",
       "Bạn muốn xem hướng dẫn chi tiết ở trang **Giải mã Popcorn Brain** hoặc làm **Thử thách số 12** không?",
-    ].join("\n"),
-    detailedEn: [
-      "### What is Popcorn Brain?",
-      "- **Not a medical diagnosis:** It is a descriptive term for attention feeling jumpy after lots of rapid short videos and notifications, making quiet reading feel slow.",
-      "- **Common habit signs:** Restlessness during long reading, frequent urges to check messages, and switching tasks before finishing.",
-      "- **How to retrain it:** Pause short videos before study, place your phone out of reach, and practice one **20-Minute Golden Focus** paper block each day.",
     ].join("\n"),
     expression: "relieved",
     animation: "pointing",
@@ -1351,24 +1232,14 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "cut-short-videos",
     category: "focus",
     promptVi: "Làm sao bỏ thói quen lướt TikTok, Shorts trước khi học?",
-    promptEn: "How do I stop scrolling TikTok or Shorts before studying?",
     shortVi:
       "Đặt điện thoại sang phòng khác và hẹn 5 phút mở vở làm 1 việc thật nhỏ trước khi chạm vào màn hình nhé.",
-    shortEn:
-      "Leave your phone in another room and start one tiny 5-minute desk task before touching any short-video app.",
     detailedVi: [
       "### Cách ngắt cơn lướt video ngắn trước giờ học",
       "1. **Tạo khoảng cách vật lí:** Để điện thoại ngoài tầm tay hoặc ở phòng khác trước khi ngồi vào bàn.",
       "2. **Bật Không làm phiền (DND):** Tắt thông báo mạng xã hội để không bị kéo lại giữa chừng.",
       "3. **Bắt đầu bằng 2 phút cực nhỏ:** Mở đúng trang vở và viết tiêu đề bài — khi đã vào đà, cơn thèm lướt giảm rất nhanh.",
       "4. **Ghi vào Nhật ký Dấu chân số:** Theo dõi 7 ngày giúp bạn tự thấy khung giờ nào mình hay lướt nhất để đổi thói quen.",
-    ].join("\n"),
-    detailedEn: [
-      "### How to stop scrolling short videos before studying",
-      "1. **Add physical friction:** Place your phone in another room before sitting at your desk.",
-      "2. **Enable Do Not Disturb:** Silence social alerts so notifications cannot pull you back.",
-      "3. **Use a 2-minute launch step:** Open your notebook and write the title first—momentum weakens the scrolling urge.",
-      "4. **Log it in the 7-Day Journal:** Spotting your peak scrolling hour makes it much easier to swap habits.",
     ].join("\n"),
     expression: "happy",
     animation: "pointing",
@@ -1383,22 +1254,13 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "beat-procrastination",
     category: "focus",
     promptVi: "Mình bị trì hoãn, ngại mở vở thì bắt đầu từ đâu?",
-    promptEn: "I keep procrastinating—how do I start studying?",
     shortVi:
       "Đừng nghĩ cả bài lớn; dọn bàn 1 phút rồi làm đúng 1 câu hoặc đọc 1 đoạn trong 5 phút thôi nhé.",
-    shortEn:
-      "Shrink the first step: clear your desk for 1 minute and finish just one question or paragraph in 5 minutes.",
     detailedVi: [
       "### Cách vượt trì hoãn trong 3 bước nhỏ",
       "1. **Thu nhỏ mục tiêu xuống 5 phút:** Đừng đặt mục tiêu 'học hết chương'; chỉ đặt mục tiêu *mở vở và làm đúng 1 câu đầu tiên*.",
       "2. **Dọn sạch mặt bàn:** Chỉ giữ lại đúng 1 quyển vở, 1 cây bút và bình nước.",
       "3. **Hết 5 phút tự chọn tiếp:** Thường khi đã qua 5 phút mở đầu, bạn sẽ đủ đà để chạy trọn phiên **20 phút tập trung vàng**.",
-    ].join("\n"),
-    detailedEn: [
-      "### Beat procrastination in 3 tiny steps",
-      "1. **Shrink the start to 5 minutes:** Aim to open your notebook and do just the first question—not the whole chapter.",
-      "2. **Clear your desk:** Leave only one notebook, one pen, and water in front of you.",
-      "3. **Decide after 5 minutes:** Once friction is broken, continuing into a 20-minute focus block feels much lighter.",
     ].join("\n"),
     expression: "relieved",
     animation: "pointing",
@@ -1413,24 +1275,14 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "tired-rest",
     category: "focus",
     promptVi: "Hôm nay mình hơi mệt và buồn ngủ",
-    promptEn: "I feel tired and sleepy while studying",
     shortVi:
       "Nghỉ mắt 5 phút rời màn hình, uống nước rồi thử một bài mức 1 trên giấy nhé.",
-    shortEn:
-      "Rest 5 minutes away from screens, drink water, then try one gentle level-1 paper task.",
     detailedVi: [
       "### Khi cơ thể đang mệt hoặc buồn ngủ",
       "Mệt một chút cũng không sao. Bạn thử thả lỏng vai, uống một ngụm nước và đứng dậy rời màn hình 5 phút nhé.",
       "1. **Đừng lướt điện thoại lúc nghỉ:** Ánh sáng và video nhanh làm mắt càng mỏi hơn.",
       "2. **Rửa mặt hoặc giãn vai 2 phút:** Giúp máu lưu thông và đầu óc tỉnh táo lại.",
       "3. **Chọn một việc thật nhỏ để quay lại:** Dành **5 phút chọn chủ đề** nhẹ nhất (đọc 1 đoạn ngắn hoặc làm 1 bài mức 1 trên giấy), rồi nghỉ sớm nếu đã khuya.",
-    ].join("\n"),
-    detailedEn: [
-      "### When you feel tired or sleepy",
-      "It is okay to feel tired. Relax your shoulders, drink some water, and step away from screens for 5 minutes.",
-      "1. **Avoid scrolling during your break:** Fast videos drain attention even more.",
-      "2. **Stretch or wash your face for 2 minutes:** Gentle movement resets alertness.",
-      "3. **Pick one tiny step when ready:** Try a light level-1 paper task, or sleep early if it is late.",
     ].join("\n"),
     expression: "relieved",
     animation: "peeking_relieved",
@@ -1445,11 +1297,8 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     id: "exam-plan",
     category: "focus",
     promptVi: "Lập kế hoạch ôn kiểm tra 30 phút thế nào cho hiệu quả?",
-    promptEn: "How do I plan a focused 30-minute exam review?",
     shortVi:
       "Chia 30 phút: 5 phút chốt 1 phần yếu, 20 phút tự làm bài trên giấy không điện thoại, 5 phút tự đối chiếu lỗi sai nhé.",
-    shortEn:
-      "Split 30 minutes: 5 min to pick your weakest topic, 20 min closed-book paper practice, and 5 min to check mistakes.",
     detailedVi: [
       "### Kế hoạch ôn kiểm tra 30 phút không bị ngợp",
       "- **5 phút đầu:** Xem mục lục và khoanh đúng **1 phần mình yếu nhất** (không ôm tất cả).",
@@ -1457,14 +1306,6 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
       "- **5 phút cuối:** Mở sách đối chiếu, tô đậm chỗ sai để lần sau tránh lặp lại rồi đứng dậy nghỉ mắt.",
       "",
       "Bạn sắp kiểm tra môn gì và còn mấy ngày? Nhắn mình để chia lịch cụ thể nhé.",
-    ].join("\n"),
-    detailedEn: [
-      "### A calm 30-minute exam review plan",
-      "- **First 5 min:** Pick just **one weak section** instead of trying to review everything.",
-      "- **Middle 20 min (Golden Focus):** Put your phone away and practice 3–5 closed-book questions on paper.",
-      "- **Last 5 min:** Check answers, mark the mistakes to fix next time, then stand up for a break.",
-      "",
-      "Which subject is your upcoming test for?",
     ].join("\n"),
     expression: "happy",
     animation: "pointing",
@@ -1482,9 +1323,7 @@ export interface QuestionBankChip {
   id: string;
   category: QuestionCategory;
   labelVi: string;
-  labelEn: string;
   promptVi: string;
-  promptEn: string;
   route?: string;
 }
 
@@ -1494,128 +1333,98 @@ export const CURATED_QUESTION_BANK_CHIPS: readonly QuestionBankChip[] = [
     id: "q-lit",
     category: "subjects",
     labelVi: "Tập trung học Ngữ văn",
-    labelEn: "Focus on Literature",
     promptVi: "Làm sao tập trung khi học Ngữ văn?",
-    promptEn: "How to focus when studying literature?",
   },
   {
     id: "q-math",
     category: "subjects",
     labelVi: "Gỡ bí & tập trung Toán",
-    labelEn: "Focus on Math",
     promptVi: "Làm sao tập trung và đỡ bí khi học Toán?",
-    promptEn: "How to focus when studying math?",
   },
   {
     id: "q-eng",
     category: "subjects",
     labelVi: "Học từ vựng Tiếng Anh",
-    labelEn: "Focus on English",
     promptVi: "Cách tập trung học từ vựng và đọc Tiếng Anh?",
-    promptEn: "How to focus when studying English?",
   },
   {
     id: "q-sci",
     category: "subjects",
     labelVi: "Nhớ bài KHTN (Lý–Hóa–Sinh)",
-    labelEn: "Remember Science",
     promptVi: "Làm sao nhớ bài Khoa học tự nhiên (Lý, Hóa, Sinh)?",
-    promptEn: "How to focus and remember Science (Physics, Chemistry, Biology)?",
   },
   {
     id: "q-hist",
     category: "subjects",
     labelVi: "Học Sử–Địa không học vẹt",
-    labelEn: "Study History & Geo",
     promptVi: "Cách học Lịch sử, Địa lí đỡ chán và không học vẹt?",
-    promptEn: "How to focus when studying History or Geography?",
   },
   // Focus & Popcorn Brain
   {
     id: "q-popcorn",
     category: "focus",
     labelVi: "Não bỏng ngô là gì?",
-    labelEn: "What is Popcorn Brain?",
     promptVi: "Não bỏng ngô (Popcorn Brain) là gì? Mình có bị bệnh không?",
-    promptEn: "What is Popcorn Brain? Is it a medical disorder?",
   },
   {
     id: "q-scroll",
     category: "focus",
     labelVi: "Cắt cơn lướt video ngắn",
-    labelEn: "Stop short-video scrolling",
     promptVi: "Làm sao bỏ thói quen lướt TikTok, Shorts trước khi học?",
-    promptEn: "How do I stop scrolling TikTok or Shorts before studying?",
   },
   {
     id: "q-proc",
     category: "focus",
     labelVi: "Vượt trì hoãn mở vở",
-    labelEn: "Beat procrastination",
     promptVi: "Mình bị trì hoãn, ngại mở vở thì bắt đầu từ đâu?",
-    promptEn: "I keep procrastinating—how do I start studying?",
   },
   {
     id: "q-exam",
     category: "focus",
     labelVi: "Kế hoạch ôn thi 30 phút",
-    labelEn: "30-min exam plan",
     promptVi: "Lập kế hoạch ôn kiểm tra 30 phút thế nào cho hiệu quả?",
-    promptEn: "How do I plan a focused 30-minute exam review?",
   },
   // Integrated 20-Minute Challenges from CAU_HOI_CHATBOT
   ...CHATBOT_CHALLENGE_BANK.map((c) => ({
     id: `q-ch-${c.number}`,
     category: "challenges" as const,
     labelVi: `Thử thách ${c.number}: ${c.title.replace(/^Thử thách \d+:\s*/, "")}`,
-    labelEn: c.titleEn,
     promptVi: `Cho mình làm ${c.title}`,
-    promptEn: `Give me ${c.titleEn} (${c.title})`,
   })),
   // Direct app navigation options
   {
     id: "q-nav-golden",
     category: "navigate",
     labelVi: "Mở 20 phút tập trung vàng",
-    labelEn: "Open 20-Min Golden Focus",
     promptVi: "Mở giúp mình trang 20 phút tập trung vàng",
-    promptEn: "Take me to 20-Minute Golden Focus",
     route: "/tap-trung-vang",
   },
   {
     id: "q-nav-challenges",
     category: "navigate",
     labelVi: "Mở Thử thách 20 phút",
-    labelEn: "Open 20-Min Challenges",
     promptVi: "Mở giúp mình trang Thử thách 20 phút",
-    promptEn: "Open the 20-Minute Challenges page",
     route: "/thu-thach",
   },
   {
     id: "q-nav-detox",
     category: "navigate",
     labelVi: "Mở Giải mã Popcorn Brain",
-    labelEn: "Open Popcorn Brain Detox",
     promptVi: "Mở giúp mình trang Giải mã Popcorn Brain",
-    promptEn: "Take me to Popcorn Brain Detox",
     route: "/popcorn-detox",
   },
   {
     id: "q-nav-research",
     category: "navigate",
     labelVi: "Mở Hồ sơ & Nhật ký 7 ngày",
-    labelEn: "Open Research & Journal",
     promptVi: "Mở giúp mình Hồ sơ nghiên cứu và Nhật ký 7 ngày",
-    promptEn: "Open my Research Profile and 7-Day Journal",
     route: "/nghien-cuu",
   },
   {
     id: "q-nav-family",
     category: "navigate",
     labelVi: "Mở Ba nhà đồng hành",
-    labelEn: "Open Family & School",
     promptVi: "Mở giúp mình trang Ba nhà đồng hành",
-    promptEn: "Open the Three Pillars Family page",
     route: "/ba-nha-dong-hanh",
   },
 ];
@@ -1632,7 +1441,6 @@ export interface NavigationMatch {
 /** Detects explicit requests to jump to a Focus Buddy page/feature. */
 export function detectDirectNavigationIntent(
   question: string,
-  english: boolean,
   currentPath?: string,
 ): NavigationMatch | null {
   const norm = normalizeSearchText(question);
@@ -1660,29 +1468,21 @@ export function detectDirectNavigationIntent(
   if (!hasVerb && best.score < 3) return null;
 
   const dest = best.dest;
-  const label = english ? dest.labelEn : dest.labelVi;
-  const desc = english ? dest.descriptionEn : dest.descriptionVi;
+  const label = dest.labelVi;
+  const desc = dest.descriptionVi;
 
   if (currentPath && currentPath === dest.route) {
     return {
       destination: dest,
-      shortMessage: english
-        ? `You're already on ${label}! Pick a step right on this screen to begin.`
-        : `Bạn đang ở ngay trang ${label} rồi! Chọn bước đầu tiên trên màn hình nhé.`,
-      detailedMessage: english
-        ? `You are already on **${label}** (${desc}). Pick any step on this page, or ask me to walk you through it.`
-        : `Bạn đang ở ngay trang **${label}** (${desc}). Bạn có thể bắt đầu ngay trên màn hình hoặc hỏi mình hướng dẫn từng bước nhé.`,
+      shortMessage: `Bạn đang ở ngay trang ${label} rồi! Chọn bước đầu tiên trên màn hình nhé.`,
+      detailedMessage: `Bạn đang ở ngay trang **${label}** (${desc}). Bạn có thể bắt đầu ngay trên màn hình hoặc hỏi mình hướng dẫn từng bước nhé.`,
     };
   }
 
   return {
     destination: dest,
-    shortMessage: english
-      ? `Here is ${label}—tap the button below to jump straight there!`
-      : `Mình mở lối tắt tới ${label} cho bạn ngay bên dưới nhé!`,
-    detailedMessage: english
-      ? `**${label}** — ${desc}.\n\nTap the navigation button below to go straight there.`
-      : `**${label}** — ${desc}.\n\nBấm nút điều hướng ngay bên dưới để chuyển tới trang này nhé.`,
+    shortMessage: `Mình mở lối tắt tới ${label} cho bạn ngay bên dưới nhé!`,
+    detailedMessage: `**${label}** — ${desc}.\n\nBấm nút điều hướng ngay bên dưới để chuyển tới trang này nhé.`,
   };
 }
 
@@ -1740,12 +1540,9 @@ export function matchChallengeBank(question: string): ChallengeMatch | null {
 export function formatChallengeMarkdown(
   challenge: ChatbotChallenge,
   wantsRubric: boolean,
-  english: boolean,
 ): string {
   if (wantsRubric) {
-    const header = english
-      ? `### Answer Key & Rubric — ${challenge.titleEn} (${challenge.title})`
-      : `### Đáp án & Thang điểm — ${challenge.title}`;
+    const header = `### Đáp án & Thang điểm — ${challenge.title}`;
     const items = challenge.questions
       .map(
         (q) =>
@@ -1756,14 +1553,12 @@ export function formatChallengeMarkdown(
       header,
       items,
       "",
-      `**${english ? "Follow-up prompt" : "Câu hỏi nâng cao / tự đánh giá"}:** ${challenge.followUp}`,
-      `**${english ? "Key takeaway" : "Thông điệp ghi nhớ"}:** ${challenge.takeaway}`,
+      `**Câu hỏi nâng cao / tự đánh giá:** ${challenge.followUp}`,
+      `**Thông điệp ghi nhớ:** ${challenge.takeaway}`,
     ].join("\n");
   }
 
-  const header = english
-    ? `### ${challenge.titleEn} (${challenge.durationMin} min)\n*Topic:* ${challenge.topicEn}`
-    : `### ${challenge.title} (${challenge.durationMin} phút)\n*Chủ đề:* ${challenge.topic}`;
+  const header = `### ${challenge.title} (${challenge.durationMin} phút)\n*Chủ đề:* ${challenge.topic}`;
 
   const tasks = challenge.questions
     .map((q) => `${q.number}. **${q.area}:** ${q.prompt}`)
@@ -1774,23 +1569,20 @@ export function formatChallengeMarkdown(
   return [
     header,
     "",
-    `**${english ? "Scenario" : "Tình huống"}:** ${challenge.scenario}`,
+    `**Tình huống:** ${challenge.scenario}`,
     "",
-    `**${english ? "5 Tasks" : "5 nhiệm vụ thử thách"}:**`,
+    `**5 nhiệm vụ thử thách:**`,
     tasks,
     "",
-    `**${english ? "Time plan" : "Phân bổ 20 phút"}:** ${timing}`,
+    `**Phân bổ 20 phút:** ${timing}`,
     "",
-    english
-      ? `Work offline on paper for 20 minutes, then type **"answer key challenge ${challenge.number}"** or send your answers for feedback!`
-      : `Hãy làm độc lập trên giấy trong 20 phút, rồi gửi câu trả lời hoặc nhắn **"đáp án thử thách ${challenge.number}"** để tự đối chiếu nhé!`,
+    `Hãy làm độc lập trên giấy trong 20 phút, rồi gửi câu trả lời hoặc nhắn **"đáp án thử thách ${challenge.number}"** để tự đối chiếu nhé!`,
   ].join("\n");
 }
 
 /** Matches a curated study/subject/focus entry with strict relevance scoring. */
 export function matchStudyQuestion(
   question: string,
-  english: boolean,
   currentPath?: string,
 ): {
   entry: StudyQuestionEntry;
@@ -1832,11 +1624,11 @@ export function matchStudyQuestion(
 
   return {
     entry,
-    shortMessage: english ? entry.shortEn : entry.shortVi,
-    detailedMessage: english ? entry.detailedEn : entry.detailedVi,
+    shortMessage: entry.shortVi,
+    detailedMessage: entry.detailedVi,
     route,
     actionKind: route ? entry.actionKind ?? "navigate" : undefined,
-    actionLabel: route ? (english ? entry.actionLabelEn : entry.actionLabelVi) : undefined,
+    actionLabel: route ? (entry.actionLabelVi) : undefined,
   };
 }
 
@@ -1849,20 +1641,10 @@ export function matchStudyQuestion(
  * hoạt – Tự tập trung": asking for a task before the 20 minutes and bringing
  * the report back after them. These are fixed text, not AI feedback.
  */
-export function sessionRoutineReply(question: string, english: boolean): string | null {
+export function sessionRoutineReply(question: string): string | null {
   const text = normalizeSearchText(question);
   if (text.startsWith("bao cao phien 20 phut") || text.startsWith("my 20-minute session report")) {
-    return english
-      ? [
-          "### Thanks for your report",
-          "The AI assistant is offline, so this is not AI feedback and your answers were not checked.",
-          "1. **Check yourself:** compare your answers with the book or the task's checklist.",
-          "2. **Save it:** fill in the self-check step on **20-Minute Golden Focus** to save the result on this device and see your progress across sessions.",
-          "3. **Next session:** if you got distracted, put your phone further away before you start.",
-          "",
-          "Only you know how focused you were: this report is your own self-assessment.",
-        ].join("\n")
-      : [
+    return [
           "### Cảm ơn bạn đã báo cáo",
           "Trợ lý AI đang ngoại tuyến nên đây chưa phải nhận xét của AI và bài làm chưa được kiểm tra.",
           "1. **Tự đối chiếu:** so câu trả lời với sách hoặc phần tự kiểm tra của nhiệm vụ.",
@@ -1873,15 +1655,7 @@ export function sessionRoutineReply(question: string, english: boolean): string 
         ].join("\n");
   }
   if (text.includes("giao cho minh mot nhiem vu 20 phut") || text.includes("give me a 20-minute task")) {
-    return english
-      ? [
-          "### Disconnect first, then focus",
-          "1. **Get a task:** open **20-Minute Golden Focus**, it suggests a paper task that fits your energy.",
-          "2. **Disconnect:** notifications off, Do Not Disturb on, phone out of sight, books and paper ready.",
-          "3. **Focus for 20 minutes:** work on paper without looking at the screen.",
-          "4. **Come back:** when time is up, tell me what you finished and whether you got distracted.",
-        ].join("\n")
-      : [
+    return [
           "### Ngắt nhiễu trước, rồi tự tập trung",
           "1. **Nhận nhiệm vụ:** mở trang **20 phút tập trung vàng**, trang sẽ gợi ý nhiệm vụ làm trên giấy hợp với sức của bạn.",
           "2. **Ngắt nhiễu:** tắt thông báo, bật Không làm phiền, đặt điện thoại ngoài tầm nhìn, chuẩn bị sẵn sách vở.",
@@ -1894,10 +1668,9 @@ export function sessionRoutineReply(question: string, english: boolean): string 
 
 export function buildGroundedAssistantReply(
   question: string,
-  english: boolean,
   currentPath?: string,
 ): { content: string; actions: NavDestination[] } {
-  const nav = detectDirectNavigationIntent(question, english, currentPath);
+  const nav = detectDirectNavigationIntent(question, currentPath);
   if (nav) {
     const actions =
       currentPath !== nav.destination.route ? [nav.destination] : [];
@@ -1912,12 +1685,12 @@ export function buildGroundedAssistantReply(
     if (chalDest && currentPath !== chalDest.route) actions.push(chalDest);
     if (goldenDest && currentPath !== goldenDest.route) actions.push(goldenDest);
     return {
-      content: formatChallengeMarkdown(ch.challenge, ch.wantsRubric, english),
+      content: formatChallengeMarkdown(ch.challenge, ch.wantsRubric),
       actions,
     };
   }
 
-  const routine = sessionRoutineReply(question, english);
+  const routine = sessionRoutineReply(question);
   if (routine) {
     const golden = findNavDestination("/tap-trung-vang");
     return {
@@ -1926,7 +1699,7 @@ export function buildGroundedAssistantReply(
     };
   }
 
-  const study = matchStudyQuestion(question, english, currentPath);
+  const study = matchStudyQuestion(question, currentPath);
   if (study) {
     const actions: NavDestination[] = [];
     if (study.route) {
@@ -1942,19 +1715,6 @@ export function buildGroundedAssistantReply(
   const golden = findNavDestination("/tap-trung-vang");
   if (golden && currentPath !== golden.route) actions.push(golden);
 
-  if (english) {
-    return {
-      content: [
-        `### Let's tackle: "${clean}"`,
-        "1. **Pin down one concrete goal:** Write the exact section, page, or question you want to finish in the next 15–20 minutes.",
-        "2. **Use paper and pen first:** Jot down 3 key ideas or what you already know before looking up answers.",
-        "3. **Remove phone triggers:** Turn on Do Not Disturb and place your phone out of reach while working.",
-        "",
-        "You can also pick a subject strategy, a **20-Minute Integrated Challenge**, or a quick navigation shortcut from the **Question Bank** above.",
-      ].join("\n"),
-      actions,
-    };
-  }
 
   return {
     content: [
@@ -1985,7 +1745,6 @@ export function stripNavMarkers(text: string): string {
 export function extractSafeNavActions(
   question: string,
   replyText: string,
-  english: boolean,
   currentPath?: string,
 ): NavDestination[] {
   const seen = new Set<string>();
@@ -2002,7 +1761,7 @@ export function extractSafeNavActions(
     pushRoute(match[1]);
   }
 
-  const direct = detectDirectNavigationIntent(question, english, currentPath);
+  const direct = detectDirectNavigationIntent(question, currentPath);
   if (direct) pushRoute(direct.destination.route);
 
   const ch = matchChallengeBank(question);
@@ -2011,7 +1770,7 @@ export function extractSafeNavActions(
     pushRoute("/tap-trung-vang");
   }
 
-  const study = matchStudyQuestion(question, english, currentPath);
+  const study = matchStudyQuestion(question, currentPath);
   if (study?.route) pushRoute(study.route);
 
   // Also check if the AI reply explicitly named a core Focus Buddy tool.

@@ -164,79 +164,73 @@ export function appendContextEvent(
 export interface RouteMeta {
   route: string;
   labelVi: string;
-  labelEn: string;
 }
 
 export function describeRoute(pathname: string): RouteMeta {
   if (pathname === "/" || pathname === "") {
-    return { route: "/", labelVi: "Góc của bạn", labelEn: "Home Dashboard" };
+    return { route: "/", labelVi: "Góc của bạn" };
   }
   if (pathname.startsWith("/tap-trung-vang")) {
     return {
       route: "/tap-trung-vang",
       labelVi: "20 phút tập trung vàng",
-      labelEn: "20-Minute Golden Focus",
     };
   }
   if (pathname.startsWith("/tap-trung")) {
-    return { route: "/tap-trung", labelVi: "Giờ tập trung", labelEn: "Focus Timer" };
+    return { route: "/tap-trung", labelVi: "Giờ tập trung" };
   }
   if (pathname.startsWith("/nhiem-vu")) {
-    return { route: "/nhiem-vu", labelVi: "Nhiệm vụ học tập", labelEn: "Study Missions" };
+    return { route: "/nhiem-vu", labelVi: "Nhiệm vụ học tập" };
   }
   if (pathname.startsWith("/thu-thach")) {
     return {
       route: "/thu-thach",
       labelVi: "20 phút thử thách",
-      labelEn: "20-Minute Challenges",
     };
   }
   if (pathname.startsWith("/tro-choi")) {
-    return { route: "/tro-choi", labelVi: "Trò chơi tập trung", labelEn: "Focus Games" };
+    return { route: "/tro-choi", labelVi: "Trò chơi tập trung" };
   }
   if (pathname.startsWith("/am-nhac")) {
-    return { route: "/am-nhac", labelVi: "Góc âm nhạc", labelEn: "Study Music" };
+    return { route: "/am-nhac", labelVi: "Góc âm nhạc" };
   }
   if (pathname.startsWith("/nghien-cuu")) {
-    return { route: "/nghien-cuu", labelVi: "Hồ sơ nghiên cứu", labelEn: "Research Record" };
+    return { route: "/nghien-cuu", labelVi: "Hồ sơ nghiên cứu" };
   }
   if (pathname.startsWith("/gioi-thieu-du-an")) {
     return {
       route: "/gioi-thieu-du-an",
       labelVi: "Giới thiệu dự án",
-      labelEn: "Project Overview",
     };
   }
   if (pathname.startsWith("/popcorn-detox")) {
     return {
       route: "/popcorn-detox",
       labelVi: "Chiến dịch Popcorn Brain Detox",
-      labelEn: "Popcorn Brain Detox Campaign",
     };
   }
   if (pathname.startsWith("/ba-nha-dong-hanh")) {
     return {
       route: "/ba-nha-dong-hanh",
       labelVi: "Ba nhà đồng hành",
-      labelEn: "Three Homes Together",
     };
   }
   if (pathname.startsWith("/thao-luan")) {
-    return { route: "/thao-luan", labelVi: "Phòng thảo luận", labelEn: "Discussion Hub" };
+    return { route: "/thao-luan", labelVi: "Phòng thảo luận" };
   }
   if (pathname.startsWith("/ban-dong-hanh")) {
-    return { route: "/ban-dong-hanh", labelVi: "Bạn đồng hành", labelEn: "Buddy Studio" };
+    return { route: "/ban-dong-hanh", labelVi: "Bạn đồng hành" };
   }
   if (pathname.startsWith("/hanh-trinh")) {
-    return { route: "/hanh-trinh", labelVi: "Tiến trình", labelEn: "Progress" };
+    return { route: "/hanh-trinh", labelVi: "Tiến trình" };
   }
   if (pathname.startsWith("/the-gioi-3d")) {
-    return { route: "/the-gioi-3d", labelVi: "Phòng học 3D", labelEn: "3D Study Room" };
+    return { route: "/the-gioi-3d", labelVi: "Phòng học 3D" };
   }
   if (pathname.startsWith("/giao-dien")) {
-    return { route: "/giao-dien", labelVi: "Xưởng giao diện", labelEn: "Theme Studio" };
+    return { route: "/giao-dien", labelVi: "Xưởng giao diện" };
   }
-  return { route: pathname, labelVi: "Focus Buddy", labelEn: "Focus Buddy" };
+  return { route: pathname, labelVi: "Focus Buddy" };
 }
 
 export interface LocalCoachingAction {
@@ -257,7 +251,6 @@ export interface LocalCoachingSuggestion {
 export interface LocalContextInput {
   pathname: string;
   history: LocalContextEvent[];
-  english: boolean;
   goldenStage?: string;
   completedSessionsCount?: number;
   interruptedSession?: boolean;
@@ -276,18 +269,15 @@ export function evaluateLocalContext(
   input: LocalContextInput,
 ): LocalCoachingSuggestion | null {
   const now = input.now ?? Date.now();
-  const en = input.english;
 
   // 1. Task completed acknowledgement & reflection prompt
   if (input.justCompletedTask) {
     return {
       id: "task-completed",
       expression: "happy",
-      message: en
-        ? "Nice work finishing that task — take 20 seconds to note what helped you stay steady."
-        : "Làm tốt lắm! Dành 20 giây ghi lại điều giúp bạn hoàn thành trọn vẹn nhé.",
+      message: "Làm tốt lắm! Dành 20 giây ghi lại điều giúp bạn hoàn thành trọn vẹn nhé.",
       action: {
-        label: en ? "Open journal" : "Mở nhật ký",
+        label: "Mở nhật ký",
         route: "/nghien-cuu",
         kind: "open-research",
       },
@@ -299,11 +289,9 @@ export function evaluateLocalContext(
     return {
       id: "session-interrupted",
       expression: "curious",
-      message: en
-        ? "No worries about pausing early — want to pick one small 5-minute offline step next?"
-        : "Tạm dừng sớm không sao cả — thử chọn một bước nhỏ 5 phút trên giấy để bắt đầu lại nhé?",
+      message: "Tạm dừng sớm không sao cả — thử chọn một bước nhỏ 5 phút trên giấy để bắt đầu lại nhé?",
       action: {
-        label: en ? "20-Min Golden Focus" : "20 phút tập trung vàng",
+        label: "20 phút tập trung vàng",
         route: "/tap-trung-vang",
         kind: "start-golden",
       },
@@ -315,9 +303,7 @@ export function evaluateLocalContext(
     return {
       id: "golden-prepare",
       expression: "curious",
-      message: en
-        ? "Grab your paper, mute notifications, and place your phone out of sight before starting."
-        : "Chuẩn bị sẵn giấy bút, bật Không làm phiền và đặt điện thoại ngoài tầm mắt trước khi bấm bắt đầu nhé.",
+      message: "Chuẩn bị sẵn giấy bút, bật Không làm phiền và đặt điện thoại ngoài tầm mắt trước khi bấm bắt đầu nhé.",
       point: "up",
     };
   }
@@ -331,11 +317,9 @@ export function evaluateLocalContext(
     return {
       id: "frequent-switching",
       expression: "curious",
-      message: en
-        ? "Exploring a few pages? Try picking just one short task to finish first."
-        : "Bạn đang xem qua nhiều mục — thử chọn gọn một nhiệm vụ ngắn làm xong trước nhé?",
+      message: "Bạn đang xem qua nhiều mục — thử chọn gọn một nhiệm vụ ngắn làm xong trước nhé?",
       action: {
-        label: en ? "Try Golden Focus" : "Thử 20 phút vàng",
+        label: "Thử 20 phút vàng",
         route: "/tap-trung-vang",
         kind: "start-golden",
       },
@@ -351,11 +335,9 @@ export function evaluateLocalContext(
     return {
       id: "journal-signal",
       expression: "curious",
-      message: en
-        ? "Your 7-day log shows several phone interruptions — an offline 20-minute reading task could help."
-        : "Nhật ký 7 ngày cho thấy hay bị ngắt quãng — thử một phiên 20 phút đọc trên giấy nhé.",
+      message: "Nhật ký 7 ngày cho thấy hay bị ngắt quãng — thử một phiên 20 phút đọc trên giấy nhé.",
       action: {
-        label: en ? "Pick a task" : "Chọn nhiệm vụ",
+        label: "Chọn nhiệm vụ",
         route: "/tap-trung-vang",
         kind: "start-golden",
       },
@@ -377,7 +359,6 @@ export const CONTEXT_SUMMARY_MAX = 420;
  */
 export function buildMinimalContextSummary(input: {
   pathname: string;
-  english: boolean;
   completedSessionsCount: number;
   completedTasksCount?: number;
   cancelledSessionsCount?: number;
@@ -395,7 +376,7 @@ export function buildMinimalContextSummary(input: {
 }): string {
   const route = describeRoute(input.pathname);
   const parts = [
-    `page=${route.route} (${input.english ? route.labelEn : route.labelVi})`,
+    `page=${route.route} (${route.labelVi})`,
   ];
   if (input.includeLearningContext === false) {
     return parts.join("; ");

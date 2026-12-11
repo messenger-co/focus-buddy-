@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 import { LevelPicker, levelKey, readScore, recordScore } from "../levels";
 import { creativeIds, difficulty, type ClubEntry } from "./catalog";
 import type { Profile } from "../../state";
-import { english as inEnglish } from "../../foundation/language";
 import MotionGame from "./MotionGame";
 import type { MotionId } from "./motion";
 import { challenges } from "./Challenges";
@@ -172,9 +171,9 @@ function Round({
               {(phase === "won" || phase === "lost") && (
                 <div className="club-result" role="status">
                   <h2>{phase === "won"
-                    ? (inEnglish ? "Amazing run! ✨" : "Giỏi lắm! Bạn đã chinh phục chặng này ✨")
-                    : (inEnglish ? "Great try — every run helps! 🌱" : "Chặng này hơi khó, mình thử lại nhé 🌱")}</h2>
-                  <p>{points} {inEnglish ? "points earned" : "điểm đạt được"}</p>
+                    ? ("Giỏi lắm! Bạn đã chinh phục chặng này ✨")
+                    : ("Chặng này hơi khó, mình thử lại nhé 🌱")}</h2>
+                  <p>{points} điểm đạt được</p>
                 </div>
               )}
               {phase==="won" && onNext && <button className="button primary" onClick={onNext}>Chặng tiếp theo</button>}

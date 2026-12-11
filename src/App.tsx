@@ -40,7 +40,6 @@ import {
   Headphones,
   Puzzle,
   MessagesSquare,
-  Globe,
   Heart,
   Home,
   Keyboard,
@@ -117,15 +116,7 @@ import {
   studyHeatmap,
   timeOfDayContext,
 } from "./foundation/engagement";
-import {
-  displayName,
-  tr,
-  english as inEnglish,
-  greeting,
-  language,
-  locale,
-  switchLanguage,
-} from "./foundation/language";
+import { displayName, greeting, locale } from "./foundation/language";
 import Boundary from "./foundation/Boundary";
 import StudyNook from "./foundation/StudyNook";
 import LocalBackup from "./foundation/LocalBackup";
@@ -723,7 +714,6 @@ function App() {
       active,
       remaining,
       restLeft,
-      english: inEnglish,
     });
   }, [page, active?.id, active?.mode, active?.paused_at, remaining, restLeft]);
   return (
@@ -834,20 +824,6 @@ function App() {
                   <Sparkles size={18} />
                   <span>Mở trợ lý AI</span>
                 </button>
-                <button
-                  className="nav-item"
-                  onClick={() => {
-                    setMenu(false);
-                    switchLanguage(language === "en" ? "vi" : "en");
-                  }}
-                >
-                  <Globe size={18} />
-                  <span>
-                    {language === "en"
-                      ? "Ngôn ngữ: English → Tiếng Việt"
-                      : "Ngôn ngữ: Tiếng Việt → English"}
-                  </span>
-                </button>
                 <button className="nav-item" onClick={openSettings}>
                   <Settings size={18} />
                   <span>Tài khoản & cài đặt</span>
@@ -929,16 +905,6 @@ function App() {
                   </button>
                   <button
                     type="button"
-                    className="topbar-tool topbar-lang"
-                    aria-label="Đổi ngôn ngữ giao diện"
-                    title="Đổi ngôn ngữ (Tiếng Việt / English)"
-                    onClick={() => switchLanguage(language === "en" ? "vi" : "en")}
-                  >
-                    <Globe size={15} />
-                    <span>{language === "en" ? "EN" : "VI"}</span>
-                  </button>
-                  <button
-                    type="button"
                     onClick={openSettings}
                     className={`mode-tag ${buddy.mode === "online" ? "online" : ""}`}
                     title={
@@ -967,7 +933,7 @@ function App() {
                       <small>
                         {beta.gamifiedHome
                           ? `Cấp ${buddy.progress.profile.level}`
-                          : tr("Cài đặt", "Settings")}
+                          : "Cài đặt"}
                       </small>
                     </span>
                     <Settings size={14} className="masthead-account-gear" aria-hidden="true" />
@@ -1436,7 +1402,7 @@ function GamifiedHome({
   );
   const todayKey = today();
   const habitsDoneToday = (buddy.progress.daily_habits?.[todayKey] ?? []).length;
-  const timeCtx = timeOfDayContext(now, inEnglish);
+  const timeCtx = timeOfDayContext(now);
   const heatmap = studyHeatmap(sessions, buddy.progress.check_ins, now, 21);
   const spotlight = dailySpotlight({
     dayKey: todayKey,
@@ -1445,14 +1411,12 @@ function GamifiedHome({
     habitsDone: habitsDoneToday,
     exercisesDone: buddy.progress.completed_exercises.length,
     hasMoodToday: !!mood,
-    english: inEnglish,
   });
   const stepHint = firstStepHint({
     todayMinutes,
     dayGoal: settings.dayGoal,
     streak: weekStats.streak,
     habitsDone: habitsDoneToday,
-    english: inEnglish,
   });
   const checkInCount =
     buddy.progress.counts?.checkin ?? buddy.progress.check_ins.length;
@@ -1462,24 +1426,16 @@ function GamifiedHome({
   const xpToNext = 100 - (buddy.progress.profile.total_xp % 100);
   const weeklyTrendShort =
     weekStats.trend === "up"
-      ? `+${weekStats.delta} ${inEnglish ? "min" : "phút"}`
+      ? `+${weekStats.delta} phút`
       : weekStats.trend === "down"
-        ? `−${Math.abs(weekStats.delta)} ${inEnglish ? "min" : "phút"}`
-        : inEnglish
-          ? "Steady"
-          : "Ổn định";
+        ? `−${Math.abs(weekStats.delta)} phút`
+        : "Ổn định";
   const weeklyTrendNote =
     weekStats.trend === "up"
-      ? inEnglish
-        ? `Up ${weekStats.delta} min compared to last week (${weekStats.previousTotal} min)`
-        : `Tăng ${weekStats.delta} phút so với tuần trước (${weekStats.previousTotal} phút)`
+      ? `Tăng ${weekStats.delta} phút so với tuần trước (${weekStats.previousTotal} phút)`
       : weekStats.trend === "down"
-        ? inEnglish
-          ? `Down ${Math.abs(weekStats.delta)} min compared to last week (${weekStats.previousTotal} min)`
-          : `Giảm ${Math.abs(weekStats.delta)} phút so với tuần trước (${weekStats.previousTotal} phút)`
-        : inEnglish
-          ? `Same as last week (${weekStats.previousTotal} min)`
-          : `Bằng tuần trước (${weekStats.previousTotal} phút)`;
+        ? `Giảm ${Math.abs(weekStats.delta)} phút so với tuần trước (${weekStats.previousTotal} phút)`
+        : `Bằng tuần trước (${weekStats.previousTotal} phút)`;
   const companionName =
     buddy.progress.profile.buddy_name ||
     COMPANIONS.find((c) => c.id === buddy.progress.profile.companion)?.name ||
@@ -1530,12 +1486,8 @@ function GamifiedHome({
           unit="ngày"
           hint={
             weekStats.streak > 0
-              ? inEnglish
-                ? `${weekStats.streak}-day focus streak`
-                : `Chuỗi ${weekStats.streak} ngày tập trung`
-              : inEnglish
-                ? "Log mood to earn +10 XP"
-                : "Điểm danh ngay để nhận +10 điểm"
+              ? `Chuỗi ${weekStats.streak} ngày tập trung`
+              : "Điểm danh ngay để nhận +10 điểm"
           }
           pulsing={animCheckIns.pulsing}
           color="peach"
@@ -1547,12 +1499,8 @@ function GamifiedHome({
           unit="phút"
           hint={
             todayMinutes > 0
-              ? inEnglish
-                ? `${todayMinutes} min logged today`
-                : `Hôm nay đã học ${todayMinutes} phút`
-              : inEnglish
-                ? "Start with a 15-min block"
-                : "Khởi động bằng phiên 15 phút"
+              ? `Hôm nay đã học ${todayMinutes} phút`
+              : "Khởi động bằng phiên 15 phút"
           }
           pulsing={animMinutes.pulsing}
           color="mint"
@@ -1563,9 +1511,7 @@ function GamifiedHome({
           value={number(animXp.display)}
           unit="điểm"
           hint={
-            inEnglish
-              ? `Level ${buddy.progress.profile.level} · ${xpToNext} XP to next`
-              : `Cấp ${buddy.progress.profile.level} · còn ${xpToNext} điểm lên cấp`
+            `Cấp ${buddy.progress.profile.level} · còn ${xpToNext} điểm lên cấp`
           }
           pulsing={animXp.pulsing}
           color="lavender"
@@ -1636,10 +1582,10 @@ function GamifiedHome({
         <div className="study-heatmap-row">
           <div className="study-heatmap-meta">
             <span className="study-heatmap-title">
-              <strong>{inEnglish ? "21-day study rhythm" : "Nhịp học 21 ngày"}</strong>
+              <strong>Nhịp học 21 ngày</strong>
               <span className="study-heatmap-count">
                 {heatmap.activeDays}/{heatmap.totalDays}{" "}
-                {inEnglish ? "active days" : "ngày có hoạt động"}
+                ngày có hoạt động
               </span>
             </span>
             <span className="study-heatmap-nudge">{stepHint}</span>
@@ -1649,24 +1595,16 @@ function GamifiedHome({
               className="study-heatmap-cells"
               role="img"
               aria-label={
-                inEnglish
-                  ? `21-day activity heatmap: ${heatmap.activeDays} active days`
-                  : `Nhịp học 21 ngày: ${heatmap.activeDays} ngày có hoạt động`
+                `Nhịp học 21 ngày: ${heatmap.activeDays} ngày có hoạt động`
               }
             >
               {heatmap.cells.map((cell) => {
                 const label =
                   cell.minutes > 0
-                    ? inEnglish
-                      ? `${cell.shortLabel}: ${cell.minutes} min focused`
-                      : `${cell.shortLabel}: ${cell.minutes} phút tập trung`
+                    ? `${cell.shortLabel}: ${cell.minutes} phút tập trung`
                     : cell.checkedIn
-                      ? inEnglish
-                        ? `${cell.shortLabel}: Checked in`
-                        : `${cell.shortLabel}: Đã điểm danh`
-                      : inEnglish
-                        ? `${cell.shortLabel}: No activity yet`
-                        : `${cell.shortLabel}: Chưa có hoạt động`;
+                      ? `${cell.shortLabel}: Đã điểm danh`
+                      : `${cell.shortLabel}: Chưa có hoạt động`;
                 return (
                   <span
                     key={cell.day}
@@ -1677,13 +1615,13 @@ function GamifiedHome({
               })}
             </div>
             <div className="study-heatmap-legend" aria-hidden="true">
-              <span>{inEnglish ? "Less" : "Ít"}</span>
+              <span>Ít</span>
               <i className="heat-cell lvl-0" />
               <i className="heat-cell lvl-1" />
               <i className="heat-cell lvl-2" />
               <i className="heat-cell lvl-3" />
               <i className="heat-cell lvl-4" />
-              <span>{inEnglish ? "More" : "Nhiều"}</span>
+              <span>Nhiều</span>
             </div>
           </div>
         </div>
@@ -1787,9 +1725,7 @@ function GamifiedHome({
                     : plan.goal ||
                       (stopwatch
                         ? "Bấm giờ cùng Buddy"
-                        : inEnglish
-                          ? `Focus for ${plan.minutes} minutes`
-                          : `Tập trung ${plan.minutes} phút`)}
+                        : `Tập trung ${plan.minutes} phút`)}
               </h2>
               <p>
                 {active
@@ -1837,7 +1773,7 @@ function GamifiedHome({
                         }
                       >
                         {mins}
-                        {inEnglish ? "m" : "p"}
+                        p
                       </button>
                     );
                   })}
@@ -1865,9 +1801,7 @@ function GamifiedHome({
                   <Sparkles size={13} />
                   {stopwatch
                     ? "Tính điểm theo thời gian đã học"
-                    : inEnglish
-                      ? `Complete this session · +${plannedReward} XP`
-                      : `Hoàn thành phiên · +${plannedReward} điểm`}
+                    : `Hoàn thành phiên · +${plannedReward} điểm`}
                 </span>
               )}
             </div>
@@ -1878,7 +1812,7 @@ function GamifiedHome({
           )}
           <section
             className={`card spotlight-card${spotlight.completed ? " done" : ""}`}
-            aria-label={inEnglish ? "Today's spotlight challenge" : "Thử thách hôm nay"}
+            aria-label="Thử thách hôm nay"
           >
             <div className="spotlight-top">
               <div className="spotlight-copy">
@@ -1888,7 +1822,7 @@ function GamifiedHome({
               {spotlight.completed ? (
                 <span className="spotlight-done-tag">
                   <Check size={14} strokeWidth={2.5} />
-                  {inEnglish ? "Completed" : "Đã hoàn thành"}
+                  Đã hoàn thành
                 </span>
               ) : (
                 <button
@@ -2504,24 +2438,16 @@ function ProgressPage({
   const avgMinutes = Math.round(total / 7);
   const trendShort =
     trend === "up"
-      ? `+${delta} ${inEnglish ? "min" : "phút"}`
+      ? `+${delta} phút`
       : trend === "down"
-        ? `−${Math.abs(delta)} ${inEnglish ? "min" : "phút"}`
-        : inEnglish
-          ? "Steady"
-          : "Ổn định";
+        ? `−${Math.abs(delta)} phút`
+        : "Ổn định";
   const trendNote =
     trend === "up"
-      ? inEnglish
-        ? `Up ${delta} min vs last week (${previousTotal} min)`
-        : `Tăng ${delta} phút so với tuần trước (${previousTotal} phút)`
+      ? `Tăng ${delta} phút so với tuần trước (${previousTotal} phút)`
       : trend === "down"
-        ? inEnglish
-          ? `Down ${Math.abs(delta)} min vs last week (${previousTotal} min)`
-          : `Giảm ${Math.abs(delta)} phút so với tuần trước (${previousTotal} phút)`
-        : inEnglish
-          ? `Same as last week (${previousTotal} min)`
-          : `Bằng tuần trước (${previousTotal} phút)`;
+        ? `Giảm ${Math.abs(delta)} phút so với tuần trước (${previousTotal} phút)`
+        : `Bằng tuần trước (${previousTotal} phút)`;
   const recentMoods = buddy.progress.check_ins.slice(0, 7);
   const moodMap = {
     great: { emoji: "☺", label: "Rất vui" },
@@ -2571,9 +2497,7 @@ function ProgressPage({
             <div className="chart-head-meta">
               <span className="muted">
                 {total}{" "}
-                {inEnglish
-                  ? `min · avg ${avgMinutes}/day · ${streak}d streak`
-                  : `phút · TB ${avgMinutes} phút/ngày · ${streak} ngày liên tiếp`}
+                {`phút · TB ${avgMinutes} phút/ngày · ${streak} ngày liên tiếp`}
               </span>
               <span
                 className={`weekly-trend trend-${trend}`}
@@ -2599,7 +2523,7 @@ function ProgressPage({
               aria-label={days
                 .map(
                   (d) =>
-                    `${dayLabel(d.day)}: ${d.minutes} ${inEnglish ? "min" : "phút"}`,
+                    `${dayLabel(d.day)}: ${d.minutes} phút`,
                 )
                 .join(", ")}
             >
@@ -2630,9 +2554,7 @@ function ProgressPage({
             <div className="chart-goal-caption">
               <span className="chart-goal-swatch" aria-hidden="true" />
               <span>
-                {inEnglish
-                  ? `Daily goal: ${settings.dayGoal} min`
-                  : `Mục tiêu ngày: ${settings.dayGoal} phút`}
+                {`Mục tiêu ngày: ${settings.dayGoal} phút`}
               </span>
             </div>
           </div>
@@ -2798,35 +2720,31 @@ function SettingsModal({
         <div className="cloud-connection-heading">
           <Cloud size={22} />
           <div>
-            <h3>{inEnglish ? "Supabase connection" : "Kết nối máy chủ Supabase"}</h3>
+            <h3>Kết nối máy chủ Supabase</h3>
             <p className="muted">
-              {inEnglish
-                ? "Check the actual server, safely refresh an existing session, and find out whether you need to sign in again. Local game progress stays on this device."
-                : "Kiểm tra máy chủ thật, khôi phục phiên đăng nhập nếu có thể và biết khi nào cần đăng nhập lại. Điểm trò chơi trên máy vẫn được giữ nguyên."}
+              Kiểm tra máy chủ thật, khôi phục phiên đăng nhập nếu có thể và biết khi nào cần đăng nhập lại. Điểm trò chơi trên máy vẫn được giữ nguyên.
             </p>
           </div>
         </div>
         <button type="button" className="button secondary" disabled={busy || checkingCloud}
           onClick={() => { void reconnectCloud(); }}>
           <RefreshCw size={16} className={checkingCloud ? "cloud-check-spinning" : undefined}/>
-          {checkingCloud ? (inEnglish ? "Checking connection…" : "Đang kiểm tra…")
-            : (inEnglish ? "Reconnect to Supabase" : "Kết nối lại Supabase")}
+          {checkingCloud ? ("Đang kiểm tra…")
+            : ("Kết nối lại Supabase")}
         </button>
         {connection && (
           <div className={"cloud-connection-result " +
             (connection.serverReachable ? "connected" : "disconnected")}
             role="status">
             <strong>{connection.serverReachable
-              ? (inEnglish ? "Server reachable" : "Máy chủ đã kết nối")
-              : (inEnglish ? "Connection needs attention" : "Cần kiểm tra kết nối")}</strong>
-            <p>{cloudCheckText(connection, inEnglish)}</p>
+              ? ("Máy chủ đã kết nối")
+              : ("Cần kiểm tra kết nối")}</strong>
+            <p>{cloudCheckText(connection)}</p>
           </div>
         )}
         {!buddy.cloudConfigured && (
           <p className="cloud-config-hint">
-            {inEnglish
-              ? "Repository Settings → Secrets and variables → Actions → Variables: set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then redeploy GitHub Pages. Never put a service_role key in frontend variables."
-              : "Trong GitHub: Settings → Secrets and variables → Actions → Variables, đặt VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại Pages. Không đưa khóa service_role vào mã giao diện."}
+            Trong GitHub: Settings → Secrets and variables → Actions → Variables, đặt VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại Pages. Không đưa khóa service_role vào mã giao diện.
           </p>
         )}
       </section>
@@ -2961,19 +2879,14 @@ function ChatModal({
   plannerOnly: boolean;
   close: () => void;
 }) {
-  const en = document.documentElement.lang.startsWith("en");
   const navigate = useNavigate();
   const location = useLocation();
   return (
     <Modal
       title={
         plannerOnly
-          ? en
-            ? "Focus Rescue: plan and break it down"
-            : "Cứu trợ tập trung: lập kế hoạch, chia nhỏ nhiệm vụ"
-          : en
-            ? "Study with Buddy"
-            : "Mình cùng gỡ rối nhé"
+          ? "Cứu trợ tập trung: lập kế hoạch, chia nhỏ nhiệm vụ"
+          : "Mình cùng gỡ rối nhé"
       }
       close={close}
       wide

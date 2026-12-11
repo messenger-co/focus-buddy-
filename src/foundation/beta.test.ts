@@ -38,7 +38,7 @@ describe("beta features (not for deployment)", () => {
   it("describes every switch and maps each beta page, sub-pages included", () => {
     expect(BETA_FEATURES.map((f) => f.id)).toEqual([...BETA_IDS]);
     for (const f of BETA_FEATURES) {
-      expect(f.vi && f.en && f.hintVi && f.hintEn).toBeTruthy();
+      expect(f.vi && f.hintVi).toBeTruthy();
     }
     expect(betaForPath("/tro-choi/buddy-run")?.id).toBe("games");
     expect(betaForPath("/the-gioi-3d/phong")?.id).toBe("world3d");

@@ -415,12 +415,6 @@ body {
   .masthead-tools {
     gap: 4px;
   }
-
-  /* Language switch lives inside the mobile drawer on compact phones (<= 430px),
-     giving the brand title and >= 44px action buttons clean breathing room. */
-  .masthead-tools .topbar-lang {
-    display: none;
-  }
 }
 
 /* --------------------------------------------------------------------------

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Bot, Image as ImageIcon } from "lucide-react";
 import { campaignImgProps, getCampaignAsset } from "../foundation/campaignMedia";
 import { CampaignLightbox } from "../foundation/CampaignShowcase";
-import { tr } from "../foundation/language";
 import { useLampReady, usePointerLight } from "../foundation/motion";
 import { GOLDEN_TASK_PATH } from "./prefix";
 import "./golden-home.css";
@@ -20,11 +19,11 @@ function introSeen(): boolean {
 }
 
 const STEPS = [
-  ["Tự đánh giá", "Self-check"],
-  ["Nhận nhiệm vụ (1–2 phút)", "Get a task (1–2 min)"],
-  ["20 phút trên giấy, thiết bị ngoài tầm mắt", "20 minutes on paper, devices out of sight"],
-  ["Tự đánh giá lại", "Reflect"],
-  ["Nhận phản hồi", "Get feedback"],
+  "Tự đánh giá",
+  "Nhận nhiệm vụ (1–2 phút)",
+  "20 phút trên giấy, thiết bị ngoài tầm mắt",
+  "Tự đánh giá lại",
+  "Nhận phản hồi",
 ] as const;
 
 /**
@@ -61,19 +60,16 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
             data-tilt=""
             className="gh-hero-img"
             {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1260px) 100vw, 1204px")}
-            alt={tr(
-              "Những hạt “bỏng ngô” xao nhãng tụ lại thành một dải sáng tập trung, dẫn tới ba học sinh đang làm bài trên giấy, điện thoại úp vào khay",
-              "Scattered “popcorn” distractions gather into a golden line of focus that leads to three students working on paper, their phones face-down in a tray",
-            )}
+            alt="Những hạt “bỏng ngô” xao nhãng tụ lại thành một dải sáng tập trung, dẫn tới ba học sinh đang làm bài trên giấy, điện thoại úp vào khay"
             fetchPriority="high"
             decoding="async"
           />
           <div className="gh-hero-scrim" aria-hidden="true" />
           <span className="gh-hero-light" data-light="" aria-hidden="true" />
           <div className="gh-hero-body">
-            <h2 id="gh-title">{tr("20 phút tập trung vàng", "Golden 20-minute focus")}</h2>
+            <h2 id="gh-title">20 phút tập trung vàng</h2>
             <p className="gh-sub">
-              {tr("Hai mươi phút ngoại tuyến, một nhiệm vụ trên giấy", "Twenty minutes offline, one task on paper")}
+              Hai mươi phút ngoại tuyến, một nhiệm vụ trên giấy
             </p>
             {/* Buddy rises above the main actions rather than sitting on them (phones). */}
             <div className="gh-actions" data-buddy-avoid="">
@@ -83,35 +79,32 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
                 to={running ? GOLDEN_TASK_PATH : "/tap-trung-vang"}
               >
                 {running
-                  ? tr("Quay lại phiên 20 phút", "Back to your 20 minutes")
-                  : tr("Bắt đầu 20 phút tập trung vàng", "Start the Golden 20")}
+                  ? "Quay lại phiên 20 phút"
+                  : "Bắt đầu 20 phút tập trung vàng"}
               </Link>
               <Link className="button secondary gh-about" to="/gioi-thieu-du-an">
-                {tr("Tìm hiểu dự án nghiên cứu", "About the research project")}
+                Tìm hiểu dự án nghiên cứu
               </Link>
             </div>
           </div>
         </div>
         <div className="gh-hero-rail">
-          <ol className="gh-steps" aria-label={tr("Năm bước của phiên", "The five steps of a session")}>
-            {STEPS.map(([vi, en], i) => (
+          <ol className="gh-steps" aria-label="Năm bước của phiên">
+            {STEPS.map((vi, i) => (
               <li key={vi} style={{ "--i": i } as CSSProperties}>
                 <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                {tr(vi, en)}
+                {vi}
               </li>
             ))}
           </ol>
           <div className="gh-hero-foot">
             <p className="gh-bot">
               <Bot size={15} aria-hidden="true" />
-              {tr(
-                "Bật Không làm phiền trước khi bắt đầu. Cứu trợ tập trung gợi ý nhiệm vụ theo quy tắc minh bạch và AI tùy chọn.",
-                "Turn on Do Not Disturb before you start. Focus Rescue suggests tasks with transparent rules and optional AI.",
-              )}
+              Bật Không làm phiền trước khi bắt đầu. Cứu trợ tập trung gợi ý nhiệm vụ theo quy tắc minh bạch và AI tùy chọn.
             </p>
             <button type="button" className="gh-poster-chip" onClick={() => setPosterOpen(true)}>
               <ImageIcon size={13} aria-hidden="true" />
-              {tr("Xem áp phích gốc", "Original poster")}
+              Xem áp phích gốc
             </button>
           </div>
         </div>

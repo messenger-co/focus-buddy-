@@ -51,7 +51,7 @@ export type SelectInput = {
   /** Optional approved 7-day Digital Footprint journal summary. */
   journal?: JournalSummary | null;
 };
-export type Reason = { code: string; vi: string; en: string; points: number };
+export type Reason = { code: string; vi: string;  points: number };
 export type Ranked = { task: FocusTask; score: number; reasons: Reason[] };
 
 /** Points used by the rules (shown on the project page). */
@@ -67,10 +67,10 @@ export const WEIGHTS = {
 } as const;
 
 export const ENERGY_LEVEL: Record<Energy, Level> = { low: 1, medium: 2, high: 3 };
-export const ENERGY_NAMES: Record<Energy, { vi: string; en: string }> = {
-  low: { vi: "Thấp", en: "Low" },
-  medium: { vi: "Vừa", en: "Medium" },
-  high: { vi: "Cao", en: "High" },
+export const ENERGY_NAMES: Record<Energy, { vi: string;  }> = {
+  low: { vi: "Thấp" },
+  medium: { vi: "Vừa" },
+  high: { vi: "Cao" },
 };
 
 const criterion = (id: CriterionId) => CRITERIA.find((c) => c.id === id)!;
@@ -161,7 +161,6 @@ export function targetLevel(
     {
       code: "energy",
       vi: `Năng lượng em chọn: ${ENERGY_NAMES[energy].vi} → độ khó ${level}/3`,
-      en: `Energy you chose: ${ENERGY_NAMES[energy].en} → difficulty ${level}/3`,
       points: 0,
     },
   ];
@@ -173,7 +172,6 @@ export function targetLevel(
       reasons.push({
         code: "eased",
         vi: `Phiên trước chưa xong → giảm còn ${level}/3`,
-        en: `Last session was not finished → eased to ${level}/3`,
         points: 0,
       });
     }
@@ -187,7 +185,6 @@ export function targetLevel(
       reasons.push({
         code: "stretched",
         vi: `Hai phiên gần nhất hoàn thành tốt → tăng lên ${level}/3`,
-        en: `Last two sessions went well → raised to ${level}/3`,
         points: 0,
       });
     }
@@ -212,7 +209,6 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
         reasons.push({
           code: rank === 0 ? "weakest" : "second-weakest",
           vi: `Rèn “${c.vi}”, tiêu chí em tự chấm thấp ${rank === 0 ? "nhất" : "thứ hai"}`,
-          en: `Practises “${c.en}”, your ${rank === 0 ? "lowest" : "second-lowest"} self-rating`,
           points: rank === 0 ? WEIGHTS.weakest : WEIGHTS.secondWeakest,
         });
       });
@@ -222,21 +218,18 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
           reasons.push({
             code: "journal-device",
             vi: `Nhật ký 7 ngày ghi nhận ${journal.entertainmentShare}% thời gian giải trí (${journal.entertainmentMinutes} phút) → rèn tự kiểm soát thiết bị`,
-            en: `Your 7-day journal shows ${journal.entertainmentShare}% entertainment time (${journal.entertainmentMinutes} min) → trains device self-control`,
             points: WEIGHTS.journalSignal,
           });
         } else if (matched === "distraction") {
           reasons.push({
             code: "journal-distraction",
             vi: `Nhật ký 7 ngày có ${journal.distractedStudyLogs} lượt học bị xao nhãng → rèn kiểm soát sao nhãng`,
-            en: `Your 7-day journal notes ${journal.distractedStudyLogs} distracted study log(s) → trains distraction control`,
             points: WEIGHTS.journalSignal,
           });
         } else if (matched === "persistence") {
           reasons.push({
             code: "journal-persistence",
             vi: `Nhật ký 7 ngày ghi nhận nhiệm vụ chưa trọn vẹn hoặc điểm ngày thấp → rèn tính kiên trì`,
-            en: `Your 7-day journal shows unfinished study tasks or low day ratings → trains persistence`,
             points: WEIGHTS.journalSignal,
           });
         }
@@ -246,35 +239,30 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
         reasons.push({
           code: "level-match",
           vi: `Độ khó ${task.difficulty}/3 vừa với hôm nay`,
-          en: `Difficulty ${task.difficulty}/3 suits today`,
           points: WEIGHTS.levelMatch,
         });
       else if (gap === 2)
         reasons.push({
           code: "level-far",
           vi: `Độ khó ${task.difficulty}/3 chênh nhiều so với mức ${level}/3`,
-          en: `Difficulty ${task.difficulty}/3 is far from level ${level}/3`,
           points: WEIGHTS.levelFar,
         });
       if (recent.includes(task.id))
         reasons.push({
           code: "repeat-task",
           vi: "Em vừa làm nhiệm vụ này gần đây",
-          en: "You did this task recently",
           points: WEIGHTS.repeatTask,
         });
       else if (lastType === task.type)
         reasons.push({
           code: "repeat-type",
           vi: "Cùng dạng với phiên trước",
-          en: "Same type as your last session",
           points: WEIGHTS.repeatType,
         });
       if (task.reviewed)
         reasons.push({
           code: "reviewed",
           vi: "Thuộc bộ câu hỏi nghiên cứu đã duyệt",
-          en: "From the approved research-team set",
           points: WEIGHTS.reviewed,
         });
       const score = reasons.reduce((sum, r) => sum + r.points, 0);

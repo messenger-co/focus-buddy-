@@ -63,7 +63,7 @@ describe("pre/post survey", () => {
   it("keeps the report's four items with options A–D", () => {
     expect(SURVEY_ITEMS.map((q) => q.id)).toEqual(["awareness", "entertainment", "focus", "measures"]);
     for (const q of SURVEY_ITEMS) expect(q.options).toHaveLength(4);
-    expect(SURVEY_ITEMS[1].options[3][0]).toBe("Từ 3 giờ trở lên");
+    expect(SURVEY_ITEMS[1].options[3]).toBe("Từ 3 giờ trở lên");
   });
 
   it("needs all four answers, keeps one record per round and the chatbot item only after", () => {

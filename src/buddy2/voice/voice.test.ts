@@ -302,25 +302,12 @@ describe("voice player", () => {
 describe("Buddy coach speech", () => {
   beforeEach(() => resetBuddyCoachClientState());
 
-  it("gives prewritten English replies a Vietnamese twin only while the AI voice is on", async () => {
-    const fetcher = vi.fn();
-    const on = await askBuddyCoach({ question: "hi", contextSummary: "", english: true, voice: true }, fetcher);
-    expect(on.message).toMatch(/Hi!/);
-    expect(on.speech).toMatch(/^Chào bạn!/);
-    const off = await askBuddyCoach({ question: "hi", contextSummary: "", english: true }, fetcher);
-    expect(off.speech).toBeUndefined();
-    const vi1 = await askBuddyCoach({ question: "chào", contextSummary: "", english: false, voice: true }, fetcher);
-    expect(vi1.speech).toBeUndefined();
-    expect(fetcher).not.toHaveBeenCalled();
-  });
-
-  it("sends the character and voice flag, and keeps the AI's Vietnamese speech", async () => {
+  it("sends the character and keeps the AI's Vietnamese reply", async () => {
     const fetcher = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
           expression: "happy",
-          message: "Try a 20-minute paper task first.",
-          speech: "Ừm… bạn thử một nhiệm vụ trên giấy hai mươi phút trước nhé.",
+          message: "Bạn thử một nhiệm vụ trên giấy 20 phút trước nhé.",
           model: "openai/gpt-oss-120b",
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
@@ -328,19 +315,19 @@ describe("Buddy coach speech", () => {
     );
     const reply = await askBuddyCoach(
       {
-        question: "How do I stop checking my phone while revising history?",
+        question: "Làm sao để thôi xem điện thoại khi ôn Lịch sử?",
         contextSummary: "page=/ (home)",
-        english: true,
         character: "owl",
-        voice: true,
       },
       fetcher,
       () => 1_000_000,
       async () => {},
     );
     const body = JSON.parse(String((fetcher.mock.calls[0] as [string, RequestInit])[1].body));
-    expect(body).toMatchObject({ character: "owl", voice: true, language: "en" });
+    expect(body).toMatchObject({ character: "owl" });
+    expect(body.voice).toBeUndefined();
     expect(reply.source).toBe("ai");
-    expect(reply.speech).toBe("Ừm… bạn thử một nhiệm vụ trên giấy hai mươi phút trước nhé.");
+    expect(reply.message).toBe("Bạn thử một nhiệm vụ trên giấy 20 phút trước nhé.");
+    expect(reply.speech).toBeUndefined();
   });
 });

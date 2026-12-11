@@ -34,7 +34,7 @@ describe("Supabase reconnection diagnostics",()=>{
     const result=await checkSupabaseConnection({online:true,fetcher:good});
     expect(result.kind).toBe("unconfigured");
     expect(good).not.toHaveBeenCalled();
-    expect(cloudCheckText(result,true)).toContain("GitHub Actions Variables");
+    expect(cloudCheckText(result)).toContain("GitHub Actions Variables");
   });
   it("reports offline devices without trying to use old cached tokens",async()=>{
     const result=await checkSupabaseConnection({online:false,fetcher:good});
@@ -106,7 +106,7 @@ describe("Supabase reconnection diagnostics",()=>{
     mocks.refreshSession.mockResolvedValue({data:{session:null},error:new Error("revoked")});
     const result=await checkSupabaseConnection({online:true,fetcher:good});
     expect(result.kind).toBe("auth-expired");
-    expect(cloudCheckText(result,false)).toContain("đăng nhập lại");
+    expect(cloudCheckText(result)).toContain("đăng nhập lại");
     expect(mocks.signOut).not.toHaveBeenCalled();
   });
   it("replaces a dead guest session only when the user asks to reconnect",async()=>{
@@ -123,7 +123,7 @@ describe("Supabase reconnection diagnostics",()=>{
     const repaired=await checkSupabaseConnection({online:true,fetcher:good,repairGuest:true});
     expect(repaired).toMatchObject({kind:"online-guest",renewedGuest:true});
     expect(mocks.signOut).toHaveBeenCalledWith({scope:"local"});
-    expect(cloudCheckText(repaired,true)).toContain("fresh");
+    expect(cloudCheckText(repaired)).toContain("phiên khách mới");
   });
   it("reports whether the chat function is deployed and using GPT-OSS 120B",async()=>{
     const reply=(status:number,body:unknown)=>vi.fn(async(url:string)=>
@@ -133,12 +133,12 @@ describe("Supabase reconnection diagnostics",()=>{
     const ready=await checkSupabaseConnection({online:true,checkAi:true,
       fetcher:reply(200,{ready:true,model:"openai/gpt-oss-120b"})});
     expect(ready.ai).toBe("ready");
-    expect(cloudCheckText(ready,false)).toContain("GPT-OSS 120B");
+    expect(cloudCheckText(ready)).toContain("GPT-OSS 120B");
     const missing=await checkSupabaseConnection({online:true,checkAi:true,fetcher:reply(404,{})});
     expect(missing.ai).toBe("not-deployed");
     const wrong=await checkSupabaseConnection({online:true,checkAi:true,
       fetcher:reply(200,{ready:true,model:"other-model"})});
     expect(wrong.ai).toBe("misconfigured");
-    expect(cloudCheckText(wrong,true)).toContain("GROQ_MODEL");
+    expect(cloudCheckText(wrong)).toContain("GROQ_MODEL");
   });
 });

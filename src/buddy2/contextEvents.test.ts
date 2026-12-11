@@ -48,7 +48,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     const reaction = evaluateLocalContext({
       pathname: "/nhiem-vu",
       history,
-      english: true,
       now,
       completedSessionsCount: 0,
     });
@@ -64,7 +63,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     const done = evaluateLocalContext({
       pathname: "/nhiem-vu",
       history: [],
-      english: false,
       now,
       justCompletedTask: true,
     });
@@ -74,7 +72,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     const interrupted = evaluateLocalContext({
       pathname: "/tap-trung",
       history: [],
-      english: false,
       now,
       interruptedSession: true,
     });
@@ -83,7 +80,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     const goldenPrep = evaluateLocalContext({
       pathname: "/tap-trung-vang",
       history: [],
-      english: false,
       now,
       goldenStage: "prepare",
     });
@@ -101,10 +97,9 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
       );
     }
     expect(list.length).toBeLessThanOrEqual(24);
-    expect(describeRoute("/tap-trung-vang").labelEn).toContain("Golden Focus");
+    expect(describeRoute("/tap-trung-vang").labelVi).toContain("tập trung vàng");
     const summary = buildMinimalContextSummary({
       pathname: "/tap-trung-vang",
-      english: true,
       completedSessionsCount: 3,
       popcornIndexMean: 3.4,
       journalSummaryText: "4 logs",
@@ -120,7 +115,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
       "Split the page: narrow left column (questions), wide right column (notes), strip at the bottom (summary). Read paragraph by paragraph.";
     const summary = buildMinimalContextSummary({
       pathname: "/tap-trung-vang",
-      english: true,
       completedSessionsCount: 0,
       goldenStage: "prepare",
       goldenTask: "Cornell notes (Reading comprehension)",
@@ -132,7 +126,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     expect(
       buildMinimalContextSummary({
         pathname: "/tap-trung-vang",
-        english: true,
         completedSessionsCount: 0,
         goldenTaskSteps: steps,
         recentRouteCount: 0,
@@ -141,7 +134,6 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
 
     const full = buildMinimalContextSummary({
       pathname: "/tap-trung-vang",
-      english: false,
       completedSessionsCount: 12,
       completedTasksCount: 9,
       cancelledSessionsCount: 4,

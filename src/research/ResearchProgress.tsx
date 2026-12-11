@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Info } from "lucide-react";
-import { decimal, locale, tr } from "../foundation/language";
+import { decimal, locale } from "../foundation/language";
 import {
   changes,
   goldenSeries,
@@ -36,10 +36,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
   if (!series.length && !totals.total && !golden && !toolDays.length)
     return (
       <p className="muted">
-        {tr(
-          "Chưa có dữ liệu để vẽ biểu đồ. Hãy lưu một lần tự đánh giá, ghi nhật ký hoặc hoàn thành một phiên 20 phút vàng.",
-          "No data to chart yet. Save a self-assessment, log your journal or finish a Golden 20 session.",
-        )}
+        Chưa có dữ liệu để vẽ biểu đồ. Hãy lưu một lần tự đánh giá, ghi nhật ký hoặc hoàn thành một phiên 20 phút vàng.
       </p>
     );
   return (
@@ -47,37 +44,28 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
       <p className="pb-caveat">
         <Info size={15} aria-hidden="true" />
         <span>
-          {tr(
-            "Số liệu dưới đây do chính em ghi trên thiết bị này. Chúng giúp em tự theo dõi, không dùng để chẩn đoán hay để kết luận Focus Buddy có hiệu quả. Kết quả nghiên cứu trước đây của nhóm được trình bày riêng ở",
-            "These figures are what you recorded on this device. They help you track yourself; they are not a diagnosis and do not show whether Focus Buddy works. The team's earlier study results are shown separately on",
-          )}{" "}
-          <Link className="inline-link" to="/gioi-thieu-du-an">{tr("trang Giới thiệu dự án", "the About the project page")}</Link>.
+          Số liệu dưới đây do chính em ghi trên thiết bị này. Chúng giúp em tự theo dõi, không dùng để chẩn đoán hay để kết luận Focus Buddy có hiệu quả. Kết quả nghiên cứu trước đây của nhóm được trình bày riêng ở{" "}
+          <Link className="inline-link" to="/gioi-thieu-du-an">trang Giới thiệu dự án</Link>.
         </span>
       </p>
 
       {series.length > 0 && (
         <div className="pb-block">
-          <h3>{tr("Chỉ số Popcorn Brain qua các lần tự đánh giá", "Popcorn Brain index across self-assessments")}</h3>
+          <h3>Chỉ số Popcorn Brain qua các lần tự đánh giá</h3>
           <p className="pb-formula">
-            {tr(
-              "Chỉ số = (Duy trì chú ý + Kiểm soát sao nhãng + Đọc sâu và ghi nhớ + Kiên trì hoàn thành nhiệm vụ + Tự kiểm soát thiết bị số) ÷ 5, thang 1–5.",
-              "Index = (Sustained attention + Distraction control + Deep reading and memory + Task persistence + Digital self-control) ÷ 5, on a 1–5 scale.",
-            )}
+            Chỉ số = (Duy trì chú ý + Kiểm soát sao nhãng + Đọc sâu và ghi nhớ + Kiên trì hoàn thành nhiệm vụ + Tự kiểm soát thiết bị số) ÷ 5, thang 1–5.
           </p>
           {series.length === 1 ? (
             <div className="pb-tiles">
               <StatTile
-                label={tr("Chỉ số ban đầu", "Baseline index")}
+                label="Chỉ số ban đầu"
                 value={decimal(series[0].index, 2)}
-                formula={tr(`Lần đánh giá ngày ${series[0].date}. Cần thêm ít nhất một lần nữa để so sánh.`, `Assessment on ${series[0].date}. Save at least one more to compare.`)}
+                formula={`Lần đánh giá ngày ${series[0].date}. Cần thêm ít nhất một lần nữa để so sánh.`}
               />
             </div>
           ) : (
             <LineChart
-              label={tr(
-                `Chỉ số Popcorn Brain từ ${decimal(series[0].index, 2)} (ban đầu) đến ${decimal(series[series.length - 1].index, 2)} (gần nhất), ${series.length} lần đánh giá`,
-                `Popcorn Brain index from ${decimal(series[0].index, 2)} (baseline) to ${decimal(series[series.length - 1].index, 2)} (latest), ${series.length} assessments`,
-              )}
+              label={`Chỉ số Popcorn Brain từ ${decimal(series[0].index, 2)} (ban đầu) đến ${decimal(series[series.length - 1].index, 2)} (gần nhất), ${series.length} lần đánh giá`}
               min={1}
               max={5}
               ticks={[1, 2, 3, 4, 5]}
@@ -86,28 +74,28 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                 key: p.id,
                 x: dm(p.date),
                 value: p.index,
-                detail: `${p.date}${p.baseline ? tr(" · ban đầu", " · baseline") : i === series.length - 1 ? tr(" · gần nhất", " · latest") : ""}`,
+                detail: `${p.date}${p.baseline ? " · ban đầu" : i === series.length - 1 ? " · gần nhất" : ""}`,
               }))}
             />
           )}
           {diff && (
             <>
               <h4>
-                {tr("Từng tiêu chí: lần đầu so với lần gần nhất", "Each criterion: first vs latest")}{" "}
+                Từng tiêu chí: lần đầu so với lần gần nhất{" "}
                 <span className="pb-change">
-                  {tr("Chỉ số", "Index")} {decimal(diff.index.baseline, 2)} → {decimal(diff.index.latest, 2)} ({signed(diff.index.change, 2)})
+                  Chỉ số {decimal(diff.index.baseline, 2)} → {decimal(diff.index.latest, 2)} ({signed(diff.index.change, 2)})
                 </span>
               </h4>
-              <p className="pb-formula">{tr("Thay đổi = điểm lần gần nhất − điểm lần đầu.", "Change = latest score − first score.")}</p>
+              <p className="pb-formula">Thay đổi = điểm lần gần nhất − điểm lần đầu.</p>
               <Dumbbell
-                label={tr("Điểm từng tiêu chí lần đầu và lần gần nhất", "Each criterion's first and latest score")}
+                label="Điểm từng tiêu chí lần đầu và lần gần nhất"
                 min={1}
                 max={5}
-                fromName={tr("Lần đầu", "First")}
-                toName={tr("Gần nhất", "Latest")}
+                fromName="Lần đầu"
+                toName="Gần nhất"
                 rows={diff.criteria.map((c) => {
                   const meta = CRITERIA.find((x) => x.id === c.id)!;
-                  return { key: c.id, name: tr(meta.vi, meta.en), from: c.baseline, to: c.latest, change: signed(c.change) };
+                  return { key: c.id, name: meta.vi, from: c.baseline, to: c.latest, change: signed(c.change) };
                 })}
               />
             </>
@@ -117,54 +105,48 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
 
       {totals.total > 0 && (
         <div className="pb-block">
-          <h3>{tr("Thời gian dùng thiết bị theo mục đích (Nhật ký 7 ngày)", "Device time by purpose (7-day journal)")}</h3>
+          <h3>Thời gian dùng thiết bị theo mục đích (Nhật ký 7 ngày)</h3>
           <p className="pb-formula">
-            {tr(
-              "Phút = giờ kết thúc − giờ bắt đầu (qua nửa đêm thì cộng 24 giờ). Tỷ lệ = phút của mục đích ÷ tổng phút đã ghi × 100%.",
-              "Minutes = end time − start time (add 24 h across midnight). Share = minutes for the purpose ÷ all logged minutes × 100%.",
-            )}
+            Phút = giờ kết thúc − giờ bắt đầu (qua nửa đêm thì cộng 24 giờ). Tỷ lệ = phút của mục đích ÷ tổng phút đã ghi × 100%.
           </p>
           <div className="pb-tiles">
             <StatTile
-              label={tr("Tổng thời gian đã ghi", "Total time logged")}
-              value={`${num(totals.total)} ${tr("phút", "min")}`}
-              formula={tr(`${totals.loggedDays}/7 ngày có ghi chép`, `${totals.loggedDays}/7 days with entries`)}
+              label="Tổng thời gian đã ghi"
+              value={`${num(totals.total)} phút`}
+              formula={`${totals.loggedDays}/7 ngày có ghi chép`}
             />
             {PURPOSE_ORDER.map((p) => (
               <StatTile
                 key={p}
-                label={tr(...PURPOSES[p])}
+                label={PURPOSES[p]}
                 value={`${totals.share[p]}%`}
-                formula={`${num(totals.minutes[p])} ÷ ${num(totals.total)} ${tr("phút", "min")}`}
+                formula={`${num(totals.minutes[p])} ÷ ${num(totals.total)} phút`}
               />
             ))}
           </div>
           <StackedColumns
-            label={tr(
-              `Phút dùng thiết bị mỗi ngày theo mục đích, tổng ${totals.total} phút trong 7 ngày`,
-              `Device minutes per day by purpose, ${totals.total} minutes over 7 days`,
-            )}
-            unit={tr("phút", "min")}
-            series={PURPOSE_ORDER.map((p) => ({ name: tr(...PURPOSES[p]), className: p }))}
+            label={`Phút dùng thiết bị mỗi ngày theo mục đích, tổng ${totals.total} phút trong 7 ngày`}
+            unit="phút"
+            series={PURPOSE_ORDER.map((p) => ({ name: PURPOSES[p], className: p }))}
             rows={days.map((d, i) => ({
               key: d.day,
               name: dm(d.day),
-              detail: `${tr("Ngày", "Day")} ${i + 1} (${d.day})`,
+              detail: `Ngày ${i + 1} (${d.day})`,
               values: PURPOSE_ORDER.map((p) => d.minutes[p]),
             }))}
           />
           <details className="pb-table">
-            <summary>{tr("Xem bảng số liệu", "Show the data table")}</summary>
+            <summary>Xem bảng số liệu</summary>
             <div className="dcs-table-wrap" tabIndex={0}>
               <table className="dcs-table">
-                <caption className="sr-only">{tr("Phút theo mục đích mỗi ngày", "Minutes by purpose per day")}</caption>
+                <caption className="sr-only">Phút theo mục đích mỗi ngày</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{tr("Ngày", "Day")}</th>
+                    <th scope="col">Ngày</th>
                     {PURPOSE_ORDER.map((p) => (
-                      <th scope="col" key={p}>{tr(...PURPOSES[p])}</th>
+                      <th scope="col" key={p}>{PURPOSES[p]}</th>
                     ))}
-                    <th scope="col">{tr("Tổng", "Total")}</th>
+                    <th scope="col">Tổng</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -186,49 +168,43 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
 
       {golden && (
         <div className="pb-block">
-          <h3>{tr("Các phiên 20 phút tập trung vàng", "Golden 20-minute sessions")}</h3>
+          <h3>Các phiên 20 phút tập trung vàng</h3>
           <p className="pb-formula">
-            {tr(
-              "Phút làm việc chỉ ghi nhận thời gian đồng hồ chạy, không chứng minh mức độ tập trung; hoàn thành, xao nhãng và điểm 1–5 là do học sinh tự báo cáo.",
-              "Minutes worked records elapsed timer duration only and does not prove concentration; completion, distractions and 1–5 ratings are self-reported.",
-            )}
+            Phút làm việc chỉ ghi nhận thời gian đồng hồ chạy, không chứng minh mức độ tập trung; hoàn thành, xao nhãng và điểm 1–5 là do học sinh tự báo cáo.
           </p>
           <div className="pb-tiles">
             <StatTile
-              label={tr("Số phiên đã lưu", "Sessions saved")}
+              label="Số phiên đã lưu"
               value={golden.sessions}
-              formula={tr(`${golden.endedEarly} phiên dừng sớm`, `${golden.endedEarly} ended early`)}
+              formula={`${golden.endedEarly} phiên dừng sớm`}
             />
             <StatTile
-              label={tr("Tự báo cáo hoàn thành", "Self-reported completion")}
+              label="Tự báo cáo hoàn thành"
               value={`${golden.completionRate}%`}
-              formula={tr(`${golden.completed} phiên “Hoàn thành” ÷ ${golden.sessions} phiên`, `${golden.completed} “Completed” ÷ ${golden.sessions} sessions`)}
+              formula={`${golden.completed} phiên “Hoàn thành” ÷ ${golden.sessions} phiên`}
             />
             <StatTile
-              label={tr("Đo được: phút làm việc trung bình", "Measured: average minutes worked")}
+              label="Đo được: phút làm việc trung bình"
               value={num(golden.avgFocusedMinutes)}
-              formula={tr("Tổng phút đồng hồ chạy ÷ số phiên", "Total elapsed timer minutes ÷ sessions")}
+              formula="Tổng phút đồng hồ chạy ÷ số phiên"
             />
             <StatTile
-              label={tr("Tự báo cáo: xao nhãng trung bình", "Self-report: average distractions")}
+              label="Tự báo cáo: xao nhãng trung bình"
               value={num(golden.avgDistractions)}
-              formula={tr("Tổng số lần xao nhãng ÷ số phiên", "Total distractions ÷ sessions")}
+              formula="Tổng số lần xao nhãng ÷ số phiên"
             />
             <StatTile
-              label={tr("Tự đánh giá tập trung trung bình", "Average self-rated focus")}
+              label="Tự đánh giá tập trung trung bình"
               value={`${num(golden.avgFocusRating)}/5`}
-              formula={tr("Tổng điểm tự chấm ÷ số phiên", "Sum of ratings ÷ sessions")}
+              formula="Tổng điểm tự chấm ÷ số phiên"
             />
           </div>
           <WeeklyTable weeks={weeks} />
           {sessions.length >= 2 && (
             <>
-              <h4>{tr("Số lần xao nhãng mỗi phiên (tự báo cáo)", "Distractions per session (self-report)")}</h4>
+              <h4>Số lần xao nhãng mỗi phiên (tự báo cáo)</h4>
               <LineChart
-                label={tr(
-                  `Số lần xao nhãng qua ${sessions.length} phiên, từ ${sessions[0].distractions} đến ${sessions[sessions.length - 1].distractions}`,
-                  `Distractions over ${sessions.length} sessions, from ${sessions[0].distractions} to ${sessions[sessions.length - 1].distractions}`,
-                )}
+                label={`Số lần xao nhãng qua ${sessions.length} phiên, từ ${sessions[0].distractions} đến ${sessions[sessions.length - 1].distractions}`}
                 min={0}
                 max={distractionTicks[distractionTicks.length - 1]}
                 ticks={distractionTicks}
@@ -237,7 +213,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                   key: s.id,
                   x: `#${s.n}`,
                   value: s.distractions,
-                  detail: tr(`Phiên ${s.n} · ${s.date}`, `Session ${s.n} · ${s.date}`),
+                  detail: `Phiên ${s.n} · ${s.date}`,
                 }))}
               />
             </>
@@ -256,31 +232,28 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
   const rated = weeks.filter((w) => w.distractionRate !== null);
   return (
     <>
-      <h4>{tr("Theo tuần: chỉ số vận hành của Chatbot", "By week: chatbot indicators")}</h4>
+      <h4>Theo tuần: chỉ số vận hành của Chatbot</h4>
       <p className="pb-formula">
-        {tr(
-          "Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Phiên trọn vẹn = đủ 20 phút đồng hồ, không dừng sớm và báo 0 lần xao nhãng. Tỷ lệ xao nhãng = số phiên báo ít nhất 1 lần xao nhãng ÷ số phiên trong tuần × 100%. Phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.",
-          "Week 1 starts on the day of the first session. Full session = the whole 20 timer minutes, not ended early, 0 distractions reported. Distraction rate = sessions reporting at least 1 distraction ÷ sessions that week × 100%. Average minutes = total timer minutes ÷ sessions.",
-        )}
+        Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Phiên trọn vẹn = đủ 20 phút đồng hồ, không dừng sớm và báo 0 lần xao nhãng. Tỷ lệ xao nhãng = số phiên báo ít nhất 1 lần xao nhãng ÷ số phiên trong tuần × 100%. Phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.
       </p>
       <div className="dcs-table-wrap" tabIndex={0}>
         <table className="dcs-table">
-          <caption className="sr-only">{tr("Chỉ số các phiên theo tuần", "Session indicators by week")}</caption>
+          <caption className="sr-only">Chỉ số các phiên theo tuần</caption>
           <thead>
             <tr>
-              <th scope="col">{tr("Tuần", "Week")}</th>
-              <th scope="col">{tr("Số phiên", "Sessions")}</th>
-              <th scope="col">{tr("Trọn vẹn", "Full")}</th>
-              <th scope="col">{tr("Có xao nhãng", "With distractions")}</th>
-              <th scope="col">{tr("Tỷ lệ xao nhãng", "Distraction rate")}</th>
-              <th scope="col">{tr("Phút trung bình", "Average minutes")}</th>
+              <th scope="col">Tuần</th>
+              <th scope="col">Số phiên</th>
+              <th scope="col">Trọn vẹn</th>
+              <th scope="col">Có xao nhãng</th>
+              <th scope="col">Tỷ lệ xao nhãng</th>
+              <th scope="col">Phút trung bình</th>
             </tr>
           </thead>
           <tbody>
             {weeks.map((w) => (
               <tr key={w.week}>
                 <td>
-                  {tr(`Tuần ${w.week}`, `Week ${w.week}`)} <small className="muted">({dm(w.from)}–{dm(w.to)})</small>
+                  {`Tuần ${w.week}`} <small className="muted">({dm(w.from)}–{dm(w.to)})</small>
                 </td>
                 <td>{w.sessions}</td>
                 <td>{w.full}</td>
@@ -294,10 +267,7 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
       </div>
       {rated.length >= 2 && (
         <LineChart
-          label={tr(
-            `Tỷ lệ xao nhãng theo tuần, từ ${num(rated[0].distractionRate!)}% (tuần ${rated[0].week}) đến ${num(rated[rated.length - 1].distractionRate!)}% (tuần ${rated[rated.length - 1].week})`,
-            `Weekly distraction rate, from ${num(rated[0].distractionRate!)}% (week ${rated[0].week}) to ${num(rated[rated.length - 1].distractionRate!)}% (week ${rated[rated.length - 1].week})`,
-          )}
+          label={`Tỷ lệ xao nhãng theo tuần, từ ${num(rated[0].distractionRate!)}% (tuần ${rated[0].week}) đến ${num(rated[rated.length - 1].distractionRate!)}% (tuần ${rated[rated.length - 1].week})`}
           min={0}
           max={100}
           ticks={[0, 25, 50, 75, 100]}
@@ -305,9 +275,9 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
           format={(v) => `${num(v)}%`}
           points={rated.map((w) => ({
             key: `w${w.week}`,
-            x: tr(`T${w.week}`, `W${w.week}`),
+            x: `T${w.week}`,
             value: w.distractionRate!,
-            detail: tr(`Tuần ${w.week} · ${w.sessions} phiên`, `Week ${w.week} · ${w.sessions} sessions`),
+            detail: `Tuần ${w.week} · ${w.sessions} phiên`,
           }))}
         />
       )}
@@ -319,22 +289,19 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
 function ToolCompare({ days }: { days: ToolDay[] }) {
   return (
     <div className="pb-block">
-      <h3>{tr("Đối chiếu nhật ký với công cụ quản lý thời gian màn hình", "Journal vs screen-time tool")}</h3>
+      <h3>Đối chiếu nhật ký với công cụ quản lý thời gian màn hình</h3>
       <p className="pb-formula">
-        {tr(
-          "Chênh lệch = phút công cụ ghi nhận − phút em tự ghi trong nhật ký. Chênh lệch lớn cho thấy còn những lần dùng thiết bị chưa được ghi lại.",
-          "Gap = tool minutes − minutes you logged in the journal. A large gap means some device use was not logged.",
-        )}
+        Chênh lệch = phút công cụ ghi nhận − phút em tự ghi trong nhật ký. Chênh lệch lớn cho thấy còn những lần dùng thiết bị chưa được ghi lại.
       </p>
       <div className="dcs-table-wrap" tabIndex={0}>
         <table className="dcs-table">
-          <caption className="sr-only">{tr("Phút theo nhật ký và theo công cụ", "Journal and tool minutes")}</caption>
+          <caption className="sr-only">Phút theo nhật ký và theo công cụ</caption>
           <thead>
             <tr>
-              <th scope="col">{tr("Ngày", "Day")}</th>
-              <th scope="col">{tr("Nhật ký (phút)", "Journal (min)")}</th>
-              <th scope="col">{tr("Công cụ (phút)", "Tool (min)")}</th>
-              <th scope="col">{tr("Chênh lệch", "Gap")}</th>
+              <th scope="col">Ngày</th>
+              <th scope="col">Nhật ký (phút)</th>
+              <th scope="col">Công cụ (phút)</th>
+              <th scope="col">Chênh lệch</th>
             </tr>
           </thead>
           <tbody>

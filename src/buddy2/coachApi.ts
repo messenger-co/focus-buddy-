@@ -88,12 +88,9 @@ export interface BuddyCoachRequest {
   question: string;
   contextSummary: string;
   recentConversation?: BuddyConversationTurn[];
-  english: boolean;
   signal?: AbortSignal;
   /** The Buddy character id (fox, owl…); its personality shapes the reply. */
   character?: string;
-  /** True when Buddy's AI voice is on: English replies then also carry Vietnamese `speech`. */
-  voice?: boolean;
 }
 
 const VALID_ANIMATIONS = new Set<BuddyCoachAnimation>([
@@ -220,7 +217,6 @@ export function buddyAskedLast(recentConversation: BuddyConversationTurn[] = [])
  */
 export function localReactionReply(
   question: string,
-  english: boolean,
   contextSummary = "",
   recentConversation: BuddyConversationTurn[] = [],
 ): BuddyCoachReply | null {
@@ -239,11 +235,7 @@ export function localReactionReply(
     return {
       expression: "happy",
       animation: "waving",
-      message: english
-        ? onGolden
-          ? "Hi! Ready to pick your 20-minute offline paper task?"
-          : "Hi! What are you studying today?"
-        : onGolden
+      message: onGolden
           ? "Chào bạn! Sẵn sàng chọn nhiệm vụ 20 phút trên giấy chưa nào?"
           : "Chào bạn! Hôm nay bạn định học môn gì?",
       source: "local",
@@ -254,9 +246,7 @@ export function localReactionReply(
     return {
       expression: "happy",
       animation: "happy",
-      message: english
-        ? "Anytime! Go crush that next focused step — I'm right here if you get stuck."
-        : "Không có chi! Làm gọn bước học tiếp theo nhé, cần gỡ bí cứ gọi mình.",
+      message: "Không có chi! Làm gọn bước học tiếp theo nhé, cần gỡ bí cứ gọi mình.",
       source: "local",
     };
   }
@@ -265,9 +255,7 @@ export function localReactionReply(
     return {
       expression: "curious",
       animation: "idle",
-      message: english
-        ? "Deal! Try the first step now — call me if you get stuck."
-        : "Chốt nhé! Làm thử bước đầu tiên luôn, vướng đâu cứ gọi mình.",
+      message: "Chốt nhé! Làm thử bước đầu tiên luôn, vướng đâu cứ gọi mình.",
       source: "local",
     };
   }
@@ -276,9 +264,7 @@ export function localReactionReply(
     return {
       expression: "happy",
       animation: "happy",
-      message: english
-        ? "Haha, glad that helped! Ask me if you need another tip."
-        : "Haha, vui ghê! Cần mẹo gì nữa cứ hỏi mình nhé.",
+      message: "Haha, vui ghê! Cần mẹo gì nữa cứ hỏi mình nhé.",
       source: "local",
     };
   }
@@ -287,9 +273,7 @@ export function localReactionReply(
     return {
       expression: "relieved",
       animation: "waving",
-      message: english
-        ? "See you soon! Rest your eyes away from screens and recharge well."
-        : "Tạm biệt bạn! Nghỉ mắt rời màn hình và nạp lại năng lượng thật tốt nhé.",
+      message: "Tạm biệt bạn! Nghỉ mắt rời màn hình và nạp lại năng lượng thật tốt nhé.",
       source: "local",
     };
   }
@@ -454,7 +438,6 @@ function pageOf(contextSummary: string): string {
  */
 export function offlineCoachReply(
   question: string,
-  english: boolean,
   contextSummary = "",
   recentConversation: BuddyConversationTurn[] = [],
 ): BuddyCoachReply {
@@ -468,14 +451,14 @@ export function offlineCoachReply(
     !/(^|[^0-9])0 distracted study notes/i.test(contextSummary);
 
   // 1. Explicit navigation requests ("mở trang giải mã popcorn brain", "open 20-min challenges", etc.)
-  const navMatch = detectDirectNavigationIntent(question, english, page);
+  const navMatch = detectDirectNavigationIntent(question, page);
   if (navMatch) {
     return {
       expression: "happy",
       animation: "pointing",
       message: clampShortCoachMessage(navMatch.shortMessage, 29),
       action: offer({
-        label: english ? navMatch.destination.labelEn : navMatch.destination.labelVi,
+        label: navMatch.destination.labelVi,
         route: navMatch.destination.route,
         kind: navMatch.destination.kind,
       }),
@@ -488,12 +471,8 @@ export function offlineCoachReply(
   if (challengeMatch) {
     const ch = challengeMatch.challenge;
     const msg = challengeMatch.wantsRubric
-      ? english
-        ? `Open the main AI Assistant for the full 10-point answer key to ${ch.titleEn}!`
-        : `Mở Trợ lý AI để xem trọn bộ đáp án & thang điểm 10 cho ${ch.title} nhé!`
-      : english
-        ? `${ch.titleEn} has 5 tasks in 20 minutes—open Challenges or AI Assistant to practice!`
-        : `${ch.title} gồm 5 nhiệm vụ trong 20 phút — mở trang Thử thách hoặc Trợ lý AI để làm ngay nhé!`;
+      ? `Mở Trợ lý AI để xem trọn bộ đáp án & thang điểm 10 cho ${ch.title} nhé!`
+      : `${ch.title} gồm 5 nhiệm vụ trong 20 phút — mở trang Thử thách hoặc Trợ lý AI để làm ngay nhé!`;
     return {
       expression: "happy",
       animation: "pointing",
@@ -501,11 +480,11 @@ export function offlineCoachReply(
       action:
         challengeMatch.wantsRubric
           ? {
-              label: english ? "Open AI Assistant" : "Mở Trợ lý AI",
+              label: "Mở Trợ lý AI",
               kind: "open-chat",
             }
           : offer({
-              label: english ? "Open 20-Min Challenges" : "Mở Thử thách 20 phút",
+              label: "Mở Thử thách 20 phút",
               route: "/thu-thach",
               kind: "navigate",
             }),
@@ -514,7 +493,7 @@ export function offlineCoachReply(
   }
 
   // 3. Subject-specific and Popcorn Brain focus guidance (e.g. Literature, Math, English, Science, History)
-  const studyMatch = matchStudyQuestion(question, english, page);
+  const studyMatch = matchStudyQuestion(question, page);
   if (studyMatch && !(hasDistractedJournal && studyMatch.entry.id === "cut-short-videos")) {
     return {
       expression: studyMatch.entry.expression,
@@ -536,11 +515,9 @@ export function offlineCoachReply(
     return {
       expression: "relieved",
       animation: "peeking_relieved",
-      message: english
-        ? "Rest 5 minutes away from screens, drink water, then try one gentle level-1 paper task."
-        : "Nghỉ mắt 5 phút rời màn hình, uống nước rồi thử một bài mức 1 trên giấy nhé.",
+      message: "Nghỉ mắt 5 phút rời màn hình, uống nước rồi thử một bài mức 1 trên giấy nhé.",
       action: offer({
-        label: english ? "Gentle 20-min task" : "Chọn bài nhẹ",
+        label: "Chọn bài nhẹ",
         route: "/tap-trung-vang",
         kind: "start-golden",
       }),
@@ -556,15 +533,11 @@ export function offlineCoachReply(
     return {
       expression: "curious",
       animation: "pointing",
-      message: english
-        ? hasDistractedJournal
-          ? "Your log flags phone interruptions — put your phone in another room and run one 20-minute paper block."
-          : "Turn on Do Not Disturb, move your phone out of reach, and start 20-Minute Golden Focus."
-        : hasDistractedJournal
+      message: hasDistractedJournal
           ? "Nhật ký có dấu hiệu hay bị ngắt quãng — để điện thoại phòng khác và làm 20 phút trên giấy nhé."
           : "Bật Không làm phiền, để điện thoại ngoài tầm với và bắt đầu 20 phút tập trung vàng nhé.",
       action: offer({
-        label: english ? "Start Golden Focus" : "Mở 20 phút vàng",
+        label: "Mở 20 phút vàng",
         route: "/tap-trung-vang",
         kind: "start-golden",
       }),
@@ -576,11 +549,9 @@ export function offlineCoachReply(
     return {
       expression: "happy",
       animation: "pointing",
-      message: english
-        ? "Log today's Digital Footprint honestly so Golden Focus tailors offline tasks to your real habits."
-        : "Ghi Nhật ký Dấu chân số trung thực để hệ thống gợi ý nhiệm vụ sát thói quen của bạn nhé.",
+      message: "Ghi Nhật ký Dấu chân số trung thực để hệ thống gợi ý nhiệm vụ sát thói quen của bạn nhé.",
       action: offer({
-        label: english ? "Open Research Record" : "Mở hồ sơ nghiên cứu",
+        label: "Mở hồ sơ nghiên cứu",
         route: "/nghien-cuu",
         kind: "open-research",
       }),
@@ -592,11 +563,9 @@ export function offlineCoachReply(
     return {
       expression: "happy",
       animation: "pointing",
-      message: english
-        ? "Soft rain or instrumental audio steadies your pace without pulling attention off your notebook."
-        : "Tiếng mưa nhẹ hoặc nhạc không lời ở Góc âm nhạc giúp giữ nhịp học êm hơn đấy.",
+      message: "Tiếng mưa nhẹ hoặc nhạc không lời ở Góc âm nhạc giúp giữ nhịp học êm hơn đấy.",
       action: offer({
-        label: english ? "Open Music" : "Mở góc âm nhạc",
+        label: "Mở góc âm nhạc",
         route: "/am-nhac",
         kind: "navigate",
       }),
@@ -606,7 +575,6 @@ export function offlineCoachReply(
 
   const localSimple = localReactionReply(
     question,
-    english,
     contextSummary,
     recentConversation,
   );
@@ -615,9 +583,7 @@ export function offlineCoachReply(
   return {
     expression: "curious",
     animation: "curious",
-    message: english
-      ? "That one needs the AI, which isn't available right now. I can still help with subjects, focus habits, challenges, or navigation."
-      : "Câu này cần AI trả lời mà lúc này AI chưa dùng được. Mình vẫn gợi ý được về môn học, tập trung, thử thách hay mở trang.",
+    message: "Câu này cần AI trả lời mà lúc này AI chưa dùng được. Mình vẫn gợi ý được về môn học, tập trung, thử thách hay mở trang.",
     source: "fallback",
   };
 }
@@ -628,13 +594,12 @@ export function offlineCoachReply(
  */
 export function replySourceLabel(
   reply: Pick<BuddyCoachReply, "source" | "modelUsed">,
-  english: boolean,
 ): string {
   if (reply.source === "ai" || reply.source === "cache") {
     const model = (reply.modelUsed || BUDDY_COACH_MODEL).replace(/^openai\//, "");
-    return english ? `AI reply · ${model}` : `AI trả lời · ${model}`;
+    return `AI trả lời · ${model}`;
   }
-  return english ? "Prewritten reply · not AI" : "Câu soạn sẵn · không phải AI";
+  return "Câu soạn sẵn · không phải AI";
 }
 
 function sameOriginBuddyUrl(): string | null {
@@ -721,29 +686,13 @@ export async function askBuddyCoach(
   pause: (ms: number, signal?: AbortSignal) => Promise<void> = pauseFor,
 ): Promise<BuddyCoachReply> {
   const question = req.question.trim().slice(0, 320);
-  // The AI voice speaks only Vietnamese: an English reply also carries its
-  // Vietnamese twin. Prewritten replies have one; the AI writes one when asked.
-  const wantSpeech = Boolean(req.voice && req.english);
-  const withSpeech = (
-    reply: BuddyCoachReply,
-    vietnamese: () => string | undefined,
-  ): BuddyCoachReply => {
-    if (!wantSpeech || !reply.message) return reply;
-    const speech = vietnamese();
-    return speech ? { ...reply, speech } : reply;
-  };
   if (!question) {
-    return withSpeech(
-      {
+    return {
         expression: "curious",
         animation: "curious",
-        message: req.english
-          ? "Ask me anything about staying focused or starting your next study block."
-          : "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
+        message: "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
         source: "local",
-      },
-      () => "Hỏi mình cách giữ tập trung hoặc bắt đầu phiên học 20 phút nhé.",
-    );
+      };
   }
 
   const recentConversation = (req.recentConversation ?? [])
@@ -757,17 +706,11 @@ export async function askBuddyCoach(
   // Handle simple reactions locally with ZERO API calls.
   const localSimple = localReactionReply(
     question,
-    req.english,
     req.contextSummary,
     recentConversation,
   );
   if (localSimple) {
-    return withSpeech(
-      localSimple,
-      () =>
-        localReactionReply(question, false, req.contextSummary, recentConversation)
-          ?.message,
-    );
+    return localSimple;
   }
 
   // Homework questions go to the AI too: it answers short ones directly and
@@ -787,8 +730,7 @@ export async function askBuddyCoach(
   // something else on another page or later in the chat.
   const character = req.character ?? "";
   const cacheKey = [
-    req.english ? "en" : "vi",
-    wantSpeech ? "speech" : "",
+    "vi",
     character,
     reasoningEffort,
     question.toLowerCase(),
@@ -811,21 +753,16 @@ export async function askBuddyCoach(
    * says plainly that it could not answer and asks to resend.
    */
   const busy = (why: string, extra: Partial<BuddyCoachReply> = {}): BuddyCoachReply => {
-    const busyText = (english: boolean) =>
-      english
-        ? "I couldn't answer that just now because the AI is busy. Please send it again in a moment."
-        : "Mình chưa trả lời được câu này vì AI đang bận. Bạn gửi lại sau ít giây nhé.";
-    return withSpeech(
-      {
+    const busyText = () =>
+      "Mình chưa trả lời được câu này vì AI đang bận. Bạn gửi lại sau ít giây nhé.";
+    return {
         expression: "nervous",
         animation: "nervous",
-        message: busyText(req.english),
+        message: busyText(),
         source: "fallback",
         ...extra,
         error: why,
-      },
-      () => busyText(false),
-    );
+      };
   };
 
   /** A prewritten reply; `why` says why the AI did not answer (shown under the reply). */
@@ -833,18 +770,13 @@ export async function askBuddyCoach(
     why: string,
     extra: Partial<BuddyCoachReply> = {},
   ): BuddyCoachReply =>
-    withSpeech(
-      {
-        ...offlineCoachReply(question, req.english, req.contextSummary, recentConversation),
+    ({
+        ...offlineCoachReply(question, req.contextSummary, recentConversation),
         ...extra,
         error: why,
-      },
-      () => offlineCoachReply(question, false, req.contextSummary, recentConversation).message,
-    );
+      });
   const limitNote = (sec: number) =>
-    req.english
-      ? `AI question limit reached — try again in ${sec}s.`
-      : `Đang hết lượt hỏi AI, thử lại sau ${sec} giây.`;
+    `Đang hết lượt hỏi AI, thử lại sau ${sec} giây.`;
 
   // Respect HTTP 429 backoff window without spamming upstream.
   if (rateLimitedUntil > now) {
@@ -854,7 +786,7 @@ export async function askBuddyCoach(
 
   // Offline check.
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
-    return fallback(req.english ? "You're offline." : "Bạn đang ngoại tuyến.");
+    return fallback("Bạn đang ngoại tuyến.");
   }
 
   const proxyUrl = sameOriginBuddyUrl();
@@ -863,9 +795,7 @@ export async function askBuddyCoach(
 
   if (!targetUrl) {
     return fallback(
-      req.english
-        ? "This copy of the site isn't connected to the AI coach."
-        : "Bản web này chưa kết nối trợ lý AI.",
+      "Bản web này chưa kết nối trợ lý AI.",
     );
   }
 
@@ -875,9 +805,7 @@ export async function askBuddyCoach(
     // Another message is already waiting for the slot (the bubble cancels the
     // previous message, so this takes several senders at once).
     return busy(
-      req.english
-        ? "Too many messages at once — try again in a few seconds."
-        : "Bạn gửi nhanh quá, thử lại sau vài giây nhé.",
+      "Bạn gửi nhanh quá, thử lại sau vài giây nhé.",
     );
   }
   const previousCallAt = lastApiCallAt;
@@ -913,12 +841,11 @@ export async function askBuddyCoach(
         question,
         context,
         recentConversation,
-        language: req.english ? "en" : "vi",
+        language: "vi",
         reasoningEffort,
         model: BUDDY_COACH_MODEL,
         // Only the character id: the student's own name for Buddy is never sent.
         ...(character ? { character } : {}),
-        ...(wantSpeech ? { voice: true } : {}),
       });
 
       let response = await fetcher(targetUrl, {
@@ -953,7 +880,7 @@ export async function askBuddyCoach(
 
       if (!response.ok) {
         return busy(
-          req.english ? "The AI coach is busy right now." : "Trợ lý AI đang bận.",
+          "Trợ lý AI đang bận.",
           { latencyMs: Math.max(0, nowFn() - startedAt) },
         );
       }
@@ -963,7 +890,7 @@ export async function askBuddyCoach(
       const latencyMs = Math.max(0, nowFn() - startedAt);
       if (!parsed) {
         return busy(
-          req.english ? "The AI's answer was unreadable." : "AI trả lời sai định dạng.",
+          "AI trả lời sai định dạng.",
           { latencyMs },
         );
       }
@@ -976,14 +903,11 @@ export async function askBuddyCoach(
       if (!parsed.action) {
         const directNav = detectDirectNavigationIntent(
           question,
-          req.english,
           activePage,
         );
         if (directNav && directNav.destination.route !== activePage) {
           parsed.action = {
-            label: req.english
-              ? directNav.destination.labelEn
-              : directNav.destination.labelVi,
+            label: directNav.destination.labelVi,
             route: directNav.destination.route,
             kind: directNav.destination.kind,
           };
@@ -1003,7 +927,6 @@ export async function askBuddyCoach(
           action: parsed.action,
           source: "local",
           latencyMs,
-          ...(wantSpeech && parsed.speech ? { speech: parsed.speech } : {}),
         };
       }
 
@@ -1016,7 +939,6 @@ export async function askBuddyCoach(
         modelUsed: parsed.modelUsed,
         reasoningEffort: parsed.reasoningEffort ?? reasoningEffort,
         latencyMs,
-        ...(wantSpeech && parsed.speech ? { speech: parsed.speech } : {}),
       };
       putCache(cacheKey, reply, nowFn());
       return reply;
@@ -1025,7 +947,7 @@ export async function askBuddyCoach(
         throw err;
       }
       return busy(
-        req.english ? "Couldn't reach the AI coach." : "Chưa kết nối được trợ lý AI.",
+        "Chưa kết nối được trợ lý AI.",
         { latencyMs: Math.max(0, nowFn() - startedAt) },
       );
     } finally {

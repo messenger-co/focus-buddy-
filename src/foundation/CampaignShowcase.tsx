@@ -17,7 +17,6 @@ import {
   type CampaignAsset,
   type CampaignCategory,
 } from "./campaignMedia";
-import { english as inEnglish } from "./language";
 import { useDialogFocus } from "./useDialogFocus";
 
 export function CampaignImage({
@@ -36,7 +35,7 @@ export function CampaignImage({
   sizes?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const title = inEnglish ? asset.titleEn : asset.titleVi;
+  const title = asset.titleVi;
   if (failed) {
     return (
       <div className={`campaign-img-fallback ${className}`} role="img" aria-label={title}>
@@ -91,8 +90,8 @@ export function CampaignLightbox({
     };
   }, [index, items.length, onClose, onIndex]);
 
-  const title = inEnglish ? current.titleEn : current.titleVi;
-  const caption = inEnglish ? current.captionEn : current.captionVi;
+  const title = current.titleVi;
+  const caption = current.captionVi;
 
   return (
     <div
@@ -116,7 +115,7 @@ export function CampaignLightbox({
           <button
             type="button"
             className="icon-button"
-            aria-label={inEnglish ? "Close preview" : "Đóng xem ảnh"}
+            aria-label="Đóng xem ảnh"
             onClick={onClose}
           >
             <X size={20} />
@@ -127,7 +126,7 @@ export function CampaignLightbox({
             <button
               type="button"
               className="campaign-lightbox-nav prev"
-              aria-label={inEnglish ? "Previous photo" : "Ảnh trước"}
+              aria-label="Ảnh trước"
               onClick={() => onIndex((index - 1 + items.length) % items.length)}
             >
               <ChevronLeft size={22} />
@@ -138,7 +137,7 @@ export function CampaignLightbox({
             <button
               type="button"
               className="campaign-lightbox-nav next"
-              aria-label={inEnglish ? "Next photo" : "Ảnh tiếp theo"}
+              aria-label="Ảnh tiếp theo"
               onClick={() => onIndex((index + 1) % items.length)}
             >
               <ChevronRight size={22} />
@@ -155,7 +154,7 @@ export function CampaignLightbox({
               className="button primary"
             >
               <ExternalLink size={15} />
-              {inEnglish ? "Open survey" : "Mở phiếu khảo sát"}
+              Mở phiếu khảo sát
             </a>
           )}
         </footer>
@@ -177,8 +176,8 @@ export function CampaignFigureCard({
 }) {
   const [open, setOpen] = useState(false);
   const asset = getCampaignAsset(assetId);
-  const title = inEnglish ? asset.titleEn : asset.titleVi;
-  const caption = inEnglish ? asset.captionEn : asset.captionVi;
+  const title = asset.titleVi;
+  const caption = asset.captionVi;
 
   return (
     <>
@@ -189,7 +188,7 @@ export function CampaignFigureCard({
           type="button"
           className="campaign-figure-trigger"
           onClick={() => setOpen(true)}
-          aria-label={inEnglish ? `Inspect ${title}` : `Xem lớn ${title}`}
+          aria-label={`Xem lớn ${title}`}
         >
           <CampaignImage asset={asset} className="campaign-figure-img" sizes={imageSizes} />
         </button>
@@ -202,7 +201,7 @@ export function CampaignFigureCard({
               className="text-link"
               onClick={() => setOpen(true)}
             >
-              {inEnglish ? "View full image" : "Xem ảnh rõ nét"}
+              Xem ảnh rõ nét
             </button>
             {asset.href && (
               <a
@@ -211,7 +210,7 @@ export function CampaignFigureCard({
                 rel="noopener noreferrer"
                 className="text-link"
               >
-                {inEnglish ? "Take survey" : "Tham gia khảo sát"}{" "}
+                Tham gia khảo sát{" "}
                 <ExternalLink size={13} />
               </a>
             )}
@@ -238,7 +237,7 @@ export function CampaignPosterLink({ assetId }: { assetId: string }) {
     <>
       <button type="button" className="text-link campaign-poster-link" onClick={() => setOpen(true)}>
         <ImageIcon size={13} aria-hidden="true" />
-        {inEnglish ? `Original campaign poster: ${poster.titleEn}` : `Áp phích gốc của chiến dịch: ${poster.titleVi}`}
+        {`Áp phích gốc của chiến dịch: ${poster.titleVi}`}
       </button>
       {open && (
         <CampaignLightbox
@@ -267,14 +266,14 @@ export function CampaignHeroPhoto({
 }) {
   const [open, setOpen] = useState(false);
   const asset = getCampaignAsset(assetId);
-  const title = inEnglish ? asset.titleEn : asset.titleVi;
+  const title = asset.titleVi;
   return (
     <figure className="campaign-hero-photo">
       <button
         type="button"
         className="campaign-hero-photo-media"
         onClick={() => setOpen(true)}
-        aria-label={inEnglish ? `View full image: ${title}` : `Xem toàn ảnh: ${title}`}
+        aria-label={`Xem toàn ảnh: ${title}`}
       >
         <CampaignImage asset={asset} className="campaign-hero-photo-img" priority sizes={sizes} />
       </button>
@@ -336,25 +335,21 @@ export function TopCampaignBanner() {
   const banner = getCampaignAsset("banner-yard");
   // The lightbox browses the whole catalogue, starting at the banner.
   const bannerIndex = Math.max(0, CAMPAIGN_MEDIA.indexOf(banner));
-  const title = inEnglish ? banner.titleEn : banner.titleVi;
+  const title = banner.titleVi;
   if (hidden) return null;
 
   return (
     <>
       <section
         className="site-top-banner"
-        aria-label={
-          inEnglish
-            ? "Dong Giao Secondary School Popcorn Brain Reset Banner"
-            : "Biểu ngữ chiến dịch Popcorn Brain Reset của Trường THCS Đồng Giao"
-        }
+        aria-label="Biểu ngữ chiến dịch Popcorn Brain Reset của Trường THCS Đồng Giao"
       >
         <button
           type="button"
           className="site-top-banner-close icon-button"
           onClick={hide}
-          aria-label={inEnglish ? "Hide campaign banner" : "Ẩn biểu ngữ chiến dịch"}
-          title={inEnglish ? "Hide banner (you can show it again below)" : "Ẩn biểu ngữ (có thể hiện lại ở cuối trang)"}
+          aria-label="Ẩn biểu ngữ chiến dịch"
+          title="Ẩn biểu ngữ (có thể hiện lại ở cuối trang)"
         >
           <X size={16} />
         </button>
@@ -363,20 +358,16 @@ export function TopCampaignBanner() {
             type="button"
             className="site-top-banner-media"
             onClick={() => setLightboxIdx(bannerIndex)}
-            aria-label={inEnglish ? `View full banner: ${title}` : `Xem toàn màn hình: ${title}`}
+            aria-label={`Xem toàn màn hình: ${title}`}
           >
             <CampaignImage asset={banner} className="site-top-banner-img" sizes="(max-width: 640px) 92vw, 420px" />
           </button>
           <div className="site-top-banner-copy">
             <p className="site-top-banner-title">
-              {inEnglish
-                ? "Popcorn Brain Reset — Reduce distraction, deepen focus, master technology"
-                : "Popcorn Brain Reset — Giảm sao nhãng, tăng tập trung, làm chủ công nghệ"}
+              Popcorn Brain Reset — Giảm sao nhãng, tăng tập trung, làm chủ công nghệ
             </p>
             <p className="site-top-banner-desc">
-              {inEnglish
-                ? "A calm study workspace helping secondary students replace fragmented scrolling with structured deep-focus habits."
-                : "Không gian rèn luyện nhịp học sâu, giảm thói quen lướt ngắn và xây dựng phương pháp tự học chủ động cho học sinh THCS."}
+              Không gian rèn luyện nhịp học sâu, giảm thói quen lướt ngắn và xây dựng phương pháp tự học chủ động cho học sinh THCS.
             </p>
             <div className="site-top-banner-actions">
               <a
@@ -385,7 +376,7 @@ export function TopCampaignBanner() {
                 rel="noopener noreferrer"
                 className="site-top-banner-link primary"
               >
-                <span>{inEnglish ? "Take student survey" : "Tham gia khảo sát"}</span>
+                <span>Tham gia khảo sát</span>
                 <ExternalLink size={13} aria-hidden="true" />
               </a>
               <button
@@ -394,7 +385,7 @@ export function TopCampaignBanner() {
                 onClick={() => setLightboxIdx(bannerIndex)}
               >
                 <Images size={13} aria-hidden="true" />
-                <span>{inEnglish ? "Inspect banner" : "Xem toàn ảnh"}</span>
+                <span>Xem toàn ảnh</span>
               </button>
             </div>
           </div>
@@ -455,18 +446,12 @@ export default function CampaignShowcase() {
   return (
     <section
       className="campaign-editorial"
-      aria-label={
-        inEnglish
-          ? "Dong Giao Secondary School Popcorn Brain Reset Campaign"
-          : "Chiến dịch Popcorn Brain Reset của Trường THCS Đồng Giao"
-      }
+      aria-label="Chiến dịch Popcorn Brain Reset của Trường THCS Đồng Giao"
     >
       <div className="campaign-editorial-head">
         <div>
           <h2>
-            {inEnglish
-              ? "Popcorn Brain Reset in Action"
-              : "Chiến dịch Popcorn Brain Reset cùng học sinh Đồng Giao"}
+            Chiến dịch Popcorn Brain Reset cùng học sinh Đồng Giao
           </h2>
         </div>
         <div className="campaign-editorial-actions">
@@ -477,7 +462,7 @@ export default function CampaignShowcase() {
               onClick={banner.show}
             >
               <Sparkles size={15} />
-              {inEnglish ? "Show the top banner" : "Hiện lại biểu ngữ"}
+              Hiện lại biểu ngữ
             </button>
           )}
           <button
@@ -486,9 +471,7 @@ export default function CampaignShowcase() {
             onClick={() => setLightboxIndex(0)}
           >
             <Images size={15} />
-            {inEnglish
-              ? `Browse all ${CAMPAIGN_MEDIA.length} photos`
-              : `Xem trọn bộ ${CAMPAIGN_MEDIA.length} ảnh & áp phích`}
+            {`Xem trọn bộ ${CAMPAIGN_MEDIA.length} ảnh & áp phích`}
           </button>
         </div>
       </div>
@@ -505,17 +488,17 @@ export default function CampaignShowcase() {
             </button>
             <div className="campaign-story-body">
               <span className="campaign-meta-line">
-                {inEnglish ? "Student survey" : "Khảo sát học sinh 3 phút"}
+                Khảo sát học sinh 3 phút
               </span>
-              <h3>{inEnglish ? survey.titleEn : survey.titleVi}</h3>
-              <p>{inEnglish ? survey.captionEn : survey.captionVi}</p>
+              <h3>{survey.titleVi}</h3>
+              <p>{survey.captionVi}</p>
               <a
                 href={SURVEY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="button primary campaign-survey-cta"
               >
-                {inEnglish ? "Join the survey" : "Tham gia khảo sát ngay"}
+                Tham gia khảo sát ngay
                 <ExternalLink size={14} />
               </a>
             </div>
@@ -528,15 +511,15 @@ export default function CampaignShowcase() {
                   type="button"
                   className="campaign-subguide-thumb"
                   onClick={() => openAsset(guide)}
-                  aria-label={inEnglish ? guide.titleEn : guide.titleVi}
+                  aria-label={guide.titleVi}
                 >
                   <CampaignImage asset={guide} className="campaign-thumb-img" sizes="(max-width: 640px) 46vw, 260px" />
                 </button>
                 <div className="campaign-subguide-copy">
                   <span className="campaign-meta-line">
-                    {inEnglish ? "Study Guide" : "Cẩm nang học sinh"}
+                    Cẩm nang học sinh
                   </span>
-                  <h4>{inEnglish ? guide.titleEn : guide.titleVi}</h4>
+                  <h4>{guide.titleVi}</h4>
                 </div>
               </article>
             ))}
@@ -545,12 +528,12 @@ export default function CampaignShowcase() {
 
         <aside
           className="campaign-feed-col campaign-docs-col"
-          aria-label={inEnglish ? "Campaign posters and forms" : "Áp phích và phiếu của chiến dịch"}
+          aria-label="Áp phích và phiếu của chiến dịch"
         >
           <div className="campaign-feed-title">
-            <h3>{inEnglish ? "Posters & Forms" : "Áp phích & phiếu chiến dịch"}</h3>
+            <h3>{"Áp phích & phiếu chiến dịch"}</h3>
             <span>
-              {inEnglish ? `${campaignDocs.length} documents` : `${campaignDocs.length} tài liệu`}
+              {`${campaignDocs.length} tài liệu`}
             </span>
           </div>
           <div className="campaign-feed-list">
@@ -565,21 +548,19 @@ export default function CampaignShowcase() {
                   <FileText size={17} />
                 </div>
                 <div>
-                  <strong>{inEnglish ? doc.titleEn : doc.titleVi}</strong>
-                  <span>{inEnglish ? doc.captionEn : doc.captionVi}</span>
+                  <strong>{doc.titleVi}</strong>
+                  <span>{doc.captionVi}</span>
                 </div>
               </button>
             ))}
           </div>
         </aside>
 
-        <aside className="campaign-feed-col" aria-label={inEnglish ? "Student activities" : "Hoạt động học sinh"}>
+        <aside className="campaign-feed-col" aria-label="Hoạt động học sinh">
           <div className="campaign-feed-title">
-            <h3>{inEnglish ? "Moments on Campus" : "Khoảnh khắc tại trường"}</h3>
+            <h3>Khoảnh khắc tại trường</h3>
             <span>
-              {inEnglish
-                ? `${studentStories.length} featured photos`
-                : `${studentStories.length} ảnh nổi bật`}
+              {`${studentStories.length} ảnh nổi bật`}
             </span>
           </div>
           <div className="campaign-feed-list">
@@ -592,8 +573,8 @@ export default function CampaignShowcase() {
               >
                 <CampaignImage asset={story} className="campaign-feed-img" sizes="(max-width: 640px) 92vw, 360px" />
                 <div>
-                  <strong>{inEnglish ? story.titleEn : story.titleVi}</strong>
-                  <span>{inEnglish ? story.captionEn : story.captionVi}</span>
+                  <strong>{story.titleVi}</strong>
+                  <span>{story.captionVi}</span>
                 </div>
               </button>
             ))}
@@ -605,14 +586,14 @@ export default function CampaignShowcase() {
         <div
           className="filter-tabs"
           role="group"
-          aria-label={inEnglish ? "Filter campaign gallery" : "Lọc bộ sưu tập ảnh chiến dịch"}
+          aria-label="Lọc bộ sưu tập ảnh chiến dịch"
         >
           {(
             [
-              ["all", inEnglish ? `All (${CAMPAIGN_MEDIA.length})` : `Tất cả (${CAMPAIGN_MEDIA.length})`],
-              ["students", inEnglish ? `Students (${countOf("students")})` : `Học sinh Đồng Giao (${countOf("students")})`],
-              ["poster", inEnglish ? `Posters (${countOf("poster")})` : `Áp phích chiến dịch (${countOf("poster")})`],
-              ["guide", inEnglish ? `Guides & Survey (${countOf("guide")})` : `Cẩm nang & Khảo sát (${countOf("guide")})`],
+              ["all", `Tất cả (${CAMPAIGN_MEDIA.length})`],
+              ["students", `Học sinh Đồng Giao (${countOf("students")})`],
+              ["poster", `Áp phích chiến dịch (${countOf("poster")})`],
+              ["guide", `Cẩm nang & Khảo sát (${countOf("guide")})`],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -633,10 +614,10 @@ export default function CampaignShowcase() {
               type="button"
               className="campaign-strip-tile"
               onClick={() => openAsset(item)}
-              title={inEnglish ? item.titleEn : item.titleVi}
+              title={item.titleVi}
             >
               <CampaignImage asset={item} className="campaign-strip-img" sizes="(max-width: 640px) 60vw, 220px" />
-              <span>{inEnglish ? item.titleEn : item.titleVi}</span>
+              <span>{item.titleVi}</span>
             </button>
           ))}
         </div>

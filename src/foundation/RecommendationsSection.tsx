@@ -12,7 +12,6 @@ import {
   type RecommendationContext,
   type StudyRecommendation,
 } from "./recommendations";
-import { english as inEnglish } from "./language";
 
 function categoryIcon(category: RecommendationCategory, id: string) {
   if (id === "ai-study-outline") return <Sparkles size={15} aria-hidden="true" />;
@@ -32,7 +31,7 @@ export default function RecommendationsSection({
   const [filter, setFilter] = useState<"all" | RecommendationCategory>("all");
 
   const allItems = useMemo(
-    () => buildStudyRecommendations({ ...context, english: inEnglish }),
+    () => buildStudyRecommendations(context),
     [
       context.todayMinutes,
       context.dayGoal,
@@ -60,23 +59,23 @@ export default function RecommendationsSection({
   return (
     <section
       className="rec-section"
-      aria-label={inEnglish ? "Study recommendations" : "Đề xuất học tập hôm nay"}
+      aria-label="Đề xuất học tập hôm nay"
     >
       <div className="rec-header">
         <div>
-          <h2>{inEnglish ? "Recommended next steps" : "Gợi ý trọng tâm hôm nay"}</h2>
+          <h2>Gợi ý trọng tâm hôm nay</h2>
         </div>
         <div
           className="rec-filters"
           role="group"
-          aria-label={inEnglish ? "Filter recommendations" : "Lọc gợi ý học tập"}
+          aria-label="Lọc gợi ý học tập"
         >
           {(
             [
-              ["all", inEnglish ? "All" : "Tất cả"],
-              ["focus", inEnglish ? "Focus" : "Tập trung"],
-              ["practice", inEnglish ? "Practice" : "Ôn luyện"],
-              ["balance", inEnglish ? "Balance" : "Cân bằng"],
+              ["all", "Tất cả"],
+              ["focus", "Tập trung"],
+              ["practice", "Ôn luyện"],
+              ["balance", "Cân bằng"],
             ] as const
           ).map(([id, label]) => (
             <button

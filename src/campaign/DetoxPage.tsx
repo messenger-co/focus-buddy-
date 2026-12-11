@@ -7,7 +7,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { locale, tr } from "../foundation/language";
+import { locale } from "../foundation/language";
 import { CampaignFigureCard, CampaignHeroPhoto } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
 import { vietnamDay } from "../state";
@@ -36,12 +36,11 @@ import "../research/research.css";
 import "./campaign.css";
 
 /** The first two are the reasons the report gives for not completing the challenge. */
-export const DETOX_REASON_LABELS: Record<DetoxReason, [string, string]> = {
-  homework: ["Buổi tối quen mở điện thoại tra cứu bài tập", "Opened my phone in the evening to look up homework"],
-  notifications: ["Quên tắt thông báo ứng dụng", "Forgot to turn off app notifications"],
-  other: ["Lý do khác", "Another reason"],
+export const DETOX_REASON_LABELS: Record<DetoxReason, string> = {
+  homework: "Buổi tối quen mở điện thoại tra cứu bài tập",
+  notifications: "Quên tắt thông báo ứng dụng",
+  other: "Lý do khác",
 };
-const pair = (p: readonly [string, string]) => tr(p[0], p[1]);
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
 const when = (ms: number | string) =>
   new Date(ms).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
@@ -69,7 +68,7 @@ function timeLeft(ms: number) {
   const total = Math.max(0, Math.ceil(ms / 60_000));
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return tr(`${h} giờ ${m} phút`, `${h} h ${m} min`);
+  return `${h} giờ ${m} phút`;
 }
 
 /**
@@ -109,21 +108,21 @@ function Register({ now, onRegistered }: { now: number; onRegistered: () => void
   }
   return (
     <form className="dcs-form detox-register" onSubmit={submit}>
-      <h3>{tr("Đăng ký thử thách", "Sign up for the challenge")}</h3>
+      <h3>Đăng ký thử thách</h3>
       <fieldset className="campaign-choice">
-        <legend>{tr("Em bắt đầu 24 giờ khi nào?", "When do your 24 hours start?")}</legend>
+        <legend>Em bắt đầu 24 giờ khi nào?</legend>
         <label>
           <input type="radio" name="detox-start" checked={!later} onChange={() => setLater(false)} />
-          {tr("Ngay bây giờ", "Right now")}
+          Ngay bây giờ
         </label>
         <label>
           <input type="radio" name="detox-start" checked={later} onChange={() => setLater(true)} />
-          {tr("Chọn giờ bắt đầu", "Pick a start time")}
+          Chọn giờ bắt đầu
         </label>
       </fieldset>
       {later && (
         <label className="detox-start">
-          {tr("Giờ bắt đầu", "Start time")}
+          Giờ bắt đầu
           <input
             type="datetime-local"
             required
@@ -135,26 +134,20 @@ function Register({ now, onRegistered }: { now: number; onRegistered: () => void
         </label>
       )}
       <div className="campaign-tips">
-        <strong>{tr("Chuẩn bị trước khi bắt đầu", "Before you start")}</strong>
+        <strong>Chuẩn bị trước khi bắt đầu</strong>
         <p className="muted">
-          {tr(
-            "Theo báo cáo, các bạn chưa hoàn thành thường vì buổi tối quen mở điện thoại tra cứu bài tập hoặc quên tắt thông báo ứng dụng. Vì vậy:",
-            "The report found that students who did not finish usually opened their phone in the evening to look up homework, or forgot to turn off app notifications. So:",
-          )}
+          Theo báo cáo, các bạn chưa hoàn thành thường vì buổi tối quen mở điện thoại tra cứu bài tập hoặc quên tắt thông báo ứng dụng. Vì vậy:
         </p>
         <ul>
-          <li>{tr("Tắt thông báo của các ứng dụng giải trí và mạng xã hội.", "Turn off notifications from entertainment and social apps.")}</li>
+          <li>Tắt thông báo của các ứng dụng giải trí và mạng xã hội.</li>
           <li>
-            {tr(
-              "Chuẩn bị sẵn sách, vở và tài liệu giấy cho bài tập buổi tối, hoặc hỏi thầy cô, bạn bè từ trước.",
-              "Have books, notebooks and printed material ready for evening homework, or ask your teacher or friends beforehand.",
-            )}
+            Chuẩn bị sẵn sách, vở và tài liệu giấy cho bài tập buổi tối, hoặc hỏi thầy cô, bạn bè từ trước.
           </li>
         </ul>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button className="button primary" type="submit">
-        <Hourglass size={15} aria-hidden="true" /> {tr("Đăng ký 24 giờ", "Start my 24 hours")}
+        <Hourglass size={15} aria-hidden="true" /> Đăng ký 24 giờ
       </button>
     </form>
   );
@@ -178,10 +171,7 @@ function Notes({ challenge }: { challenge: DetoxChallenge }) {
     <div className="detox-notes">
       <form className="detox-note-form" onSubmit={submit}>
         <label htmlFor="detox-note">
-          {tr(
-            "Nhật ký trải nghiệm: lúc này em đang làm gì thay cho lướt điện thoại, em cảm thấy thế nào?",
-            "Experience journal: what are you doing instead of scrolling, and how do you feel?",
-          )}
+          Nhật ký trải nghiệm: lúc này em đang làm gì thay cho lướt điện thoại, em cảm thấy thế nào?
         </label>
         <div className="dcs-tool-row">
           <input
@@ -189,10 +179,10 @@ function Notes({ challenge }: { challenge: DetoxChallenge }) {
             maxLength={300}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={tr("Ví dụ: 20:00 đọc truyện cùng em gái, thấy dễ chịu", "e.g. 8 pm read a story with my sister, felt calm")}
+            placeholder="Ví dụ: 20:00 đọc truyện cùng em gái, thấy dễ chịu"
           />
           <button className="button secondary" type="submit">
-            <NotebookPen size={15} aria-hidden="true" /> {tr("Ghi", "Add")}
+            <NotebookPen size={15} aria-hidden="true" /> Ghi
           </button>
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
@@ -238,44 +228,44 @@ function Outcome({
     setReasons((old) => (old.includes(r) ? old.filter((x) => x !== r) : [...old, r]));
   return (
     <form className="dcs-form detox-outcome" onSubmit={submit}>
-      <h3>{early ? tr("Dừng thử thách sớm", "Stop the challenge early") : tr("Ghi kết quả 24 giờ", "Record your 24 hours")}</h3>
+      <h3>{early ? "Dừng thử thách sớm" : "Ghi kết quả 24 giờ"}</h3>
       {!early && (
         <fieldset className="campaign-choice">
-          <legend>{tr("Kết quả", "Result")}</legend>
+          <legend>Kết quả</legend>
           <label>
             <input type="radio" name="detox-result" checked={result === "done"} onChange={() => setResult("done")} />
-            {tr("Em đã hoàn thành trọn vẹn 24 giờ", "I completed the full 24 hours")}
+            Em đã hoàn thành trọn vẹn 24 giờ
           </label>
           <label>
             <input type="radio" name="detox-result" checked={result === "not"} onChange={() => setResult("not")} />
-            {tr("Em chưa hoàn thành", "I did not complete it")}
+            Em chưa hoàn thành
           </label>
         </fieldset>
       )}
       {result === "not" && (
         <fieldset className="campaign-choice stacked">
-          <legend>{tr("Điều gì khiến em chưa hoàn thành? (chọn nếu có)", "What got in the way? (optional)")}</legend>
+          <legend>Điều gì khiến em chưa hoàn thành? (chọn nếu có)</legend>
           {DETOX_REASONS.map((r) => (
             <label key={r}>
               <input type="checkbox" checked={reasons.includes(r)} onChange={() => toggle(r)} />
-              {pair(DETOX_REASON_LABELS[r])}
+              {DETOX_REASON_LABELS[r]}
             </label>
           ))}
         </fieldset>
       )}
       <label className="campaign-field">
-        {tr("Cảm nhận để chia sẻ với lớp", "What you'd share with your class")}
+        Cảm nhận để chia sẻ với lớp
         <textarea rows={3} maxLength={500} value={reflection} onChange={(e) => setReflection(e.target.value)} />
       </label>
       <p className="muted campaign-hint">
-        {tr("Đừng ghi họ tên, số điện thoại hay thông tin riêng của ai.", "Don't write anyone's name, phone number or private details.")}
+        Đừng ghi họ tên, số điện thoại hay thông tin riêng của ai.
       </p>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="campaign-actions">
-        <button className="button primary" type="submit">{tr("Lưu kết quả", "Save the result")}</button>
+        <button className="button primary" type="submit">Lưu kết quả</button>
         {onBack && (
           <button className="button secondary" type="button" onClick={onBack}>
-            {tr("Quay lại thử thách", "Back to the challenge")}
+            Quay lại thử thách
           </button>
         )}
       </div>
@@ -302,8 +292,8 @@ function Detox24({ data }: { data: ResearchData }) {
           <CalendarClock size={20} aria-hidden="true" />
           <div>
             <p>
-              {tr("Em đã đăng ký. 24 giờ bắt đầu lúc", "You're signed up. Your 24 hours start at")}{" "}
-              <strong>{when(current.startAt)}</strong> {tr("và kết thúc lúc", "and end at")}{" "}
+              Em đã đăng ký. 24 giờ bắt đầu lúc{" "}
+              <strong>{when(current.startAt)}</strong> và kết thúc lúc{" "}
               <strong>{when(detoxEnd(current))}</strong>.
             </p>
             <button
@@ -311,7 +301,7 @@ function Detox24({ data }: { data: ResearchData }) {
               className="button secondary"
               onClick={() => update((old) => cancelDetox(old, current.id))}
             >
-              {tr("Hủy đăng ký", "Cancel sign-up")}
+              Hủy đăng ký
             </button>
           </div>
         </div>
@@ -322,12 +312,12 @@ function Detox24({ data }: { data: ResearchData }) {
           <Hourglass size={20} aria-hidden="true" />
           <div>
             <p className="detox-clock">
-              {tr("Còn", "Time left:")} <strong>{timeLeft(detoxEnd(current) - now)}</strong>
+              Còn <strong>{timeLeft(detoxEnd(current) - now)}</strong>
             </p>
             <div
               className="detox-bar"
               role="progressbar"
-              aria-label={tr("Tiến độ 24 giờ", "Progress through the 24 hours")}
+              aria-label="Tiến độ 24 giờ"
               aria-valuemin={0}
               aria-valuemax={DETOX_HOURS * 60}
               aria-valuenow={Math.min(DETOX_HOURS * 60, Math.round((now - Date.parse(current.startAt)) / 60_000))}
@@ -335,11 +325,11 @@ function Detox24({ data }: { data: ResearchData }) {
               <span style={{ width: `${Math.min(100, ((now - Date.parse(current.startAt)) / (DETOX_HOURS * 3_600_000)) * 100)}%` }} />
             </div>
             <p className="muted">
-              {tr("Bắt đầu", "Started")} {when(current.startAt)} · {tr("kết thúc", "ends")} {when(detoxEnd(current))}
+              Bắt đầu {when(current.startAt)} · kết thúc {when(detoxEnd(current))}
             </p>
             <Notes challenge={current} />
             <button type="button" className="button secondary" onClick={() => setStopping(true)}>
-              {tr("Em dừng thử thách sớm", "I'm stopping early")}
+              Em dừng thử thách sớm
             </button>
           </div>
         </div>
@@ -354,8 +344,8 @@ function Detox24({ data }: { data: ResearchData }) {
           <p className="detox-status ended">
             <Hourglass size={20} aria-hidden="true" />
             <span>
-              {tr("Đã đủ 24 giờ (kết thúc lúc", "Your 24 hours are over (ended")} {when(detoxEnd(current))}).{" "}
-              {tr("Hãy ghi lại kết quả và cảm nhận của em.", "Record how it went and how you felt.")}
+              Đã đủ 24 giờ (kết thúc lúc {when(detoxEnd(current))}).{" "}
+              Hãy ghi lại kết quả và cảm nhận của em.
             </span>
           </p>
           {current.notes.length > 0 && <Notes challenge={current} />}
@@ -367,27 +357,24 @@ function Detox24({ data }: { data: ResearchData }) {
         <div className="dcs-table-wrap" tabIndex={0}>
           <table className="dcs-table">
             <caption>
-              {tr(
-                `Các lần em đã tham gia: ${history.length} · hoàn thành trọn vẹn: ${done}`,
-                `Your challenges: ${history.length} · fully completed: ${done}`,
-              )}
+              {`Các lần em đã tham gia: ${history.length} · hoàn thành trọn vẹn: ${done}`}
             </caption>
             <thead>
               <tr>
-                <th scope="col">{tr("Bắt đầu", "Started")}</th>
-                <th scope="col">{tr("Kết quả", "Result")}</th>
-                <th scope="col">{tr("Lý do", "Reasons")}</th>
-                <th scope="col">{tr("Nhật ký", "Journal")}</th>
-                <th scope="col">{tr("Cảm nhận", "Reflection")}</th>
+                <th scope="col">Bắt đầu</th>
+                <th scope="col">Kết quả</th>
+                <th scope="col">Lý do</th>
+                <th scope="col">Nhật ký</th>
+                <th scope="col">Cảm nhận</th>
               </tr>
             </thead>
             <tbody>
               {history.map((c) => (
                 <tr key={c.id}>
                   <td>{when(c.startAt)}</td>
-                  <td>{c.outcome?.result === "done" ? tr("Hoàn thành trọn vẹn", "Fully completed") : tr("Chưa hoàn thành", "Not completed")}</td>
-                  <td>{c.outcome?.reasons.map((r) => pair(DETOX_REASON_LABELS[r])).join("; ") || "—"}</td>
-                  <td>{tr(`${c.notes.length} dòng`, `${c.notes.length} lines`)}</td>
+                  <td>{c.outcome?.result === "done" ? "Hoàn thành trọn vẹn" : "Chưa hoàn thành"}</td>
+                  <td>{c.outcome?.reasons.map((r) => DETOX_REASON_LABELS[r]).join("; ") || "—"}</td>
+                  <td>{`${c.notes.length} dòng`}</td>
                   <td>{c.outcome?.reflection || "—"}</td>
                 </tr>
               ))}
@@ -426,7 +413,7 @@ function ReadingJournal({ data }: { data: ResearchData }) {
     try {
       update((old) => addReading(old, form));
       setForm((old) => ({ ...emptyReading(), date: old.date }));
-      setMessage({ ok: true, text: tr("Đã lưu phiên đọc.", "Reading session saved.") });
+      setMessage({ ok: true, text: "Đã lưu phiên đọc." });
     } catch (reason) {
       setMessage({ ok: false, text: errorText(reason) });
     }
@@ -437,61 +424,61 @@ function ReadingJournal({ data }: { data: ResearchData }) {
       {stats && (
         <div className="pb-tiles">
           <StatTile
-            label={tr("Số phiên đọc", "Reading sessions")}
+            label="Số phiên đọc"
             value={stats.sessions}
-            formula={tr(`Tổng ${stats.totalMinutes} phút`, `${stats.totalMinutes} min in total`)}
+            formula={`Tổng ${stats.totalMinutes} phút`}
           />
           <StatTile
-            label={tr("Thời gian trung bình", "Average length")}
-            value={tr(`${stats.avgMinutes} phút`, `${stats.avgMinutes} min`)}
-            formula={tr("Tổng số phút ÷ số phiên", "Total minutes ÷ sessions")}
+            label="Thời gian trung bình"
+            value={`${stats.avgMinutes} phút`}
+            formula="Tổng số phút ÷ số phiên"
           />
           <StatTile
-            label={tr("Đạt 20–30 phút", "Within 20–30 min")}
+            label="Đạt 20–30 phút"
             value={`${stats.inTarget}/${stats.sessions}`}
-            formula={tr("Số phiên dài từ 20 đến 30 phút", "Sessions lasting 20 to 30 minutes")}
+            formula="Số phiên dài từ 20 đến 30 phút"
           />
           <StatTile
-            label={tr("Đã kể lại cho bạn bè", "Retold to friends")}
+            label="Đã kể lại cho bạn bè"
             value={`${stats.shared}/${stats.sessions}`}
-            formula={tr("Số phiên em đã chia sẻ cảm nhận", "Sessions you talked about with friends")}
+            formula="Số phiên em đã chia sẻ cảm nhận"
           />
         </div>
       )}
 
       <form className="dcs-form" onSubmit={submit}>
-        <h3>{tr("Ghi một phiên đọc", "Log a reading session")}</h3>
+        <h3>Ghi một phiên đọc</h3>
         <div className="dcs-grid">
           <label>
-            {tr("Ngày", "Date")}
+            Ngày
             <input type="date" required max={vietnamDay()} {...text("date")} />
           </label>
           <label className="wide">
-            {tr("Tên sách", "Book title")}
+            Tên sách
             <input required maxLength={120} {...text("book")} />
           </label>
           <label>
-            {tr("Bắt đầu", "Start")}
+            Bắt đầu
             <input type="time" required {...text("start")} />
           </label>
           <label>
-            {tr("Kết thúc", "End")}
+            Kết thúc
             <input type="time" required {...text("end")} />
           </label>
           <label>
-            {tr("Thời lượng", "Duration")}
-            <output>{minutes} {tr("phút", "min")}</output>
+            Thời lượng
+            <output>{minutes} phút</output>
           </label>
           <label className="wide">
-            {tr("Nội dung chính", "What it was about")}
+            Nội dung chính
             <textarea rows={2} maxLength={500} {...text("content")} />
           </label>
           <label className="wide">
-            {tr("Ý tưởng em thấy hay", "Ideas you liked")}
+            Ý tưởng em thấy hay
             <textarea rows={2} maxLength={500} {...text("ideas")} />
           </label>
           <label className="wide">
-            {tr("Bài học em tâm đắc", "The lesson you took away")}
+            Bài học em tâm đắc
             <textarea rows={2} maxLength={500} {...text("lesson")} />
           </label>
           <label className="wide campaign-check">
@@ -500,15 +487,12 @@ function ReadingJournal({ data }: { data: ResearchData }) {
               checked={form.shared}
               onChange={(e) => setForm((old) => ({ ...old, shared: e.target.checked }))}
             />
-            {tr("Em đã kể lại cảm nhận về cuốn sách cho bạn bè", "I told my friends about the book")}
+            Em đã kể lại cảm nhận về cuốn sách cho bạn bè
           </label>
         </div>
         {(minutes < 20 || minutes > 30) && minutes > 0 && (
           <p className="muted campaign-hint">
-            {tr(
-              `Hoạt động gợi ý đọc tập trung 20–30 phút; phiên này dài ${minutes} phút. Em vẫn có thể lưu.`,
-              `The activity suggests 20–30 minutes of focused reading; this session is ${minutes} min. You can still save it.`,
-            )}
+            {`Hoạt động gợi ý đọc tập trung 20–30 phút; phiên này dài ${minutes} phút. Em vẫn có thể lưu.`}
           </p>
         )}
         {message && (
@@ -517,7 +501,7 @@ function ReadingJournal({ data }: { data: ResearchData }) {
           </p>
         )}
         <button className="button primary" type="submit">
-          <Plus size={15} aria-hidden="true" /> {tr("Lưu vào Deep Reading Journal", "Save to the Deep Reading Journal")}
+          <Plus size={15} aria-hidden="true" /> Lưu vào Deep Reading Journal
         </button>
       </form>
 
@@ -531,19 +515,19 @@ function ReadingJournal({ data }: { data: ResearchData }) {
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={tr(`Xóa phiên đọc “${r.book}”`, `Delete the “${r.book}” session`)}
+                  aria-label={`Xóa phiên đọc “${r.book}”`}
                   onClick={() => update((old) => removeReading(old, r.id))}
                 >
                   <Trash2 size={14} />
                 </button>
               </div>
               <p className="muted">
-                <time dateTime={r.date}>{dayLabel(r.date)}</time> · {r.start}–{r.end} · {r.minutes} {tr("phút", "min")}
-                {r.shared ? ` · ${tr("đã kể cho bạn bè", "told friends")}` : ""}
+                <time dateTime={r.date}>{dayLabel(r.date)}</time> · {r.start}–{r.end} · {r.minutes} phút
+                {r.shared ? ` · đã kể cho bạn bè` : ""}
               </p>
-              {r.content && <p><b>{tr("Nội dung:", "About:")}</b> {r.content}</p>}
-              {r.ideas && <p><b>{tr("Ý tưởng:", "Ideas:")}</b> {r.ideas}</p>}
-              {r.lesson && <p><b>{tr("Bài học:", "Lesson:")}</b> {r.lesson}</p>}
+              {r.content && <p><b>Nội dung:</b> {r.content}</p>}
+              {r.ideas && <p><b>Ý tưởng:</b> {r.ideas}</p>}
+              {r.lesson && <p><b>Bài học:</b> {r.lesson}</p>}
             </li>
           ))}
         </ul>
@@ -561,82 +545,58 @@ export default function DetoxPage() {
     <div className="research-page campaign-page">
       <header className="research-hero">
         <div>
-          <h1>{tr("Chiến dịch Popcorn Brain Detox", "The Popcorn Brain Detox campaign")}</h1>
+          <h1>Chiến dịch Popcorn Brain Detox</h1>
           <p>
-            {tr(
-              "Giải pháp 1 của đề tài: thanh lọc thói quen số, đánh thức não bộ và kết nối trải nghiệm thực.",
-              "Solution 1 of the study: clean up digital habits, wake the brain up and reconnect with real experiences.",
-            )}
+            Giải pháp 1 của đề tài: thanh lọc thói quen số, đánh thức não bộ và kết nối trải nghiệm thực.
           </p>
           <p className="campaign-slogan">
-            {tr(
-              "Giảm lướt vô thức – Tăng trải nghiệm – Rèn luyện tập trung",
-              "Less mindless scrolling – More real experiences – Better focus",
-            )}
+            Giảm lướt vô thức – Tăng trải nghiệm – Rèn luyện tập trung
           </p>
         </div>
         <CampaignHeroPhoto assetId="card-what-to-know" posterId="poster-detox" />
       </header>
 
       <section className="card research-section" id="thu-thach-24h" aria-labelledby="detox-title">
-        <h2 id="detox-title">{tr("Thử thách “24 giờ không Bỏng ngô”", "The “24 hours without popcorn” challenge")}</h2>
+        <h2 id="detox-title">Thử thách “24 giờ không Bỏng ngô”</h2>
         <p className="muted">
-          {tr(
-            "Giáo viên chủ nhiệm phát động thử thách vào 15 phút đầu giờ. Em làm theo hướng dẫn và phiếu đăng ký của lớp; ứng dụng giúp em đếm 24 giờ, ghi nhật ký trải nghiệm và lưu kết quả để chia sẻ cảm nhận sau thử thách.",
-            "Your homeroom teacher launches the challenge in the first 15 minutes of the school day. Follow your class's instructions and sign-up form; the app counts down your 24 hours, keeps your experience journal and saves the result so you can share how it went.",
-          )}
+          Giáo viên chủ nhiệm phát động thử thách vào 15 phút đầu giờ. Em làm theo hướng dẫn và phiếu đăng ký của lớp; ứng dụng giúp em đếm 24 giờ, ghi nhật ký trải nghiệm và lưu kết quả để chia sẻ cảm nhận sau thử thách.
         </p>
-        {joined ? <Detox24 data={data} /> : <JoinPrompt what={tr("thử thách 24 giờ", "your 24-hour challenge")} />}
+        {joined ? <Detox24 data={data} /> : <JoinPrompt what="thử thách 24 giờ" />}
       </section>
 
       <section className="card research-section" id="doc-sau" aria-labelledby="reading-title">
-        <h2 id="reading-title">{tr("Deep Reading Journal: tắt nhịp sao nhãng, bật chế độ đọc sâu", "Deep Reading Journal: switch off distraction, switch on deep reading")}</h2>
+        <h2 id="reading-title">Deep Reading Journal: tắt nhịp sao nhãng, bật chế độ đọc sâu</h2>
         <p className="muted">
-          {tr(
-            "Mỗi tuần, em tự chọn một cuốn sách phù hợp, đọc tập trung 20–30 phút tại thư viện trường, ghi lại nội dung, ý tưởng và bài học em tâm đắc, rồi kể lại cảm nhận cho bạn bè.",
-            "Each week, pick a book that suits you, read with full focus for 20–30 minutes in the school library, note what it was about, the ideas and the lesson you liked, then tell your friends about it.",
-          )}
+          Mỗi tuần, em tự chọn một cuốn sách phù hợp, đọc tập trung 20–30 phút tại thư viện trường, ghi lại nội dung, ý tưởng và bài học em tâm đắc, rồi kể lại cảm nhận cho bạn bè.
         </p>
-        {joined ? <ReadingJournal data={data} /> : <JoinPrompt what={tr("nhật ký đọc sâu", "your reading journal")} />}
+        {joined ? <ReadingJournal data={data} /> : <JoinPrompt what="nhật ký đọc sâu" />}
       </section>
 
       <section className="card research-section" aria-labelledby="campaign-more-title">
-        <h2 id="campaign-more-title">{tr("Các hoạt động khác của chiến dịch", "More campaign activities")}</h2>
+        <h2 id="campaign-more-title">Các hoạt động khác của chiến dịch</h2>
         <div className="campaign-activities">
           <article>
-            <h3>{tr("Fanpage “Popcorn Brain Reset”", "The “Popcorn Brain Reset” fanpage")}</h3>
+            <h3>Fanpage “Popcorn Brain Reset”</h3>
             <p>
-              {tr(
-                "Nhóm nghiên cứu lập và quản trị fanpage, đăng kiến thức về Popcorn Brain, cảnh báo tác hại khi lạm dụng thiết bị số, mẹo rèn sự tập trung và sản phẩm sáng tạo của học sinh. Hỏi thầy cô để có đường dẫn fanpage của trường.",
-                "The research team runs this fanpage with facts about Popcorn Brain, warnings about overusing devices, focus tips and students' creative work. Ask your teacher for the school's link.",
-              )}
+              Nhóm nghiên cứu lập và quản trị fanpage, đăng kiến thức về Popcorn Brain, cảnh báo tác hại khi lạm dụng thiết bị số, mẹo rèn sự tập trung và sản phẩm sáng tạo của học sinh. Hỏi thầy cô để có đường dẫn fanpage của trường.
             </p>
           </article>
           <article>
-            <h3>{tr("Bản tin “Popcorn Brain”: thi sáng tác truyện tranh", "“Popcorn Brain” newsletter: comic contest")}</h3>
+            <h3>Bản tin “Popcorn Brain”: thi sáng tác truyện tranh</h3>
             <p>
-              {tr(
-                "Chủ đề “Popcorn Brain – Tắt nhịp sao nhãng, bật tư duy sâu”. Bài tiêu biểu được trưng bày ở thư viện và đăng lên fanpage.",
-                "Theme: “Popcorn Brain – Switch off distraction, switch on deep thinking”. The best entries are shown in the library and on the fanpage.",
-              )}
+              Chủ đề “Popcorn Brain – Tắt nhịp sao nhãng, bật tư duy sâu”. Bài tiêu biểu được trưng bày ở thư viện và đăng lên fanpage.
             </p>
           </article>
           <article>
-            <h3>{tr("Vận động tập thể theo nhịp điệu", "Moving together to music")}</h3>
+            <h3>Vận động tập thể theo nhịp điệu</h3>
             <p>
-              {tr(
-                "Nhóm đề xuất dân vũ “Wavin' Flag” để cơ thể giải phóng dopamine và endorphin một cách tự nhiên, thay cho kích thích từ video ngắn.",
-                "The team suggests the “Wavin' Flag” group dance so the body releases dopamine and endorphins naturally, instead of chasing short videos.",
-              )}
+              Nhóm đề xuất dân vũ “Wavin' Flag” để cơ thể giải phóng dopamine và endorphin một cách tự nhiên, thay cho kích thích từ video ngắn.
             </p>
           </article>
           <article>
-            <h3>{tr("Dùng thiết bị số chủ động", "Using devices on purpose")}</h3>
+            <h3>Dùng thiết bị số chủ động</h3>
             <p>
-              {tr(
-                "Chuyển từ lướt vô thức sang dùng có mục tiêu học tập rõ ràng và giới hạn thời gian hợp lý, ví dụ tham gia sân chơi học thuật IOE, Violympic.",
-                "Move from mindless scrolling to use with a clear learning goal and a sensible time limit, for example the IOE and Violympic academic contests.",
-              )}
+              Chuyển từ lướt vô thức sang dùng có mục tiêu học tập rõ ràng và giới hạn thời gian hợp lý, ví dụ tham gia sân chơi học thuật IOE, Violympic.
             </p>
           </article>
         </div>

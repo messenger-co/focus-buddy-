@@ -70,7 +70,7 @@ describe("next step on the progress page", () => {
     let data = startJournal(settled(), "2026-11-18");
     const step = nextStep(data, NOW);
     expect(step.id).toBe("journal-today");
-    expect(step.why[0]).toContain("ngày 3/7");
+    expect(step.why).toContain("ngày 3/7");
     data = setDayRating(data, TODAY, 3);
     expect(nextStep(data, NOW).id).toBe("golden");
     // A journal that ended last week no longer asks for entries.
@@ -80,16 +80,16 @@ describe("next step on the progress page", () => {
   it("explains the Golden 20 suggestion from the last session", () => {
     const first = nextStep(settled(), NOW);
     expect(first.id).toBe("golden");
-    expect(first.why[0]).toContain("chưa có phiên nào");
+    expect(first.why).toContain("chưa có phiên nào");
 
     const early = addGolden(settled(), session({ endedEarly: true, focusedMinutes: 8, completion: "partial" }));
-    expect(nextStep(early, NOW).why[0]).toContain("dừng sau 8 phút");
+    expect(nextStep(early, NOW).why).toContain("dừng sau 8 phút");
 
     const distracted = addGolden(settled(), session({ distractions: 3 }));
-    expect(nextStep(distracted, NOW).why[0]).toContain("3 lần xao nhãng");
+    expect(nextStep(distracted, NOW).why).toContain("3 lần xao nhãng");
 
     const steady = addGolden(addGolden(settled(), session()), session({ startedAt: "2026-11-19T12:00:00Z" }));
-    expect(nextStep(steady, NOW).why[0]).toContain("đã làm 2 phiên");
+    expect(nextStep(steady, NOW).why).toContain("đã làm 2 phiên");
   });
 
   it("moves to deep reading after today's session, then rests", () => {

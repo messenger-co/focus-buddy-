@@ -8,7 +8,6 @@ import {
 } from "react";
 import { Flag, Lamp, Play, Undo2 } from "lucide-react";
 import Companion from "../../components/Companion";
-import { english } from "../../foundation/language";
 import type { PlayProps } from "../club/props";
 import {
   directions,
@@ -265,7 +264,7 @@ export default function Railway({
                 rotate(cell);
               }}
               aria-label={[
-                (english ? "Tile" : "Ô") + " " + row + "-" + col,
+                ("Ô") + " " + row + "-" + col,
                 ends.map((d) => directions[d]).join(" / "),
                 ...extra,
               ].join(", ")}

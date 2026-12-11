@@ -27,7 +27,6 @@ import {
 import { apiConfigured } from "../cloud";
 import { vietnamDay, type FocusSession, type useBuddy } from "../state";
 import { clockText, elapsedMs, faceMs, MINUTE } from "../focus3/model";
-import { english, tr } from "../foundation/language";
 import { useDialogFocus } from "../foundation/useDialogFocus";
 import { useBeta } from "../foundation/beta";
 import { campaignImgProps } from "../foundation/campaignMedia";
@@ -53,48 +52,41 @@ type Buddy = ReturnType<typeof useBuddy>;
 type SourceFilter = "all" | "approved" | "practice";
 type TypeFilter = "all" | TaskType;
 
-const STEPS: { id: Stage; vi: string; en: string; time: [string, string] }[] = [
-  { id: "choose", vi: "Nhận nhiệm vụ", en: "Get a task", time: ["1–2 phút", "1–2 min"] },
-  { id: "prepare", vi: "Không làm phiền", en: "Do Not Disturb", time: ["1 phút", "1 min"] },
-  { id: "work", vi: "Làm việc ngoại tuyến", en: "Offline work", time: ["20 phút", "20 min"] },
-  { id: "evaluate", vi: "Tự đánh giá", en: "Self-assessment", time: ["1 phút", "1 min"] },
-  { id: "feedback", vi: "Phản hồi", en: "Feedback", time: ["1 phút", "1 min"] },
+const STEPS: { id: Stage; vi: string;  time: string }[] = [
+  { id: "choose", vi: "Nhận nhiệm vụ", time: "1–2 phút" },
+  { id: "prepare", vi: "Không làm phiền", time: "1 phút" },
+  { id: "work", vi: "Làm việc ngoại tuyến", time: "20 phút" },
+  { id: "evaluate", vi: "Tự đánh giá", time: "1 phút" },
+  { id: "feedback", vi: "Phản hồi", time: "1 phút" },
 ];
 
-const CHECK_TEXT: Record<CheckId, [string, string]> = {
-  dnd: ["Đã bật Không làm phiền hoặc tắt âm thông báo.", "Do Not Disturb is on, or notifications are muted."],
-  away: [
-    "Điện thoại, máy tính bảng để ngoài tầm mắt (úp xuống hoặc ở phòng khác).",
-    "Phone and tablet are out of sight (face down or in another room).",
-  ],
-  materials: ["Đã chuẩn bị đủ đồ dùng ghi ở trên.", "The materials listed above are ready."],
-  copied: [
-    "Đã đọc kỹ các bước, hoặc chép/in ra giấy.",
-    "I have read the steps carefully, or copied/printed them.",
-  ],
+const CHECK_TEXT: Record<CheckId, string> = {
+  dnd: "Đã bật Không làm phiền hoặc tắt âm thông báo.",
+  away: "Điện thoại, máy tính bảng để ngoài tầm mắt (úp xuống hoặc ở phòng khác).",
+  materials: "Đã chuẩn bị đủ đồ dùng ghi ở trên.",
+  copied: "Đã đọc kỹ các bước, hoặc chép/in ra giấy.",
 };
 
-const ENERGY_HINTS: Record<Energy, [string, string]> = {
-  low: ["Mức 1: Nhẹ nhàng", "Level 1: Gentle"],
-  medium: ["Mức 2: Vừa sức", "Level 2: Balanced"],
-  high: ["Mức 3: Thử thách", "Level 3: Deeper"],
+const ENERGY_HINTS: Record<Energy, string> = {
+  low: "Mức 1: Nhẹ nhàng",
+  medium: "Mức 2: Vừa sức",
+  high: "Mức 3: Thử thách",
 };
 
-const SUBJECT_PRESETS: [string, string][] = [
-  ["Ngữ văn", "Literature"],
-  ["Toán", "Maths"],
-  ["Khoa học tự nhiên", "Natural Science"],
-  ["Tiếng Anh", "English"],
-  ["Lịch sử & Địa lí", "History & Geography"],
+const SUBJECT_PRESETS: string[] = [
+  "Ngữ văn",
+  "Toán",
+  "Khoa học tự nhiên",
+  "Tiếng Anh",
+  "Lịch sử & Địa lí",
 ];
 
-const BASIS: Record<Line["basis"], [string, string]> = {
-  measured: ["Đo được", "Measured"],
-  "self-report": ["Tự báo cáo", "Self-report"],
-  task: ["Nhiệm vụ", "Task"],
+const BASIS: Record<Line["basis"], string> = {
+  measured: "Đo được",
+  "self-report": "Tự báo cáo",
+  task: "Nhiệm vụ",
 };
 
-const pair = (p: [string, string]) => tr(p[0], p[1]);
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 function useOnline() {
@@ -277,9 +269,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               : null,
             candidates,
           },
-          english,
         ),
-        { mode: "planner", language: english ? "en" : "vi" },
+        { mode: "planner" },
         { signal: controller.signal },
       );
       const result = parsePick(
@@ -288,10 +279,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       );
       if (!result) {
         setAiNote(
-          tr(
-            "AI trả lời chưa đúng định dạng. Đang dùng gợi ý theo quy tắc.",
-            "The AI reply was not usable. Using the rule-based suggestion.",
-          ),
+          "AI trả lời chưa đúng định dạng. Đang dùng gợi ý theo quy tắc.",
         );
         return;
       }
@@ -300,11 +288,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       if (controller.signal.aborted && request.current !== controller) return;
       setAiNote(
         controller.signal.aborted
-          ? tr(
-              "AI phản hồi quá lâu. Đang dùng gợi ý theo quy tắc.",
-              "The AI took too long. Using the rule-based suggestion.",
-            )
-          : `${reason instanceof Error ? reason.message : String(reason)} ${tr("Đang dùng gợi ý theo quy tắc.", "Using the rule-based suggestion.")}`,
+          ? "AI phản hồi quá lâu. Đang dùng gợi ý theo quy tắc."
+          : `${reason instanceof Error ? reason.message : String(reason)} Đang dùng gợi ý theo quy tắc.`,
       );
     } finally {
       if (request.current === controller) {
@@ -323,12 +308,12 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
     try {
       const reply = (
         await askAi(
-          feedbackPrompt({ task: t, ...m, ...flow.evaluation }, english),
-          { mode: "coach", language: english ? "en" : "vi" },
+          feedbackPrompt({ task: t, ...m, ...flow.evaluation }),
+          { mode: "coach" },
           { signal: controller.signal },
         )
       ).trim();
-      if (!reply) throw new Error(tr("AI chưa trả lời.", "The AI did not answer."));
+      if (!reply) throw new Error("AI chưa trả lời.");
       setFlow((f) => ({ ...f, aiFeedback: reply.slice(0, 4000) }));
       if (flow.recordId && research.consent.granted)
         updateResearch((old) => setGoldenFeedback(old, flow.recordId!, "ai"));
@@ -336,10 +321,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       if (controller.signal.aborted && request.current !== controller) return;
       setAiNote(
         controller.signal.aborted
-          ? tr(
-              "AI phản hồi quá lâu. Phản hồi theo quy tắc ở trên vẫn đầy đủ.",
-              "The AI took too long. The rule-based feedback above is complete.",
-            )
+          ? "AI phản hồi quá lâu. Phản hồi theo quy tắc ở trên vẫn đầy đủ."
           : reason instanceof Error
             ? reason.message
             : String(reason),
@@ -421,7 +403,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   };
 
   const stepper = (
-    <ol className="gf-steps" aria-label={tr("Năm bước của phiên", "The five steps")}>
+    <ol className="gf-steps" aria-label="Năm bước của phiên">
       {STEPS.map((s, i) => {
         const current = STEPS.findIndex((x) => x.id === stage);
         return (
@@ -432,8 +414,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           >
             <span className="gf-step-no">{i < current ? <CheckCircle2 size={15} /> : i + 1}</span>
             <span>
-              <strong>{tr(s.vi, s.en)}</strong>
-              <small>{pair(s.time)}</small>
+              <strong>{s.vi}</strong>
+              <small>{s.time}</small>
             </span>
           </li>
         );
@@ -449,20 +431,20 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
     const total = (golden.minutes ?? 20) * MINUTE;
     const done = Math.min(1, Math.max(0, 1 - left / total));
     return (
-      <div className="gf-zen" role="region" aria-label={tr("Phiên 20 phút tập trung vàng", "Golden 20-minute session")}>
+      <div className="gf-zen" role="region" aria-label="Phiên 20 phút tập trung vàng">
         <div className="gf-zen-inner">
           {zenIdentity && (
             <span
               className="gf-zen-type"
               style={{ "--task-accent": zenIdentity.accent, "--task-tint": zenIdentity.tint } as CSSProperties}
             >
-              {tr(zenIdentity.tagVi, zenIdentity.tagEn)}
+              {zenIdentity.tagVi}
             </span>
           )}
           <div
             className="gf-clock"
             role="timer"
-            aria-label={tr(`Còn ${clockText(left)}`, `${clockText(left)} left`)}
+            aria-label={`Còn ${clockText(left)}`}
           >
             <svg className="gf-clock-svg" viewBox="0 0 240 240" aria-hidden="true">
               <circle className="gf-clock-halo" cx="120" cy="120" r="114" />
@@ -492,22 +474,19 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             </svg>
             <div className="gf-clock-face">
               <span>{clockText(left)}</span>
-              <small>{golden.paused_at ? tr("Đang tạm dừng", "Paused") : tr("còn lại", "left")}</small>
+              <small>{golden.paused_at ? "Đang tạm dừng" : "còn lại"}</small>
             </div>
           </div>
           <h1 id="gf-zen-title" tabIndex={-1}>
-            {zenTask ? textOf(zenTask.title) : golden.goal || tr("Nhiệm vụ 20 phút", "20-minute task")}
+            {zenTask ? textOf(zenTask.title) : golden.goal || "Nhiệm vụ 20 phút"}
           </h1>
           <p className="gf-zen-note">
-            {tr(
-              "Đặt thiết bị xuống và làm trên giấy. Đồng hồ chỉ ghi nhận thời gian trôi qua; mở lại trang này khi hết giờ để tự đánh giá.",
-              "Put the device down and work on paper. The timer tracks elapsed time only; return when time is up to self-assess.",
-            )}
+            Đặt thiết bị xuống và làm trên giấy. Đồng hồ chỉ ghi nhận thời gian trôi qua; mở lại trang này khi hết giờ để tự đánh giá.
           </p>
           {zenTask && (
             <details className="gf-zen-steps">
               <summary>
-                <ListChecks size={16} /> {tr("Xem lại các bước", "Review the steps")}
+                <ListChecks size={16} /> Xem lại các bước
               </summary>
               <ol>
                 {zenTask.steps.map((s, i) => (
@@ -526,23 +505,20 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                 }
               >
                 {golden.paused_at ? <Play size={15} /> : <Pause size={15} />}
-                {golden.paused_at ? tr("Tiếp tục", "Resume") : tr("Tạm dừng", "Pause")}
+                {golden.paused_at ? "Tiếp tục" : "Tạm dừng"}
               </button>
               <button type="button" className="text-link" onClick={() => setConfirmStop(true)}>
-                <Square size={14} /> {tr("Kết thúc sớm", "End early")}
+                <Square size={14} /> Kết thúc sớm
               </button>
             </div>
           ) : (
-            <div className="gf-confirm" role="group" aria-label={tr("Xác nhận kết thúc sớm", "Confirm ending early")}>
+            <div className="gf-confirm" role="group" aria-label="Xác nhận kết thúc sớm">
               <p>
-                {tr(
-                  "Kết thúc sớm? Em vẫn tự đánh giá được, và phiên được ghi là dừng sớm.",
-                  "End early? You can still assess yourself; the session is recorded as ended early.",
-                )}
+                Kết thúc sớm? Em vẫn tự đánh giá được, và phiên được ghi là dừng sớm.
               </p>
               <div className="button-row">
                 <button type="button" className="button secondary" onClick={() => setConfirmStop(false)}>
-                  {tr("Làm tiếp", "Keep going")}
+                  Làm tiếp
                 </button>
                 <button
                   type="button"
@@ -552,7 +528,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                     void buddy.cancelFocus().catch(() => undefined);
                   }}
                 >
-                  {tr("Kết thúc và tự đánh giá", "End and assess")}
+                  Kết thúc và tự đánh giá
                 </button>
               </div>
             </div>
@@ -575,27 +551,21 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1240px) 100vw, 1200px")}
           fetchPriority="high"
           style={{ objectPosition: "75% 50%" }}
-          alt={tr(
-            "Ba học sinh làm bài trên giấy, điện thoại úp vào khay",
-            "Three students working on paper, their phones face-down in a tray",
-          )}
+          alt="Ba học sinh làm bài trên giấy, điện thoại úp vào khay"
           decoding="async"
         />
         <div className="gf-hero-scrim" aria-hidden="true" />
         <div className="gf-hero-content">
-          <h1>{tr("20 phút tập trung vàng", "Golden 20-minute focus")}</h1>
+          <h1>20 phút tập trung vàng</h1>
           <p className="gf-hero-lead">
-            {tr(
-              "Một nhiệm vụ vừa sức trên giấy, 20 phút cất thiết bị khỏi tầm mắt, tự đối chiếu trung thực sau khi xong.",
-              "One right-sized paper task, 20 device-free minutes, and an honest self-check afterwards.",
-            )}
+            Một nhiệm vụ vừa sức trên giấy, 20 phút cất thiết bị khỏi tầm mắt, tự đối chiếu trung thực sau khi xong.
           </p>
           <div className="gf-hero-actions">
             <button type="button" className="button primary gf-hero-cta" onClick={jumpToStage}>
               <Play size={15} aria-hidden="true" />
               {stage === "choose"
-                ? tr("Bắt đầu phiên 20 phút", "Start 20-minute session")
-                : tr("Tiếp tục bước hiện tại", "Continue current step")}
+                ? "Bắt đầu phiên 20 phút"
+                : "Tiếp tục bước hiện tại"}
               <ArrowDown size={14} aria-hidden="true" />
             </button>
             <button
@@ -604,7 +574,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               onClick={() => setPosterOpen(true)}
             >
               <ImageIcon size={15} aria-hidden="true" />
-              {tr("Xem áp phích gốc", "View original poster")}
+              Xem áp phích gốc
             </button>
           </div>
         </div>
@@ -614,10 +584,10 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
 
       {otherActive && (
         <p className="inline-notice" role="status">
-          {tr("Em đang có một phiên tập trung khác.", "You already have another focus session running.")}{" "}
+          Em đang có một phiên tập trung khác.{" "}
           {freeTimer ? (
             <Link className="inline-link" to="/tap-trung">
-              {tr("Mở Giờ tập trung", "Open the focus timer")}
+              Mở Giờ tập trung
             </Link>
           ) : (
             // The free timer is a beta page that is switched off, so offer to end the session here.
@@ -631,7 +601,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                 );
               }}
             >
-              {tr("Kết thúc phiên đó", "End that session")}
+              Kết thúc phiên đó
             </button>
           )}
         </p>
@@ -646,29 +616,26 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={stageCardRef} aria-labelledby="gf-choose">
           <div className="gf-step-head">
             <h2 id="gf-choose" tabIndex={-1}>
-              <Gauge size={19} aria-hidden="true" /> {tr("Bước 1: Nhận nhiệm vụ", "Step 1: Get a task")}
+              <Gauge size={19} aria-hidden="true" /> Bước 1: Nhận nhiệm vụ
             </h2>
             <p className="gf-basis">
               {scoreDate
-                ? tr(`Dữ liệu Popcorn Brain (${scoreDate})`, `Popcorn Brain (${scoreDate})`)
+                ? `Dữ liệu Popcorn Brain (${scoreDate})`
                 : weak.length
-                  ? tr("Đang dùng bản nháp Popcorn Brain", "Using Popcorn Brain draft")
-                  : tr("Chưa tự đánh giá Popcorn Brain", "No Popcorn Brain self-check yet")}
+                  ? "Đang dùng bản nháp Popcorn Brain"
+                  : "Chưa tự đánh giá Popcorn Brain"}
               {journalSummary && journalSummary.entries > 0 && (
                 <>
                   {", "}
                   <span className="gf-journal-pill">
                     <BookOpen size={13} aria-hidden="true" />
-                    {tr(
-                      `Nhật ký 7 ngày: ${journalSummary.entries} lượt, ${journalSummary.entertainmentShare}% giải trí`,
-                      `7-day journal: ${journalSummary.entries} logs, ${journalSummary.entertainmentShare}% entertainment`,
-                    )}
+                    {`Nhật ký 7 ngày: ${journalSummary.entries} lượt, ${journalSummary.entertainmentShare}% giải trí`}
                   </span>
                 </>
               )}
               {", "}
               <Link className="inline-link" to="/nghien-cuu">
-                {tr("Cập nhật hồ sơ", "Update profile")}
+                Cập nhật hồ sơ
               </Link>
             </p>
           </div>
@@ -677,7 +644,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           <div className="gf-controls">
             <div className="gf-control-group">
               <span className="gf-control-label" id="gf-grade-label">
-                {tr("Khối lớp", "Grade")}
+                Khối lớp
               </span>
               <div className="gf-grade-pills" role="group" aria-labelledby="gf-grade-label">
                 <button
@@ -686,7 +653,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   aria-pressed={flow.grade === null}
                   onClick={() => setFlow((f) => ({ ...f, grade: null, taskId: null, ai: null }))}
                 >
-                  {tr("Tất cả", "All")}
+                  Tất cả
                 </button>
                 {[6, 7, 8, 9].map((g) => (
                   <button
@@ -696,14 +663,14 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                     aria-pressed={flow.grade === g}
                     onClick={() => setFlow((f) => ({ ...f, grade: g, taskId: null, ai: null }))}
                   >
-                    {tr(`Lớp ${g}`, `Grade ${g}`)}
+                    {`Lớp ${g}`}
                   </button>
                 ))}
               </div>
             </div>
 
             <fieldset className="gf-energy">
-              <legend>{tr("Năng lượng lúc này", "Energy right now")}</legend>
+              <legend>Năng lượng lúc này</legend>
               <div className="gf-energy-cards">
                 {(Object.keys(ENERGY_NAMES) as Energy[]).map((e) => (
                   <label key={e} className={`gf-energy-card${flow.energy === e ? " active" : ""}`}>
@@ -715,8 +682,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                     />
                     <EnergyIcon level={e} />
                     <span>
-                      <strong>{tr(ENERGY_NAMES[e].vi, ENERGY_NAMES[e].en)}</strong>
-                      <small>{pair(ENERGY_HINTS[e])}</small>
+                      <strong>{ENERGY_NAMES[e].vi}</strong>
+                      <small>{ENERGY_HINTS[e]}</small>
                     </span>
                   </label>
                 ))}
@@ -745,17 +712,17 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                       {aiTask?.taskId === task.id ? <Bot size={13} aria-hidden="true" /> : <ShieldCheck size={13} aria-hidden="true" />}
                       <span>
                         {task.id !== recommendedId
-                          ? tr("Em tự chọn", "Your choice")
+                          ? "Em tự chọn"
                           : aiTask
-                            ? tr("AI gợi ý", "AI suggestion")
-                            : tr("Gợi ý theo quy tắc", "Rule-based suggestion")}
+                            ? "AI gợi ý"
+                            : "Gợi ý theo quy tắc"}
                       </span>
                     </span>
-                    <span className="gf-meta-type">{tr(taskIdentity.tagVi, taskIdentity.tagEn)}</span>
+                    <span className="gf-meta-type">{taskIdentity.tagVi}</span>
                     <span className={`gf-meta-source ${task.reviewed ? "approved" : "practice"}`}>
                       {task.reviewed
-                        ? tr("Nghiên cứu đã duyệt", "Approved research task")
-                        : tr("Luyện tập bổ trợ, chờ duyệt", "Practice task, unreviewed")}
+                        ? "Nghiên cứu đã duyệt"
+                        : "Luyện tập bổ trợ, chờ duyệt"}
                     </span>
                   </div>
 
@@ -768,27 +735,27 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                           <i key={n} className={n <= task.difficulty ? "filled" : ""} />
                         ))}
                       </span>
-                      {tr("Độ khó", "Difficulty")}{" "}
+                      Độ khó{" "}
                       <strong>{task.difficulty}/3</strong>
                     </span>
                     <span>
-                      {tr("Chuẩn bị", "You need")}: {textOf(task.materials)}
+                      Chuẩn bị: {textOf(task.materials)}
                     </span>
                   </p>
 
                   {/* Collapsed by default for students; full judge explanation on expand */}
                   <details className="gf-why">
                     <summary>
-                      <span>{tr("Vì sao gợi ý nhiệm vụ này?", "Why this task?")}</span>
+                      <span>Vì sao gợi ý nhiệm vụ này?</span>
                       <span className="gf-score-chip">
-                        {tr("Điểm quy tắc", "Rule score")}: {entry.score}
+                        Điểm quy tắc: {entry.score}
                       </span>
                     </summary>
                     <ul>
                       {level.reasons.map((r) => (
                         <li key={r.code}>
                           <span className="gf-points zero">·</span>
-                          {tr(r.vi, r.en)}
+                          {r.vi}
                         </li>
                       ))}
                       {entry.reasons.map((r) => (
@@ -796,14 +763,14 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                           <span className={`gf-points${r.points < 0 ? " minus" : ""}`}>
                             {r.points > 0 ? `+${r.points}` : r.points}
                           </span>
-                          {tr(r.vi, r.en)}
+                          {r.vi}
                         </li>
                       ))}
                     </ul>
                     <p className="gf-total">
-                      {tr("Tổng điểm theo quy tắc", "Rule score")}: <strong>{entry.score}</strong>
+                      Tổng điểm theo quy tắc: <strong>{entry.score}</strong>
                       {flow.grade &&
-                        `, ${tr(`chỉ gồm nhiệm vụ cho lớp ${flow.grade}`, `grade ${flow.grade} tasks only`)}`}
+                        `, ${`chỉ gồm nhiệm vụ cho lớp ${flow.grade}`}`}
                     </p>
                   </details>
 
@@ -813,7 +780,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                       className="button primary"
                       onClick={() => setFlow((f) => ({ ...f, taskId: task.id, stage: "prepare" }))}
                     >
-                      {tr("Chọn nhiệm vụ này", "Choose this task")}
+                      Chọn nhiệm vụ này
                     </button>
                   </div>
                 </div>
@@ -829,35 +796,32 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   <Bot size={19} />
                 </span>
                 <div>
-                  <h3 id="gf-coach-title">{tr("Cứu trợ tập trung với Trợ lý AI", "Focus rescue with the AI coach")}</h3>
+                  <h3 id="gf-coach-title">Cứu trợ tập trung với Trợ lý AI</h3>
                   <p>
-                    {tr(
-                      "Nhập môn học em muốn luyện rồi nhờ AI chọn trong 6 nhiệm vụ phù hợp nhất.",
-                      "Add a subject you want to study and let the coach pick among the top 6 rule-matched tasks.",
-                    )}
+                    Nhập môn học em muốn luyện rồi nhờ AI chọn trong 6 nhiệm vụ phù hợp nhất.
                   </p>
                 </div>
               </div>
               <span className={`gf-coach-status ${coachOnline ? "online" : "offline"}`}>
-                {coachOnline ? tr("Sẵn sàng", "Ready") : tr("Ngoại tuyến", "Offline")}
+                {coachOnline ? "Sẵn sàng" : "Ngoại tuyến"}
               </span>
             </div>
 
             <div className="gf-coach-bar">
               <div className="gf-coach-input-wrap">
                 <label className="sr-only" htmlFor="gf-subject-input">
-                  {tr("Môn hoặc bài em định học (không bắt buộc)", "Subject or lesson you plan to study (optional)")}
+                  Môn hoặc bài em định học (không bắt buộc)
                 </label>
                 <input
                   id="gf-subject-input"
                   maxLength={80}
                   value={flow.subject}
-                  placeholder={tr("Môn hoặc bài học (VD: Ngữ văn, Sang thu)…", "Subject or lesson (e.g. Literature)…")}
+                  placeholder="Môn hoặc bài học (VD: Ngữ văn, Sang thu)…"
                   onChange={(e) => setFlow((f) => ({ ...f, subject: e.target.value }))}
                 />
-                <div className="gf-subject-chips" role="group" aria-label={tr("Gợi ý môn nhanh", "Quick subject picks")}>
-                  {SUBJECT_PRESETS.map(([vi, en]) => {
-                    const label = tr(vi, en);
+                <div className="gf-subject-chips" role="group" aria-label="Gợi ý môn nhanh">
+                  {SUBJECT_PRESETS.map((vi) => {
+                    const label = vi;
                     const activeChip = flow.subject.trim().toLowerCase() === label.toLowerCase();
                     return (
                       <button
@@ -881,35 +845,29 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                 onClick={() => void personalize()}
               >
                 <Wand2 size={15} aria-hidden="true" />
-                {aiBusy ? tr("AI đang chọn…", "AI is choosing…") : tr("Cá nhân hóa bằng AI", "Personalise with AI")}
+                {aiBusy ? "AI đang chọn…" : "Cá nhân hóa bằng AI"}
               </button>
             </div>
 
             {aiTask && (
               <div className="gf-ai-note" role="status">
                 <p>
-                  <strong>{tr("Lý do của Cứu trợ tập trung", "Coach's reason")}:</strong> {aiTask.reason}
+                  <strong>Lý do của Cứu trợ tập trung:</strong> {aiTask.reason}
                 </p>
                 {aiTask.tip && (
                   <p>
-                    <strong>{tr("Mẹo bắt đầu", "Starting tip")}:</strong> {aiTask.tip}
+                    <strong>Mẹo bắt đầu:</strong> {aiTask.tip}
                   </p>
                 )}
                 <small>
-                  {tr(
-                    "Do AI tạo, chỉ chọn trong các nhiệm vụ đã lọc bằng quy tắc. Có thể chưa chính xác.",
-                    "AI-generated; chooses only among rule-filtered tasks. May be imperfect.",
-                  )}
+                  Do AI tạo, chỉ chọn trong các nhiệm vụ đã lọc bằng quy tắc. Có thể chưa chính xác.
                 </small>
               </div>
             )}
 
             {!coachOnline && (
               <p className="muted gf-coach-offline">
-                {tr(
-                  "Ngoại tuyến: gợi ý theo quy tắc vẫn hoạt động đầy đủ không cần mạng.",
-                  "Offline: rule-based suggestions work fully without a connection.",
-                )}
+                Ngoại tuyến: gợi ý theo quy tắc vẫn hoạt động đầy đủ không cần mạng.
               </p>
             )}
             {aiNote && (
@@ -919,12 +877,9 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             )}
 
             <details className="gf-privacy">
-              <summary>{tr("AI nhận những gì?", "What does the AI receive?")}</summary>
+              <summary>AI nhận những gì?</summary>
               <p>
-                {tr(
-                  "Chỉ lớp, mức năng lượng, tên hai tiêu chí Popcorn Brain thấp nhất, thống kê ẩn danh từ Nhật ký 7 ngày (nếu đã đồng ý tham gia), dạng nhiệm vụ gần đây, môn học em ghi (đã ẩn số điện thoại, email) và 6 nhiệm vụ ứng viên. Không gửi mã tham gia, biệt danh hay ghi chú cá nhân.",
-                  "Only your grade, energy level, your two lowest Popcorn Brain criteria, anonymous 7-day journal counts (if consented), recent task types, the subject you typed (phone numbers and emails hidden) and 6 candidate tasks. Never your participant code, nickname or personal notes.",
-                )}
+                Chỉ lớp, mức năng lượng, tên hai tiêu chí Popcorn Brain thấp nhất, thống kê ẩn danh từ Nhật ký 7 ngày (nếu đã đồng ý tham gia), dạng nhiệm vụ gần đây, môn học em ghi (đã ẩn số điện thoại, email) và 6 nhiệm vụ ứng viên. Không gửi mã tham gia, biệt danh hay ghi chú cá nhân.
               </p>
             </details>
           </div>
@@ -932,8 +887,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           {/* Task browser separating approved research scenarios vs unreviewed practice tasks */}
           <div className="gf-others">
             <div className="gf-others-head">
-              <h3>{tr("Hoặc chọn nhiệm vụ khác", "Or pick another task")}</h3>
-              <div className="gf-source-tabs" role="tablist" aria-label={tr("Lọc theo nguồn nhiệm vụ", "Filter by task source")}>
+              <h3>Hoặc chọn nhiệm vụ khác</h3>
+              <div className="gf-source-tabs" role="tablist" aria-label="Lọc theo nguồn nhiệm vụ">
                 <button
                   type="button"
                   role="tab"
@@ -941,7 +896,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   className={sourceFilter === "all" ? "active" : ""}
                   onClick={() => setSourceFilter("all")}
                 >
-                  {tr(`Tất cả (${ranked.length})`, `All (${ranked.length})`)}
+                  {`Tất cả (${ranked.length})`}
                 </button>
                 <button
                   type="button"
@@ -950,7 +905,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   className={sourceFilter === "approved" ? "active" : ""}
                   onClick={() => setSourceFilter("approved")}
                 >
-                  {tr(`Nghiên cứu đã duyệt (${approvedCount})`, `Approved research (${approvedCount})`)}
+                  {`Nghiên cứu đã duyệt (${approvedCount})`}
                 </button>
                 <button
                   type="button"
@@ -959,19 +914,19 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   className={sourceFilter === "practice" ? "active" : ""}
                   onClick={() => setSourceFilter("practice")}
                 >
-                  {tr(`Luyện tập bổ trợ (${practiceCount})`, `Practice bank (${practiceCount})`)}
+                  {`Luyện tập bổ trợ (${practiceCount})`}
                 </button>
               </div>
             </div>
 
-            <div className="gf-type-filters" role="group" aria-label={tr("Lọc theo dạng nhiệm vụ", "Filter by task category")}>
+            <div className="gf-type-filters" role="group" aria-label="Lọc theo dạng nhiệm vụ">
               <button
                 type="button"
                 className={typeFilter === "all" ? "active" : ""}
                 aria-pressed={typeFilter === "all"}
                 onClick={() => setTypeFilter("all")}
               >
-                {tr("Mọi dạng", "All types")}
+                Mọi dạng
               </button>
               {TASK_TYPE_ORDER.map((t) => {
                 const id = TASK_IDENTITIES[t];
@@ -995,7 +950,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               <div className="gf-task-group">
                 <h4 className="gf-group-label approved">
                   <ShieldCheck size={14} aria-hidden="true" />
-                  {tr("Bộ nhiệm vụ nghiên cứu đã duyệt", "Approved research-team tasks")}
+                  Bộ nhiệm vụ nghiên cứu đã duyệt
                 </h4>
                 <ul>
                   {approvedOthers.map((r) => (
@@ -1008,7 +963,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             {practiceOthers.length > 0 && (
               <div className="gf-task-group">
                 <h4 className="gf-group-label practice">
-                  {tr("Kho bài luyện tập bổ trợ, chờ nhóm nghiên cứu duyệt", "Supplementary practice tasks, awaiting review")}
+                  Kho bài luyện tập bổ trợ, chờ nhóm nghiên cứu duyệt
                 </h4>
                 <ul>
                   {practiceOthers.map((r) => (
@@ -1019,7 +974,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             )}
 
             {filteredOthers.length === 0 && (
-              <p className="muted">{tr("Không còn nhiệm vụ khác trong bộ lọc này.", "No other tasks match this filter.")}</p>
+              <p className="muted">Không còn nhiệm vụ khác trong bộ lọc này.</p>
             )}
 
             {sourceFilter === "all" && typeFilter === "all" && ranked.length > 7 && (
@@ -1031,8 +986,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               >
                 <ChevronDown size={14} />{" "}
                 {showAll
-                  ? tr("Thu gọn", "Show fewer")
-                  : tr(`Xem tất cả ${ranked.length} nhiệm vụ`, `Show all ${ranked.length} tasks`)}
+                  ? "Thu gọn"
+                  : `Xem tất cả ${ranked.length} nhiệm vụ`}
               </button>
             )}
           </div>
@@ -1043,7 +998,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={stageCardRef} aria-labelledby="gf-prepare">
           <h2 id="gf-prepare" tabIndex={-1}>
             <BellOff size={19} aria-hidden="true" />{" "}
-            {tr("Bước 2: Bật Không làm phiền", "Step 2: Turn on Do Not Disturb")}
+            Bước 2: Bật Không làm phiền
           </h2>
 
           <article
@@ -1054,14 +1009,14 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               <TaskCategoryIllustration type={task.type} compact />
               <div>
                 <span className="gf-meta">
-                  {textOf(TASK_TYPES[task.type])}, {tr("độ khó", "difficulty")} {task.difficulty}/3, 20{" "}
-                  {tr("phút", "min")}
+                  {textOf(TASK_TYPES[task.type])}, độ khó {task.difficulty}/3, 20{" "}
+                  phút
                 </span>
                 <h3>{textOf(task.title)}</h3>
               </div>
             </div>
             <p>
-              <strong>{tr("Chuẩn bị", "You need")}:</strong> {textOf(task.materials)}
+              <strong>Chuẩn bị:</strong> {textOf(task.materials)}
             </p>
             <ol>
               {task.steps.map((s, i) => (
@@ -1069,28 +1024,28 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               ))}
             </ol>
             <p>
-              <strong>{tr("Tự kiểm tra", "Check yourself")}:</strong> {textOf(task.check)}
+              <strong>Tự kiểm tra:</strong> {textOf(task.check)}
             </p>
           </article>
 
           <div className="button-row">
             <button type="button" className="button secondary" onClick={() => window.print()}>
-              <Printer size={15} /> {tr("In nhiệm vụ", "Print the task")}
+              <Printer size={15} /> In nhiệm vụ
             </button>
             <button
               type="button"
               className="text-link"
               onClick={() => setFlow((f) => ({ ...f, stage: "choose", checks: [] }))}
             >
-              <RotateCcw size={14} /> {tr("Đổi nhiệm vụ", "Change task")}
+              <RotateCcw size={14} /> Đổi nhiệm vụ
             </button>
           </div>
 
           {/* Device-specific Do Not Disturb guide */}
           <div className="gf-dnd">
             <div className="gf-dnd-head">
-              <h3>{tr("Bật Không làm phiền theo thiết bị của em", "Turn on Do Not Disturb on your device")}</h3>
-              <div className="gf-dnd-tabs" role="tablist" aria-label={tr("Chọn thiết bị", "Choose your device")}>
+              <h3>Bật Không làm phiền theo thiết bị của em</h3>
+              <div className="gf-dnd-tabs" role="tablist" aria-label="Chọn thiết bị">
                 {DEVICE_DND_GUIDES.map((guide) => (
                   <button
                     key={guide.id}
@@ -1102,28 +1057,28 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   >
                     {guide.label}
                     {guide.id === detectedPlatform && (
-                      <span className="gf-device-here">{tr("Máy này", "This device")}</span>
+                      <span className="gf-device-here">Máy này</span>
                     )}
                   </button>
                 ))}
               </div>
             </div>
             <ol className="gf-dnd-steps">
-              {(english ? activeDnd.stepsEn : activeDnd.stepsVi).map((step, i) => (
+              {(activeDnd.stepsVi).map((step, i) => (
                 <li key={i}>{step}</li>
               ))}
             </ol>
-            <p className="muted gf-dnd-tip">{english ? activeDnd.tipEn : activeDnd.tipVi}</p>
+            <p className="muted gf-dnd-tip">{activeDnd.tipVi}</p>
           </div>
 
           <fieldset className="gf-checks">
-            <legend>{tr("Trước khi bắt đầu", "Before you start")}</legend>
+            <legend>Trước khi bắt đầu</legend>
             <div className={`gf-readiness${flow.checks.length === CHECKLIST.length ? " ready" : ""}`}>
               <div className="gf-readiness-row">
                 <span>
                   {flow.checks.length === CHECKLIST.length
-                    ? tr("Đã sẵn sàng cất thiết bị và bắt đầu!", "Ready to put devices away and begin!")
-                    : tr("Hoàn thành đủ 4 bước ngắt nhiễu để mở khóa đồng hồ", "Complete all 4 disconnect steps to unlock the timer")}
+                    ? "Đã sẵn sàng cất thiết bị và bắt đầu!"
+                    : "Hoàn thành đủ 4 bước ngắt nhiễu để mở khóa đồng hồ"}
                 </span>
                 <strong>
                   {flow.checks.length}/{CHECKLIST.length}
@@ -1147,7 +1102,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                     }))
                   }
                 />
-                {pair(CHECK_TEXT[id])}
+                {CHECK_TEXT[id]}
               </label>
             ))}
           </fieldset>
@@ -1158,7 +1113,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             disabled={flow.checks.length < CHECKLIST.length || !!otherActive || buddy.loading}
             onClick={() => void start(task)}
           >
-            <Timer size={16} /> {tr("Bắt đầu 20 phút", "Start 20 minutes")}
+            <Timer size={16} /> Bắt đầu 20 phút
           </button>
         </section>
       )}
@@ -1178,7 +1133,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       {stage === "feedback" && task && ended && (
         <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={stageCardRef} aria-labelledby="gf-feedback">
           <h2 id="gf-feedback" tabIndex={-1}>
-            <ClipboardCheck size={19} aria-hidden="true" /> {tr("Bước 5: Phản hồi", "Step 5: Feedback")}
+            <ClipboardCheck size={19} aria-hidden="true" /> Bước 5: Phản hồi
           </h2>
 
           <Summary
@@ -1197,22 +1152,22 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               <>
                 <div className="gf-feedback">
                   <h3>
-                    <span>{tr("Phản hồi theo quy tắc", "Rule-based feedback")}</span>{" "}
-                    <small>{tr("không dùng AI", "no AI")}</small>
+                    <span>Phản hồi theo quy tắc</span>{" "}
+                    <small>không dùng AI</small>
                   </h3>
                   <div className="gf-feedback-cols">
                     <div>
-                      <h4>{tr("Em đã làm tốt", "What went well")}</h4>
+                      <h4>Em đã làm tốt</h4>
                       <ul>
                         {fb.went.length ? (
                           fb.went.map((l, i) => <FeedbackLine key={i} line={l} />)
                         ) : (
-                          <li>{tr("Em đã thử, và đó là bước đầu.", "You tried, and that is the first step.")}</li>
+                          <li>Em đã thử, và đó là bước đầu.</li>
                         )}
                       </ul>
                     </div>
                     <div>
-                      <h4>{tr("Lần sau thử", "Next time")}</h4>
+                      <h4>Lần sau thử</h4>
                       <ul>
                         {fb.next.map((l, i) => (
                           <FeedbackLine key={i} line={l} />
@@ -1223,10 +1178,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   {task.challengeId && (
                     <p>
                       <Link className="inline-link" to="/thu-thach">
-                        {tr(
-                          "Tự chấm theo tiêu chí ở 20 phút thử thách",
-                          "Score yourself with the criteria in 20-minute challenges",
-                        )}
+                        Tự chấm theo tiêu chí ở 20 phút thử thách
                       </Link>
                     </p>
                   )}
@@ -1240,29 +1192,23 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                       </span>
                       <div>
                         <h3>
-                          {tr("Góp ý từ Cứu trợ tập trung", "Feedback from Focus Rescue")}{" "}
-                          <small>{tr("không bắt buộc", "optional")}</small>
+                          Góp ý từ Cứu trợ tập trung{" "}
+                          <small>không bắt buộc</small>
                         </h3>
                       </div>
                     </div>
                   </div>
                   {flow.aiFeedback ? (
                     <>
-                      <Answer text={flow.aiFeedback} lang={english ? "en" : "vi"} />
+                      <Answer text={flow.aiFeedback} />
                       <small className="muted">
-                        {tr(
-                          "Do AI tạo, chỉ để tham khảo. Thầy cô và em mới là người đánh giá.",
-                          "AI-generated, for reference only. You and your teacher do the assessing.",
-                        )}
+                        Do AI tạo, chỉ để tham khảo. Thầy cô và em mới là người đánh giá.
                       </small>
                     </>
                   ) : (
                     <>
                       <p className="muted">
-                        {tr(
-                          "AI chỉ nhận tên nhiệm vụ, số liệu của phiên và ghi chú ngắn của em (đã ẩn số điện thoại, email).",
-                          "The AI receives only the task name, the session numbers and your short note (phone numbers and emails hidden).",
-                        )}
+                        AI chỉ nhận tên nhiệm vụ, số liệu của phiên và ghi chú ngắn của em (đã ẩn số điện thoại, email).
                       </p>
                       <button
                         type="button"
@@ -1271,7 +1217,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                         onClick={() => void aiFeedback(task, m)}
                       >
                         <Bot size={15} />{" "}
-                        {aiBusy ? tr("AI đang viết…", "AI is writing…") : tr("Nhận góp ý từ AI", "Get AI feedback")}
+                        {aiBusy ? "AI đang viết…" : "Nhận góp ý từ AI"}
                       </button>
                     </>
                   )}
@@ -1290,30 +1236,27 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               flow.recordId ? (
                 <>
                   <ShieldCheck size={15} />{" "}
-                  {tr("Đã lưu vào hồ sơ nghiên cứu với mã", "Saved to your research record under code")}{" "}
+                  Đã lưu vào hồ sơ nghiên cứu với mã{" "}
                   <strong>{research.participant}</strong>.{" "}
                   <Link className="inline-link" to="/nghien-cuu">
-                    {tr("Xem hồ sơ", "View record")}
+                    Xem hồ sơ
                   </Link>
                 </>
               ) : (
-                tr("Phiên này chưa được lưu vào hồ sơ nghiên cứu.", "This session was not saved to the research record.")
+                "Phiên này chưa được lưu vào hồ sơ nghiên cứu."
               )
             ) : (
               <>
-                {tr(
-                  "Phiên này không được lưu vào hồ sơ nghiên cứu vì em chưa tham gia.",
-                  "This session is not in the research record because you have not joined.",
-                )}{" "}
+                Phiên này không được lưu vào hồ sơ nghiên cứu vì em chưa tham gia.{" "}
                 <Link className="inline-link" to="/nghien-cuu">
-                  {tr("Tìm hiểu", "Learn more")}
+                  Tìm hiểu
                 </Link>
               </>
             )}
           </p>
 
           <button type="button" className="button primary" onClick={restart}>
-            <RotateCcw size={15} /> {tr("Phiên mới", "New session")}
+            <RotateCcw size={15} /> Phiên mới
           </button>
         </section>
       )}
@@ -1325,16 +1268,16 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           className="gf-poster-modal"
           role="dialog"
           aria-modal="true"
-          aria-label={tr("Áp phích gốc 20 phút tập trung vàng", "Original Golden 20-minute focus poster")}
+          aria-label="Áp phích gốc 20 phút tập trung vàng"
           onClick={() => setPosterOpen(false)}
         >
           <div className="gf-poster-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="gf-poster-dialog-head">
-              <strong>{tr("Áp phích gốc: 20 phút tập trung vàng", "Original poster: Golden 20-minute focus")}</strong>
+              <strong>Áp phích gốc: 20 phút tập trung vàng</strong>
               <button
                 type="button"
                 className="icon-button"
-                aria-label={tr("Đóng áp phích", "Close poster")}
+                aria-label="Đóng áp phích"
                 onClick={() => setPosterOpen(false)}
               >
                 <X size={18} />
@@ -1343,10 +1286,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             <img
               {...campaignImgProps("poster-20min-golden.jpg", "(max-width: 640px) 80vw, 360px")}
               loading="lazy"
-              alt={tr(
-                "Áp phích gốc 20 phút tập trung vàng của Trường THCS Đồng Giao",
-                "Original Golden 20-minute focus poster from Dong Giao Secondary School",
-              )}
+              alt="Áp phích gốc 20 phút tập trung vàng của Trường THCS Đồng Giao"
             />
           </div>
         </div>
@@ -1375,7 +1315,7 @@ function TaskOptionCard({
         <span className="gf-option-text">
           <strong>{textOf(ranked.task.title)}</strong>
           <small>
-            {textOf(TASK_TYPES[ranked.task.type])}, {tr("độ khó", "difficulty")} {ranked.task.difficulty}/3
+            {textOf(TASK_TYPES[ranked.task.type])}, độ khó {ranked.task.difficulty}/3
           </small>
         </span>
       </button>
@@ -1386,7 +1326,7 @@ function TaskOptionCard({
 function FeedbackLine({ line }: { line: Line }) {
   return (
     <li>
-      <span className={`gf-basis-tag ${line.basis}`}>{pair(BASIS[line.basis])}</span> {tr(line.vi, line.en)}
+      <span className={`gf-basis-tag ${line.basis}`}>{BASIS[line.basis]}</span> {line.vi}
     </li>
   );
 }
@@ -1409,27 +1349,24 @@ function Summary({
     <div className="gf-evidence">
       <div className="gf-evidence-group measured">
         <div className="gf-evidence-head">
-          <span className="gf-basis-tag measured">{tr("Đo bằng đồng hồ", "Timer measured")}</span>
+          <span className="gf-basis-tag measured">Đo bằng đồng hồ</span>
           <small>
-            {tr(
-              "Chỉ ghi nhận thời gian đồng hồ chạy, không chứng minh mức độ tập trung.",
-              "Records elapsed timer duration only — does not prove concentration.",
-            )}
+            Chỉ ghi nhận thời gian đồng hồ chạy, không chứng minh mức độ tập trung.
           </small>
         </div>
         <dl className="gf-summary">
           <div className="measured">
-            <dt>{tr("Đo được: phút đồng hồ chạy", "Measured: timer minutes")}</dt>
+            <dt>Đo được: phút đồng hồ chạy</dt>
             <dd>
               {m.focusedMinutes}/{m.plannedMinutes}
-              {m.endedEarly ? tr(" (dừng sớm)", " (ended early)") : ""}
+              {m.endedEarly ? " (dừng sớm)" : ""}
             </dd>
             <div className="gf-meter" aria-hidden="true">
               <span style={{ width: `${timerPct}%` }} />
             </div>
           </div>
           <div className="measured">
-            <dt>{tr("Đo được: phút tạm dừng", "Measured: paused minutes")}</dt>
+            <dt>Đo được: phút tạm dừng</dt>
             <dd>{m.pausedMinutes}</dd>
           </div>
         </dl>
@@ -1437,25 +1374,22 @@ function Summary({
 
       <div className="gf-evidence-group self-report">
         <div className="gf-evidence-head">
-          <span className="gf-basis-tag self-report">{tr("Học sinh tự báo cáo", "Student self-report")}</span>
+          <span className="gf-basis-tag self-report">Học sinh tự báo cáo</span>
           <small>
-            {tr(
-              "Đánh giá chủ quan của em sau khi làm bài trên giấy.",
-              "Your own reflection after working on paper.",
-            )}
+            Đánh giá chủ quan của em sau khi làm bài trên giấy.
           </small>
         </div>
         <dl className="gf-summary">
           <div>
-            <dt>{tr("Tự báo cáo: hoàn thành", "Self-report: completion")}</dt>
-            <dd>{pair(COMPLETIONS[completion])}</dd>
+            <dt>Tự báo cáo: hoàn thành</dt>
+            <dd>{COMPLETIONS[completion]}</dd>
           </div>
           <div>
-            <dt>{tr("Tự báo cáo: lần xao nhãng", "Self-report: distractions")}</dt>
+            <dt>Tự báo cáo: lần xao nhãng</dt>
             <dd>{distractions}</dd>
           </div>
           <div>
-            <dt>{tr("Tự báo cáo: mức tập trung", "Self-report: focus")}</dt>
+            <dt>Tự báo cáo: mức tập trung</dt>
             <dd>{focusRating}/5</dd>
             <div className="gf-meter self" aria-hidden="true">
               <span style={{ width: `${ratingPct}%` }} />
@@ -1470,11 +1404,11 @@ function Summary({
 function RecentTrend({ history }: { history: Flow["history"] }) {
   const recent = history.slice(-5);
   return (
-    <div className="gf-trend" aria-label={tr("Xu hướng các phiên gần đây trên thiết bị này", "Recent sessions on this device")}>
+    <div className="gf-trend" aria-label="Xu hướng các phiên gần đây trên thiết bị này">
       <div className="gf-trend-head">
-        <strong>{tr(`Nhịp ${recent.length} phiên gần nhất`, `Last ${recent.length} sessions`)}</strong>
+        <strong>{`Nhịp ${recent.length} phiên gần nhất`}</strong>
         <small>
-          {tr("So sánh mức tự chấm (1–5) và trạng thái hoàn thành", "Self-rated focus (1–5) alongside completion status")}
+          So sánh mức tự chấm (1–5) và trạng thái hoàn thành
         </small>
       </div>
       <div className="gf-trend-bars">
@@ -1485,7 +1419,7 @@ function RecentTrend({ history }: { history: Flow["history"] }) {
             </div>
             <strong>{item.focusRating}/5</strong>
             <small>
-              #{idx + 1}: {item.endedEarly ? tr("dừng sớm", "early") : pair(COMPLETIONS[item.completion])}
+              #{idx + 1}: {item.endedEarly ? "dừng sớm" : COMPLETIONS[item.completion]}
             </small>
           </div>
         ))}
@@ -1518,27 +1452,24 @@ function Evaluate({
   return (
     <section className="card gf-card" id={GOLDEN_CURRENT_STEP_ID} ref={cardRef} aria-labelledby="gf-evaluate">
       <h2 id="gf-evaluate" tabIndex={-1}>
-        <ClipboardCheck size={19} aria-hidden="true" /> {tr("Bước 4: Tự đánh giá", "Step 4: Self-assessment")}
+        <ClipboardCheck size={19} aria-hidden="true" /> Bước 4: Tự đánh giá
       </h2>
       <p className="muted">{textOf(task.title)}</p>
       <dl className="gf-summary">
         <div className="measured">
-          <dt>{tr("Đo được: phút đồng hồ chạy", "Measured: timer minutes")}</dt>
+          <dt>Đo được: phút đồng hồ chạy</dt>
           <dd>
             {m.focusedMinutes}/{m.plannedMinutes}
-            {m.endedEarly ? tr(" (dừng sớm)", " (ended early)") : ""}
+            {m.endedEarly ? " (dừng sớm)" : ""}
           </dd>
         </div>
         <div className="measured">
-          <dt>{tr("Đo được: phút tạm dừng", "Measured: paused minutes")}</dt>
+          <dt>Đo được: phút tạm dừng</dt>
           <dd>{m.pausedMinutes}</dd>
         </div>
       </dl>
       <p className="muted gf-honest-note">
-        {tr(
-          "Thời gian trên chỉ cho biết đồng hồ đã chạy bao lâu. Câu trả lời dưới đây mới phản ánh trải nghiệm tập trung thực tế của em.",
-          "The timer only shows how long the clock ran. Your answers below reflect your actual focus experience.",
-        )}
+        Thời gian trên chỉ cho biết đồng hồ đã chạy bao lâu. Câu trả lời dưới đây mới phản ánh trải nghiệm tập trung thực tế của em.
       </p>
       <form
         className="gf-eval"
@@ -1548,7 +1479,7 @@ function Evaluate({
         }}
       >
         <fieldset>
-          <legend>{tr("Em hoàn thành nhiệm vụ đến đâu?", "How much of the task did you finish?")}</legend>
+          <legend>Em hoàn thành nhiệm vụ đến đâu?</legend>
           <div className="gf-choice">
             {(Object.keys(COMPLETIONS) as Completion[]).map((c) => (
               <label key={c} className={ev.completion === c ? "active" : ""}>
@@ -1558,21 +1489,18 @@ function Evaluate({
                   checked={ev.completion === c}
                   onChange={() => set({ completion: c })}
                 />
-                {pair(COMPLETIONS[c])}
+                {COMPLETIONS[c]}
               </label>
             ))}
           </div>
         </fieldset>
         <label className="gf-count">
-          {tr(
-            "Số lần em bị xao nhãng (nghĩ việc khác, muốn xem máy…)",
-            "Times you got distracted (other thoughts, wanting to check a device…)",
-          )}
+          Số lần em bị xao nhãng (nghĩ việc khác, muốn xem máy…)
           <span>
             <button
               type="button"
               className="icon-button"
-              aria-label={tr("Bớt một lần", "One fewer")}
+              aria-label="Bớt một lần"
               onClick={() => set({ distractions: Math.max(0, ev.distractions - 1) })}
             >
               −
@@ -1591,7 +1519,7 @@ function Evaluate({
             <button
               type="button"
               className="icon-button"
-              aria-label={tr("Thêm một lần", "One more")}
+              aria-label="Thêm một lần"
               onClick={() => set({ distractions: Math.min(99, ev.distractions + 1) })}
             >
               +
@@ -1600,12 +1528,9 @@ function Evaluate({
         </label>
         <fieldset>
           <legend>
-            {tr(
-              "Em tự chấm mức tập trung (1 = rất khó tập trung, 5 = rất tập trung)",
-              "Rate your focus (1 = hard to focus, 5 = fully focused)",
-            )}
+            Em tự chấm mức tập trung (1 = rất khó tập trung, 5 = rất tập trung)
           </legend>
-          <div className="footprint-stars" role="group" aria-label={tr("Mức tập trung từ 1 đến 5", "Focus from 1 to 5")}>
+          <div className="footprint-stars" role="group" aria-label="Mức tập trung từ 1 đến 5">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -1621,7 +1546,7 @@ function Evaluate({
           </div>
         </fieldset>
         <label>
-          {tr("Em học được gì, còn vướng ở đâu? (không bắt buộc)", "What did you learn, where are you stuck? (optional)")}
+          Em học được gì, còn vướng ở đâu? (không bắt buộc)
           <textarea
             maxLength={240}
             rows={3}
@@ -1629,18 +1554,15 @@ function Evaluate({
             onChange={(e) => set({ reflection: e.target.value })}
           />
           <small className="muted">
-            {tr(
-              "Chỉ dùng khi em nhờ AI góp ý. Không lưu vào hồ sơ nghiên cứu.",
-              "Used only if you ask the AI for feedback. Not saved in the research record.",
-            )}
+            Chỉ dùng khi em nhờ AI góp ý. Không lưu vào hồ sơ nghiên cứu.
           </small>
         </label>
         <div className="button-row">
           <button type="submit" className="button primary">
-            {tr("Xem phản hồi", "See feedback")}
+            Xem phản hồi
           </button>
           <button type="button" className="text-link" onClick={onSkip}>
-            {tr("Bỏ qua phiên này", "Skip this session")}
+            Bỏ qua phiên này
           </button>
         </div>
       </form>

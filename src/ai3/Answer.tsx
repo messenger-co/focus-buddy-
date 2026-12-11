@@ -7,28 +7,21 @@ import {
   type ReactNode,
 } from "react";
 import { Check, Copy } from "lucide-react";
-import type { Language } from "./modes";
 
 export function CopyButton({
   text,
-  lang,
   code = false,
 }: {
   text: string;
-  lang: Language;
   code?: boolean;
 }) {
   const [status, setStatus] = useState<"ready" | "copied" | "error">("ready");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const label =
-    lang === "vi"
-      ? code
+    code
         ? "Sao chép mã"
-        : "Sao chép câu trả lời"
-      : code
-        ? "Copy code"
-        : "Copy answer";
+        : "Sao chép câu trả lời";
   return (
     <button
       type="button"
@@ -49,13 +42,9 @@ export function CopyButton({
       {status === "copied" ? <Check size={13} /> : <Copy size={13} />}
       <span aria-live="polite">
         {status === "copied"
-          ? lang === "vi"
-            ? "Đã chép"
-            : "Copied"
+          ? "Đã chép"
           : status === "error"
-            ? lang === "vi"
-              ? "Chọn và chép thủ công"
-              : "Select text to copy"
+            ? "Chọn và chép thủ công"
             : label}
       </span>
     </button>
@@ -111,10 +100,8 @@ function highlight(text: string) {
 }
 export const Answer = memo(function Answer({
   text,
-  lang,
 }: {
   text: string;
-  lang: Language;
 }) {
   const blocks: ReactNode[] = [];
   const lines = text.replaceAll("\r\n", "\n").split("\n");
@@ -137,8 +124,8 @@ export const Answer = memo(function Answer({
       blocks.push(
         <section key={key} className="ai-code">
           <div>
-            <span>{fence[1] || (lang === "vi" ? "Mã" : "Code")}</span>
-            <CopyButton lang={lang} code text={code} />
+            <span>{fence[1] || ("Mã")}</span>
+            <CopyButton code text={code} />
           </div>
           <pre tabIndex={0}>
             <code>{highlight(code)}</code>

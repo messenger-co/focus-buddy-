@@ -17,7 +17,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { Profile } from "../../state";
-import { english, locale } from "../../foundation/language";
+import { locale } from "../../foundation/language";
 import { LevelPicker, levelKey, readScore, recordScore } from "../levels";
 import {
   boards,
@@ -51,7 +51,7 @@ const pad = [
 ] as const;
 const seconds = (v: number) =>
   v.toLocaleString(locale, { maximumFractionDigits: 1 }) +
-  (english ? " sec" : " giây");
+  (" giây");
 
 function BoardStage({
   b,

@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-import { tr } from "../foundation/language";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 
 /** The page's chapters, in order: section id and its short label. */
 export const CHAPTERS = [
-  { id: "van-de", vi: "Vấn đề", en: "The problem" },
-  { id: "thiet-ke", vi: "Thiết kế nghiên cứu", en: "Study design" },
-  { id: "giai-phap", vi: "Bốn giải pháp", en: "Four solutions" },
-  { id: "ket-qua", vi: "Kết quả", en: "Results" },
-  { id: "giai-doan", vi: "Năm giai đoạn", en: "Five stages" },
-  { id: "rieng-tu", vi: "Quyền riêng tư", en: "Privacy" },
-  { id: "ky-thuat", vi: "Kỹ thuật", en: "Technical" },
+  { id: "van-de", vi: "Vấn đề" },
+  { id: "thiet-ke", vi: "Thiết kế nghiên cứu" },
+  { id: "giai-phap", vi: "Bốn giải pháp" },
+  { id: "ket-qua", vi: "Kết quả" },
+  { id: "giai-doan", vi: "Năm giai đoạn" },
+  { id: "rieng-tu", vi: "Quyền riêng tư" },
+  { id: "ky-thuat", vi: "Kỹ thuật" },
 ] as const;
 const IDS = CHAPTERS.map((c) => c.id);
 
@@ -108,7 +107,7 @@ export default function ChapterRail() {
   return (
     <nav className="pj-rail" aria-labelledby="pj-rail-title">
       <h2 id="pj-rail-title" className="pj-rail-title">
-        {tr("Trong trang này", "On this page")}
+        Trong trang này
       </h2>
       <ol ref={list}>
         {CHAPTERS.map((c) => (
@@ -119,7 +118,7 @@ export default function ChapterRail() {
               aria-current={current === c.id ? "location" : undefined}
               onClick={(event) => go(event, c.id)}
             >
-              {tr(c.vi, c.en)}
+              {c.vi}
             </Link>
           </li>
         ))}

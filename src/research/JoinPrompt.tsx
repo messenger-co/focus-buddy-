@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
-import { tr } from "../foundation/language";
 
 /**
  * Shown in place of a research tool until the student has joined the study.
@@ -12,13 +11,10 @@ export default function JoinPrompt({ what }: { what: string }) {
       <ShieldCheck size={18} aria-hidden="true" />
       <div>
         <p>
-          {tr(
-            `Để lưu ${what}, em cần tự nguyện tham gia nghiên cứu trước. Dữ liệu chỉ nằm trên thiết bị này, dưới một mã ẩn danh.`,
-            `To save ${what}, join the study first. Taking part is voluntary, and data stays on this device under an anonymous code.`,
-          )}
+          {`Để lưu ${what}, em cần tự nguyện tham gia nghiên cứu trước. Dữ liệu chỉ nằm trên thiết bị này, dưới một mã ẩn danh.`}
         </p>
         <Link className="button secondary" to="/nghien-cuu">
-          {tr("Tham gia nghiên cứu", "Join the study")}
+          Tham gia nghiên cứu
         </Link>
       </div>
     </div>

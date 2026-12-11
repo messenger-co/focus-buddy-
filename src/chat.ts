@@ -1,10 +1,9 @@
 import type { Session } from "@supabase/supabase-js";
 import { apiBaseUrl, apiConfigured, supabase } from "./cloud";
-import { english as uiEnglish } from "./foundation/language";
 
 import type { StudyMode } from "../supabase/functions/chat/modes";
 
-export type ChatOptions = { mode: StudyMode; language: "vi" | "en" };
+export type ChatOptions = { mode: StudyMode };
 export class ChatRateLimitError extends Error {
   retryAfter: number;
   constructor(message: string, seconds: number) {
@@ -165,11 +164,11 @@ function statusMessage(status: number): string {
   return "Trợ lý chưa sẵn sàng. Bạn thử lại sau nhé.";
 }
 
-/** Prefer the server's own explanation when it is in the language on screen. */
-function serverMessage(raw: unknown, english: boolean): string | null {
+/** Prefer the server's own explanation when it is in Vietnamese. */
+function serverMessage(raw: unknown): string | null {
   if (typeof raw !== "string" || !raw.trim() || raw.length > 300) return null;
   const vietnamese = /[à-ỹÀ-ỸđĐ]/u.test(raw);
-  return english === vietnamese ? null : raw;
+  return vietnamese ? raw : null;
 }
 
 /**
@@ -220,7 +219,6 @@ export async function streamChat(
     throw new Error(
       "Trợ lý trực tuyến chưa được cấu hình. Bạn có thể dùng gợi ý mẫu trong chế độ dùng thử.",
     );
-  const english = options ? options.language === "en" : uiEnglish;
   const preparedMessages = prepareChatMessages(messages, options);
   signal?.throwIfAborted();
   const proxyChatUrl = sameOriginAiProxyUrl("chat");
@@ -259,7 +257,7 @@ export async function streamChat(
     let message = statusMessage(response.status);
     try {
       const body = (await response.json()) as { error?: unknown };
-      message = serverMessage(body.error, english) ?? message;
+      message = serverMessage(body.error) ?? message;
     } catch {
       /* Giữ thông báo mặc định nếu máy chủ không trả về JSON. */
     }

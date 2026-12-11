@@ -195,9 +195,8 @@ describe("Phiên học nâng cao", () => {
         active: { mode: "classic", paused_at: "2026-11-18T15:05:00Z" },
         remaining: 10 * MINUTE,
         restLeft: 0,
-        english: true,
       }),
-    ).toBe("10:00 · Paused · Focus Buddy");
+    ).toBe("10:00 · Tạm dừng · Focus Buddy");
     expect(
       tabTitleForFocus({
         page: "Giờ tập trung",

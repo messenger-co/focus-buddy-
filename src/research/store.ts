@@ -34,18 +34,16 @@ export const READING_VERSION = "deep-reading-journal-1.0";
 export const FAMILY_VERSION = "ba-nha-dong-hanh-1.0";
 
 export const CRITERIA = [
-  { id: "attention", vi: "Duy trì chú ý", en: "Sustained attention" },
-  { id: "distraction", vi: "Kiểm soát sao nhãng", en: "Managing distractions" },
-  { id: "reading", vi: "Đọc sâu và ghi nhớ", en: "Deep reading and recall" },
+  { id: "attention", vi: "Duy trì chú ý" },
+  { id: "distraction", vi: "Kiểm soát sao nhãng" },
+  { id: "reading", vi: "Đọc sâu và ghi nhớ" },
   {
     id: "persistence",
     vi: "Kiên trì hoàn thành nhiệm vụ",
-    en: "Persistence in completing tasks",
   },
   {
     id: "device",
     vi: "Tự kiểm soát việc sử dụng thiết bị số",
-    en: "Self-regulated digital device use",
   },
 ] as const;
 export type CriterionId = (typeof CRITERIA)[number]["id"];
@@ -104,45 +102,41 @@ export const SURVEY_ITEMS = [
   {
     id: "awareness",
     vi: "Mức độ nhận biết của em về hiện tượng Não bỏng ngô (Popcorn Brain)",
-    en: "How well do you know the Popcorn Brain phenomenon?",
     options: [
-      ["Chưa từng nghe", "Never heard of it"],
-      ["Đã nghe nhưng chưa hiểu rõ", "Heard of it but don't understand it well"],
-      ["Đã nghe và hiểu sơ bộ", "Heard of it and understand the basics"],
-      ["Đã tìm hiểu và hiểu khá rõ", "Looked into it and understand it fairly well"],
+      "Chưa từng nghe",
+      "Đã nghe nhưng chưa hiểu rõ",
+      "Đã nghe và hiểu sơ bộ",
+      "Đã tìm hiểu và hiểu khá rõ",
     ],
   },
   {
     id: "entertainment",
     vi: "Thời gian em sử dụng thiết bị số để giải trí mỗi ngày",
-    en: "Time you spend on digital devices for entertainment each day",
     options: [
-      ["Dưới 1 giờ", "Under 1 hour"],
-      ["Từ 1 đến dưới 2 giờ", "1 to under 2 hours"],
-      ["Từ 2 đến dưới 3 giờ", "2 to under 3 hours"],
-      ["Từ 3 giờ trở lên", "3 hours or more"],
+      "Dưới 1 giờ",
+      "Từ 1 đến dưới 2 giờ",
+      "Từ 2 đến dưới 3 giờ",
+      "Từ 3 giờ trở lên",
     ],
   },
   {
     id: "focus",
     vi: "Em tự đánh giá khả năng tập trung trong học tập của mình",
-    en: "Your own rating of your concentration when studying",
     options: [
-      ["Rất tốt", "Very good"],
-      ["Tốt", "Good"],
-      ["Bình thường", "Average"],
-      ["Chưa tốt", "Not good yet"],
+      "Rất tốt",
+      "Tốt",
+      "Bình thường",
+      "Chưa tốt",
     ],
   },
   {
     id: "measures",
     vi: "Mức độ em chủ động thực hiện các biện pháp hạn chế ảnh hưởng của Não bỏng ngô",
-    en: "How actively you take steps to limit the effects of Popcorn Brain",
     options: [
-      ["Đã thực hiện thường xuyên", "Done regularly"],
-      ["Đã thực hiện nhưng chưa thường xuyên", "Done, but not regularly"],
-      ["Đã thử nhưng chưa duy trì được", "Tried, but couldn't keep it up"],
-      ["Chưa thực hiện biện pháp nào", "Haven't taken any steps yet"],
+      "Đã thực hiện thường xuyên",
+      "Đã thực hiện nhưng chưa thường xuyên",
+      "Đã thử nhưng chưa duy trì được",
+      "Chưa thực hiện biện pháp nào",
     ],
   },
 ] as const;
@@ -1005,7 +999,7 @@ export function exportResearchJSON(data: ResearchData, now = Date.now()): string
       surveyItems: SURVEY_ITEMS.map((q) => ({
         id: q.id,
         question: q.vi,
-        options: Object.fromEntries(q.options.map((o, i) => [SURVEY_ANSWERS[i], o[0]])),
+        options: Object.fromEntries(q.options.map((o, i) => [SURVEY_ANSWERS[i], o])),
       })),
       surveys: data.surveys,
       detox: data.detox.map((c) => ({

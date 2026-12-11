@@ -20,7 +20,7 @@ export const AI_TIMEOUT_MS = 30_000;
 export type AiPick = { taskId: string; reason: string; tip: string };
 type Stream = typeof streamChat;
 
-const pick = (t: Text2, en: boolean) => (typeof t === "string" ? t : en ? t.en : t.vi);
+const pick = (t: Text2) => (typeof t === "string" ? t : t.vi);
 /** Single line, contacts hidden, length capped. */
 export function cleanText(value: string, max: number) {
   return redactContacts(value.replace(/\s+/g, " ").trim()).slice(0, max);
@@ -41,40 +41,28 @@ export type RecommendContext = {
   } | null;
 };
 
-export function recommendationPrompt(ctx: RecommendContext, en: boolean): string {
+export function recommendationPrompt(ctx: RecommendContext): string {
   const name = (id: CriterionId) => {
     const c = CRITERIA.find((x) => x.id === id)!;
-    return en ? c.en : c.vi;
+    return c.vi;
   };
   const type = (id: string) =>
-    id in TASK_TYPES ? pick(TASK_TYPES[id as keyof typeof TASK_TYPES], en) : id;
+    id in TASK_TYPES ? pick(TASK_TYPES[id as keyof typeof TASK_TYPES]) : id;
   const rows = ctx.candidates.map(({ task, score }) =>
     [
       task.id,
       type(task.type),
       `${task.difficulty}/3`,
-      pick(task.title, en),
+      pick(task.title),
       task.trains.map(name).join(", "),
       score,
     ].join(" | "),
   );
   const subject = cleanText(ctx.subject, 80);
   const j = ctx.journalSummary;
-  const journalLineEn = j
-    ? `7-day journal (anonymous stats): ${j.entertainmentShare}% entertainment time, ${j.distractedStudyLogs} distracted study log(s)${j.avgDayRating !== null ? `, avg day rating ${j.avgDayRating}/5` : ""}.`
-    : "";
   const journalLineVi = j
     ? `Nhật ký 7 ngày (chỉ số ẩn danh): ${j.entertainmentShare}% thời gian giải trí, ${j.distractedStudyLogs} lượt học bị xao nhãng${j.avgDayRating !== null ? `, điểm tự đánh giá ngày TB ${j.avgDayRating}/5` : ""}.`
     : "";
-  if (en)
-    return [
-      "Choose ONE 20-minute focus task, done on paper without any device, that best suits the anonymous lower-secondary student below. Choose only from the candidate list.",
-      `Student: grade ${ctx.grade ?? "not given"}; energy ${ENERGY_NAMES[ctx.energy].en}; lowest self-rated criteria: ${ctx.weakest.map(name).join(", ") || "none given"}; planned subject: ${subject || "not given"}; recent task types: ${ctx.recentTypes.map(type).join(", ") || "none"}.`,
-      ...(journalLineEn ? [journalLineEn] : []),
-      "Candidates (id | type | difficulty | title | criteria practised | rule score):",
-      ...rows,
-      'Reply with exactly one JSON object and nothing else: {"taskId":"<an id from the list>","reason":"<1–2 sentences on why it suits this student>","tip":"<1 sentence on how to start>"}',
-    ].join("\n");
   return [
     "Hãy chọn MỘT nhiệm vụ tập trung 20 phút, làm trên giấy và không dùng thiết bị, phù hợp nhất với học sinh THCS ẩn danh dưới đây. Chỉ chọn trong danh sách ứng viên.",
     `Học sinh: lớp ${ctx.grade ?? "không nêu"}; năng lượng ${ENERGY_NAMES[ctx.energy].vi}; tiêu chí tự chấm thấp nhất: ${ctx.weakest.map(name).join(", ") || "chưa có"}; môn định học: ${subject || "không nêu"}; dạng nhiệm vụ gần đây: ${ctx.recentTypes.map(type).join(", ") || "chưa có"}.`,
@@ -135,29 +123,20 @@ export type FeedbackContext = {
   reflection: string;
 };
 
-const COMPLETION_TEXT: Record<Completion, [string, string]> = {
-  done: ["hoàn thành", "completed"],
-  partial: ["một phần", "partly"],
-  not: ["chưa hoàn thành", "not completed"],
+const COMPLETION_TEXT: Record<Completion, string> = {
+  done: "hoàn thành",
+  partial: "một phần",
+  not: "chưa hoàn thành",
 };
 
-export function feedbackPrompt(c: FeedbackContext, en: boolean): string {
+export function feedbackPrompt(c: FeedbackContext): string {
   const reflection = cleanText(c.reflection, 240);
-  const type = pick(TASK_TYPES[c.task.type], en);
-  if (en)
-    return [
-      "An anonymous lower-secondary student has just finished a 20-minute device-free focus session.",
-      `Task: ${pick(c.task.title, en)} (${type}, difficulty ${c.task.difficulty}/3).`,
-      `Measured by the app: worked ${c.focusedMinutes}/${c.plannedMinutes} min, paused ${c.pausedMinutes} min, ended early: ${c.endedEarly ? "yes" : "no"}.`,
-      `Self-reported: task ${COMPLETION_TEXT[c.completion][1]}; distractions ${c.distractions}; focus ${c.focusRating}/5.`,
-      reflection ? `Student's note: "${reflection}"` : "No note from the student.",
-      "Write short feedback (at most 120 words): one strength backed by the data, one concrete tip for the next session, and one reflection question. Do not diagnose, grade, or compare with other students.",
-    ].join("\n");
+  const type = pick(TASK_TYPES[c.task.type]);
   return [
     "Một học sinh THCS ẩn danh vừa làm xong phiên 20 phút tập trung không dùng thiết bị.",
-    `Nhiệm vụ: ${pick(c.task.title, en)} (${type}, độ khó ${c.task.difficulty}/3).`,
+    `Nhiệm vụ: ${pick(c.task.title)} (${type}, độ khó ${c.task.difficulty}/3).`,
     `Ứng dụng đo được: làm ${c.focusedMinutes}/${c.plannedMinutes} phút, tạm dừng ${c.pausedMinutes} phút, kết thúc sớm: ${c.endedEarly ? "có" : "không"}.`,
-    `Học sinh tự báo cáo: nhiệm vụ ${COMPLETION_TEXT[c.completion][0]}; xao nhãng ${c.distractions} lần; mức tập trung ${c.focusRating}/5.`,
+    `Học sinh tự báo cáo: nhiệm vụ ${COMPLETION_TEXT[c.completion]}; xao nhãng ${c.distractions} lần; mức tập trung ${c.focusRating}/5.`,
     reflection ? `Ghi chú của học sinh: "${reflection}"` : "Học sinh không ghi chú.",
     "Viết phản hồi ngắn (tối đa 120 từ) gồm: một điểm làm tốt dựa trên số liệu, một gợi ý cụ thể cho phiên sau và một câu hỏi tự suy ngẫm. Không chẩn đoán, không chấm điểm, không so sánh với bạn khác.",
   ].join("\n");

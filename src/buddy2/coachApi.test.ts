@@ -40,7 +40,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
         {
           question: simple,
           contextSummary: "page=/",
-          english: false,
         },
         fetcher,
       );
@@ -48,7 +47,7 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       expect(reply.animation).toBeTruthy();
       expect(reply.message.split(/\s+/).length).toBeLessThan(30);
     }
-    expect(localReactionReply("chào", false, "page=/tap-trung-vang")?.animation).toBe(
+    expect(localReactionReply("chào", "page=/tap-trung-vang")?.animation).toBe(
       "waving",
     );
 
@@ -136,7 +135,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
           question: "Làm sao tránh sao nhãng khi đọc Văn?",
           contextSummary: "page=/tap-trung-vang",
           recentConversation: history,
-          english: false,
         },
         fetcher,
         () => clock,
@@ -146,7 +144,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
           question: "Làm sao tránh sao nhãng khi đọc Văn?",
           contextSummary: "page=/tap-trung-vang",
           recentConversation: history,
-          english: false,
         },
         fetcher,
         () => clock,
@@ -165,7 +162,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
         question: "Làm sao tránh sao nhãng khi đọc Văn?",
         contextSummary: "page=/tap-trung-vang",
         recentConversation: history,
-        english: false,
       },
       fetcher,
       () => clock,
@@ -185,7 +181,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       {
         question: "Mình hay bị mệt khi học tối",
         contextSummary: "page=/",
-        english: false,
       },
       rateLimitedFetcher,
       () => clock,
@@ -200,7 +195,6 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       {
         question: "Mình muốn mẹo nghỉ ngắn giữa giờ",
         contextSummary: "page=/",
-        english: false,
       },
       rateLimitedFetcher,
       () => clock,
@@ -210,14 +204,13 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
   });
 
   it("provides context-aware offline focus replies under 30 words", () => {
-    const tired = offlineCoachReply("Mình hơi mệt", false);
+    const tired = offlineCoachReply("Mình hơi mệt");
     expect(tired.expression).toBe("relieved");
     expect(tired.animation).toBe("peeking_relieved");
     expect(tired.message.split(/\s+/).length).toBeLessThan(30);
 
     const distracted = offlineCoachReply(
       "Bị sao nhãng điện thoại",
-      false,
       "journal=4 logs, 3 distracted study notes",
     );
     expect(distracted.action?.route).toBe("/tap-trung-vang");
@@ -227,7 +220,7 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
 
   it("never offers a switched-off beta page as an action", () => {
     localStorage.removeItem("focus-buddy-beta-v1");
-    const music = offlineCoachReply("Có nhạc gì để học không?", false);
+    const music = offlineCoachReply("Có nhạc gì để học không?");
     expect(music.action?.route).not.toBe("/am-nhac");
     const parsed = parseStructuredCoachResponse(
       { expression: "happy", message: "Thử nghe mưa nhẹ nhé.", action: { label: "Nhạc", route: "/am-nhac", kind: "navigate" } },
@@ -235,7 +228,7 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     expect(parsed?.action).toBeUndefined();
 
     localStorage.setItem("focus-buddy-beta-v1", JSON.stringify({ music: true }));
-    expect(offlineCoachReply("Có nhạc gì để học không?", false).action?.route).toBe("/am-nhac");
+    expect(offlineCoachReply("Có nhạc gì để học không?").action?.route).toBe("/am-nhac");
     expect(
       parseStructuredCoachResponse(
         { expression: "happy", message: "Thử nghe mưa nhẹ nhé.", action: { label: "Nhạc", route: "/am-nhac", kind: "navigate" } },
@@ -250,15 +243,15 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       { role: "assistant" as const, content: "Bạn có muốn thử để điện thoại ở phòng khác không?" },
     ];
     expect(buddyAskedLast(asked)).toBe(true);
-    expect(localReactionReply("ok", false, "page=/", asked)).toBeNull();
-    expect(localReactionReply("haha", false, "page=/", asked)).toBeNull();
+    expect(localReactionReply("ok", "page=/", asked)).toBeNull();
+    expect(localReactionReply("haha", "page=/", asked)).toBeNull();
     // Thanks and goodbyes stay local even then.
-    expect(localReactionReply("cảm ơn bạn", false, "page=/", asked)?.source).toBe("local");
+    expect(localReactionReply("cảm ơn bạn", "page=/", asked)?.source).toBe("local");
     // Without a pending question, "ok" is an acknowledgement handled locally.
-    expect(localReactionReply("ok", false, "page=/", asked.slice(0, 1))?.source).toBe("local");
+    expect(localReactionReply("ok", "page=/", asked.slice(0, 1))?.source).toBe("local");
     // Off the Golden Focus page, no social reply pushes a 20-minute session.
     for (const text of ["chào", "ok", "haha", "cảm ơn", "tạm biệt"]) {
-      expect(localReactionReply(text, false, "page=/")?.message).not.toMatch(/20 phút/);
+      expect(localReactionReply(text, "page=/")?.message).not.toMatch(/20 phút/);
     }
   });
 
@@ -275,7 +268,7 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     });
     const ask = (question: string, signal?: AbortSignal, pause?: (ms: number, s?: AbortSignal) => Promise<void>) =>
       askBuddyCoach(
-        { question, contextSummary: "page=/", english: false, signal },
+        { question, contextSummary: "page=/", signal },
         fetcher,
         () => clock,
         pause ??
@@ -318,24 +311,24 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       }),
     );
     const crisis = await askBuddyCoach(
-      { question: "Mình bị bắt nạt ở trường và rất sợ", contextSummary: "page=/", english: false },
+      { question: "Mình bị bắt nạt ở trường và rất sợ", contextSummary: "page=/" },
       safety,
     );
     expect(crisis.source).toBe("local");
-    expect(replySourceLabel(crisis, false)).toBe("Câu soạn sẵn · không phải AI");
+    expect(replySourceLabel(crisis)).toBe("Câu soạn sẵn · không phải AI");
 
     // A server error falls back to a prewritten reply that says why.
     resetBuddyCoachClientState();
     const down = vi.fn(async () => new Response("{}", { status: 503 }));
     const fallback = await askBuddyCoach(
-      { question: "Tên cậu nghĩa là gì vậy?", contextSummary: "page=/", english: false },
+      { question: "Tên cậu nghĩa là gì vậy?", contextSummary: "page=/" },
       down,
     );
     expect(fallback.source).toBe("fallback");
     expect(fallback.error).toBe("Trợ lý AI đang bận.");
     // A failed AI call says so plainly instead of a keyword-matched tip.
     expect(fallback.message).toMatch(/AI đang bận/);
-    expect(replySourceLabel(fallback, false)).toBe("Câu soạn sẵn · không phải AI");
+    expect(replySourceLabel(fallback)).toBe("Câu soạn sẵn · không phải AI");
 
     // An answer with no usable message is not passed off as the model's.
     resetBuddyCoachClientState();
@@ -343,16 +336,16 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
       Response.json({ expression: "happy", message: "```", model: "openai/gpt-oss-120b" }),
     );
     const unreadable = await askBuddyCoach(
-      { question: "Mình nên ôn bài theo cách nào?", contextSummary: "page=/", english: false },
+      { question: "Mình nên ôn bài theo cách nào?", contextSummary: "page=/" },
       empty,
     );
     expect(unreadable.source).toBe("fallback");
     expect(unreadable.error).toBe("AI trả lời sai định dạng.");
 
-    expect(replySourceLabel({ source: "ai", modelUsed: "openai/gpt-oss-20b" }, true)).toBe(
-      "AI reply · gpt-oss-20b",
+    expect(replySourceLabel({ source: "ai", modelUsed: "openai/gpt-oss-20b" })).toBe(
+      "AI trả lời · gpt-oss-20b",
     );
-    expect(replySourceLabel({ source: "cache", modelUsed: "openai/gpt-oss-120b" }, false)).toBe(
+    expect(replySourceLabel({ source: "cache", modelUsed: "openai/gpt-oss-120b" })).toBe(
       "AI trả lời · gpt-oss-120b",
     );
   });
@@ -371,7 +364,7 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
     const base = "page=/tap-trung-vang (20 phút tập trung vàng); golden_stage=work; sessions_done=2";
     const ask = (contextSummary: string) =>
       askBuddyCoach(
-        { question: "Mình quên bước tiếp theo rồi", contextSummary, english: false },
+        { question: "Mình quên bước tiếp theo rồi", contextSummary },
         fetcher,
         () => clock,
       );
@@ -403,28 +396,28 @@ describe("Buddy 2.0 coachApi (openai/gpt-oss-120b, adaptive reasoning & quota op
   it("gives honest, page-aware prewritten replies", () => {
     // On the Golden Focus page a tip does not offer to open that same page.
     expect(
-      offlineCoachReply("Mình bị sao nhãng", false, "page=/tap-trung-vang (x); golden_stage=choose").action,
+      offlineCoachReply("Mình bị sao nhãng", "page=/tap-trung-vang (x); golden_stage=choose").action,
     ).toBeUndefined();
-    expect(offlineCoachReply("Mình bị sao nhãng", false, "page=/ (Góc của bạn)").action?.route).toBe(
+    expect(offlineCoachReply("Mình bị sao nhãng", "page=/ (Góc của bạn)").action?.route).toBe(
       "/tap-trung-vang",
     );
     // Anything outside the few prewritten topics says it needs the AI.
-    const other = offlineCoachReply("Tên cậu nghĩa là gì?", false, "page=/");
+    const other = offlineCoachReply("Tên cậu nghĩa là gì?", "page=/");
     expect(other.message).toMatch(/cần AI/);
     expect(other.message).not.toMatch(/20 phút/);
     // "10 distracted study notes" is not "0 distracted study notes".
     expect(
-      offlineCoachReply("Bị sao nhãng điện thoại", false, "journal=12 logs, 10 distracted study notes").message,
+      offlineCoachReply("Bị sao nhãng điện thoại", "journal=12 logs, 10 distracted study notes").message,
     ).toContain("Nhật ký");
 
     // Subject-specific focus question ("how to focus when studying literature") gets tailored Literature advice.
-    const lit = offlineCoachReply("how to focus when studying literature", true, "page=/");
-    expect(lit.message.toLowerCase()).toMatch(/literature|pencil|outline/);
+    const lit = offlineCoachReply("how to focus when studying literature", "page=/");
+    expect(lit.message.toLowerCase()).toMatch(/bút chì|đoạn văn/);
     expect(lit.message.split(/\s+/).length).toBeLessThan(30);
     expect(lit.action?.route).toBe("/tap-trung-vang");
 
     // Direct navigation requests point to the exact allowlisted page.
-    const nav = offlineCoachReply("Mở trang giải mã popcorn brain", false, "page=/");
+    const nav = offlineCoachReply("Mở trang giải mã popcorn brain", "page=/");
     expect(nav.action?.route).toBe("/popcorn-detox");
     expect(nav.animation).toBe("pointing");
   });

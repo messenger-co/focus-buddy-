@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { tr } from "../foundation/language";
 import { vietnamDay } from "../state";
 import {
   addUsage,
@@ -15,17 +14,16 @@ import {
 } from "./store";
 import { useResearch } from "./useResearch";
 
-export const PURPOSES: Record<Purpose, [string, string]> = {
-  study: ["Học tập", "Study"],
-  contact: ["Liên lạc", "Contact"],
-  entertainment: ["Giải trí", "Entertainment"],
+export const PURPOSES: Record<Purpose, string> = {
+  study: "Học tập",
+  contact: "Liên lạc",
+  entertainment: "Giải trí",
 };
-export const COMPLETIONS: Record<Completion, [string, string]> = {
-  done: ["Hoàn thành", "Completed"],
-  partial: ["Một phần", "Partly"],
-  not: ["Chưa hoàn thành", "Not completed"],
+export const COMPLETIONS: Record<Completion, string> = {
+  done: "Hoàn thành",
+  partial: "Một phần",
+  not: "Chưa hoàn thành",
 };
-const label = (pair: [string, string]) => tr(pair[0], pair[1]);
 
 /**
  * Minutes a screen-time tool (Digital Wellbeing, Screen Time, Family Link,
@@ -41,7 +39,7 @@ function ToolMinutes({ day, saved }: { day: string; saved: number | null }) {
     try {
       const minutes = value.trim() === "" ? null : Number(value);
       if (minutes !== null && !Number.isInteger(minutes))
-        throw new Error(tr("Hãy nhập số phút nguyên.", "Enter whole minutes."));
+        throw new Error("Hãy nhập số phút nguyên.");
       update((old) => setScreenTime(old, day, minutes));
       setError("");
     } catch (reason) {
@@ -51,10 +49,7 @@ function ToolMinutes({ day, saved }: { day: string; saved: number | null }) {
   return (
     <form className="dcs-tool" onSubmit={save}>
       <label htmlFor={id}>
-        {tr(
-          "Thời gian màn hình theo công cụ quản lý (Digital Wellbeing, Screen Time…) trong ngày",
-          "Screen time shown by your screen-time tool (Digital Wellbeing, Screen Time…) for the day",
-        )}
+        Thời gian màn hình theo công cụ quản lý (Digital Wellbeing, Screen Time…) trong ngày
       </label>
       <div className="dcs-tool-row">
         <input
@@ -67,11 +62,11 @@ function ToolMinutes({ day, saved }: { day: string; saved: number | null }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
-        <span>{tr("phút", "min")}</span>
+        <span>phút</span>
         <button className="button secondary" type="submit">
-          {tr("Lưu", "Save")}
+          Lưu
         </button>
-        {saved !== null && <span className="muted">{tr(`Đã lưu: ${saved} phút`, `Saved: ${saved} min`)}</span>}
+        {saved !== null && <span className="muted">{`Đã lưu: ${saved} phút`}</span>}
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
     </form>
@@ -119,7 +114,7 @@ export default function Journal7() {
     <div className="dcs-journal">
       <div className="dcs-period">
         <label>
-          {tr("Ngày bắt đầu 7 ngày", "7-day start date")}
+          Ngày bắt đầu 7 ngày
           <input
             type="date"
             value={start}
@@ -131,13 +126,10 @@ export default function Journal7() {
           />
         </label>
         <p className="muted">
-          {tr(
-            "Ghi lại mỗi lần dùng thiết bị số trong 7 ngày liên tiếp, kể cả để giải trí. Ghi trung thực, không cần hoàn hảo.",
-            "Log each time you use a digital device for 7 days in a row, including for fun. Be honest; it doesn't need to be perfect.",
-          )}
+          Ghi lại mỗi lần dùng thiết bị số trong 7 ngày liên tiếp, kể cả để giải trí. Ghi trung thực, không cần hoàn hảo.
         </p>
       </div>
-      <div className="dcs-days" role="tablist" aria-label={tr("Bảy ngày ghi nhật ký", "Seven journal days")}>
+      <div className="dcs-days" role="tablist" aria-label="Bảy ngày ghi nhật ký">
         {days.map((d, i) => {
           const count = data.usage.filter((u) => u.date === d).length;
           const rating = data.dayRatings[d];
@@ -150,10 +142,10 @@ export default function Journal7() {
               className={`dcs-day${d === day ? " active" : ""}${count || rating ? " has-data" : ""}`}
               onClick={() => setDay(d)}
             >
-              <strong>{tr(`Ngày ${i + 1}`, `Day ${i + 1}`)}</strong>
+              <strong>{`Ngày ${i + 1}`}</strong>
               <small>{d.slice(8, 10)}/{d.slice(5, 7)}</small>
               <small>
-                {count} {tr("lượt", "logs")}
+                {count} lượt
                 {rating ? ` · ${rating}/5` : ""}
               </small>
             </button>
@@ -162,62 +154,62 @@ export default function Journal7() {
       </div>
 
       <form className="dcs-form" onSubmit={submit}>
-        <h4>{tr("Thêm một lần sử dụng", "Add a usage entry")} · {day}</h4>
+        <h4>Thêm một lần sử dụng · {day}</h4>
         <div className="dcs-grid">
           <label>
-            {tr("Thiết bị / ứng dụng", "Device / app")}
-            <input required maxLength={60} placeholder={tr("Ví dụ: Điện thoại · YouTube", "e.g. Phone · YouTube")} {...field("device")} />
+            Thiết bị / ứng dụng
+            <input required maxLength={60} placeholder="Ví dụ: Điện thoại · YouTube" {...field("device")} />
           </label>
           <label>
-            {tr("Bắt đầu", "Start")}
+            Bắt đầu
             <input type="time" required {...field("start")} />
           </label>
           <label>
-            {tr("Kết thúc", "End")}
+            Kết thúc
             <input type="time" required {...field("end")} />
           </label>
           <label>
-            {tr("Thời lượng", "Duration")}
-            <output>{durationMinutes(form.start, form.end)} {tr("phút", "min")}</output>
+            Thời lượng
+            <output>{durationMinutes(form.start, form.end)} phút</output>
           </label>
           <label>
-            {tr("Mục đích", "Purpose")}
+            Mục đích
             <select {...field("purpose")}>
               {(Object.keys(PURPOSES) as Purpose[]).map((p) => (
-                <option key={p} value={p}>{label(PURPOSES[p])}</option>
+                <option key={p} value={p}>{PURPOSES[p]}</option>
               ))}
             </select>
           </label>
           <label>
-            {tr("Mức hoàn thành", "Completion")}
+            Mức hoàn thành
             <select {...field("completion")}>
               {(Object.keys(COMPLETIONS) as Completion[]).map((c) => (
-                <option key={c} value={c}>{label(COMPLETIONS[c])}</option>
+                <option key={c} value={c}>{COMPLETIONS[c]}</option>
               ))}
             </select>
           </label>
           <label className="wide">
-            {tr("Nhiệm vụ học tập", "Learning tasks")}
+            Nhiệm vụ học tập
             <input maxLength={300} {...field("tasks")} />
           </label>
           <label className="wide">
-            {tr("Điều làm em xao nhãng", "Distractions")}
+            Điều làm em xao nhãng
             <input maxLength={300} {...field("distractions")} />
           </label>
           <label className="wide">
-            {tr("Cách em đã xử lý", "Coping actions")}
+            Cách em đã xử lý
             <input maxLength={300} {...field("coping")} />
           </label>
         </div>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button primary" type="submit">
-          <Plus size={15} /> {tr("Lưu vào nhật ký", "Save to journal")}
+          <Plus size={15} /> Lưu vào nhật ký
         </button>
       </form>
 
       <div className="dcs-day-rating">
-        <span>{tr("Tự đánh giá cả ngày", "Self-assessment for the day")} ({day})</span>
-        <div className="footprint-stars" role="group" aria-label={tr("Tự đánh giá ngày từ 1 đến 5", "Rate the day from 1 to 5")}>
+        <span>Tự đánh giá cả ngày ({day})</span>
+        <div className="footprint-stars" role="group" aria-label="Tự đánh giá ngày từ 1 đến 5">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
@@ -238,34 +230,34 @@ export default function Journal7() {
       {entries.length > 0 && (
         <div className="dcs-table-wrap" tabIndex={0}>
           <table className="dcs-table">
-            <caption className="sr-only">{tr("Các lần sử dụng trong ngày", "Usage entries for the day")}</caption>
+            <caption className="sr-only">Các lần sử dụng trong ngày</caption>
             <thead>
               <tr>
-                <th scope="col">{tr("Thiết bị / ứng dụng", "Device / app")}</th>
-                <th scope="col">{tr("Thời gian", "Time")}</th>
-                <th scope="col">{tr("Mục đích", "Purpose")}</th>
-                <th scope="col">{tr("Nhiệm vụ", "Tasks")}</th>
-                <th scope="col">{tr("Xao nhãng", "Distractions")}</th>
-                <th scope="col">{tr("Cách xử lý", "Coping")}</th>
-                <th scope="col">{tr("Hoàn thành", "Completion")}</th>
-                <th scope="col"><span className="sr-only">{tr("Xóa", "Delete")}</span></th>
+                <th scope="col">Thiết bị / ứng dụng</th>
+                <th scope="col">Thời gian</th>
+                <th scope="col">Mục đích</th>
+                <th scope="col">Nhiệm vụ</th>
+                <th scope="col">Xao nhãng</th>
+                <th scope="col">Cách xử lý</th>
+                <th scope="col">Hoàn thành</th>
+                <th scope="col"><span className="sr-only">Xóa</span></th>
               </tr>
             </thead>
             <tbody>
               {entries.map((u) => (
                 <tr key={u.id}>
                   <td>{u.device}</td>
-                  <td>{u.start}–{u.end} · {u.minutes} {tr("phút", "min")}</td>
-                  <td>{label(PURPOSES[u.purpose])}</td>
+                  <td>{u.start}–{u.end} · {u.minutes} phút</td>
+                  <td>{PURPOSES[u.purpose]}</td>
                   <td>{u.tasks}</td>
                   <td>{u.distractions}</td>
                   <td>{u.coping}</td>
-                  <td>{label(COMPLETIONS[u.completion])}</td>
+                  <td>{COMPLETIONS[u.completion]}</td>
                   <td>
                     <button
                       type="button"
                       className="icon-button"
-                      aria-label={tr("Xóa dòng này", "Delete this entry")}
+                      aria-label="Xóa dòng này"
                       onClick={() => update((old) => removeUsage(old, u.id))}
                     >
                       <Trash2 size={14} />

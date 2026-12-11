@@ -150,66 +150,31 @@ async function checkAccount(repairGuest: boolean): Promise<CloudCheck> {
   }
 }
 
-export function aiStateText(state: AiState, english: boolean): string {
-  const text: Record<AiState, readonly [string, string]> = {
-    ready: [
-      "Trợ lý AI đã sẵn sàng (Groq · GPT-OSS 120B).",
-      "The AI tutor is ready (Groq · GPT-OSS 120B).",
-    ],
-    "not-deployed": [
-      "Hàm trò chuyện chưa được triển khai trên Supabase. Quản trị viên cần chạy: supabase functions deploy chat.",
-      "The chat Edge Function is not deployed. An admin needs to run: supabase functions deploy chat.",
-    ],
-    misconfigured: [
-      "Hàm trò chuyện đã có nhưng chưa sẵn sàng. Quản trị viên cần kiểm tra GROQ_API_KEY, GROQ_MODEL=openai/gpt-oss-120b và ALLOWED_ORIGIN trong Supabase Secrets.",
-      "The chat function exists but is not ready. An admin should check GROQ_API_KEY, GROQ_MODEL=openai/gpt-oss-120b and ALLOWED_ORIGIN in Supabase Secrets.",
-    ],
-    unreachable: [
-      "Chưa kiểm tra được hàm trò chuyện. Gợi ý ngoại tuyến vẫn dùng được.",
-      "Could not reach the chat function. Offline study examples still work.",
-    ],
+export function aiStateText(state: AiState): string {
+  const text: Record<AiState, string> = {
+    ready: "Trợ lý AI đã sẵn sàng (Groq · GPT-OSS 120B).",
+    "not-deployed": "Hàm trò chuyện chưa được triển khai trên Supabase. Quản trị viên cần chạy: supabase functions deploy chat.",
+    misconfigured: "Hàm trò chuyện đã có nhưng chưa sẵn sàng. Quản trị viên cần kiểm tra GROQ_API_KEY, GROQ_MODEL=openai/gpt-oss-120b và ALLOWED_ORIGIN trong Supabase Secrets.",
+    unreachable: "Chưa kiểm tra được hàm trò chuyện. Gợi ý ngoại tuyến vẫn dùng được.",
   };
-  return text[state][english ? 1 : 0];
+  return text[state];
 }
 
-export function cloudCheckText(result: CloudCheck, english: boolean): string {
-  const messages: Record<CloudCheckKind, readonly [string, string]> = {
-    unconfigured: [
-      "Supabase chưa được cấu hình trong bản dựng GitHub Pages. Cần đặt GitHub Actions Variables VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại.",
-      "Supabase isn't configured in this GitHub Pages build. Set GitHub Actions Variables VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then redeploy.",
-    ],
-    offline: [
-      "Thiết bị đang ngoại tuyến. Hãy kết nối Wi-Fi hoặc dữ liệu di động rồi thử lại.",
-      "Your device is offline. Connect to the internet and try again.",
-    ],
-    unreachable: [
-      "Chưa liên hệ được máy chủ Supabase. Kiểm tra mạng, trạng thái dự án Supabase rồi thử lại. Tiến trình cục bộ vẫn an toàn.",
-      "Can't reach the Supabase server. Check your connection and project status, then retry. Your local progress is safe.",
-    ],
-    "online-no-account": [
-      "Đã kết nối máy chủ Supabase. Trợ lý AI và Phòng thảo luận tự tạo phiên khách khi bạn dùng, không cần email.",
-      "Connected to the Supabase server. The AI tutor and discussion rooms create a guest session when you use them, no email needed.",
-    ],
-    "online-guest": [
-      "Đã kết nối Supabase bằng phiên khách hợp lệ.",
-      "Connected to Supabase with a valid guest session.",
-    ],
-    "online-account": [
-      "Đã kết nối lại Supabase và xác minh phiên tài khoản thành công.",
-      "Reconnected to Supabase and verified your account session.",
-    ],
-    "auth-expired": [
-      "Máy chủ Supabase đang hoạt động, nhưng phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại bằng email trong phần Tài khoản phòng học.",
-      "Supabase is online, but your login session needs attention. Sign in again with your email under Study Room Account.",
-    ],
+export function cloudCheckText(result: CloudCheck): string {
+  const messages: Record<CloudCheckKind, string> = {
+    unconfigured: "Supabase chưa được cấu hình trong bản dựng GitHub Pages. Cần đặt GitHub Actions Variables VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại.",
+    offline: "Thiết bị đang ngoại tuyến. Hãy kết nối Wi-Fi hoặc dữ liệu di động rồi thử lại.",
+    unreachable: "Chưa liên hệ được máy chủ Supabase. Kiểm tra mạng, trạng thái dự án Supabase rồi thử lại. Tiến trình cục bộ vẫn an toàn.",
+    "online-no-account": "Đã kết nối máy chủ Supabase. Trợ lý AI và Phòng thảo luận tự tạo phiên khách khi bạn dùng, không cần email.",
+    "online-guest": "Đã kết nối Supabase bằng phiên khách hợp lệ.",
+    "online-account": "Đã kết nối lại Supabase và xác minh phiên tài khoản thành công.",
+    "auth-expired": "Máy chủ Supabase đang hoạt động, nhưng phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại bằng email trong phần Tài khoản phòng học.",
   };
-  const parts = [messages[result.kind][english ? 1 : 0]];
+  const parts = [messages[result.kind]];
   if (result.renewedGuest)
     parts.push(
-      english
-        ? "The old guest session had expired, so a fresh one was created."
-        : "Phiên khách cũ đã hết hạn nên ứng dụng đã tạo phiên khách mới.",
+      "Phiên khách cũ đã hết hạn nên ứng dụng đã tạo phiên khách mới.",
     );
-  if (result.ai) parts.push(aiStateText(result.ai, english));
+  if (result.ai) parts.push(aiStateText(result.ai));
   return parts.join(" ");
 }

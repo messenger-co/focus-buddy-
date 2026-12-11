@@ -8,7 +8,6 @@ import {
   Shuffle,
   Sparkles,
 } from "lucide-react";
-import { tr } from "../foundation/language";
 import {
   TASK_BANK,
   TASK_TYPE_ORDER,
@@ -39,12 +38,12 @@ const CUSTOM_SUBJECTS: readonly { label: string; starter: string }[] = [
 function DifficultyBars({ level }: { level: 1 | 2 | 3 }) {
   const label =
     level === 1
-      ? tr("Nhẹ nhàng", "Gentle")
+      ? "Nhẹ nhàng"
       : level === 2
-        ? tr("Vừa sức", "Balanced")
-        : tr("Thử thách", "Challenge");
+        ? "Vừa sức"
+        : "Thử thách";
   return (
-    <span className="f3-diff" aria-label={`${tr("Độ khó", "Difficulty")} ${level}/3 · ${label}`}>
+    <span className="f3-diff" aria-label={`Độ khó ${level}/3 · ${label}`}>
       <span className="f3-diff-bars" aria-hidden="true">
         {[1, 2, 3].map((n) => (
           <i key={n} className={n <= level ? "filled" : ""} />
@@ -92,10 +91,7 @@ export default function MissionSelector({
     const locked = lockCustomMission(rawText, subject);
     if (!locked) {
       setCustomError(
-        tr(
-          `Nhập ít nhất ${MIN_CUSTOM_MISSION_LENGTH} ký tự để khóa nhiệm vụ 20 phút.`,
-          `Enter at least ${MIN_CUSTOM_MISSION_LENGTH} characters to lock your 20-minute mission.`,
-        ),
+        `Nhập ít nhất ${MIN_CUSTOM_MISSION_LENGTH} ký tự để khóa nhiệm vụ 20 phút.`,
       );
       return;
     }
@@ -112,18 +108,18 @@ export default function MissionSelector({
       <div className="f3-mission-top">
         <div className="f3-mission-title-group">
           <h2 id="f3-mission-heading">
-            {tr("Hôm nay em sẽ hoàn thành nhiệm vụ nào trong 20 phút?", "Which mission will you finish in these 20 minutes?")}
+            Hôm nay em sẽ hoàn thành nhiệm vụ nào trong 20 phút?
           </h2>
           <span className="f3-step-status">
             {selected ? (
               <>
                 <Check size={14} aria-hidden="true" />
-                {tr("Bước 1 xong: đã khóa nhiệm vụ", "Step 1 done: mission locked")}
+                Bước 1 xong: đã khóa nhiệm vụ
               </>
             ) : (
               <>
                 <Compass size={14} aria-hidden="true" />
-                {tr("Bước 1: chọn một nhiệm vụ trước khi bấm giờ", "Step 1: choose a mission before you start the timer")}
+                Bước 1: chọn một nhiệm vụ trước khi bấm giờ
               </>
             )}
           </span>
@@ -135,7 +131,7 @@ export default function MissionSelector({
           onClick={rollRandom}
         >
           <Shuffle size={15} aria-hidden="true" />
-          <span>{tr("Chọn ngẫu nhiên", "Surprise me")}</span>
+          <span>Chọn ngẫu nhiên</span>
         </button>
       </div>
 
@@ -144,7 +140,7 @@ export default function MissionSelector({
           <div className="f3-mission-launch-info">
             <span className="f3-mission-launch-kicker">
               <Check size={14} aria-hidden="true" />
-              {tr("Nhiệm vụ sẵn sàng", "Mission ready")}
+              Nhiệm vụ sẵn sàng
             </span>
             <strong>{selected.title}</strong>
           </div>
@@ -154,7 +150,7 @@ export default function MissionSelector({
             disabled={busy}
             onClick={onLaunch}
           >
-            <span>{tr("Bắt đầu 20 phút ngay", "Start 20 minutes now")}</span>
+            <span>Bắt đầu 20 phút ngay</span>
             <ArrowRight size={15} aria-hidden="true" />
           </button>
         </div>
@@ -163,7 +159,7 @@ export default function MissionSelector({
       <div
         className="f3-mission-tabs"
         role="tablist"
-        aria-label={tr("Chọn nhóm nhiệm vụ", "Choose mission category")}
+        aria-label="Chọn nhóm nhiệm vụ"
       >
         <button
           type="button"
@@ -173,7 +169,7 @@ export default function MissionSelector({
           onClick={() => setCategory("recommended")}
         >
           <Sparkles size={14} aria-hidden="true" />
-          <span>{tr("Đề xuất nhanh", "Quick picks")}</span>
+          <span>Đề xuất nhanh</span>
         </button>
         {TASK_TYPE_ORDER.map((type) => (
           <button
@@ -195,19 +191,16 @@ export default function MissionSelector({
           onClick={() => setCategory("custom")}
         >
           <PenLine size={14} aria-hidden="true" />
-          <span>{tr("Tự đặt nhiệm vụ", "Write my own")}</span>
+          <span>Tự đặt nhiệm vụ</span>
         </button>
       </div>
 
       {category === "custom" ? (
         <div className="f3-custom-mission">
           <p className="f3-custom-hint">
-            {tr(
-              "Chọn nhanh môn đang học hoặc tự ghi rõ 1 việc làm trên giấy/sách giáo khoa trong 20 phút:",
-              "Pick a subject starter or write one clear paper/textbook task for 20 minutes:",
-            )}
+            Chọn nhanh môn đang học hoặc tự ghi rõ 1 việc làm trên giấy/sách giáo khoa trong 20 phút:
           </p>
-          <div className="f3-subject-starters" role="group" aria-label={tr("Mẫu nhiệm vụ theo môn", "Subject mission starters")}>
+          <div className="f3-subject-starters" role="group" aria-label="Mẫu nhiệm vụ theo môn">
             {CUSTOM_SUBJECTS.map((item) => {
               const activeChip = customSubject === item.label;
               return (
@@ -236,17 +229,14 @@ export default function MissionSelector({
             }}
           >
             <label className="sr-only" htmlFor="f3-custom-mission-input">
-              {tr("Nhiệm vụ 20 phút của em", "Your 20-minute mission")}
+              Nhiệm vụ 20 phút của em
             </label>
             <input
               id="f3-custom-mission-input"
               type="text"
               maxLength={140}
               value={customInput}
-              placeholder={tr(
-                "VD: Đọc 2 trang Ngữ văn và gạch chân 5 từ khóa quan trọng ra vở",
-                "e.g. Read 2 pages and write 3 main ideas in my notebook",
-              )}
+              placeholder="VD: Đọc 2 trang Ngữ văn và gạch chân 5 từ khóa quan trọng ra vở"
               onChange={(e) => {
                 setCustomInput(e.target.value);
                 if (customError) setCustomError("");
@@ -258,7 +248,7 @@ export default function MissionSelector({
               disabled={normalizeCustomMission(customInput).length < MIN_CUSTOM_MISSION_LENGTH}
             >
               <Check size={15} aria-hidden="true" />
-              <span>{tr("Khóa nhiệm vụ này", "Lock this mission")}</span>
+              <span>Khóa nhiệm vụ này</span>
             </button>
           </form>
           {customError && (
@@ -290,7 +280,7 @@ export default function MissionSelector({
                     <TaskCategoryIllustration type={task.type} compact />
                     <div className="f3-mission-card-meta">
                       <span className="f3-mission-cat">
-                        {tr(identity.tagVi, identity.tagEn)}
+                        {identity.tagVi}
                       </span>
                       <DifficultyBars level={task.difficulty} />
                     </div>
@@ -304,11 +294,11 @@ export default function MissionSelector({
                     {isSelected ? (
                       <>
                         <Check size={14} aria-hidden="true" />
-                        {tr("Đã khóa nhiệm vụ", "Mission locked")}
+                        Đã khóa nhiệm vụ
                       </>
                     ) : (
                       <>
-                        {tr("Nhận nhiệm vụ này", "Choose mission")}
+                        Nhận nhiệm vụ này
                         <ArrowRight size={14} aria-hidden="true" />
                       </>
                     )}

@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { FlaskConical } from "lucide-react";
-import { english, tr } from "../foundation/language";
 import { recommendationPrompt } from "../golden/aiCoach";
 import {
   ENERGY_NAMES,
@@ -19,7 +18,6 @@ type JournalPreset = "none" | "entertainment" | "distracted";
 type Profile = {
   id: string;
   vi: string;
-  en: string;
   grade: number;
   energy: Energy;
   scores: Scores;
@@ -32,7 +30,6 @@ export const DEMO_PROFILES: Profile[] = [
   {
     id: "a",
     vi: "Hồ sơ mô phỏng A",
-    en: "Simulated profile A",
     grade: 6,
     energy: "low",
     scores: { attention: 2, distraction: 1, reading: 3, persistence: 3, device: 2 },
@@ -41,7 +38,6 @@ export const DEMO_PROFILES: Profile[] = [
   {
     id: "b",
     vi: "Hồ sơ mô phỏng B",
-    en: "Simulated profile B",
     grade: 8,
     energy: "medium",
     scores: { attention: 3, distraction: 3, reading: 2, persistence: 2, device: 4 },
@@ -50,23 +46,20 @@ export const DEMO_PROFILES: Profile[] = [
   {
     id: "c",
     vi: "Hồ sơ mô phỏng C",
-    en: "Simulated profile C",
     grade: 9,
     energy: "high",
     scores: { attention: 4, distraction: 4, reading: 3, persistence: 4, device: 2 },
     history: "good",
   },
 ];
-const HISTORY: Record<History, { vi: string; en: string; rows: PastSession[] }> = {
-  none: { vi: "Chưa có phiên nào", en: "No sessions yet", rows: [] },
+const HISTORY: Record<History, { vi: string;  rows: PastSession[] }> = {
+  none: { vi: "Chưa có phiên nào", rows: [] },
   early: {
     vi: "Phiên trước dừng sớm",
-    en: "Last session ended early",
     rows: [{ taskId: "doc-tom-tat", taskType: "doc-hieu", completion: "partial", focusRating: 2, endedEarly: true }],
   },
   good: {
     vi: "Hai phiên gần nhất tốt",
-    en: "Last two sessions went well",
     rows: [
       { taskId: "quan-sat-15", taskType: "quan-sat", completion: "done", focusRating: 4, endedEarly: false },
       { taskId: "nho-the-giay", taskType: "tri-nho", completion: "done", focusRating: 5, endedEarly: false },
@@ -74,11 +67,10 @@ const HISTORY: Record<History, { vi: string; en: string; rows: PastSession[] }> 
   },
 };
 
-const JOURNAL_PRESETS: Record<JournalPreset, { vi: string; en: string; summary: JournalSummary | null }> = {
-  none: { vi: "Chưa ghi Nhật ký 7 ngày", en: "No 7-day journal yet", summary: null },
+const JOURNAL_PRESETS: Record<JournalPreset, { vi: string;  summary: JournalSummary | null }> = {
+  none: { vi: "Chưa ghi Nhật ký 7 ngày", summary: null },
   entertainment: {
     vi: "Nhật ký: 55% giải trí (165 phút)",
-    en: "Journal: 55% entertainment (165 min)",
     summary: {
       entries: 6,
       totalMinutes: 300,
@@ -91,7 +83,6 @@ const JOURNAL_PRESETS: Record<JournalPreset, { vi: string; en: string; summary: 
   },
   distracted: {
     vi: "Nhật ký: 3 lượt học bị sao nhãng",
-    en: "Journal: 3 distracted study logs",
     summary: {
       entries: 5,
       totalMinutes: 180,
@@ -131,7 +122,6 @@ export default function SelectionDemo() {
         : null,
       candidates: ranked.slice(0, 6),
     },
-    english,
   );
   const set = (patch: Partial<Profile>) => setProfile((p) => ({ ...p, ...patch, id: "custom" }));
 
@@ -139,14 +129,11 @@ export default function SelectionDemo() {
     <div className="pj-demo">
       <p className="pj-sim-badge" role="note">
         <FlaskConical size={14} aria-hidden="true" />
-        {tr(
-          "Dữ liệu mô phỏng · không phải học sinh thật. Chạy hoàn toàn trên trình duyệt: không cần mạng, không gọi AI, không lưu gì.",
-          "Simulated data · not real students. Runs entirely in the browser: no network, no AI call, nothing saved.",
-        )}
+        Dữ liệu mô phỏng · không phải học sinh thật. Chạy hoàn toàn trên trình duyệt: không cần mạng, không gọi AI, không lưu gì.
       </p>
       <div className="pj-demo-grid">
         <div className="pj-demo-inputs">
-          <div className="pj-presets" role="group" aria-label={tr("Hồ sơ mô phỏng", "Simulated profiles")}>
+          <div className="pj-presets" role="group" aria-label="Hồ sơ mô phỏng">
             {DEMO_PROFILES.map((p) => (
               <button
                 key={p.id}
@@ -155,12 +142,12 @@ export default function SelectionDemo() {
                 aria-pressed={profile.id === p.id}
                 onClick={() => setProfile(p)}
               >
-                {tr(p.vi, p.en)}
+                {p.vi}
               </button>
             ))}
           </div>
           <label>
-            {tr("Lớp", "Grade")}
+            Lớp
             <select value={profile.grade} onChange={(e) => set({ grade: Number(e.target.value) })}>
               {[6, 7, 8, 9].map((g) => (
                 <option key={g} value={g}>{g}</option>
@@ -168,37 +155,37 @@ export default function SelectionDemo() {
             </select>
           </label>
           <label>
-            {tr("Năng lượng", "Energy")}
+            Năng lượng
             <select value={profile.energy} onChange={(e) => set({ energy: e.target.value as Energy })}>
               {(Object.keys(ENERGY_NAMES) as Energy[]).map((e) => (
-                <option key={e} value={e}>{tr(ENERGY_NAMES[e].vi, ENERGY_NAMES[e].en)}</option>
+                <option key={e} value={e}>{ENERGY_NAMES[e].vi}</option>
               ))}
             </select>
           </label>
           <label>
-            {tr("Các phiên trước", "Past sessions")}
+            Các phiên trước
             <select value={profile.history} onChange={(e) => set({ history: e.target.value as History })}>
               {(Object.keys(HISTORY) as History[]).map((h) => (
-                <option key={h} value={h}>{tr(HISTORY[h].vi, HISTORY[h].en)}</option>
+                <option key={h} value={h}>{HISTORY[h].vi}</option>
               ))}
             </select>
           </label>
           <label>
-            {tr("Nhật ký 7 ngày (mô phỏng)", "7-day journal (simulated)")}
+            Nhật ký 7 ngày (mô phỏng)
             <select
               value={profile.journal ?? "none"}
               onChange={(e) => set({ journal: e.target.value as JournalPreset })}
             >
               {(Object.keys(JOURNAL_PRESETS) as JournalPreset[]).map((j) => (
-                <option key={j} value={j}>{tr(JOURNAL_PRESETS[j].vi, JOURNAL_PRESETS[j].en)}</option>
+                <option key={j} value={j}>{JOURNAL_PRESETS[j].vi}</option>
               ))}
             </select>
           </label>
           <fieldset className="pj-sliders">
-            <legend>{tr("Tự đánh giá Popcorn Brain (mô phỏng, 1–5)", "Popcorn Brain self-assessment (simulated, 1–5)")}</legend>
+            <legend>Tự đánh giá Popcorn Brain (mô phỏng, 1–5)</legend>
             {CRITERIA.map((c) => (
               <label key={c.id}>
-                <span>{tr(c.vi, c.en)}</span>
+                <span>{c.vi}</span>
                 <input
                   type="range"
                   min={1}
@@ -213,18 +200,15 @@ export default function SelectionDemo() {
           </fieldset>
         </div>
         <div className="pj-demo-output" aria-live="polite">
-          <h4>{tr("Kết quả của bộ quy tắc", "What the rules return")}</h4>
+          <h4>Kết quả của bộ quy tắc</h4>
           <ul className="pj-level">
             {level.reasons.map((r) => (
-              <li key={r.code}>{tr(r.vi, r.en)}</li>
+              <li key={r.code}>{r.vi}</li>
             ))}
             <li>
               {weak.length
-                ? tr(
-                    `Tiêu chí thấp nhất: ${weak.map((id) => CRITERIA.find((c) => c.id === id)!.vi).join(", ")}`,
-                    `Lowest criteria: ${weak.map((id) => CRITERIA.find((c) => c.id === id)!.en).join(", ")}`,
-                  )
-                : tr("Các tiêu chí bằng nhau: không ưu tiên tiêu chí nào", "All criteria equal: none prioritised")}
+                ? `Tiêu chí thấp nhất: ${weak.map((id) => CRITERIA.find((c) => c.id === id)!.vi).join(", ")}`
+                : "Các tiêu chí bằng nhau: không ưu tiên tiêu chí nào"}
             </li>
           </ul>
           <ol className="pj-ranked">
@@ -232,16 +216,16 @@ export default function SelectionDemo() {
               <li key={r.task.id} className={i === 0 ? "top" : ""}>
                 <div className="pj-ranked-head">
                   <strong>{textOf(r.task.title)}</strong>
-                  <span className="pj-score">{tr("điểm", "score")} {r.score}</span>
+                  <span className="pj-score">điểm {r.score}</span>
                 </div>
                 <small>
-                  {textOf(TASK_TYPES[r.task.type])} · {tr("độ khó", "difficulty")} {r.task.difficulty}/3
+                  {textOf(TASK_TYPES[r.task.type])} · độ khó {r.task.difficulty}/3
                 </small>
                 <ul>
                   {r.reasons.map((x) => (
                     <li key={x.code}>
                       <span className={`pj-points${x.points < 0 ? " minus" : ""}`}>{x.points > 0 ? `+${x.points}` : x.points}</span>
-                      {tr(x.vi, x.en)}
+                      {x.vi}
                     </li>
                   ))}
                 </ul>
@@ -249,7 +233,7 @@ export default function SelectionDemo() {
             ))}
           </ol>
           <details className="pj-prompt">
-            <summary>{tr("Xem yêu cầu sẽ gửi tới AI (chỉ xem trước, không gửi)", "Preview the request the AI would receive (not sent)")}</summary>
+            <summary>Xem yêu cầu sẽ gửi tới AI (chỉ xem trước, không gửi)</summary>
             <pre>{prompt}</pre>
           </details>
         </div>

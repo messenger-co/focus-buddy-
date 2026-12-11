@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import Companion from "../../components/Companion";
-import { english } from "../../foundation/language";
 import {
   advanceWorld,
   arrows,
@@ -318,20 +317,6 @@ function draw(ctx: CanvasRenderingContext2D, w: World) {
   }
   return { x: 42, y: 152, size: 48, tilt: 0 };
 }
-function translateMotionNotice(message: string): string {
-  const points = message.match(/^\+\s*(\d+) điểm/);
-  if (points) return "+" + points[1] + " points · Caught!";
-  const dictionary: Record<string, string> = {
-    "Mây giông! Chuyển làn để tránh nhé.": "Storm cloud! Switch lanes to dodge it.",
-    "Vấp đá trên đường chạy.": "Oops! You hit a rock. Try another jump.",
-    "Chờ nốt vào vòng sáng.": "Wait until the note reaches the glowing ring.",
-    "Đúng nhịp!": "Perfect timing!",
-    "Bắt được nốt!": "Nice catch!",
-    "Lệch hướng rồi.": "Try the matching arrow next time.",
-    "Lỡ một nốt.": "Missed a note. You can still recover.",
-  };
-  return dictionary[message] || message;
-}
 
 export default function MotionGame({
   id,
@@ -382,23 +367,17 @@ export default function MotionGame({
       sprite.style.transform = `translate(-50%,-100%) rotate(${p.tilt}deg)`;
       const status =
         world.id === "hung-sao"
-          ? english
-            ? `${world.score}/${world.goal} points · ${world.hearts} hearts · ${Math.max(0, Math.ceil(catchTimeLimit(level) - world.t))} sec`
-            : `${world.score}/${world.goal} điểm · ${world.hearts} tim · ${Math.max(0, Math.ceil(catchTimeLimit(level) - world.t))} giây`
+          ? `${world.score}/${world.goal} điểm · ${world.hearts} tim · ${Math.max(0, Math.ceil(catchTimeLimit(level) - world.t))} giây`
           : world.id === "vu-dieu"
-            ? english
-              ? `${world.index}/${world.goal} notes · ${maxDanceMisses - world.misses} chances`
-              : `${world.index}/${world.goal} nốt · ${maxDanceMisses - world.misses} lượt còn lại`
-            : english
-              ? `${world.score}/${world.goal} ${world.id === "ran-vuon" ? "apples" : "rocks"}`
-              : `${world.score}/${world.goal} ${world.id === "ran-vuon" ? "táo" : "tảng đá"}`;
+            ? `${world.index}/${world.goal} nốt · ${maxDanceMisses - world.misses} lượt còn lại`
+            : `${world.score}/${world.goal} ${world.id === "ran-vuon" ? "táo" : "tảng đá"}`;
       if (status !== text) {
         text = status;
         setHud(status);
       }
       if (msg !== world.notice) {
         msg = world.notice;
-        setNotice(english ? translateMotionNotice(msg) : msg);
+        setNotice(msg);
       }
     }
     function tick(now: number) {
@@ -551,10 +530,9 @@ export default function MotionGame({
       </div>
       <p role="status">
         {notice || (id === "ran-vuon"
-          ? (english ? "Choose a direction to begin." : "Chọn hướng để bắt đầu bò.")
+          ? ("Chọn hướng để bắt đầu bò.")
           : id === "hung-sao"
-            ? (english ? "Tap or drag to a lane. Catch stars when they reach Buddy's basket!"
-              : "Chạm hoặc kéo để đổi làn. Hứng sao khi chúng chạm giỏ của Buddy!")
+            ? ("Chạm hoặc kéo để đổi làn. Hứng sao khi chúng chạm giỏ của Buddy!")
             : "")}
       </p>
     </>

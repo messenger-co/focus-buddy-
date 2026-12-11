@@ -15,7 +15,7 @@ describe("assistant answer formatting", () => {
       "---",
       "Xong!",
     ].join("\n");
-    const { container } = render(<Answer text={text} lang="vi" />);
+    const { container } = render(<Answer text={text} />);
     expect(screen.getByRole("table")).toBeTruthy();
     expect(screen.getAllByRole("columnheader").map((c) => c.textContent)).toEqual([
       "Chất",
@@ -28,7 +28,7 @@ describe("assistant answer formatting", () => {
   });
 
   it("keeps ordinary lines with a pipe as paragraphs", () => {
-    const { container } = render(<Answer text={"a | b không phải bảng"} lang="vi" />);
+    const { container } = render(<Answer text={"a | b không phải bảng"} />);
     expect(container.querySelector("table")).toBeNull();
     expect(container.textContent).toContain("a | b");
   });

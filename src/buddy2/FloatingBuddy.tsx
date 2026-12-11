@@ -40,7 +40,6 @@ import {
   X,
 } from "lucide-react";
 import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
-import { english } from "../foundation/language";
 import { CRITERIA, readResearch } from "../research/store";
 import { summarizeJournal } from "../golden/select";
 import { readFlow } from "../golden/flow";
@@ -130,9 +129,7 @@ interface SpeakOptions {
   forceVoice?: boolean;
 }
 
-const VOICE_UNAVAILABLE = english
-  ? "AI voice unavailable right now"
-  : "Giọng nói AI tạm thời không khả dụng";
+const VOICE_UNAVAILABLE = "Giọng nói AI tạm thời không khả dụng";
 
 const AVATAR_SIZE_DESKTOP = 104;
 const AVATAR_SIZE_MOBILE = 74;
@@ -600,7 +597,7 @@ export default function FloatingBuddy({
 
       // The AI voice speaks Vietnamese only: an English line uses its Vietnamese twin and
       // stays on blips when it has none. The screen always keeps the full original text.
-      const spokenSource = english ? options?.speech : text;
+      const spokenSource = text;
       const spoken = spokenSource ? toSpokenVietnamese(spokenSource).text : "";
       if (voicePrefs.enabled && spoken) {
         lastVoiceLineRef.current = { rawText, expression, options };
@@ -950,7 +947,7 @@ export default function FloatingBuddy({
       nextHistory = appendContextEvent(nextHistory, {
         kind: "route_visit",
         route: route.route,
-        label: english ? route.labelEn : route.labelVi,
+        label: route.labelVi,
       });
       updatePrefs((old) => ({ ...old, history: nextHistory }));
     }
@@ -968,7 +965,6 @@ export default function FloatingBuddy({
     const suggestion = evaluateLocalContext({
       pathname: location.pathname,
       history: nextHistory,
-      english,
       goldenStage: location.pathname.startsWith("/tap-trung-vang")
         ? goldenFlow.stage
         : undefined,
@@ -1007,28 +1003,9 @@ export default function FloatingBuddy({
     }
 
     if (bubbleOpen) {
-      const twin =
-        english && voicePrefsRef.current.enabled
-          ? evaluateLocalContext({
-              pathname: location.pathname,
-              history: nextHistory,
-              english: false,
-              goldenStage: location.pathname.startsWith("/tap-trung-vang")
-                ? goldenFlow.stage
-                : undefined,
-              completedSessionsCount,
-              interruptedSession,
-              justCompletedTask,
-              journalDistractionShare:
-                journalSum && journalSum.entries > 0
-                  ? journalSum.distractedStudyLogs / journalSum.entries
-                  : null,
-            })
-          : null;
       speakDialogue(suggestion.message, suggestion.expression, {
         action: suggestion.action,
         point: suggestion.point,
-        speech: twin?.id === suggestion.id ? twin.message : undefined,
         shareable: true,
       });
     } else {
@@ -1085,7 +1062,6 @@ export default function FloatingBuddy({
       // Build permitted learning context (respecting user's contextAware toggle)
       let contextSummary = buildMinimalContextSummary({
         pathname: location.pathname,
-        english,
         completedSessionsCount,
         recentRouteCount: 0,
         includeLearningContext: false,
@@ -1118,19 +1094,18 @@ export default function FloatingBuddy({
 
         contextSummary = buildMinimalContextSummary({
           pathname: location.pathname,
-          english,
           completedSessionsCount,
           completedTasksCount,
           cancelledSessionsCount,
           goldenStage: onGolden ? goldenFlow.stage : null,
           goldenTask: goldenTask
             ? `${textOf(goldenTask.title)} (${
-                english ? TASK_TYPES[goldenTask.type].en : TASK_TYPES[goldenTask.type].vi
+                TASK_TYPES[goldenTask.type].vi
               })`
             : null,
           goldenTaskSteps: goldenTask ? goldenTask.steps.map(textOf).join(" ") : null,
           popcornIndexMean: assessmentMean,
-          weakestSkill: weakest ? (english ? weakest.en : weakest.vi) : null,
+          weakestSkill: weakest ? (weakest.vi) : null,
           journalSummaryText:
             journalSum && journalSum.entries > 0
               ? `${journalSum.entries} logs, ${journalSum.distractedStudyLogs} distracted study notes, ${journalSum.entertainmentShare}% entertainment`
@@ -1151,20 +1126,17 @@ export default function FloatingBuddy({
       // Handle simple social reactions locally (instant, zero API calls, expressive pose)
       const instantLocal = localReactionReply(
         text,
-        english,
         contextSummary,
         recentTurnsRef.current,
       );
       if (instantLocal) {
         // The same prewritten reply in Vietnamese, for the AI voice.
-        const instantSpeech = english
-          ? localReactionReply(text, false, contextSummary, recentTurnsRef.current)?.message
-          : undefined;
+        const instantSpeech = undefined;
         recordConversation(instantLocal.message);
         speakDialogue(instantLocal.message, instantLocal.expression, {
           action: instantLocal.action,
           animation: instantLocal.animation,
-          source: replySourceLabel(instantLocal, english),
+          source: replySourceLabel(instantLocal),
           openBubble: true,
           speech: instantSpeech,
           shareable: true,
@@ -1184,8 +1156,8 @@ export default function FloatingBuddy({
       buddyBlipSynth.playPaperRustle("pull");
 
       setDialogue({
-        fullText: english ? "Reading your note…" : "Đang xem ghi chú của bạn…",
-        shownText: english ? "Reading your note…" : "Đang xem ghi chú của bạn…",
+        fullText: "Đang xem ghi chú của bạn…",
+        shownText: "Đang xem ghi chú của bạn…",
         expression: "thinking",
         done: false,
       });
@@ -1221,21 +1193,17 @@ export default function FloatingBuddy({
           question: text,
           contextSummary,
           recentConversation: recentTurnsRef.current,
-          english,
           signal: controller.signal,
           character: kind,
-          voice: voicePrefsRef.current.enabled,
         });
       } catch (err) {
         if (controller.signal.aborted) return;
         reply = {
           expression: "confused",
           animation: "confused",
-          message: english
-            ? "I couldn't reach the study note server — try a 20-minute offline task right here!"
-            : "Mình chưa kết nối được máy chủ lúc này — thử bắt đầu ngay 20 phút tập trung ngoại tuyến nhé!",
+          message: "Mình chưa kết nối được máy chủ lúc này — thử bắt đầu ngay 20 phút tập trung ngoại tuyến nhé!",
           action: {
-            label: english ? "20-Min Golden Focus" : "20 phút tập trung vàng",
+            label: "20 phút tập trung vàng",
             route: "/tap-trung-vang",
             kind: "start-golden",
           },
@@ -1278,7 +1246,7 @@ export default function FloatingBuddy({
               action: reply.action,
               animation: reply.error ? "confused" : reply.animation,
               note: reply.error,
-              source: replySourceLabel(reply, english),
+              source: replySourceLabel(reply),
               openBubble: true,
               speech: reply.speech,
               // The AI's words may echo the student's question: memory only.
@@ -1404,9 +1372,7 @@ export default function FloatingBuddy({
       setBubbleOpen(true);
       if (!dialogue) {
         speakDialogue(
-          english
-            ? "Ready whenever you are — ask me how to focus or start a 20-minute block!"
-            : "Mình ở đây nè! Hỏi mình cách tập trung hoặc bắt đầu 20 phút vàng nhé.",
+          "Mình ở đây nè! Hỏi mình cách tập trung hoặc bắt đầu 20 phút vàng nhé.",
           "happy",
           {
             speech: "Mình ở đây nè! Hỏi mình cách tập trung hoặc bắt đầu 20 phút vàng nhé.",
@@ -1430,21 +1396,17 @@ export default function FloatingBuddy({
       setBubbleOpen(true);
       if (machine.state === "sleeping") {
         speakDialogue(
-          english
-            ? "Oh, I'm awake! What are we studying next?"
-            : "Ơ, mình dậy rồi nè! Bạn định học môn gì tiếp theo?",
+          "Ơ, mình dậy rồi nè! Bạn định học môn gì tiếp theo?",
           "surprised",
           { speech: "Ơ, mình dậy rồi nè! Bạn định học môn gì tiếp theo?", shareable: true },
         );
       } else if (!dialogue) {
         speakDialogue(
-          english
-            ? "Hi! Need a quick focus tip or want to start 20-Minute Golden Focus?"
-            : "Chào bạn! Cần gợi ý chống sao nhãng hay mở ngay 20 phút tập trung vàng nào?",
+          "Chào bạn! Cần gợi ý chống sao nhãng hay mở ngay 20 phút tập trung vàng nào?",
           "happy",
           {
             action: {
-              label: english ? "20-Min Golden Focus" : "20 phút tập trung vàng",
+              label: "20 phút tập trung vàng",
               route: "/tap-trung-vang",
               kind: "start-golden",
             },
@@ -1519,7 +1481,7 @@ export default function FloatingBuddy({
           type="button"
           className="b2-recall-btn"
           onClick={handleWakeBuddy}
-          aria-label={english ? "Summon Buddy coach" : "Gọi Buddy trở lại"}
+          aria-label="Gọi Buddy trở lại"
         >
           <Sparkles size={15} aria-hidden="true" />
           <span>{buddyName || "Buddy"}</span>
@@ -1533,13 +1495,7 @@ export default function FloatingBuddy({
   const bubbleVertical: "above" | "below" =
     position.y < 290 && !isMobile ? "below" : "above";
 
-  const quickPrompts = english
-    ? [
-        "How to focus when studying literature?",
-        "How do I avoid phone distractions?",
-        "Open 20-Minute Challenges",
-      ]
-    : [
+  const quickPrompts = [
         "Làm sao tập trung khi học Ngữ văn?",
         "Cách tránh sao nhãng điện thoại?",
         "Mở trang Thử thách 20 phút",
@@ -1599,7 +1555,7 @@ export default function FloatingBuddy({
         <motion.section
           className={`b2-bubble align-${bubbleAlign} vert-${isMobile ? sheetVertical : bubbleVertical} ${isMobile ? "is-sheet" : ""}`}
           style={bubbleStyle}
-          aria-label={english ? "Buddy focus coach" : "Trợ lý tập trung Buddy"}
+          aria-label="Trợ lý tập trung Buddy"
           initial={
             reduced
               ? { opacity: 0 }
@@ -1625,7 +1581,7 @@ export default function FloatingBuddy({
             <strong className="b2-bubble-name">
               {buddyName || "Buddy"}
               <span className="b2-bubble-role">
-                {english ? " · Focus Coach" : " · Đồng hành tập trung"}
+                {" · Đồng hành tập trung"}
               </span>
             </strong>
             <div className="b2-bubble-tools">
@@ -1638,21 +1594,13 @@ export default function FloatingBuddy({
                 }}
                 aria-label={
                   prefs.muted
-                    ? english
-                      ? "Unmute Buddy audio"
-                      : "Bật âm thanh Buddy"
-                    : english
-                      ? "Mute Buddy audio"
-                      : "Tắt tiếng Buddy"
+                    ? "Bật âm thanh Buddy"
+                    : "Tắt tiếng Buddy"
                 }
                 title={
                   prefs.muted
-                    ? english
-                      ? "Unmute"
-                      : "Bật âm"
-                    : english
-                      ? "Mute"
-                      : "Tắt tiếng"
+                    ? "Bật âm"
+                    : "Tắt tiếng"
                 }
               >
                 {prefs.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
@@ -1662,12 +1610,8 @@ export default function FloatingBuddy({
                 className={`b2-tool-btn ${settingsOpen ? "active" : ""}`}
                 onClick={() => setSettingsOpen((v) => !v)}
                 aria-expanded={settingsOpen}
-                aria-label={
-                  english
-                    ? "Audio and privacy settings"
-                    : "Cài đặt âm thanh và quyền riêng tư"
-                }
-                title={english ? "Preferences" : "Cài đặt Buddy"}
+                aria-label="Cài đặt âm thanh và quyền riêng tư"
+                title="Cài đặt Buddy"
               >
                 <SlidersHorizontal size={15} />
               </button>
@@ -1675,12 +1619,8 @@ export default function FloatingBuddy({
                 type="button"
                 className="b2-tool-btn"
                 onClick={handleMinimize}
-                aria-label={
-                  english
-                    ? "Minimize Buddy to screen edge"
-                    : "Thu gọn Buddy vào mép"
-                }
-                title={english ? "Minimize" : "Thu gọn"}
+                aria-label="Thu gọn Buddy vào mép"
+                title="Thu gọn"
               >
                 <Minimize2 size={15} />
               </button>
@@ -1688,8 +1628,8 @@ export default function FloatingBuddy({
                 type="button"
                 className="b2-tool-btn"
                 onClick={handleDismiss}
-                aria-label={english ? "Dismiss Buddy" : "Ẩn Buddy"}
-                title={english ? "Dismiss" : "Tạm ẩn"}
+                aria-label="Ẩn Buddy"
+                title="Tạm ẩn"
               >
                 <X size={15} />
               </button>
@@ -1700,7 +1640,7 @@ export default function FloatingBuddy({
           {settingsOpen && (
             <div className="b2-settings-panel">
               <VoiceSettings
-                english={english}
+               
                 character={kind}
                 voiceState={voicePrefs.enabled ? voiceState : "off"}
                 notice={voiceNotice}
@@ -1712,7 +1652,7 @@ export default function FloatingBuddy({
               />
               <div className="b2-setting-row">
                 <label htmlFor="b2-volume">
-                  {english ? "Blip volume" : "Âm lượng giọng blip"}
+                  Âm lượng giọng blip
                 </label>
                 <input
                   id="b2-volume"
@@ -1731,7 +1671,7 @@ export default function FloatingBuddy({
                 />
               </div>
               <div className="b2-setting-row">
-                <span>{english ? "Text speed" : "Tốc độ chữ"}</span>
+                <span>Tốc độ chữ</span>
                 <div
                   className="b2-speed-group"
                   role="group"
@@ -1739,10 +1679,10 @@ export default function FloatingBuddy({
                 >
                   {(
                     [
-                      ["slow", english ? "Slow" : "Chậm"],
-                      ["normal", english ? "Normal" : "Vừa"],
-                      ["fast", english ? "Fast" : "Nhanh"],
-                      ["instant", english ? "Instant" : "Hiện ngay"],
+                      ["slow", "Chậm"],
+                      ["normal", "Vừa"],
+                      ["fast", "Nhanh"],
+                      ["instant", "Hiện ngay"],
                     ] as const
                   ).map(([id, label]) => (
                     <button
@@ -1771,9 +1711,7 @@ export default function FloatingBuddy({
                 />
                 <span>
                   <Shield size={13} aria-hidden="true" />
-                  {english
-                    ? "In-app context tips (local only, never tracks other sites)"
-                    : "Gợi ý theo ngữ cảnh trong Focus Buddy (chỉ cục bộ, không theo dõi trang khác)"}
+                  Gợi ý theo ngữ cảnh trong Focus Buddy (chỉ cục bộ, không theo dõi trang khác)
                 </span>
               </label>
               <div className="b2-privacy-actions">
@@ -1784,21 +1722,15 @@ export default function FloatingBuddy({
                     recentTurnsRef.current = [];
                     updatePrefs((old) => ({ ...old, history: [] }));
                     setDialogue({
-                      fullText: english
-                        ? "Local activity history cleared."
-                        : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
-                      shownText: english
-                        ? "Local activity history cleared."
-                        : "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
+                      fullText: "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
+                      shownText: "Đã xóa lịch sử hoạt động cục bộ của Buddy.",
                       expression: "relieved",
                       done: true,
                     });
                   }}
                 >
                   <Trash2 size={13} aria-hidden="true" />
-                  {english
-                    ? `Clear history (${prefs.history.length})`
-                    : `Xóa lịch sử (${prefs.history.length})`}
+                  {`Xóa lịch sử (${prefs.history.length})`}
                 </button>
                 <button
                   type="button"
@@ -1806,7 +1738,7 @@ export default function FloatingBuddy({
                   onClick={handleDismiss}
                 >
                   <EyeOff size={13} aria-hidden="true" />
-                  {english ? "Disable Buddy" : "Tắt Buddy"}
+                  Tắt Buddy
                 </button>
               </div>
             </div>
@@ -1821,9 +1753,7 @@ export default function FloatingBuddy({
                 onClick={revealDialogueNow}
                 title={
                   !dialogue.done
-                    ? english
-                      ? "Click to show full text"
-                      : "Nhấn để hiện toàn bộ chữ"
+                    ? "Nhấn để hiện toàn bộ chữ"
                     : undefined
                 }
               >
@@ -1844,9 +1774,7 @@ export default function FloatingBuddy({
               </button>
             ) : (
               <p className="b2-dialogue-placeholder">
-                {english
-                  ? "Ask for a short focus tip or start a 20-minute offline task."
-                  : "Hỏi gợi ý tập trung nhanh hoặc bắt đầu 20 phút ngoại tuyến nhé."}
+                Hỏi gợi ý tập trung nhanh hoặc bắt đầu 20 phút ngoại tuyến nhé.
               </p>
             )}
 
@@ -1898,20 +1826,14 @@ export default function FloatingBuddy({
               value={inputValue}
               maxLength={240}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder={
-                english
-                  ? "Ask Buddy a focus tip…"
-                  : "Hỏi Buddy cách tập trung…"
-              }
-              aria-label={
-                english ? "Message Buddy coach" : "Nhắn tin cho Buddy"
-              }
+              placeholder="Hỏi Buddy cách tập trung…"
+              aria-label="Nhắn tin cho Buddy"
             />
             <button
               type="submit"
               className="b2-send-btn"
               disabled={!inputValue.trim()}
-              aria-label={english ? "Send to Buddy" : "Gửi cho Buddy"}
+              aria-label="Gửi cho Buddy"
             >
               <Send size={16} aria-hidden="true" />
             </button>
@@ -1949,12 +1871,8 @@ export default function FloatingBuddy({
           aria-expanded={bubbleOpen}
           aria-label={
             prefs.minimized
-              ? english
-                ? "Wake Buddy from screen edge"
-                : "Mở Buddy từ mép màn hình"
-              : english
-                ? "Talk to Buddy or drag to move"
-                : "Trò chuyện với Buddy hoặc kéo để di chuyển"
+              ? "Mở Buddy từ mép màn hình"
+              : "Trò chuyện với Buddy hoặc kéo để di chuyển"
           }
           onClick={handleCharacterClick}
           onPointerDown={handlePointerDown}
@@ -1980,7 +1898,7 @@ export default function FloatingBuddy({
           {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && !hintGone && (
             // A standing hint while the bubble is closed; the button's own label covers screen readers.
             <span className="b2-help-hint" aria-hidden="true">
-              {english ? "Tap me if you need help" : "Bấm vào tôi nếu bạn cần sự giúp đỡ"}
+              Bấm vào tôi nếu bạn cần sự giúp đỡ
             </span>
           )}
           {unreadPulse && !bubbleOpen && !isNavEggActive && (

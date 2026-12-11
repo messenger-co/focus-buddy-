@@ -66,7 +66,7 @@ describe("buildStudyRecommendations", () => {
     expect(recs[1].id).toBe("golden-20min-challenge");
   });
 
-  it("supports English copy cleanly", () => {
+  it("writes full copy for the goal-met reset", () => {
     const recs = buildStudyRecommendations({
       todayMinutes: 45,
       dayGoal: 40,
@@ -79,7 +79,6 @@ describe("buildStudyRecommendations", () => {
       totalHabits: 5,
       hasActiveSession: false,
       hour: 16,
-      english: true,
     });
     expect(recs.some((r) => r.id === "goal-met-reset")).toBe(true);
     expect(recs.every((r) => r.title.length > 0 && r.reason.length > 0)).toBe(true);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Save, Star } from "lucide-react";
-import { decimal, tr } from "../foundation/language";
+import { decimal } from "../foundation/language";
 import {
   addAssessment,
   CRITERIA,
@@ -37,10 +37,7 @@ export default function IndexCard({ compact = false }: { compact?: boolean }) {
     try {
       update((old) => addAssessment(old, scores));
       setMessage(
-        tr(
-          "Đã lưu lần đánh giá vào hồ sơ nghiên cứu trên thiết bị này.",
-          "Saved this assessment to the research record on this device.",
-        ),
+        "Đã lưu lần đánh giá vào hồ sơ nghiên cứu trên thiết bị này.",
       );
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
@@ -52,21 +49,21 @@ export default function IndexCard({ compact = false }: { compact?: boolean }) {
       <div className="pb-index-list">
         {CRITERIA.map((criterion) => {
           const current = scores[criterion.id] ?? 0;
-          const name = tr(criterion.vi, criterion.en);
+          const name = criterion.vi;
           return (
             <div key={criterion.id} className="pb-index-row">
               <strong>{name}</strong>
               <div
                 className="footprint-stars"
                 role="group"
-                aria-label={tr(`Đánh giá ${name}`, `Rate: ${name}`)}
+                aria-label={`Đánh giá ${name}`}
               >
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     key={star}
                     type="button"
                     className={`footprint-star${star <= current ? " active" : ""}`}
-                    aria-label={tr(`${star} sao cho ${name}`, `${star} stars for ${name}`)}
+                    aria-label={`${star} sao cho ${name}`}
                     aria-pressed={current === star}
                     onClick={() => rate(criterion.id, star)}
                   >
@@ -83,18 +80,15 @@ export default function IndexCard({ compact = false }: { compact?: boolean }) {
           {complete ? (
             <>
               <strong>
-                {tr("Chỉ số trung bình", "Average index")}:{" "}
+                Chỉ số trung bình:{" "}
                 {decimal(indexOf(scores as Scores), 2)}
               </strong>{" "}
               <span>
-                = {total} ÷ 5 · {tr("thang 1–5", "scale 1–5")}
+                = {total} ÷ 5 · thang 1–5
               </span>
             </>
           ) : (
-            tr(
-              `Đã chấm ${rated}/5 tiêu chí.`,
-              `${rated}/5 criteria rated.`,
-            )
+            `Đã chấm ${rated}/5 tiêu chí.`
           )}
         </p>
         {research.consent.granted ? (
@@ -104,22 +98,16 @@ export default function IndexCard({ compact = false }: { compact?: boolean }) {
             disabled={!complete}
             onClick={save}
           >
-            <Save size={15} /> {tr("Lưu lần đánh giá", "Save this assessment")}
+            <Save size={15} /> Lưu lần đánh giá
           </button>
         ) : (
           <Link className="inline-link" to="/nghien-cuu">
-            {tr(
-              "Tham gia hồ sơ nghiên cứu để lưu theo ngày",
-              "Join the research record to save dated results",
-            )}
+            Tham gia hồ sơ nghiên cứu để lưu theo ngày
           </Link>
         )}
       </div>
       <p className="pb-index-note muted">
-        {tr(
-          "Đây là tự đánh giá hành vi học tập theo bộ chỉ số của nhóm nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng không xếp loại hay đặt ngưỡng cho điểm số.",
-          "This is a self-assessment of study behaviour using the research team's index, not a medical diagnosis. The app does not grade or set cut-offs for the scores.",
-        )}
+        Đây là tự đánh giá hành vi học tập theo bộ chỉ số của nhóm nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng không xếp loại hay đặt ngưỡng cho điểm số.
       </p>
       {message && (
         <p className="pb-index-message" role="status">

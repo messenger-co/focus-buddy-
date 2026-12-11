@@ -32,7 +32,7 @@ import {
   setHistoryPreference,
   type Turn,
 } from "./history";
-import { modes, type Language, type StudyMode } from "./modes";
+import { modes, type StudyMode } from "./modes";
 import {
   ACCEPTED_ATTACHMENTS, MAX_ATTACHMENTS, composeAttachmentMessage,
   readTextAttachment, type TextAttachment,
@@ -67,17 +67,8 @@ const Companion = lazy(() => import("../components/Companion"));
  * The report a student brings back to the chatbot after the 20 minutes: the
  * task, time, result, completion and self-reported distractions.
  */
-export function sessionReportTemplate(lang: Language): string {
-  return lang === "en"
-    ? [
-        "My 20-minute session report",
-        "- Task: ",
-        "- Time worked: ",
-        "- Result (questions right or parts done): ",
-        "- Finished the task: ",
-        "- Distractions (how many, why): ",
-      ].join("\n")
-    : [
+export function sessionReportTemplate(): string {
+  return [
         "Báo cáo phiên 20 phút của mình",
         "- Nhiệm vụ: ",
         "- Thời gian làm: ",
@@ -103,10 +94,6 @@ export default function Assistant({
   currentPath?: string;
   onNavigate?: (route: string) => void;
 }) {
-  const lang: Language = document.documentElement.lang.startsWith("en")
-    ? "en"
-    : "vi";
-  const t = (vi: string, en: string) => (lang === "vi" ? vi : en);
   const [mode, setMode] = useState<StudyMode>(plannerOnly ? "planner" : "tutor"),
     [turns, setTurns] = useState<Turn[]>(readHistory),
     [save, setSave] = useState(keepsHistory);
@@ -216,22 +203,19 @@ export default function Assistant({
     const rows = latest.current.filter((row) => row.content.trim());
     update(rows);
     saveHistory(rows);
-    setNotice(t("Đã dừng trả lời.", "Response stopped."));
+    setNotice("Đã dừng trả lời.");
   }
 
   async function chooseFiles(incoming: FileList | File[]) {
     const files = Array.from(incoming);
     if (!files.length) return;
     if (!live) {
-      setError(t(
-        "Cần kết nối AI trực tuyến để gửi nội dung tệp.",
-        "Connect to the online AI to send file contents.",
-      ));
+      setError("Cần kết nối AI trực tuyến để gửi nội dung tệp.");
       return;
     }
     if (readingAttachment || busy) return;
     if (files.length + attachments.length > MAX_ATTACHMENTS) {
-      setError(t("Tối đa 3 tệp cho mỗi câu hỏi.", "Maximum 3 files per message."));
+      setError("Tối đa 3 tệp cho mỗi câu hỏi.");
       return;
     }
     setReadingAttachment(true);
@@ -243,13 +227,10 @@ export default function Assistant({
         loaded.push(await readTextAttachment(file, String(attachmentIndex.current)));
       }
       setAttachments((current) => [...current, ...loaded].slice(0, MAX_ATTACHMENTS));
-      setNotice(t(
-        "Đã đọc văn bản từ tệp trên thiết bị. Chỉ một đoạn trích sẽ được gửi cùng câu hỏi.",
-        "Files read locally. Only a text excerpt will be sent with your question.",
-      ));
+      setNotice("Đã đọc văn bản từ tệp trên thiết bị. Chỉ một đoạn trích sẽ được gửi cùng câu hỏi.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message :
-        t("Không đọc được tệp.", "Could not read this file."));
+        "Không đọc được tệp.");
     } finally {
       setReadingAttachment(false);
       if (fileInput.current) fileInput.current.value = "";
@@ -301,7 +282,7 @@ export default function Assistant({
         revealTimer.current = null;
         setBusy(false);
         saveHistory(rows);
-        setNotice(t("Đã trả lời xong.", "Answer complete."));
+        setNotice("Đã trả lời xong.");
         return;
       }
       const tail = slice.slice(-1);
@@ -331,7 +312,7 @@ export default function Assistant({
       buddyBlipSynth.unlock();
     }
     if (attachments.length && !live) {
-      setError(t("Chỉ gửi tệp khi AI đã kết nối.", "Attachments require a live AI connection."));
+      setError("Chỉ gửi tệp khi AI đã kết nối.");
       return;
     }
     const personal = live ? findPersonalInfo(rawText) : null;
@@ -340,23 +321,14 @@ export default function Assistant({
       privacyOk.current = rawText;
       setError(
         personal === "email"
-          ? t(
-              "Câu hỏi có vẻ chứa địa chỉ email. Hãy xóa thông tin cá nhân trước khi gửi cho AI, hoặc nhấn Gửi lần nữa nếu đó không phải email thật.",
-              "Your question seems to include an email address. Remove personal details before sending, or press Send again if it isn't a real address.",
-            )
-          : t(
-              "Câu hỏi có vẻ chứa số điện thoại. Hãy xóa thông tin cá nhân trước khi gửi cho AI, hoặc nhấn Gửi lần nữa nếu đó chỉ là con số trong bài.",
-              "Your question seems to include a phone number. Remove personal details before sending, or press Send again if it's just a number from your exercise.",
-            ),
+          ? "Câu hỏi có vẻ chứa địa chỉ email. Hãy xóa thông tin cá nhân trước khi gửi cho AI, hoặc nhấn Gửi lần nữa nếu đó không phải email thật."
+          : "Câu hỏi có vẻ chứa số điện thoại. Hãy xóa thông tin cá nhân trước khi gửi cho AI, hoặc nhấn Gửi lần nữa nếu đó chỉ là con số trong bài.",
       );
       inputEl.current?.focus();
       return;
     }
     privacyOk.current = "";
-    const question = rawText.trim() || t(
-      "Hãy giúp mình đọc và hiểu tài liệu đính kèm.",
-      "Please help me understand the attached document.",
-    );
+    const question = rawText.trim() || "Hãy giúp mình đọc và hiểu tài liệu đính kèm.";
     let attachmentPrompt = question;
     let partial = false;
     if (attachments.length) {
@@ -365,9 +337,7 @@ export default function Assistant({
         attachmentPrompt = composed.content;
         partial = composed.partial;
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : t(
-          "Tệp đính kèm quá dài.", "Attachment is too long.",
-        ));
+        setError(cause instanceof Error ? cause.message : "Tệp đính kèm quá dài.");
         return;
       }
     }
@@ -394,11 +364,11 @@ export default function Assistant({
       /^(?:báo\s*cáo\s*phiên\s*20\s*phút|my\s*20-minute\s*session\s*report)/i.test(question);
     const directNav = isSessionReport
       ? null
-      : detectDirectNavigationIntent(question, lang === "en", currentPath);
+      : detectDirectNavigationIntent(question, currentPath);
     const directChallenge =
       !submittedFiles.length && !isSessionReport ? matchChallengeBank(question) : null;
     if (!live || directNav || directChallenge) {
-      const grounded = buildGroundedAssistantReply(question, lang === "en", currentPath);
+      const grounded = buildGroundedAssistantReply(question, currentPath);
       revealGroundedReply(next, grounded.content, replySource);
       return;
     }
@@ -423,9 +393,7 @@ export default function Assistant({
       if (!readiness?.studyModes && context.length) {
         const last = context[context.length - 1];
         const prompt =
-          lang === "en"
-            ? `Please answer in English as my ${modes[mode].en.toLowerCase()}.\n`
-            : `Mình muốn dùng chế độ “${modes[mode].vi}”. Hãy trả lời bằng tiếng Việt.\n`;
+          `Mình muốn dùng chế độ “${modes[mode].vi}”. Hãy trả lời bằng tiếng Việt.\n`;
         if (prompt.length + last.content.length <= 4000)
           last.content = prompt + last.content;
         else
@@ -446,17 +414,17 @@ export default function Assistant({
           update(response(true));
         },
         req.signal,
-        readiness?.studyModes ? { mode, language: lang } : undefined,
+        readiness?.studyModes ? { mode } : undefined,
       );
       if (controller.current === req) {
         const end = response(false);
         update(end);
         saveHistory(end);
         setNotice(partial
-          ? t("AI chỉ nhận một đoạn trích từ tài liệu. Muốn hỏi phần khác, hãy đính kèm lại tệp.", "The AI received only an excerpt. Reattach the file to ask about another section.")
+          ? "AI chỉ nhận một đoạn trích từ tài liệu. Muốn hỏi phần khác, hãy đính kèm lại tệp."
           : submittedFiles.length
-            ? t("Đã trả lời theo đoạn trích đính kèm. Hãy đính kèm lại khi hỏi tiếp về tệp.", "Answered using the attached excerpt. Reattach it for file-specific follow-ups.")
-            : t("Đã trả lời xong.", "Answer complete."));
+            ? "Đã trả lời theo đoạn trích đính kèm. Hãy đính kèm lại khi hỏi tiếp về tệp."
+            : "Đã trả lời xong.");
       }
     } catch (cause) {
       if (controller.current !== req || req.signal.aborted) return;
@@ -468,29 +436,19 @@ export default function Assistant({
         setCooldown(Date.now() + seconds * 1000);
         const wait =
           seconds < 60
-            ? t(`${seconds} giây`, `${seconds} seconds`)
-            : t(
-                `${Math.ceil(seconds / 60)} phút`,
-                `${Math.ceil(seconds / 60)} min`,
-              );
+            ? `${seconds} giây`
+            : `${Math.ceil(seconds / 60)} phút`;
         setError(
-          t(
-            `Đã chạm hạn mức. Bạn có thể gửi tiếp sau khoảng ${wait}.`,
-            `Rate limit reached. Try again in about ${wait}.`,
-          ),
+          `Đã chạm hạn mức. Bạn có thể gửi tiếp sau khoảng ${wait}.`,
         );
       } else {
-        // chat.ts messages are translated at build time; never show a
-        // Vietnamese sentence on an English screen or vice versa.
+        // Show the server's own explanation only when it is in Vietnamese.
         const message = cause instanceof Error ? cause.message.trim() : "";
         const vietnamese = /[à-ỹÀ-ỸđĐ]/u.test(message);
         setError(
-          message && (lang === "vi") === vietnamese
+          message && vietnamese
             ? message
-            : t(
-                "Chưa kết nối được với trợ lý. Bạn kiểm tra mạng rồi thử lại nhé.",
-                "The request did not finish. Check your connection and session, then try again.",
-              ),
+            : "Chưa kết nối được với trợ lý. Bạn kiểm tra mạng rồi thử lại nhé.",
         );
       }
       if (!reply) { setInput(input); setAttachments(submittedFiles); }
@@ -504,10 +462,7 @@ export default function Assistant({
   function switchHistory(checked: boolean) {
     if (!setHistoryPreference(checked)) {
       setError(
-        t(
-          "Trình duyệt chưa cho phép lưu lịch sử.",
-          "This browser cannot save chat history.",
-        ),
+        "Trình duyệt chưa cho phép lưu lịch sử.",
       );
       return;
     }
@@ -533,19 +488,16 @@ export default function Assistant({
         </div>
         <div>
           <strong>
-            {profile.buddy_name || t("Bạn đồng hành học tập", "Study buddy")}
+            {profile.buddy_name || "Bạn đồng hành học tập"}
           </strong>
           <p>
             {live
               ? "Groq · GPT-OSS 120B"
               : blocked
                 ? readiness
-                  ? t("AI chưa sẵn sàng", "AI unavailable")
-                  : t("Đang kiểm tra kết nối…", "Checking connection…")
-                : t(
-                    "Gợi ý ngoại tuyến · Câu trả lời được soạn sẵn",
-                    "Offline study examples · Prepared responses",
-                  )}
+                  ? "AI chưa sẵn sàng"
+                  : "Đang kiểm tra kết nối…"
+                : "Gợi ý ngoại tuyến · Câu trả lời được soạn sẵn"}
           </p>
         </div>
         <div className="ai-header-actions">
@@ -553,12 +505,12 @@ export default function Assistant({
             type="button"
             className={`ai-bank-toggle${bankOpen ? " is-active" : ""}`}
             aria-expanded={bankOpen}
-            aria-label={t("Ngân hàng câu hỏi", "Question bank")}
-            title={t("Ngân hàng câu hỏi & lối tắt", "Question bank & shortcuts")}
+            aria-label="Ngân hàng câu hỏi"
+            title="Ngân hàng câu hỏi & lối tắt"
             onClick={() => setBankOpen((v) => !v)}
           >
             <Library size={15} aria-hidden="true" />
-            <span>{t("Ngân hàng câu hỏi", "Question bank")}</span>
+            <span>Ngân hàng câu hỏi</span>
           </button>
           <button
             type="button"
@@ -566,13 +518,13 @@ export default function Assistant({
             aria-pressed={soundOn}
             aria-label={
               soundOn
-                ? t("Tắt âm thanh nói của trợ lý", "Mute assistant voice blips")
-                : t("Bật âm thanh nói của trợ lý", "Unmute assistant voice blips")
+                ? "Tắt âm thanh nói của trợ lý"
+                : "Bật âm thanh nói của trợ lý"
             }
             title={
               soundOn
-                ? t("Âm thanh đồng bộ theo chữ đang bật", "Text-synced voice blips on")
-                : t("Âm thanh đang tắt", "Voice blips muted")
+                ? "Âm thanh đồng bộ theo chữ đang bật"
+                : "Âm thanh đang tắt"
             }
             onClick={toggleSound}
           >
@@ -581,14 +533,14 @@ export default function Assistant({
         </div>
       </header>
       {bankOpen && (
-        <div className="ai-question-bank" role="region" aria-label={t("Ngân hàng câu hỏi và lối tắt", "Question bank and shortcuts")}>
+        <div className="ai-question-bank" role="region" aria-label="Ngân hàng câu hỏi và lối tắt">
           <div className="ai-bank-tabs" role="tablist">
             {(
               [
-                ["subjects", t("Theo môn học", "Subjects")],
-                ["focus", t("Tập trung & Popcorn", "Focus & Popcorn")],
-                ["challenges", t("11 Thử thách 20p", "20-Min Challenges")],
-                ["navigate", t("Mở nhanh trang", "Quick Navigate")],
+                ["subjects", "Theo môn học"],
+                ["focus", "Tập trung & Popcorn"],
+                ["challenges", "11 Thử thách 20p"],
+                ["navigate", "Mở nhanh trang"],
               ] as const
             ).map(([cat, label]) => (
               <button
@@ -619,12 +571,12 @@ export default function Assistant({
                     onNavigate(chip.route);
                     return;
                   }
-                  const text = lang === "en" ? chip.promptEn : chip.promptVi;
+                  const text = chip.promptVi;
                   void send(undefined, text);
                 }}
               >
                 {chip.route && <Compass size={13} aria-hidden="true" />}
-                <span>{lang === "en" ? chip.labelEn : chip.labelVi}</span>
+                <span>{chip.labelVi}</span>
                 {chip.route && <ArrowRight size={13} aria-hidden="true" />}
               </button>
             ))}
@@ -634,12 +586,12 @@ export default function Assistant({
       <div className="ai-options">
         {plannerOnly ? (
           <p className="ai-mode ai-mode-fixed">
-            {t("Chế độ học", "Learning mode")}
-            <strong>{modes.planner[lang]}</strong>
+            Chế độ học
+            <strong>{modes.planner.vi}</strong>
           </p>
         ) : (
           <label className="ai-mode">
-            {t("Chế độ học", "Learning mode")}
+            Chế độ học
             <span>
               <select
                 value={mode}
@@ -651,7 +603,7 @@ export default function Assistant({
               >
                 {(Object.keys(modes) as StudyMode[]).map((id) => (
                   <option key={id} value={id}>
-                    {modes[id][lang]}
+                    {modes[id].vi}
                   </option>
                 ))}
               </select>
@@ -665,25 +617,20 @@ export default function Assistant({
             checked={save}
             onChange={(e) => switchHistory(e.target.checked)}
           />
-          {t("Lưu lịch sử trên máy này", "Save history on this device")}
+          Lưu lịch sử trên máy này
         </label>
       </div>
       {blocked && (
         <div className="ai-status-panel" role="status">
           <p>
             {readiness
-              ? lang === "vi"
-                ? readiness.message
-                : "The chat service is unavailable. You can use the offline examples."
-              : t(
-                  "Mình đang kiểm tra dịch vụ trả lời.",
-                  "Checking the chat service.",
-                )}
+              ? readiness.message
+              : "Mình đang kiểm tra dịch vụ trả lời."}
           </p>
           {readiness && (
             <div>
               <button type="button" onClick={() => setAttempt((v) => v + 1)}>
-                {t("Kiểm tra lại", "Check again")}
+                Kiểm tra lại
               </button>
               <button
                 type="button"
@@ -693,7 +640,7 @@ export default function Assistant({
                   setNotice("");
                 }}
               >
-                {t("Dùng gợi ý ngoại tuyến", "Use offline examples")}
+                Dùng gợi ý ngoại tuyến
               </button>
             </div>
           )}
@@ -710,13 +657,13 @@ export default function Assistant({
             setNotice("");
           }}
         >
-          {t("Kết nối lại AI", "Reconnect AI")}
+          Kết nối lại AI
         </button>
       )}
       <div
         className="ai-conversation"
         ref={log}
-        aria-label={t("Hội thoại", "Conversation")}
+        aria-label="Hội thoại"
         role="region"
         tabIndex={0}
         onScroll={() => {
@@ -730,10 +677,7 @@ export default function Assistant({
           <div className="ai-start">
             <BookOpen size={22} />
             <p>
-              {t(
-                "Bạn muốn học gì cùng mình hôm nay?",
-                "What would you like to work on today?",
-              )}
+              Bạn muốn học gì cùng mình hôm nay?
             </p>
             <div className="ai-starter-grid">
               {/* "Ngắt nhiễu trước – AI kích hoạt – Tự tập trung": the chatbot
@@ -744,17 +688,17 @@ export default function Assistant({
                 onClick={() => {
                   void send(
                     undefined,
-                    t("Giao cho mình một nhiệm vụ 20 phút", "Give me a 20-minute task"),
+                    "Giao cho mình một nhiệm vụ 20 phút",
                   );
                 }}
               >
-                {t("Giao cho mình một nhiệm vụ 20 phút", "Give me a 20-minute task")}
+                Giao cho mình một nhiệm vụ 20 phút
               </button>
               <button
                 type="button"
                 className="ai-starter-chip"
                 onClick={() => {
-                  const report = sessionReportTemplate(lang);
+                  const report = sessionReportTemplate();
                   setInput(report);
                   requestAnimationFrame(() => {
                     const box = inputEl.current;
@@ -766,17 +710,11 @@ export default function Assistant({
                   });
                 }}
               >
-                {t("Báo cáo kết quả sau 20 phút", "Report my 20-minute session")}
+                Báo cáo kết quả sau 20 phút
               </button>
               {[
-                t(
-                  "Làm sao tập trung khi học Ngữ văn?",
-                  "How to focus when studying literature?",
-                ),
-                t(
-                  "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung",
-                  "Give me Challenge 12: Decode Popcorn Brain & Reclaim Focus",
-                ),
+                "Làm sao tập trung khi học Ngữ văn?",
+                "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung",
               ].map((promptText) => (
                 <button
                   key={promptText}
@@ -797,7 +735,7 @@ export default function Assistant({
           const cleanContent = row.role === "assistant" ? stripNavMarkers(row.content) : row.content;
           const navActions =
             row.role === "assistant" && cleanContent && onNavigate && (!busy || i < displayed.length - 1)
-              ? extractSafeNavActions(prevUser, row.content, lang === "en", currentPath)
+              ? extractSafeNavActions(prevUser, row.content, currentPath)
               : [];
           return (
             <article
@@ -805,28 +743,28 @@ export default function Assistant({
               className={`ai-turn ai-${row.role}`}
               aria-label={
                 row.role === "user"
-                  ? t("Bạn", "You")
-                  : t("Bạn đồng hành", "Buddy")
+                  ? "Bạn"
+                  : "Bạn đồng hành"
               }
             >
               <small>
                 {row.role === "user"
-                  ? t("Bạn", "You")
+                  ? "Bạn"
                   : row.curated
-                    ? t("Ngân hàng Focus Buddy", "Focus Buddy Bank")
+                    ? "Ngân hàng Focus Buddy"
                     : live
                       ? "Buddy · Groq"
-                      : t("Trợ lý học tập ngoại tuyến", "Offline study coach")}
+                      : "Trợ lý học tập ngoại tuyến"}
               </small>
               {row.role === "user" ? (
                 <p className="ai-question">{row.content}</p>
               ) : cleanContent ? (
-                <Answer text={cleanContent} lang={lang} />
+                <Answer text={cleanContent} />
               ) : (
-                <span>{t("Đang suy nghĩ…", "Thinking…")}</span>
+                <span>Đang suy nghĩ…</span>
               )}
               {navActions.length > 0 && (
-                <div className="ai-nav-actions" role="group" aria-label={t("Chuyển nhanh tới trang liên quan", "Quick navigation")}>
+                <div className="ai-nav-actions" role="group" aria-label="Chuyển nhanh tới trang liên quan">
                   {navActions.map((dest) => (
                     <button
                       key={dest.route}
@@ -835,7 +773,7 @@ export default function Assistant({
                       onClick={() => onNavigate?.(dest.route)}
                     >
                       <Compass size={14} aria-hidden="true" />
-                      <span>{lang === "en" ? dest.labelEn : dest.labelVi}</span>
+                      <span>{dest.labelVi}</span>
                       <ArrowRight size={14} aria-hidden="true" />
                     </button>
                   ))}
@@ -846,9 +784,9 @@ export default function Assistant({
                 (!busy || i < displayed.length - 1) && (
                   <div className="ai-turn-tools">
                     {row.incomplete && (
-                      <span>{t("Trả lời dở", "Partial answer")}</span>
+                      <span>Trả lời dở</span>
                     )}
-                    <CopyButton lang={lang} text={cleanContent} />
+                    <CopyButton text={cleanContent} />
                   </div>
                 )}
             </article>
@@ -864,17 +802,17 @@ export default function Assistant({
         </p>
       )}
       {!!attachments.length && (
-        <div className="ai-attachments" aria-label={t("Tệp đã chọn", "Selected files")}>
+        <div className="ai-attachments" aria-label="Tệp đã chọn">
           {attachments.map((file) => (
             <div className="ai-attachment-chip" key={file.id}>
               <FileText size={16} />
               <span><strong>{file.name}</strong>
                 <small>{file.totalCharacters > file.excerpt.length
-                  ? t("Tài liệu dài · chỉ gửi đoạn trích", "Long file · excerpt only")
-                  : t("Văn bản đã đọc", "Text extracted")}</small>
+                  ? "Tài liệu dài · chỉ gửi đoạn trích"
+                  : "Văn bản đã đọc"}</small>
               </span>
               <button type="button" disabled={busy || readingAttachment}
-                aria-label={t("Bỏ tệp ", "Remove file ") + file.name}
+                aria-label={"Bỏ tệp " + file.name}
                 onClick={() => setAttachments((current) => current.filter((entry) => entry.id !== file.id))}>
                 <X size={15}/>
               </button>
@@ -882,7 +820,7 @@ export default function Assistant({
           ))}
         </div>
       )}
-      {readingAttachment && <p className="ai-file-status" role="status"><LoaderCircle size={15} className="ai-spin"/> {t("Đang đọc tệp trên thiết bị…", "Reading files on your device…")}</p>}
+      {readingAttachment && <p className="ai-file-status" role="status"><LoaderCircle size={15} className="ai-spin"/> Đang đọc tệp trên thiết bị…</p>}
       <form onSubmit={send} className="ai-composer"
         onDragOver={(event) => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }}
         onDrop={(event) => {
@@ -892,24 +830,24 @@ export default function Assistant({
         }}>
         <input ref={fileInput} type="file" className="ai-file-input"
           tabIndex={-1} accept={ACCEPTED_ATTACHMENTS} multiple
-          aria-label={t("Chọn tệp tài liệu", "Choose document files")}
+          aria-label="Chọn tệp tài liệu"
           disabled={!live || busy || readingAttachment || attachments.length >= MAX_ATTACHMENTS}
           onChange={(event) => { if (event.target.files) void chooseFiles(event.target.files); }}/>
         <button type="button" className="ai-attach-button"
           disabled={!live || busy || readingAttachment || attachments.length >= MAX_ATTACHMENTS}
-          title={t("Đính kèm TXT, DOCX, MD, CSV, JSON hoặc mã nguồn", "Attach TXT, DOCX, MD, CSV, JSON or code")}
-          aria-label={t("Đính kèm tài liệu", "Attach document")}
+          title="Đính kèm TXT, DOCX, MD, CSV, JSON hoặc mã nguồn"
+          aria-label="Đính kèm tài liệu"
           onClick={() => fileInput.current?.click()}>
           <Paperclip size={19}/>
         </button>
         <textarea
-          aria-label={t("Tin nhắn cho bạn đồng hành", "Message for Buddy")}
+          aria-label="Tin nhắn cho bạn đồng hành"
           ref={inputEl}
           value={input}
           disabled={blocked}
           rows={Math.min(6, Math.max(2, input.split("\n").length))}
           maxLength={4000}
-          placeholder={t("Viết câu hỏi của bạn…", "Write your question…")}
+          placeholder="Viết câu hỏi của bạn…"
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             if (
@@ -926,8 +864,8 @@ export default function Assistant({
           <button
             type="button"
             onClick={stop}
-            aria-label={t("Dừng trả lời", "Stop generation")}
-            title={t("Dừng trả lời", "Stop generation")}
+            aria-label="Dừng trả lời"
+            title="Dừng trả lời"
           >
             <Square fill="currentColor" size={16} />
           </button>
@@ -937,27 +875,18 @@ export default function Assistant({
             disabled={
               (!input.trim() && !attachments.length) || blocked || readingAttachment || (live && cooldown > Date.now())
             }
-            aria-label={t("Gửi tin nhắn", "Send message")}
+            aria-label="Gửi tin nhắn"
           >
             <ArrowUp size={19} />
           </button>
         )}
       </form>
-      <p className="ai-attachment-help">{t(
-        "📎 Tối đa 3 tệp, 2 MB/tệp: TXT, DOCX, MD, CSV, JSON, mã nguồn. PDF và ảnh chưa hỗ trợ; hãy chuyển thành văn bản. Chỉ trích đoạn được gửi tới Groq, không lưu tệp lên cloud.",
-        "📎 Up to 3 files, 2 MB each: TXT, DOCX, MD, CSV, JSON, code. PDF/images are not supported yet; convert them to text. Only excerpts go to Groq; files are not stored in the cloud.",
-      )}</p>
+      <p className="ai-attachment-help">📎 Tối đa 3 tệp, 2 MB/tệp: TXT, DOCX, MD, CSV, JSON, mã nguồn. PDF và ảnh chưa hỗ trợ; hãy chuyển thành văn bản. Chỉ trích đoạn được gửi tới Groq, không lưu tệp lên cloud.</p>
       <div className="ai-footer">
         <small>
           {live
-            ? t(
-                "Hãy đối chiếu những kiến thức quan trọng.",
-                "Double-check important facts.",
-              )
-            : t(
-                "Gợi ý mẫu hoạt động ngay trên thiết bị.",
-                "Examples work on this device.",
-              )}
+            ? "Hãy đối chiếu những kiến thức quan trọng."
+            : "Gợi ý mẫu hoạt động ngay trên thiết bị."}
         </small>
         {!!turns.length && !clear && (
           <button
@@ -967,13 +896,13 @@ export default function Assistant({
             className="ai-text-button"
           >
             <Trash2 size={13} />
-            {t("Xóa hội thoại", "Clear chat")}
+            Xóa hội thoại
           </button>
         )}
         {clear && (
           <div className="ai-confirm">
             <span>
-              {t("Xóa cả lịch sử đã lưu?", "Clear saved history too?")}
+              Xóa cả lịch sử đã lưu?
             </span>
             <button
               type="button"
@@ -981,13 +910,13 @@ export default function Assistant({
                 clearHistory();
                 update([]);
                 setClear(false);
-                setNotice(t("Đã xóa hội thoại.", "Chat cleared."));
+                setNotice("Đã xóa hội thoại.");
               }}
             >
-              {t("Xóa", "Clear")}
+              Xóa
             </button>
             <button type="button" onClick={() => setClear(false)}>
-              {t("Giữ lại", "Keep")}
+              Giữ lại
             </button>
           </div>
         )}

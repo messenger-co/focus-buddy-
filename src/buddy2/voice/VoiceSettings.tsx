@@ -8,7 +8,6 @@ import { resetVoiceChoice, useVoicePrefs, voiceForCharacter, writeVoicePrefs } f
 export type VoiceUiState = "off" | "idle" | "preparing" | "speaking" | "unavailable";
 
 interface Props {
-  english: boolean;
   character: string;
   voiceState: VoiceUiState;
   /** Vietnamese notice from the last failure, if any. */
@@ -27,10 +26,9 @@ const GENDER = { female: ["nữ", "female"], male: ["nam", "male"] } as const;
  * "Giọng nói AI — BETA" settings inside Buddy's preferences panel. Every
  * change applies at once (no reload) and is kept on this device.
  */
-export function VoiceSettings({ english, character, voiceState, notice, muted, canReplay, onPreview, onStop, onReplay }: Props) {
+export function VoiceSettings({ character, voiceState, notice, muted, canReplay, onPreview, onStop, onReplay }: Props) {
   const prefs = useVoicePrefs();
   const [catalog, setCatalog] = useState<VoiceCatalogStatus>(() => cachedVoiceCatalog());
-  const t = (vi: string, en: string) => (english ? en : vi);
 
   useEffect(() => {
     if (!prefs.enabled) return;
@@ -48,23 +46,23 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
   const describe = (id: string) => {
     const v = findVoice(id);
     if (!v) return id;
-    const i = english ? 1 : 0;
-    return `${v.name} · ${english ? `${GENDER[v.gender][i]}, ${REGION[v.region][i]}` : `${GENDER[v.gender][i]} ${REGION[v.region][i]}`}`;
+    const i = 0;
+    return `${v.name} · ${`${GENDER[v.gender][i]} ${REGION[v.region][i]}`}`;
   };
 
   const status =
     voiceState === "preparing"
-      ? t("Đang chuẩn bị giọng nói", "Preparing the voice")
+      ? "Đang chuẩn bị giọng nói"
       : voiceState === "speaking"
-        ? t("Đang phát giọng nói", "Speaking")
+        ? "Đang phát giọng nói"
         : voiceState === "unavailable" || catalog.state === "offline"
-          ? t("Giọng nói AI tạm thời không khả dụng", "The AI voice is unavailable right now")
+          ? "Giọng nói AI tạm thời không khả dụng"
           : catalog.state === "ready"
-            ? t("Đã kết nối giọng nói AI", "AI voice connected")
-            : t("Đang kiểm tra kết nối…", "Checking the connection…");
+            ? "Đã kết nối giọng nói AI"
+            : "Đang kiểm tra kết nối…";
 
   return (
-    <section className="b2-voice-settings" aria-label={t("Giọng nói AI — BETA", "AI voice — BETA")}>
+    <section className="b2-voice-settings" aria-label="Giọng nói AI — BETA">
       <label className="b2-voice-toggle">
         <input
           type="checkbox"
@@ -73,13 +71,10 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
         />
         <span>
           <strong>
-            {t("Giọng nói AI —", "AI voice —")} <span className="b2-beta-badge">BETA</span>
+            Giọng nói AI — <span className="b2-beta-badge">BETA</span>
           </strong>
           <small>
-            {t(
-              "Trải nghiệm giọng nói tiếng Việt tự nhiên, biểu cảm và phù hợp với từng nhân vật Buddy.",
-              "Natural, expressive Vietnamese speech that suits each Buddy character.",
-            )}
+            Trải nghiệm giọng nói tiếng Việt tự nhiên, biểu cảm và phù hợp với từng nhân vật Buddy.
           </small>
         </span>
       </label>
@@ -92,12 +87,12 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
           {notice && voiceState === "unavailable" && <p className="b2-voice-notice">{notice}</p>}
           {muted && (
             <p className="b2-voice-notice">
-              {t("Buddy đang tắt tiếng. Bật âm thanh để nghe giọng nói.", "Buddy is muted. Unmute to hear the voice.")}
+              Buddy đang tắt tiếng. Bật âm thanh để nghe giọng nói.
             </p>
           )}
 
           <div className="b2-setting-row">
-            <span>{t("Giọng nói nhân vật", "Character voice")}</span>
+            <span>Giọng nói nhân vật</span>
             <strong className="b2-voice-name">{voice ? describe(voice.id) : "—"}</strong>
           </div>
 
@@ -107,12 +102,12 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
               checked={prefs.autoVoice}
               onChange={(e) => writeVoicePrefs({ autoVoice: e.target.checked })}
             />
-            <span>{t("Tự động chọn giọng", "Choose the voice automatically")}</span>
+            <span>Tự động chọn giọng</span>
           </label>
 
           {!prefs.autoVoice && isCharacterId(character) && (
             <div className="b2-setting-row">
-              <label htmlFor="b2-voice-pick">{t("Chọn giọng", "Voice")}</label>
+              <label htmlFor="b2-voice-pick">Chọn giọng</label>
               <select
                 id="b2-voice-pick"
                 value={voiceId}
@@ -121,13 +116,13 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
                 }
               >
                 {(["female", "male"] as const).map((gender) => (
-                  <optgroup key={gender} label={english ? (gender === "female" ? "Female" : "Male") : gender === "female" ? "Giọng nữ" : "Giọng nam"}>
+                  <optgroup key={gender} label={gender === "female" ? "Giọng nữ" : "Giọng nam"}>
                     {catalog.voices
                       .filter((v) => v.gender === gender)
                       .map((v) => (
                         <option key={v.id} value={v.id} disabled={!v.available}>
                           {describe(v.id)}
-                          {v.available ? "" : t(" (không khả dụng)", " (unavailable)")}
+                          {v.available ? "" : " (không khả dụng)"}
                         </option>
                       ))}
                   </optgroup>
@@ -139,24 +134,24 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
           <div className="b2-voice-buttons">
             <button type="button" className="b2-link-btn" onClick={() => onPreview(voiceId)} disabled={muted}>
               <Play size={13} aria-hidden="true" />
-              {t("Nghe thử", "Preview")}
+              Nghe thử
             </button>
             <button type="button" className="b2-link-btn" onClick={onStop} disabled={voiceState !== "preparing" && voiceState !== "speaking"}>
               <Square size={13} aria-hidden="true" />
-              {t("Dừng phát", "Stop")}
+              Dừng phát
             </button>
             <button type="button" className="b2-link-btn" onClick={onReplay} disabled={!canReplay || muted}>
               <Volume2 size={13} aria-hidden="true" />
-              {t("Phát lại", "Replay")}
+              Phát lại
             </button>
             <button type="button" className="b2-link-btn" onClick={() => resetVoiceChoice(character)}>
               <RotateCcw size={13} aria-hidden="true" />
-              {t("Khôi phục mặc định", "Reset to default")}
+              Khôi phục mặc định
             </button>
           </div>
 
           <div className="b2-setting-row">
-            <label htmlFor="b2-voice-volume">{t("Âm lượng", "Volume")}</label>
+            <label htmlFor="b2-voice-volume">Âm lượng</label>
             <input
               id="b2-voice-volume"
               type="range"
@@ -167,7 +162,7 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
             />
           </div>
           <div className="b2-setting-row">
-            <label htmlFor="b2-voice-speed">{t("Tốc độ nói", "Speaking speed")}</label>
+            <label htmlFor="b2-voice-speed">Tốc độ nói</label>
             <input
               id="b2-voice-speed"
               type="range"
@@ -187,7 +182,7 @@ export function VoiceSettings({ english, character, voiceState, notice, muted, c
               checked={prefs.autoSpeak}
               onChange={(e) => writeVoicePrefs({ autoSpeak: e.target.checked })}
             />
-            <span>{t("Tự động đọc phản hồi", "Read replies aloud automatically")}</span>
+            <span>Tự động đọc phản hồi</span>
           </label>
         </div>
       )}

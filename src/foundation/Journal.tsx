@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BookOpen, Check, Download, Search, Trash2 } from "lucide-react";
 import { vietnamDay } from "../state";
-import { language } from "./language";
+import { locale } from "./language";
 const key = "focus-buddy-journal-v3";
 function read(): Record<string, string> {
   try {
@@ -146,7 +146,7 @@ export default function Journal() {
             </option>
             {savedDates.map((d) => (
               <option key={d} value={d}>
-                {new Intl.DateTimeFormat(language, {
+                {new Intl.DateTimeFormat(locale, {
                   dateStyle: "long",
                 }).format(new Date(d + "T12:00:00"))}
               </option>

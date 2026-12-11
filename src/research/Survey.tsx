@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ClipboardList, Save } from "lucide-react";
-import { locale, tr } from "../foundation/language";
+import { locale } from "../foundation/language";
 import {
   saveSurvey,
   SURVEY_ANSWERS,
@@ -13,21 +13,20 @@ import {
 } from "./store";
 import { useResearch } from "./useResearch";
 
-export const ROUNDS: Record<SurveyRound, [string, string]> = {
-  pre: ["Lần 1: trước tác động", "Round 1: before the intervention"],
-  post: ["Lần 2: sau tác động", "Round 2: after the intervention"],
+export const ROUNDS: Record<SurveyRound, string> = {
+  pre: "Lần 1: trước tác động",
+  post: "Lần 2: sau tác động",
 };
-export const HELPFUL: Record<ChatbotHelpful, [string, string]> = {
-  yes: ["Có, Chatbot giúp em chia nhỏ nhiệm vụ", "Yes, the chatbot helped me break tasks down"],
-  no: ["Chưa thấy hữu ích", "Not helpful yet"],
-  unused: ["Em chưa dùng Chatbot", "I haven't used the chatbot"],
+export const HELPFUL: Record<ChatbotHelpful, string> = {
+  yes: "Có, Chatbot giúp em chia nhỏ nhiệm vụ",
+  no: "Chưa thấy hữu ích",
+  unused: "Em chưa dùng Chatbot",
 };
-const pair = (p: readonly [string, string]) => tr(p[0], p[1]);
 
 /** Text of one answer, e.g. "B. Đã nghe nhưng chưa hiểu rõ". */
 export function answerText(item: SurveyItemId, answer: SurveyAnswer) {
   const q = SURVEY_ITEMS.find((x) => x.id === item)!;
-  return `${answer}. ${pair(q.options[SURVEY_ANSWERS.indexOf(answer)])}`;
+  return `${answer}. ${q.options[SURVEY_ANSWERS.indexOf(answer)]}`;
 }
 
 type Draft = {
@@ -66,7 +65,7 @@ export default function Survey() {
     e.preventDefault();
     const quiz = draft.quiz.trim() === "" ? null : Number(draft.quiz.replace(",", "."));
     try {
-      if (quiz !== null && !Number.isFinite(quiz)) throw new Error(tr("Điểm bài kiểm tra cần là một số.", "The test score must be a number."));
+      if (quiz !== null && !Number.isFinite(quiz)) throw new Error("Điểm bài kiểm tra cần là một số.");
       update((old) =>
         saveSurvey(old, round, {
           answers: draft.answers,
@@ -74,7 +73,7 @@ export default function Survey() {
           chatbotHelpful: round === "post" ? draft.helpful : null,
         }),
       );
-      setMessage({ ok: true, text: tr(`Đã lưu ${ROUNDS[round][0]}.`, `${ROUNDS[round][1]} saved.`) });
+      setMessage({ ok: true, text: `Đã lưu ${ROUNDS[round]}.` });
     } catch (reason) {
       setMessage({ ok: false, text: reason instanceof Error ? reason.message : String(reason) });
     }
@@ -84,7 +83,7 @@ export default function Survey() {
   const post = saved("post");
   return (
     <div className="pb-survey">
-      <div className="pb-survey-tabs" role="tablist" aria-label={tr("Lần khảo sát", "Survey round")}>
+      <div className="pb-survey-tabs" role="tablist" aria-label="Lần khảo sát">
         {(Object.keys(ROUNDS) as SurveyRound[]).map((r) => (
           <button
             key={r}
@@ -96,11 +95,11 @@ export default function Survey() {
             className={`dcs-day${r === round ? " active" : ""}${saved(r) ? " has-data" : ""}`}
             onClick={() => pick(r)}
           >
-            <strong>{pair(ROUNDS[r])}</strong>
+            <strong>{ROUNDS[r]}</strong>
             <small>
               {saved(r)
-                ? tr(`Đã lưu ${saved(r)!.date}`, `Saved ${saved(r)!.date}`)
-                : tr("Chưa làm", "Not done yet")}
+                ? `Đã lưu ${saved(r)!.date}`
+                : "Chưa làm"}
             </small>
           </button>
         ))}
@@ -116,7 +115,7 @@ export default function Survey() {
         {SURVEY_ITEMS.map((q, qi) => (
           <fieldset key={q.id} className="pb-question">
             <legend>
-              {qi + 1}. {tr(q.vi, q.en)}
+              {qi + 1}. {q.vi}
             </legend>
             <div className="pb-options">
               {q.options.map((option, oi) => {
@@ -133,7 +132,7 @@ export default function Survey() {
                       }
                     />
                     <span>
-                      <b>{value}.</b> {pair(option)}
+                      <b>{value}.</b> {option}
                     </span>
                   </label>
                 );
@@ -144,10 +143,7 @@ export default function Survey() {
 
         <label className="pb-quiz">
           <span>
-            {tr(
-              "Điểm bài kiểm tra nhận thức về Popcorn Brain do nhà trường tổ chức (thang 0–10). Để trống nếu em chưa làm.",
-              "Your score in the school's Popcorn Brain awareness test (0–10). Leave empty if you haven't taken it.",
-            )}
+            Điểm bài kiểm tra nhận thức về Popcorn Brain do nhà trường tổ chức (thang 0–10). Để trống nếu em chưa làm.
           </span>
           {/* A text field, not type="number": a number field silently empties a
               decimal comma such as "4,5" in some browsers, which would lose the score. */}
@@ -164,10 +160,7 @@ export default function Survey() {
         {round === "post" && (
           <fieldset className="pb-question">
             <legend>
-              {tr(
-                "5. Chatbot AI “Cứu trợ tập trung” có hữu ích với em trong việc chia nhỏ nhiệm vụ không?",
-                "5. Was the “Focus Rescue” AI chatbot useful for breaking your tasks down?",
-              )}
+              5. Chatbot AI “Cứu trợ tập trung” có hữu ích với em trong việc chia nhỏ nhiệm vụ không?
             </legend>
             <div className="pb-options">
               {(Object.keys(HELPFUL) as ChatbotHelpful[]).map((h) => (
@@ -179,7 +172,7 @@ export default function Survey() {
                     checked={draft.helpful === h}
                     onChange={() => setDraft((old) => ({ ...old, helpful: h }))}
                   />
-                  <span>{pair(HELPFUL[h])}</span>
+                  <span>{HELPFUL[h]}</span>
                 </label>
               ))}
             </div>
@@ -193,14 +186,11 @@ export default function Survey() {
         )}
         <button className="button primary" type="submit">
           <Save size={15} aria-hidden="true" />{" "}
-          {current ? tr("Cập nhật câu trả lời", "Update my answers") : tr("Lưu phiếu khảo sát", "Save the survey")}
+          {current ? "Cập nhật câu trả lời" : "Lưu phiếu khảo sát"}
         </button>
         {current && (
           <p className="muted pb-survey-note">
-            {tr(
-              `Đã lưu lúc ${new Date(current.createdAt).toLocaleString(locale)}. Lưu lại sẽ thay câu trả lời cũ của lần này.`,
-              `Saved ${new Date(current.createdAt).toLocaleString(locale)}. Saving again replaces this round's answers.`,
-            )}
+            {`Đã lưu lúc ${new Date(current.createdAt).toLocaleString(locale)}. Lưu lại sẽ thay câu trả lời cũ của lần này.`}
           </p>
         )}
       </form>
@@ -208,26 +198,26 @@ export default function Survey() {
       {pre && post && (
         <div className="dcs-table-wrap" tabIndex={0}>
           <table className="dcs-table">
-            <caption className="sr-only">{tr("So sánh hai lần khảo sát", "Both survey rounds compared")}</caption>
+            <caption className="sr-only">So sánh hai lần khảo sát</caption>
             <thead>
               <tr>
                 <th scope="col">
-                  <ClipboardList size={13} aria-hidden="true" /> {tr("Câu hỏi", "Question")}
+                  <ClipboardList size={13} aria-hidden="true" /> Câu hỏi
                 </th>
-                <th scope="col">{pair(ROUNDS.pre)}</th>
-                <th scope="col">{pair(ROUNDS.post)}</th>
+                <th scope="col">{ROUNDS.pre}</th>
+                <th scope="col">{ROUNDS.post}</th>
               </tr>
             </thead>
             <tbody>
               {SURVEY_ITEMS.map((q) => (
                 <tr key={q.id}>
-                  <td>{tr(q.vi, q.en)}</td>
+                  <td>{q.vi}</td>
                   <td>{answerText(q.id, pre.answers[q.id])}</td>
                   <td>{answerText(q.id, post.answers[q.id])}</td>
                 </tr>
               ))}
               <tr>
-                <td>{tr("Điểm bài kiểm tra nhận thức (0–10)", "Awareness test score (0–10)")}</td>
+                <td>Điểm bài kiểm tra nhận thức (0–10)</td>
                 <td>{pre.quizScore ?? "—"}</td>
                 <td>{post.quizScore ?? "—"}</td>
               </tr>

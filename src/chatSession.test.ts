@@ -51,14 +51,13 @@ describe("assistant session recovery", () => {
     let text = "";
     await streamChat([{ role: "user", content: "Chào bạn" }], (t) => (text += t), undefined, {
       mode: "tutor",
-      language: "vi",
     });
     expect(text).toBe("Xin chào");
     expect(tokens).toEqual(["Bearer old-guest-token-000000", "Bearer new-guest-token-111111"]);
     expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
-  it("shows English wording in English mode instead of a Vietnamese server message", async () => {
+  it("shows the server's own Vietnamese explanation", async () => {
     auth.getSession.mockResolvedValue({ data: { session: session("guest-token-222222") }, error: null });
     vi.stubGlobal(
       "fetch",
@@ -70,16 +69,7 @@ describe("assistant session recovery", () => {
     await expect(
       streamChat([{ role: "user", content: "Hi" }], () => undefined, undefined, {
         mode: "tutor",
-        language: "en",
       }),
-    ).rejects.toThrow(/cấu hình|configured/);
-    const error = await streamChat(
-      [{ role: "user", content: "Hi" }],
-      () => undefined,
-      undefined,
-      { mode: "tutor", language: "en" },
-    ).catch((e: Error) => e);
-    // The Vietnamese server text is not shown on an English screen.
-    expect((error as Error).message).not.toBe("Trợ lý chưa được cấu hình đầy đủ.");
+    ).rejects.toThrow("Trợ lý chưa được cấu hình đầy đủ.");
   });
 });

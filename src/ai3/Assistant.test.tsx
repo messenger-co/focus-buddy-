@@ -16,7 +16,7 @@ describe("Chatbot before and after the 20 minutes", () => {
     render(<Assistant configured={false} profile={profile} />);
     fireEvent.click(screen.getByRole("button", { name: "Báo cáo kết quả sau 20 phút" }));
     const box = screen.getByRole("textbox", { name: "Tin nhắn cho bạn đồng hành" }) as HTMLTextAreaElement;
-    expect(box.value).toBe(sessionReportTemplate("vi"));
+    expect(box.value).toBe(sessionReportTemplate());
     for (const field of ["Nhiệm vụ:", "Thời gian làm:", "Kết quả", "Hoàn thành nhiệm vụ:", "Xao nhãng"])
       expect(box.value).toContain(field);
     // The whole template is visible, not two lines of it.

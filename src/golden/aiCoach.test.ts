@@ -23,7 +23,6 @@ describe("AI task personalization", () => {
         recentTypes: ["doc-hieu"],
         candidates,
       },
-      false,
     );
     expect(prompt).toContain("lớp 7");
     expect(prompt).toContain("Đọc sâu và ghi nhớ");
@@ -47,15 +46,15 @@ describe("AI task personalization", () => {
       onDelta('{"taskId":');
       onDelta(`"${ids[0]}","reason":"Vì vậy."}`);
     });
-    const reply = await askAi("x", { mode: "planner", language: "vi" }, { stream: stream as never });
+    const reply = await askAi("x", { mode: "planner" }, { stream: stream as never });
     expect(parsePick(reply, ids)?.taskId).toBe(ids[0]);
-    expect(stream.mock.calls[0][3]).toEqual({ mode: "planner", language: "vi" });
+    expect(stream.mock.calls[0][3]).toEqual({ mode: "planner" });
 
     const slow = vi.fn(
       (_m: unknown, _d: unknown, signal: AbortSignal) =>
         new Promise<void>((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted")))),
     );
-    await expect(askAi("x", { mode: "planner", language: "vi" }, { stream: slow as never, timeoutMs: 10 })).rejects.toThrow("aborted");
+    await expect(askAi("x", { mode: "planner" }, { stream: slow as never, timeoutMs: 10 })).rejects.toThrow("aborted");
   });
 
   it("cleans free text to one short line without contacts", () => {
@@ -101,11 +100,10 @@ describe("session feedback", () => {
         focusRating: 3,
         reflection: "Em quên ý 4, email em@a.vn",
       },
-      false,
     );
     expect(prompt).toContain("18.5/20");
     expect(prompt).toContain("xao nhãng 3 lần");
     expect(prompt).not.toContain("em@a.vn");
-    expect(feedbackPrompt({ task, plannedMinutes: 20, focusedMinutes: 20, pausedMinutes: 0, endedEarly: false, completion: "done", distractions: 0, focusRating: 5, reflection: "" }, true)).toContain("No note");
+    expect(feedbackPrompt({ task, plannedMinutes: 20, focusedMinutes: 20, pausedMinutes: 0, endedEarly: false, completion: "done", distractions: 0, focusRating: 5, reflection: "" })).toContain("Học sinh không ghi chú.");
   });
 });

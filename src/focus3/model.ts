@@ -135,28 +135,22 @@ export function tabTitleForFocus({
   active,
   remaining,
   restLeft,
-  english = false,
 }: {
   page: string;
   active?: { mode?: FocusMode; paused_at?: string | null };
   remaining: number;
   restLeft: number;
-  english?: boolean;
 }): string {
   if (active) {
     const time = clockText(remaining, active.mode === "stopwatch");
     const status = active.paused_at
-      ? english
-        ? "Paused"
-        : "Tạm dừng"
-      : english
-        ? "Focusing"
-        : "Đang tập trung";
+      ? "Tạm dừng"
+      : "Đang tập trung";
     return `${time} · ${status} · Focus Buddy`;
   }
   if (restLeft > 0) {
     const time = clockText(restLeft);
-    return `${time} · ${english ? "Break" : "Giờ nghỉ"} · Focus Buddy`;
+    return `${time} · Giờ nghỉ · Focus Buddy`;
   }
   return `${page} · Focus Buddy`;
 }

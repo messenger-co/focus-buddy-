@@ -26,7 +26,7 @@ import {
 import Companion from "../../components/Companion";
 import { COMPANIONS } from "../../data";
 import type { Profile } from "../../state";
-import { english as inEnglish, locale } from "../../foundation/language";
+import { locale } from "../../foundation/language";
 import {
   adventures,
   courses,
@@ -83,7 +83,7 @@ const keyControls: Record<string, Command> = {
   KeyW: "action",
 };
 const timeText = (seconds: number) =>
-  `${seconds.toLocaleString(locale, { maximumFractionDigits: 1 })} ${inEnglish ? "sec" : "giây"}`;
+  `${seconds.toLocaleString(locale, { maximumFractionDigits: 1 })} giây`;
 
 function Stage({
   course,
@@ -197,14 +197,9 @@ function Stage({
       if (audible.current) chime(audio.current, e);
       if (e === "pickup") setCount(r.collected.size);
       if (e === "flag")
-        setEventText(inEnglish
-          ? "Checkpoint saved! You'll restart here after a fall."
-          : "Đã cắm cờ. Bạn sẽ trở lại đây nếu trượt.");
+        setEventText("Đã cắm cờ. Bạn sẽ trở lại đây nếu trượt.");
       if (e === "fall")
-        setEventText(inEnglish
-          ? (r.flagged ? "Back at your checkpoint. You've got this!"
-            : "One more try! You're back at the start.")
-          : (r.flagged ? "Đã trở về cờ giữa chặng."
+        setEventText((r.flagged ? "Đã trở về cờ giữa chặng."
             : "Thử lại từ đầu chặng nhé."));
       if (!prefers.matches) {
         const colors =
@@ -376,7 +371,7 @@ function Stage({
       setSound(true);
       chime(audio.current, "pickup");
     } catch {
-      setEventText(inEnglish ? "Your browser could not play the sound." : "Trình duyệt chưa bật được âm thanh.");
+      setEventText("Trình duyệt chưa bật được âm thanh.");
     }
   }
 
@@ -399,9 +394,7 @@ function Stage({
         <div className="console-tools">
           <span
             className="arcade-score"
-            aria-label={inEnglish
-              ? `${flight ? "Light rings" : "Stars"}: ${count} of ${course.gems.length}`
-              : `${flight ? "Vòng sáng" : "Tinh thể"}: ${count} trên ${course.gems.length}`}
+            aria-label={`${flight ? "Vòng sáng" : "Tinh thể"}: ${count} trên ${course.gems.length}`}
           >
             {flight ? <Circle size={16} /> : <Diamond size={16} />}
             {count} / {course.gems.length}
@@ -472,8 +465,7 @@ function Stage({
               <h2 aria-live="polite">Về đích rồi!</h2>
               <p>
                 {count}/{course.gems.length}{" "}
-                {inEnglish ? (flight ? "light rings" : "stars")
-                  : (flight ? "vòng sáng" : "tinh thể")}{" "}
+                {(flight ? "vòng sáng" : "tinh thể")}{" "}
                 · {timeText(game.current.time)}
               </p>
               <div className="curtain-actions">
@@ -528,16 +520,11 @@ function Stage({
       <div className="arcade-readout">
         <p id={helpId}>
           {flight
-            ? (inEnglish
-                ? "Hold Space or the flight button to climb; release to glide down. Collect the light rings and avoid storm clouds."
-                : "Giữ Cách hoặc nút bay để lên cao, thả để hạ xuống. Thu thập vòng sáng và tránh mây giông.") +
+            ? ("Giữ Cách hoặc nút bay để lên cao, thả để hạ xuống. Thu thập vòng sáng và tránh mây giông.") +
               (course.winds
-                ? (inEnglish ? " Wind arrows show which way you'll be pushed."
-                  : " Mũi tên trong dải gió cho biết hướng gió đẩy.")
+                ? (" Mũi tên trong dải gió cho biết hướng gió đẩy.")
                 : "")
-            : (inEnglish
-                ? "Use ← → or A/D to run. Space or ↑ jumps; tap again to double-jump. Fly through stars to collect them!"
-                : "Dùng ← → hoặc A/D để chạy. Cách hoặc ↑ để nhảy, nhấn lần nữa để nhảy đôi. Chạm vào ngôi sao để thu thập!")}
+            : ("Dùng ← → hoặc A/D để chạy. Cách hoặc ↑ để nhảy, nhấn lần nữa để nhảy đôi. Chạm vào ngôi sao để thu thập!")}
         </p>
         <p className="arcade-signal" role="status">
           {eventText}
@@ -545,7 +532,7 @@ function Stage({
         {best && (
           <p className="arcade-best">
             <Check size={14} />
-            {inEnglish ? "Level record" : "Kỷ lục chặng này"}: {best.count}/{course.gems.length} ·{" "}
+            Kỷ lục chặng này: {best.count}/{course.gems.length} ·{" "}
             {timeText(best.seconds)}
           </p>
         )}
