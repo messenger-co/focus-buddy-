@@ -51,7 +51,7 @@ export type SelectInput = {
   /** Optional approved 7-day Digital Footprint journal summary. */
   journal?: JournalSummary | null;
 };
-export type Reason = { code: string; vi: string;  points: number };
+export type Reason = { code: string; vi: string; points: number };
 export type Ranked = { task: FocusTask; score: number; reasons: Reason[] };
 
 /** Points used by the rules (shown on the project page). */
@@ -67,7 +67,7 @@ export const WEIGHTS = {
 } as const;
 
 export const ENERGY_LEVEL: Record<Energy, Level> = { low: 1, medium: 2, high: 3 };
-export const ENERGY_NAMES: Record<Energy, { vi: string;  }> = {
+export const ENERGY_NAMES: Record<Energy, { vi: string }> = {
   low: { vi: "Thấp" },
   medium: { vi: "Vừa" },
   high: { vi: "Cao" },

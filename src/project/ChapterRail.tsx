@@ -8,7 +8,7 @@ export const CHAPTERS = [
   { id: "thiet-ke", vi: "Thiết kế nghiên cứu" },
   { id: "giai-phap", vi: "Bốn giải pháp" },
   { id: "ket-qua", vi: "Kết quả" },
-  { id: "giai-doan", vi: "Năm giai đoạn" },
+  { id: "giai-doan", vi: "Cách tiến hành" },
   { id: "rieng-tu", vi: "Quyền riêng tư" },
   { id: "ky-thuat", vi: "Kỹ thuật" },
 ] as const;

@@ -52,7 +52,7 @@ export const DEMO_PROFILES: Profile[] = [
     history: "good",
   },
 ];
-const HISTORY: Record<History, { vi: string;  rows: PastSession[] }> = {
+const HISTORY: Record<History, { vi: string; rows: PastSession[] }> = {
   none: { vi: "Chưa có phiên nào", rows: [] },
   early: {
     vi: "Phiên trước dừng sớm",
@@ -67,7 +67,7 @@ const HISTORY: Record<History, { vi: string;  rows: PastSession[] }> = {
   },
 };
 
-const JOURNAL_PRESETS: Record<JournalPreset, { vi: string;  summary: JournalSummary | null }> = {
+const JOURNAL_PRESETS: Record<JournalPreset, { vi: string; summary: JournalSummary | null }> = {
   none: { vi: "Chưa ghi Nhật ký 7 ngày", summary: null },
   entertainment: {
     vi: "Nhật ký: 55% giải trí (165 phút)",

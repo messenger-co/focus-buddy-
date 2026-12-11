@@ -47,7 +47,7 @@ export const TASK_IDENTITIES: Record<TaskType, TaskIdentity> = {
     accent: "#9f4d20",
     tint: "rgba(159, 77, 32, 0.12)",
     ink: "#6d3110",
-    tagVi: "Học thuật · Tình huống",
+    tagVi: "Học tập theo tình huống",
     focusVi: "Tình huống nghiên cứu có phiếu tiêu chí tự đối chiếu",
   },
 };

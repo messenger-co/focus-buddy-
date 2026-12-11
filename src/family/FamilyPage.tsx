@@ -68,7 +68,7 @@ export const PLEDGE_PERIOD_LABELS: Record<PledgePeriod, string> = {
   schoolYear: "Trong cả năm học 2026 – 2027",
 };
 /** General descriptions only: menu names differ between phone makers and system versions. */
-export const SCREEN_TOOL_INFO: Record<ScreenTool, { name: string; vi: string;  }> = {
+export const SCREEN_TOOL_INFO: Record<ScreenTool, { name: string; vi: string }> = {
   digitalWellbeing: {
     name: "Digital Wellbeing",
     vi: "Có sẵn trong Cài đặt của nhiều điện thoại Android. Xem thời gian dùng từng ứng dụng mỗi ngày, đặt hẹn giờ cho ứng dụng và bật chế độ tập trung hoặc chế độ giờ đi ngủ.",

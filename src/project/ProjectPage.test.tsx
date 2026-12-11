@@ -114,7 +114,7 @@ describe("project page", () => {
         "Thiết kế nghiên cứu",
         "Bốn giải pháp",
         "Kết quả",
-        "Năm giai đoạn",
+        "Cách tiến hành",
         "Quyền riêng tư",
         "Kỹ thuật",
       ]);

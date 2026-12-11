@@ -52,7 +52,7 @@ type Buddy = ReturnType<typeof useBuddy>;
 type SourceFilter = "all" | "approved" | "practice";
 type TypeFilter = "all" | TaskType;
 
-const STEPS: { id: Stage; vi: string;  time: string }[] = [
+const STEPS: { id: Stage; vi: string; time: string }[] = [
   { id: "choose", vi: "Nhận nhiệm vụ", time: "1–2 phút" },
   { id: "prepare", vi: "Không làm phiền", time: "1 phút" },
   { id: "work", vi: "Làm việc ngoại tuyến", time: "20 phút" },

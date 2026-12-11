@@ -110,55 +110,41 @@ const INDEX_TABLE: { name: string; before: readonly [number, number]; after: rea
 ];
 const INDEX_SD = { before: 0.46, after: 0.41, t: 42.8 } as const;
 
+/** How the report runs "20 phút tập trung vàng", step by step, and where each step lives in the app. */
 const STAGES = [
   {
     no: 1,
-    title: ["Đánh giá ban đầu", "Baseline assessment"],
-    text: [
-      "Học sinh tự chấm Bộ chỉ số Popcorn Brain (5 tiêu chí, mỗi tiêu chí 1–5) và ghi Nhật ký Dấu chân số 7 ngày.",
-      "Students rate the Popcorn Brain index (5 criteria, 1–5 each) and keep the 7-day Digital Footprint journal.",
-    ],
-    data: ["Tự báo cáo", "Self-report"],
-    to: "/nghien-cuu",
+    title: "Xây dựng ngân hàng nhiệm vụ",
+    text: "Thiết kế các bài tập đọc hiểu, quan sát, ghi nhớ, tư duy và nhiệm vụ học tập phù hợp với học sinh THCS.",
+    data: `${TASK_BANK.length} nhiệm vụ trong ứng dụng`,
+    to: "/tap-trung-vang",
   },
   {
     no: 2,
-    title: ["Chọn nhiệm vụ cá nhân hóa", "Personalised task"],
-    text: [
-      "Trong 1–2 phút, Cứu trợ tập trung gợi ý nhiệm vụ theo quy tắc giải thích được; AI chỉ tham gia khi học sinh yêu cầu.",
-      "Within 1–2 minutes, Focus Rescue suggests a task with explainable rules; AI helps only when the student asks.",
-    ],
-    data: ["Quy tắc + AI tùy chọn", "Rules + optional AI"],
+    title: "Thiết kế Chatbot AI",
+    text: "Chatbot “Cứu trợ tập trung” tiếp nhận thông tin tự đánh giá, gợi ý nhiệm vụ, thiết lập thời gian 20 phút, kiểm tra và phản hồi kết quả.",
+    data: "Quy tắc + AI tùy chọn",
     to: "/tap-trung-vang",
   },
   {
     no: 3,
-    title: ["20 phút tập trung vàng", "Golden 20 minutes"],
-    text: [
-      "Bật Không làm phiền, để thiết bị ngoài tầm mắt và làm nhiệm vụ trên giấy. Đồng hồ chạy theo mốc thời gian thực.",
-      "Turn on Do Not Disturb, put devices out of sight and work on paper. The timer runs on real timestamps.",
-    ],
-    data: ["Đo được", "Measured"],
+    title: "Tổ chức thử thách",
+    text: "Học sinh dùng 1–2 phút đầu để nhận nhiệm vụ, chuyển thiết bị sang Không làm phiền hoặc Chế độ tập trung và đặt ngoài tầm nhìn, rồi làm nhiệm vụ trên giấy hoặc sách trong 20 phút liên tục. Hết giờ mới quay lại nhập kết quả.",
+    data: "Đo được",
     to: "/tap-trung-vang",
   },
   {
     no: 4,
-    title: ["Tự đánh giá và phản hồi", "Self-assessment and feedback"],
-    text: [
-      "Học sinh báo cáo mức hoàn thành, số lần xao nhãng, mức tập trung; nhận phản hồi theo quy tắc và góp ý AI (tùy chọn).",
-      "Students report completion, distractions and focus, then get rule-based feedback and optional AI comments.",
-    ],
-    data: ["Tự báo cáo + AI có nhãn", "Self-report + labelled AI"],
+    title: "Kiểm tra, phản hồi",
+    text: "Chatbot đưa tiêu chí để học sinh kiểm tra kết quả, ghi nhận mức độ hoàn thành và những lần xao nhãng do học sinh tự báo cáo, rồi đưa ra nhận xét, gợi ý phù hợp.",
+    data: "Tự báo cáo + AI có nhãn",
     to: "/tap-trung-vang",
   },
   {
     no: 5,
-    title: ["Theo dõi tiến bộ", "Track progress"],
-    text: [
-      "So với lần đánh giá ban đầu bằng biểu đồ có công thức; xuất CSV/JSON ẩn danh cho nhóm nghiên cứu.",
-      "Compare with the baseline in charts with formulas; export anonymous CSV/JSON for the research team.",
-    ],
-    data: ["Tổng hợp minh bạch", "Transparent summaries"],
+    title: "Theo dõi, đánh giá",
+    text: "Tổng hợp kết quả các phiên thử thách, đối chiếu với đánh giá ban đầu để nhận xét sự tiến bộ về khả năng tập trung và hoàn thành nhiệm vụ.",
+    data: "Tổng hợp minh bạch",
     to: "/nghien-cuu",
   },
 ] as const;
@@ -199,7 +185,7 @@ function solutions() {
       no: 3,
       icon: Timer,
       title: "“20 phút tập trung vàng” cùng Chatbot AI “Cứu trợ tập trung”",
-      about: "Chatbot giúp lập kế hoạch và chia nhỏ nhiệm vụ; học sinh làm thử thách 20 phút rồi tự đánh giá.",
+      about: "Chatbot do nhóm trực tiếp lập trình, tích hợp Groq API, dựa trên Bộ chỉ số Popcorn Brain và Nhật ký “Dấu chân số” để gợi ý nhiệm vụ phù hợp từng học sinh. Học sinh làm các phiên 20 phút với nhiệm vụ đọc hiểu, quan sát, ghi nhớ, tư duy và học tập; Chatbot hỗ trợ chọn nhiệm vụ, đặt giờ, kiểm tra kết quả và phản hồi sau mỗi phiên.",
       results: [
         `${int(328)}/360 học sinh kích hoạt và sử dụng (${pct(91.1, 1)}); ${int(7644)} phiên 20 phút, trung bình ${fmt(3.3, 1)} phiên mỗi em mỗi tuần.`,
         `${int(6543)} phiên hoàn thành trọn vẹn (${pct(85.6, 1)}); tỷ lệ sao nhãng giảm từ ${pct(27.8, 1)} (tuần 1) xuống ${pct(5.6, 1)} (tuần 7).`,
@@ -207,7 +193,7 @@ function solutions() {
         `${pct(89.3, 1)} (293/328) học sinh thấy Chatbot hữu ích trong việc chia nhỏ nhiệm vụ.`,
       ],
       source: "Nguồn: Bảng 2 của báo cáo, theo nhật ký phiên trên nền tảng Coze.",
-      inApp: "Trong ứng dụng: 20 phút tập trung vàng và Chatbot lập kế hoạch.",
+      inApp: "Trong ứng dụng: nhận nhiệm vụ, phiên 20 phút, tự đánh giá và phản hồi của Chatbot.",
       to: "/tap-trung-vang",
       action: "Bắt đầu 20 phút",
     },
@@ -634,7 +620,12 @@ export default function ProjectPage() {
 
           <section id="giai-doan" tabIndex={-1} className="pj-chapter" aria-labelledby="pj-stages">
             <header className="pj-chapter-head" data-reveal="">
-              <h2 id="pj-stages">Năm giai đoạn của 20 phút tập trung vàng</h2>
+              <h2 id="pj-stages">Cách tiến hành 20 phút tập trung vàng</h2>
+              <p className="pj-lead">
+                Mục đích: rèn luyện khả năng duy trì chú ý, hạn chế sao nhãng trong học tập; hình thành thói quen học tập chủ
+                động, kiên trì, biết kiểm soát sự phân tán chú ý và hoàn thành nhiệm vụ; ứng dụng Chatbot AI để cá nhân hóa
+                nhiệm vụ, hướng dẫn thực hành và phản hồi kết quả rèn luyện.
+              </p>
             </header>
             <div className="pj-split">
               <div>
@@ -643,9 +634,9 @@ export default function ProjectPage() {
                     <li key={s.no} data-reveal="">
                       <span className="pj-stage-no">{s.no}</span>
                       <div>
-                        <h3>{s.title[0]}</h3>
-                        <p>{s.text[0]}</p>
-                        <span className="pj-data-tag">{s.data[0]}</span>{" "}
+                        <h3>{s.title}</h3>
+                        <p>{s.text}</p>
+                        <span className="pj-data-tag">{s.data}</span>{" "}
                         <Link className="inline-link" to={s.to}>
                           Mở
                         </Link>

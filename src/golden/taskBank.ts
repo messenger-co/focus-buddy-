@@ -13,7 +13,7 @@ import { CHALLENGES } from "../challenges/challenges";
 import type { CriterionId } from "../research/store";
 
 export type TaskType = "doc-hieu" | "quan-sat" | "tri-nho" | "tu-duy" | "hoc-thuat";
-export type Text2 = { vi: string;  } | string;
+export type Text2 = { vi: string } | string;
 export type FocusTask = {
   id: string;
   type: TaskType;
@@ -30,12 +30,12 @@ export type FocusTask = {
   challengeId?: string;
 };
 
-export const TASK_TYPES: Record<TaskType, { vi: string;  }> = {
+export const TASK_TYPES: Record<TaskType, { vi: string }> = {
   "doc-hieu": { vi: "Đọc hiểu" },
   "quan-sat": { vi: "Quan sát" },
-  "tri-nho": { vi: "Trí nhớ" },
+  "tri-nho": { vi: "Ghi nhớ" },
   "tu-duy": { vi: "Tư duy" },
-  "hoc-thuat": { vi: "Học thuật · Tình huống" },
+  "hoc-thuat": { vi: "Học tập" },
 };
 
 export const TASK_TYPE_ORDER: readonly TaskType[] = [

@@ -17,7 +17,7 @@ export type Measured = {
   pausedMinutes: number;
   endedEarly: boolean;
 };
-export type Line = { vi: string;  basis: "measured" | "self-report" | "task" };
+export type Line = { vi: string; basis: "measured" | "self-report" | "task" };
 
 const minutes = (n: number) => (Math.round(n * 10) / 10).toString();
 
