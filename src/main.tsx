@@ -18,6 +18,7 @@ import "./foundation/redesign.css";
 import "./foundation/mobile-overhaul.css";
 import "./foundation/editorial.css";
 import "./foundation/motion-system.css";
+import "./foundation/premium.css";
 import Boundary from "./foundation/Boundary";
 import { installCompat } from "./foundation/compat";
 import { landingHash, takeFirstVisit } from "./foundation/firstVisit";

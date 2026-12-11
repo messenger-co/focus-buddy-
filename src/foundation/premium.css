@@ -1,0 +1,472 @@
+/*
+ * Focus Buddy premium layer: the last style sheet.
+ *
+ * Keeps the product's own identity (night-navy chrome, violet ink, lamp gold,
+ * Be Vietnam Pro) and raises the finish of every shared component to a
+ * product-grade standard: layered hairline elevation, a glass masthead that
+ * content scrolls under, tactile buttons, cards that catch the pointer's
+ * light, calm inputs and smooth dialogs. Pointer effects are driven by
+ * pointerFx.ts and only exist for mouse and trackpad users with motion on.
+ */
+
+@property --fx-spot-a {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:root {
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --ink-shadow: 20, 28, 51;
+  --shadow-xs: 0 1px 2px rgba(var(--ink-shadow), 0.06);
+  --shadow-card:
+    0 1px 2px rgba(var(--ink-shadow), 0.04),
+    0 4px 12px -6px rgba(var(--ink-shadow), 0.08),
+    0 16px 32px -20px rgba(var(--ink-shadow), 0.14);
+  --shadow-lift:
+    0 2px 4px rgba(var(--ink-shadow), 0.05),
+    0 12px 24px -10px rgba(var(--ink-shadow), 0.16),
+    0 28px 56px -28px rgba(var(--ink-shadow), 0.28);
+  --shadow-pop:
+    0 1px 1px rgba(var(--ink-shadow), 0.08),
+    0 24px 64px -16px rgba(var(--ink-shadow), 0.38);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Browser surfaces carry the palette too ---------- */
+.app ::selection {
+  background: color-mix(in srgb, var(--study-accent) 22%, transparent);
+  color: inherit;
+}
+.app {
+  caret-color: var(--study-accent);
+  accent-color: var(--study-accent);
+  scrollbar-color: color-mix(in srgb, var(--study-ink) 28%, transparent) transparent;
+}
+.app :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--study-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--study-accent) 16%, transparent);
+}
+.app .site-header :is(a, button):focus-visible {
+  outline-color: var(--gold);
+  box-shadow: 0 0 0 5px rgba(230, 170, 60, 0.22);
+}
+.app :is(table, .tabular, .num) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ambient light behind the page ---------- */
+.app .workspace.workspace-topnav {
+  position: relative;
+  isolation: isolate;
+}
+.app .workspace.workspace-topnav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 640px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 12% 0%, color-mix(in srgb, var(--study-accent) 11%, transparent), transparent 70%),
+    radial-gradient(45% 55% at 88% 6%, rgba(230, 170, 60, 0.1), transparent 70%),
+    radial-gradient(50% 60% at 55% 0%, color-mix(in srgb, var(--study-accent) 6%, transparent), transparent 75%);
+  background-size: 140% 140%, 140% 140%, 100% 100%;
+  animation: fx-ambient 26s ease-in-out infinite alternate;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+@keyframes fx-ambient {
+  0% { background-position: 0% 0%, 100% 0%, 50% 0%; }
+  100% { background-position: 18% 8%, 78% 10%, 50% 0%; }
+}
+
+/* ---------- Masthead: glass that content scrolls under ---------- */
+.app .site-header {
+  background: rgba(20, 28, 51, 0.94);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px -18px rgba(8, 12, 26, 0.6);
+}
+.app .site-header :is(.masthead-bar, .topnav-strip),
+.app[data-palette="dark"] .site-header .topnav-strip {
+  background: transparent;
+}
+.app .site-header .masthead-bar {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+.app .masthead-brand .brand-mark {
+  background: radial-gradient(circle at 30% 25%, rgba(230, 170, 60, 0.28), transparent 70%);
+  border-color: rgba(230, 170, 60, 0.45);
+  transition: transform 400ms var(--ease-out-quint), box-shadow 300ms var(--ease-out-quint);
+}
+.app .masthead-brand:hover .brand-mark {
+  transform: rotate(-8deg) scale(1.06);
+  box-shadow: 0 0 0 4px rgba(230, 170, 60, 0.12);
+}
+.app :is(.topbar-tool, .mode-tag, .masthead-account-btn) {
+  transition: background-color 180ms var(--ease-out-quint), border-color 180ms var(--ease-out-quint), transform 180ms var(--ease-out-quint);
+}
+.app :is(.topbar-tool, .masthead-account-btn):active {
+  transform: scale(0.96);
+}
+.app .masthead-ai-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f0bd57, var(--gold));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -8px rgba(230, 170, 60, 0.7);
+  transition: transform 200ms var(--ease-out-quint), box-shadow 200ms var(--ease-out-quint);
+}
+.app .masthead-ai-btn:hover {
+  background: linear-gradient(180deg, #f5c96d, #ebb349);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 24px -8px rgba(230, 170, 60, 0.8);
+}
+
+/* Navigation: quiet links, a lit pill under the current page */
+.app .topnav-link {
+  border-radius: var(--radius-pill);
+  transition: color 160ms var(--ease-out-quint), background-color 160ms var(--ease-out-quint);
+}
+.app .topnav-link:hover {
+  background: rgba(238, 240, 247, 0.06);
+}
+.app .topnav-group + .topnav-group,
+.app .topnav-inner > * + * {
+  border-left: 0;
+}
+.app .topnav-inner > :is(.topnav-link, .topnav-group)::before {
+  content: none;
+}
+.app .topnav-active-pill {
+  inset: 7px 4px;
+  height: auto;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, rgba(238, 240, 247, 0.13), rgba(238, 240, 247, 0.07));
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 247, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.app .topnav-active-pill::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 18px;
+  height: 2px;
+  margin-left: -9px;
+  border-radius: 2px;
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(230, 170, 60, 0.7);
+}
+.app .topnav-panel {
+  border: 1px solid rgba(var(--ink-shadow), 0.08);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop);
+  transform-origin: top left;
+  animation: fx-pop-in 220ms var(--ease-out-quint);
+}
+@keyframes fx-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+/* ---------- Buttons: tactile, with a lit edge ---------- */
+.app .button {
+  border-radius: var(--radius);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  translate: var(--mag-x, 0) var(--mag-y, 0);
+  transition:
+    translate 260ms var(--ease-out-quint),
+    transform 200ms var(--ease-out-quint),
+    box-shadow 200ms var(--ease-out-quint),
+    background-color 200ms var(--ease-out-quint),
+    border-color 200ms var(--ease-out-quint),
+    color 200ms var(--ease-out-quint);
+}
+.app .button:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+.app .button.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--study-accent) 80%, #000);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--study-accent) 86%, #fff), var(--study-accent));
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(var(--ink-shadow), 0.16),
+    0 8px 20px -10px color-mix(in srgb, var(--study-accent) 70%, transparent);
+}
+.app .button.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+.app .button.primary:hover:enabled {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--study-accent) 80%, #fff), color-mix(in srgb, var(--study-accent) 94%, #fff));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 2px 4px rgba(var(--ink-shadow), 0.14),
+    0 14px 28px -12px color-mix(in srgb, var(--study-accent) 80%, transparent);
+}
+.app .button.primary:hover:enabled::after {
+  transform: translateX(110%);
+  transition: transform 700ms var(--ease-out-quint);
+}
+.app .button.secondary {
+  border: 1px solid color-mix(in srgb, var(--study-ink) 16%, transparent);
+  background: var(--panel);
+  box-shadow: var(--shadow-xs), inset 0 -1px 0 rgba(var(--ink-shadow), 0.04);
+}
+.app .button.secondary:hover:enabled {
+  border-color: color-mix(in srgb, var(--study-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--study-accent) 4%, var(--panel));
+  box-shadow: 0 1px 2px rgba(var(--ink-shadow), 0.06), 0 6px 14px -8px rgba(var(--ink-shadow), 0.2);
+}
+.app .button:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: saturate(0.6);
+}
+.app .icon-button {
+  transition: background-color 160ms var(--ease-out-quint), transform 160ms var(--ease-out-quint), color 160ms var(--ease-out-quint);
+}
+.app .icon-button:active {
+  transform: scale(0.92);
+}
+
+/* ---------- Cards: hairline, layered depth, a spotlight under the pointer ---------- */
+.app .card {
+  border: 1px solid color-mix(in srgb, var(--study-line) 85%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card) {
+  position: relative;
+  isolation: isolate;
+}
+.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card)::after {
+  --fx-spot-a: 0;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--study-accent) calc(var(--fx-spot-a) * 9%), transparent),
+    transparent 60%
+  );
+  transition: --fx-spot-a 320ms var(--ease-out-quint);
+}
+.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card).fx-spot::after {
+  --fx-spot-a: 1;
+}
+/* Choosable cards lean toward the pointer and lift */
+.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card) {
+  transition:
+    transform 420ms var(--ease-out-quint),
+    box-shadow 300ms var(--ease-out-quint),
+    border-color 200ms var(--ease-out-quint),
+    translate 300ms var(--ease-out-quint);
+}
+.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card).fx-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition-duration: 120ms, 300ms, 200ms, 300ms;
+  box-shadow: var(--shadow-lift);
+}
+.app .f3-mission-card:active {
+  transform: scale(0.985);
+}
+
+/* ---------- Inputs ---------- */
+.app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  border-radius: var(--radius);
+  transition: border-color 160ms var(--ease-out-quint), box-shadow 160ms var(--ease-out-quint), background-color 160ms var(--ease-out-quint);
+}
+.app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):hover:not(:disabled):not(:focus) {
+  border-color: color-mix(in srgb, var(--study-ink) 30%, transparent);
+}
+.app :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):focus {
+  outline: none;
+  border-color: var(--study-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--study-accent) 15%, transparent);
+}
+.app ::placeholder {
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+}
+
+/* ---------- Dialogs ---------- */
+.app .modal-backdrop {
+  background: rgba(14, 19, 36, 0.42);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  backdrop-filter: blur(8px) saturate(120%);
+  animation: fx-fade-in 220ms var(--ease-out-quint);
+}
+.app .modal {
+  border: 1px solid rgba(var(--ink-shadow), 0.08);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-pop);
+  animation: fx-dialog-in 340ms var(--ease-out-quint);
+}
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+}
+@keyframes fx-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    filter: blur(4px);
+  }
+  60% { filter: blur(0); }
+}
+
+/* ---------- Toast ---------- */
+/* Motion drives the entrance and exit through `transform`; centring uses
+   `translate`, so the two never overwrite each other. */
+.app .toast {
+  animation: none;
+  transform: none;
+  translate: -50% 0;
+  background: rgba(20, 28, 51, 0.9);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(238, 240, 247, 0.12);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: var(--chrome-text);
+  font-size: 13.5px;
+  padding: 13px 14px 13px 16px;
+}
+.app .toast > svg {
+  color: var(--gold);
+}
+.app .toast .icon-button {
+  color: var(--chrome-muted);
+}
+.app .toast .icon-button:hover {
+  color: var(--chrome-text);
+  background: rgba(238, 240, 247, 0.08);
+}
+
+@media (max-width: 768px) {
+  .app .toast {
+    translate: none;
+  }
+}
+
+/* ---------- Footer ---------- */
+.app .page-footer {
+  position: relative;
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 0;
+}
+.app .page-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--study-line) 20%, var(--study-line) 80%, transparent);
+}
+.app .page-footer svg {
+  color: var(--gold);
+}
+
+/* ---------- Loading ---------- */
+.app .route-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  margin: 48px auto;
+  padding: 12px 18px;
+  border: 1px solid var(--study-line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  color: var(--subtext);
+  font-size: var(--fs-sm);
+}
+.app .route-loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--study-accent) 20%, transparent);
+  border-top-color: var(--study-accent);
+  animation: fx-spin 800ms linear infinite;
+}
+@keyframes fx-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Cursor lamp glow ---------- */
+.fx-cursor-glow {
+  position: fixed;
+  top: -180px;
+  left: -180px;
+  width: 360px;
+  height: 360px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(230, 170, 60, 0.1), rgba(108, 99, 214, 0.05) 55%, transparent);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out-quint);
+  will-change: transform;
+}
+.fx-cursor-glow.is-on {
+  opacity: 1;
+}
+
+/* ---------- Dark palette ---------- */
+.app[data-palette="dark"] {
+  --ink-shadow: 0, 0, 0;
+}
+.app[data-palette="dark"] .card {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+.app[data-palette="dark"] .button.secondary {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- Less motion: keep every surface, drop the movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .app .workspace.workspace-topnav::before,
+  .app :is(.modal, .modal-backdrop, .topnav-panel),
+  .app .route-loading::before {
+    animation: none;
+  }
+  .app .button.primary::after {
+    display: none;
+  }
+  .fx-cursor-glow {
+    display: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .workspace.workspace-topnav::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.modal, .modal-backdrop, .topnav-panel) {
+  animation: none;
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .button.primary::after {
+  display: none;
+}
+@media print {
+  .fx-cursor-glow,
+  .app .workspace.workspace-topnav::before {
+    display: none;
+  }
+}

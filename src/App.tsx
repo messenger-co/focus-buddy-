@@ -103,11 +103,12 @@ import {
   Presentation,
   Users,
 } from "lucide-react";
-import { MotionConfig } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
 import { useAutoReveal } from "./foundation/autoReveal";
+import { usePointerFx } from "./foundation/pointerFx";
 import {
   dailySpotlight,
   firstStepHint,
@@ -443,6 +444,7 @@ function App() {
     location.pathname,
     !playRoute && appearance.motion !== "off" && appearance.motion !== "minimal",
   );
+  usePointerFx(!playRoute && appearance.motion !== "off" && appearance.motion !== "minimal");
   const [settings, setSettings] = useState(false);
   const [chat, setChat] = useState(false);
   const [sleepy, setSleepy] = useState(false);
@@ -1216,8 +1218,17 @@ function App() {
             </footer>
           </main>
         </div>
+        <AnimatePresence>
         {toast && (
-          <div className="toast" role="status">
+          <motion.div
+            key={toast}
+            className="toast"
+            role="status"
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.18 } }}
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+          >
             <CheckCheck size={20} />
             <span>{toast}</span>
             <button
@@ -1227,8 +1238,9 @@ function App() {
             >
               <X size={16} />
             </button>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
         <SiteStatus />
         <Suspense fallback={null}>
           <FloatingBuddy
