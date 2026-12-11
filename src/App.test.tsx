@@ -108,7 +108,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
 
   it("mở trang chủ theo đề tài với khảo sát và bốn giải pháp", () => {
     mount("/");
-    expect(screen.getByRole("heading", { name: "Chào Học sinh," })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Chào bạn," })).toBeTruthy();
     expect(
       screen.getByRole("heading", { name: "Hành trình của em qua bốn giải pháp" }),
     ).toBeTruthy();
@@ -167,7 +167,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   it("mở không cần dịch vụ, điểm danh và lưu bạn đồng hành", async () => {
     enableBeta();
     mount();
-    expect(screen.getByRole("heading", { name: "Chào Học sinh," })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Chào bạn," })).toBeTruthy();
     expect(screen.getByText("Lưu trên thiết bị")).toBeTruthy();
     await screen.findByRole(
       "img",

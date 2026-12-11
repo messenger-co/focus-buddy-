@@ -111,22 +111,22 @@ export default function MissionSelector({
     >
       <div className="f3-mission-top">
         <div className="f3-mission-title-group">
-          <span className="f3-step-eyebrow">
+          <h2 id="f3-mission-heading">
+            {tr("Hôm nay em sẽ hoàn thành nhiệm vụ nào trong 20 phút?", "Which mission will you finish in these 20 minutes?")}
+          </h2>
+          <span className="f3-step-status">
             {selected ? (
               <>
                 <Check size={14} aria-hidden="true" />
-                {tr("Bước 1 xong · Đã khóa nhiệm vụ", "Step 1 complete · Mission locked")}
+                {tr("Bước 1 xong: đã khóa nhiệm vụ", "Step 1 done: mission locked")}
               </>
             ) : (
               <>
                 <Compass size={14} aria-hidden="true" />
-                {tr("Bước 1 bắt buộc: chọn nhiệm vụ trước khi bấm giờ", "Required step 1: choose a mission before starting")}
+                {tr("Bước 1: chọn một nhiệm vụ trước khi bấm giờ", "Step 1: choose a mission before you start the timer")}
               </>
             )}
           </span>
-          <h2 id="f3-mission-heading">
-            {tr("Hôm nay em sẽ hoàn thành nhiệm vụ nào trong 20 phút?", "Which mission will you finish in these 20 minutes?")}
-          </h2>
         </div>
 
         <button

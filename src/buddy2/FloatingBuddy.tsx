@@ -161,6 +161,9 @@ function clampPosition(
   };
 }
 
+/** Session flag: the standing "tap me" hint has already been shown. */
+const HINT_SEEN_KEY = "fb-buddy-hint-seen";
+
 export default function FloatingBuddy({
   kind,
   color,
@@ -209,10 +212,24 @@ export default function FloatingBuddy({
   // few seconds after load and then goes (on a phone also once the student
   // scrolls). The timer, not the CSS fade, removes it, so it also goes when
   // reduced motion turns the fade off; it waits for the 360 ms fade to finish.
-  const [hintGone, setHintGone] = useState(false);
+  // It shows once per browser session, not again on every page load.
+  const [hintGone, setHintGone] = useState(() => {
+    try {
+      return sessionStorage.getItem(HINT_SEEN_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   useEffect(() => {
     if (hintGone) return;
-    const hide = () => setHintGone(true);
+    const hide = () => {
+      setHintGone(true);
+      try {
+        sessionStorage.setItem(HINT_SEEN_KEY, "1");
+      } catch {
+        /* Storage blocked: the hint simply shows again next load. */
+      }
+    };
     const timer = window.setTimeout(hide, isMobile ? 6400 : 10400);
     if (isMobile) window.addEventListener("scroll", hide, { passive: true, capture: true, once: true });
     return () => {

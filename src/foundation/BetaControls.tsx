@@ -72,8 +72,8 @@ export function BetaGate({
       <h1>{tr(`“${feature.vi}” là tính năng thử nghiệm`, `“${feature.en}” is a beta feature`)}</h1>
       <p>
         {tr(
-          `Tính năng này không thuộc yêu cầu của đề tài nghiên cứu nên đang tắt. Có thể bật lại trong Cài đặt, mục ${BETA_TITLE}.`,
-          `It is not part of the research requirements, so it is switched off. You can turn it on in Settings under ${BETA_TITLE}.`,
+          `Tính năng này không thuộc yêu cầu của đề tài nghiên cứu nên đang tắt. Có thể bật lại trong Cài đặt, mục “${BETA_TITLE}”.`,
+          `It is not part of the research requirements, so it is switched off. You can turn it on in Settings under “${BETA_TITLE}”.`,
         )}
       </p>
       <div className="beta-gate-actions">

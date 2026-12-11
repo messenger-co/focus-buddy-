@@ -221,15 +221,21 @@
   display: grid;
   gap: 5px;
 }
-.f3-step-eyebrow {
+.f3-step-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 750;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--face) 10%, transparent);
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--face);
 }
-.f3-mission-deck:not(.is-locked) .f3-step-eyebrow {
+.f3-mission-deck:not(.is-locked) .f3-step-status {
+  background: rgba(230, 170, 60, 0.14);
   color: var(--gold-text, #8a5a0b);
 }
 .f3-mission-title-group h2 {

@@ -101,6 +101,8 @@ import {
   Box as BoxIcon,
   Megaphone,
   Presentation,
+  ShieldCheck,
+  Compass,
   Users,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
@@ -119,6 +121,7 @@ import {
   displayName,
   tr,
   english as inEnglish,
+  greeting,
   language,
   locale,
   switchLanguage,
@@ -291,6 +294,55 @@ function navEntriesFor(beta: BetaFlags): NavEntry[] {
       ? [{ id: "beta", icon: FlaskConical, label: "Tính năng beta", items: betaPages }]
       : []),
   ];
+}
+/** Footer link groups: every link is a page from the primary navigation. */
+const FOOTER_GROUPS: { title: string; pages: string[] }[] = [
+  { title: "Đề tài", pages: ["/gioi-thieu-du-an", "/nghien-cuu", "/hanh-trinh"] },
+  { title: "Giải pháp", pages: ["/tap-trung-vang", "/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"] },
+  { title: "Học cùng nhau", pages: ["/", "/thao-luan"] },
+];
+function SiteFooter() {
+  return (
+    <footer className="page-footer site-footer">
+      <div className="site-footer-top">
+        <div className="site-footer-brand">
+          <NavLink to="/" className="site-footer-mark" aria-label="Focus Buddy, về trang chính">
+            <span className="brand-mark" aria-hidden="true">
+              <Sprout size={18} />
+            </span>
+            <strong>Focus Buddy</strong>
+          </NavLink>
+          <p>
+            Ứng dụng của đề tài nghiên cứu Popcorn Brain ở học sinh THCS: bốn giải pháp của đề tài
+            trong một ứng dụng.
+          </p>
+        </div>
+        <nav className="site-footer-nav" aria-label="Liên kết cuối trang">
+          {FOOTER_GROUPS.map((group) => (
+            <div key={group.title} className="site-footer-group">
+              <p className="site-footer-title">{group.title}</p>
+              <ul>
+                {group.pages.map((to) => (
+                  <li key={to}>
+                    <NavLink to={to} end={to === "/"}>
+                      {navPage(to).label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+      <div className="site-footer-base">
+        <span>
+          <ShieldCheck size={14} aria-hidden="true" />
+          Ghi chép nghiên cứu chỉ lưu trên thiết bị này.
+        </span>
+        <span>Không cần hoàn hảo. Chỉ cần tiến bộ hơn một chút mỗi ngày.</span>
+      </div>
+    </footer>
+  );
 }
 const number = (n: number) => n.toLocaleString(locale);
 const today = () => vietnamDay();
@@ -1194,28 +1246,28 @@ function App() {
                 <Route
                   path="*"
                   element={
-                    <div className="empty-state">
-                      <Sprout size={40} />
-                      <h1>Về góc học tập của bạn nhé</h1>
+                    <div className="empty-state not-found">
+                      <Compass size={36} aria-hidden="true" />
+                      <h1>Không tìm thấy trang này</h1>
                       <p>
-                        Trang này chưa có. Những điều thú vị vẫn đang chờ bạn ở
-                        trang chính.
+                        Đường dẫn có thể đã đổi hoặc bị gõ nhầm. Chọn một trang trên thanh
+                        điều hướng, hoặc quay về trang chính.
                       </p>
-                      <NavLink className="button primary" to="/">
-                        Trở về
-                      </NavLink>
+                      <div className="button-row">
+                        <NavLink className="button primary" to="/">
+                          Về trang chính
+                        </NavLink>
+                        <NavLink className="button secondary" to="/gioi-thieu-du-an">
+                          Giới thiệu dự án
+                        </NavLink>
+                      </div>
                     </div>
                   }
                 />
               </Routes>
               </div>
             </Boundary>
-            <footer className="page-footer">
-              <Sprout size={14} aria-hidden="true" />
-              <span>
-                Không cần hoàn hảo. Chỉ cần tiến bộ hơn một chút mỗi ngày.
-              </span>
-            </footer>
+            <SiteFooter />
           </main>
         </div>
         <AnimatePresence>
@@ -1453,7 +1505,7 @@ function GamifiedHome({
   return (
     <>
       <PageTitle
-        title={`${inEnglish ? "Hello" : "Chào"} ${displayName(buddy.progress.profile.display_name)},`}
+        title={greeting(buddy.progress.profile.display_name)}
         description={timeCtx.subtitle}
       >
         <div className="date-chip">
@@ -2111,7 +2163,7 @@ function DailyHabitsCard({ buddy, busy }: { buddy: Buddy; busy: boolean }) {
                       setXpPop(null);
                     }}
                   >
-                    +{xpPop.amount} XP
+                    +{xpPop.amount} điểm
                   </span>
                   <span key={`b-${xpPop.seq}`} className="spark-burst" aria-hidden="true">
                     <i /><i /><i /><i /><i /><i />

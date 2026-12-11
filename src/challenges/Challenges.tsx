@@ -600,22 +600,17 @@ export default function Challenges({ openChat }: { openChat?: () => void } = {})
         />
       </div>
       <div className="golden-cards">
-        {CHALLENGES.map((item, index) => {
+        {CHALLENGES.map((item) => {
           const record = scores[item.id];
           return (
             <article className="golden-card" key={item.id}>
-              <div className="golden-card-top">
-                <span className="golden-index">
-                  {String(index + 1).padStart(2, "0")}
+              {record && (
+                <span className="golden-best-badge">
+                  <Award size={14} /> {record.best}/10 điểm
                 </span>
-                {record && (
-                  <span className="golden-best-badge">
-                    <Award size={14} /> {record.best}/10 điểm
-                  </span>
-                )}
-              </div>
-              <small>{item.topic}</small>
+              )}
               <h2>{item.title}</h2>
+              <small>{item.topic}</small>
               <p>{item.scenario}</p>
               <button
                 className="button primary"

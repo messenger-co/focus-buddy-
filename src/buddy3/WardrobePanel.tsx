@@ -84,7 +84,7 @@ export default function WardrobePanel({
               disabled={key === "hat" && v === "laurels" && xp < 100}
             >
               {n}
-              {key === "hat" && v === "laurels" && xp < 100 ? " · 100 XP" : ""}
+              {key === "hat" && v === "laurels" && xp < 100 ? " · cần 100 điểm" : ""}
             </option>
           ))}
         </select>
@@ -191,7 +191,7 @@ export default function WardrobePanel({
       <p className="wardrobe-earned">
         {xp < 100 ? <LockKeyhole size={14} /> : <Check size={14} />}{" "}
         {xp < 100
-          ? "Vòng nguyệt quế mở khi đạt thành tựu Ngôi sao đang lớn (100 XP)."
+          ? "Vòng nguyệt quế mở khi đạt thành tựu Ngôi sao đang lớn (100 điểm)."
           : "Bạn đã mở vòng nguyệt quế nhờ thành tựu Ngôi sao đang lớn."}
       </p>
       <details className="wardrobe-saves" open>

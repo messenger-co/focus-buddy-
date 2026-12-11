@@ -11,7 +11,7 @@ import {
   Timer,
 } from "lucide-react";
 import CampaignShowcase, { TopCampaignBanner } from "../foundation/CampaignShowcase";
-import { locale, tr } from "../foundation/language";
+import { greeting, locale, tr } from "../foundation/language";
 import GoldenHomeFeature from "../golden/GoldenHomeFeature";
 import HomeFindings from "./HomeFindings";
 import { readingStats } from "./analysis";
@@ -183,7 +183,7 @@ export default function ResearchHome({
     <>
       <div className="page-heading rh-intro">
         <div>
-                    <h1>{tr(`Chào ${name},`, `Hello ${name},`)}</h1>
+                    <h1>{greeting(name)}</h1>
           <p>
             {tr(
               "Focus Buddy là ứng dụng của đề tài nghiên cứu Popcorn Brain ở học sinh THCS: bốn giải pháp của đề tài trong một ứng dụng. Mọi ghi chép nghiên cứu chỉ lưu trên thiết bị này.",

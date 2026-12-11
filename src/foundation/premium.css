@@ -252,11 +252,11 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
-.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card) {
+.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card) {
   position: relative;
   isolation: isolate;
 }
-.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card)::after {
+.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card)::after {
   --fx-spot-a: 0;
   content: "";
   position: absolute;
@@ -271,18 +271,18 @@
   );
   transition: --fx-spot-a 320ms var(--ease-out-quint);
 }
-.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card).fx-spot::after {
+.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card).fx-spot::after {
   --fx-spot-a: 1;
 }
 /* Choosable cards lean toward the pointer and lift */
-.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card) {
+.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card, .golden-card) {
   transition:
     transform 420ms var(--ease-out-quint),
     box-shadow 300ms var(--ease-out-quint),
     border-color 200ms var(--ease-out-quint),
     translate 300ms var(--ease-out-quint);
 }
-.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card).fx-tilt {
+.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card, .golden-card).fx-tilt {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition-duration: 120ms, 300ms, 200ms, 300ms;
   box-shadow: var(--shadow-lift);
@@ -367,22 +367,158 @@
   }
 }
 
-/* ---------- Footer ---------- */
-.app .page-footer {
-  position: relative;
-  margin-top: 56px;
-  padding-top: 22px;
+/* ---------- Footer: brand, real page links, the data promise ---------- */
+.app .page-footer.site-footer {
+  display: grid;
+  gap: 28px;
+  margin-top: 72px;
+  padding: 36px 0 8px;
   border-top: 0;
+  font-size: var(--fs-sm);
+  color: var(--subtext);
 }
-.app .page-footer::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--study-line) 20%, var(--study-line) 80%, transparent);
+.app .site-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
+  gap: 40px;
 }
-.app .page-footer svg {
-  color: var(--gold);
+.app .site-footer-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+.app .site-footer-mark .brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: radial-gradient(circle at 30% 25%, rgba(230, 170, 60, 0.22), transparent 70%);
+  color: var(--gold-text);
+}
+.app .site-footer-mark strong {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.app .site-footer-brand p {
+  max-width: 38ch;
+  margin: 10px 0 0;
+  line-height: 1.6;
+}
+.app .site-footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.app .site-footer-title {
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text);
+}
+.app .site-footer-group ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .site-footer-group a {
+  color: var(--subtext);
+  text-decoration: none;
+  transition: color 160ms var(--ease-out-quint);
+}
+.app .site-footer-group a:hover,
+.app .site-footer-group a.active {
+  color: var(--study-accent);
+}
+.app .site-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--study-line);
+  font-size: var(--fs-xs);
+}
+.app .site-footer-base span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app .site-footer-base svg {
+  color: var(--study-accent);
+}
+@media (max-width: 760px) {
+  .app .site-footer-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .app .site-footer-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Empty, gated and missing pages hold the screen ---------- */
+.app :is(.empty-state.not-found, .empty-state.beta-gate) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 14px;
+  min-height: min(56vh, 520px);
+  text-align: center;
+}
+.app :is(.empty-state.not-found, .empty-state.beta-gate) > svg {
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--study-accent) 9%, var(--panel));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--study-accent) 18%, transparent);
+  color: var(--study-accent);
+}
+.app :is(.empty-state.not-found, .empty-state.beta-gate) h1 {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.02em;
+}
+.app :is(.empty-state.not-found, .empty-state.beta-gate) p {
+  max-width: 52ch;
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.65;
+}
+.app .empty-state.not-found .button-row {
+  justify-content: center;
+  margin-top: 6px;
+}
+
+/* ---------- Challenge cards: title first, topic as quiet tags ---------- */
+.app .golden-card {
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+}
+.app .golden-card:hover {
+  box-shadow: var(--shadow-lift);
+}
+.app .golden-card h2 {
+  margin: 0;
+  line-height: 1.3;
+}
+.app .golden-card small {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--subtext);
+}
+.app .golden-best-badge {
+  align-self: flex-start;
+}
+.app .golden-card .button {
+  margin-top: 4px;
 }
 
 /* ---------- Loading ---------- */

@@ -12,8 +12,8 @@ import { useEffect } from "react";
  * motion, or when the app's motion setting is off or minimal.
  */
 
-const SPOT = ".card, .rec-card, .f3-mission-card, .campaign-story-card";
-const TILT = ".f3-mission-card, .rec-card, .game-card, .campaign-story-card";
+const SPOT = ".card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card";
+const TILT = ".f3-mission-card, .rec-card, .game-card, .campaign-story-card, .golden-card";
 const MAGNET = ".button.primary, .masthead-ai-btn";
 /** Largest tilt in degrees and magnetic pull in pixels. */
 const TILT_MAX = 3.5;
