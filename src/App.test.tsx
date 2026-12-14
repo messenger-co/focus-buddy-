@@ -152,8 +152,9 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Trò chuyện cùng bạn" }));
     const dialog = screen.getByRole("dialog", { name: /Cứu trợ tập trung/ });
+    // The chat code loads on demand, so wait for it before checking its controls.
+    expect(await within(dialog).findByText("Lập kế hoạch học")).toBeTruthy();
     expect(within(dialog).queryByRole("combobox")).toBeNull();
-    expect(within(dialog).getByText("Lập kế hoạch học")).toBeTruthy();
     fireEvent.change(
       within(dialog).getByRole("textbox", { name: "Tin nhắn cho bạn đồng hành" }),
       { target: { value: "Mình hơi mệt" } },
@@ -311,8 +312,9 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     vi.setSystemTime(start);
     enableBeta();
     let app = mount("/tap-trung");
+    // The focus page loads on demand.
     fireEvent.click(
-      screen.getByRole("button", { name: "Bắt đầu phiên tập trung" }),
+      await screen.findByRole("button", { name: "Bắt đầu phiên tập trung" }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
     await screen.findByRole("img", { name: "Cáo Mây cùng bạn tập trung" });

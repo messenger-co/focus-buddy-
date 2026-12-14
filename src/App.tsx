@@ -65,7 +65,6 @@ import {
   selectedPlan,
   useFocusSettings,
 } from "./focus3/settings";
-import FocusPage from "./focus3/FocusPage";
 import { playChime } from "./focus3/useAmbience";
 import { notifyTimeUp } from "./focus3/alerts";
 import {
@@ -84,7 +83,6 @@ import {
   type FocusPlan,
 } from "./focus3/model";
 import { useBuddy, vietnamDay } from "./state";
-import Assistant from "./ai3/Assistant";
 import {
   COMPANIONS,
   DAILY_HABITS,
@@ -136,6 +134,10 @@ import "./cloudHealth.css";
 import { BETA_FEATURES, useBeta, type BetaFlags } from "./foundation/beta";
 import { BetaGate, BetaSettings } from "./foundation/BetaControls";
 import ResearchHome from "./research/ResearchHome";
+// Kept out of the first download: the chat and the focus timer load on demand,
+// so phones open faster.
+const Assistant = lazy(() => import("./ai3/Assistant"));
+const FocusPage = lazy(() => import("./focus3/FocusPage"));
 const FloatingBuddy = lazy(() => import("./buddy2/FloatingBuddy"));
 const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
@@ -978,6 +980,7 @@ function App() {
                   path="/tap-trung"
                   element={
                     <BetaGate id="focusTimer" openSettings={openSettings}>
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở đồng hồ tập trung…</p>}>
                     <FocusPage
                       buddy={buddy}
                       now={now}
@@ -996,6 +999,7 @@ function App() {
                         )
                       }
                     />
+                    </Suspense>
                     </BetaGate>
                   }
                 />
@@ -1093,6 +1097,7 @@ function App() {
                   path="/tap-trung-vang"
                   element={
                     // "20 phút tập trung vàng": mission-first full-screen countdown timer, set to 20 minutes.
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở 20 phút tập trung vàng…</p>}>
                     <FocusPage
                       title="20 phút tập trung vàng"
                       autoFullscreen
@@ -1121,6 +1126,7 @@ function App() {
                         )
                       }
                     />
+                    </Suspense>
                   }
                 />
                 <Route
@@ -2891,16 +2897,18 @@ function ChatModal({
       close={close}
       wide
     >
-      <Assistant
-        configured={buddy.apiConfigured}
-        profile={buddy.progress.profile}
-        plannerOnly={plannerOnly}
-        currentPath={location.pathname}
-        onNavigate={(route) => {
-          close();
-          navigate(route);
-        }}
-      />
+      <Suspense fallback={<p className="route-loading" role="status">Đang mở trò chuyện…</p>}>
+        <Assistant
+          configured={buddy.apiConfigured}
+          profile={buddy.progress.profile}
+          plannerOnly={plannerOnly}
+          currentPath={location.pathname}
+          onNavigate={(route) => {
+            close();
+            navigate(route);
+          }}
+        />
+      </Suspense>
     </Modal>
   );
 }
