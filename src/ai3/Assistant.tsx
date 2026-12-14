@@ -885,7 +885,7 @@ export default function Assistant({
       <div className="ai-footer">
         <small>
           {live
-            ? "Hãy đối chiếu những kiến thức quan trọng."
+            ? "Không nhập họ tên, số điện thoại, địa chỉ hay thông tin riêng tư. Phản hồi AI có thể chưa đúng: hãy đối chiếu những kiến thức quan trọng."
             : "Gợi ý mẫu hoạt động ngay trên thiết bị."}
         </small>
         {!!turns.length && !clear && (

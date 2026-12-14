@@ -699,6 +699,35 @@
   font-weight: 600;
   color: var(--text);
 }
+/* Solution 3: the report's semi-automatic process. A real sequence, so numbered. */
+.pj-sol-process {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pj-step;
+}
+.pj-sol-process li {
+  counter-increment: pj-step;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: baseline;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.pj-sol-process li::before {
+  content: counter(pj-step);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-text);
+}
+.pj-solution-main > .pj-sol-note {
+  font-size: 14px;
+}
 .pj-solution-link {
   display: inline-flex;
   align-items: center;

@@ -185,8 +185,18 @@ function solutions() {
     {
       no: 3,
       icon: Timer,
-      title: "“20 phút tập trung vàng” cùng Chatbot AI “Cứu trợ tập trung”",
-      about: "Chatbot do nhóm trực tiếp lập trình, tích hợp Groq API, dựa trên Bộ chỉ số Popcorn Brain và Nhật ký “Dấu chân số” để gợi ý nhiệm vụ phù hợp từng học sinh. Học sinh làm các phiên 20 phút với nhiệm vụ đọc hiểu, quan sát, ghi nhớ, tư duy và học tập; Chatbot hỗ trợ chọn nhiệm vụ, đặt giờ, kiểm tra kết quả và phản hồi sau mỗi phiên.",
+      title: "“20 phút tập trung vàng”: ứng dụng web Focus Buddy tích hợp Groq API",
+      about: "Nhóm thiết kế ứng dụng web Focus Buddy tích hợp dịch vụ suy luận ngôn ngữ Groq API (ứng dụng công nghệ AI có sẵn, không tự huấn luyện mô hình AI) nhằm tổ chức các phiên rèn luyện 20 phút phù hợp khoảng chú ý của học sinh THCS. Khác với đồng hồ Pomodoro thông thường hay chatbot mở phổ thông, Focus Buddy đóng gói ngân hàng nhiệm vụ THCS, bộ hẹn giờ 20 phút, ghi nhận kết quả phiên và trợ lý chatbot “Cứu trợ tập trung” theo quy trình bán tự động:",
+      // Section 3.3 of the report, in its order.
+      process: [
+        "Tự đánh giá khả năng tập trung.",
+        "Xác định nhu cầu rèn luyện (từ Thang đo 05 tiêu chí và Nhật ký giấy).",
+        "Lựa chọn hoặc nhập nhiệm vụ.",
+        "AI hỗ trợ chia nhỏ nhiệm vụ qua System Prompt giới hạn phạm vi tư vấn phương pháp học tập phù hợp THCS.",
+        "Thực hiện phiên tập trung 20 phút (đặt thiết bị ngoài tầm nhìn).",
+        "Phản hồi sau phiên.",
+      ],
+      note: "Ứng dụng dùng mã ẩn danh, không yêu cầu thông tin cá nhân. Giáo viên hướng dẫn học sinh không nhập dữ liệu riêng tư vào khung chat và lưu ý giới hạn của phản hồi AI.",
       results: [
         `${int(328)}/360 học sinh kích hoạt và sử dụng (${pct(91.1, 1)}); ${int(7644)} phiên 20 phút, trung bình ${fmt(3.3, 1)} phiên mỗi em mỗi tuần.`,
         `${int(6543)} phiên hoàn thành trọn vẹn (${pct(85.6, 1)}); tỷ lệ sao nhãng giảm từ ${pct(27.8, 1)} (tuần 1) xuống ${pct(5.6, 1)} (tuần 7).`,
@@ -194,7 +204,7 @@ function solutions() {
         `${pct(89.3, 1)} (293/328) học sinh thấy Chatbot hữu ích trong việc chia nhỏ nhiệm vụ.`,
       ],
       source: "Nguồn: Bảng 2 của báo cáo, theo nhật ký phiên trên nền tảng Coze.",
-      inApp: "Trong ứng dụng: nhận nhiệm vụ, phiên 20 phút, tự đánh giá và phản hồi của Chatbot.",
+      inApp: "Trong ứng dụng: tự đánh giá 5 tiêu chí, chọn hoặc tự đặt nhiệm vụ, “Cứu trợ tập trung” chia nhỏ nhiệm vụ, phiên 20 phút và phản hồi sau phiên.",
       to: "/tap-trung-vang",
       action: "Bắt đầu 20 phút",
     },
@@ -439,6 +449,14 @@ export default function ProjectPage() {
                         {s.title}
                       </h3>
                       <p>{s.about}</p>
+                      {s.process && (
+                        <ol className="pj-sol-process" aria-label="Quy trình bán tự động">
+                          {s.process.map((step) => (
+                            <li key={step}>{step}</li>
+                          ))}
+                        </ol>
+                      )}
+                      {s.note && <p className="pj-sol-note">{s.note}</p>}
                       <p className="pj-in-app">{s.inApp}</p>
                       <Link className="pj-solution-link" to={s.to} aria-describedby={`pj-solution-${s.no}`}>
                         {s.action}
