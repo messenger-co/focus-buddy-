@@ -312,11 +312,14 @@ async function moderateViaExpressApi(
 export function useDiscordDiscussion() {
   const [channels] = useState<DiscordChannel[]>(DISCORD_CHANNELS);
   const [activeChannelId, setActiveChannelId] = useState<string>("tu-hoc");
+  // Messages saved on this device, so a refresh does not empty the room even
+  // when no other student is online to send the history back.
+  const [savedStore] = useState(readFallbackMessages);
   const [messages, setMessages] = useState<DiscordMessage[]>(
-    () => createInitialMessages()["tu-hoc"],
+    () => savedStore["tu-hoc"] || [],
   );
   const [channelCounts, setChannelCounts] = useState<Record<string, number>>(
-    () => computeCounts(createInitialMessages()),
+    () => computeCounts(savedStore),
   );
   const [initialProfileState] = useState(readInitialProfileState);
   const [profile, setProfile] = useState<StudentProfile>(
@@ -371,9 +374,11 @@ export function useDiscordDiscussion() {
   const clientIdRef = useRef(clientId);
   const moderationStatusRef = useRef(moderationStatus);
   const moderationLogRef = useRef(moderationLog);
-  const storeRef = useRef<Record<string, DiscordMessage[]>>(
-    createInitialMessages(),
-  );
+  const storeRef = useRef<Record<string, DiscordMessage[]>>(savedStore);
+  // Every store update also sets messages or counts; save after each one.
+  useEffect(() => {
+    saveFallbackMessages(storeRef.current);
+  }, [messages, channelCounts]);
   const bcRef = useRef<BroadcastChannel | null>(null);
   const lastTypingSentRef = useRef<number>(0);
   const typingTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
