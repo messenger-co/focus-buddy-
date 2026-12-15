@@ -25,6 +25,7 @@ import {
   sanitizePeerMessage,
   saveMutedAuthors,
 } from "./peerSafety";
+import { deleteCloudMessage, loadCloudHistory, saveCloudMessage } from "./cloudHistory";
 
 const PROFILE_STORAGE_KEY = "focus-buddy-discord-profile-v1";
 const FALLBACK_STORAGE_KEY = "focus-buddy-discord-messages-v1";
@@ -1225,6 +1226,20 @@ export function useDiscordDiscussion() {
             /* non-fatal hydration miss */
           }
         }
+        // Saved history, so the room is not empty when nobody else is online.
+        void loadCloudHistory().then((history) => {
+          if (disposed || !history) return;
+          const nextStore = { ...storeRef.current };
+          for (const [channelId, incoming] of Object.entries(history)) {
+            const visible = incoming.filter((m) => !mutedRef.current.has(m.authorId));
+            if (visible.length > 0) {
+              nextStore[channelId] = mergeMessageList(nextStore[channelId] || [], visible);
+            }
+          }
+          storeRef.current = nextStore;
+          setChannelCounts(computeCounts(nextStore));
+          setMessages(nextStore[activeChannelRef.current] || []);
+        });
         connectSupabaseRealtime(expressHealth?.apiBase ?? null);
         return;
       }
@@ -1617,6 +1632,7 @@ export function useDiscordDiscussion() {
             event: "message:created",
             payload: { channelId, message: msg },
           });
+          void saveCloudMessage(msg);
           // Also persist to co-located Express memory if present (for refresh hydration)
           if (expressApiBaseRef.current) {
             void fetch(`${expressApiBaseRef.current}/discussion/messages`, {
@@ -1794,6 +1810,7 @@ export function useDiscordDiscussion() {
           event: "message:deleted",
           payload: { channelId, messageId, authorId: clientIdRef.current },
         });
+        void deleteCloudMessage(messageId);
       } else if (isLocal) {
         bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
       }
