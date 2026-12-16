@@ -5,6 +5,21 @@ import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { useWardrobe, bodies } from "../buddy3/wardrobe";
 import { Garment, Headwear, Finishing, StudyDeskItem, Glints, type BuddyActivity } from "../buddy3/Layers";
 import "../buddy3/character.css";
+import {
+  BOT_BADGE,
+  BOT_BULB,
+  BOT_BULB_LINES,
+  BOT_BULB_PATH,
+  BOT_FOOT,
+  BOT_HAND,
+  BOT_HEAD_PATH,
+  BOT_LED,
+  BOT_TRIM,
+  BOT_VISOR_BOTTOM,
+  BOT_VISOR_GLOSS_PATH,
+  BOT_VISOR_PATH,
+  BOT_VISOR_TOP,
+} from "../buddy3/botArt";
 
 const trackMotion=(notify:()=>void)=>{window.addEventListener("focus-buddy-appearance",notify);return ()=>window.removeEventListener("focus-buddy-appearance",notify);};
 export interface CompanionProps {
@@ -32,6 +47,7 @@ const accents = {
 };
 
 const names = {
+  bot: "Focus Buddy",
   fox: "Cáo Mây",
   owl: "Cú Mơ",
   cat: "Mèo Mít",
@@ -72,6 +88,7 @@ export default function Companion({
   const hasBody=look.body!=="original";
   const accent = accents[color];
   const bodyColors = bodies[look.body].shades ?? {
+    bot: ["#FFFFFF", "#D3DCE6"],
     fox: ["#f7c48b", "#cb8455"],
     owl: ["#C9B69B", "#A99072"],
     cat: ["#DACFC3", "#BCAE9E"],
@@ -85,6 +102,109 @@ export default function Companion({
   const blushId = `companion-blush-${uid}`;
   const scarfId = `companion-scarf-${uid}`;
   const titleId = `companion-title-${uid}`;
+  const visorId = `companion-visor-${uid}`;
+  const isBot = kind === "bot";
+
+  // The robot's face lives on its dark visor: glowing LED eyes, brows and smile
+  // in place of the animals' ink, with the same expressions and blink.
+  const renderBotFace = () => {
+    const eyeY = 139;
+    const eyeX = 29;
+    const large = face === "surprised" || face === "excited" || face === "celebrating";
+    return (
+      <g>
+        {[-1, 1].map((k) => (
+          <ellipse
+            key={k}
+            cx={160 + k * (eyeX + 12)}
+            cy={eyeY + 19}
+            rx="13"
+            ry="7.5"
+            fill={`url(#${blushId})`}
+            opacity=".7"
+          />
+        ))}
+        {eyesClosed ? (
+          <g fill="none" stroke={BOT_LED} strokeWidth="4" strokeLinecap="round">
+            {[-1, 1].map((k) => (
+              <path key={k} d={`M${150 + k * eyeX} ${eyeY + 1}q10 ${face === "happy" ? -12 : 10} 20 0`} />
+            ))}
+          </g>
+        ) : (
+          <g className="buddy-eyes">
+            {[-1, 1].map((k) => {
+              const x = 160 + k * eyeX + (face === "curious" ? 3 : 0);
+              const y = eyeY + (face === "studying" ? 4 : 0) + (face === "curious" && k === 1 ? -2 : 0);
+              if (k === 1 && waving)
+                return (
+                  <path
+                    key={k}
+                    d={`M${x - 9} ${y + 1}q9-10 18 0`}
+                    fill="none"
+                    stroke={BOT_LED}
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                  />
+                );
+              return (
+                <g key={k} className="buddy-eye" transform={`translate(${x} ${y})`}>
+                  <g className="buddy-eye-open">
+                    <ellipse rx={large ? 13.5 : 11.5} ry={large ? 15.5 : 13} fill={BOT_LED} opacity=".22" />
+                    <ellipse rx={large ? 10 : 8} ry={large ? 12 : 10} fill={BOT_LED} />
+                    {look.eyes === "button" ? (
+                      <path d="m-4 -4 8 8m-8 0 8-8" stroke={BOT_VISOR_BOTTOM} strokeWidth="1.8" />
+                    ) : look.eyes === "star" || face === "excited" || face === "celebrating" ? (
+                      <path d="m-2 -10 2 4 4 1-4 2-1 4-2-4-4-2 4-1Z" fill="#ffffff" />
+                    ) : (
+                      <ellipse cx="-2.5" cy="-4" rx="2.8" ry="2.3" fill="#ffffff" opacity=".9" />
+                    )}
+                  </g>
+                  {animate && (
+                    <path
+                      className="buddy-eye-lid"
+                      d={large ? "M-10.5 2Q0 7 10.5 2" : "M-9 2Q0 6.5 9 2"}
+                      fill="none"
+                      stroke={BOT_LED}
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                    />
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        )}
+        {(face === "surprised" || face === "curious") && (
+          <path
+            d={`M${151 - eyeX} ${eyeY - 17}q8-7 15-3m${2 * eyeX - 14} -2q8-7 15-2`}
+            stroke={BOT_LED}
+            strokeWidth="2.6"
+            fill="none"
+            strokeLinecap="round"
+          />
+        )}
+        {face === "surprised" || face === "excited" ? (
+          <ellipse
+            cx="160"
+            cy={eyeY + 26}
+            rx="5.5"
+            ry={face === "surprised" ? 7 : 4}
+            fill={BOT_VISOR_BOTTOM}
+            stroke={BOT_LED}
+            strokeWidth="2.4"
+          />
+        ) : (
+          <path
+            d={`M149 ${eyeY + 23}Q160 ${eyeY + 32} 171 ${eyeY + 23}`}
+            fill="none"
+            stroke={BOT_LED}
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        )}
+      </g>
+    );
+  };
 
   const renderFace = ({
     eyeY = 139,
@@ -217,6 +337,12 @@ export default function Companion({
           <stop stopColor={accent.light} />
           <stop offset="1" stopColor={accent.dark} />
         </linearGradient>
+        {isBot && (
+          <linearGradient id={visorId} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor={BOT_VISOR_TOP} />
+            <stop offset="1" stopColor={BOT_VISOR_BOTTOM} />
+          </linearGradient>
+        )}
       </defs>
       {!sprite && (
         <>
@@ -278,6 +404,41 @@ export default function Companion({
         }}
         style={{ originX: 0.5, originY: 0.85 }}
       >
+        {isBot && (
+          <>
+            <ellipse
+              cx="160"
+              cy="213"
+              rx="50"
+              ry="48"
+              fill={`url(#${bodyId})`}
+              stroke={BOT_TRIM}
+              strokeWidth="1.5"
+            />
+            <circle cx="160" cy="219" r="19" fill={BOT_BADGE} stroke={BOT_TRIM} strokeWidth="2" />
+            <path d={BOT_BULB_PATH} fill={BOT_BULB} />
+            <path d={BOT_BULB_LINES} stroke={BOT_BULB} strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M160 84V61" stroke={BOT_TRIM} strokeWidth="4.5" strokeLinecap="round" />
+            <circle cx="160" cy="55" r="9.5" fill={BOT_LED} opacity=".25" />
+            <circle cx="160" cy="55" r="6.2" fill={BOT_LED} />
+            <circle cx="157.8" cy="52.8" r="1.9" fill="#ffffff" opacity=".85" />
+            <rect x="80" y="116" width="16" height="44" rx="8" fill={accent.dark} />
+            <rect x="84" y="124" width="5" height="26" rx="2.5" fill={accent.light} opacity=".8" />
+            <rect x="224" y="116" width="16" height="44" rx="8" fill={accent.dark} />
+            <rect x="231" y="124" width="5" height="26" rx="2.5" fill={accent.light} opacity=".8" />
+            <path d={BOT_HEAD_PATH} fill={`url(#${bodyId})`} stroke={BOT_TRIM} strokeWidth="1.5" />
+            <path d={BOT_VISOR_PATH} fill={`url(#${visorId})`} />
+            <path
+              d={BOT_VISOR_GLOSS_PATH}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              opacity=".28"
+            />
+            {renderBotFace()}
+          </>
+        )}
         {kind === "fox" && (
           <>
             <g className="plush-tail">
@@ -767,6 +928,11 @@ export default function Companion({
         </g>}
         <Headwear look={look}/>
         </g>
+        {isBot ? (
+          // Neck collar where the helmet meets the shell; the robot wears no scarf.
+          <path d="M134 186Q160 196 186 186L186 194Q160 205 134 194Z" fill={BOT_TRIM} />
+        ) : (
+        <>
         <path
           d="M130 183 Q160 193 190 183 L190 196 Q160 208 130 196Z"
           fill={`url(#${scarfId})`}
@@ -783,6 +949,8 @@ export default function Companion({
             strokeLinecap="round"
           />
         </g>
+        </>
+        )}
         <ellipse
           className={sprite ? "sprite-foot-left" : "buddy-foot-left"}
           cx="134"
@@ -790,7 +958,7 @@ export default function Companion({
           rx="18"
           ry="11"
           fill={
-            kind === "owl" || kind === "penguin" ? "#DFA46F" : bodyColors[1]
+            kind === "owl" || kind === "penguin" ? "#DFA46F" : isBot && !hasBody ? BOT_FOOT : bodyColors[1]
           }
         />
         <ellipse
@@ -800,9 +968,11 @@ export default function Companion({
           rx="18"
           ry="11"
           fill={
-            kind === "owl" || kind === "penguin" ? "#DFA46F" : bodyColors[1]
+            kind === "owl" || kind === "penguin" ? "#DFA46F" : isBot && !hasBody ? BOT_FOOT : bodyColors[1]
           }
         />
+        {!isBot && (
+        <>
         <g transform="translate(178 195) rotate(-12)">
           <circle r="7" fill="#a7804f" />
           <circle cy="-1" r="5.5" fill="#f4d399" />
@@ -819,6 +989,8 @@ export default function Companion({
           strokeWidth="1.7"
           strokeDasharray="3 4"
         />
+        </>
+        )}
         {showAccessory && accessory === "satchel" && (
           <g stroke="#745640" strokeWidth="2.4" strokeLinejoin="round">
             <path d="M127 187Q155 218 197 231" fill="none" strokeWidth="7" />
@@ -855,7 +1027,7 @@ export default function Companion({
             <path
               className="buddy-left-paw"
               d="M115 211 q-8 16 2 20 q11 4 14-11"
-              fill={`url(#${bodyId})`}
+              fill={isBot && !hasBody ? BOT_HAND : `url(#${bodyId})`}
             />
             <path
               className="waving-paw"
@@ -864,7 +1036,7 @@ export default function Companion({
                   ? "M192 215Q204 186 216 191Q226 201 205 220Z"
                   : "M205 211 q8 16-2 20 q-11 4-14-11"
               }
-              fill={`url(#${bodyId})`}
+              fill={isBot && !hasBody ? BOT_HAND : `url(#${bodyId})`}
             />
           </>
         )}

@@ -58,6 +58,7 @@ import {
   demoReducer,
   DEMO_STORAGE_KEY,
   FOCUS_DURATION_MS,
+  MASCOT_STORAGE_KEY,
   readDemoProgress,
   vietnamDay,
   useBuddy,
@@ -287,6 +288,26 @@ describe("Tiến trình trên thiết bị và tùy chỉnh bạn nhỏ", () => 
     ).toThrow("24 ký tự");
   });
 
+  it("dùng robot Focus Buddy làm bạn đồng hành mặc định và chuyển cáo mặc định cũ sang robot một lần", () => {
+    expect(createDemoProgress().profile.companion).toBe("bot");
+
+    // Saved before the robot existed: "fox" was everyone's default.
+    const old = createDemoProgress();
+    old.profile.companion = "fox";
+    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(old));
+    expect(readDemoProgress().profile.companion).toBe("bot");
+
+    // A fox picked in Buddy Studio afterwards is saved with the marker and kept.
+    localStorage.setItem(MASCOT_STORAGE_KEY, "1");
+    expect(readDemoProgress().profile.companion).toBe("fox");
+
+    // Other animals were always deliberate choices.
+    old.profile.companion = "owl";
+    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(old));
+    localStorage.removeItem(MASCOT_STORAGE_KEY);
+    expect(readDemoProgress().profile.companion).toBe("owl");
+  });
+
   it("giữ tiến trình khi đăng nhập, làm bài, đăng xuất và đổi tài khoản; không gọi DB", async () => {
     const old = demoReducer(createDemoProgress(), {
       type: "exercise",
@@ -308,6 +329,8 @@ describe("Tiến trình trên thiết bị và tùy chỉnh bạn nhỏ", () => 
     expect(
       JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY)!).profile.total_xp,
     ).toBe(40);
+    // Saving marks the progress as already on the robot default.
+    expect(localStorage.getItem(MASCOT_STORAGE_KEY)).toBe("1");
     await act(async () => {
       await result.current.signOut();
     });

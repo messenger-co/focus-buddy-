@@ -79,7 +79,7 @@ import {
 import { PREVIEW_TEXT } from "../../supabase/functions/buddy-voice/voices.ts";
 import { toSpokenVietnamese } from "./voice/speechText";
 import { buddyVoice, type SpeakHandle } from "./voice/voicePlayer";
-import { useVoicePrefs, voiceForCharacter } from "./voice/voicePrefs";
+import { useVoicePrefs, voiceCharacter, voiceForCharacter } from "./voice/voicePrefs";
 import { VoiceSettings, type VoiceUiState } from "./voice/VoiceSettings";
 import "./buddy2.css";
 
@@ -744,7 +744,7 @@ export default function FloatingBuddy({
       const handle = buddyVoice.speak(
         {
           text: spoken,
-          character: kind,
+          character: voiceCharacter(kind),
           voiceId: voiceForCharacter(kind, voicePrefs),
           speed: voicePrefs.speed,
           purpose: options?.source ? "reply" : "line",
@@ -877,7 +877,7 @@ export default function FloatingBuddy({
       const handle = buddyVoice.speak(
         {
           text: PREVIEW_TEXT,
-          character: kind,
+          character: voiceCharacter(kind),
           voiceId,
           speed: voicePrefsRef.current.speed,
           purpose: "preview",

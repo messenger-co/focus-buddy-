@@ -1,5 +1,6 @@
 import {paletteLibrary,palette,type ThemeId} from "./foundation/themes";
 export type CompanionKind =
+  | "bot"
   | "fox"
   | "owl"
   | "cat"
@@ -40,6 +41,13 @@ export const COMPANIONS: {
   name: string;
   description: string;
 }[] = [
+  {
+    // The project's own mascot, the "Focus Buddy Bot" from the campaign
+    // posters: it keeps the 20-minute rhythm and the screen-free routine.
+    id: "bot",
+    name: "Focus Buddy",
+    description: "Robot giữ nhịp 20 phút tập trung, nhắc bạn tắt thông báo và học trên giấy.",
+  },
   {
     id: "fox",
     name: "Cáo Mây",

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Play, RotateCcw, Square, Volume2 } from "lucide-react";
-import { findVoice, isCharacterId } from "../../../supabase/functions/buddy-voice/voices.ts";
+import { findVoice } from "../../../supabase/functions/buddy-voice/voices.ts";
 import { cachedVoiceCatalog, loadVoiceCatalog, type VoiceCatalogStatus } from "./voiceCatalog";
-import { resetVoiceChoice, useVoicePrefs, voiceForCharacter, writeVoicePrefs } from "./voicePrefs";
+import { resetVoiceChoice, useVoicePrefs, voiceCharacter, voiceForCharacter, writeVoicePrefs } from "./voicePrefs";
 
 /** What Buddy's AI voice is doing, shown in the panel and on Buddy's root element. */
 export type VoiceUiState = "off" | "idle" | "preparing" | "speaking" | "unavailable";
@@ -105,14 +105,16 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
             <span>Tự động chọn giọng</span>
           </label>
 
-          {!prefs.autoVoice && isCharacterId(character) && (
+          {!prefs.autoVoice && (
             <div className="b2-setting-row">
               <label htmlFor="b2-voice-pick">Chọn giọng</label>
               <select
                 id="b2-voice-pick"
                 value={voiceId}
                 onChange={(e) =>
-                  writeVoicePrefs({ manualVoices: { ...prefs.manualVoices, [character]: e.target.value } })
+                  writeVoicePrefs({
+                    manualVoices: { ...prefs.manualVoices, [voiceCharacter(character)]: e.target.value },
+                  })
                 }
               >
                 {(["female", "male"] as const).map((gender) => (

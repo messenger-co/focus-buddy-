@@ -18,6 +18,7 @@ import {
   cleanVoicePrefs,
   readVoicePrefs,
   resetVoiceChoice,
+  voiceCharacter,
   voiceForCharacter,
   writeVoicePrefs,
 } from "./voicePrefs";
@@ -85,7 +86,8 @@ describe("voice settings", () => {
   });
 
   it("give every character its own recommended voice unless one was picked by hand", () => {
-    const ids = COMPANIONS.map((c) => c.id);
+    // The Focus Buddy robot has no voice character of its own; see the next test.
+    const ids = COMPANIONS.map((c) => c.id).filter((id) => id !== "bot");
     expect(new Set(ids)).toEqual(new Set(Object.keys(CHARACTER_VOICES)));
     const defaults = ids.map((id) => voiceForCharacter(id, DEFAULT_VOICE_PREFS));
     expect(new Set(defaults).size).toBe(ids.length);
@@ -97,6 +99,16 @@ describe("voice settings", () => {
     resetVoiceChoice("cat");
     expect(readVoicePrefs().autoVoice).toBe(true);
     expect(voiceForCharacter("cat", readVoicePrefs())).toBe(CHARACTER_VOICES.cat);
+  });
+
+  it("let the Focus Buddy robot speak in the fox's voice slot, which buddy-voice accepts", () => {
+    expect(voiceCharacter("bot")).toBe("fox");
+    expect(voiceCharacter("owl")).toBe("owl");
+    expect(voiceForCharacter("bot", DEFAULT_VOICE_PREFS)).toBe(CHARACTER_VOICES.fox);
+    writeVoicePrefs({ autoVoice: false, manualVoices: { fox: "lan-huong" } });
+    expect(voiceForCharacter("bot", readVoicePrefs())).toBe("lan-huong");
+    resetVoiceChoice("bot");
+    expect(voiceForCharacter("bot", readVoicePrefs())).toBe(CHARACTER_VOICES.fox);
   });
 });
 

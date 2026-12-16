@@ -90,9 +90,19 @@ export function writeVoicePrefs(patch: Partial<VoicePrefs>): VoicePrefs {
   return next;
 }
 
+/**
+ * The voice character a companion speaks as. The Focus Buddy robot ("bot") is
+ * not one of the eight voice characters the buddy-voice function accepts, so it
+ * uses the voice slot of the fox, the default companion before it: same
+ * recommended voice and same saved manual choice.
+ */
+export function voiceCharacter(character: string): BuddyCharacterId {
+  return isCharacterId(character) ? character : "fox";
+}
+
 /** The voice a character speaks with: its manual choice, or the recommended one. */
 export function voiceForCharacter(character: string, prefs: VoicePrefs): string {
-  const id: BuddyCharacterId = isCharacterId(character) ? character : "fox";
+  const id = voiceCharacter(character);
   const manual = prefs.autoVoice ? undefined : prefs.manualVoices[id];
   return manual && findVoice(manual) ? manual : CHARACTER_VOICES[id];
 }
@@ -101,7 +111,7 @@ export function voiceForCharacter(character: string, prefs: VoicePrefs): string 
 export function resetVoiceChoice(character: string): VoicePrefs {
   const prefs = readVoicePrefs();
   const manualVoices = { ...prefs.manualVoices };
-  if (isCharacterId(character)) delete manualVoices[character];
+  delete manualVoices[voiceCharacter(character)];
   return writeVoicePrefs({ autoVoice: true, manualVoices, speed: VOICE_SPEED.default });
 }
 

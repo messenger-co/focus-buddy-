@@ -36,6 +36,13 @@ import {
 } from "./focus3/model";
 
 export const DEMO_STORAGE_KEY = "focus-buddy-demo-v2";
+/**
+ * Set once saved progress already uses the Focus Buddy robot as the default
+ * companion. Before it, "fox" was the default every profile started with, so a
+ * stored "fox" without this marker is that old default and becomes "bot"; a fox
+ * picked in Buddy Studio afterwards is saved with the marker and stays a fox.
+ */
+export const MASCOT_STORAGE_KEY = "focus-buddy-mascot-v1";
 export const FOCUS_DURATION_MS = 20 * 60 * 1000;
 export type Profile = {
   display_name: string;
@@ -214,7 +221,7 @@ export function createDemoProgress(): Progress {
   return derived({
     profile: {
       display_name: "Học sinh",
-      companion: "fox",
+      companion: "bot",
       color: "mint",
       buddy_name: "",
       accessory: "none",
@@ -256,7 +263,8 @@ function sanitizeHabitMap(raw: unknown): Record<string, string[]> {
 
 export function readDemoProgress(storage?: Pick<Storage, "getItem">): Progress {
   try {
-    const stored = (storage || localStorage).getItem(DEMO_STORAGE_KEY);
+    const store = storage || localStorage;
+    const stored = store.getItem(DEMO_STORAGE_KEY);
     if (!stored) return createDemoProgress();
     const data = JSON.parse(stored) as Progress;
     if (
@@ -282,7 +290,10 @@ export function readDemoProgress(storage?: Pick<Storage, "getItem">): Progress {
         profile.display_name.trim() === "Mầm Nhỏ" || !profile.display_name.trim()
           ? "Học sinh"
           : profile.display_name,
-      companion: profile.companion,
+      companion:
+        profile.companion === "fox" && store.getItem(MASCOT_STORAGE_KEY) !== "1"
+          ? "bot"
+          : profile.companion,
       color: profile.color,
       total_xp: Math.floor(profile.total_xp),
       level: Math.floor(profile.total_xp / 100) + 1,
@@ -677,6 +688,7 @@ export function useBuddy() {
           const { progress: next, result } = demoReducer(current, action);
           try {
             localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(next));
+            localStorage.setItem(MASCOT_STORAGE_KEY, "1");
             localOnly.current = false;
           } catch {
             localOnly.current = true;

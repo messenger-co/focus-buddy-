@@ -172,7 +172,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     expect(screen.getByText("Lưu trên thiết bị")).toBeTruthy();
     await screen.findByRole(
       "img",
-      { name: /Cáo Mây đang đồng hành/ },
+      { name: /Focus Buddy đang đồng hành/ },
       { timeout: 5000 },
     );
     fireEvent.click(screen.getByRole("button", { name: /Rất vui/ }));
@@ -317,7 +317,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       await screen.findByRole("button", { name: "Bắt đầu phiên tập trung" }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
-    await screen.findByRole("img", { name: "Cáo Mây cùng bạn tập trung" });
+    await screen.findByRole("img", { name: "Focus Buddy cùng bạn tập trung" });
     app.unmount();
     vi.setSystemTime(start + 5 * 60_000);
     app = mount("/tap-trung");
@@ -376,7 +376,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     expect(
       await screen.findByRole("heading", { name: "Tùy chỉnh bạn đồng hành" }),
     ).toBeTruthy();
-    await screen.findByRole("img", { name: "Cáo Mây đang đồng hành cùng bạn" });
+    await screen.findByRole("img", { name: "Focus Buddy đang đồng hành cùng bạn" });
     app.unmount();
     window.history.replaceState({}, "", "/");
   });

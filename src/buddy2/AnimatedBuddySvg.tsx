@@ -17,6 +17,21 @@ import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { useWardrobe, bodies } from "../buddy3/wardrobe";
 import { Garment, Headwear, Finishing, Glints } from "../buddy3/Layers";
 import {
+  BOT_BADGE,
+  BOT_BULB,
+  BOT_BULB_LINES,
+  BOT_BULB_PATH,
+  BOT_FOOT,
+  BOT_HAND,
+  BOT_HEAD_PATH,
+  BOT_LED,
+  BOT_TRIM,
+  BOT_VISOR_BOTTOM,
+  BOT_VISOR_GLOSS_PATH,
+  BOT_VISOR_PATH,
+  BOT_VISOR_TOP,
+} from "../buddy3/botArt";
+import {
   ANATOMY,
   resolveBuddyPose,
   resolveFace,
@@ -44,6 +59,7 @@ const ACCENTS: Record<
 };
 
 const SPECIES_SHADES: Record<CompanionKind, readonly [string, string]> = {
+  bot: ["#FFFFFF", "#D3DCE6"],
   fox: ["#f7c48b", "#cb8455"],
   owl: ["#C9B69B", "#A99072"],
   cat: ["#DACFC3", "#BCAE9E"],
@@ -55,6 +71,7 @@ const SPECIES_SHADES: Record<CompanionKind, readonly [string, string]> = {
 };
 
 const SPECIES_NAMES: Record<CompanionKind, string> = {
+  bot: "Focus Buddy",
   fox: "Cáo Mây",
   owl: "Cú Mơ",
   cat: "Mèo Mít",
@@ -66,6 +83,41 @@ const SPECIES_NAMES: Record<CompanionKind, string> = {
 };
 
 const INK = "#574447";
+
+/** Face line and fill colours: warm ink on fur, glowing LED strokes on the robot's visor. */
+interface FaceInk {
+  line: string;
+  soft: string;
+  open: string;
+  edge: string;
+  tongue: string;
+  gasp: string;
+  snore: string;
+  brow: string;
+  lid: string;
+}
+const FUR_FACE: FaceInk = {
+  line: "#4d3938",
+  soft: "#5c4640",
+  open: "#834849",
+  edge: "#57403c",
+  tongue: "#d97b84",
+  gasp: "#7c4f4b",
+  snore: "#8b625a",
+  brow: "#5c4743",
+  lid: INK,
+};
+const BOT_FACE: FaceInk = {
+  line: BOT_LED,
+  soft: BOT_LED,
+  open: BOT_LED,
+  edge: BOT_LED,
+  tongue: "#1C8FA8",
+  gasp: BOT_VISOR_BOTTOM,
+  snore: BOT_LED,
+  brow: BOT_LED,
+  lid: BOT_LED,
+};
 
 /** Pear-shaped torso: narrow shoulders, soft wide hips, so the arms read as attached. */
 const TORSO_PATH =
@@ -160,6 +212,11 @@ function limbPalette(
     feet,
   });
   switch (kind) {
+    case "bot":
+      // White shell arms with slightly darker grey hands and feet, like the poster robot.
+      return customBody
+        ? plain(mixColor(c0, c1, 0.4), shadeColor(c1, -0.08), shadeColor(c1, -0.14))
+        : plain(mixColor(c0, c1, 0.4), BOT_HAND, BOT_FOOT);
     case "fox": {
       const arm = mixColor(c0, c1, 0.5);
       const sock = shadeColor(c1, -0.22);
@@ -515,13 +572,16 @@ export default function AnimatedBuddySvg({
   ).closedStyle;
 
   const birdFace = kind === "owl" || kind === "penguin";
+  const isBot = kind === "bot";
+  const face = isBot ? BOT_FACE : FUR_FACE;
   const eyeY = birdFace ? 137 : 139;
-  const eyeX = birdFace ? 29 : 31;
+  const eyeX = birdFace || isBot ? 29 : 31;
 
   const geometry: Geometry = {
     sockFrom: limb.sock ? limb.sockFrom : null,
     eyeX,
     eyeY,
+    // The robot's antenna uses the tail rig, so it sways and springs like a tail.
     tailPivot:
       kind === "fox"
         ? ANATOMY.tailPivot
@@ -529,8 +589,10 @@ export default function AnimatedBuddySvg({
           ? { x: 204, y: 242 }
           : kind === "axolotl"
             ? { x: 200, y: 245 }
-            : null,
-    tailGain: kind === "axolotl" ? 0.5 : 1,
+            : isBot
+              ? { x: 160, y: 80 }
+              : null,
+    tailGain: kind === "axolotl" ? 0.5 : isBot ? 0.4 : 1,
     earPivots:
       kind === "fox"
         ? { left: ANATOMY.leftEarPivot, right: ANATOMY.rightEarPivot }
@@ -540,8 +602,10 @@ export default function AnimatedBuddySvg({
             ? { left: { x: 120, y: 96 }, right: { x: 200, y: 96 } }
             : kind === "axolotl"
               ? { left: { x: 108, y: 128 }, right: { x: 212, y: 128 } }
-              : null,
-    earGain: kind === "fox" || kind === "rabbit" ? 1 : 0.45,
+              : isBot
+                ? { left: { x: 92, y: 138 }, right: { x: 228, y: 138 } }
+                : null,
+    earGain: kind === "fox" || kind === "rabbit" ? 1 : isBot ? 0.3 : 0.45,
   };
 
   // --- Rig lifecycle ------------------------------------------------------------------
@@ -612,6 +676,7 @@ export default function AnimatedBuddySvg({
   const blushId = `b2-blush-${uid}`;
   const scarfId = `b2-scarf-${uid}`;
   const irisId = `b2-iris-${uid}`;
+  const visorId = `b2-visor-${uid}`;
   const titleId = `b2-title-${uid}`;
   const fadeId = (side: Side) => `b2-armfade-${side}-${uid}`;
   const edgeId = (side: Side) => `b2-armedge-${side}-${uid}`;
@@ -755,13 +820,21 @@ export default function AnimatedBuddySvg({
             ref={bind(`eye-${side}-sclera`)}
             rx="12"
             ry="13.5"
-            fill="#fffdf8"
-            stroke={INK}
+            fill={isBot ? "none" : "#fffdf8"}
+            stroke={isBot ? "none" : INK}
             strokeWidth="1.6"
           />
           <g clipPath={`url(#${scleraClipId})`}>
             <g ref={bind(`eye-${side}-pupil`)}>
-              <ellipse rx="9.4" ry="10.8" fill={`url(#${irisId})`} />
+              {isBot ? (
+                // LED eye: a soft halo and a bright core that glance around the visor.
+                <>
+                  <ellipse rx="11.5" ry="13" fill={BOT_LED} opacity="0.22" />
+                  <ellipse rx="8" ry="10" fill={BOT_LED} />
+                </>
+              ) : (
+                <ellipse rx="9.4" ry="10.8" fill={`url(#${irisId})`} />
+              )}
               {look.eyes === "button" ? (
                 <path d="m-4 -4 8 8m-8 0 8-8" stroke="#e8c5a4" strokeWidth="1.8" />
               ) : look.eyes === "star" ? (
@@ -779,7 +852,7 @@ export default function AnimatedBuddySvg({
           ref={bind(`eye-${side}-lid`)}
           d="M0 0"
           fill="none"
-          stroke={INK}
+          stroke={face.lid}
           strokeWidth="3"
           strokeLinecap="round"
           opacity="0"
@@ -788,7 +861,7 @@ export default function AnimatedBuddySvg({
           <path
             d={closedEyePath(closedStyle, side)}
             fill="none"
-            stroke={INK}
+            stroke={face.lid}
             strokeWidth="4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -807,7 +880,7 @@ export default function AnimatedBuddySvg({
           <path
             d={`M149 ${mouthY} q2.75 -3.2 5.5 0 t5.5 0 t5.5 0 t5.5 0`}
             fill="none"
-            stroke="#4d3938"
+            stroke={face.line}
             strokeWidth="2.8"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -820,8 +893,8 @@ export default function AnimatedBuddySvg({
             cy={mouthY}
             rx="4.6"
             ry="5.8"
-            fill="#7c4f4b"
-            stroke="#4d3938"
+            fill={face.gasp}
+            stroke={face.line}
             strokeWidth="1.6"
           />
         );
@@ -830,7 +903,7 @@ export default function AnimatedBuddySvg({
           <path
             d={`M152 ${mouthY} q4 -3.5 8 0 t8 -1.5`}
             fill="none"
-            stroke="#5c4640"
+            stroke={face.soft}
             strokeWidth="2.6"
             strokeLinecap="round"
           />
@@ -840,13 +913,13 @@ export default function AnimatedBuddySvg({
           <path
             d={`M154 ${mouthY} q3 -2.6 6 0 t6 0`}
             fill="none"
-            stroke="#5c4640"
+            stroke={face.soft}
             strokeWidth="2.5"
             strokeLinecap="round"
           />
         );
       case "sleeping":
-        return <ellipse cx="160" cy={mouthY} rx="3.4" ry="2.8" fill="#8b625a" />;
+        return <ellipse cx="160" cy={mouthY} rx="3.4" ry="2.8" fill={face.snore} />;
       case "talking-0":
         return (
           <g>
@@ -855,11 +928,11 @@ export default function AnimatedBuddySvg({
               cy={mouthY - 0.5}
               rx="4.4"
               ry="5"
-              fill="#834849"
-              stroke="#57403c"
+              fill={face.open}
+              stroke={face.edge}
               strokeWidth="1.6"
             />
-            <ellipse cx="160" cy={mouthY + 2.2} rx="2.4" ry="1.4" fill="#d97b84" />
+            <ellipse cx="160" cy={mouthY + 2.2} rx="2.4" ry="1.4" fill={face.tongue} />
           </g>
         );
       case "talking-2":
@@ -867,12 +940,12 @@ export default function AnimatedBuddySvg({
           <g>
             <path
               d={`M150 ${mouthY - 4} Q160 ${mouthY - 6} 170 ${mouthY - 4} Q168.5 ${mouthY + 8} 160 ${mouthY + 8} Q151.5 ${mouthY + 8} 150 ${mouthY - 4}Z`}
-              fill="#834849"
-              stroke="#57403c"
+              fill={face.open}
+              stroke={face.edge}
               strokeWidth="1.7"
               strokeLinejoin="round"
             />
-            <ellipse cx="160" cy={mouthY + 4.6} rx="5" ry="2.4" fill="#d97b84" />
+            <ellipse cx="160" cy={mouthY + 4.6} rx="5" ry="2.4" fill={face.tongue} />
           </g>
         );
       case "talking-1":
@@ -880,12 +953,12 @@ export default function AnimatedBuddySvg({
           <g>
             <path
               d={`M152 ${mouthY - 3} Q160 ${mouthY - 5} 168 ${mouthY - 3} Q166.5 ${mouthY + 5.5} 160 ${mouthY + 5.5} Q153.5 ${mouthY + 5.5} 152 ${mouthY - 3}Z`}
-              fill="#834849"
-              stroke="#57403c"
+              fill={face.open}
+              stroke={face.edge}
               strokeWidth="1.7"
               strokeLinejoin="round"
             />
-            <ellipse cx="160" cy={mouthY + 2.8} rx="3.6" ry="1.8" fill="#d97b84" />
+            <ellipse cx="160" cy={mouthY + 2.8} rx="3.6" ry="1.8" fill={face.tongue} />
           </g>
         );
       case "happy":
@@ -894,7 +967,7 @@ export default function AnimatedBuddySvg({
             <path
               d={`M150 ${mouthY - 3} Q160 ${mouthY + 5} 170 ${mouthY - 3}`}
               fill="none"
-              stroke="#5c4640"
+              stroke={face.soft}
               strokeWidth="2.8"
               strokeLinecap="round"
             />
@@ -904,15 +977,27 @@ export default function AnimatedBuddySvg({
           <g>
             <path
               d={`M149 ${mouthY - 4} Q160 ${mouthY - 2} 171 ${mouthY - 4} Q168 ${mouthY + 8} 160 ${mouthY + 8} Q152 ${mouthY + 8} 149 ${mouthY - 4}Z`}
-              fill="#834849"
-              stroke="#57403c"
+              fill={face.open}
+              stroke={face.edge}
               strokeWidth="1.7"
               strokeLinejoin="round"
             />
-            <ellipse cx="160" cy={mouthY + 4.8} rx="4.6" ry="2.3" fill="#d97b84" />
+            <ellipse cx="160" cy={mouthY + 4.8} rx="4.6" ry="2.3" fill={face.tongue} />
           </g>
         );
       default:
+        if (isBot) {
+          // The poster robot's wide, friendly LED smile.
+          return (
+            <path
+              d={`M149 ${mouthY - 3} Q160 ${mouthY + 6} 171 ${mouthY - 3}`}
+              fill="none"
+              stroke={face.line}
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          );
+        }
         return birdFace ? (
           <path
             d={`M152 ${eyeY + 17} Q160 ${eyeY + 12} 168 ${eyeY + 17} L160 ${eyeY + 28}Z`}
@@ -1167,6 +1252,12 @@ export default function AnimatedBuddySvg({
           <stop stopColor={accent.light} />
           <stop offset="1" stopColor={accent.dark} />
         </linearGradient>
+        {isBot && (
+          <linearGradient id={visorId} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor={BOT_VISOR_TOP} />
+            <stop offset="1" stopColor={BOT_VISOR_BOTTOM} />
+          </linearGradient>
+        )}
       </defs>
 
       {/* Speed lines while airborne. */}
@@ -1244,31 +1335,79 @@ export default function AnimatedBuddySvg({
           <path
             d={TORSO_PATH}
             fill={torsoFill}
+            stroke={isBot ? BOT_TRIM : undefined}
+            strokeWidth={isBot ? 1.5 : undefined}
             transform={kind === "panda" ? "translate(160 0) scale(1.08 1) translate(-160 0)" : undefined}
           />
         )}
-        <ellipse
-          cx="160"
-          cy="219"
-          rx={kind === "owl" ? 38 : 30}
-          ry={kind === "owl" ? 41 : 32}
-          fill={kind === "dragon" ? "#E5EAC6" : kind === "owl" ? "#F6EBD9" : "#FFF4E4"}
-        />
+        {isBot ? (
+          // Chest badge: the lightbulb emblem from the Focus Buddy Bot poster.
+          <g>
+            <circle cx="160" cy="219" r="19" fill={BOT_BADGE} stroke={BOT_TRIM} strokeWidth="2" />
+            <path d={BOT_BULB_PATH} fill={BOT_BULB} />
+            <path d={BOT_BULB_LINES} stroke={BOT_BULB} strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+        ) : (
+          <ellipse
+            cx="160"
+            cy="219"
+            rx={kind === "owl" ? 38 : 30}
+            ry={kind === "owl" ? 41 : 32}
+            fill={kind === "dragon" ? "#E5EAC6" : kind === "owl" ? "#F6EBD9" : "#FFF4E4"}
+          />
+        )}
         <Garment look={look} />
-        <path
-          d="M130 183Q160 193 190 183L190 196Q160 208 130 196Z"
-          fill={`url(#${scarfId})`}
-        />
-        <path
-          d="M178 196L195 195L201 225Q191 231 180 225Z"
-          fill={`url(#${scarfId})`}
-        />
+        {isBot ? (
+          // Neck collar where the helmet meets the shell (the robot wears no scarf).
+          <path d="M134 186Q160 196 186 186L186 194Q160 205 134 194Z" fill={BOT_TRIM} />
+        ) : (
+          <>
+            <path
+              d="M130 183Q160 193 190 183L190 196Q160 208 130 196Z"
+              fill={`url(#${scarfId})`}
+            />
+            <path
+              d="M178 196L195 195L201 225Q191 231 180 225Z"
+              fill={`url(#${scarfId})`}
+            />
+          </>
+        )}
         <ellipse cx="134" cy="254" rx="18" ry="11" fill={limb.feet} />
         <ellipse cx="186" cy="254" rx="18" ry="11" fill={limb.feet} />
         <Finishing look={lookBagOnly} />
 
         {/* Head, pivoting at the neck. */}
         <g ref={bind("head")}>
+          {isBot && (
+            <>
+              {/* Antenna: driven by the tail rig, so it sways and springs. */}
+              <g ref={bind("tail")}>
+                <path d="M160 84V61" stroke={BOT_TRIM} strokeWidth="4.5" strokeLinecap="round" />
+                <circle cx="160" cy="55" r="9.5" fill={BOT_LED} opacity="0.25" />
+                <circle cx="160" cy="55" r="6.2" fill={BOT_LED} />
+                <circle cx="157.8" cy="52.8" r="1.9" fill="#ffffff" opacity="0.85" />
+              </g>
+              {/* Ear pods in the chosen colour, tucked behind the helmet's sides. */}
+              <g ref={bind("ear-left")}>
+                <rect x="80" y="116" width="16" height="44" rx="8" fill={accent.dark} />
+                <rect x="84" y="124" width="5" height="26" rx="2.5" fill={accent.light} opacity="0.8" />
+              </g>
+              <g ref={bind("ear-right")}>
+                <rect x="224" y="116" width="16" height="44" rx="8" fill={accent.dark} />
+                <rect x="231" y="124" width="5" height="26" rx="2.5" fill={accent.light} opacity="0.8" />
+              </g>
+              <path d={BOT_HEAD_PATH} fill={`url(#${headGradId})`} stroke={BOT_TRIM} strokeWidth="1.5" />
+              <path d={BOT_VISOR_PATH} fill={`url(#${visorId})`} />
+              <path
+                d={BOT_VISOR_GLOSS_PATH}
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                opacity="0.28"
+              />
+            </>
+          )}
           {kind === "fox" && (
             <>
               <g ref={bind("ear-left")}>
@@ -1446,8 +1585,8 @@ export default function AnimatedBuddySvg({
             <g
               className="b2-eyebrows"
               fill="none"
-              stroke="#5c4743"
-              strokeWidth="3.1"
+              stroke={face.brow}
+              strokeWidth={isBot ? 2.6 : 3.1}
               strokeLinecap="round"
               opacity={state === "sleeping" || expression === "sleeping" ? 0.45 : 0.88}
             >
@@ -1461,7 +1600,7 @@ export default function AnimatedBuddySvg({
 
             <g className="b2-eyes">{SIDES.map((side) => renderEye(side))}</g>
 
-            {kind !== "owl" && kind !== "penguin" && kind !== "axolotl" && (
+            {kind !== "owl" && kind !== "penguin" && kind !== "axolotl" && !isBot && (
               <path
                 d={`M156 ${eyeY + 14}Q160 ${eyeY + 11.5} 164 ${eyeY + 14}Q163 ${eyeY + 18.5} 160 ${eyeY + 18.5}Q157 ${eyeY + 18} 156 ${eyeY + 14}`}
                 fill="#655044"
