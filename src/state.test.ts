@@ -288,18 +288,18 @@ describe("Tiến trình trên thiết bị và tùy chỉnh bạn nhỏ", () => 
     ).toThrow("24 ký tự");
   });
 
-  it("dùng robot Focus Buddy làm bạn đồng hành mặc định và chuyển cáo mặc định cũ sang robot một lần", () => {
-    expect(createDemoProgress().profile.companion).toBe("bot");
+  it("dùng Cáo Mây làm mặc định và trả robot đã tự đổi về cáo một lần", () => {
+    expect(createDemoProgress().profile.companion).toBe("fox");
 
-    // Saved before the robot existed: "fox" was everyone's default.
+    // Saved while the robot was briefly the automatic default.
     const old = createDemoProgress();
-    old.profile.companion = "fox";
+    old.profile.companion = "bot";
     localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(old));
-    expect(readDemoProgress().profile.companion).toBe("bot");
-
-    // A fox picked in Buddy Studio afterwards is saved with the marker and kept.
-    localStorage.setItem(MASCOT_STORAGE_KEY, "1");
     expect(readDemoProgress().profile.companion).toBe("fox");
+
+    // A robot picked in Buddy Studio afterwards is saved with the marker and kept.
+    localStorage.setItem(MASCOT_STORAGE_KEY, "1");
+    expect(readDemoProgress().profile.companion).toBe("bot");
 
     // Other animals were always deliberate choices.
     old.profile.companion = "owl";
@@ -329,7 +329,7 @@ describe("Tiến trình trên thiết bị và tùy chỉnh bạn nhỏ", () => 
     expect(
       JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY)!).profile.total_xp,
     ).toBe(40);
-    // Saving marks the progress as already on the robot default.
+    // Saving marks the progress as checked after the robot stopped being the default.
     expect(localStorage.getItem(MASCOT_STORAGE_KEY)).toBe("1");
     await act(async () => {
       await result.current.signOut();

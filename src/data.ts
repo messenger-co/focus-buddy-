@@ -42,13 +42,6 @@ export const COMPANIONS: {
   description: string;
 }[] = [
   {
-    // The project's own mascot, the "Focus Buddy Bot" from the campaign
-    // posters: it keeps the 20-minute rhythm and the screen-free routine.
-    id: "bot",
-    name: "Focus Buddy",
-    description: "Robot giữ nhịp 20 phút tập trung, nhắc bạn tắt thông báo và học trên giấy.",
-  },
-  {
     id: "fox",
     name: "Cáo Mây",
     description: "Tò mò, ấm áp và luôn tin vào bạn.",
@@ -87,6 +80,13 @@ export const COMPANIONS: {
     id: "penguin",
     name: "Cánh Cụt Băng",
     description: "Bước từng bước nhỏ và luôn nhớ đường về cùng bạn.",
+  },
+  {
+    // The project's own mascot, the "Focus Buddy Bot" from the campaign
+    // posters: it keeps the 20-minute rhythm and the screen-free routine.
+    id: "bot",
+    name: "Focus Buddy",
+    description: "Robot giữ nhịp 20 phút tập trung, nhắc bạn tắt thông báo và học trên giấy.",
   },
 ];
 

@@ -1445,7 +1445,7 @@ function GamifiedHome({
   const companionName =
     buddy.progress.profile.buddy_name ||
     COMPANIONS.find((c) => c.id === buddy.progress.profile.companion)?.name ||
-    "Focus Buddy";
+    "Cáo Mây";
   const handleSpotlightAction = () => {
     if (spotlight.actionType === "focus") {
       if (active || rest) navigate(focusTimer ? "/tap-trung" : "/tap-trung-vang");

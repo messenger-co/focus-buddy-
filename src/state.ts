@@ -37,12 +37,13 @@ import {
 
 export const DEMO_STORAGE_KEY = "focus-buddy-demo-v2";
 /**
- * Set once saved progress already uses the Focus Buddy robot as the default
- * companion. Before it, "fox" was the default every profile started with, so a
- * stored "fox" without this marker is that old default and becomes "bot"; a fox
- * picked in Buddy Studio afterwards is saved with the marker and stays a fox.
+ * Set once saved progress has been checked after the Focus Buddy robot stopped
+ * being the default. For a short time the robot ("bot") was the default and
+ * saved progress was switched from the fox to it automatically, so a stored
+ * "bot" without this marker is that automatic switch and goes back to the fox.
+ * A robot picked in Buddy Studio afterwards is saved with the marker and kept.
  */
-export const MASCOT_STORAGE_KEY = "focus-buddy-mascot-v1";
+export const MASCOT_STORAGE_KEY = "focus-buddy-mascot-v2";
 export const FOCUS_DURATION_MS = 20 * 60 * 1000;
 export type Profile = {
   display_name: string;
@@ -221,7 +222,7 @@ export function createDemoProgress(): Progress {
   return derived({
     profile: {
       display_name: "Học sinh",
-      companion: "bot",
+      companion: "fox",
       color: "mint",
       buddy_name: "",
       accessory: "none",
@@ -291,8 +292,8 @@ export function readDemoProgress(storage?: Pick<Storage, "getItem">): Progress {
           ? "Học sinh"
           : profile.display_name,
       companion:
-        profile.companion === "fox" && store.getItem(MASCOT_STORAGE_KEY) !== "1"
-          ? "bot"
+        profile.companion === "bot" && store.getItem(MASCOT_STORAGE_KEY) !== "1"
+          ? "fox"
           : profile.companion,
       color: profile.color,
       total_xp: Math.floor(profile.total_xp),
