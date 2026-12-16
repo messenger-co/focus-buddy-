@@ -38,14 +38,23 @@ export interface BuddyVoice {
   region?: "north" | "south";
   /** Short description shown to students. */
   style: string;
+  /**
+   * How much higher Buddy speaks than the voice does, so it sounds like a child
+   * (1.2 is about three semitones). The audio is asked for this much slower and
+   * played this much faster, so the speaking pace stays the same.
+   */
+  pitch: number;
 }
 
-/** Premade ElevenLabs voices the free plan can use through the API. */
+/**
+ * The youngest-sounding premade ElevenLabs voices the free plan can use through
+ * the API, raised in pitch so Buddy sounds like a child.
+ */
 export const BUDDY_VOICES: readonly BuddyVoice[] = [
-  { id: "cgSgspJ2msm6clMCkdW9", name: "Jessica", gender: "female", style: "Giọng nữ trẻ, tươi vui" },
-  { id: "Xb7hH8MSUJpSbSDYk0k2", name: "Alice", gender: "female", style: "Giọng nữ rõ ràng, như cô giáo" },
-  { id: "bIHbv24MWmeRgasZH58o", name: "Will", gender: "male", style: "Giọng nam trẻ, thoải mái" },
-  { id: "IKne3meq5aSn9XLyUdCD", name: "Charlie", gender: "male", style: "Giọng nam trầm, nhiều năng lượng" },
+  { id: "cgSgspJ2msm6clMCkdW9", name: "Jessica", gender: "female", style: "Bé gái tươi vui", pitch: 1.15 },
+  { id: "FGY2WhTYpPnrIDTdsKH5", name: "Laura", gender: "female", style: "Bé gái tinh nghịch", pitch: 1.15 },
+  { id: "bIHbv24MWmeRgasZH58o", name: "Will", gender: "male", style: "Bé trai thoải mái", pitch: 1.25 },
+  { id: "TX3LPaxmHKxFdv7VOQHJ", name: "Liam", gender: "male", style: "Bé trai nhiều năng lượng", pitch: 1.25 },
 ];
 
 /**
@@ -56,12 +65,12 @@ export const BUDDY_VOICES: readonly BuddyVoice[] = [
  */
 export const CHARACTER_VOICES: Readonly<Record<BuddyCharacterId, string>> = {
   fox: "bIHbv24MWmeRgasZH58o",
-  owl: "Xb7hH8MSUJpSbSDYk0k2",
+  owl: "FGY2WhTYpPnrIDTdsKH5",
   cat: "cgSgspJ2msm6clMCkdW9",
   rabbit: "cgSgspJ2msm6clMCkdW9",
-  panda: "IKne3meq5aSn9XLyUdCD",
-  dragon: "IKne3meq5aSn9XLyUdCD",
-  axolotl: "Xb7hH8MSUJpSbSDYk0k2",
+  panda: "TX3LPaxmHKxFdv7VOQHJ",
+  dragon: "TX3LPaxmHKxFdv7VOQHJ",
+  axolotl: "FGY2WhTYpPnrIDTdsKH5",
   penguin: "bIHbv24MWmeRgasZH58o",
 };
 

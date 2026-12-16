@@ -651,9 +651,23 @@ type UpstreamResult =
   | { kind: "response"; response: Response; controller: AbortController; attempts: number }
   | { kind: "aborted" | "timeout" | "unreachable"; attempts: number };
 
-/** The JSON ElevenLabs reads: the line, the Flash model, Vietnamese, and the speed (ElevenLabs allows 0.7 to 1.2). */
-export function speechBody(speak: Pick<SpeakRequest, "speed" | "text">): string {
-  const speed = Math.min(1.2, Math.max(0.7, speak.speed));
+/** How much higher than the voice Buddy speaks (BuddyVoice.pitch), 1 when unknown. */
+export function voicePitch(voiceId: string): number {
+  return findVoice(voiceId)?.pitch ?? 1;
+}
+
+/** The rate the browser plays the audio at: faster than it was made, so Buddy sounds younger. */
+export function playbackSampleRate(voiceId: string): number {
+  return Math.round(VOICE_SAMPLE_RATE * voicePitch(voiceId));
+}
+
+/**
+ * The JSON ElevenLabs reads: the line, the Flash model, Vietnamese, and the
+ * speed. The speed is divided by the voice's pitch because the browser plays
+ * the audio that much faster; ElevenLabs allows 0.7 to 1.2.
+ */
+export function speechBody(speak: Pick<SpeakRequest, "voiceId" | "speed" | "text">): string {
+  const speed = Math.round(Math.min(1.2, Math.max(0.7, speak.speed / voicePitch(speak.voiceId))) * 100) / 100;
   return JSON.stringify({
     text: speak.text,
     model_id: ELEVENLABS_MODEL,
@@ -1037,7 +1051,8 @@ export async function handleVoiceRequest(
     return jsonError(mapped.code, mapped.status, headers, mapped.retryAfter);
   }
 
-  const sampleRate = VOICE_SAMPLE_RATE;
+  // Labelled faster than ElevenLabs made it, which raises the pitch (see BuddyVoice.pitch).
+  const sampleRate = playbackSampleRate(speak.voiceId);
   // Raw PCM was asked for; anything that says it is text, JSON or a container format is refused.
   const contentType = (response.headers.get("Content-Type") ?? "").toLowerCase();
   if (!response.body || /^(text\/|application\/json)|mpeg|ogg|webm|opus/.test(contentType)) {

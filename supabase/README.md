@@ -20,7 +20,7 @@ Bản hàm mới trả `ready: true`, `studyModes: true` và tên mô hình khi 
 
 Hàm `buddy-voice` đọc câu trả lời của Buddy bằng ElevenLabs (mô hình `eleven_flash_v2_5`, tiếng Việt), nhà cung cấp giọng nói duy nhất của trang. Trình duyệt chỉ phát âm thanh. Học sinh bật tính năng trong **Cài đặt Buddy → Giọng nói AI — BETA**. Tính năng tắt theo mặc định.
 
-Gói Free của ElevenLabs không cần thẻ, có 10.000 credit mỗi tháng. Flash v2.5 tính 0,5 credit mỗi ký tự, tức khoảng 20.000 ký tự mỗi tháng. Gói Free chỉ dùng được giọng có sẵn (premade) qua API, không dùng được giọng từ Voice Library. Vì vậy trang dùng bốn giọng premade đa ngôn ngữ đọc tiếng Việt: Jessica, Alice, Will và Charlie.
+Gói Free của ElevenLabs không cần thẻ, có 10.000 credit mỗi tháng. Flash v2.5 tính 0,5 credit mỗi ký tự, tức khoảng 20.000 ký tự mỗi tháng. Gói Free chỉ dùng được giọng có sẵn (premade) qua API, không dùng được giọng từ Voice Library. Vì vậy trang dùng bốn giọng premade trẻ nhất đọc tiếng Việt: Jessica, Laura, Will và Liam. Để Buddy nghe như trẻ con, hàm xin âm thanh chậm hơn rồi báo `X-Sample-Rate` cao hơn (giọng nữ 1,15 lần, giọng nam 1,25 lần). Trình duyệt phát nhanh hơn đúng chừng đó, nên giọng cao lên mà nhịp nói vẫn như cũ.
 
 1. Tạo khóa API trên ElevenLabs (Developers → API Keys). Bật quyền Text to Speech và Voices (đọc).
 2. Trong **Edge Function Secrets**, thêm `ELEVENLABS_API_KEY`. Chỉ điền khóa trong Supabase. Không đặt khóa trong biến `VITE_`, tệp `.env` của giao diện hay kho mã. Hàm dùng lại `ALLOWED_ORIGIN`, `SUPABASE_URL` và `SUPABASE_ANON_KEY` sẵn có.

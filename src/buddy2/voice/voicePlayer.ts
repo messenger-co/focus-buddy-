@@ -66,12 +66,13 @@ const MEMORY_ENTRIES = 12;
 const MEMORY_BYTES = 8 * 1024 * 1024;
 const MAX_FRAME_BYTES = 2_400_000;
 const MAX_STREAM_BYTES = 6 * 1024 * 1024;
-const CACHE_NAME = "focus-buddy-voice-v2";
+const CACHE_NAME = "focus-buddy-voice-v3";
 /**
  * v1 sent the chosen voice in a field the function ignores, so lines kept under a
- * hand-picked voice hold the character's recommended voice. They are dropped, never replayed.
+ * hand-picked voice hold the character's recommended voice. v2 holds lines spoken
+ * before Buddy's voice was raised to sound like a child. They are dropped, never replayed.
  */
-const OLD_CACHE_NAMES = ["focus-buddy-voice-v1"];
+const OLD_CACHE_NAMES = ["focus-buddy-voice-v1", "focus-buddy-voice-v2"];
 const CACHE_ENTRIES = 48;
 const USAGE_KEY = "focus-buddy-ai-voice-usage-v1";
 

@@ -74,7 +74,7 @@ describe("Buddy's AI voice (BETA)", () => {
     const root = screen.getByTestId("buddy2-root");
     expect(call.req).toMatchObject({
       character: "owl",
-      voiceId: "Xb7hH8MSUJpSbSDYk0k2",
+      voiceId: "FGY2WhTYpPnrIDTdsKH5",
       speed: 1,
       purpose: "reply",
       shareable: false,
