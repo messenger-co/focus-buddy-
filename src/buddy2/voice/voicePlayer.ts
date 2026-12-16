@@ -66,7 +66,12 @@ const MEMORY_ENTRIES = 12;
 const MEMORY_BYTES = 8 * 1024 * 1024;
 const MAX_FRAME_BYTES = 2_400_000;
 const MAX_STREAM_BYTES = 6 * 1024 * 1024;
-const CACHE_NAME = "focus-buddy-voice-v1";
+const CACHE_NAME = "focus-buddy-voice-v2";
+/**
+ * v1 sent the chosen voice in a field the function ignores, so lines kept under a
+ * hand-picked voice hold the character's recommended voice. They are dropped, never replayed.
+ */
+const OLD_CACHE_NAMES = ["focus-buddy-voice-v1"];
 const CACHE_ENTRIES = 48;
 const USAGE_KEY = "focus-buddy-ai-voice-usage-v1";
 /** VieNeu bills at least 50 characters per request. */
@@ -327,6 +332,7 @@ export class BuddyVoicePlayer {
   private memory = new Map<string, StoredAudio>();
   private memoryBytes = 0;
   private sessionLines = 0;
+  private oldCachesDropped = false;
 
   /** Call from a tap or key press: browsers only start audio after a user gesture. */
   unlock(): void {
@@ -496,7 +502,8 @@ export class BuddyVoicePlayer {
           body: JSON.stringify({
             text: req.text,
             character: req.character,
-            voiceId: req.voiceId,
+            // The function reads the chosen voice from `voice` and accepts only curated ids.
+            voice: req.voiceId,
             speed: req.speed,
             purpose: req.purpose,
           }),
@@ -598,10 +605,18 @@ export class BuddyVoicePlayer {
     return `https://voice-cache.invalid/${encodeURIComponent(voice)}/${speed}/${textHash(rest.join("|"))}`;
   }
 
+  private openCache(): Promise<Cache> {
+    if (!this.oldCachesDropped) {
+      this.oldCachesDropped = true;
+      for (const name of OLD_CACHE_NAMES) void caches.delete(name).catch(() => {});
+    }
+    return caches.open(CACHE_NAME);
+  }
+
   private async fromCache(key: string): Promise<StoredAudio | undefined> {
     try {
       if (typeof caches === "undefined") return undefined;
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await this.openCache();
       const hit = await cache.match(this.cacheUrl(key));
       if (!hit) return undefined;
       const sampleRate = Number(hit.headers.get("X-Sample-Rate"));
@@ -618,7 +633,7 @@ export class BuddyVoicePlayer {
   private async toCache(key: string, audio: StoredAudio): Promise<void> {
     try {
       if (typeof caches === "undefined") return;
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await this.openCache();
       const all = new Uint8Array(audio.bytes);
       let at = 0;
       for (const chunk of audio.chunks) {
