@@ -1,15 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  AZURE_OUTPUT_FORMAT,
   DEFAULT_VOICE_LIMITS,
+  ELEVENLABS_MODEL,
+  ELEVENLABS_OUTPUT_FORMAT,
   PreviewCache,
   VoiceCatalogue,
   VoiceUsage,
   cleanSpeechText,
   handleVoiceRequest,
   limitsFromEnv,
-  speechSsml,
+  speechBody,
   validateSpeakBody,
   vietnamDay,
   type VoiceEnv,
@@ -18,20 +19,19 @@ import { BUDDY_VOICES, CHARACTER_VOICES, PREVIEW_TEXT } from "../buddy-voice/voi
 
 const USER_ID = "22222222-2222-4222-8222-222222222222";
 const ORIGIN = "https://example.github.io";
-// A made-up key in Azure's format (letters and digits only); never a real one.
-const KEY = "AzureTestKeyMustNotLeak000000000000";
-const REGION = "southeastasia";
-const SPEECH_HOST = `https://${REGION}.tts.speech.microsoft.com`;
-const FEMALE = "vi-VN-HoaiMyNeural";
-const MALE = "vi-VN-NamMinhNeural";
+// A made-up key in ElevenLabs' format ("sk_" then letters and digits); never a real one.
+const KEY = "sk_TestKeyMustNotLeak000000000000";
+const API = "https://api.elevenlabs.io";
+/** Jessica (the cat's voice) and Will (the fox's voice), premade ElevenLabs voices. */
+const FEMALE = "cgSgspJ2msm6clMCkdW9";
+const MALE = "bIHbv24MWmeRgasZH58o";
 
 function makeEnv(overrides: Partial<VoiceEnv> = {}): VoiceEnv {
   return {
     SUPABASE_URL: "https://test-project.supabase.co",
     SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_only",
     ALLOWED_ORIGIN: ORIGIN,
-    AZURE_SPEECH_KEY: KEY,
-    AZURE_SPEECH_REGION: REGION,
+    ELEVENLABS_API_KEY: KEY,
     LIMITS: { ...DEFAULT_VOICE_LIMITS },
     USAGE: new VoiceUsage(),
     CATALOGUE: new VoiceCatalogue(),
@@ -40,7 +40,7 @@ function makeEnv(overrides: Partial<VoiceEnv> = {}): VoiceEnv {
   };
 }
 
-/** Raw 16-bit PCM as Azure sends it: no header, no framing. */
+/** Raw 16-bit PCM as ElevenLabs sends it: no header, no framing. */
 function pcm(size: number): Uint8Array {
   const bytes = new Uint8Array(size);
   for (let i = 0; i < size; i++) bytes[i] = i % 251;
@@ -66,8 +66,8 @@ function audioResponse(body: Uint8Array | ReadableStream<Uint8Array>, extra: Rec
   return new Response(body instanceof Uint8Array ? chunked(body, 5) : body, {
     status: 200,
     headers: {
-      "Content-Type": "audio/x-wav",
-      "X-RequestId": "req-1",
+      "Content-Type": "audio/pcm",
+      "request-id": "req-1",
       ...extra,
     },
   });
@@ -115,15 +115,12 @@ function fakeFetch(
     if (url.endsWith("/auth/v1/user")) {
       return options.user === false ? new Response("{}", { status: 401 }) : Response.json({ id: USER_ID });
     }
-    if (url.endsWith("/cognitiveservices/voices/list")) {
+    if (url.endsWith("/v1/voices")) {
       if (options.catalogue === null) return new Response("down", { status: 503 });
       const ids = options.catalogue ?? BUDDY_VOICES.map((v) => v.id);
-      return Response.json([
-        ...ids.map((id) => ({ ShortName: id, Locale: "vi-VN" })),
-        { ShortName: "en-US-AvaNeural", Locale: "en-US" },
-      ]);
+      return Response.json({ voices: [...ids, "SomeOtherVoice000000"].map((voice_id) => ({ voice_id, category: "premade" })) });
     }
-    if (url.endsWith("/cognitiveservices/v1")) return tts({ url, init }, ++ttsCalls);
+    if (url.includes("/v1/text-to-speech/")) return tts({ url, init }, ++ttsCalls);
     throw new Error(`unexpected fetch ${url}`);
   };
   return { fetcher, calls, ttsCount: () => ttsCalls };
@@ -147,7 +144,7 @@ async function readAll(response: Response): Promise<Uint8Array> {
 }
 
 function ttsCall(calls: Call[]): Call {
-  return calls.find((c) => c.url.endsWith("/cognitiveservices/v1"))!;
+  return calls.find((c) => c.url.includes("/v1/text-to-speech/"))!;
 }
 
 const LINE = "Ồ, bạn quay lại rồi! Mình thử học hai mươi phút với một tờ giấy nhé.";
@@ -156,17 +153,17 @@ test("health reports readiness without revealing the key", async () => {
   const ok = await handleVoiceRequest(new Request("https://edge.example/buddy-voice/health"), makeEnv());
   assert.equal(ok.status, 200);
   const text = await ok.text();
-  assert.deepEqual(JSON.parse(text), { ready: true, engine: "azure" });
+  assert.deepEqual(JSON.parse(text), { ready: true, engine: "elevenlabs" });
   assert.ok(!text.includes(KEY));
 
-  for (const overrides of [{ AZURE_SPEECH_KEY: "" }, { AZURE_SPEECH_REGION: "" }, { AZURE_SPEECH_REGION: "x.evil" }]) {
+  for (const overrides of [{ ELEVENLABS_API_KEY: "" }, { ELEVENLABS_API_KEY: "not a key" }, { ELEVENLABS_API_KEY: "sk_short" }]) {
     const missing = await handleVoiceRequest(new Request("https://edge.example/buddy-voice/health"), makeEnv(overrides));
     assert.equal(missing.status, 503, JSON.stringify(overrides));
     assert.equal((await missing.json()).ready, false);
   }
 });
 
-test("voices lists only the curated voices, checked against the region's Vietnamese voices", async () => {
+test("voices lists only the curated voices, checked against the account's voice list", async () => {
   const { fetcher, calls } = fakeFetch(() => audioResponse(pcm(4)), { catalogue: [MALE] });
   const response = await handleVoiceRequest(
     new Request("https://edge.example/buddy-voice/voices", { headers: { Origin: ORIGIN } }),
@@ -182,12 +179,12 @@ test("voices lists only the curated voices, checked against the region's Vietnam
   assert.equal(body.voices.find((v: { id: string }) => v.id === FEMALE).available, false);
   assert.equal(body.voices.find((v: { id: string }) => v.id === MALE).available, true);
   assert.deepEqual(body.characters, CHARACTER_VOICES);
-  const catalogueCall = calls.find((c) => c.url.endsWith("/voices/list"))!;
-  assert.equal(catalogueCall.url, `${SPEECH_HOST}/cognitiveservices/voices/list`);
-  assert.equal(new Headers(catalogueCall.init?.headers).get("Ocp-Apim-Subscription-Key"), KEY);
+  const catalogueCall = calls.find((c) => c.url.endsWith("/v1/voices"))!;
+  assert.equal(catalogueCall.url, `${API}/v1/voices`);
+  assert.equal(new Headers(catalogueCall.init?.headers).get("xi-api-key"), KEY);
 });
 
-test("every character default is a curated voice and both voices are used", () => {
+test("every character default is a curated voice and every curated voice is used", () => {
   const ids = Object.values(CHARACTER_VOICES);
   assert.equal(ids.length, 8);
   for (const id of ids) assert.ok(BUDDY_VOICES.some((v) => v.id === id), id);
@@ -217,7 +214,8 @@ test("speak validates character, voice, speed and text before any network call",
   const cases: Array<[unknown, string, number]> = [
     [{ character: "unicorn", text: LINE }, "unsupported_character", 400],
     [{ character: "fox", voice: "some-other-voice", text: LINE }, "unsupported_voice", 400],
-    [{ character: "fox", voice: "en-US-AvaNeural", text: LINE }, "unsupported_voice", 400],
+    [{ character: "fox", voice: "SomeOtherVoice000000", text: LINE }, "unsupported_voice", 400],
+    [{ character: "fox", voice: "vi-VN-HoaiMyNeural", text: LINE }, "unsupported_voice", 400],
     [{ character: "fox", voice: "tri-phuong", text: LINE }, "unsupported_voice", 400],
     [{ character: "fox", speed: 3, text: LINE }, "bad_request", 400],
     [{ character: "fox", text: "a".repeat(400) }, "text_too_long", 413],
@@ -251,7 +249,7 @@ test("speak needs a verified Supabase session (guest sessions included)", async 
   assert.equal(noToken.status, 401);
 });
 
-test("speak sends SSML with the server-side key and streams Azure's PCM to the browser as len32 frames", async () => {
+test("speak sends the line with the server-side key and streams ElevenLabs' PCM to the browser as len32 frames", async () => {
   const audio = pcm(10);
   const { fetcher, calls } = fakeFetch(() => audioResponse(chunked(audio, 3)));
   const env = makeEnv();
@@ -273,26 +271,28 @@ test("speak sends SSML with the server-side key and streams Azure's PCM to the b
   for (const [name, value] of response.headers) assert.ok(!value.includes(KEY), name);
 
   const tts = ttsCall(calls);
-  assert.equal(tts.url, `${SPEECH_HOST}/cognitiveservices/v1`);
+  assert.equal(tts.url, `${API}/v1/text-to-speech/${FEMALE}/stream?output_format=pcm_24000`);
+  assert.equal(ELEVENLABS_OUTPUT_FORMAT, "pcm_24000");
   const headers = new Headers(tts.init?.headers);
-  assert.equal(headers.get("Ocp-Apim-Subscription-Key"), KEY);
-  assert.equal(headers.get("Content-Type"), "application/ssml+xml");
-  assert.equal(headers.get("X-Microsoft-OutputFormat"), AZURE_OUTPUT_FORMAT);
-  assert.equal(AZURE_OUTPUT_FORMAT, "raw-24khz-16bit-mono-pcm");
-  assert.equal(
-    tts.init?.body,
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="vi-VN">` +
-      `<voice name="${FEMALE}"><prosody rate="+10%">${LINE}</prosody></voice></speak>`,
-  );
+  assert.equal(headers.get("xi-api-key"), KEY);
+  assert.equal(headers.get("Content-Type"), "application/json");
+  assert.deepEqual(JSON.parse(String(tts.init?.body)), {
+    text: LINE,
+    model_id: ELEVENLABS_MODEL,
+    language_code: "vi",
+    voice_settings: { speed: 1.1 },
+  });
+  assert.equal(ELEVENLABS_MODEL, "eleven_flash_v2_5");
   const usage = env.USAGE.snapshot();
   assert.equal(usage.ok, 1);
   assert.equal(usage.billedChars, [...LINE].length);
 });
 
-test("SSML escapes the text and turns the speed into a prosody rate", () => {
-  const ssml = speechSsml({ voiceId: MALE, speed: 0.9, text: `Tom & Jerry "nói" 'nhỏ'` });
-  assert.match(ssml, /<prosody rate="-10%">Tom &amp; Jerry &quot;nói&quot; &apos;nhỏ&apos;<\/prosody>/);
-  assert.match(speechSsml({ voiceId: MALE, speed: 1, text: "a" }), /rate="\+0%"/);
+test("the speed sent to ElevenLabs stays within its 0.7 to 1.2 range", () => {
+  const speed = (value: number) => JSON.parse(speechBody({ speed: value, text: "a" })).voice_settings.speed;
+  assert.equal(speed(1), 1);
+  assert.equal(speed(1.5), 1.2);
+  assert.equal(speed(0.5), 0.7);
 });
 
 test("long audio is split into frames no larger than 64 KiB", async () => {
@@ -316,7 +316,7 @@ test("a manual voice from the curated list overrides the character default", asy
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("X-Voice-Id"), FEMALE);
   await readAll(response);
-  assert.match(String(ttsCall(calls).init?.body), new RegExp(`<voice name="${FEMALE}">`));
+  assert.ok(ttsCall(calls).url.includes(`/v1/text-to-speech/${FEMALE}/stream`));
 });
 
 test("audio that is empty or ends mid-sample is ended with an error and refunded", async () => {
@@ -335,15 +335,18 @@ test("audio that is empty or ends mid-sample is ended with an error and refunded
   }
 });
 
-test("Azure errors become safe codes without upstream details", async () => {
-  const detail = "Quota exceeded for subscription x@y account";
+test("ElevenLabs errors become safe codes without upstream details", async () => {
+  const body = (status: string) => JSON.stringify({ detail: { status, message: "Account x@y has 3 credits left" } });
   const cases: Array<[() => Response, string, number]> = [
-    [() => new Response(detail, { status: 401 }), "voice_auth", 503],
-    [() => new Response(detail, { status: 403 }), "voice_credits", 503],
-    [() => new Response(detail, { status: 400 }), "voice_rejected", 502],
-    [() => new Response(detail, { status: 413 }), "text_too_long", 413],
-    [() => new Response(detail, { status: 429, headers: { "Retry-After": "30" } }), "voice_limit", 429],
-    [() => new Response(detail, { status: 500 }), "voice_unavailable", 502],
+    [() => new Response(body("quota_exceeded"), { status: 401 }), "voice_credits", 503],
+    [() => new Response(body("invalid_api_key"), { status: 401 }), "voice_auth", 503],
+    [() => new Response("not json", { status: 401 }), "voice_auth", 503],
+    [() => new Response(body("payment_required"), { status: 402 }), "voice_credits", 503],
+    [() => new Response(body("bad"), { status: 400 }), "voice_rejected", 502],
+    [() => new Response(body("bad"), { status: 422 }), "voice_rejected", 502],
+    [() => new Response(body("voice_not_found"), { status: 404 }), "unsupported_voice", 400],
+    [() => new Response(body("x"), { status: 429, headers: { "Retry-After": "30" } }), "voice_limit", 429],
+    [() => new Response(body("x"), { status: 500 }), "voice_unavailable", 502],
   ];
   for (const [upstream, code, status] of cases) {
     const env = makeEnv();
@@ -352,14 +355,14 @@ test("Azure errors become safe codes without upstream details", async () => {
     assert.equal(response.status, status, code);
     const text = await response.text();
     assert.equal(JSON.parse(text).code, code);
-    assert.ok(!/Quota|subscription|account|x@y/.test(text), text);
+    assert.ok(!/quota_exceeded|credits left|Account|x@y/.test(text), text);
     if (code === "voice_limit") assert.equal(response.headers.get("Retry-After"), "30");
     assert.equal(env.USAGE.snapshot().failed, 1);
     assert.equal(env.USAGE.consume(USER_ID, env.LIMITS.userCharsPerDay, env.LIMITS).allowed, true);
   }
 });
 
-test("a quick 503 from Azure is retried once; 429 is never retried", async () => {
+test("a quick 503 from ElevenLabs is retried once; 429 is never retried", async () => {
   const busy = fakeFetch((_call, n) => (n === 1 ? new Response("busy", { status: 503 }) : audioResponse(pcm(4))));
   const ok = await handleVoiceRequest(speakRequest({ character: "panda", text: LINE }), makeEnv(), busy.fetcher);
   assert.equal(ok.status, 200);
@@ -399,7 +402,7 @@ test("compressed or text responses are refused instead of played as PCM", async 
   }
 });
 
-test("a voice missing from the region's voice list is refused before synthesis", async () => {
+test("a voice missing from the account's voice list is refused before synthesis", async () => {
   const { fetcher, ttsCount } = fakeFetch(() => audioResponse(pcm(4)), { catalogue: [FEMALE] });
   const response = await handleVoiceRequest(speakRequest({ character: "fox", text: LINE }), makeEnv(), fetcher);
   assert.equal(response.status, 400);
@@ -426,9 +429,7 @@ test("previews always speak the server's own text and are served from cache the 
   );
   const firstBytes = await readAll(first);
   assert.deepEqual(unframe(firstBytes).pcm, audio);
-  const ssml = String(ttsCall(calls).init?.body);
-  assert.ok(ssml.includes(PREVIEW_TEXT), ssml);
-  assert.ok(!ssml.includes("tùy ý"), ssml);
+  assert.equal(JSON.parse(String(ttsCall(calls).init?.body)).text, PREVIEW_TEXT);
   const second = await handleVoiceRequest(speakRequest({ character: "owl", purpose: "preview" }), env, fetcher);
   assert.equal(second.status, 200);
   assert.deepEqual(await readAll(second), firstBytes);
@@ -436,7 +437,7 @@ test("previews always speak the server's own text and are served from cache the 
   assert.equal(env.USAGE.snapshot().previewHits, 1);
 });
 
-test("cancelling the response stops the Azure request and refunds it", async () => {
+test("cancelling the response stops the ElevenLabs request and refunds it", async () => {
   let upstreamSignal: AbortSignal | undefined;
   const endless = new ReadableStream<Uint8Array>({
     pull(controller) {
@@ -483,10 +484,10 @@ test("quotas: hourly requests per user, daily characters and the per-minute site
   assert.equal(usage.consume("a", 300, limits).allowed, true);
 });
 
-test("the default site caps stay inside Azure's free tier", () => {
-  // F0: 500,000 characters a month and 20 requests a minute.
-  assert.ok(DEFAULT_VOICE_LIMITS.globalCharsPerDay * 31 <= 500_000);
-  assert.ok(DEFAULT_VOICE_LIMITS.globalRequestsPerMinute <= 20);
+test("the default site caps stay inside ElevenLabs' free plan", () => {
+  // Free plan: 10,000 credits a month; Flash v2.5 costs half a credit per character.
+  assert.ok(DEFAULT_VOICE_LIMITS.globalCharsPerDay * 31 <= 20_000);
+  assert.ok(DEFAULT_VOICE_LIMITS.userCharsPerDay <= DEFAULT_VOICE_LIMITS.globalCharsPerDay);
 });
 
 test("limits can be tuned from environment variables within safe bounds", () => {
@@ -510,11 +511,10 @@ test("the function source never contains a real key and never logs text", async 
   const { readFile } = await import("node:fs/promises");
   for (const file of ["handler.ts", "voices.ts", "index.ts"]) {
     const source = await readFile(new URL(`../buddy-voice/${file}`, import.meta.url), "utf8");
-    assert.ok(!/\b[0-9a-f]{32}\b/i.test(source), `${file} holds something shaped like an Azure key`);
+    assert.ok(!/sk_[A-Za-z0-9]{20,}/.test(source), `${file} holds something shaped like an ElevenLabs key`);
     assert.ok(!/log\([^)]*text:/.test(source), file);
   }
   const index = await readFile(new URL("../buddy-voice/index.ts", import.meta.url), "utf8");
   assert.match(index, /Deno\.env\.get\(name\)/);
-  assert.match(index, /read\("AZURE_SPEECH_KEY"\)/);
-  assert.match(index, /read\("AZURE_SPEECH_REGION"\)/);
+  assert.match(index, /read\("ELEVENLABS_API_KEY"\)/);
 });

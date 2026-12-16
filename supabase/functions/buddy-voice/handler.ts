@@ -1,18 +1,18 @@
 /**
- * buddy-voice: speaks Buddy's lines with Azure AI Speech (text to speech REST API).
+ * buddy-voice: speaks Buddy's lines with ElevenLabs text to speech.
  *
  * The browser sends a short Vietnamese line, the Buddy character and
  * (optionally) one of the curated voices in ./voices.ts. This function checks
  * the Supabase session (guest sessions included), the text, the voice and the
- * quotas, then asks Azure for the audio and streams it back:
- *   POST https://<region>.tts.speech.microsoft.com/cognitiveservices/v1
- *   SSML body, X-Microsoft-OutputFormat raw-24khz-16bit-mono-pcm
+ * quotas, then asks ElevenLabs for the audio and streams it back:
+ *   POST https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/stream?output_format=pcm_24000
+ *   JSON body with the Flash v2.5 model and language_code "vi"
  *   (signed 16-bit little-endian, headerless, 24 kHz).
  * The browser receives the same "len32-frames" stream as before:
  *   repeat { 4-byte big-endian length N, N bytes of PCM }, ending with N = 0.
  *
- * AZURE_SPEECH_KEY stays on the server: it is read from the Edge Function's
- * secrets and sent only to the Azure Speech host of AZURE_SPEECH_REGION. Logs
+ * ELEVENLABS_API_KEY stays on the server: it is read from the Edge Function's
+ * secrets and sent only to api.elevenlabs.io. Logs
  * carry counts and codes only: never the text, the user id or the key.
  *
  * Only plain Fetch/Streams APIs are used, so the Node tests run this file as is.
@@ -29,13 +29,12 @@ import {
   type BuddyCharacterId,
 } from "./voices.ts";
 
-/** Azure's text to speech host for a region, e.g. "southeastasia". */
-export function azureSpeechHost(region: string): string {
-  return `https://${region}.tts.speech.microsoft.com`;
-}
+export const ELEVENLABS_API = "https://api.elevenlabs.io";
+/** Flash v2.5 speaks Vietnamese and costs half a credit per character. */
+export const ELEVENLABS_MODEL = "eleven_flash_v2_5";
 /** Raw PCM: no WAV header, so the bytes can be framed for the browser as they arrive. */
-export const AZURE_OUTPUT_FORMAT = "raw-24khz-16bit-mono-pcm";
-/** The sample rate of AZURE_OUTPUT_FORMAT. */
+export const ELEVENLABS_OUTPUT_FORMAT = "pcm_24000";
+/** The sample rate of ELEVENLABS_OUTPUT_FORMAT. */
 export const VOICE_SAMPLE_RATE = 24_000;
 
 export interface VoiceLimits {
@@ -49,16 +48,18 @@ export interface VoiceLimits {
 }
 
 /**
- * Azure's free tier (F0) covers about 500,000 characters a month and about 20
- * requests a minute, so the site-wide defaults stay under it: 16,000
- * characters a day is at most about 496,000 a month.
+ * ElevenLabs' free plan has 10,000 credits a month, and Flash v2.5 costs half
+ * a credit per character: about 20,000 characters a month. The site-wide
+ * default of 640 characters a day stays under it (at most 19,840 a month).
+ * The free plan allows two requests at a time, so the per-minute cap is low,
+ * and one student gets at most 400 characters a day so the day's share lasts.
  */
 export const DEFAULT_VOICE_LIMITS: Readonly<VoiceLimits> = {
   maxTextChars: 320,
   userRequestsPerHour: 40,
-  userCharsPerDay: 4_000,
-  globalCharsPerDay: 16_000,
-  globalRequestsPerMinute: 18,
+  userCharsPerDay: 400,
+  globalCharsPerDay: 640,
+  globalRequestsPerMinute: 10,
 };
 
 const LIMIT_BOUNDS: Record<keyof VoiceLimits, [number, number]> = {
@@ -92,7 +93,7 @@ export function limitsFromEnv(read: (name: string) => string): VoiceLimits {
 
 const MAX_BODY_BYTES = 4_096;
 const BODY_TIMEOUT_MS = 8_000;
-/** Time allowed for Azure to answer with headers (both attempts together). */
+/** Time allowed for ElevenLabs to answer with headers (both attempts together). */
 const FIRST_BYTE_TIMEOUT_MS = 15_000;
 /** Longest a whole stream may run. */
 const STREAM_TIMEOUT_MS = 60_000;
@@ -203,7 +204,7 @@ export interface UsageSnapshot {
 
 /**
  * Per-instance quotas and usage counters, kept in memory like the chat
- * function's MemoryQuota. The Azure portal's usage metrics are the durable
+ * function's MemoryQuota. ElevenLabs' usage page is the durable
  * record of what was used.
  */
 export class VoiceUsage {
@@ -289,7 +290,7 @@ export class VoiceUsage {
 /* ------------------------------------------------------------------ */
 
 /**
- * Azure's voice names for the configured region, refreshed every 6 hours.
+ * The voice ids the ElevenLabs account can use, refreshed every 6 hours.
  * Null until the first successful fetch, or while the key is not configured.
  */
 export class VoiceCatalogue {
@@ -303,7 +304,7 @@ export class VoiceCatalogue {
     this.now = now;
   }
 
-  available(fetcher: Fetcher, env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">): Promise<Set<string> | null> {
+  available(fetcher: Fetcher, env: Pick<VoiceEnv, "ELEVENLABS_API_KEY">): Promise<Set<string> | null> {
     if (!speechConfigured(env)) return Promise.resolve(null);
     const now = this.now();
     if (this.ids && now - this.fetchedAt < CATALOGUE_TTL_MS) return Promise.resolve(this.ids);
@@ -318,16 +319,16 @@ export class VoiceCatalogue {
 
   private async load(
     fetcher: Fetcher,
-    env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">,
+    env: Pick<VoiceEnv, "ELEVENLABS_API_KEY">,
   ): Promise<Set<string> | null> {
     try {
-      // Azure's voice list needs the key; the request goes only to the region's Speech host.
-      const response = await fetcher(`${azureSpeechHost(env.AZURE_SPEECH_REGION)}/cognitiveservices/voices/list`, {
+      // The account's voice list needs the key; the request goes only to api.elevenlabs.io.
+      const response = await fetcher(`${ELEVENLABS_API}/v1/voices`, {
         method: "GET",
         redirect: "error",
         headers: {
           Accept: "application/json",
-          "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
+          "xi-api-key": env.ELEVENLABS_API_KEY,
           "User-Agent": "FocusBuddy/3.0",
         },
         signal: AbortSignal.timeout(6_000),
@@ -337,10 +338,10 @@ export class VoiceCatalogue {
         this.failedAt = this.now();
         return this.ids;
       }
-      const data = (await response.json()) as Array<{ ShortName?: unknown; Locale?: unknown }>;
+      const data = (await response.json()) as { voices?: Array<{ voice_id?: unknown }> };
       const ids = new Set<string>();
-      for (const voice of Array.isArray(data) ? data : []) {
-        if (voice && voice.Locale === "vi-VN" && typeof voice.ShortName === "string") ids.add(voice.ShortName);
+      for (const voice of Array.isArray(data?.voices) ? data.voices : []) {
+        if (voice && typeof voice.voice_id === "string") ids.add(voice.voice_id);
       }
       if (ids.size === 0) {
         this.failedAt = this.now();
@@ -359,7 +360,7 @@ export class VoiceCatalogue {
 
 /**
  * Finished preview streams (fixed server text, so nothing personal), kept per
- * instance so "Nghe thử" does not use Azure characters again.
+ * instance so "Nghe thử" does not use ElevenLabs credits again.
  */
 export class PreviewCache {
   private entries = new Map<string, { bytes: Uint8Array; sampleRate: number }>();
@@ -393,10 +394,8 @@ export interface VoiceEnv {
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
   ALLOWED_ORIGIN: string;
-  /** Azure AI Speech resource key (an Edge Function secret). */
-  AZURE_SPEECH_KEY: string;
-  /** Azure region of that resource, e.g. "southeastasia". */
-  AZURE_SPEECH_REGION: string;
+  /** ElevenLabs API key (an Edge Function secret). */
+  ELEVENLABS_API_KEY: string;
   LIMITS: VoiceLimits;
   USAGE: VoiceUsage;
   CATALOGUE: VoiceCatalogue;
@@ -430,9 +429,9 @@ export function originAllowed(origin: string | null, env: Pick<VoiceEnv, "ALLOWE
   }
 }
 
-/** An Azure Speech key and region in the shapes Azure issues; never sent anywhere when wrong. */
-function speechConfigured(env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">): boolean {
-  return /^[A-Za-z0-9]{32,128}$/.test(env.AZURE_SPEECH_KEY) && /^[a-z][a-z0-9]{2,30}$/.test(env.AZURE_SPEECH_REGION);
+/** An ElevenLabs key in the shape ElevenLabs issues ("sk_" then letters and digits); never sent anywhere when wrong. */
+function speechConfigured(env: Pick<VoiceEnv, "ELEVENLABS_API_KEY">): boolean {
+  return /^sk_[A-Za-z0-9]{20,128}$/.test(env.ELEVENLABS_API_KEY);
 }
 
 export function configured(env: VoiceEnv): boolean {
@@ -643,7 +642,7 @@ async function authenticate(request: Request, env: VoiceEnv, fetcher: Fetcher): 
 }
 
 /* ------------------------------------------------------------------ */
-/* Azure AI Speech                                                      */
+/* ElevenLabs                                                           */
 /* ------------------------------------------------------------------ */
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -652,33 +651,24 @@ type UpstreamResult =
   | { kind: "response"; response: Response; controller: AbortController; attempts: number }
   | { kind: "aborted" | "timeout" | "unreachable"; attempts: number };
 
-function escapeXml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
-
-/** The SSML Azure reads: one curated voice, the speed as a prosody rate, the text escaped. */
-export function speechSsml(speak: Pick<SpeakRequest, "voiceId" | "speed" | "text">): string {
-  const percent = Math.round((speak.speed - 1) * 100);
-  const rate = `${percent >= 0 ? "+" : ""}${percent}%`;
-  return (
-    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="vi-VN">` +
-    `<voice name="${escapeXml(speak.voiceId)}"><prosody rate="${rate}">${escapeXml(speak.text)}</prosody></voice>` +
-    `</speak>`
-  );
+/** The JSON ElevenLabs reads: the line, the Flash model, Vietnamese, and the speed (ElevenLabs allows 0.7 to 1.2). */
+export function speechBody(speak: Pick<SpeakRequest, "speed" | "text">): string {
+  const speed = Math.min(1.2, Math.max(0.7, speak.speed));
+  return JSON.stringify({
+    text: speak.text,
+    model_id: ELEVENLABS_MODEL,
+    language_code: "vi",
+    voice_settings: { speed },
+  });
 }
 
 /**
- * Calls Azure's text to speech endpoint. One retry, only for a network failure
+ * Calls ElevenLabs' streaming text to speech endpoint. One retry, only for a network failure
  * or a 502/503 that arrives quickly, never for 4xx or 429.
  */
-async function callAzure(
+async function callElevenLabs(
   speak: SpeakRequest,
-  env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">,
+  env: Pick<VoiceEnv, "ELEVENLABS_API_KEY">,
   fetcher: Fetcher,
   clientSignal: AbortSignal,
 ): Promise<UpstreamResult> {
@@ -691,18 +681,19 @@ async function callAzure(
   const onClientAbort = () => controller.abort();
   clientSignal.addEventListener("abort", onClientAbort, { once: true });
   const started = Date.now();
-  const body = speechSsml(speak);
+  const body = speechBody(speak);
   try {
     for (let attempt = 1; attempt <= 2; attempt++) {
       let response: Response;
       try {
-        response = await fetcher(`${azureSpeechHost(env.AZURE_SPEECH_REGION)}/cognitiveservices/v1`, {
+        const url = `${ELEVENLABS_API}/v1/text-to-speech/${encodeURIComponent(speak.voiceId)}/stream?output_format=${ELEVENLABS_OUTPUT_FORMAT}`;
+        response = await fetcher(url, {
           method: "POST",
           redirect: "error",
           headers: {
-            "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
-            "Content-Type": "application/ssml+xml",
-            "X-Microsoft-OutputFormat": AZURE_OUTPUT_FORMAT,
+            "xi-api-key": env.ELEVENLABS_API_KEY,
+            "Content-Type": "application/json",
+            Accept: "audio/pcm",
             "User-Agent": "FocusBuddy/3.0",
           },
           body,
@@ -736,23 +727,64 @@ async function callAzure(
   }
 }
 
-/** Azure's error statuses as safe codes; its error body is dropped unread (it may name the account). */
+/**
+ * Reads only the short machine-readable reason ElevenLabs puts in an error
+ * body (detail.status or detail.code, e.g. "quota_exceeded"). At most 4 KB and
+ * 3 seconds are spent; the message text, which may name the account, is never
+ * kept or logged.
+ */
+async function errorReason(response: Response): Promise<string> {
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  const read = (async () => {
+    while (size < 4_096) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      size += value.length;
+    }
+  })().catch(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([read, new Promise((resolve) => (timer = setTimeout(resolve, 3_000)))]);
+  clearTimeout(timer);
+  reader.cancel().catch(() => {});
+  const bytes = new Uint8Array(Math.min(size, 4_096));
+  let offset = 0;
+  for (const part of parts) {
+    if (offset >= bytes.length) break;
+    bytes.set(part.subarray(0, bytes.length - offset), offset);
+    offset += part.length;
+  }
+  try {
+    const detail = (JSON.parse(new TextDecoder().decode(bytes)) as { detail?: { status?: unknown; code?: unknown } })
+      .detail;
+    const reason = [detail?.status, detail?.code].find((v) => typeof v === "string");
+    return typeof reason === "string" && /^[a-z_]{1,64}$/.test(reason) ? reason : "";
+  } catch {
+    return "";
+  }
+}
+
+/** ElevenLabs' error statuses as safe codes. */
 async function upstreamError(
   response: Response,
   controller: AbortController,
 ): Promise<{ code: VoiceErrorCode; status: number; retryAfter?: number }> {
-  // The body is dropped unread and not awaited, so a body that never finishes cannot hold the request open.
-  response.body?.cancel().catch(() => {});
-  controller.abort();
   const status = response.status;
-  if (status === 400) return { code: "voice_rejected", status: 502 };
-  if (status === 401) return { code: "voice_auth", status: 503 };
-  // 403: the free tier's monthly characters are used up, or the resource is disabled.
-  if (status === 403) return { code: "voice_credits", status: 503 };
+  const reason = status === 401 || status === 402 || status === 403 ? await errorReason(response) : "";
+  if (!reason) response.body?.cancel().catch(() => {});
+  controller.abort();
+  // The free plan's monthly credits are used up, or the voice needs a paid plan.
+  if (status === 402 || /quota|credit|payment|paid_plan/.test(reason)) return { code: "voice_credits", status: 503 };
+  if (status === 401 || status === 403) return { code: "voice_auth", status: 503 };
+  if (status === 400 || status === 422) return { code: "voice_rejected", status: 502 };
+  if (status === 404) return { code: "unsupported_voice", status: 400 };
   if (status === 413) return { code: "text_too_long", status: 413 };
   if (status === 429) {
     const header = response.headers.get("Retry-After");
-    const seconds = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : 60;
+    const seconds = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : 30;
     return { code: "voice_limit", status: 429, retryAfter: Math.min(3_600, Math.max(1, seconds)) };
   }
   if (status === 502 || status === 503) return { code: "voice_busy", status: 503 };
@@ -768,10 +800,10 @@ function frame(pcm: Uint8Array): Uint8Array {
 }
 
 /**
- * Turns Azure's raw PCM into the len32-frames stream the browser reads: every
+ * Turns ElevenLabs' raw PCM into the len32-frames stream the browser reads: every
  * chunk becomes frames of whole 16-bit samples (a byte split across network
  * chunks waits for its pair), and a zero-length marker ends the stream once
- * Azure finishes. A stream with no audio, an odd byte at the end, too much
+ * ElevenLabs finishes. A stream with no audio, an odd byte at the end, too much
  * audio, a network failure or a stall past the time limit is ended with an
  * error, so the browser stops it instead of playing broken audio.
  */
@@ -855,7 +887,7 @@ function framedStream(
       }
     },
     async cancel() {
-      // The browser stopped listening (new reply, mute, closed tab): stop Azure too.
+      // The browser stopped listening (new reply, mute, closed tab): stop ElevenLabs too.
       controller.abort();
       await reader.cancel().catch(() => {});
       finish("cancelled");
@@ -914,7 +946,7 @@ export async function handleVoiceRequest(
     return jsonResponse(
       {
         engine: VOICE_ENGINE,
-        // True when the function has its Azure key and region (never the key itself).
+        // True when the function has its ElevenLabs key (never the key itself).
         ready: configured(env),
         checked: available !== null,
         voices: BUDDY_VOICES.map((voice) => ({ ...voice, available: available ? available.has(voice.id) : true })),
@@ -969,7 +1001,7 @@ export async function handleVoiceRequest(
     }
   }
 
-  // Azure counts the characters of the text it speaks.
+  // ElevenLabs counts the characters of the text it speaks.
   const billed = [...speak.text].length;
   const quota = env.USAGE.consume(userId, billed, env.LIMITS);
   if (!quota.allowed) {
@@ -978,7 +1010,7 @@ export async function handleVoiceRequest(
   }
 
   const started = Date.now();
-  const upstream = await callAzure(speak, env, fetcher, request.signal);
+  const upstream = await callElevenLabs(speak, env, fetcher, request.signal);
   if (upstream.kind !== "response") {
     env.USAGE.refund(userId, billed);
     env.USAGE.record(upstream.kind === "aborted" ? "cancelled" : "failed");
@@ -990,7 +1022,7 @@ export async function handleVoiceRequest(
   }
 
   const { response, controller } = upstream;
-  const requestId = response.headers.get("X-RequestId") ?? undefined;
+  const requestId = response.headers.get("request-id") ?? undefined;
   if (!response.ok) {
     const mapped = await upstreamError(response, controller);
     env.USAGE.refund(userId, billed);
@@ -998,7 +1030,7 @@ export async function handleVoiceRequest(
     const fields = { status: response.status, code: mapped.code, voice: speak.voiceId, upstream_request: requestId };
     if (mapped.code === "voice_auth" || mapped.code === "voice_credits") {
       // For the operator: the key was refused, or the free tier is used up or the resource disabled.
-      console.error(JSON.stringify({ fn: "buddy-voice", event: "azure_account", ...fields }));
+      console.error(JSON.stringify({ fn: "buddy-voice", event: "elevenlabs_account", ...fields }));
     } else {
       log("upstream_error", fields);
     }

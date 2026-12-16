@@ -2,17 +2,18 @@
  * Buddy's AI voices: the single source of truth for the buddy-voice Edge
  * Function and the web app (which imports this file for labels).
  *
- * Speech comes from Azure AI Speech (text to speech, neural voices). Azure has
- * two Vietnamese neural voices, vi-VN-HoaiMyNeural and vi-VN-NamMinhNeural, and
- * those are the only ones offered here. The Edge Function also checks Azure's
- * live voice list for its region at run time and refuses any voice that is not
+ * Speech comes from ElevenLabs (Flash v2.5 model, Vietnamese). The free plan
+ * can only use ElevenLabs' premade voices through the API, not Voice Library
+ * voices, so the voices here are premade multilingual voices reading
+ * Vietnamese. The ids come from the account's GET /v1/voices list. The Edge
+ * Function also checks that list at run time and refuses any voice that is not
  * in this list, so the browser can never pick an arbitrary voice.
  *
  * Plain data only (no Deno or browser APIs): it runs in both places.
  */
 
 /** Reported by /health and /voices so the app can tell which service speaks. */
-export const VOICE_ENGINE = "azure";
+export const VOICE_ENGINE = "elevenlabs";
 
 /** The Buddy characters with a voice of their own (CompanionKind in src/data.ts, except the robot). */
 export const BUDDY_CHARACTER_IDS = [
@@ -28,43 +29,44 @@ export const BUDDY_CHARACTER_IDS = [
 export type BuddyCharacterId = (typeof BUDDY_CHARACTER_IDS)[number];
 
 export interface BuddyVoice {
-  /** Azure voice ShortName, sent as <voice name="..."> in SSML. */
+  /** ElevenLabs voice_id. */
   id: string;
   /** Display name shown in the voice picker. */
   name: string;
   gender: "female" | "male";
-  /** Accent, when known. Azure does not state one for its Vietnamese voices. */
+  /** Accent, when known. The premade voices have no Vietnamese accent. */
   region?: "north" | "south";
   /** Short description shown to students. */
   style: string;
 }
 
-/** The two Vietnamese neural voices Azure AI Speech offers. */
+/** Premade ElevenLabs voices the free plan can use through the API. */
 export const BUDDY_VOICES: readonly BuddyVoice[] = [
-  { id: "vi-VN-HoaiMyNeural", name: "Hoài My", gender: "female", style: "Giọng nữ (Azure)" },
-  { id: "vi-VN-NamMinhNeural", name: "Nam Minh", gender: "male", style: "Giọng nam (Azure)" },
+  { id: "cgSgspJ2msm6clMCkdW9", name: "Jessica", gender: "female", style: "Giọng nữ trẻ, tươi vui" },
+  { id: "Xb7hH8MSUJpSbSDYk0k2", name: "Alice", gender: "female", style: "Giọng nữ rõ ràng, như cô giáo" },
+  { id: "bIHbv24MWmeRgasZH58o", name: "Will", gender: "male", style: "Giọng nam trẻ, thoải mái" },
+  { id: "IKne3meq5aSn9XLyUdCD", name: "Charlie", gender: "male", style: "Giọng nam trầm, nhiều năng lượng" },
 ];
 
 /**
  * Recommended voice per character. The app has no gender field for its
  * characters, so the voice follows each character's description in
  * src/data.ts: four male (fox, panda, dragon, penguin) and four female (owl,
- * cat, rabbit, axolotl). With only two Vietnamese voices, characters of the
- * same gender share one.
+ * cat, rabbit, axolotl). Each voice is shared by two characters.
  */
 export const CHARACTER_VOICES: Readonly<Record<BuddyCharacterId, string>> = {
-  fox: "vi-VN-NamMinhNeural",
-  owl: "vi-VN-HoaiMyNeural",
-  cat: "vi-VN-HoaiMyNeural",
-  rabbit: "vi-VN-HoaiMyNeural",
-  panda: "vi-VN-NamMinhNeural",
-  dragon: "vi-VN-NamMinhNeural",
-  axolotl: "vi-VN-HoaiMyNeural",
-  penguin: "vi-VN-NamMinhNeural",
+  fox: "bIHbv24MWmeRgasZH58o",
+  owl: "Xb7hH8MSUJpSbSDYk0k2",
+  cat: "cgSgspJ2msm6clMCkdW9",
+  rabbit: "cgSgspJ2msm6clMCkdW9",
+  panda: "IKne3meq5aSn9XLyUdCD",
+  dragon: "IKne3meq5aSn9XLyUdCD",
+  axolotl: "Xb7hH8MSUJpSbSDYk0k2",
+  penguin: "bIHbv24MWmeRgasZH58o",
 };
 
-/** Speaking rate, sent to Azure as an SSML prosody rate (1 = normal). */
-export const VOICE_SPEED = { min: 0.8, max: 1.25, default: 1 } as const;
+/** Speaking rate, sent to ElevenLabs as voice_settings.speed (1 = normal; ElevenLabs allows up to 1.2). */
+export const VOICE_SPEED = { min: 0.8, max: 1.2, default: 1 } as const;
 
 /** The only text a voice preview ("Nghe thử") ever speaks; the server sets it. */
 export const PREVIEW_TEXT = "Chào bạn! Mình là bạn đồng hành học tập của bạn. Mình cùng bắt đầu nhé?";

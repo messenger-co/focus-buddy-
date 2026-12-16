@@ -7,7 +7,7 @@
  * - Articulated fixed-length AnimatedBuddySvg synced with authoritative state machine
  * - Paper-reading animation running concurrently with Groq gpt-oss-120b coach request
  * - Animal Crossing / Undertale-inspired Web Audio API dialogue blips (ZERO TTS!)
- * - Optional "Giọng nói AI — BETA": Azure AI Speech audio streamed from the buddy-voice
+ * - Optional "Giọng nói AI — BETA": ElevenLabs audio streamed from the buddy-voice
  *   Edge Function (never browser speech synthesis); blips remain the default and fallback
  * - Opt-in local context intelligence with transparent privacy controls
  * - Complete suppression during active Golden Focus sessions
@@ -566,7 +566,7 @@ export default function FloatingBuddy({
   }, [clearSpeechTimers, clearSequenceTimers]);
 
   // Character-by-character typewriter + synchronized Web Audio dialogue blips, or, with
-  // "Giọng nói AI — BETA" on, the Azure voice with the text revealed as it is spoken.
+  // "Giọng nói AI — BETA" on, the ElevenLabs voice with the text revealed as it is spoken.
   const speakDialogue = useCallback(
     (rawText: string, expression: BuddyExpression, options?: SpeakOptions) => {
       clearSpeechTimers();

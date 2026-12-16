@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Play, RotateCcw, Square, Volume2 } from "lucide-react";
-import { findVoice } from "../../../supabase/functions/buddy-voice/voices.ts";
+import { VOICE_SPEED, findVoice } from "../../../supabase/functions/buddy-voice/voices.ts";
 import { cachedVoiceCatalog, loadVoiceCatalog, type VoiceCatalogStatus } from "./voiceCatalog";
 import { resetVoiceChoice, useVoicePrefs, voiceCharacter, voiceForCharacter, writeVoicePrefs } from "./voicePrefs";
 
@@ -168,8 +168,8 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
             <input
               id="b2-voice-speed"
               type="range"
-              min={0.8}
-              max={1.25}
+              min={VOICE_SPEED.min}
+              max={VOICE_SPEED.max}
               step={0.05}
               value={prefs.speed}
               onChange={(e) => writeVoicePrefs({ speed: Number(e.target.value) })}

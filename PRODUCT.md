@@ -36,7 +36,7 @@ A research instrument and intervention built by and for students of three named 
 - The app is not a medical or diagnostic tool and does not rank students.
 - Vietnamese first, with English available.
 - Beta features (timer, games, music, companion, 3D world, theme studio, tutor modes and others) are hidden by default and enabled only in Settings under "BETA FEATURES, NOT FOR DEPLOYMENT".
-- AI replies come only from the configured provider; local fallback replies must never be presented as AI-generated. Azure AI Speech (through the buddy-voice Edge Function) is the only permitted speech provider; browser speech synthesis is never used.
+- AI replies come only from the configured provider; local fallback replies must never be presented as AI-generated. ElevenLabs (through the buddy-voice Edge Function) is the only permitted speech provider; browser speech synthesis is never used.
 
 ## Brand Commitments
 

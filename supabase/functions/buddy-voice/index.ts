@@ -13,11 +13,10 @@ const env: VoiceEnv = {
   SUPABASE_URL: read("SUPABASE_URL"),
   SUPABASE_PUBLISHABLE_KEY: read("SUPABASE_ANON_KEY"),
   ALLOWED_ORIGIN: read("ALLOWED_ORIGIN"),
-  // Azure AI Speech key and region: Edge Function secrets only
-  // (supabase secrets set AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=...).
+  // ElevenLabs key: an Edge Function secret only
+  // (supabase secrets set ELEVENLABS_API_KEY=...).
   // Never a VITE_ variable, never sent to the browser.
-  AZURE_SPEECH_KEY: read("AZURE_SPEECH_KEY").trim(),
-  AZURE_SPEECH_REGION: read("AZURE_SPEECH_REGION").trim().toLowerCase(),
+  ELEVENLABS_API_KEY: read("ELEVENLABS_API_KEY").trim(),
   LIMITS: limitsFromEnv(read),
   USAGE: new VoiceUsage(),
   CATALOGUE: new VoiceCatalogue(),

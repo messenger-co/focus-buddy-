@@ -24,9 +24,9 @@ import {
   writeVoicePrefs,
 } from "./voicePrefs";
 
-/** Azure's two Vietnamese voices, as listed in the function's curated voices. */
-const FEMALE_VOICE = "vi-VN-HoaiMyNeural";
-const MALE_VOICE = "vi-VN-NamMinhNeural";
+/** Jessica and Will, premade ElevenLabs voices from the function's curated list. */
+const FEMALE_VOICE = "cgSgspJ2msm6clMCkdW9";
+const MALE_VOICE = "bIHbv24MWmeRgasZH58o";
 
 describe("spoken Vietnamese", () => {
   it("reads numbers the Vietnamese way", () => {
@@ -85,7 +85,7 @@ describe("voice settings", () => {
     const prefs = readVoicePrefs();
     expect(prefs.enabled).toBe(true);
     expect(prefs.manualVoices).toEqual({ owl: MALE_VOICE });
-    expect(prefs.speed).toBe(1.25);
+    expect(prefs.speed).toBe(1.2);
     expect(prefs.volume).toBe(1);
     expect(cleanVoicePrefs("garbage")).toEqual(DEFAULT_VOICE_PREFS);
   });
@@ -96,7 +96,7 @@ describe("voice settings", () => {
     expect(new Set(ids)).toEqual(new Set(Object.keys(CHARACTER_VOICES)));
     const defaults = ids.map((id) => voiceForCharacter(id, DEFAULT_VOICE_PREFS));
     for (const id of defaults) expect(BUDDY_VOICES.some((v) => v.id === id)).toBe(true);
-    // Azure has two Vietnamese voices, and the characters share both.
+    // Every curated voice is some character's default.
     expect(new Set(defaults)).toEqual(new Set(BUDDY_VOICES.map((v) => v.id)));
 
     expect(CHARACTER_VOICES.cat).not.toBe(MALE_VOICE);

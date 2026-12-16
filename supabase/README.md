@@ -16,13 +16,15 @@ curl -fsS https://lrihuhrfsnmkwcvouudd.supabase.co/functions/v1/chat/health
 
 Bản hàm mới trả `ready: true`, `studyModes: true` và tên mô hình khi cấu hình hợp lệ. Kiểm tra thêm bằng một câu hỏi ngắn trong ứng dụng để xác nhận đường đi qua Auth và nhà cung cấp. Trang mới cũng có thể gửi tùy chọn học cho bản hàm cũ. Xem [chi tiết yêu cầu và hạn mức](functions/README.md).
 
-## Giọng nói AI — BETA (Azure AI Speech)
+## Giọng nói AI — BETA (ElevenLabs)
 
-Hàm `buddy-voice` đọc câu trả lời của Buddy bằng Azure AI Speech, nhà cung cấp giọng nói duy nhất của trang. Hai giọng tiếng Việt được dùng: `vi-VN-HoaiMyNeural` (nữ) và `vi-VN-NamMinhNeural` (nam). Trình duyệt chỉ phát âm thanh. Học sinh bật tính năng trong **Cài đặt Buddy → Giọng nói AI — BETA**. Tính năng tắt theo mặc định.
+Hàm `buddy-voice` đọc câu trả lời của Buddy bằng ElevenLabs (mô hình `eleven_flash_v2_5`, tiếng Việt), nhà cung cấp giọng nói duy nhất của trang. Trình duyệt chỉ phát âm thanh. Học sinh bật tính năng trong **Cài đặt Buddy → Giọng nói AI — BETA**. Tính năng tắt theo mặc định.
 
-1. Trên Azure Portal, tạo tài nguyên **Speech** với gói **Free F0**. Gói này có khoảng 500.000 ký tự mỗi tháng và khoảng 20 yêu cầu mỗi phút. Khi hết lượt, Azure từ chối yêu cầu chứ không tính tiền.
-2. Trong **Edge Function Secrets**, thêm `AZURE_SPEECH_KEY` (khóa KEY 1 của tài nguyên) và `AZURE_SPEECH_REGION` (vùng của tài nguyên, ví dụ `southeastasia`). Chỉ điền khóa trong Supabase. Không đặt khóa trong biến `VITE_`, tệp `.env` của giao diện hay kho mã. Hàm dùng lại `ALLOWED_ORIGIN`, `SUPABASE_URL` và `SUPABASE_ANON_KEY` sẵn có.
-3. Có thể đặt hạn mức qua các secret `VOICE_MAX_CHARS`, `VOICE_USER_REQUESTS_PER_HOUR`, `VOICE_USER_CHARS_PER_DAY`, `VOICE_GLOBAL_CHARS_PER_DAY` và `VOICE_GLOBAL_REQUESTS_PER_MINUTE`. [Tệp mẫu](.env.edge.example) ghi giá trị mặc định. Mặc định giữ dưới gói F0: 16.000 ký tự mỗi ngày (tối đa khoảng 496.000 mỗi tháng) và 18 yêu cầu mỗi phút. Azure tính đúng số ký tự được đọc.
+Gói Free của ElevenLabs không cần thẻ, có 10.000 credit mỗi tháng. Flash v2.5 tính 0,5 credit mỗi ký tự, tức khoảng 20.000 ký tự mỗi tháng. Gói Free chỉ dùng được giọng có sẵn (premade) qua API, không dùng được giọng từ Voice Library. Vì vậy trang dùng bốn giọng premade đa ngôn ngữ đọc tiếng Việt: Jessica, Alice, Will và Charlie.
+
+1. Tạo khóa API trên ElevenLabs (Developers → API Keys). Bật quyền Text to Speech và Voices (đọc).
+2. Trong **Edge Function Secrets**, thêm `ELEVENLABS_API_KEY`. Chỉ điền khóa trong Supabase. Không đặt khóa trong biến `VITE_`, tệp `.env` của giao diện hay kho mã. Hàm dùng lại `ALLOWED_ORIGIN`, `SUPABASE_URL` và `SUPABASE_ANON_KEY` sẵn có.
+3. Có thể đặt hạn mức qua các secret `VOICE_MAX_CHARS`, `VOICE_USER_REQUESTS_PER_HOUR`, `VOICE_USER_CHARS_PER_DAY`, `VOICE_GLOBAL_CHARS_PER_DAY` và `VOICE_GLOBAL_REQUESTS_PER_MINUTE`. [Tệp mẫu](.env.edge.example) ghi giá trị mặc định. Mặc định giữ dưới gói Free: 640 ký tự mỗi ngày cho cả trang (tối đa 19.840 mỗi tháng), 400 ký tự mỗi ngày cho một học sinh và 10 yêu cầu mỗi phút.
 4. Triển khai lại hàm `buddy-voice`.
 
 ```sh
@@ -30,7 +32,7 @@ supabase functions deploy buddy-voice --project-ref lrihuhrfsnmkwcvouudd
 curl -fsS https://lrihuhrfsnmkwcvouudd.supabase.co/functions/v1/buddy-voice/health
 ```
 
-Kết quả đúng là `{"ready":true,"engine":"azure"}`. `config.toml` đặt `verify_jwt = false` cho `buddy-voice`: hàm tự kiểm tra phiên qua Auth (kể cả phiên khách), nguồn gọi, giọng nằm trong danh sách đã duyệt và hạn mức trước khi gọi Azure. Hàm xin âm thanh PCM 24 kHz thô và chia thành khung `len32-frames` cho trình duyệt. Hàm không nhận giọng tùy ý và không ghi văn bản, mã người dùng hay khóa vào nhật ký. Khi Azure từ chối khóa (401) hoặc hết lượt miễn phí (403), nhật ký có sự kiện `azure_account`; Buddy quay lại âm thanh blip và báo nhẹ "Giọng nói AI tạm thời không khả dụng".
+Kết quả đúng là `{"ready":true,"engine":"elevenlabs"}`. `config.toml` đặt `verify_jwt = false` cho `buddy-voice`: hàm tự kiểm tra phiên qua Auth (kể cả phiên khách), nguồn gọi, giọng nằm trong danh sách đã duyệt và hạn mức trước khi gọi ElevenLabs. Hàm xin âm thanh `pcm_24000` và chia thành khung `len32-frames` cho trình duyệt. Hàm không nhận giọng tùy ý và không ghi văn bản, mã người dùng hay khóa vào nhật ký. Khi ElevenLabs từ chối khóa hoặc hết credit, nhật ký có sự kiện `elevenlabs_account`; Buddy quay lại âm thanh blip và báo nhẹ "Giọng nói AI tạm thời không khả dụng".
 
 ## Phòng thảo luận có kiểm duyệt
 

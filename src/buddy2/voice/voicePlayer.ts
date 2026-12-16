@@ -3,7 +3,7 @@ import { getBearerToken } from "../coachApi";
 
 /**
  * Plays Buddy's AI voice. Audio is made only by the buddy-voice Edge Function
- * (Azure AI Speech, the only speech provider); the browser never synthesises speech,
+ * (ElevenLabs, the only speech provider); the browser never synthesises speech,
  * it only plays the PCM stream the function returns.
  *
  * The stream is "len32-frames": each frame is a 4-byte big-endian length and
@@ -13,7 +13,7 @@ import { getBearerToken } from "../coachApi";
  *
  * One line plays at a time. A new line, stop(), mute or a character change
  * cancels the current one, which also aborts its request (the function then
- * stops Azure and refunds the quota). Finished lines stay in memory so
+ * stops ElevenLabs and refunds the quota). Finished lines stay in memory so
  * "Phát lại" replays them without a new request; previews and prewritten lines
  * (never the student's own conversation) are also kept in Cache Storage.
  */
@@ -57,7 +57,7 @@ export interface SpeakHandle {
 export const CLIENT_VOICE_LIMITS = {
   maxChars: 300,
   linesPerSession: 80,
-  charsPerDay: 3500,
+  charsPerDay: 400,
 } as const;
 
 const FIRST_AUDIO_MS = 14_000;
@@ -454,7 +454,7 @@ export class BuddyVoicePlayer {
         playback.fail(failure("text_too_long", TEXT.tooLong));
         return;
       }
-      // Azure counts the characters it speaks.
+      // ElevenLabs counts the characters it speaks.
       const billed = req.text.length;
       if (req.purpose !== "preview" && this.sessionLines >= CLIENT_VOICE_LIMITS.linesPerSession) {
         playback.fail(failure("client_limit", TEXT.sessionLimit));
