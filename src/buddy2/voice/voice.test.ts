@@ -7,6 +7,7 @@ vi.mock("../../cloud", () => ({
   supabase: null,
 }));
 
+import { DEFAULT_VOICE_LIMITS, validateSpeakBody } from "../../../supabase/functions/buddy-voice/handler.ts";
 import { BUDDY_VOICES, CHARACTER_VOICES } from "../../../supabase/functions/buddy-voice/voices.ts";
 import { COMPANIONS } from "../../data";
 import { askBuddyCoach, resetBuddyCoachClientState } from "../coachApi";
@@ -236,7 +237,7 @@ describe("voice player", () => {
     expect(JSON.parse(String(init.body))).toEqual({
       text: request.text,
       character: "fox",
-      voiceId: "tri-phuong",
+      voice: "tri-phuong",
       speed: 1,
       purpose: "reply",
     });
@@ -245,6 +246,50 @@ describe("voice player", () => {
     expect(player.hasReplay(request)).toBe(true);
     expect(await play(player)).toEqual({ started: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a hand-picked voice as `voice`, the field the function reads", async () => {
+    writeVoicePrefs({ autoVoice: false, manualVoices: { fox: "lan-huong" } });
+    const voiceId = voiceForCharacter("fox", readVoicePrefs());
+    expect(voiceId).toBe("lan-huong");
+    expect(voiceId).not.toBe(CHARACTER_VOICES.fox);
+    fetchMock.mockResolvedValue(audioResponse(framesBody([pcm(0.12)])));
+    expect(await play(new BuddyVoicePlayer(), { ...request, voiceId })).toEqual({ started: true });
+    const body = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
+    expect(body).toMatchObject({ character: "fox", voice: "lan-huong" });
+    expect(body).not.toHaveProperty("voiceId");
+    // The function's own check keeps the pick instead of falling back to the character's voice.
+    expect(validateSpeakBody(body, DEFAULT_VOICE_LIMITS).voiceId).toBe("lan-huong");
+  });
+
+  it("never replays a line kept before hand-picked voices reached the function", async () => {
+    const opened: string[] = [];
+    const dropped: string[] = [];
+    vi.stubGlobal("caches", {
+      open: async (name: string) => {
+        opened.push(name);
+        return {
+          // An old entry answers for any line: only the new cache name keeps it out.
+          match: async () =>
+            name === "focus-buddy-voice-v1"
+              ? new Response(new Uint8Array(4_800), { headers: { "X-Sample-Rate": "24000" } })
+              : undefined,
+          put: async () => {},
+          keys: async () => [],
+          delete: async () => true,
+        };
+      },
+      delete: async (name: string) => {
+        dropped.push(name);
+        return true;
+      },
+    });
+    fetchMock.mockResolvedValue(audioResponse(framesBody([pcm(0.12)])));
+    const result = await play(new BuddyVoicePlayer(), { ...request, voiceId: "lan-huong", shareable: true });
+    expect(result).toEqual({ started: true });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(opened).not.toContain("focus-buddy-voice-v1");
+    expect(dropped).toEqual(["focus-buddy-voice-v1"]);
   });
 
   it("reports the function's Vietnamese error and never plays anything", async () => {
