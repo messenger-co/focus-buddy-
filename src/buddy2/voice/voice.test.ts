@@ -24,6 +24,10 @@ import {
   writeVoicePrefs,
 } from "./voicePrefs";
 
+/** Azure's two Vietnamese voices, as listed in the function's curated voices. */
+const FEMALE_VOICE = "vi-VN-HoaiMyNeural";
+const MALE_VOICE = "vi-VN-NamMinhNeural";
+
 describe("spoken Vietnamese", () => {
   it("reads numbers the Vietnamese way", () => {
     expect(numberToWords(2026)).toBe("hai nghìn không trăm hai mươi sáu");
@@ -76,26 +80,28 @@ describe("voice settings", () => {
     expect(DEFAULT_VOICE_PREFS.enabled).toBe(false);
     localStorage.setItem(
       VOICE_PREFS_KEY,
-      JSON.stringify({ enabled: true, autoVoice: false, manualVoices: { fox: "not-a-voice", owl: "bich-dao" }, speed: 9, volume: 4 }),
+      JSON.stringify({ enabled: true, autoVoice: false, manualVoices: { fox: "not-a-voice", owl: MALE_VOICE }, speed: 9, volume: 4 }),
     );
     const prefs = readVoicePrefs();
     expect(prefs.enabled).toBe(true);
-    expect(prefs.manualVoices).toEqual({ owl: "bich-dao" });
+    expect(prefs.manualVoices).toEqual({ owl: MALE_VOICE });
     expect(prefs.speed).toBe(1.25);
     expect(prefs.volume).toBe(1);
     expect(cleanVoicePrefs("garbage")).toEqual(DEFAULT_VOICE_PREFS);
   });
 
-  it("give every character its own recommended voice unless one was picked by hand", () => {
+  it("give every character a recommended voice unless one was picked by hand", () => {
     // The Focus Buddy robot has no voice character of its own; see the next test.
     const ids = COMPANIONS.map((c) => c.id).filter((id) => id !== "bot");
     expect(new Set(ids)).toEqual(new Set(Object.keys(CHARACTER_VOICES)));
     const defaults = ids.map((id) => voiceForCharacter(id, DEFAULT_VOICE_PREFS));
-    expect(new Set(defaults).size).toBe(ids.length);
     for (const id of defaults) expect(BUDDY_VOICES.some((v) => v.id === id)).toBe(true);
+    // Azure has two Vietnamese voices, and the characters share both.
+    expect(new Set(defaults)).toEqual(new Set(BUDDY_VOICES.map((v) => v.id)));
 
-    writeVoicePrefs({ autoVoice: false, manualVoices: { cat: "lan-huong" } });
-    expect(voiceForCharacter("cat", readVoicePrefs())).toBe("lan-huong");
+    expect(CHARACTER_VOICES.cat).not.toBe(MALE_VOICE);
+    writeVoicePrefs({ autoVoice: false, manualVoices: { cat: MALE_VOICE } });
+    expect(voiceForCharacter("cat", readVoicePrefs())).toBe(MALE_VOICE);
     expect(voiceForCharacter("owl", readVoicePrefs())).toBe(CHARACTER_VOICES.owl);
     resetVoiceChoice("cat");
     expect(readVoicePrefs().autoVoice).toBe(true);
@@ -106,8 +112,8 @@ describe("voice settings", () => {
     expect(voiceCharacter("bot")).toBe("fox");
     expect(voiceCharacter("owl")).toBe("owl");
     expect(voiceForCharacter("bot", DEFAULT_VOICE_PREFS)).toBe(CHARACTER_VOICES.fox);
-    writeVoicePrefs({ autoVoice: false, manualVoices: { fox: "lan-huong" } });
-    expect(voiceForCharacter("bot", readVoicePrefs())).toBe("lan-huong");
+    writeVoicePrefs({ autoVoice: false, manualVoices: { fox: FEMALE_VOICE } });
+    expect(voiceForCharacter("bot", readVoicePrefs())).toBe(FEMALE_VOICE);
     resetVoiceChoice("bot");
     expect(voiceForCharacter("bot", readVoicePrefs())).toBe(CHARACTER_VOICES.fox);
   });
@@ -211,7 +217,7 @@ describe("voice player", () => {
   const request = {
     text: "Chào bạn! Mình cùng học nhé.",
     character: "fox",
-    voiceId: "tri-phuong",
+    voiceId: MALE_VOICE,
     speed: 1,
     purpose: "reply" as const,
     shareable: false,
@@ -237,7 +243,7 @@ describe("voice player", () => {
     expect(JSON.parse(String(init.body))).toEqual({
       text: request.text,
       character: "fox",
-      voice: "tri-phuong",
+      voice: MALE_VOICE,
       speed: 1,
       purpose: "reply",
     });
@@ -249,17 +255,17 @@ describe("voice player", () => {
   });
 
   it("sends a hand-picked voice as `voice`, the field the function reads", async () => {
-    writeVoicePrefs({ autoVoice: false, manualVoices: { fox: "lan-huong" } });
+    writeVoicePrefs({ autoVoice: false, manualVoices: { fox: FEMALE_VOICE } });
     const voiceId = voiceForCharacter("fox", readVoicePrefs());
-    expect(voiceId).toBe("lan-huong");
+    expect(voiceId).toBe(FEMALE_VOICE);
     expect(voiceId).not.toBe(CHARACTER_VOICES.fox);
     fetchMock.mockResolvedValue(audioResponse(framesBody([pcm(0.12)])));
     expect(await play(new BuddyVoicePlayer(), { ...request, voiceId })).toEqual({ started: true });
     const body = JSON.parse(String((fetchMock.mock.calls[0] as [string, RequestInit])[1].body));
-    expect(body).toMatchObject({ character: "fox", voice: "lan-huong" });
+    expect(body).toMatchObject({ character: "fox", voice: FEMALE_VOICE });
     expect(body).not.toHaveProperty("voiceId");
     // The function's own check keeps the pick instead of falling back to the character's voice.
-    expect(validateSpeakBody(body, DEFAULT_VOICE_LIMITS).voiceId).toBe("lan-huong");
+    expect(validateSpeakBody(body, DEFAULT_VOICE_LIMITS).voiceId).toBe(FEMALE_VOICE);
   });
 
   it("never replays a line kept before hand-picked voices reached the function", async () => {
@@ -285,7 +291,7 @@ describe("voice player", () => {
       },
     });
     fetchMock.mockResolvedValue(audioResponse(framesBody([pcm(0.12)])));
-    const result = await play(new BuddyVoicePlayer(), { ...request, voiceId: "lan-huong", shareable: true });
+    const result = await play(new BuddyVoicePlayer(), { ...request, voiceId: FEMALE_VOICE, shareable: true });
     expect(result).toEqual({ started: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(opened).not.toContain("focus-buddy-voice-v1");

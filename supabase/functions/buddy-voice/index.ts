@@ -13,9 +13,11 @@ const env: VoiceEnv = {
   SUPABASE_URL: read("SUPABASE_URL"),
   SUPABASE_PUBLISHABLE_KEY: read("SUPABASE_ANON_KEY"),
   ALLOWED_ORIGIN: read("ALLOWED_ORIGIN"),
-  // VieNeu key: an Edge Function secret only (supabase secrets set VIENEU_API_KEY=...).
+  // Azure AI Speech key and region: Edge Function secrets only
+  // (supabase secrets set AZURE_SPEECH_KEY=... AZURE_SPEECH_REGION=...).
   // Never a VITE_ variable, never sent to the browser.
-  VIENEU_API_KEY: read("VIENEU_API_KEY").trim(),
+  AZURE_SPEECH_KEY: read("AZURE_SPEECH_KEY").trim(),
+  AZURE_SPEECH_REGION: read("AZURE_SPEECH_REGION").trim().toLowerCase(),
   LIMITS: limitsFromEnv(read),
   USAGE: new VoiceUsage(),
   CATALOGUE: new VoiceCatalogue(),

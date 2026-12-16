@@ -74,7 +74,7 @@ describe("Buddy's AI voice (BETA)", () => {
     const root = screen.getByTestId("buddy2-root");
     expect(call.req).toMatchObject({
       character: "owl",
-      voiceId: "huyen-trang",
+      voiceId: "vi-VN-HoaiMyNeural",
       speed: 1,
       purpose: "reply",
       shareable: false,
@@ -96,7 +96,7 @@ describe("Buddy's AI voice (BETA)", () => {
     expect(root.getAttribute("data-buddy-state")).not.toBe("talking");
   });
 
-  it("falls back to blips with a subtle note when VieNeu fails", async () => {
+  it("falls back to blips with a subtle note when Azure speech fails", async () => {
     localStorage.setItem(VOICE_PREFS_KEY, JSON.stringify({ enabled: true }));
     const blip = vi.spyOn(buddyBlipSynth, "playBlip");
     renderBuddy();

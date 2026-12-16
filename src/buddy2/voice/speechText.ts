@@ -2,7 +2,7 @@
  * Turns a Buddy line into plain spoken Vietnamese for the AI voice.
  *
  * The screen always keeps the original text; only this spoken copy is sent to
- * VieNeu. It removes what should not be read aloud (markdown, code, links,
+ * Azure AI Speech. It removes what should not be read aloud (markdown, code, links,
  * emoji, bracket tags, markup) and writes numbers, dates, times, units, maths
  * symbols and common abbreviations as words. Long or technical text becomes a
  * short spoken summary that points to the screen.

@@ -3,7 +3,7 @@ import { BUDDY_VOICES, type BuddyVoice } from "../../../supabase/functions/buddy
 
 /**
  * The curated voice list with availability from the buddy-voice function
- * (which checks VieNeu's public v4 catalogue). Kept for 6 hours in memory and
+ * (which checks Azure's voice list for its region). Kept for 6 hours in memory and
  * in localStorage, so opening the settings does not call the function again.
  */
 export interface VoiceCatalogStatus {

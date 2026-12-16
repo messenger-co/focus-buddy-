@@ -3,7 +3,7 @@ import { getBearerToken } from "../coachApi";
 
 /**
  * Plays Buddy's AI voice. Audio is made only by the buddy-voice Edge Function
- * (VieNeu v4, the only speech provider); the browser never synthesises speech,
+ * (Azure AI Speech, the only speech provider); the browser never synthesises speech,
  * it only plays the PCM stream the function returns.
  *
  * The stream is "len32-frames": each frame is a 4-byte big-endian length and
@@ -13,7 +13,7 @@ import { getBearerToken } from "../coachApi";
  *
  * One line plays at a time. A new line, stop(), mute or a character change
  * cancels the current one, which also aborts its request (the function then
- * stops VieNeu and refunds the quota). Finished lines stay in memory so
+ * stops Azure and refunds the quota). Finished lines stay in memory so
  * "Phát lại" replays them without a new request; previews and prewritten lines
  * (never the student's own conversation) are also kept in Cache Storage.
  */
@@ -74,8 +74,6 @@ const CACHE_NAME = "focus-buddy-voice-v2";
 const OLD_CACHE_NAMES = ["focus-buddy-voice-v1"];
 const CACHE_ENTRIES = 48;
 const USAGE_KEY = "focus-buddy-ai-voice-usage-v1";
-/** VieNeu bills at least 50 characters per request. */
-const MIN_BILLED_CHARS = 50;
 
 const TEXT = {
   unavailable: "Giọng nói AI tạm thời không khả dụng.",
@@ -456,7 +454,8 @@ export class BuddyVoicePlayer {
         playback.fail(failure("text_too_long", TEXT.tooLong));
         return;
       }
-      const billed = Math.max(MIN_BILLED_CHARS, req.text.length);
+      // Azure counts the characters it speaks.
+      const billed = req.text.length;
       if (req.purpose !== "preview" && this.sessionLines >= CLIENT_VOICE_LIMITS.linesPerSession) {
         playback.fail(failure("client_limit", TEXT.sessionLimit));
         return;

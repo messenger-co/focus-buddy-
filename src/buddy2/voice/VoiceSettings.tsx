@@ -47,7 +47,7 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
     const v = findVoice(id);
     if (!v) return id;
     const i = 0;
-    return `${v.name} · ${`${GENDER[v.gender][i]} ${REGION[v.region][i]}`}`;
+    return `${v.name} · ${v.region ? `${GENDER[v.gender][i]} ${REGION[v.region][i]}` : GENDER[v.gender][i]}`;
   };
 
   const status =

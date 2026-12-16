@@ -1,18 +1,19 @@
 /**
- * buddy-voice: speaks Buddy's lines with VieNeu v4 (https://docs.vieneu.io).
+ * buddy-voice: speaks Buddy's lines with Azure AI Speech (text to speech REST API).
  *
  * The browser sends a short Vietnamese line, the Buddy character and
  * (optionally) one of the curated voices in ./voices.ts. This function checks
  * the Supabase session (guest sessions included), the text, the voice and the
- * quotas, then streams VieNeu's audio back unchanged:
- *   POST https://api.vieneu.io/api/v1/tts/stream
- *   outputFormat "pcm" (signed 16-bit little-endian, headerless), sampleRate 24000,
- *   framing "len32-frames": repeat { 4-byte big-endian length N, N bytes }, ending with N = 0.
+ * quotas, then asks Azure for the audio and streams it back:
+ *   POST https://<region>.tts.speech.microsoft.com/cognitiveservices/v1
+ *   SSML body, X-Microsoft-OutputFormat raw-24khz-16bit-mono-pcm
+ *   (signed 16-bit little-endian, headerless, 24 kHz).
+ * The browser receives the same "len32-frames" stream as before:
+ *   repeat { 4-byte big-endian length N, N bytes of PCM }, ending with N = 0.
  *
- * VIENEU_API_KEY stays on the server: it is read from the Edge Function's
- * secrets and sent only to api.vieneu.io. The voice catalogue is fetched
- * without it (GET /voices is public). Logs carry counts and codes only: never
- * the text, the user id or the key.
+ * AZURE_SPEECH_KEY stays on the server: it is read from the Edge Function's
+ * secrets and sent only to the Azure Speech host of AZURE_SPEECH_REGION. Logs
+ * carry counts and codes only: never the text, the user id or the key.
  *
  * Only plain Fetch/Streams APIs are used, so the Node tests run this file as is.
  */
@@ -21,18 +22,21 @@ import {
   BUDDY_VOICES,
   CHARACTER_VOICES,
   PREVIEW_TEXT,
-  VIENEU_ENGINE,
+  VOICE_ENGINE,
   VOICE_SPEED,
   findVoice,
   isCharacterId,
   type BuddyCharacterId,
 } from "./voices.ts";
 
-export const VIENEU_API = "https://api.vieneu.io/api/v1";
-/** Requested output rate; the actual one comes back in X-Sample-Rate. */
+/** Azure's text to speech host for a region, e.g. "southeastasia". */
+export function azureSpeechHost(region: string): string {
+  return `https://${region}.tts.speech.microsoft.com`;
+}
+/** Raw PCM: no WAV header, so the bytes can be framed for the browser as they arrive. */
+export const AZURE_OUTPUT_FORMAT = "raw-24khz-16bit-mono-pcm";
+/** The sample rate of AZURE_OUTPUT_FORMAT. */
 export const VOICE_SAMPLE_RATE = 24_000;
-/** VieNeu bills every request for at least this many characters. */
-export const MIN_BILLED_CHARS = 50;
 
 export interface VoiceLimits {
   /** Longest line accepted, in characters (code points). */
@@ -44,12 +48,17 @@ export interface VoiceLimits {
   globalRequestsPerMinute: number;
 }
 
+/**
+ * Azure's free tier (F0) covers about 500,000 characters a month and about 20
+ * requests a minute, so the site-wide defaults stay under it: 16,000
+ * characters a day is at most about 496,000 a month.
+ */
 export const DEFAULT_VOICE_LIMITS: Readonly<VoiceLimits> = {
   maxTextChars: 320,
   userRequestsPerHour: 40,
   userCharsPerDay: 4_000,
-  globalCharsPerDay: 20_000,
-  globalRequestsPerMinute: 30,
+  globalCharsPerDay: 16_000,
+  globalRequestsPerMinute: 18,
 };
 
 const LIMIT_BOUNDS: Record<keyof VoiceLimits, [number, number]> = {
@@ -83,15 +92,15 @@ export function limitsFromEnv(read: (name: string) => string): VoiceLimits {
 
 const MAX_BODY_BYTES = 4_096;
 const BODY_TIMEOUT_MS = 8_000;
-/** Time allowed for VieNeu to answer with headers (both attempts together). */
+/** Time allowed for Azure to answer with headers (both attempts together). */
 const FIRST_BYTE_TIMEOUT_MS = 15_000;
 /** Longest a whole stream may run. */
 const STREAM_TIMEOUT_MS = 60_000;
 /** A retry is only tried this early, so a slow failure is not doubled. */
 const RETRY_WINDOW_MS = 6_000;
 const RETRY_DELAY_MS = 400;
-/** 50 s of 24 kHz 16-bit mono in one frame. */
-const MAX_FRAME_BYTES = 2_400_000;
+/** Largest frame sent to the browser: about 1.4 s of 24 kHz 16-bit mono. */
+const MAX_FRAME_BYTES = 65_536;
 /** About 2 minutes of audio: far more than any accepted line needs. */
 const MAX_STREAM_BYTES = 6_000_000;
 const CATALOGUE_TTL_MS = 6 * 3_600_000;
@@ -165,7 +174,7 @@ type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Re
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
-/** VieNeu resets daily caps at midnight in Vietnam (UTC+7); the quotas follow the same day. */
+/** Daily quotas reset at midnight in Vietnam (UTC+7), when students' school day starts over. */
 const VIETNAM_OFFSET = 7 * HOUR;
 
 export function vietnamDay(now: number): string {
@@ -194,8 +203,8 @@ export interface UsageSnapshot {
 
 /**
  * Per-instance quotas and usage counters, kept in memory like the chat
- * function's MemoryQuota. VieNeu's own usage report (GET /v1/usage) is the
- * durable record of what was billed.
+ * function's MemoryQuota. The Azure portal's usage metrics are the durable
+ * record of what was used.
  */
 export class VoiceUsage {
   private users = new Map<string, { hourStart: number; requests: number; day: string; chars: number }>();
@@ -249,7 +258,7 @@ export class VoiceUsage {
     return { allowed: true };
   }
 
-  /** Gives characters back when VieNeu did not finish (an unfinished stream is not billed). */
+  /** Gives characters back to the quota when the speech did not finish. */
   refund(userId: string, billedChars: number): void {
     const user = this.users.get(userId);
     if (user) user.chars = Math.max(0, user.chars - billedChars);
@@ -279,7 +288,10 @@ export class VoiceUsage {
 /* Live catalogue and preview cache                                     */
 /* ------------------------------------------------------------------ */
 
-/** VieNeu's v4 voice ids, refreshed every 6 hours. Null until the first successful fetch. */
+/**
+ * Azure's voice names for the configured region, refreshed every 6 hours.
+ * Null until the first successful fetch, or while the key is not configured.
+ */
 export class VoiceCatalogue {
   private ids: Set<string> | null = null;
   private fetchedAt = 0;
@@ -291,25 +303,33 @@ export class VoiceCatalogue {
     this.now = now;
   }
 
-  available(fetcher: Fetcher): Promise<Set<string> | null> {
+  available(fetcher: Fetcher, env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">): Promise<Set<string> | null> {
+    if (!speechConfigured(env)) return Promise.resolve(null);
     const now = this.now();
     if (this.ids && now - this.fetchedAt < CATALOGUE_TTL_MS) return Promise.resolve(this.ids);
     if (this.failedAt && now - this.failedAt < CATALOGUE_RETRY_MS) return Promise.resolve(this.ids);
     if (!this.pending) {
-      this.pending = this.load(fetcher).finally(() => {
+      this.pending = this.load(fetcher, env).finally(() => {
         this.pending = null;
       });
     }
     return this.pending;
   }
 
-  private async load(fetcher: Fetcher): Promise<Set<string> | null> {
+  private async load(
+    fetcher: Fetcher,
+    env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">,
+  ): Promise<Set<string> | null> {
     try {
-      // The catalogue is public: no API key is sent.
-      const response = await fetcher(`${VIENEU_API}/voices?engine=${VIENEU_ENGINE}`, {
+      // Azure's voice list needs the key; the request goes only to the region's Speech host.
+      const response = await fetcher(`${azureSpeechHost(env.AZURE_SPEECH_REGION)}/cognitiveservices/voices/list`, {
         method: "GET",
         redirect: "error",
-        headers: { Accept: "application/json", "User-Agent": "FocusBuddy/3.0" },
+        headers: {
+          Accept: "application/json",
+          "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
+          "User-Agent": "FocusBuddy/3.0",
+        },
         signal: AbortSignal.timeout(6_000),
       });
       if (!response.ok) {
@@ -317,10 +337,10 @@ export class VoiceCatalogue {
         this.failedAt = this.now();
         return this.ids;
       }
-      const data = (await response.json()) as { voices?: Array<{ id?: unknown; engine?: unknown }> };
+      const data = (await response.json()) as Array<{ ShortName?: unknown; Locale?: unknown }>;
       const ids = new Set<string>();
-      for (const voice of Array.isArray(data?.voices) ? data.voices : []) {
-        if (voice && voice.engine === VIENEU_ENGINE && typeof voice.id === "string") ids.add(voice.id);
+      for (const voice of Array.isArray(data) ? data : []) {
+        if (voice && voice.Locale === "vi-VN" && typeof voice.ShortName === "string") ids.add(voice.ShortName);
       }
       if (ids.size === 0) {
         this.failedAt = this.now();
@@ -339,7 +359,7 @@ export class VoiceCatalogue {
 
 /**
  * Finished preview streams (fixed server text, so nothing personal), kept per
- * instance so "Nghe thử" does not pay VieNeu again.
+ * instance so "Nghe thử" does not use Azure characters again.
  */
 export class PreviewCache {
   private entries = new Map<string, { bytes: Uint8Array; sampleRate: number }>();
@@ -373,7 +393,10 @@ export interface VoiceEnv {
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
   ALLOWED_ORIGIN: string;
-  VIENEU_API_KEY: string;
+  /** Azure AI Speech resource key (an Edge Function secret). */
+  AZURE_SPEECH_KEY: string;
+  /** Azure region of that resource, e.g. "southeastasia". */
+  AZURE_SPEECH_REGION: string;
   LIMITS: VoiceLimits;
   USAGE: VoiceUsage;
   CATALOGUE: VoiceCatalogue;
@@ -407,8 +430,9 @@ export function originAllowed(origin: string | null, env: Pick<VoiceEnv, "ALLOWE
   }
 }
 
-function keyLooksValid(key: string): boolean {
-  return /^vn_[A-Za-z0-9_-]{8,200}$/.test(key);
+/** An Azure Speech key and region in the shapes Azure issues; never sent anywhere when wrong. */
+function speechConfigured(env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">): boolean {
+  return /^[A-Za-z0-9]{32,128}$/.test(env.AZURE_SPEECH_KEY) && /^[a-z][a-z0-9]{2,30}$/.test(env.AZURE_SPEECH_REGION);
 }
 
 export function configured(env: VoiceEnv): boolean {
@@ -425,7 +449,7 @@ export function configured(env: VoiceEnv): boolean {
       parseAllowedOrigins(env.ALLOWED_ORIGIN).length > 0 &&
       !!env.SUPABASE_PUBLISHABLE_KEY &&
       !env.SUPABASE_PUBLISHABLE_KEY.startsWith("YOUR_") &&
-      keyLooksValid(env.VIENEU_API_KEY)
+      speechConfigured(env)
     );
   } catch {
     return false;
@@ -526,8 +550,8 @@ async function readJsonBody(request: Request): Promise<unknown> {
 
 /**
  * Normalises text for speech on the server side too: Unicode NFC, no control
- * or invisible characters, no bracket tags (the app never sends any, and v4
- * would drop tags it cannot voice) and no markup.
+ * or invisible characters, no bracket tags (the app never sends any) and no
+ * markup, so nothing can be read as SSML.
  */
 export function cleanSpeechText(raw: string): string {
   return raw
@@ -619,7 +643,7 @@ async function authenticate(request: Request, env: VoiceEnv, fetcher: Fetcher): 
 }
 
 /* ------------------------------------------------------------------ */
-/* VieNeu                                                               */
+/* Azure AI Speech                                                      */
 /* ------------------------------------------------------------------ */
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -628,13 +652,33 @@ type UpstreamResult =
   | { kind: "response"; response: Response; controller: AbortController; attempts: number }
   | { kind: "aborted" | "timeout" | "unreachable"; attempts: number };
 
+function escapeXml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/** The SSML Azure reads: one curated voice, the speed as a prosody rate, the text escaped. */
+export function speechSsml(speak: Pick<SpeakRequest, "voiceId" | "speed" | "text">): string {
+  const percent = Math.round((speak.speed - 1) * 100);
+  const rate = `${percent >= 0 ? "+" : ""}${percent}%`;
+  return (
+    `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="vi-VN">` +
+    `<voice name="${escapeXml(speak.voiceId)}"><prosody rate="${rate}">${escapeXml(speak.text)}</prosody></voice>` +
+    `</speak>`
+  );
+}
+
 /**
- * Calls VieNeu's streaming endpoint. One retry, only for a network failure or a
- * 502/503 that arrives quickly (VieNeu refunds those), never for 4xx or 429.
+ * Calls Azure's text to speech endpoint. One retry, only for a network failure
+ * or a 502/503 that arrives quickly, never for 4xx or 429.
  */
-async function callVieNeu(
+async function callAzure(
   speak: SpeakRequest,
-  apiKey: string,
+  env: Pick<VoiceEnv, "AZURE_SPEECH_KEY" | "AZURE_SPEECH_REGION">,
   fetcher: Fetcher,
   clientSignal: AbortSignal,
 ): Promise<UpstreamResult> {
@@ -647,27 +691,18 @@ async function callVieNeu(
   const onClientAbort = () => controller.abort();
   clientSignal.addEventListener("abort", onClientAbort, { once: true });
   const started = Date.now();
-  const body = JSON.stringify({
-    text: speak.text,
-    voiceId: speak.voiceId,
-    engine: VIENEU_ENGINE,
-    outputFormat: "pcm",
-    sampleRate: VOICE_SAMPLE_RATE,
-    speed: speak.speed,
-    // Synthesise the text exactly as sent: no AI rewriting and no AI surcharge.
-    aiRefine: false,
-  });
+  const body = speechSsml(speak);
   try {
     for (let attempt = 1; attempt <= 2; attempt++) {
       let response: Response;
       try {
-        response = await fetcher(`${VIENEU_API}/tts/stream`, {
+        response = await fetcher(`${azureSpeechHost(env.AZURE_SPEECH_REGION)}/cognitiveservices/v1`, {
           method: "POST",
           redirect: "error",
           headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            Accept: "application/octet-stream",
+            "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
+            "Content-Type": "application/ssml+xml",
+            "X-Microsoft-OutputFormat": AZURE_OUTPUT_FORMAT,
             "User-Agent": "FocusBuddy/3.0",
           },
           body,
@@ -701,25 +736,18 @@ async function callVieNeu(
   }
 }
 
+/** Azure's error statuses as safe codes; its error body is dropped unread (it may name the account). */
 async function upstreamError(
   response: Response,
   controller: AbortController,
 ): Promise<{ code: VoiceErrorCode; status: number; retryAfter?: number }> {
-  let message = "";
-  // An error body that never finishes must not hold the request open.
-  const timer = setTimeout(() => controller.abort(), 5_000);
-  try {
-    const data = (await response.json()) as { message?: unknown; error?: { message?: unknown } };
-    const raw = typeof data?.message === "string" ? data.message : data?.error?.message;
-    message = typeof raw === "string" ? raw : "";
-  } catch {
-    await response.body?.cancel().catch(() => {});
-  } finally {
-    clearTimeout(timer);
-  }
+  // The body is dropped unread and not awaited, so a body that never finishes cannot hold the request open.
+  response.body?.cancel().catch(() => {});
+  controller.abort();
   const status = response.status;
-  if (status === 400) return /voice/i.test(message) ? { code: "unsupported_voice", status: 400 } : { code: "voice_rejected", status: 502 };
+  if (status === 400) return { code: "voice_rejected", status: 502 };
   if (status === 401) return { code: "voice_auth", status: 503 };
+  // 403: the free tier's monthly characters are used up, or the resource is disabled.
   if (status === 403) return { code: "voice_credits", status: 503 };
   if (status === 413) return { code: "text_too_long", status: 413 };
   if (status === 429) {
@@ -731,25 +759,32 @@ async function upstreamError(
   return { code: "voice_unavailable", status: 502 };
 }
 
+/** One len32 frame: a 4-byte big-endian length, then that many bytes. */
+function frame(pcm: Uint8Array): Uint8Array {
+  const out = new Uint8Array(4 + pcm.length);
+  new DataView(out.buffer).setUint32(0, pcm.length);
+  out.set(pcm, 4);
+  return out;
+}
+
 /**
- * Passes VieNeu's frames through while checking them: each frame must be a
- * whole number of 16-bit samples and not oversized, and the stream must end
- * with the zero-length marker. A stream that breaks any rule, stalls past the
- * time limit or ends early is ended with an error, so the browser stops it
- * instead of playing broken audio.
+ * Turns Azure's raw PCM into the len32-frames stream the browser reads: every
+ * chunk becomes frames of whole 16-bit samples (a byte split across network
+ * chunks waits for its pair), and a zero-length marker ends the stream once
+ * Azure finishes. A stream with no audio, an odd byte at the end, too much
+ * audio, a network failure or a stall past the time limit is ended with an
+ * error, so the browser stops it instead of playing broken audio.
  */
-function guardedStream(
+function framedStream(
   upstream: ReadableStream<Uint8Array>,
   controller: AbortController,
   done: (outcome: "ok" | "failed" | "cancelled", captured: Uint8Array | null) => void,
   capture: boolean,
 ): ReadableStream<Uint8Array> {
   const reader = upstream.getReader();
-  const header = new Uint8Array(4);
-  let headerFill = 0;
-  let remaining = 0;
+  let carry: number | null = null;
+  let audio = 0;
   let total = 0;
-  let complete = false;
   let finished = false;
   const captured: Uint8Array[] = [];
   const timer = setTimeout(() => controller.abort(), STREAM_TIMEOUT_MS);
@@ -779,66 +814,48 @@ function guardedStream(
         out.error(new Error("upstream stream failed"));
         return;
       }
+      const emit = (bytes: Uint8Array) => {
+        total += bytes.length;
+        if (capture) captured.push(bytes);
+        out.enqueue(bytes);
+      };
       if (result.done) {
-        if (complete) {
-          finish("ok");
-          out.close();
-        } else {
+        if (audio === 0 || carry !== null) {
           finish("failed");
-          out.error(new Error("stream ended without its end marker"));
-        }
-        return;
-      }
-      let chunk = result.value;
-      if (complete) return; // Nothing may follow the end marker.
-      let i = 0;
-      while (i < chunk.length) {
-        if (remaining > 0) {
-          const take = Math.min(remaining, chunk.length - i);
-          remaining -= take;
-          i += take;
-          continue;
-        }
-        const take = Math.min(4 - headerFill, chunk.length - i);
-        header.set(chunk.subarray(i, i + take), headerFill);
-        headerFill += take;
-        i += take;
-        if (headerFill < 4) break;
-        headerFill = 0;
-        const size = ((header[0] << 24) | (header[1] << 16) | (header[2] << 8) | header[3]) >>> 0;
-        if (size === 0) {
-          complete = true;
-          break;
-        }
-        if (size > MAX_FRAME_BYTES || size % 2 !== 0) {
-          controller.abort();
-          await reader.cancel().catch(() => {});
-          finish("failed");
-          out.error(new Error("invalid audio frame"));
+          out.error(new Error(audio === 0 ? "no audio" : "audio ended mid-sample"));
           return;
         }
-        remaining = size;
+        emit(new Uint8Array(4)); // The zero-length end marker.
+        finish("ok");
+        out.close();
+        return;
       }
-      if (complete) chunk = chunk.subarray(0, i);
-      total += chunk.length;
-      if (total > MAX_STREAM_BYTES) {
+      let pcm = result.value;
+      if (carry !== null) {
+        const joined = new Uint8Array(pcm.length + 1);
+        joined[0] = carry;
+        joined.set(pcm, 1);
+        pcm = joined;
+        carry = null;
+      }
+      if (pcm.length % 2 !== 0) {
+        carry = pcm[pcm.length - 1];
+        pcm = pcm.subarray(0, pcm.length - 1);
+      }
+      audio += pcm.length;
+      if (audio > MAX_STREAM_BYTES) {
         controller.abort();
         await reader.cancel().catch(() => {});
         finish("failed");
         out.error(new Error("stream too long"));
         return;
       }
-      if (capture) captured.push(chunk.slice());
-      out.enqueue(chunk);
-      if (complete) {
-        // The end marker arrived: release VieNeu's connection and close.
-        await reader.cancel().catch(() => {});
-        finish("ok");
-        out.close();
+      for (let i = 0; i < pcm.length; i += MAX_FRAME_BYTES) {
+        emit(frame(pcm.slice(i, i + MAX_FRAME_BYTES)));
       }
     },
     async cancel() {
-      // The browser stopped listening (new reply, mute, closed tab): stop VieNeu too.
+      // The browser stopped listening (new reply, mute, closed tab): stop Azure too.
       controller.abort();
       await reader.cancel().catch(() => {});
       finish("cancelled");
@@ -885,19 +902,19 @@ export async function handleVoiceRequest(
   if (route === "health") {
     if (request.method !== "GET") return jsonError("method_not_allowed", 405, headers);
     const ready = configured(env);
-    return jsonResponse({ ready, engine: VIENEU_ENGINE }, ready ? 200 : 503, headers);
+    return jsonResponse({ ready, engine: VOICE_ENGINE }, ready ? 200 : 503, headers);
   }
 
   if (route === "voices") {
     if (request.method !== "GET") return jsonError("method_not_allowed", 405, headers);
-    const available = await env.CATALOGUE.available(fetcher);
+    const available = await env.CATALOGUE.available(fetcher, env);
     const out = new Headers(headers);
     // Public, non-personal data: browsers may keep it for an hour.
     out.set("Cache-Control", "public, max-age=3600");
     return jsonResponse(
       {
-        engine: VIENEU_ENGINE,
-        // True when the function has its VieNeu key (never the key itself).
+        engine: VOICE_ENGINE,
+        // True when the function has its Azure key and region (never the key itself).
         ready: configured(env),
         checked: available !== null,
         voices: BUDDY_VOICES.map((voice) => ({ ...voice, available: available ? available.has(voice.id) : true })),
@@ -933,7 +950,7 @@ export async function handleVoiceRequest(
   if (!userId) return jsonError("session_invalid", 401, headers);
   if (request.signal.aborted) return jsonError("aborted", 408, headers);
 
-  const available = await env.CATALOGUE.available(fetcher);
+  const available = await env.CATALOGUE.available(fetcher, env);
   if (available && !available.has(speak.voiceId)) {
     log("voice_missing", { voice: speak.voiceId });
     return jsonError("unsupported_voice", 400, headers);
@@ -952,7 +969,8 @@ export async function handleVoiceRequest(
     }
   }
 
-  const billed = Math.max(MIN_BILLED_CHARS, [...speak.text].length);
+  // Azure counts the characters of the text it speaks.
+  const billed = [...speak.text].length;
   const quota = env.USAGE.consume(userId, billed, env.LIMITS);
   if (!quota.allowed) {
     log("quota", { code: quota.code });
@@ -960,7 +978,7 @@ export async function handleVoiceRequest(
   }
 
   const started = Date.now();
-  const upstream = await callVieNeu(speak, env.VIENEU_API_KEY, fetcher, request.signal);
+  const upstream = await callAzure(speak, env, fetcher, request.signal);
   if (upstream.kind !== "response") {
     env.USAGE.refund(userId, billed);
     env.USAGE.record(upstream.kind === "aborted" ? "cancelled" : "failed");
@@ -972,28 +990,25 @@ export async function handleVoiceRequest(
   }
 
   const { response, controller } = upstream;
-  const requestId = response.headers.get("X-Request-Id") ?? undefined;
+  const requestId = response.headers.get("X-RequestId") ?? undefined;
   if (!response.ok) {
     const mapped = await upstreamError(response, controller);
     env.USAGE.refund(userId, billed);
     env.USAGE.record("failed");
     const fields = { status: response.status, code: mapped.code, voice: speak.voiceId, upstream_request: requestId };
     if (mapped.code === "voice_auth" || mapped.code === "voice_credits") {
-      // For the operator: the key was refused, or the VieNeu plan is out of tokens or expired.
-      console.error(JSON.stringify({ fn: "buddy-voice", event: "vieneu_account", ...fields }));
+      // For the operator: the key was refused, or the free tier is used up or the resource disabled.
+      console.error(JSON.stringify({ fn: "buddy-voice", event: "azure_account", ...fields }));
     } else {
       log("upstream_error", fields);
     }
     return jsonError(mapped.code, mapped.status, headers, mapped.retryAfter);
   }
 
-  const sampleRate = Number(response.headers.get("X-Sample-Rate"));
-  if (
-    response.headers.get("X-Output-Format") !== "pcm" ||
-    response.headers.get("X-Stream-Format") !== "len32-frames" ||
-    ![8_000, 16_000, 22_050, 24_000, 44_100, 48_000].includes(sampleRate) ||
-    !response.body
-  ) {
+  const sampleRate = VOICE_SAMPLE_RATE;
+  // Raw PCM was asked for; anything that says it is text, JSON or a container format is refused.
+  const contentType = (response.headers.get("Content-Type") ?? "").toLowerCase();
+  if (!response.body || /^(text\/|application\/json)|mpeg|ogg|webm|opus/.test(contentType)) {
     controller.abort();
     await response.body?.cancel().catch(() => {});
     env.USAGE.refund(userId, billed);
@@ -1003,7 +1018,7 @@ export async function handleVoiceRequest(
   }
 
   const user = userId;
-  const body = guardedStream(
+  const body = framedStream(
     response.body,
     controller,
     (outcome, captured) => {

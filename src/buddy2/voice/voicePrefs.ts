@@ -11,7 +11,7 @@ import {
 /**
  * Settings for Buddy's AI voice ("Giọng nói AI — BETA"). Off by default; kept
  * on this device only. No key or account data is ever stored here: speech is
- * made by the buddy-voice Edge Function, which holds the VieNeu key.
+ * made by the buddy-voice Edge Function, which holds the Azure Speech key.
  */
 export const VOICE_PREFS_KEY = "focus-buddy-ai-voice-v1";
 export const VOICE_PREFS_EVENT = "focus-buddy-ai-voice-changed";
@@ -25,7 +25,7 @@ export interface VoicePrefs {
   manualVoices: Partial<Record<BuddyCharacterId, string>>;
   /** Playback volume, 0 to 1. Changing it never asks for new audio. */
   volume: number;
-  /** Speaking rate sent to VieNeu, within VOICE_SPEED. */
+  /** Speaking rate sent to Azure, within VOICE_SPEED. */
   speed: number;
   /** "Tự động đọc phản hồi": read new replies aloud without pressing "Phát lại". */
   autoSpeak: boolean;

@@ -7,5 +7,5 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.buddy-voice]
-# Xác minh phiên (kể cả phiên khách) trong hàm qua Auth /user; khóa VIENEU_API_KEY chỉ nằm ở máy chủ.
+# Xác minh phiên (kể cả phiên khách) trong hàm qua Auth /user; khóa AZURE_SPEECH_KEY chỉ nằm ở máy chủ.
 verify_jwt = false
