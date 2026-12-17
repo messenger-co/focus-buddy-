@@ -1705,3 +1705,63 @@ html.gf-zen-open {
 .gf-dnd-fold[open] summary {
   margin-bottom: 8px;
 }
+
+/* "Tỉ lệ giấy / màn hình": two numbers measured on this device */
+.gf-paper-screen {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.gf-paper-screen h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.gf-paper-screen dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.gf-paper-screen dl > div {
+  display: grid;
+  align-content: space-between;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--study-pale);
+}
+.gf-paper-screen dl > div:last-child {
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.gf-paper-screen dt {
+  font-size: 13px;
+  color: var(--subtext);
+}
+.gf-paper-screen dd {
+  margin: 0;
+  font-size: 14px;
+}
+.gf-paper-screen dd strong {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.gf-paper-screen p {
+  margin: 0;
+  font-size: 13.5px;
+}
+.gf-paper-screen .gf-privacy summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--subtext);
+}
+.gf-paper-screen .gf-privacy p {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--subtext);
+}

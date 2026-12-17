@@ -123,7 +123,7 @@ describe("Con canh giờ cho bố mẹ", () => {
     expect(kid.getByText("Bố mẹ đã xong, không cầm máy.")).toBeTruthy();
     expect(kid.getByText("Được tính: cả hai cùng xong.")).toBeTruthy();
     fireEvent.click(kid.getByRole("button", { name: "Xem phản hồi" }));
-    expect(readResearch().golden[0]).toMatchObject({ family: "both-done", focusedMinutes: 21, version: "fb-golden-1.4" });
+    expect(readResearch().golden[0]).toMatchObject({ family: "both-done", focusedMinutes: 21, version: "fb-golden-1.5" });
     expect(kid.getByText("Được tính: cả hai cùng xong")).toBeTruthy();
 
     // The next session is a new round: the parent gets ready again.

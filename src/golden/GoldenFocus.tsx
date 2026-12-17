@@ -41,6 +41,7 @@ import { CHECKLIST, GOLDEN_CURRENT_STEP_ID, GOLDEN_PREFIX, newFlow, readFlow, wr
 import { ENERGY_NAMES, rankTasks, summarizeJournal, targetLevel, weakest, type Energy } from "./select";
 import { SELF_TIMED_CAP_MINUTES, SUPPORT_IDS, supportsToday } from "./supports";
 import SupportPanel from "./SupportPanel";
+import PaperScreen from "./PaperScreen";
 import FamilyRoomCard, { FamilyRoundResult } from "./FamilyRoomCard";
 import { familyOutcome, parentsIn, type ChildStage } from "./familyRoom";
 import { useFamilyRoom } from "./useFamilyRoom";
@@ -796,6 +797,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             onChange={(supportOverrides) => setFlow((f) => ({ ...f, supportOverrides }))}
           />
 
+          <PaperScreen sessions={sessions} now={now} />
+
           {!suggestionOpen && (
             <div className="gf-selfpick" role="note">
               <p>
@@ -1274,6 +1277,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             focusRating={flow.evaluation.focusRating}
             family={flow.familyOutcome}
           />
+
+          <PaperScreen sessions={sessions} now={now} />
 
           {flow.history.length >= 2 && <RecentTrend history={flow.history} />}
 

@@ -128,6 +128,7 @@ import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/To
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
+import { startAppTimeCounter } from "./foundation/appTime";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
@@ -522,6 +523,12 @@ function App() {
   ).length;
   const completedTasksCount = buddy.progress.completed_exercises.length;
   const goldenActive = Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX));
+  // Screen minutes for "giấy / màn hình", on this device only; a Golden session is paper time.
+  const goldenActiveRef = useRef(goldenActive);
+  useEffect(() => {
+    goldenActiveRef.current = goldenActive;
+  }, [goldenActive]);
+  useEffect(() => startAppTimeCounter(() => goldenActiveRef.current), []);
   const buddySuppressed =
     goldenActive ||
     (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage);

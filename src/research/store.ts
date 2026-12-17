@@ -31,8 +31,10 @@ export const RESEARCH_SCHEMA = 1;
  * record says which supports were on.
  * 1.4: a parent can join the session from their own device with a 4-digit
  * code; a family session counts only when both finished.
+ * 1.5: the Golden page shows the student's minutes on paper next to their
+ * minutes on the Focus Buddy screen (measured on the device, not recorded).
  */
-export const INTERVENTION_VERSION = "fb-golden-1.4";
+export const INTERVENTION_VERSION = "fb-golden-1.5";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */
