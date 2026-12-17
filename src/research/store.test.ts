@@ -103,7 +103,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     expect(csv).not.toContain("0912345678");
     expect(csv).toContain("'=SUM(A1)");
     const json = JSON.parse(exportResearchJSON(data));
-    expect(json.versions.intervention).toBe("fb-golden-1.2");
+    expect(json.versions.intervention).toBe("fb-golden-1.3");
     expect(json.assessments[0]).toMatchObject({ baseline: true, index: 2.6 });
     expect(json.assessments[1].baseline).toBe(false);
     expect(JSON.stringify(json)).not.toMatch(/0912345678/);
@@ -117,7 +117,14 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     } as const;
     let data = grantConsent(emptyResearch());
     data = addGolden(data, { ...base, phoneUrges: 7 });
-    expect(data.golden[0]).toMatchObject({ distractions: 2, phoneUrges: 2, feltMinutes: null, version: "fb-golden-1.2" });
+    expect(data.golden[0]).toMatchObject({
+      distractions: 2,
+      phoneUrges: 2,
+      feltMinutes: null,
+      supportWeek: null,
+      supportsOn: null,
+      version: "fb-golden-1.3",
+    });
     writeResearch(data);
     const raw = JSON.parse(localStorage.getItem(RESEARCH_KEY)!);
     raw.golden.push({ ...raw.golden[0], id: "old-1", version: "fb-golden-1.0", phoneUrges: undefined });
@@ -134,6 +141,33 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     expect(golden).toEqual(["2", "", "2", "2"]);
     const felt = header.split(",").indexOf("felt_min");
     expect(rows.filter((r) => r.includes("golden_session")).map((r) => r.split(",")[felt])).toEqual(["", "", "14", ""]);
+  });
+
+  it("keeps the support week and the supports that were on", () => {
+    const base = {
+      date: "2026-12-01", startedAt: "2026-12-01T08:00:00.000Z", taskId: "t", taskType: "reading",
+      selectedBy: "student", aiPersonalized: false, plannedMinutes: 20, focusedMinutes: 21, pausedMinutes: 0,
+      endedEarly: false, completion: "done", distractions: 0, focusRating: 4, feedbackSource: "rules",
+    } as const;
+    let data = grantConsent(emptyResearch());
+    data = addGolden(data, { ...base, supportWeek: 5, supportsOn: ["suggestion", "reminder", "bogus" as never] });
+    expect(data.golden[0]).toMatchObject({ supportWeek: 5, supportsOn: ["reminder", "suggestion"] });
+    writeResearch(data);
+    const raw = JSON.parse(localStorage.getItem(RESEARCH_KEY)!);
+    raw.golden.push({ ...raw.golden[0], id: "bad-1", supportWeek: 0, supportsOn: "clock" });
+    localStorage.setItem(RESEARCH_KEY, JSON.stringify(raw));
+    const read = readResearch();
+    expect(read.golden.map((g) => [g.supportWeek, g.supportsOn])).toEqual([
+      [5, ["reminder", "suggestion"]],
+      [null, null],
+    ]);
+    const [header, ...rows] = exportResearchCSV(read).split("\r\n");
+    const cols = header.split(",");
+    const golden = rows.filter((r) => r.includes("golden_session")).map((r) => r.split(","));
+    expect(golden.map((r) => [r[cols.indexOf("support_week")], r[cols.indexOf("supports_on")]])).toEqual([
+      ["5", "reminder|suggestion"],
+      ["", ""],
+    ]);
   });
 
   it("quotes CSV cells and removes every record on request", () => {

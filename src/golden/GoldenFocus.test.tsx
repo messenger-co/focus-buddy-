@@ -5,8 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 import type { FocusPlan } from "../focus3/model";
 import type { FocusSession } from "../state";
 import { addUsage, emptyResearch, grantConsent, readResearch, writeResearch } from "../research/store";
-import GoldenFocus from "./GoldenFocus";
-import { FLOW_KEY, readFlow } from "./flow";
+import GoldenFocus, { measure } from "./GoldenFocus";
+import { FLOW_KEY, newFlow, readFlow } from "./flow";
 
 const MIN = 60_000;
 let plans: FocusPlan[] = [];
@@ -40,6 +40,15 @@ function Harness({ now }: { now: number }) {
         ),
       );
       return { cancelled: true };
+    },
+    // A self-timed session ends when the student presses "Em đã xong", here 21 minutes in.
+    completeFocus: async () => {
+      setRows((old) =>
+        old.map((s) =>
+          s.status === "active" ? { ...s, status: "completed", completed_at: new Date(now + 21 * MIN).toISOString() } : s,
+        ),
+      );
+      return { awarded_xp: 0 };
     },
   };
   return (
@@ -137,13 +146,95 @@ describe("Golden 20-minute focus", () => {
       selectedBy: "recommended",
       aiPersonalized: false,
       feedbackSource: "rules",
-      version: "fb-golden-1.2",
+      supportWeek: 1,
+      supportsOn: ["reminder", "clock", "suggestion"],
+      version: "fb-golden-1.3",
     });
     expect(screen.getByText(/Đã lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Phiên mới/ }));
     expect(readFlow().history).toHaveLength(1);
     expect(screen.getByRole("heading", { name: /Bước 1/ })).toBeTruthy();
+  });
+
+  it("steps back by week 7: the student picks the task and times the session", async () => {
+    writeResearch(grantConsent(emptyResearch()));
+    localStorage.setItem(FLOW_KEY, JSON.stringify({ ...newFlow(), since: "2026-10-15" }));
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    expect(screen.getByText("Tuần 7")).toBeTruthy();
+    expect(screen.getByText("Em tự làm, app chỉ ghi lại")).toBeTruthy();
+    // No suggestion and no AI coach until the student asks for them.
+    expect(screen.getByText("Tuần này em tự chọn bài.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Chọn nhiệm vụ này" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Cá nhân hóa bằng AI/ })).toBeNull();
+    fireEvent.click(document.querySelector<HTMLButtonElement>(".gf-option-btn")!);
+    expect(screen.getByText("Em tự chọn")).toBeTruthy();
+    expect(screen.queryByText("Vì sao gợi ý nhiệm vụ này?")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Chọn nhiệm vụ này" }));
+    // Buddy no longer reminds, so the Do Not Disturb guide waits folded.
+    expect(screen.getByText("Xem hướng dẫn bật Không làm phiền")).toBeTruthy();
+    expect(screen.getByText(/Tuần này em tự canh giờ/)).toBeTruthy();
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Bắt đầu 20 phút/ }));
+    });
+    expect(plans).toEqual([expect.objectContaining({ mode: "stopwatch", minutes: 20 })]);
+    expect(screen.getByText("em tự canh giờ")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Em đã xong/ }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua câu này" }));
+    expect(screen.getByText("21/20")).toBeTruthy();
+    expect(screen.getByText(/Phiên này em tự canh giờ: số phút/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
+    expect(readResearch().golden[0]).toMatchObject({
+      plannedMinutes: 20,
+      focusedMinutes: 21,
+      endedEarly: false,
+      selectedBy: "student",
+      supportWeek: 7,
+      supportsOn: [],
+      version: "fb-golden-1.3",
+    });
+    // The schedule's start day stays for the next session.
+    fireEvent.click(screen.getByRole("button", { name: /Phiên mới/ }));
+    expect(readFlow().since).toBe("2026-10-15");
+  });
+
+  it("lets the student switch a support back on, and back to the schedule", () => {
+    localStorage.setItem(FLOW_KEY, JSON.stringify({ ...newFlow(), since: "2026-10-15" }));
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    const suggestion = screen.getByRole("switch", { name: "App gợi ý bài" }) as HTMLInputElement;
+    expect(suggestion.checked).toBe(false);
+    fireEvent.click(suggestion);
+    expect(readFlow().supportOverrides).toEqual({ suggestion: true });
+    expect(screen.getByRole("button", { name: "Chọn nhiệm vụ này" })).toBeTruthy();
+    expect(screen.getByText("Gợi ý theo quy tắc")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Về lại lịch tuần 7" }));
+    expect(readFlow().supportOverrides).toEqual({});
+    // Asking to see the suggestion once shows it for this session only.
+    fireEvent.click(screen.getByRole("button", { name: "Xem gợi ý của app" }));
+    expect(screen.getByRole("button", { name: "Chọn nhiệm vụ này" })).toBeTruthy();
+    expect(readFlow().suggestionShown).toBe(true);
+  });
+
+  it("counts a self-timed session up to the cap and marks stops before 20 minutes as early", () => {
+    const start = Date.parse("2026-12-02T08:00:00Z");
+    const session = {
+      id: "x",
+      started_at: new Date(start).toISOString(),
+      ends_at: new Date(start).toISOString(),
+      status: "active",
+      mode: "stopwatch",
+      minutes: 0,
+    } as FocusSession;
+    expect(measure(session, start + 180 * MIN)).toEqual({
+      plannedMinutes: 20,
+      focusedMinutes: 40,
+      pausedMinutes: 0,
+      endedEarly: false,
+    });
+    expect(measure(session, start + 12 * MIN)).toMatchObject({ focusedMinutes: 12, endedEarly: true });
   });
 
   it("does not create research records without consent", async () => {

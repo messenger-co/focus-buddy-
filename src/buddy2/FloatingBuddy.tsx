@@ -43,6 +43,8 @@ import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { CRITERIA, readResearch } from "../research/store";
 import { summarizeJournal } from "../golden/select";
 import { readFlow } from "../golden/flow";
+import { supportsToday } from "../golden/supports";
+import { vietnamDay } from "../state";
 import { TASK_TYPES, findTask, textOf } from "../golden/taskBank";
 import AnimatedBuddySvg from "./AnimatedBuddySvg";
 import { PAPER_PHASE_MS } from "./rig";
@@ -968,6 +970,12 @@ export default function FloatingBuddy({
       goldenStage: location.pathname.startsWith("/tap-trung-vang")
         ? goldenFlow.stage
         : undefined,
+      goldenReminder: supportsToday(
+        goldenFlow.since,
+        research.golden.map((g) => g.date),
+        goldenFlow.supportOverrides,
+        vietnamDay(Date.now()),
+      ).supports.reminder,
       completedSessionsCount,
       interruptedSession,
       justCompletedTask,

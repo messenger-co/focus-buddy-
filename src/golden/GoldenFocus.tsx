@@ -38,6 +38,8 @@ import { askAi, feedbackPrompt, parsePick, recommendationPrompt } from "./aiCoac
 import { ruleFeedback, type Line, type Measured } from "./feedback";
 import { CHECKLIST, GOLDEN_CURRENT_STEP_ID, GOLDEN_PREFIX, newFlow, readFlow, writeFlow, type CheckId, type Flow, type Stage } from "./flow";
 import { ENERGY_NAMES, rankTasks, summarizeJournal, targetLevel, weakest, type Energy } from "./select";
+import { SELF_TIMED_CAP_MINUTES, SUPPORT_IDS, supportsToday } from "./supports";
+import SupportPanel from "./SupportPanel";
 import { findTask, TASK_TYPE_ORDER, TASK_TYPES, textOf, type FocusTask, type TaskType } from "./taskBank";
 import {
   detectDevicePlatform,
@@ -103,12 +105,22 @@ function useOnline() {
   return online;
 }
 
+/** Every Golden session is planned as 20 minutes, also when the student times it. */
+const GOLDEN_MINUTES = 20;
+
 export function measure(session: FocusSession, now = Date.now()): Measured {
+  // A self-timed session runs as a stopwatch: the plan is still 20 minutes, and
+  // pressing "Em đã xong" before it counts as ending early.
+  const selfTimed = session.mode === "stopwatch";
+  const plannedMinutes = selfTimed ? GOLDEN_MINUTES : (session.minutes ?? GOLDEN_MINUTES);
+  // It never counts past the cap, also when the app was closed until long after it.
+  const elapsed = elapsedMs(session, now);
+  const focusedMinutes = round1((selfTimed ? Math.min(elapsed, SELF_TIMED_CAP_MINUTES * MINUTE) : elapsed) / MINUTE);
   return {
-    plannedMinutes: session.minutes ?? 20,
-    focusedMinutes: round1(elapsedMs(session, now) / MINUTE),
+    plannedMinutes,
+    focusedMinutes,
     pausedMinutes: round1((session.paused_ms ?? 0) / MINUTE),
-    endedEarly: session.status === "cancelled",
+    endedEarly: session.status === "cancelled" || (selfTimed && focusedMinutes < plannedMinutes - 0.5),
   };
 }
 
@@ -120,7 +132,7 @@ function EnergyIcon({ level }: { level: Energy }) {
 
 /** "20 phút tập trung vàng": task → Do Not Disturb → 20 min offline → self-assessment → feedback. */
 // `now` ticks every second from the app shell; the session page itself shows no time.
-export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
+export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number }) {
   const [flow, setFlowState] = useState<Flow>(readFlow);
   const [research, updateResearch] = useResearch();
   const [aiBusy, setAiBusy] = useState(false);
@@ -204,6 +216,18 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
   const online = useOnline();
   const stage: Stage = golden ? "work" : flow.stage;
 
+  // "Buddy rút lui": which supports are on in this week of the student's own schedule.
+  const today = vietnamDay(now);
+  const { since, week, supports } = supportsToday(
+    flow.since,
+    research.golden.map((g) => g.date),
+    flow.supportOverrides,
+    today,
+  );
+  const suggestionOpen = supports.suggestion || flow.suggestionShown;
+  // With the suggestion support off, nothing is featured until the student picks a task.
+  const featuredId = suggestionOpen || flow.taskId ? task?.id : undefined;
+
   // Move focus to each new stage so keyboard and screen-reader users follow along.
   const firstStage = useRef(true);
   useEffect(() => {
@@ -219,7 +243,7 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
   const practiceCount = ranked.length - approvedCount;
 
   const filteredOthers = useMemo(() => {
-    const rest = ranked.filter((r) => r.task.id !== task?.id);
+    const rest = ranked.filter((r) => r.task.id !== featuredId);
     const bySource =
       sourceFilter === "approved"
         ? rest.filter((r) => r.task.reviewed)
@@ -227,16 +251,28 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
           ? rest.filter((r) => !r.task.reviewed)
           : rest;
     const byType = typeFilter === "all" ? bySource : bySource.filter((r) => r.task.type === typeFilter);
+    // No suggestion this week: list every task in a neutral order, not by rule score.
+    if (!suggestionOpen)
+      return [...byType].sort(
+        (a, b) =>
+          TASK_TYPE_ORDER.indexOf(a.task.type) - TASK_TYPE_ORDER.indexOf(b.task.type) ||
+          textOf(a.task.title).localeCompare(textOf(b.task.title), "vi"),
+      );
     if (showAll || sourceFilter !== "all" || typeFilter !== "all") return byType;
     const types = new Set<string>();
     return byType.filter((r) => !types.has(r.task.type) && types.add(r.task.type)).slice(0, 6);
-  }, [ranked, task?.id, showAll, sourceFilter, typeFilter]);
+  }, [ranked, featuredId, showAll, sourceFilter, typeFilter, suggestionOpen]);
 
   const approvedOthers = useMemo(() => filteredOthers.filter((r) => r.task.reviewed), [filteredOthers]);
   const practiceOthers = useMemo(() => filteredOthers.filter((r) => !r.task.reviewed), [filteredOthers]);
 
   const choose = (id: string) =>
-    setFlow((f) => ({ ...f, taskId: id, selectedBy: id === recommendedId ? "recommended" : "student" }));
+    setFlow((f) => ({
+      ...f,
+      taskId: id,
+      // Picking the suggested task without having seen the suggestion is the student's own choice.
+      selectedBy: id === recommendedId && suggestionOpen ? "recommended" : "student",
+    }));
 
   const jumpToStage = () => {
     stageCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -339,13 +375,22 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
     setNotice("");
     try {
       const session = await buddy.startFocus({
-        mode: "classic",
-        minutes: 20,
+        // Without the clock support the student times the 20 minutes; the app only counts up.
+        mode: supports.clock ? "classic" : "stopwatch",
+        minutes: GOLDEN_MINUTES,
         breakMinutes: 5,
         goal: textOf(t.title).slice(0, 180),
         taskId: GOLDEN_PREFIX + t.id,
       });
-      setFlow((f) => ({ ...f, stage: "work", sessionId: session.id, taskId: t.id }));
+      setFlow((f) => ({
+        ...f,
+        stage: "work",
+        sessionId: session.id,
+        taskId: t.id,
+        since: f.since ?? since ?? today,
+        sessionWeek: week,
+        sessionSupports: SUPPORT_IDS.filter((id) => supports[id]),
+      }));
     } catch (reason) {
       setNotice(reason instanceof Error ? reason.message : String(reason));
     }
@@ -373,6 +418,8 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
             feltMinutes: ev.feltMinutes,
             focusRating: ev.focusRating,
             feedbackSource: "rules",
+            supportWeek: flow.sessionWeek,
+            supportsOn: flow.sessionSupports,
           }),
         );
         recordId = next.golden.find((g) => !before.has(g.id))?.id ?? null;
@@ -430,6 +477,8 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
   if (golden) {
     const zenTask = findTask(golden.task_id!.slice(GOLDEN_PREFIX.length));
     const zenIdentity = zenTask ? TASK_IDENTITIES[zenTask.type] : null;
+    // Without the clock support the student times the 20 minutes and says when they are done.
+    const selfTimed = golden.mode === "stopwatch";
     return (
       <div className="gf-zen" role="region" aria-label="Phiên 20 phút tập trung vàng">
         <div className="gf-zen-inner">
@@ -461,15 +510,23 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
             </svg>
             <div className="gf-clock-face" role="status">
               <span>Giờ vàng</span>
-              <small>{golden.paused_at ? "đang tạm dừng" : "đang chạy, không đếm ngược"}</small>
+              <small>
+                {golden.paused_at ? "đang tạm dừng" : selfTimed ? "em tự canh giờ" : "đang chạy, không đếm ngược"}
+              </small>
             </div>
           </div>
           <h1 id="gf-zen-title" tabIndex={-1}>
             {zenTask ? textOf(zenTask.title) : golden.goal || "Nhiệm vụ 20 phút"}
           </h1>
-          <p className="gf-zen-note">
-            Màn hình không đếm ngược, để em không phải canh giờ. Đặt thiết bị xuống và làm trên giấy; app vẫn ghi thời gian thật và tự dừng ở phút 20. Mở lại trang này khi xong để tự đánh giá.
-          </p>
+          {selfTimed ? (
+            <p className="gf-zen-note">
+              Phiên này em tự canh 20 phút bằng đồng hồ thật, không dùng điện thoại. App không đếm ngược và không báo hết giờ, chỉ ghi lại thời gian thật. Đủ 20 phút thì mở lại trang này và bấm “Em đã xong”; nếu quên, app tự dừng ở phút {SELF_TIMED_CAP_MINUTES}.
+            </p>
+          ) : (
+            <p className="gf-zen-note">
+              Màn hình không đếm ngược, để em không phải canh giờ. Đặt thiết bị xuống và làm trên giấy; app vẫn ghi thời gian thật và tự dừng ở phút 20. Mở lại trang này khi xong để tự đánh giá.
+            </p>
+          )}
           {zenTask && (
             <details className="gf-zen-steps">
               <summary>
@@ -484,6 +541,15 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
           )}
           {!confirmStop ? (
             <div className="button-row gf-zen-actions">
+              {selfTimed && (
+                <button
+                  type="button"
+                  className="button primary"
+                  onClick={() => void buddy.completeFocus().catch(() => undefined)}
+                >
+                  <CheckCircle2 size={15} /> Em đã xong
+                </button>
+              )}
               <button
                 type="button"
                 className="button secondary"
@@ -528,6 +594,36 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
   const activeDnd = DEVICE_DND_GUIDES.find((d) => d.id === dndPlatform) ?? DEVICE_DND_GUIDES[0];
   const taskIdentity = task ? TASK_IDENTITIES[task.type] : null;
   const coachOnline = apiConfigured && online;
+  const dndGuide = (
+    <div className="gf-dnd">
+      <div className="gf-dnd-head">
+        <h3>Bật Không làm phiền theo thiết bị của em</h3>
+        <div className="gf-dnd-tabs" role="tablist" aria-label="Chọn thiết bị">
+          {DEVICE_DND_GUIDES.map((guide) => (
+            <button
+              key={guide.id}
+              type="button"
+              role="tab"
+              aria-selected={dndPlatform === guide.id}
+              className={dndPlatform === guide.id ? "active" : ""}
+              onClick={() => setDndPlatform(guide.id)}
+            >
+              {guide.label}
+              {guide.id === detectedPlatform && (
+                <span className="gf-device-here">Máy này</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+      <ol className="gf-dnd-steps">
+        {(activeDnd.stepsVi).map((step, i) => (
+          <li key={i}>{step}</li>
+        ))}
+      </ol>
+      <p className="muted gf-dnd-tip">{activeDnd.tipVi}</p>
+    </div>
+  );
 
   return (
     <div className="gf-page">
@@ -678,8 +774,31 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
             </fieldset>
           </div>
 
+          <SupportPanel
+            week={week}
+            started={since !== null}
+            supports={supports}
+            overrides={flow.supportOverrides}
+            onChange={(supportOverrides) => setFlow((f) => ({ ...f, supportOverrides }))}
+          />
+
+          {!suggestionOpen && (
+            <div className="gf-selfpick" role="note">
+              <p>
+                <strong>Tuần này em tự chọn bài.</strong> App không đề xuất trước; danh sách bên dưới xếp theo dạng bài, không theo điểm gợi ý.
+              </p>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => setFlow((f) => ({ ...f, suggestionShown: true }))}
+              >
+                Xem gợi ý của app
+              </button>
+            </div>
+          )}
+
           {/* Featured recommended / selected task card with distinct visual identity */}
-          {task && entry && taskIdentity && (
+          {featuredId && task && entry && taskIdentity && (
             <article
               className="gf-pick"
               aria-labelledby="gf-pick-title"
@@ -698,7 +817,7 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
                     <span className={`gf-meta-origin${aiTask?.taskId === task.id ? " ai" : ""}`}>
                       {aiTask?.taskId === task.id ? <Bot size={13} aria-hidden="true" /> : <ShieldCheck size={13} aria-hidden="true" />}
                       <span>
-                        {task.id !== recommendedId
+                        {task.id !== recommendedId || !suggestionOpen
                           ? "Em tự chọn"
                           : aiTask
                             ? "AI gợi ý"
@@ -731,6 +850,7 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
                   </p>
 
                   {/* Collapsed by default for students; full judge explanation on expand */}
+                  {suggestionOpen && (
                   <details className="gf-why">
                     <summary>
                       <span>Vì sao gợi ý nhiệm vụ này?</span>
@@ -760,6 +880,7 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
                         `, ${`chỉ gồm nhiệm vụ cho lớp ${flow.grade}`}`}
                     </p>
                   </details>
+                  )}
 
                   <div className="button-row gf-pick-actions">
                     <button
@@ -776,6 +897,7 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
           )}
 
           {/* Compact, recognizable "Cứu trợ tập trung" AI Coach card */}
+          {suggestionOpen && (
           <div className="gf-coach" aria-labelledby="gf-coach-title">
             <div className="gf-coach-head">
               <div className="gf-coach-id">
@@ -869,11 +991,12 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
               </p>
             </details>
           </div>
+          )}
 
           {/* Task browser separating approved research scenarios vs unreviewed practice tasks */}
           <div className="gf-others">
             <div className="gf-others-head">
-              <h3>Hoặc chọn nhiệm vụ khác</h3>
+              <h3>{featuredId ? "Hoặc chọn nhiệm vụ khác" : "Chọn một nhiệm vụ"}</h3>
               <div className="gf-source-tabs" role="tablist" aria-label="Lọc theo nguồn nhiệm vụ">
                 <button
                   type="button"
@@ -963,7 +1086,7 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
               <p className="muted">Không còn nhiệm vụ khác trong bộ lọc này.</p>
             )}
 
-            {sourceFilter === "all" && typeFilter === "all" && ranked.length > 7 && (
+            {suggestionOpen && sourceFilter === "all" && typeFilter === "all" && ranked.length > 7 && (
               <button
                 type="button"
                 className="text-link"
@@ -1042,35 +1165,17 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
             </button>
           </div>
 
-          {/* Device-specific Do Not Disturb guide */}
-          <div className="gf-dnd">
-            <div className="gf-dnd-head">
-              <h3>Bật Không làm phiền theo thiết bị của em</h3>
-              <div className="gf-dnd-tabs" role="tablist" aria-label="Chọn thiết bị">
-                {DEVICE_DND_GUIDES.map((guide) => (
-                  <button
-                    key={guide.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={dndPlatform === guide.id}
-                    className={dndPlatform === guide.id ? "active" : ""}
-                    onClick={() => setDndPlatform(guide.id)}
-                  >
-                    {guide.label}
-                    {guide.id === detectedPlatform && (
-                      <span className="gf-device-here">Máy này</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <ol className="gf-dnd-steps">
-              {(activeDnd.stepsVi).map((step, i) => (
-                <li key={i}>{step}</li>
-              ))}
-            </ol>
-            <p className="muted gf-dnd-tip">{activeDnd.tipVi}</p>
-          </div>
+          {/* Device-specific Do Not Disturb guide; folded once Buddy stops reminding. */}
+          {supports.reminder ? (
+            dndGuide
+          ) : (
+            <details className="gf-dnd-fold">
+              <summary>
+                <BellOff size={15} aria-hidden="true" /> Xem hướng dẫn bật Không làm phiền
+              </summary>
+              {dndGuide}
+            </details>
+          )}
 
           <fieldset className="gf-checks">
             <legend>Trước khi bắt đầu</legend>
@@ -1107,6 +1212,13 @@ export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
               </label>
             ))}
           </fieldset>
+
+          {!supports.clock && (
+            <p className="gf-selftime-note" role="note">
+              <Timer size={15} aria-hidden="true" />
+              Tuần này em tự canh giờ: xem đồng hồ thật lúc bắt đầu, làm đủ 20 phút rồi bấm “Em đã xong”. App không báo hết giờ.
+            </p>
+          )}
 
           <button
             type="button"
@@ -1546,6 +1658,13 @@ function Evaluate({
           <p className="muted gf-honest-note">
             Thời gian trên chỉ cho biết đồng hồ đã chạy bao lâu. Câu trả lời dưới đây mới phản ánh trải nghiệm tập trung thực tế của em.
           </p>
+          {session.mode === "stopwatch" && (
+            <p className="muted gf-honest-note">
+              {m.focusedMinutes >= SELF_TIMED_CAP_MINUTES
+                ? `Phiên này em tự canh giờ. App đã tự dừng ở phút ${SELF_TIMED_CAP_MINUTES} vì chưa thấy em bấm “Em đã xong”, nên số phút ghi lại có thể dài hơn thời gian em thật sự làm.`
+                : "Phiên này em tự canh giờ: số phút là từ lúc bắt đầu đến lúc em bấm “Em đã xong”, trừ lúc tạm dừng."}
+            </p>
+          )}
         </>
       )}
       {ev.timeRevealed && (

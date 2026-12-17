@@ -85,6 +85,16 @@ describe("Buddy 2.0 opt-in local context & privacy controls", () => {
     });
     expect(goldenPrep?.id).toBe("golden-prepare");
     expect(goldenPrep?.message).toMatch(/Không làm phiền/);
+
+    // Once the student's schedule switches the reminder off, Buddy stays quiet here.
+    const quiet = evaluateLocalContext({
+      pathname: "/tap-trung-vang",
+      history: [],
+      now,
+      goldenStage: "prepare",
+      goldenReminder: false,
+    });
+    expect(quiet?.id).not.toBe("golden-prepare");
   });
 
   it("caps stored context history and summarizes minimally without private text", () => {

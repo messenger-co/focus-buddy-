@@ -4,6 +4,7 @@
  */
 import type { Completion } from "../research/store";
 import type { Energy, PastSession } from "./select";
+import { readOverrides, SUPPORT_IDS, type SupportId, type SupportOverrides } from "./supports";
 import { findTask } from "./taskBank";
 
 export const FLOW_KEY = "focus-buddy-golden-flow-v1";
@@ -41,9 +42,20 @@ export type Flow = {
   aiFeedback: string | null;
   /** Recent evaluated sessions (oldest first), used by the task rules. */
   history: PastSession[];
+  /** Day of the first Golden session on this device: week 1 of the support schedule. */
+  since: string | null;
+  /** Supports the student switched on or off by hand, overriding the weekly schedule. */
+  supportOverrides: SupportOverrides;
+  /** The student opened the app's suggestion although that support is off this week. */
+  suggestionShown: boolean;
+  /** Week and supports in force when the current session started, saved with its record. */
+  sessionWeek: number | null;
+  sessionSupports: SupportId[] | null;
 };
 
-export const newFlow = (keep?: Partial<Pick<Flow, "grade" | "energy" | "history">>): Flow => ({
+export const newFlow = (
+  keep?: Partial<Pick<Flow, "grade" | "energy" | "history" | "since" | "supportOverrides">>,
+): Flow => ({
   stage: "choose",
   grade: keep?.grade ?? null,
   energy: keep?.energy ?? "medium",
@@ -65,6 +77,11 @@ export const newFlow = (keep?: Partial<Pick<Flow, "grade" | "energy" | "history"
   recordId: null,
   aiFeedback: null,
   history: keep?.history ?? [],
+  since: keep?.since ?? null,
+  supportOverrides: keep?.supportOverrides ?? {},
+  suggestionShown: false,
+  sessionWeek: null,
+  sessionSupports: null,
 });
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -126,6 +143,13 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
             ]
           : [];
       }),
+      since: typeof d.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.since) ? d.since : null,
+      supportOverrides: readOverrides(d.supportOverrides),
+      suggestionShown: d.suggestionShown === true,
+      sessionWeek: int(d.sessionWeek, 1, 520, 0) || null,
+      sessionSupports: Array.isArray(d.sessionSupports)
+        ? SUPPORT_IDS.filter((id) => (d.sessionSupports as unknown[]).includes(id))
+        : null,
     };
   } catch {
     return base;

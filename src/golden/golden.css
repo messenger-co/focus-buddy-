@@ -1571,3 +1571,137 @@ html.gf-zen-open {
     order: 0;
   }
 }
+
+/* "Buddy rút lui": the weekly support schedule on the choose step */
+.gf-supports {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.gf-supports summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+}
+.gf-supports-week {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--study-pale);
+  color: var(--study-ink);
+  font-size: 12.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.gf-supports-lead {
+  margin: 10px 0;
+  color: var(--subtext);
+  font-size: 13.5px;
+  max-width: 80ch;
+}
+.gf-supports-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.gf-supports-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.gf-supports-list li.on {
+  border-color: var(--study-line);
+  background: var(--study-pale);
+}
+.gf-supports-list p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--subtext);
+}
+.gf-support-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.gf-support-switch input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--study-ink);
+}
+.gf-support-when {
+  align-self: center;
+  font-size: 12.5px;
+  color: var(--subtext);
+  text-align: right;
+}
+@media (max-width: 480px) {
+  .gf-supports-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gf-support-when {
+    text-align: left;
+  }
+}
+
+/* Suggestion support off: the student picks first */
+.gf-selfpick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--study-line);
+}
+.gf-selfpick p {
+  margin: 0;
+  font-size: 14px;
+  max-width: 60ch;
+}
+
+/* Clock support off: the student times the session */
+.gf-selftime-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--study-pale);
+  color: var(--study-ink);
+  font-size: 14px;
+}
+.gf-selftime-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* Reminder support off: the Do Not Disturb guide stays folded until asked for */
+.gf-dnd-fold summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+}
+.gf-dnd-fold[open] summary {
+  margin-bottom: 8px;
+}

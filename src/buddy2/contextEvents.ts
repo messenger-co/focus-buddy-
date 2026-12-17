@@ -252,6 +252,8 @@ export interface LocalContextInput {
   pathname: string;
   history: LocalContextEvent[];
   goldenStage?: string;
+  /** False once the student's support schedule has switched Buddy's preparation reminder off. */
+  goldenReminder?: boolean;
   completedSessionsCount?: number;
   interruptedSession?: boolean;
   justCompletedTask?: boolean;
@@ -299,7 +301,11 @@ export function evaluateLocalContext(
   }
 
   // 3. Golden Focus preparation step -> paper + Do Not Disturb reminder
-  if (input.pathname.startsWith("/tap-trung-vang") && input.goldenStage === "prepare") {
+  if (
+    input.pathname.startsWith("/tap-trung-vang") &&
+    input.goldenStage === "prepare" &&
+    input.goldenReminder !== false
+  ) {
     return {
       id: "golden-prepare",
       expression: "curious",

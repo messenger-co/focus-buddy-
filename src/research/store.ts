@@ -14,6 +14,7 @@
  * the signed paper pledges of "Ba nhà đồng hành" and screen-time tool minutes.
  */
 import { vietnamDay } from "../state";
+import { SUPPORT_IDS, type SupportId } from "../golden/supports";
 
 export const RESEARCH_KEY = "focus-buddy-research-v1";
 /** Earlier single-sheet index (latest scores only). Kept as the live draft. */
@@ -25,8 +26,11 @@ export const RESEARCH_SCHEMA = 1;
  * many of the distractions were urges to pick up the phone.
  * 1.2: no countdown during the session; before seeing the measured time the
  * student estimates how long the session felt.
+ * 1.3: the app's supports switch off week by week (Buddy reminders from week
+ * 3, the app's clock from week 5, the task suggestion from week 7); each
+ * record says which supports were on.
  */
-export const INTERVENTION_VERSION = "fb-golden-1.2";
+export const INTERVENTION_VERSION = "fb-golden-1.3";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */
@@ -109,6 +113,10 @@ export type GoldenRecord = {
   phoneUrges: number | null;
   focusRating: number;
   feedbackSource: "rules" | "ai";
+  /** Week of the support schedule when the session started (fb-golden-1.3 and later), else null. */
+  supportWeek: number | null;
+  /** Supports that were on for this session (fb-golden-1.3 and later), else null. */
+  supportsOn: SupportId[] | null;
 };
 
 /**
@@ -420,6 +428,13 @@ function sanitize(raw: unknown): ResearchData {
             : null,
         focusRating: r.focusRating,
         feedbackSource: r.feedbackSource === "ai" ? "ai" : "rules",
+        supportWeek:
+          typeof r.supportWeek === "number" && Number.isInteger(r.supportWeek) && r.supportWeek >= 1 && r.supportWeek <= 520
+            ? r.supportWeek
+            : null,
+        supportsOn: Array.isArray(r.supportsOn)
+          ? SUPPORT_IDS.filter((id) => (r.supportsOn as unknown[]).includes(id))
+          : null,
       },
     ];
   });
@@ -729,9 +744,14 @@ export function journalDays(start: string): string[] {
   );
 }
 /** A Golden session to save; questions that were not asked (phoneUrges, feltMinutes) may be left out. */
-export type NewGolden = Omit<GoldenRecord, "id" | "version" | "phoneUrges" | "feltMinutes"> & {
+export type NewGolden = Omit<
+  GoldenRecord,
+  "id" | "version" | "phoneUrges" | "feltMinutes" | "supportWeek" | "supportsOn"
+> & {
   phoneUrges?: number | null;
   feltMinutes?: number | null;
+  supportWeek?: number | null;
+  supportsOn?: SupportId[] | null;
 };
 
 export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
@@ -748,7 +768,15 @@ export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
     ...data,
     golden: [
       ...data.golden,
-      { ...record, phoneUrges, feltMinutes, id: newId(), version: INTERVENTION_VERSION },
+      {
+        ...record,
+        phoneUrges,
+        feltMinutes,
+        supportWeek: record.supportWeek ?? null,
+        supportsOn: record.supportsOn ? SUPPORT_IDS.filter((id) => record.supportsOn!.includes(id)) : null,
+        id: newId(),
+        version: INTERVENTION_VERSION,
+      },
     ],
   };
 }
@@ -1095,6 +1123,8 @@ const CSV_COLUMNS = [
   "phone_urge_count",
   "focus_rating",
   "feedback_source",
+  "support_week",
+  "supports_on",
   "consent_at",
   "guardian_form_at",
   "survey_round",
@@ -1218,6 +1248,8 @@ export function exportResearchCSV(data: ResearchData): string {
       phone_urge_count: g.phoneUrges,
       focus_rating: g.focusRating,
       feedback_source: g.feedbackSource,
+      support_week: g.supportWeek,
+      supports_on: g.supportsOn?.join("|"),
     });
   for (const [day, minutes] of Object.entries(data.screenTime).sort())
     rows.push({

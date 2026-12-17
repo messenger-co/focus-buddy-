@@ -127,6 +127,7 @@ import RecommendationsSection from "./foundation/RecommendationsSection";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
+import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
@@ -673,6 +674,24 @@ function App() {
         beta.gamifiedHome
           ? `Đã hoàn thành phiên học, +${studyReward(elapsedMs(active, now))} điểm.`
           : "Đã hoàn thành phiên học.",
+      );
+    }
+  }, [active?.id, remaining]);
+  useEffect(() => {
+    // A self-timed Golden session (clock support off) has no 20-minute stop. If the
+    // student never presses "Em đã xong", it ends quietly at the cap, with no chime.
+    if (
+      active &&
+      goldenActive &&
+      !active.paused_at &&
+      active.mode === "stopwatch" &&
+      remaining >= SELF_TIMED_CAP_MINUTES * MINUTE &&
+      completed.current !== active.id
+    ) {
+      completed.current = active.id;
+      void act(
+        () => buddy.completeFocus(),
+        `Phiên Giờ vàng đã tự dừng ở phút ${SELF_TIMED_CAP_MINUTES}. Mở trang Giờ vàng để tự đánh giá.`,
       );
     }
   }, [active?.id, remaining]);
