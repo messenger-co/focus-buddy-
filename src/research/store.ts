@@ -29,8 +29,10 @@ export const RESEARCH_SCHEMA = 1;
  * 1.3: the app's supports switch off week by week (Buddy reminders from week
  * 3, the app's clock from week 5, the task suggestion from week 7); each
  * record says which supports were on.
+ * 1.4: a parent can join the session from their own device with a 4-digit
+ * code; a family session counts only when both finished.
  */
-export const INTERVENTION_VERSION = "fb-golden-1.3";
+export const INTERVENTION_VERSION = "fb-golden-1.4";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */
@@ -117,6 +119,12 @@ export type GoldenRecord = {
   supportWeek: number | null;
   /** Supports that were on for this session (fb-golden-1.3 and later), else null. */
   supportsOn: SupportId[] | null;
+  /**
+   * Family session (fb-golden-1.4 and later): "both-done" when the student did
+   * the full session and a parent finished without the phone, "not-both" when
+   * a parent was in the room but they did not both finish, null otherwise.
+   */
+  family: "both-done" | "not-both" | null;
 };
 
 /**
@@ -435,6 +443,7 @@ function sanitize(raw: unknown): ResearchData {
         supportsOn: Array.isArray(r.supportsOn)
           ? SUPPORT_IDS.filter((id) => (r.supportsOn as unknown[]).includes(id))
           : null,
+        family: r.family === "both-done" || r.family === "not-both" ? r.family : null,
       },
     ];
   });
@@ -746,12 +755,13 @@ export function journalDays(start: string): string[] {
 /** A Golden session to save; questions that were not asked (phoneUrges, feltMinutes) may be left out. */
 export type NewGolden = Omit<
   GoldenRecord,
-  "id" | "version" | "phoneUrges" | "feltMinutes" | "supportWeek" | "supportsOn"
+  "id" | "version" | "phoneUrges" | "feltMinutes" | "supportWeek" | "supportsOn" | "family"
 > & {
   phoneUrges?: number | null;
   feltMinutes?: number | null;
   supportWeek?: number | null;
   supportsOn?: SupportId[] | null;
+  family?: GoldenRecord["family"];
 };
 
 export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
@@ -774,6 +784,7 @@ export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
         feltMinutes,
         supportWeek: record.supportWeek ?? null,
         supportsOn: record.supportsOn ? SUPPORT_IDS.filter((id) => record.supportsOn!.includes(id)) : null,
+        family: record.family === "both-done" || record.family === "not-both" ? record.family : null,
         id: newId(),
         version: INTERVENTION_VERSION,
       },
@@ -1125,6 +1136,7 @@ const CSV_COLUMNS = [
   "feedback_source",
   "support_week",
   "supports_on",
+  "family_session",
   "consent_at",
   "guardian_form_at",
   "survey_round",
@@ -1250,6 +1262,7 @@ export function exportResearchCSV(data: ResearchData): string {
       feedback_source: g.feedbackSource,
       support_week: g.supportWeek,
       supports_on: g.supportsOn?.join("|"),
+      family_session: g.family,
     });
   for (const [day, minutes] of Object.entries(data.screenTime).sort())
     rows.push({

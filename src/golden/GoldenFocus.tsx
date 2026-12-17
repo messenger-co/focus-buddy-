@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { apiConfigured } from "../cloud";
+import { useOnline } from "../foundation/useOnline";
 import { vietnamDay, type FocusSession, type useBuddy } from "../state";
 import { elapsedMs, MINUTE } from "../focus3/model";
 import { useDialogFocus } from "../foundation/useDialogFocus";
@@ -40,6 +41,9 @@ import { CHECKLIST, GOLDEN_CURRENT_STEP_ID, GOLDEN_PREFIX, newFlow, readFlow, wr
 import { ENERGY_NAMES, rankTasks, summarizeJournal, targetLevel, weakest, type Energy } from "./select";
 import { SELF_TIMED_CAP_MINUTES, SUPPORT_IDS, supportsToday } from "./supports";
 import SupportPanel from "./SupportPanel";
+import FamilyRoomCard, { FamilyRoundResult } from "./FamilyRoomCard";
+import { familyOutcome, parentsIn, type ChildStage } from "./familyRoom";
+import { useFamilyRoom } from "./useFamilyRoom";
 import { findTask, TASK_TYPE_ORDER, TASK_TYPES, textOf, type FocusTask, type TaskType } from "./taskBank";
 import {
   detectDevicePlatform,
@@ -91,19 +95,6 @@ const BASIS: Record<Line["basis"], string> = {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-function useOnline() {
-  const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine !== false);
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-  return online;
-}
 
 /** Every Golden session is planned as 20 minutes, also when the student times it. */
 const GOLDEN_MINUTES = 20;
@@ -227,6 +218,14 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   const suggestionOpen = supports.suggestion || flow.suggestionShown;
   // With the suggestion support off, nothing is featured until the student picks a task.
   const featuredId = suggestionOpen || flow.taskId ? task?.id : undefined;
+
+  // "Con canh giờ cho bố mẹ": the student's session is the clock of the family room.
+  const [room, roomApi] = useFamilyRoom("child");
+  const roomStage: ChildStage = golden ? "work" : ended && (stage === "evaluate" || stage === "feedback") ? "done" : "prepare";
+  const roomEndedEarly = roomStage === "done" && !!ended && measure(ended).endedEarly;
+  useEffect(() => {
+    if (room.code) roomApi.setChild(roomStage, roomEndedEarly);
+  }, [room.code, roomStage, roomEndedEarly]);
 
   // Move focus to each new stage so keyboard and screen-reader users follow along.
   const firstStage = useRef(true);
@@ -390,6 +389,10 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         since: f.since ?? since ?? today,
         sessionWeek: week,
         sessionSupports: SUPPORT_IDS.filter((id) => supports[id]),
+        // A family session needs a parent in the room during this round, before the start.
+        familyRound:
+          room.code && room.self?.role === "child" && room.parentSeenRound === room.self.round ? room.self.round : null,
+        familyOutcome: null,
       }));
     } catch (reason) {
       setNotice(reason instanceof Error ? reason.message : String(reason));
@@ -399,6 +402,10 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   function submitEvaluation(t: FocusTask, session: FocusSession) {
     const m = measure(session);
     const ev = flow.evaluation;
+    const family =
+      flow.familyRound === null
+        ? null
+        : familyOutcome(room.code ? parentsIn(room, flow.familyRound) : [], m.endedEarly);
     let recordId: string | null = null;
     if (research.consent.granted) {
       try {
@@ -420,6 +427,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             feedbackSource: "rules",
             supportWeek: flow.sessionWeek,
             supportsOn: flow.sessionSupports,
+            family,
           }),
         );
         recordId = next.golden.find((g) => !before.has(g.id))?.id ?? null;
@@ -431,6 +439,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       ...f,
       stage: "feedback",
       recordId,
+      familyOutcome: family,
       history: [
         ...f.history,
         {
@@ -525,6 +534,11 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           ) : (
             <p className="gf-zen-note">
               Màn hình không đếm ngược, để em không phải canh giờ. Đặt thiết bị xuống và làm trên giấy; app vẫn ghi thời gian thật và tự dừng ở phút 20. Mở lại trang này khi xong để tự đánh giá.
+            </p>
+          )}
+          {flow.familyRound !== null && (
+            <p className="gf-zen-note gf-zen-family">
+              Phiên gia đình: bố mẹ cũng đang cất máy. Xong phiên, nhắc bố mẹ mở trang Giờ vàng cùng con và bấm xong.
             </p>
           )}
           {zenTask && (
@@ -1177,6 +1191,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             </details>
           )}
 
+          <FamilyRoomCard online={online} />
+
           <fieldset className="gf-checks">
             <legend>Trước khi bắt đầu</legend>
             <div className={`gf-readiness${flow.checks.length === CHECKLIST.length ? " ready" : ""}`}>
@@ -1256,6 +1272,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             phoneUrges={flow.evaluation.phoneUrges}
             feltMinutes={flow.evaluation.feltMinutes}
             focusRating={flow.evaluation.focusRating}
+            family={flow.familyOutcome}
           />
 
           {flow.history.length >= 2 && <RecentTrend history={flow.history} />}
@@ -1453,6 +1470,7 @@ function Summary({
   phoneUrges,
   feltMinutes,
   focusRating,
+  family,
 }: {
   session: FocusSession;
   completion: Completion;
@@ -1460,6 +1478,7 @@ function Summary({
   phoneUrges: number;
   feltMinutes: number | null;
   focusRating: number;
+  family: Flow["familyOutcome"];
 }) {
   const m = measure(session);
   const timerPct = Math.min(100, Math.round((m.focusedMinutes / Math.max(1, m.plannedMinutes)) * 100));
@@ -1526,6 +1545,12 @@ function Summary({
               <span style={{ width: `${ratingPct}%` }} />
             </div>
           </div>
+          {family && (
+            <div>
+              <dt>Phiên gia đình (bố mẹ tự báo cáo)</dt>
+              <dd>{family === "both-done" ? "Được tính: cả hai cùng xong" : "Chưa được tính"}</dd>
+            </div>
+          )}
         </dl>
       </div>
     </div>
@@ -1666,6 +1691,9 @@ function Evaluate({
             </p>
           )}
         </>
+      )}
+      {ev.timeRevealed && flow.familyRound !== null && (
+        <FamilyRoundResult round={flow.familyRound} endedEarly={m.endedEarly} />
       )}
       {ev.timeRevealed && (
       <form

@@ -10,6 +10,7 @@ import {
 import { locale } from "../foundation/language";
 import { CampaignFigureCard, CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
+import { FAMILY_GOLDEN_PATH } from "../golden/prefix";
 import JoinPrompt from "../research/JoinPrompt";
 import {
   PLEDGE_PERIODS,
@@ -248,6 +249,18 @@ export default function FamilyPage({ openChat }: { openChat?: () => void }) {
           <CampaignPosterLink assetId="poster-three-pillars" />
         </div>
       </header>
+
+      <section className="card research-section family-golden-link" aria-labelledby="family-golden-title">
+        <h2 id="family-golden-title">Giờ vàng cùng con</h2>
+        <p>
+          Con tạo mã 4 số trên trang 20 phút tập trung vàng. Bố mẹ nhập mã trên máy của bố mẹ để vào cùng phiên; trong 20 phút, cả nhà cất điện thoại và con là người canh giờ. Phiên gia đình chỉ được tính khi cả hai cùng xong.
+        </p>
+        <p>
+          <Link className="button primary" to={FAMILY_GOLDEN_PATH}>
+            Nhập mã của con
+          </Link>
+        </p>
+      </section>
 
       <section className="card research-section" aria-labelledby="family-model-title">
         <h2 id="family-model-title">Mỗi người một vai</h2>

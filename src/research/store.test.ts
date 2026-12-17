@@ -103,7 +103,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     expect(csv).not.toContain("0912345678");
     expect(csv).toContain("'=SUM(A1)");
     const json = JSON.parse(exportResearchJSON(data));
-    expect(json.versions.intervention).toBe("fb-golden-1.3");
+    expect(json.versions.intervention).toBe("fb-golden-1.4");
     expect(json.assessments[0]).toMatchObject({ baseline: true, index: 2.6 });
     expect(json.assessments[1].baseline).toBe(false);
     expect(JSON.stringify(json)).not.toMatch(/0912345678/);
@@ -123,7 +123,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
       feltMinutes: null,
       supportWeek: null,
       supportsOn: null,
-      version: "fb-golden-1.3",
+      version: "fb-golden-1.4",
     });
     writeResearch(data);
     const raw = JSON.parse(localStorage.getItem(RESEARCH_KEY)!);
@@ -168,6 +168,27 @@ describe("research records stay opt-in, local and pseudonymous", () => {
       ["5", "reminder|suggestion"],
       ["", ""],
     ]);
+  });
+
+  it("keeps the family session outcome and nothing else about the parent", () => {
+    const base = {
+      date: "2026-12-01", startedAt: "2026-12-01T08:00:00.000Z", taskId: "t", taskType: "reading",
+      selectedBy: "student", aiPersonalized: false, plannedMinutes: 20, focusedMinutes: 20, pausedMinutes: 0,
+      endedEarly: false, completion: "done", distractions: 0, focusRating: 4, feedbackSource: "rules",
+    } as const;
+    let data = grantConsent(emptyResearch());
+    data = addGolden(data, { ...base, family: "both-done" });
+    data = addGolden(data, base);
+    expect(data.golden.map((g) => g.family)).toEqual(["both-done", null]);
+    writeResearch(data);
+    const raw = JSON.parse(localStorage.getItem(RESEARCH_KEY)!);
+    raw.golden.push({ ...raw.golden[0], id: "bad-1", family: "mom" });
+    localStorage.setItem(RESEARCH_KEY, JSON.stringify(raw));
+    const read = readResearch();
+    expect(read.golden.map((g) => g.family)).toEqual(["both-done", null, null]);
+    const [header, ...rows] = exportResearchCSV(read).split("\r\n");
+    const col = header.split(",").indexOf("family_session");
+    expect(rows.filter((r) => r.includes("golden_session")).map((r) => r.split(",")[col])).toEqual(["both-done", "", ""]);
   });
 
   it("quotes CSV cells and removes every record on request", () => {

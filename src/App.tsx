@@ -126,7 +126,7 @@ import CampaignShowcase, {
 import RecommendationsSection from "./foundation/RecommendationsSection";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
-import { GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
+import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
@@ -155,6 +155,7 @@ const GoldenFocus = lazy(() => import("./golden/GoldenFocus"));
 const ProjectPage = lazy(() => import("./project/ProjectPage"));
 const DetoxPage = lazy(() => import("./campaign/DetoxPage"));
 const FamilyPage = lazy(() => import("./family/FamilyPage"));
+const FamilyGoldenPage = lazy(() => import("./family/FamilyGoldenPage"));
 // Hidden developer voice lab: dev builds, or after localStorage "focus-buddy-dev" = "1".
 const VoiceLab = lazy(() => import("./buddy2/VoiceLab"));
 function voiceLabEnabled(): boolean {
@@ -1188,6 +1189,14 @@ function App() {
                   element={
                     <Suspense fallback={<p className="route-loading" role="status">Đang mở mô hình Ba nhà đồng hành…</p>}>
                       <FamilyPage openChat={() => setChat(true)} />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={FAMILY_GOLDEN_PATH}
+                  element={
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở Giờ vàng cùng con…</p>}>
+                      <FamilyGoldenPage />
                     </Suspense>
                   }
                 />

@@ -17,7 +17,7 @@ Tài liệu này giải thích cho nhóm học sinh nghiên cứu cách ứng d�
 | --- | --- | --- |
 | 1. Đánh giá ban đầu | `/#/nghien-cuu` | Bộ chỉ số Popcorn Brain (tự báo cáo) và Nhật ký Dấu chân số 7 ngày |
 | 2. Chọn nhiệm vụ (1–2 phút) | `/#/tap-trung-vang` | Nhiệm vụ được chọn, ai chọn (gợi ý hay học sinh tự chọn), có dùng AI hay không |
-| 3. 20 phút tập trung vàng | `/#/tap-trung-vang` | Số phút dự kiến, số phút làm việc, số phút tạm dừng, có kết thúc sớm không (đo được); tuần tham gia và các hỗ trợ đang bật (từ `fb-golden-1.3`) |
+| 3. 20 phút tập trung vàng | `/#/tap-trung-vang` | Số phút dự kiến, số phút làm việc, số phút tạm dừng, có kết thúc sớm không (đo được); tuần tham gia và các hỗ trợ đang bật (từ `fb-golden-1.3`); phiên gia đình có được tính không (từ `fb-golden-1.4`) |
 | 4. Tự đánh giá và phản hồi | `/#/tap-trung-vang` | Thời gian cảm nhận (từ `fb-golden-1.2`), mức hoàn thành, số lần xao nhãng, trong đó số lần muốn cầm điện thoại (từ `fb-golden-1.1`), mức tập trung 1–5 (tự báo cáo); nguồn phản hồi (quy tắc hoặc AI) |
 | 5. Theo dõi tiến bộ | `/#/nghien-cuu` | Không ghi thêm; chỉ tổng hợp và vẽ biểu đồ từ dữ liệu đã có |
 
@@ -72,6 +72,7 @@ Trang “Hồ sơ nghiên cứu” vẽ chỉ số qua các lần đánh giá, s
 - Lề đếm vạch (từ `fb-golden-1.1`): phiếu nhiệm vụ có hai dòng "Muốn cầm điện thoại" và "Nghĩ sang việc khác". Trong phiên, học sinh gạch một vạch mỗi lần thấy muốn. Khi tự đánh giá, số lần xao nhãng là tổng vạch của hai dòng; số lần muốn cầm điện thoại là số vạch của dòng đầu và không vượt quá số lần xao nhãng.
 - Không đếm ngược (từ `fb-golden-1.2`): trong phiên, màn hình, thanh trên cùng và tiêu đề tab không hiện số phút. Ứng dụng vẫn đo thời gian thật và tự dừng ở phút 20. Khi tự đánh giá, học sinh đoán phiên dài bao nhiêu phút (1–180, có thể bỏ qua) trước khi xem số phút đo được; sau đó hai số được đặt cạnh nhau. Ứng dụng không chấm điểm hay diễn giải độ chênh.
 - Buddy rút lui (từ `fb-golden-1.3`): tuần 1 bắt đầu từ ngày của phiên Giờ vàng đầu tiên; tuần = phần nguyên của (số ngày từ ngày đó) ÷ 7, cộng 1. Ba hỗ trợ tắt dần theo lịch: từ tuần 3 Buddy thôi nhắc chuẩn bị và hướng dẫn Không làm phiền thu gọn; từ tuần 5 ứng dụng thôi canh giờ (học sinh tự canh 20 phút bằng đồng hồ thật rồi bấm "Em đã xong"; ứng dụng chỉ đếm lên, không báo hết giờ, và tự dừng ở phút 40 nếu học sinh không bấm); từ tuần 7 ứng dụng thôi đề xuất nhiệm vụ (danh sách xếp theo dạng bài và tên, gợi ý chỉ hiện khi học sinh bấm xem). Lịch hiện đầy đủ ở bước 1; học sinh bật lại hoặc tắt sớm hỗ trợ nào cũng được. Mỗi phiên ghi tuần tham gia và các hỗ trợ đang bật lúc bắt đầu.
+- Con canh giờ cho bố mẹ (từ `fb-golden-1.4`, không bắt buộc): ở bước chuẩn bị, học sinh tạo mã 4 số; bố mẹ nhập mã ở trang "Giờ vàng cùng con" (`/#/ba-nha-dong-hanh/gio-vang-cung-con`) trên máy của bố mẹ. Máy của học sinh là đồng hồ chung; trang của bố mẹ không đếm giờ, chỉ cho biết con đang chuẩn bị, đang làm hay đã xong. Hai máy chỉ chia sẻ vai (con hay bố mẹ), bước của phiên, bố mẹ đã sẵn sàng chưa và câu trả lời của bố mẹ, qua presence của Supabase Realtime (không ghi vào cơ sở dữ liệu, không có tên hay nội dung bài). Phiên là phiên gia đình khi có máy của bố mẹ trong phòng trước lúc bắt đầu. Phiên gia đình được tính ("both-done") khi học sinh làm đủ phiên (không kết thúc sớm) và bố mẹ bấm "Không, bố mẹ đã xong", không máy bố mẹ nào báo "Có cầm máy" hay dừng sớm; ngược lại là "not-both". Kết quả được chốt lúc học sinh bấm "Xem phản hồi".
 - Phiên tự canh giờ: số phút dự kiến vẫn là 20; số phút làm việc tính từ lúc bắt đầu đến lúc bấm "Em đã xong", trừ lúc tạm dừng, tối đa 40; bấm trước phút 19,5 được ghi là kết thúc sớm. Khi học sinh chọn đúng nhiệm vụ mà quy tắc sẽ gợi ý nhưng chưa xem gợi ý, "ai chọn" được ghi là học sinh tự chọn.
 - Đường cong cơn thèm điện thoại theo tuần = tổng số lần muốn cầm điện thoại ÷ số phiên có đếm trong tuần, làm tròn 1 chữ số thập phân. Phiên lưu trước `fb-golden-1.1` không có câu hỏi này nên được bỏ ra khỏi phép chia, không tính là 0.
 
@@ -84,8 +85,9 @@ Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh b�
 - Tệp chỉ có mã tham gia, không có tên. Số điện thoại và email trong các ô ghi chú được thay bằng `[đã ẩn]`.
 - CSV có một dòng cho mỗi bản ghi, cột `record_type` cho biết loại: `assessment`, `usage`, `day_rating`, `golden_session`. Cột `version` ghi phiên bản công cụ. Tệp có BOM để Excel đọc đúng tiếng Việt. Các ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` để bảng tính không chạy công thức.
 - Golden session có thêm cột `phone_urge_count` (để trống ở bản ghi `fb-golden-1.0`) và `felt_min` (để trống ở bản ghi trước `fb-golden-1.2` hoặc khi học sinh bỏ qua).
+- Từ `fb-golden-1.4` có thêm `family_session` (`both-done`, `not-both`, hoặc trống khi không có bố mẹ trong phòng hay bản ghi trước 1.4). Không cột nào chứa thông tin về bố mẹ ngoài kết quả này.
 - Từ `fb-golden-1.3` có thêm `support_week` (tuần tham gia) và `supports_on` (các hỗ trợ đang bật lúc bắt đầu, nối bằng `|`: `reminder`, `clock`, `suggestion`; rỗng nghĩa là không còn hỗ trợ nào). Cả hai để trống ở bản ghi trước 1.3.
-- Phiên bản hiện tại: can thiệp `fb-golden-1.3` (1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
+- Phiên bản hiện tại: can thiệp `fb-golden-1.4` (1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
 
 ## Hạn chế cần nêu trong báo cáo
 
@@ -94,6 +96,7 @@ Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh b�
 - Đồng hồ đo thời gian, không đo được sự chú ý. Ứng dụng không kiểm tra được học sinh đã bật Không làm phiền hay chưa.
 - Lịch rút lui thay đổi cách làm phiên theo tuần, nên so sánh tuần đầu với tuần sau là so sánh hai điều kiện khác nhau, không chỉ là tiến bộ của học sinh. Cần đọc kèm `supports_on`.
 - Phiên tự canh giờ bị ứng dụng dừng ở phút 40 được ghi 40 phút làm việc, có thể dài hơn thời gian học sinh thật sự làm (học sinh quên bấm "Em đã xong"). Phiên có `focused_min` = 40 và không có `clock` trong `supports_on` nên được xem là phiên bị dừng tự động.
+- Câu trả lời của bố mẹ về việc cầm máy là tự báo cáo. Nếu bố mẹ bấm xong sau khi học sinh đã lưu tự đánh giá, phiên vẫn ghi `not-both`. Phòng gia đình cần mạng; mã 4 số có thể bị đoán, nên màn hình của học sinh hiện số máy của bố mẹ trong phòng và có nút đổi mã.
 - Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.
 - 15 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.
 - Góp ý của AI có thể sai. Dữ liệu trong trình duyệt có thể mất nếu xóa bộ nhớ trình duyệt; nên xuất tệp định kỳ.

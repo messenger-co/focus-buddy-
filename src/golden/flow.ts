@@ -5,6 +5,7 @@
 import type { Completion } from "../research/store";
 import type { Energy, PastSession } from "./select";
 import { readOverrides, SUPPORT_IDS, type SupportId, type SupportOverrides } from "./supports";
+import type { FamilyOutcome } from "./familyRoom";
 import { findTask } from "./taskBank";
 
 export const FLOW_KEY = "focus-buddy-golden-flow-v1";
@@ -51,6 +52,10 @@ export type Flow = {
   /** Week and supports in force when the current session started, saved with its record. */
   sessionWeek: number | null;
   sessionSupports: SupportId[] | null;
+  /** The family room round this session belongs to, when a parent was in the room before it started. */
+  familyRound: number | null;
+  /** Whether the family session counted, fixed when the evaluation is saved. */
+  familyOutcome: FamilyOutcome | null;
 };
 
 export const newFlow = (
@@ -82,6 +87,8 @@ export const newFlow = (
   suggestionShown: false,
   sessionWeek: null,
   sessionSupports: null,
+  familyRound: null,
+  familyOutcome: null,
 });
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -150,6 +157,8 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
       sessionSupports: Array.isArray(d.sessionSupports)
         ? SUPPORT_IDS.filter((id) => (d.sessionSupports as unknown[]).includes(id))
         : null,
+      familyRound: int(d.familyRound, 1, 999, 0) || null,
+      familyOutcome: d.familyOutcome === "both-done" || d.familyOutcome === "not-both" ? d.familyOutcome : null,
     };
   } catch {
     return base;
