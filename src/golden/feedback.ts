@@ -9,6 +9,8 @@ import type { FocusTask } from "./taskBank";
 export type Evaluation = {
   completion: Completion;
   distractions: number;
+  /** Of the distractions, urges to pick up the phone. Optional for callers without the tally. */
+  phoneUrges?: number;
   focusRating: number;
 };
 export type Measured = {
@@ -61,6 +63,11 @@ export function ruleFeedback(task: FocusTask, ev: Evaluation, m: Measured) {
   else
     next.push({
       vi: `Em xao nhãng ${ev.distractions} lần. Thử ghi ý nghĩ chen ngang vào tờ “Để sau” rồi quay lại bài ngay, và để điện thoại ở phòng khác.`,
+      basis: "self-report",
+    });
+  if (ev.phoneUrges)
+    went.push({
+      vi: `Em đã đếm được ${ev.phoneUrges} lần muốn cầm điện thoại trong phiên này.`,
       basis: "self-report",
     });
   if (ev.focusRating >= 4)

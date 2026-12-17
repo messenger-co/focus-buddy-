@@ -74,6 +74,10 @@ export type GoldenStats = {
   avgFocusedMinutes: number;
   avgDistractions: number;
   avgFocusRating: number;
+  /** Sessions that recorded the phone-urge tally (fb-golden-1.1 and later). */
+  urgeSessions: number;
+  /** Phone urges ÷ sessions that recorded them, one decimal; null when none did. */
+  avgPhoneUrges: number | null;
 };
 export function goldenStats(data: ResearchData): GoldenStats | null {
   const rows = data.golden;
@@ -81,6 +85,7 @@ export function goldenStats(data: ResearchData): GoldenStats | null {
   const n = rows.length;
   const sum = (pick: (g: (typeof rows)[number]) => number) => rows.reduce((s, g) => s + pick(g), 0);
   const completed = rows.filter((g) => g.completion === "done").length;
+  const urges = urgeCounts(rows);
   return {
     sessions: n,
     completed,
@@ -89,14 +94,27 @@ export function goldenStats(data: ResearchData): GoldenStats | null {
     avgFocusedMinutes: round(sum((g) => g.focusedMinutes) / n, 1),
     avgDistractions: round(sum((g) => g.distractions) / n, 1),
     avgFocusRating: round(sum((g) => g.focusRating) / n, 1),
+    urgeSessions: urges.length,
+    avgPhoneUrges: urges.length ? round(urges.reduce((s, u) => s + u, 0) / urges.length, 1) : null,
   };
 }
+
+/** Phone-urge counts of the sessions that asked for them; older records (null) are left out, not counted as 0. */
+const urgeCounts = (rows: ResearchData["golden"]) =>
+  rows.flatMap((g) => (g.phoneUrges === null ? [] : [g.phoneUrges]));
 
 /** Golden sessions in time order, for the per-session trend. */
 export function goldenSeries(data: ResearchData) {
   return [...data.golden]
     .sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
-    .map((g, i) => ({ id: g.id, n: i + 1, date: g.date, distractions: g.distractions, focusedMinutes: g.focusedMinutes }));
+    .map((g, i) => ({
+      id: g.id,
+      n: i + 1,
+      date: g.date,
+      distractions: g.distractions,
+      phoneUrges: g.phoneUrges,
+      focusedMinutes: g.focusedMinutes,
+    }));
 }
 
 const dayNumber = (day: string) => Math.floor(Date.parse(day + "T00:00:00Z") / 86_400_000);
@@ -117,6 +135,10 @@ export type GoldenWeek = {
   /** distracted ÷ sessions × 100, one decimal; null for a week without sessions. */
   distractionRate: number | null;
   avgFocusedMinutes: number | null;
+  /** Sessions this week that recorded the phone-urge tally. */
+  urgeSessions: number;
+  /** Phone urges ÷ urgeSessions, one decimal; null when no session this week recorded them. */
+  avgPhoneUrges: number | null;
 };
 /**
  * The chatbot indicators of the report's Table 2, for this student only:
@@ -133,6 +155,7 @@ export function goldenWeekly(data: ResearchData): GoldenWeek[] {
     const rows = data.golden.filter((g) => Math.floor((dayNumber(g.date) - first) / 7) === i);
     const n = rows.length;
     const distracted = rows.filter((g) => g.distractions > 0).length;
+    const urges = urgeCounts(rows);
     return {
       week: i + 1,
       from: dayFrom(first + i * 7),
@@ -142,6 +165,8 @@ export function goldenWeekly(data: ResearchData): GoldenWeek[] {
       distracted,
       distractionRate: n ? round((distracted / n) * 100, 1) : null,
       avgFocusedMinutes: n ? round(rows.reduce((s, g) => s + g.focusedMinutes, 0) / n, 1) : null,
+      urgeSessions: urges.length,
+      avgPhoneUrges: urges.length ? round(urges.reduce((s, u) => s + u, 0) / urges.length, 1) : null,
     };
   });
 }

@@ -193,6 +193,13 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
               value={num(golden.avgDistractions)}
               formula="Tổng số lần xao nhãng ÷ số phiên"
             />
+            {golden.avgPhoneUrges !== null && (
+              <StatTile
+                label="Tự báo cáo: muốn cầm điện thoại trung bình"
+                value={num(golden.avgPhoneUrges)}
+                formula={`Tổng số vạch “Muốn cầm điện thoại” ÷ ${golden.urgeSessions} phiên có đếm`}
+              />
+            )}
             <StatTile
               label="Tự đánh giá tập trung trung bình"
               value={`${num(golden.avgFocusRating)}/5`}
@@ -200,6 +207,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
             />
           </div>
           <WeeklyTable weeks={weeks} />
+          <UrgeCurve weeks={weeks} />
           {sessions.length >= 2 && (
             <>
               <h4>Số lần xao nhãng mỗi phiên (tự báo cáo)</h4>
@@ -247,6 +255,7 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
               <th scope="col">Có xao nhãng</th>
               <th scope="col">Tỷ lệ xao nhãng</th>
               <th scope="col">Phút trung bình</th>
+              <th scope="col">Muốn cầm máy (TB)</th>
             </tr>
           </thead>
           <tbody>
@@ -260,6 +269,7 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
                 <td>{w.distracted}</td>
                 <td>{w.distractionRate === null ? "—" : `${num(w.distractionRate)}%`}</td>
                 <td>{w.avgFocusedMinutes === null ? "—" : num(w.avgFocusedMinutes)}</td>
+                <td>{w.avgPhoneUrges === null ? "—" : num(w.avgPhoneUrges)}</td>
               </tr>
             ))}
           </tbody>
@@ -280,6 +290,44 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
             detail: `Tuần ${w.week} · ${w.sessions} phiên`,
           }))}
         />
+      )}
+    </>
+  );
+}
+
+/**
+ * The phone-urge tally from the sheet margin, averaged per week of this
+ * student's own sessions, so the student can see their own curve over the weeks.
+ */
+function UrgeCurve({ weeks }: { weeks: GoldenWeek[] }) {
+  const counted = weeks.filter((w) => w.avgPhoneUrges !== null);
+  if (!counted.length) return null;
+  const ticks = ticksTo(Math.max(3, ...counted.map((w) => Math.ceil(w.avgPhoneUrges!))));
+  return (
+    <>
+      <h4>Đường cong cơn thèm điện thoại theo tuần</h4>
+      <p className="pb-formula">
+        Mỗi điểm = tổng số vạch “Muốn cầm điện thoại” ở lề phiếu ÷ số phiên có đếm trong tuần đó. Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Đây là số em tự đếm, không phải phép đo hay chẩn đoán.
+      </p>
+      {counted.length >= 2 ? (
+        <LineChart
+          label={`Số lần muốn cầm điện thoại trung bình mỗi phiên theo tuần, từ ${num(counted[0].avgPhoneUrges!)} (tuần ${counted[0].week}) đến ${num(counted[counted.length - 1].avgPhoneUrges!)} (tuần ${counted[counted.length - 1].week})`}
+          min={0}
+          max={ticks[ticks.length - 1]}
+          ticks={ticks}
+          height={180}
+          format={(v) => num(v)}
+          points={counted.map((w) => ({
+            key: `u${w.week}`,
+            x: `T${w.week}`,
+            value: w.avgPhoneUrges!,
+            detail: `Tuần ${w.week} · ${w.urgeSessions} phiên có đếm`,
+          }))}
+        />
+      ) : (
+        <p className="muted">
+          Đã có số đếm của tuần {counted[0].week}. Đường cong hiện ra khi có thêm ít nhất một tuần nữa.
+        </p>
       )}
     </>
   );

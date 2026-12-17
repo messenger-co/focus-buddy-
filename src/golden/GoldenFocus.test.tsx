@@ -51,6 +51,10 @@ function Harness({ now }: { now: number }) {
 
 async function startSession() {
   fireEvent.click(screen.getByRole("button", { name: "Chọn nhiệm vụ này" }));
+  // The task sheet carries the tally margin the student marks during the session.
+  expect(screen.getByRole("heading", { name: "Lề đếm vạch" })).toBeTruthy();
+  expect(screen.getByText("Muốn cầm điện thoại")).toBeTruthy();
+  expect(screen.getByText("Nghĩ sang việc khác")).toBeTruthy();
   const begin = screen.getByRole("button", { name: /Bắt đầu 20 phút/ });
   expect((begin as HTMLButtonElement).disabled).toBe(true);
   for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
@@ -97,6 +101,14 @@ describe("Golden 20-minute focus", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Một phần" }));
     fireEvent.click(screen.getByRole("button", { name: "Thêm một lần" }));
     fireEvent.click(screen.getByRole("button", { name: "Thêm một lần" }));
+    // Phone urges are part of the distractions: raising them past the total raises the total…
+    const moreUrges = screen.getByRole("button", { name: "Thêm một lần muốn cầm điện thoại" });
+    for (let i = 0; i < 3; i++) fireEvent.click(moreUrges);
+    const [total, urges] = screen.getAllByRole("spinbutton") as HTMLInputElement[];
+    expect([total.value, urges.value]).toEqual(["3", "3"]);
+    // …and lowering the total lowers the urges with it.
+    fireEvent.click(screen.getByRole("button", { name: "Bớt một lần" }));
+    expect([total.value, urges.value]).toEqual(["2", "2"]);
     fireEvent.click(screen.getByRole("button", { name: "4/5" }));
     fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
 
@@ -108,11 +120,12 @@ describe("Golden 20-minute focus", () => {
       endedEarly: true,
       completion: "partial",
       distractions: 2,
+      phoneUrges: 2,
       focusRating: 4,
       selectedBy: "recommended",
       aiPersonalized: false,
       feedbackSource: "rules",
-      version: "fb-golden-1.0",
+      version: "fb-golden-1.1",
     });
     expect(screen.getByText(/Đã lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
 

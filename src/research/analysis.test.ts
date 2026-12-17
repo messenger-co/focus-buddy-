@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { changes, goldenSeries, goldenStats, indexSeries, usageByDay, usageTotals } from "./analysis";
-import { addAssessment, addGolden, addUsage, emptyResearch, grantConsent, startJournal, type GoldenRecord } from "./store";
+import { changes, goldenSeries, goldenStats, goldenWeekly, indexSeries, usageByDay, usageTotals } from "./analysis";
+import { addAssessment, addGolden, addUsage, emptyResearch, grantConsent, startJournal, type GoldenRecord, type NewGolden } from "./store";
 
 const base = { attention: 2, distraction: 2, reading: 3, persistence: 3, device: 2 };
-const golden = (over: Partial<GoldenRecord>): Omit<GoldenRecord, "id" | "version"> => ({
+const golden = (over: Partial<GoldenRecord>): NewGolden => ({
   date: "2026-12-01",
   startedAt: "2026-12-01T08:00:00.000Z",
   taskId: "doc-tom-tat",
@@ -19,6 +19,23 @@ const golden = (over: Partial<GoldenRecord>): Omit<GoldenRecord, "id" | "version
   focusRating: 4,
   feedbackSource: "rules",
   ...over,
+});
+
+describe("phone-urge tally", () => {
+  it("averages only sessions that recorded the tally, per week, and never exceeds the distractions", () => {
+    let data = grantConsent(emptyResearch());
+    // A 1.0-era session without the question stays out of the average instead of counting as 0.
+    data = addGolden(data, golden({ date: "2026-12-01", startedAt: "2026-12-01T08:00:00.000Z", distractions: 5 }));
+    data = addGolden(data, golden({ date: "2026-12-02", startedAt: "2026-12-02T08:00:00.000Z", distractions: 4, phoneUrges: 3 }));
+    data = addGolden(data, golden({ date: "2026-12-03", startedAt: "2026-12-03T08:00:00.000Z", distractions: 2, phoneUrges: 9 }));
+    data = addGolden(data, golden({ date: "2026-12-09", startedAt: "2026-12-09T08:00:00.000Z", distractions: 1, phoneUrges: 1 }));
+    expect(data.golden.map((g) => g.phoneUrges)).toEqual([null, 3, 2, 1]);
+    expect(goldenStats(data)).toMatchObject({ urgeSessions: 3, avgPhoneUrges: 2 });
+    expect(goldenWeekly(data).map((w) => [w.week, w.urgeSessions, w.avgPhoneUrges])).toEqual([
+      [1, 2, 2.5],
+      [2, 1, 1],
+    ]);
+  });
 });
 
 describe("progress summaries", () => {
@@ -72,6 +89,8 @@ describe("progress summaries", () => {
       avgFocusedMinutes: 17.5,
       avgDistractions: 1.7,
       avgFocusRating: 3.7,
+      urgeSessions: 0,
+      avgPhoneUrges: null,
     });
     expect(goldenSeries(data).map((s) => [s.n, s.distractions])).toEqual([
       [1, 4],

@@ -119,6 +119,8 @@ export type FeedbackContext = {
   endedEarly: boolean;
   completion: Completion;
   distractions: number;
+  /** Of the distractions, urges to pick up the phone (tally marks on the sheet). */
+  phoneUrges?: number;
   focusRating: number;
   reflection: string;
 };
@@ -136,7 +138,7 @@ export function feedbackPrompt(c: FeedbackContext): string {
     "Một học sinh THCS ẩn danh vừa làm xong phiên 20 phút tập trung không dùng thiết bị.",
     `Nhiệm vụ: ${pick(c.task.title)} (${type}, độ khó ${c.task.difficulty}/3).`,
     `Ứng dụng đo được: làm ${c.focusedMinutes}/${c.plannedMinutes} phút, tạm dừng ${c.pausedMinutes} phút, kết thúc sớm: ${c.endedEarly ? "có" : "không"}.`,
-    `Học sinh tự báo cáo: nhiệm vụ ${COMPLETION_TEXT[c.completion]}; xao nhãng ${c.distractions} lần; mức tập trung ${c.focusRating}/5.`,
+    `Học sinh tự báo cáo: nhiệm vụ ${COMPLETION_TEXT[c.completion]}; xao nhãng ${c.distractions} lần${c.phoneUrges ? ` (trong đó muốn cầm điện thoại ${c.phoneUrges} lần)` : ""}; mức tập trung ${c.focusRating}/5.`,
     reflection ? `Ghi chú của học sinh: "${reflection}"` : "Học sinh không ghi chú.",
     "Viết phản hồi ngắn (tối đa 120 từ) gồm: một điểm làm tốt dựa trên số liệu, một gợi ý cụ thể cho phiên sau và một câu hỏi tự suy ngẫm. Không chẩn đoán, không chấm điểm, không so sánh với bạn khác.",
   ].join("\n");

@@ -19,8 +19,12 @@ export const RESEARCH_KEY = "focus-buddy-research-v1";
 /** Earlier single-sheet index (latest scores only). Kept as the live draft. */
 export const FOOTPRINT_DRAFT_KEY = "focus-buddy-footprint-v1";
 export const RESEARCH_SCHEMA = 1;
-/** Bump when the Golden Focus procedure on the website changes. */
-export const INTERVENTION_VERSION = "fb-golden-1.0";
+/**
+ * Bump when the Golden Focus procedure on the website changes.
+ * 1.1: the printed sheet gets a tally margin and the self-assessment asks how
+ * many of the distractions were urges to pick up the phone.
+ */
+export const INTERVENTION_VERSION = "fb-golden-1.1";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */
@@ -90,6 +94,12 @@ export type GoldenRecord = {
   endedEarly: boolean;
   completion: Completion;
   distractions: number;
+  /**
+   * Of those distractions, how many were urges to pick up the phone, counted as
+   * tally marks in the margin of the task sheet (fb-golden-1.1 and later).
+   * null when the question was not asked, as in records saved under 1.0.
+   */
+  phoneUrges: number | null;
   focusRating: number;
   feedbackSource: "rules" | "ai";
 };
@@ -376,6 +386,7 @@ function sanitize(raw: unknown): ResearchData {
       !isScore(r.focusRating)
     )
       return [];
+    const distractions = Math.min(99, Math.floor(num(r.distractions, 99)));
     return [
       {
         id: r.id,
@@ -391,7 +402,11 @@ function sanitize(raw: unknown): ResearchData {
         pausedMinutes: num(r.pausedMinutes, 600),
         endedEarly: r.endedEarly === true,
         completion: r.completion as Completion,
-        distractions: Math.min(99, Math.floor(num(r.distractions, 99))),
+        distractions,
+        phoneUrges:
+          typeof r.phoneUrges === "number" && Number.isFinite(r.phoneUrges) && r.phoneUrges >= 0
+            ? Math.min(distractions, Math.floor(r.phoneUrges))
+            : null,
         focusRating: r.focusRating,
         feedbackSource: r.feedbackSource === "ai" ? "ai" : "rules",
       },
@@ -702,16 +717,21 @@ export function journalDays(start: string): string[] {
     new Date(first + i * 86_400_000).toISOString().slice(0, 10),
   );
 }
-export function addGolden(
-  data: ResearchData,
-  record: Omit<GoldenRecord, "id" | "version">,
-): ResearchData {
+/** A Golden session to save; phoneUrges may be left out when the tally was not asked. */
+export type NewGolden = Omit<GoldenRecord, "id" | "version" | "phoneUrges"> & { phoneUrges?: number | null };
+
+export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
   requireConsent(data);
+  // Phone urges are a subset of the reported distractions, never more than them.
+  const phoneUrges =
+    record.phoneUrges == null || !Number.isFinite(record.phoneUrges)
+      ? null
+      : Math.min(record.distractions, Math.max(0, Math.floor(record.phoneUrges)));
   return {
     ...data,
     golden: [
       ...data.golden,
-      { ...record, id: newId(), version: INTERVENTION_VERSION },
+      { ...record, phoneUrges, id: newId(), version: INTERVENTION_VERSION },
     ],
   };
 }
@@ -1054,6 +1074,7 @@ const CSV_COLUMNS = [
   "paused_min",
   "ended_early",
   "distraction_count",
+  "phone_urge_count",
   "focus_rating",
   "feedback_source",
   "consent_at",
@@ -1175,6 +1196,7 @@ export function exportResearchCSV(data: ResearchData): string {
       ended_early: g.endedEarly ? 1 : 0,
       completion: g.completion,
       distraction_count: g.distractions,
+      phone_urge_count: g.phoneUrges,
       focus_rating: g.focusRating,
       feedback_source: g.feedbackSource,
     });

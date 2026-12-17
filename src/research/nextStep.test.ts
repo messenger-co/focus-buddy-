@@ -11,6 +11,7 @@ import {
   type GoldenRecord,
   type ResearchData,
   type Scores,
+  type NewGolden,
 } from "./store";
 
 // 15:00 in Vietnam on 20 November 2026.
@@ -33,7 +34,7 @@ const withSurvey = (data: ResearchData): ResearchData => ({
     },
   ],
 });
-const session = (over: Partial<GoldenRecord> = {}): Omit<GoldenRecord, "id" | "version"> => ({
+const session = (over: Partial<GoldenRecord> = {}): NewGolden => ({
   date: "2026-11-19",
   startedAt: "2026-11-19T10:00:00Z",
   taskId: "read-1",

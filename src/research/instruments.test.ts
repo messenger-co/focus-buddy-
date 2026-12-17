@@ -28,6 +28,7 @@ import {
   writeResearch,
   type GoldenRecord,
   type ResearchData,
+  type NewGolden,
 } from "./store";
 
 const T0 = Date.parse("2026-12-01T01:00:00Z"); // 08:00 in Vietnam
@@ -182,7 +183,7 @@ describe("journal against screen-time tools", () => {
 });
 
 describe("golden sessions per week (Bảng 2 indicators)", () => {
-  const golden = (date: string, over: Partial<GoldenRecord> = {}): Omit<GoldenRecord, "id" | "version"> => ({
+  const golden = (date: string, over: Partial<GoldenRecord> = {}): NewGolden => ({
     date,
     startedAt: `${date}T08:00:00.000Z`,
     taskId: "t",

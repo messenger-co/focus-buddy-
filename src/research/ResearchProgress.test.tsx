@@ -70,5 +70,35 @@ describe("research progress charts", () => {
     expect(screen.getByText("Đo được: phút làm việc trung bình")).toBeTruthy();
     expect(screen.getByText("Tự báo cáo: xao nhãng trung bình")).toBeTruthy();
     expect(screen.getByRole("img", { name: /Số lần xao nhãng qua 2 phiên, từ 3 đến 1/ })).toBeTruthy();
+    // Sessions saved before the tally existed draw no urge curve.
+    expect(screen.queryByRole("heading", { name: "Đường cong cơn thèm điện thoại theo tuần" })).toBeNull();
+  });
+
+  it("draws the phone-urge curve week by week from the tally", () => {
+    let data = grantConsent(emptyResearch());
+    for (const [date, phoneUrges] of [["2026-12-01", 4], ["2026-12-08", 2]] as const)
+      data = addGolden(data, {
+        date,
+        startedAt: `${date}T08:00:00.000Z`,
+        taskId: "doc-tom-tat",
+        taskType: "doc-hieu",
+        selectedBy: "recommended",
+        aiPersonalized: false,
+        plannedMinutes: 20,
+        focusedMinutes: 20,
+        pausedMinutes: 0,
+        endedEarly: false,
+        completion: "done",
+        distractions: 5,
+        phoneUrges,
+        focusRating: 4,
+        feedbackSource: "rules",
+      });
+    show(data);
+    expect(screen.getByRole("heading", { name: "Đường cong cơn thèm điện thoại theo tuần" })).toBeTruthy();
+    expect(screen.getByText("Tự báo cáo: muốn cầm điện thoại trung bình")).toBeTruthy();
+    expect(
+      screen.getByRole("img", { name: /muốn cầm điện thoại trung bình mỗi phiên theo tuần, từ 4 \(tuần 1\) đến 2 \(tuần 2\)/ }),
+    ).toBeTruthy();
   });
 });

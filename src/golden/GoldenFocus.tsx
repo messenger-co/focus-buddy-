@@ -368,6 +368,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             ...m,
             completion: ev.completion,
             distractions: ev.distractions,
+            phoneUrges: ev.phoneUrges,
             focusRating: ev.focusRating,
             feedbackSource: "rules",
           }),
@@ -1025,6 +1026,21 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             <p>
               <strong>Tự kiểm tra:</strong> {textOf(task.check)}
             </p>
+            <section className="gf-tally" aria-labelledby="gf-tally-title">
+              <h4 id="gf-tally-title">Lề đếm vạch</h4>
+              <p>Mỗi lần thấy muốn, gạch một vạch vào dòng tương ứng rồi quay lại bài ngay.</p>
+              <dl>
+                <div>
+                  <dt>Muốn cầm điện thoại</dt>
+                  <dd aria-hidden="true" />
+                </div>
+                <div>
+                  <dt>Nghĩ sang việc khác</dt>
+                  <dd aria-hidden="true" />
+                </div>
+              </dl>
+              <p className="gf-tally-copy">Không in được? Kẻ hai dòng này ở lề tờ giấy em làm bài.</p>
+            </section>
           </article>
 
           <div className="button-row">
@@ -1139,6 +1155,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             session={ended}
             completion={flow.evaluation.completion}
             distractions={flow.evaluation.distractions}
+            phoneUrges={flow.evaluation.phoneUrges}
             focusRating={flow.evaluation.focusRating}
           />
 
@@ -1334,11 +1351,13 @@ function Summary({
   session,
   completion,
   distractions,
+  phoneUrges,
   focusRating,
 }: {
   session: FocusSession;
   completion: Completion;
   distractions: number;
+  phoneUrges: number;
   focusRating: number;
 }) {
   const m = measure(session);
@@ -1388,6 +1407,10 @@ function Summary({
             <dd>{distractions}</dd>
           </div>
           <div>
+            <dt>Trong đó: muốn cầm điện thoại</dt>
+            <dd>{phoneUrges}</dd>
+          </div>
+          <div>
             <dt>Tự báo cáo: mức tập trung</dt>
             <dd>{focusRating}/5</dd>
             <div className="gf-meter self" aria-hidden="true">
@@ -1424,6 +1447,47 @@ function RecentTrend({ history }: { history: Flow["history"] }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** A 0–99 counter with − and + buttons, used for the self-reported counts. */
+function CountField({
+  label,
+  hint,
+  value,
+  less,
+  more,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  less: string;
+  more: string;
+  onChange: (n: number) => void;
+}) {
+  const clamp = (n: number) => (Number.isFinite(n) ? Math.min(99, Math.max(0, Math.floor(n))) : 0);
+  return (
+    <label className="gf-count">
+      {label}
+      <small className="muted">{hint}</small>
+      <span>
+        <button type="button" className="icon-button" aria-label={less} onClick={() => onChange(clamp(value - 1))}>
+          −
+        </button>
+        <input
+          type="number"
+          min={0}
+          max={99}
+          inputMode="numeric"
+          value={value}
+          onChange={(e) => onChange(clamp(Number(e.target.value)))}
+        />
+        <button type="button" className="icon-button" aria-label={more} onClick={() => onChange(clamp(value + 1))}>
+          +
+        </button>
+      </span>
+    </label>
   );
 }
 
@@ -1493,38 +1557,23 @@ function Evaluate({
             ))}
           </div>
         </fieldset>
-        <label className="gf-count">
-          Số lần em bị xao nhãng (nghĩ việc khác, muốn xem máy…)
-          <span>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Bớt một lần"
-              onClick={() => set({ distractions: Math.max(0, ev.distractions - 1) })}
-            >
-              −
-            </button>
-            <input
-              type="number"
-              min={0}
-              max={99}
-              inputMode="numeric"
-              value={ev.distractions}
-              onChange={(e) => {
-                const n = Math.floor(Number(e.target.value));
-                set({ distractions: Number.isFinite(n) ? Math.min(99, Math.max(0, n)) : 0 });
-              }}
-            />
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Thêm một lần"
-              onClick={() => set({ distractions: Math.min(99, ev.distractions + 1) })}
-            >
-              +
-            </button>
-          </span>
-        </label>
+        <CountField
+          label="Số lần em bị xao nhãng (nghĩ việc khác, muốn xem máy…)"
+          hint="Nếu em đã gạch vạch ở lề phiếu: cộng số vạch của cả hai dòng."
+          value={ev.distractions}
+          less="Bớt một lần"
+          more="Thêm một lần"
+          // Lowering the total also lowers the phone urges it contains.
+          onChange={(n) => set({ distractions: n, phoneUrges: Math.min(ev.phoneUrges, n) })}
+        />
+        <CountField
+          label="Trong đó, mấy lần em muốn cầm điện thoại?"
+          hint="Số vạch ở dòng “Muốn cầm điện thoại”. Nếu lớn hơn số lần xao nhãng, ô trên tăng theo."
+          value={ev.phoneUrges}
+          less="Bớt một lần muốn cầm điện thoại"
+          more="Thêm một lần muốn cầm điện thoại"
+          onChange={(n) => set({ phoneUrges: n, distractions: Math.max(ev.distractions, n) })}
+        />
         <fieldset>
           <legend>
             Em tự chấm mức tập trung (1 = rất khó tập trung, 5 = rất tập trung)

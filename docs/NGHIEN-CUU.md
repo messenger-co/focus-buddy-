@@ -18,7 +18,7 @@ Tài liệu này giải thích cho nhóm học sinh nghiên cứu cách ứng d�
 | 1. Đánh giá ban đầu | `/#/nghien-cuu` | Bộ chỉ số Popcorn Brain (tự báo cáo) và Nhật ký Dấu chân số 7 ngày |
 | 2. Chọn nhiệm vụ (1–2 phút) | `/#/tap-trung-vang` | Nhiệm vụ được chọn, ai chọn (gợi ý hay học sinh tự chọn), có dùng AI hay không |
 | 3. 20 phút tập trung vàng | `/#/tap-trung-vang` | Số phút dự kiến, số phút làm việc, số phút tạm dừng, có kết thúc sớm không (đo được) |
-| 4. Tự đánh giá và phản hồi | `/#/tap-trung-vang` | Mức hoàn thành, số lần xao nhãng, mức tập trung 1–5 (tự báo cáo); nguồn phản hồi (quy tắc hoặc AI) |
+| 4. Tự đánh giá và phản hồi | `/#/tap-trung-vang` | Mức hoàn thành, số lần xao nhãng, trong đó số lần muốn cầm điện thoại (từ `fb-golden-1.1`), mức tập trung 1–5 (tự báo cáo); nguồn phản hồi (quy tắc hoặc AI) |
 | 5. Theo dõi tiến bộ | `/#/nghien-cuu` | Không ghi thêm; chỉ tổng hợp và vẽ biểu đồ từ dữ liệu đã có |
 
 ## Bộ chỉ số Popcorn Brain
@@ -69,6 +69,8 @@ Trang “Hồ sơ nghiên cứu” vẽ chỉ số qua các lần đánh giá, s
 
 - Tỷ lệ hoàn thành = số phiên “hoàn thành” ÷ tổng số phiên, làm tròn đến %.
 - Phút làm việc, số lần xao nhãng, mức tập trung trung bình = tổng ÷ số phiên, làm tròn 1 chữ số thập phân.
+- Lề đếm vạch (từ `fb-golden-1.1`): phiếu nhiệm vụ có hai dòng "Muốn cầm điện thoại" và "Nghĩ sang việc khác". Trong phiên, học sinh gạch một vạch mỗi lần thấy muốn. Khi tự đánh giá, số lần xao nhãng là tổng vạch của hai dòng; số lần muốn cầm điện thoại là số vạch của dòng đầu và không vượt quá số lần xao nhãng.
+- Đường cong cơn thèm điện thoại theo tuần = tổng số lần muốn cầm điện thoại ÷ số phiên có đếm trong tuần, làm tròn 1 chữ số thập phân. Phiên lưu trước `fb-golden-1.1` không có câu hỏi này nên được bỏ ra khỏi phép chia, không tính là 0.
 
 Biểu đồ giúp học sinh tự theo dõi. Biểu đồ không chứng minh hiệu quả của can thiệp, vì dữ liệu trên website không có nhóm đối chứng.
 
@@ -78,11 +80,12 @@ Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh b�
 
 - Tệp chỉ có mã tham gia, không có tên. Số điện thoại và email trong các ô ghi chú được thay bằng `[đã ẩn]`.
 - CSV có một dòng cho mỗi bản ghi, cột `record_type` cho biết loại: `assessment`, `usage`, `day_rating`, `golden_session`. Cột `version` ghi phiên bản công cụ. Tệp có BOM để Excel đọc đúng tiếng Việt. Các ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` để bảng tính không chạy công thức.
-- Phiên bản hiện tại: can thiệp `fb-golden-1.0`, bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
+- Golden session có thêm cột `phone_urge_count` (để trống ở bản ghi `fb-golden-1.0`).
+- Phiên bản hiện tại: can thiệp `fb-golden-1.1` (1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
 
 ## Hạn chế cần nêu trong báo cáo
 
-- Chỉ số, số lần xao nhãng và mức hoàn thành là tự báo cáo, có thể thiên lệch.
+- Chỉ số, số lần xao nhãng, số lần muốn cầm điện thoại và mức hoàn thành là tự báo cáo, có thể thiên lệch. Học sinh có thể quên gạch vạch.
 - Đồng hồ đo thời gian, không đo được sự chú ý. Ứng dụng không kiểm tra được học sinh đã bật Không làm phiền hay chưa.
 - Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.
 - 15 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.

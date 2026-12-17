@@ -25,7 +25,14 @@ export type Flow = {
   ai: { taskId: string; reason: string; tip: string } | null;
   checks: CheckId[];
   sessionId: string | null;
-  evaluation: { completion: Completion; distractions: number; focusRating: number; reflection: string };
+  evaluation: {
+    completion: Completion;
+    distractions: number;
+    /** Of the distractions, urges to pick up the phone (tally marks on the sheet). Never above distractions. */
+    phoneUrges: number;
+    focusRating: number;
+    reflection: string;
+  };
   recordId: string | null;
   aiFeedback: string | null;
   /** Recent evaluated sessions (oldest first), used by the task rules. */
@@ -42,7 +49,7 @@ export const newFlow = (keep?: Partial<Pick<Flow, "grade" | "energy" | "history"
   ai: null,
   checks: [],
   sessionId: null,
-  evaluation: { completion: "done", distractions: 0, focusRating: 3, reflection: "" },
+  evaluation: { completion: "done", distractions: 0, phoneUrges: 0, focusRating: 3, reflection: "" },
   recordId: null,
   aiFeedback: null,
   history: keep?.history ?? [],
@@ -84,6 +91,7 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
           ? (ev.completion as Completion)
           : "done",
         distractions: int(ev.distractions, 0, 99, 0),
+        phoneUrges: Math.min(int(ev.distractions, 0, 99, 0), int(ev.phoneUrges, 0, 99, 0)),
         focusRating: int(ev.focusRating, 1, 5, 3),
         reflection: str(ev.reflection, 240),
       },
