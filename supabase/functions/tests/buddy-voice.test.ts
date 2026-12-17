@@ -10,7 +10,6 @@ import {
   cleanSpeechText,
   handleVoiceRequest,
   limitsFromEnv,
-  playbackSampleRate,
   speechBody,
   validateSpeakBody,
   vietnamDay,
@@ -260,8 +259,7 @@ test("speak sends the line with the server-side key and streams ElevenLabs' PCM 
     fetcher,
   );
   assert.equal(response.status, 200);
-  // Jessica is raised 1.15 times so Buddy sounds like a child: 24 kHz audio played at 27.6 kHz.
-  assert.equal(response.headers.get("X-Sample-Rate"), "27600");
+  assert.equal(response.headers.get("X-Sample-Rate"), "24000");
   assert.equal(response.headers.get("X-Audio-Format"), "pcm_s16le");
   assert.equal(response.headers.get("X-Stream-Format"), "len32-frames");
   assert.equal(response.headers.get("X-Voice-Id"), FEMALE);
@@ -282,8 +280,7 @@ test("speak sends the line with the server-side key and streams ElevenLabs' PCM 
     text: LINE,
     model_id: ELEVENLABS_MODEL,
     language_code: "vi",
-    // Asked for 1.15 times slower than the chosen speed, since it plays 1.15 times faster.
-    voice_settings: { speed: 0.96 },
+    voice_settings: { speed: 1.1 },
   });
   assert.equal(ELEVENLABS_MODEL, "eleven_flash_v2_5");
   const usage = env.USAGE.snapshot();
@@ -291,17 +288,11 @@ test("speak sends the line with the server-side key and streams ElevenLabs' PCM 
   assert.equal(usage.billedChars, [...LINE].length);
 });
 
-test("the speed sent to ElevenLabs makes up for the raised pitch and stays within its 0.7 to 1.2 range", () => {
-  const speed = (voiceId: string, value: number) =>
-    JSON.parse(speechBody({ voiceId, speed: value, text: "a" })).voice_settings.speed;
-  assert.equal(speed(MALE, 1), 0.8);
-  assert.equal(speed(MALE, 0.8), 0.7);
-  assert.equal(speed("not-curated", 1.5), 1.2);
-  assert.equal(speed("not-curated", 1), 1);
-  for (const voice of BUDDY_VOICES) {
-    assert.ok(voice.pitch > 1 && voice.pitch <= 1.3, voice.name);
-    assert.equal(playbackSampleRate(voice.id), Math.round(24_000 * voice.pitch));
-  }
+test("the speed sent to ElevenLabs stays within its 0.7 to 1.2 range", () => {
+  const speed = (value: number) => JSON.parse(speechBody({ speed: value, text: "a" })).voice_settings.speed;
+  assert.equal(speed(1), 1);
+  assert.equal(speed(1.5), 1.2);
+  assert.equal(speed(0.5), 0.7);
 });
 
 test("long audio is split into frames no larger than 64 KiB", async () => {

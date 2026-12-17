@@ -295,8 +295,8 @@ describe("voice player", () => {
     expect(result).toEqual({ started: true });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(opened).not.toContain("focus-buddy-voice-v1");
-    expect(opened).not.toContain("focus-buddy-voice-v2");
-    expect(dropped).toEqual(["focus-buddy-voice-v1", "focus-buddy-voice-v2"]);
+    expect(opened).not.toContain("focus-buddy-voice-v3");
+    expect(dropped).toEqual(["focus-buddy-voice-v1", "focus-buddy-voice-v3"]);
   });
 
   it("reports the function's Vietnamese error and never plays anything", async () => {
