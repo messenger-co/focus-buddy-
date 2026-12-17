@@ -23,8 +23,10 @@ export const RESEARCH_SCHEMA = 1;
  * Bump when the Golden Focus procedure on the website changes.
  * 1.1: the printed sheet gets a tally margin and the self-assessment asks how
  * many of the distractions were urges to pick up the phone.
+ * 1.2: no countdown during the session; before seeing the measured time the
+ * student estimates how long the session felt.
  */
-export const INTERVENTION_VERSION = "fb-golden-1.1";
+export const INTERVENTION_VERSION = "fb-golden-1.2";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */
@@ -92,6 +94,11 @@ export type GoldenRecord = {
   focusedMinutes: number;
   pausedMinutes: number;
   endedEarly: boolean;
+  /**
+   * How many minutes the session felt like, estimated before the measured time
+   * is shown (fb-golden-1.2 and later). null when skipped or not asked.
+   */
+  feltMinutes: number | null;
   completion: Completion;
   distractions: number;
   /**
@@ -401,6 +408,10 @@ function sanitize(raw: unknown): ResearchData {
         focusedMinutes: num(r.focusedMinutes, 180),
         pausedMinutes: num(r.pausedMinutes, 600),
         endedEarly: r.endedEarly === true,
+        feltMinutes:
+          typeof r.feltMinutes === "number" && Number.isInteger(r.feltMinutes) && r.feltMinutes >= 1 && r.feltMinutes <= 180
+            ? r.feltMinutes
+            : null,
         completion: r.completion as Completion,
         distractions,
         phoneUrges:
@@ -717,8 +728,11 @@ export function journalDays(start: string): string[] {
     new Date(first + i * 86_400_000).toISOString().slice(0, 10),
   );
 }
-/** A Golden session to save; phoneUrges may be left out when the tally was not asked. */
-export type NewGolden = Omit<GoldenRecord, "id" | "version" | "phoneUrges"> & { phoneUrges?: number | null };
+/** A Golden session to save; questions that were not asked (phoneUrges, feltMinutes) may be left out. */
+export type NewGolden = Omit<GoldenRecord, "id" | "version" | "phoneUrges" | "feltMinutes"> & {
+  phoneUrges?: number | null;
+  feltMinutes?: number | null;
+};
 
 export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
   requireConsent(data);
@@ -727,11 +741,14 @@ export function addGolden(data: ResearchData, record: NewGolden): ResearchData {
     record.phoneUrges == null || !Number.isFinite(record.phoneUrges)
       ? null
       : Math.min(record.distractions, Math.max(0, Math.floor(record.phoneUrges)));
+  const felt = record.feltMinutes;
+  const feltMinutes =
+    felt == null || !Number.isFinite(felt) ? null : Math.min(180, Math.max(1, Math.round(felt)));
   return {
     ...data,
     golden: [
       ...data.golden,
-      { ...record, phoneUrges, id: newId(), version: INTERVENTION_VERSION },
+      { ...record, phoneUrges, feltMinutes, id: newId(), version: INTERVENTION_VERSION },
     ],
   };
 }
@@ -1073,6 +1090,7 @@ const CSV_COLUMNS = [
   "focused_min",
   "paused_min",
   "ended_early",
+  "felt_min",
   "distraction_count",
   "phone_urge_count",
   "focus_rating",
@@ -1194,6 +1212,7 @@ export function exportResearchCSV(data: ResearchData): string {
       focused_min: g.focusedMinutes,
       paused_min: g.pausedMinutes,
       ended_early: g.endedEarly ? 1 : 0,
+      felt_min: g.feltMinutes,
       completion: g.completion,
       distraction_count: g.distractions,
       phone_urge_count: g.phoneUrges,

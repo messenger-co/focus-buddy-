@@ -197,6 +197,16 @@ describe("Phiên học nâng cao", () => {
         restLeft: 0,
       }),
     ).toBe("10:00 · Tạm dừng · Focus Buddy");
+    // Golden sessions never show a countdown, not even in the tab title.
+    expect(
+      tabTitleForFocus({
+        page: "Góc của bạn",
+        active: { mode: "classic", paused_at: null },
+        remaining: 10 * MINUTE,
+        restLeft: 0,
+        hideTime: true,
+      }),
+    ).toBe("Giờ vàng · Đang tập trung · Focus Buddy");
     expect(
       tabTitleForFocus({
         page: "Giờ tập trung",

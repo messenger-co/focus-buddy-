@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { apiConfigured } from "../cloud";
 import { vietnamDay, type FocusSession, type useBuddy } from "../state";
-import { clockText, elapsedMs, faceMs, MINUTE } from "../focus3/model";
+import { elapsedMs, MINUTE } from "../focus3/model";
 import { useDialogFocus } from "../foundation/useDialogFocus";
 import { useBeta } from "../foundation/beta";
 import { campaignImgProps } from "../foundation/campaignMedia";
@@ -119,7 +119,8 @@ function EnergyIcon({ level }: { level: Energy }) {
 }
 
 /** "20 phút tập trung vàng": task → Do Not Disturb → 20 min offline → self-assessment → feedback. */
-export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number }) {
+// `now` ticks every second from the app shell; the session page itself shows no time.
+export default function GoldenFocus({ buddy }: { buddy: Buddy; now: number }) {
   const [flow, setFlowState] = useState<Flow>(readFlow);
   const [research, updateResearch] = useResearch();
   const [aiBusy, setAiBusy] = useState(false);
@@ -369,6 +370,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             completion: ev.completion,
             distractions: ev.distractions,
             phoneUrges: ev.phoneUrges,
+            feltMinutes: ev.feltMinutes,
             focusRating: ev.focusRating,
             feedbackSource: "rules",
           }),
@@ -428,9 +430,6 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   if (golden) {
     const zenTask = findTask(golden.task_id!.slice(GOLDEN_PREFIX.length));
     const zenIdentity = zenTask ? TASK_IDENTITIES[zenTask.type] : null;
-    const left = faceMs(golden, now);
-    const total = (golden.minutes ?? 20) * MINUTE;
-    const done = Math.min(1, Math.max(0, 1 - left / total));
     return (
       <div className="gf-zen" role="region" aria-label="Phiên 20 phút tập trung vàng">
         <div className="gf-zen-inner">
@@ -442,11 +441,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               {zenIdentity.tagVi}
             </span>
           )}
-          <div
-            className="gf-clock"
-            role="timer"
-            aria-label={`Còn ${clockText(left)}`}
-          >
+          {/* No countdown: the ring only says a session is running, never how long is left. */}
+          <div className="gf-clock gf-clock-quiet">
             <svg className="gf-clock-svg" viewBox="0 0 240 240" aria-hidden="true">
               <circle className="gf-clock-halo" cx="120" cy="120" r="114" />
               <g className="gf-clock-ticks">
@@ -462,27 +458,17 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                 ))}
               </g>
               <circle className="gf-clock-track" cx="120" cy="120" r="98" />
-              <circle
-                className="gf-clock-arc"
-                cx="120"
-                cy="120"
-                r="98"
-                pathLength="100"
-                strokeDasharray="100"
-                strokeDashoffset={100 * (1 - done)}
-                transform="rotate(-90 120 120)"
-              />
             </svg>
-            <div className="gf-clock-face">
-              <span>{clockText(left)}</span>
-              <small>{golden.paused_at ? "Đang tạm dừng" : "còn lại"}</small>
+            <div className="gf-clock-face" role="status">
+              <span>Giờ vàng</span>
+              <small>{golden.paused_at ? "đang tạm dừng" : "đang chạy, không đếm ngược"}</small>
             </div>
           </div>
           <h1 id="gf-zen-title" tabIndex={-1}>
             {zenTask ? textOf(zenTask.title) : golden.goal || "Nhiệm vụ 20 phút"}
           </h1>
           <p className="gf-zen-note">
-            Đặt thiết bị xuống và làm trên giấy. Đồng hồ chỉ ghi nhận thời gian trôi qua; mở lại trang này khi hết giờ để tự đánh giá.
+            Màn hình không đếm ngược, để em không phải canh giờ. Đặt thiết bị xuống và làm trên giấy; app vẫn ghi thời gian thật và tự dừng ở phút 20. Mở lại trang này khi xong để tự đánh giá.
           </p>
           {zenTask && (
             <details className="gf-zen-steps">
@@ -1156,6 +1142,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             completion={flow.evaluation.completion}
             distractions={flow.evaluation.distractions}
             phoneUrges={flow.evaluation.phoneUrges}
+            feltMinutes={flow.evaluation.feltMinutes}
             focusRating={flow.evaluation.focusRating}
           />
 
@@ -1352,12 +1339,14 @@ function Summary({
   completion,
   distractions,
   phoneUrges,
+  feltMinutes,
   focusRating,
 }: {
   session: FocusSession;
   completion: Completion;
   distractions: number;
   phoneUrges: number;
+  feltMinutes: number | null;
   focusRating: number;
 }) {
   const m = measure(session);
@@ -1410,6 +1399,14 @@ function Summary({
             <dt>Trong đó: muốn cầm điện thoại</dt>
             <dd>{phoneUrges}</dd>
           </div>
+          {feltMinutes !== null && (
+            <div>
+              <dt>Tự báo cáo: cảm thấy như</dt>
+              <dd>
+                {feltMinutes} phút <small className="muted">(đồng hồ ghi {m.focusedMinutes} phút)</small>
+              </dd>
+            </div>
+          )}
           <div>
             <dt>Tự báo cáo: mức tập trung</dt>
             <dd>{focusRating}/5</dd>
@@ -1518,22 +1515,40 @@ function Evaluate({
         <ClipboardCheck size={19} aria-hidden="true" /> Bước 4: Tự đánh giá
       </h2>
       <p className="muted">{textOf(task.title)}</p>
-      <dl className="gf-summary">
-        <div className="measured">
-          <dt>Đo được: phút đồng hồ chạy</dt>
-          <dd>
-            {m.focusedMinutes}/{m.plannedMinutes}
-            {m.endedEarly ? " (dừng sớm)" : ""}
-          </dd>
-        </div>
-        <div className="measured">
-          <dt>Đo được: phút tạm dừng</dt>
-          <dd>{m.pausedMinutes}</dd>
-        </div>
-      </dl>
-      <p className="muted gf-honest-note">
-        Thời gian trên chỉ cho biết đồng hồ đã chạy bao lâu. Câu trả lời dưới đây mới phản ánh trải nghiệm tập trung thực tế của em.
-      </p>
+      {!ev.timeRevealed ? (
+        <FeltTime
+          value={ev.feltMinutes}
+          onChange={(n) => set({ feltMinutes: n })}
+          onReveal={() => set({ timeRevealed: true })}
+          onSkip={() => set({ feltMinutes: null, timeRevealed: true })}
+        />
+      ) : (
+        <>
+          <dl className="gf-summary">
+            {ev.feltMinutes !== null && (
+              <div>
+                <dt>Tự báo cáo: em cảm thấy</dt>
+                <dd>{ev.feltMinutes} phút</dd>
+              </div>
+            )}
+            <div className="measured">
+              <dt>Đo được: phút đồng hồ chạy</dt>
+              <dd>
+                {m.focusedMinutes}/{m.plannedMinutes}
+                {m.endedEarly ? " (dừng sớm)" : ""}
+              </dd>
+            </div>
+            <div className="measured">
+              <dt>Đo được: phút tạm dừng</dt>
+              <dd>{m.pausedMinutes}</dd>
+            </div>
+          </dl>
+          <p className="muted gf-honest-note">
+            Thời gian trên chỉ cho biết đồng hồ đã chạy bao lâu. Câu trả lời dưới đây mới phản ánh trải nghiệm tập trung thực tế của em.
+          </p>
+        </>
+      )}
+      {ev.timeRevealed && (
       <form
         className="gf-eval"
         onSubmit={(e) => {
@@ -1614,6 +1629,56 @@ function Evaluate({
           </button>
         </div>
       </form>
+      )}
     </section>
+  );
+}
+
+/**
+ * Asked before the measured time is shown, so the answer is the student's own
+ * sense of time. Once the real time is revealed the answer is kept as it was.
+ */
+function FeltTime({
+  value,
+  onChange,
+  onReveal,
+  onSkip,
+}: {
+  value: number | null;
+  onChange: (n: number | null) => void;
+  onReveal: () => void;
+  onSkip: () => void;
+}) {
+  return (
+    <div className="gf-felt" role="group" aria-labelledby="gf-felt-q">
+      <p id="gf-felt-q" className="gf-felt-q">
+        Trước khi xem giờ: em cảm thấy phiên vừa rồi dài khoảng bao nhiêu phút?
+      </p>
+      <p className="muted">Đoán theo cảm giác, không có đáp án đúng hay sai.</p>
+      <label className="gf-felt-input">
+        <input
+          aria-label="Số phút em cảm thấy"
+          type="number"
+          min={1}
+          max={180}
+          inputMode="numeric"
+          placeholder="?"
+          value={value ?? ""}
+          onChange={(e) => {
+            const n = Math.round(Number(e.target.value));
+            onChange(e.target.value === "" || !Number.isFinite(n) ? null : Math.min(180, Math.max(1, n)));
+          }}
+        />
+        <span aria-hidden="true">phút</span>
+      </label>
+      <div className="button-row">
+        <button type="button" className="button primary" disabled={value === null} onClick={onReveal}>
+          Xem thời gian thật
+        </button>
+        <button type="button" className="text-link" onClick={onSkip}>
+          Bỏ qua câu này
+        </button>
+      </div>
+    </div>
   );
 }

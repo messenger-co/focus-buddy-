@@ -716,8 +716,9 @@ function App() {
       active,
       remaining,
       restLeft,
+      hideTime: goldenActive,
     });
-  }, [page, active?.id, active?.mode, active?.paused_at, remaining, restLeft]);
+  }, [page, active?.id, active?.mode, active?.paused_at, remaining, restLeft, goldenActive]);
   return (
     <MotionConfig
       reducedMotion={
@@ -869,7 +870,9 @@ function App() {
                       {active ? <Clock3 size={15} /> : <Coffee size={15} />}
                       <span>
                         {active
-                          ? clockText(remaining, active.mode === "stopwatch")
+                          ? goldenActive
+                            ? "Giờ vàng"
+                            : clockText(remaining, active.mode === "stopwatch")
                           : clockText(restLeft)}
                       </span>
                     </NavLink>
@@ -1054,7 +1057,7 @@ function App() {
                         <Games
                           profile={buddy.progress.profile}
                           countdown={
-                            active
+                            active && !goldenActive
                               ? clockText(
                                   remaining,
                                   active.mode === "stopwatch",

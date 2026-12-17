@@ -135,14 +135,17 @@ export function tabTitleForFocus({
   active,
   remaining,
   restLeft,
+  hideTime = false,
 }: {
   page: string;
   active?: { mode?: FocusMode; paused_at?: string | null };
   remaining: number;
   restLeft: number;
+  /** Golden sessions show no countdown anywhere, the tab title included. */
+  hideTime?: boolean;
 }): string {
   if (active) {
-    const time = clockText(remaining, active.mode === "stopwatch");
+    const time = hideTime ? "Giờ vàng" : clockText(remaining, active.mode === "stopwatch");
     const status = active.paused_at
       ? "Tạm dừng"
       : "Đang tập trung";

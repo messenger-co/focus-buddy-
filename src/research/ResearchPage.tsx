@@ -206,6 +206,7 @@ export default function ResearchPage() {
                   <th scope="col">Ngày</th>
                   <th scope="col">Nhiệm vụ</th>
                   <th scope="col">Đo được: phút chạy đồng hồ</th>
+                  <th scope="col">Tự báo cáo: cảm thấy (phút)</th>
                   <th scope="col">Tự báo cáo: hoàn thành</th>
                   <th scope="col">Tự báo cáo: lần xao nhãng</th>
                   <th scope="col">Trong đó: muốn cầm điện thoại</th>
@@ -218,6 +219,7 @@ export default function ResearchPage() {
                     <td>{g.date}</td>
                     <td>{taskTitle(g.taskId)}</td>
                     <td>{g.focusedMinutes}{g.endedEarly ? " (dừng sớm)" : ""}</td>
+                    <td>{g.feltMinutes ?? "—"}</td>
                     <td>{COMPLETIONS[g.completion]}</td>
                     <td>{g.distractions}</td>
                     <td>{g.phoneUrges ?? "—"}</td>

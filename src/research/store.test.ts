@@ -103,7 +103,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     expect(csv).not.toContain("0912345678");
     expect(csv).toContain("'=SUM(A1)");
     const json = JSON.parse(exportResearchJSON(data));
-    expect(json.versions.intervention).toBe("fb-golden-1.1");
+    expect(json.versions.intervention).toBe("fb-golden-1.2");
     expect(json.assessments[0]).toMatchObject({ baseline: true, index: 2.6 });
     expect(json.assessments[1].baseline).toBe(false);
     expect(JSON.stringify(json)).not.toMatch(/0912345678/);
@@ -117,19 +117,23 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     } as const;
     let data = grantConsent(emptyResearch());
     data = addGolden(data, { ...base, phoneUrges: 7 });
-    expect(data.golden[0]).toMatchObject({ distractions: 2, phoneUrges: 2, version: "fb-golden-1.1" });
+    expect(data.golden[0]).toMatchObject({ distractions: 2, phoneUrges: 2, feltMinutes: null, version: "fb-golden-1.2" });
     writeResearch(data);
     const raw = JSON.parse(localStorage.getItem(RESEARCH_KEY)!);
     raw.golden.push({ ...raw.golden[0], id: "old-1", version: "fb-golden-1.0", phoneUrges: undefined });
-    raw.golden.push({ ...raw.golden[0], id: "bad-1", phoneUrges: 40 });
+    raw.golden.push({ ...raw.golden[0], id: "bad-1", phoneUrges: 40, feltMinutes: 14 });
+    raw.golden.push({ ...raw.golden[0], id: "bad-2", feltMinutes: 0 });
     localStorage.setItem(RESEARCH_KEY, JSON.stringify(raw));
     const read = readResearch();
-    expect(read.golden.map((g) => g.phoneUrges)).toEqual([2, null, 2]);
+    expect(read.golden.map((g) => g.phoneUrges)).toEqual([2, null, 2, 2]);
+    expect(read.golden.map((g) => g.feltMinutes)).toEqual([null, null, 14, null]);
     const [header, ...rows] = exportResearchCSV(read).split("\r\n");
     const col = header.split(",").indexOf("phone_urge_count");
     expect(col).toBeGreaterThan(header.split(",").indexOf("distraction_count"));
     const golden = rows.filter((r) => r.includes("golden_session")).map((r) => r.split(",")[col]);
-    expect(golden).toEqual(["2", "", "2"]);
+    expect(golden).toEqual(["2", "", "2", "2"]);
+    const felt = header.split(",").indexOf("felt_min");
+    expect(rows.filter((r) => r.includes("golden_session")).map((r) => r.split(",")[felt])).toEqual(["", "", "14", ""]);
   });
 
   it("quotes CSV cells and removes every record on request", () => {

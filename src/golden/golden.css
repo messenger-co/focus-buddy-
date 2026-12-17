@@ -1124,6 +1124,66 @@ html.gf-zen-open {
     transition: none;
   }
 }
+/* No-countdown ring: words instead of digits, and a slow breath so the screen reads as running. */
+.gf-clock-quiet span {
+  font-size: clamp(30px, 6vw, 40px);
+  letter-spacing: -0.01em;
+}
+.gf-clock-quiet small {
+  max-width: 17ch;
+  text-align: center;
+}
+.gf-clock-quiet .gf-clock-track {
+  animation: gf-breathe 6s ease-in-out infinite;
+}
+@keyframes gf-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gf-clock-quiet .gf-clock-track {
+    animation: none;
+  }
+}
+/* Felt-time question: asked before the measured minutes are shown. */
+.gf-felt {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--study-line);
+  border-radius: 14px;
+  background: var(--study-pale);
+}
+.gf-felt p {
+  margin: 0;
+}
+.gf-felt-q {
+  font-weight: 700;
+}
+/* Start-aligned so the floating Buddy in the bottom corner never covers "Bỏ qua câu này". */
+.gf-felt .button-row {
+  justify-content: flex-start;
+}
+.gf-felt-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.gf-felt-input input {
+  width: 96px;
+  min-height: 48px;
+  padding: 0 10px;
+  text-align: center;
+  font: inherit;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--study-line);
+  border-radius: 10px;
+  background: var(--study-card);
+  color: var(--text);
+}
 .gf-zen-note {
   max-width: 50ch;
   color: var(--subtext);

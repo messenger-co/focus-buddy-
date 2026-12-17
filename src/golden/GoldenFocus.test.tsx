@@ -83,7 +83,10 @@ describe("Golden 20-minute focus", () => {
     expect(plans).toEqual([
       expect.objectContaining({ mode: "classic", minutes: 20, taskId: expect.stringMatching(/^golden:/) }),
     ]);
-    expect(screen.getByRole("timer").getAttribute("aria-label")).toBe("Còn 20:00");
+    // No countdown anywhere on the session screen.
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(screen.getByText("đang chạy, không đếm ngược")).toBeTruthy();
+    expect(screen.queryByText(/20:00|19:59/)).toBeNull();
     expect(document.documentElement.classList.contains("gf-zen-open")).toBe(true);
     expect(readFlow().stage).toBe("work");
   });
@@ -97,7 +100,15 @@ describe("Golden 20-minute focus", () => {
       fireEvent.click(screen.getByRole("button", { name: "Kết thúc và tự đánh giá" }));
     });
     expect(screen.getByRole("heading", { name: /Bước 4/ })).toBeTruthy();
+    // The felt time is asked before the measured minutes are shown.
+    expect(screen.queryByText(/7\/20/)).toBeNull();
+    const reveal = screen.getByRole("button", { name: "Xem thời gian thật" }) as HTMLButtonElement;
+    expect(reveal.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Số phút em cảm thấy"), { target: { value: "12" } });
+    fireEvent.click(reveal);
     expect(screen.getByText(/7\/20 \(dừng sớm\)/)).toBeTruthy();
+    expect(screen.getByText("12 phút")).toBeTruthy();
+    expect(screen.queryByLabelText("Số phút em cảm thấy")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Một phần" }));
     fireEvent.click(screen.getByRole("button", { name: "Thêm một lần" }));
     fireEvent.click(screen.getByRole("button", { name: "Thêm một lần" }));
@@ -121,11 +132,12 @@ describe("Golden 20-minute focus", () => {
       completion: "partial",
       distractions: 2,
       phoneUrges: 2,
+      feltMinutes: 12,
       focusRating: 4,
       selectedBy: "recommended",
       aiPersonalized: false,
       feedbackSource: "rules",
-      version: "fb-golden-1.1",
+      version: "fb-golden-1.2",
     });
     expect(screen.getByText(/Đã lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
 
@@ -141,6 +153,7 @@ describe("Golden 20-minute focus", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Kết thúc và tự đánh giá" }));
     });
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua câu này" }));
     fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
     expect(readResearch().golden).toHaveLength(0);
     expect(screen.getByText(/không được lưu vào hồ sơ nghiên cứu/)).toBeTruthy();

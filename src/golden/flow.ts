@@ -30,6 +30,10 @@ export type Flow = {
     distractions: number;
     /** Of the distractions, urges to pick up the phone (tally marks on the sheet). Never above distractions. */
     phoneUrges: number;
+    /** Minutes the session felt like, asked before the measured time is shown; null = skipped. */
+    feltMinutes: number | null;
+    /** The measured time has been shown, so the felt-time answer can no longer change. */
+    timeRevealed: boolean;
     focusRating: number;
     reflection: string;
   };
@@ -49,7 +53,15 @@ export const newFlow = (keep?: Partial<Pick<Flow, "grade" | "energy" | "history"
   ai: null,
   checks: [],
   sessionId: null,
-  evaluation: { completion: "done", distractions: 0, phoneUrges: 0, focusRating: 3, reflection: "" },
+  evaluation: {
+    completion: "done",
+    distractions: 0,
+    phoneUrges: 0,
+    feltMinutes: null,
+    timeRevealed: false,
+    focusRating: 3,
+    reflection: "",
+  },
   recordId: null,
   aiFeedback: null,
   history: keep?.history ?? [],
@@ -92,6 +104,8 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
           : "done",
         distractions: int(ev.distractions, 0, 99, 0),
         phoneUrges: Math.min(int(ev.distractions, 0, 99, 0), int(ev.phoneUrges, 0, 99, 0)),
+        feltMinutes: int(ev.feltMinutes, 1, 180, 0) || null,
+        timeRevealed: ev.timeRevealed === true,
         focusRating: int(ev.focusRating, 1, 5, 3),
         reflection: str(ev.reflection, 240),
       },
