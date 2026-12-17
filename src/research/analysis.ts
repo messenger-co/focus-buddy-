@@ -139,6 +139,8 @@ export type GoldenWeek = {
   urgeSessions: number;
   /** Phone urges ÷ urgeSessions, one decimal; null when no session this week recorded them. */
   avgPhoneUrges: number | null;
+  /** All phone urges recorded this week (0 when no session recorded them). */
+  urges: number;
 };
 /**
  * The chatbot indicators of the report's Table 2, for this student only:
@@ -156,6 +158,7 @@ export function goldenWeekly(data: ResearchData): GoldenWeek[] {
     const n = rows.length;
     const distracted = rows.filter((g) => g.distractions > 0).length;
     const urges = urgeCounts(rows);
+    const urgeTotal = urges.reduce((s, u) => s + u, 0);
     return {
       week: i + 1,
       from: dayFrom(first + i * 7),
@@ -166,7 +169,8 @@ export function goldenWeekly(data: ResearchData): GoldenWeek[] {
       distractionRate: n ? round((distracted / n) * 100, 1) : null,
       avgFocusedMinutes: n ? round(rows.reduce((s, g) => s + g.focusedMinutes, 0) / n, 1) : null,
       urgeSessions: urges.length,
-      avgPhoneUrges: urges.length ? round(urges.reduce((s, u) => s + u, 0) / urges.length, 1) : null,
+      avgPhoneUrges: urges.length ? round(urgeTotal / urges.length, 1) : null,
+      urges: urgeTotal,
     };
   });
 }

@@ -90,6 +90,17 @@ Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh b�
 - Từ `fb-golden-1.3` có thêm `support_week` (tuần tham gia) và `supports_on` (các hỗ trợ đang bật lúc bắt đầu, nối bằng `|`: `reminder`, `clock`, `suggestion`; rỗng nghĩa là không còn hỗ trợ nào). Cả hai để trống ở bản ghi trước 1.3.
 - Phiên bản hiện tại: can thiệp `fb-golden-1.5` (1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
 
+## Nộp tóm tắt bằng mã QR
+
+Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằng mã QR thay cho tệp. Không cần mạng, tài khoản hay gửi tệp.
+
+- Học sinh: trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, bấm “Hiện mã QR cho thầy cô”. Nút chỉ có khi học sinh đã đồng ý tham gia và đã xác nhận Phiếu IVd. Mục “Mã này chứa gì?” liệt kê bằng lời mọi thứ trong mã.
+- Thầy cô: mở `/#/nghien-cuu/gop-ma-qr` trên máy của thầy cô, bấm “Bật camera để quét”, hoặc chụp, chọn ảnh mã QR. Mỗi mã được cộng ngay vào số liệu của lớp và lưu trong trình duyệt của máy đó (khóa `focus-buddy-class-summaries-v1`). Camera chỉ dùng để đọc mã; khung hình không được lưu hay gửi đi. Quét lại cùng mã tham gia sẽ thay bản cũ, không cộng hai lần. Nút “Tải CSV của lớp” tạo một dòng cho mỗi học sinh.
+- Mã (định dạng `FBS1`) chứa: mã tham gia; phiên bản can thiệp; số lần đánh giá và điểm 5 tiêu chí của lần đầu và lần gần nhất; đáp án A–D và điểm bài kiểm tra của hai lần khảo sát, câu trả lời về chatbot; tổng của các phiên 20 phút (số phiên, phiên trọn vẹn, phiên tự báo hoàn thành, phiên dừng sớm, phút tập trung, lần sao nhãng, điểm tự đánh giá, số phiên có đếm và lần muốn cầm điện thoại, phiên gia đình được tính) và các tổng đó theo từng tuần; số ngày ghi nhật ký và số phút theo mục đích; số thử thách 24 giờ đã ghi và đã hoàn thành; số phiếu đọc sâu và số phút đọc; bản cam kết và nội quy đã ký hay chưa; số công cụ quản lý thời gian. Mã không có tên, ghi chú, nội dung sách, ngày giờ của từng phiên hay từng lần ghi.
+- Mã gửi tổng chứ không gửi trung bình, nên trung bình của lớp tính đúng: số “mỗi phiên” = tổng của lớp ÷ số phiên của lớp. Bộ chỉ số so lần đầu với lần gần nhất của những em có ít nhất 2 lần đánh giá. Tuần 1 của mỗi em bắt đầu từ ngày phiên đầu tiên của em.
+- Máy thầy cô từ chối mọi mã sai định dạng hoặc tự mâu thuẫn (ví dụ tổng theo tuần khác tổng chung). Khi đổi bộ chỉ số, phiếu khảo sát hoặc các trường trong mã, cần tăng `SUMMARY_FORMAT` trong `src/research/classSummary.ts`.
+- CSV của lớp có các cột `participant_code`, `scanned_at`, `intervention_version`, `summary_format`, `assessments`, `baseline_*` và `latest_*` (5 tiêu chí), `pre_*` và `post_*` (4 câu hỏi), `pre_quiz`, `post_quiz`, `chatbot_helpful`, các cột tổng `golden_*`, `golden_weeks` (mỗi tuần là “số phiên,trọn vẹn,bị sao nhãng,phiên có đếm,lần muốn cầm điện thoại”, các tuần nối bằng `/`), `journal_*`, `detox_*`, `reading_*`, `pledge_signed`, `rules_signed`, `screen_tools`.
+
 ## Hạn chế cần nêu trong báo cáo
 
 - Chỉ số, số lần xao nhãng, số lần muốn cầm điện thoại và mức hoàn thành là tự báo cáo, có thể thiên lệch. Học sinh có thể quên gạch vạch.
@@ -99,6 +110,7 @@ Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh b�
 - Phiên tự canh giờ bị ứng dụng dừng ở phút 40 được ghi 40 phút làm việc, có thể dài hơn thời gian học sinh thật sự làm (học sinh quên bấm "Em đã xong"). Phiên có `focused_min` = 40 và không có `clock` trong `supports_on` nên được xem là phiên bị dừng tự động.
 - Câu trả lời của bố mẹ về việc cầm máy là tự báo cáo. Nếu bố mẹ bấm xong sau khi học sinh đã lưu tự đánh giá, phiên vẫn ghi `not-both`. Phòng gia đình cần mạng; mã 4 số có thể bị đoán, nên màn hình của học sinh hiện số máy của bố mẹ trong phòng và có nút đổi mã.
 - Phút trên màn hình chỉ là ước lượng thời gian dùng Focus Buddy trên một máy: không thấy các ứng dụng hay máy khác, và có thể tính cả lúc học sinh đọc mà không nhìn (tối đa 2 phút sau thao tác cuối). Không dùng nó thay cho thời gian dùng thiết bị.
+- Mã QR là ảnh chụp số liệu lúc hiện mã; nếu học sinh làm thêm sau đó thì cần quét lại. Ai nhìn thấy mã cũng đọc được các con số trong đó, nên học sinh chỉ hiện mã khi thầy cô quét. Máy thầy cô không kiểm tra được mã có thật do Focus Buddy tạo hay không: mã chỉ bị từ chối khi sai định dạng hoặc tự mâu thuẫn.
 - Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.
 - 15 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.
 - Góp ý của AI có thể sai. Dữ liệu trong trình duyệt có thể mất nếu xóa bộ nhớ trình duyệt; nên xuất tệp định kỳ.
@@ -113,6 +125,7 @@ Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh b�
 6. Xuất CSV, mở bằng Excel hoặc Google Trang tính, kiểm tra tiếng Việt và mã tham gia.
 7. Bấm “Rút khỏi nghiên cứu”. Toàn bộ hồ sơ phải bị xóa.
 8. Mở `/#/gioi-thieu-du-an`, thử ba hồ sơ mô phỏng khi tắt mạng.
+9. Trên máy học sinh đã xác nhận Phiếu IVd, bấm “Hiện mã QR cho thầy cô”. Trên máy khác, mở `/#/nghien-cuu/gop-ma-qr`, tắt mạng rồi quét mã: lớp phải có 1 em. Quét lại phải báo “số liệu không đổi”.
 
 ## Triển khai và quay lui
 

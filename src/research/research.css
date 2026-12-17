@@ -752,3 +752,83 @@
 .rh-chat {
   width: 100%;
 }
+
+/* Hand-in by QR code (end of the study period) */
+.research-qr {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 18px 0 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.research-qr h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 16px;
+}
+.research-qr p {
+  margin: 0;
+  max-width: 68ch;
+}
+.research-qr-code {
+  width: min(100%, 300px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.research-qr-tip {
+  font-size: 13.5px;
+}
+.research-qr-contents {
+  max-width: 68ch;
+  font-size: 14px;
+}
+.research-qr-contents summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.research-qr-contents dl {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+.research-qr-contents dl > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 10px;
+}
+.research-qr-contents dt {
+  font-weight: 600;
+}
+.research-qr-contents dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .research-qr-contents dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+.research-teacher-link {
+  margin: 0;
+  font-size: 13.5px;
+}
+.research-qr-tip a,
+.research-teacher-link a {
+  color: var(--study-accent-text, var(--study-accent));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* The cursor glow would tint the code under the pointer and lower its contrast. */
+body:has(.research-qr-code:hover) .fx-cursor-glow {
+  opacity: 0;
+}

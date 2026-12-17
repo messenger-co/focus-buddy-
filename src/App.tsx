@@ -127,6 +127,7 @@ import RecommendationsSection from "./foundation/RecommendationsSection";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
+import { CLASS_SCAN_PATH } from "./research/paths";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { startAppTimeCounter } from "./foundation/appTime";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
@@ -157,6 +158,7 @@ const ProjectPage = lazy(() => import("./project/ProjectPage"));
 const DetoxPage = lazy(() => import("./campaign/DetoxPage"));
 const FamilyPage = lazy(() => import("./family/FamilyPage"));
 const FamilyGoldenPage = lazy(() => import("./family/FamilyGoldenPage"));
+const ClassScanPage = lazy(() => import("./research/ClassScanPage"));
 // Hidden developer voice lab: dev builds, or after localStorage "focus-buddy-dev" = "1".
 const VoiceLab = lazy(() => import("./buddy2/VoiceLab"));
 function voiceLabEnabled(): boolean {
@@ -1172,6 +1174,14 @@ function App() {
                   element={
                     <Suspense fallback={<p className="route-loading" role="status">Đang mở hồ sơ nghiên cứu…</p>}>
                       <ResearchPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={CLASS_SCAN_PATH}
+                  element={
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở trang gộp mã QR của lớp…</p>}>
+                      <ClassScanPage />
                     </Suspense>
                   }
                 />

@@ -8,11 +8,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
+import { downloadText } from "../foundation/download";
 import { useHashTarget } from "../foundation/useHashTarget";
 import { findTask, textOf } from "../golden/taskBank";
 import IndexCard from "./IndexCard";
 import Journal7, { COMPLETIONS } from "./Journal7";
 import Survey from "./Survey";
+import SummaryQR from "./SummaryQR";
+import { CLASS_SCAN_PATH } from "./paths";
 import { readingStats } from "./analysis";
 import {
   confirmGuardianForm,
@@ -33,19 +36,6 @@ const taskTitle = (id: string) => {
   const task = findTask(id);
   return task ? textOf(task.title) : id;
 };
-
-export function downloadText(name: string, content: string, type: string) {
-  if (typeof URL.createObjectURL !== "function") return false;
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return true;
-}
 
 export default function ResearchPage() {
   const [data, update] = useResearch();
@@ -82,7 +72,7 @@ export default function ResearchPage() {
               )}
             </p>
             <p className="muted">
-              Mã này thay cho tên thật. Khi nộp dữ liệu cho nhóm nghiên cứu, em chỉ gửi tệp xuất ra bên dưới.
+              Mã này thay cho tên thật. Khi nộp dữ liệu cho nhóm nghiên cứu, em chỉ gửi tệp xuất ra bên dưới, hoặc cho thầy cô quét mã QR tóm tắt.
             </p>
             {data.consent.guardianFormAt ? (
               <p className="research-guardian">
@@ -283,6 +273,7 @@ export default function ResearchPage() {
               <FileJson size={15} /> JSON
             </button>
           </div>
+          <SummaryQR data={data} />
           <div className="research-delete">
             {!confirmDelete ? (
               <button type="button" className="text-link" onClick={() => setConfirmDelete(true)}>
@@ -315,6 +306,9 @@ export default function ResearchPage() {
         </section>
       )}
       {notice && <p className="form-success research-notice" role="status">{notice}</p>}
+      <p className="muted research-teacher-link">
+        Thầy cô phụ trách nghiên cứu? Mở trang <Link to={CLASS_SCAN_PATH}>Gộp mã QR của lớp</Link> trên máy của thầy cô để quét bản tóm tắt của từng em.
+      </p>
     </div>
   );
 }

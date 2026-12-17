@@ -1,7 +1,8 @@
 /**
  * Local, opt-in research records for the Popcorn Brain study.
  *
- * Nothing here leaves the device unless the student exports a file.
+ * Nothing here leaves the device unless the student exports a file or shows
+ * the anonymous summary QR code to a teacher's device (classSummary.ts).
  * Records carry a pseudonymous participant code (never a name) and the
  * intervention/instrument versions, so data from different app versions
  * can be told apart. The Popcorn Brain index uses only the five criteria
@@ -287,7 +288,8 @@ export const emptyResearch = (): ResearchData => ({
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ID = /^[A-Za-z0-9_-]{4,80}$/;
-const CODE = /^FB-[A-Z2-9]{6}$/;
+/** Pseudonymous participant code, e.g. FB-7QK2MX. */
+export const PARTICIPANT_CODE = /^FB-[A-Z2-9]{6}$/;
 const isScore = (n: unknown): n is number =>
   typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= 5;
 const text = (v: unknown, max: number) =>
@@ -328,7 +330,7 @@ function sanitize(raw: unknown): ResearchData {
     guardianFormAt: validIso(guardian) ? guardian : null,
   };
   base.participant =
-    typeof d.participant === "string" && CODE.test(d.participant)
+    typeof d.participant === "string" && PARTICIPANT_CODE.test(d.participant)
       ? d.participant
       : null;
   base.journalStart =
