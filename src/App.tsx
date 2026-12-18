@@ -9,7 +9,6 @@ import {
   type CSSProperties,
 } from "react";
 import {
-  Link,
   NavLink,
   Route,
   Routes,
@@ -126,7 +125,7 @@ import CampaignShowcase, {
 import RecommendationsSection from "./foundation/RecommendationsSection";
 import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
-import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH } from "./golden/prefix";
+import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { startAppTimeCounter } from "./foundation/appTime";
@@ -146,6 +145,7 @@ const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
 const Journal = lazy(() => import("./foundation/Journal"));
 const ProgressReflection = lazy(() => import("./research/ProgressReflection"));
+const GoldenHub = lazy(() => import("./golden/GoldenHub"));
 const Games = lazy(() => import("./games/Games"));
 const Music = lazy(() => import("./music/Music"));
 const Challenges = lazy(() => import("./challenges/Challenges"));
@@ -525,12 +525,14 @@ function App() {
   ).length;
   const completedTasksCount = buddy.progress.completed_exercises.length;
   const goldenActive = Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX));
-  // Screen minutes for "giấy / màn hình", on this device only; a Golden session is paper time.
-  const goldenActiveRef = useRef(goldenActive);
+  // Screen minutes for "giấy / màn hình", on this device only; a session on paper (a Golden
+  // session, or a countdown with a paper mission) is paper time.
+  const paperActive = isPaperTask(active?.task_id);
+  const paperActiveRef = useRef(paperActive);
   useEffect(() => {
-    goldenActiveRef.current = goldenActive;
-  }, [goldenActive]);
-  useEffect(() => startAppTimeCounter(() => goldenActiveRef.current), []);
+    paperActiveRef.current = paperActive;
+  }, [paperActive]);
+  useEffect(() => startAppTimeCounter(() => paperActiveRef.current), []);
   const buddySuppressed =
     goldenActive ||
     (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage);
@@ -1134,12 +1136,10 @@ function App() {
                       title="20 phút tập trung vàng"
                       autoFullscreen
                       requireMission
-                      intro={
-                        <Link className="f3-protocol-link" to={GOLDEN_TASK_PATH}>
-                          <Sparkles size={14} aria-hidden="true" />
-                          <span>Mở quy trình 5 bước nghiên cứu đầy đủ (Không làm phiền & Tự đánh giá)</span>
-                          <ArrowRight size={14} aria-hidden="true" />
-                        </Link>
+                      lead={
+                        <Suspense fallback={null}>
+                          <GoldenHub sessions={buddy.progress.focus_sessions} now={now} />
+                        </Suspense>
                       }
                       buddy={buddy}
                       now={now}

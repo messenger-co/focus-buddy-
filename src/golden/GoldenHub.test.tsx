@@ -1,0 +1,90 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import {
+  addGolden,
+  emptyResearch,
+  grantConsent,
+  RESEARCH_KEY,
+  type GoldenRecord,
+  type NewGolden,
+} from "../research/store";
+import type { FocusSession } from "../state";
+import GoldenHub from "./GoldenHub";
+
+const MIN = 60_000;
+const NOW = Date.parse("2026-12-17T09:00:00.000Z");
+const golden = (over: Partial<GoldenRecord>): NewGolden => ({
+  date: "2026-12-01",
+  startedAt: "2026-12-01T08:00:00.000Z",
+  taskId: "doc-tom-tat",
+  taskType: "doc-hieu",
+  selectedBy: "recommended",
+  aiPersonalized: false,
+  plannedMinutes: 20,
+  focusedMinutes: 20,
+  pausedMinutes: 0,
+  endedEarly: false,
+  completion: "done",
+  distractions: 0,
+  focusRating: 4,
+  feedbackSource: "rules",
+  ...over,
+});
+const session = (taskId: string, startedMinAgo: number, minutes: number): FocusSession => ({
+  id: `${taskId}-${startedMinAgo}`,
+  started_at: new Date(NOW - startedMinAgo * MIN).toISOString(),
+  ends_at: new Date(NOW - (startedMinAgo - 20) * MIN).toISOString(),
+  completed_at: new Date(NOW - (startedMinAgo - minutes) * MIN).toISOString(),
+  status: "completed",
+  mode: "classic",
+  minutes: 20,
+  task_id: taskId,
+});
+
+const renderHub = (sessions: FocusSession[] = []) =>
+  render(
+    <MemoryRouter>
+      <GoldenHub sessions={sessions} now={NOW} />
+    </MemoryRouter>,
+  );
+const tile = (title: string) => screen.getByRole("heading", { name: title }).closest("li")!.textContent;
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+describe("the 5-step session on the countdown page", () => {
+  it("shows all six parts and how to start, before any session", () => {
+    renderHub();
+    expect(screen.getByRole("link", { name: "Bắt đầu phiên 5 bước" }).getAttribute("href")).toBe("/tap-trung-vang/nhiem-vu");
+    expect(tile("Đếm cơn thèm")).toContain("Chưa có phiên nào nhập số vạch.");
+    expect(tile("Buddy rút lui")).toContain("Tuần 1 bắt đầu từ phiên 5 bước đầu tiên.");
+    expect(tile("Giấu đồng hồ")).toContain("Chưa có lần đoán nào.");
+    expect(tile("Con canh giờ cho bố mẹ")).toContain("mã 4 số");
+    expect(tile("Giấy và màn hình")).toContain("Hôm nay: 0 phút trên giấy, 0 phút trên màn hình.");
+    expect(tile("Nộp bằng mã QR")).toContain("Phiếu IVd");
+    expect(screen.getByRole("link", { name: "Mở mã QR của em" }).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
+    expect(screen.getByRole("link", { name: "Trang quét của thầy cô" }).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
+    expect(screen.queryByRole("link", { name: "Xem đường cong của em" })).toBeNull();
+  });
+
+  it("fills each part from the student's own sessions", () => {
+    let data = grantConsent(emptyResearch(), NOW - 20 * 86_400_000, { guardianForm: true });
+    data = addGolden(data, golden({ date: "2026-12-01", distractions: 3, phoneUrges: 2 }));
+    data = addGolden(data, golden({ date: "2026-12-02", startedAt: "2026-12-02T08:00:00.000Z", distractions: 1, phoneUrges: 1 }));
+    data = addGolden(data, golden({ date: "2026-12-09", startedAt: "2026-12-09T08:00:00.000Z", phoneUrges: 0, feltMinutes: 15 }));
+    localStorage.setItem(RESEARCH_KEY, JSON.stringify(data));
+    // A countdown session with a paper mission is paper time; a free timer is not.
+    renderHub([session("mission:doc-tom-tat", 60, 20), session("free-timer", 200, 20)]);
+
+    expect(tile("Đếm cơn thèm")).toContain("Tuần 1: 1,5 vạch mỗi phiên. Tuần 2: 0.");
+    expect(screen.getByRole("link", { name: "Xem đường cong của em" }).getAttribute("href")).toBe("/hanh-trinh#duong-cong-con-them");
+    // Week 3 since 1 December: the preparation reminder is off, the clock goes from week 5.
+    expect(tile("Buddy rút lui")).toContain("Tuần 3: app còn hỗ trợ 2 trong 3 phần. Từ tuần 5: tắt “App canh giờ”.");
+    expect(tile("Giấu đồng hồ")).toContain("Lần gần nhất: em đoán 15 phút, đồng hồ đo 20 phút.");
+    expect(tile("Giấy và màn hình")).toContain("Hôm nay: 20 phút trên giấy, 0 phút trên màn hình.");
+    expect(tile("Nộp bằng mã QR")).toContain("Mã QR của em đã sẵn sàng.");
+  });
+});

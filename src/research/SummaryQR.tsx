@@ -10,7 +10,7 @@ import {
   type Answers,
   type StudentSummary,
 } from "./classSummary";
-import { CLASS_SCAN_PATH } from "./paths";
+import { CLASS_SCAN_PATH, SUMMARY_QR_ID } from "./paths";
 import { CRITERION_IDS, SURVEY_ITEM_IDS, type ResearchData, type Scores } from "./store";
 
 const scoreList = (s: Scores | null) => (s ? CRITERION_IDS.map((id) => s[id]).join(" ") : "");
@@ -59,7 +59,7 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
   const text = summary ? encodeSummary(summary) : "";
 
   return (
-    <div className="research-qr" role="group" aria-labelledby="research-qr-title">
+    <div className="research-qr" id={SUMMARY_QR_ID} role="group" aria-labelledby="research-qr-title">
       <h3 id="research-qr-title">
         <QrIcon size={17} aria-hidden="true" /> Nộp bằng mã QR
       </h3>

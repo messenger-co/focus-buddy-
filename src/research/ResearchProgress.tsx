@@ -17,6 +17,7 @@ import {
 import { Dumbbell, LineChart, StackedColumns, StatTile } from "./charts";
 import { PURPOSES } from "./Journal7";
 import { CRITERIA, type ResearchData } from "./store";
+import { URGE_CURVE_ID } from "./paths";
 
 const dm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + decimal(Math.abs(n), digits);
@@ -305,7 +306,7 @@ function UrgeCurve({ weeks }: { weeks: GoldenWeek[] }) {
   const ticks = ticksTo(Math.max(3, ...counted.map((w) => Math.ceil(w.avgPhoneUrges!))));
   return (
     <>
-      <h4>Đường cong cơn thèm điện thoại theo tuần</h4>
+      <h4 id={URGE_CURVE_ID}>Đường cong cơn thèm điện thoại theo tuần</h4>
       <p className="pb-formula">
         Mỗi điểm = tổng số vạch “Muốn cầm điện thoại” ở lề phiếu ÷ số phiên có đếm trong tuần đó. Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Đây là số em tự đếm, không phải phép đo hay chẩn đoán.
       </p>

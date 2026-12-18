@@ -120,3 +120,46 @@ describe("FocusPage mandatory mission gate", () => {
     expect(started[0].goal).toBe("Đọc kỹ bài Sang thu và ghi 3 ý chính ra vở");
   });
 });
+
+describe("FocusPage lead section", () => {
+  const NOW = Date.parse("2026-12-07T10:00:00Z");
+  const renderPage = (sessions: unknown[]) => {
+    const buddy = makeBuddy();
+    buddy.progress.focus_sessions = sessions as never[];
+    return render(
+      <MemoryRouter>
+        <FocusPage
+          title="20 phút tập trung vàng"
+          requireMission
+          lead={<section aria-label="Phiên 5 bước của đề tài" />}
+          buddy={buddy as never}
+          now={NOW}
+          busy={false}
+          start={async () => undefined}
+          cancel={async () => undefined}
+          finish={async () => undefined}
+        />
+      </MemoryRouter>,
+    );
+  };
+
+  it("shows the lead section before a session and hides it while one runs", () => {
+    renderPage([]);
+    expect(screen.getByRole("region", { name: "Phiên 5 bước của đề tài" })).toBeTruthy();
+    cleanup();
+
+    renderPage([
+      {
+        id: "s1",
+        started_at: new Date(NOW - 5 * 60_000).toISOString(),
+        ends_at: new Date(NOW + 15 * 60_000).toISOString(),
+        completed_at: null,
+        status: "active",
+        mode: "classic",
+        minutes: 20,
+        task_id: "mission:doc-tom-tat",
+      },
+    ]);
+    expect(screen.queryByRole("region", { name: "Phiên 5 bước của đề tài" })).toBeNull();
+  });
+});

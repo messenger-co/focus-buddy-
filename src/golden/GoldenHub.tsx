@@ -1,0 +1,194 @@
+import { useMemo, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { BookOpen, Hourglass, PenLine, Play, QrCode, Sprout, Users } from "lucide-react";
+import { decimal } from "../foundation/language";
+import { useOnline } from "../foundation/useOnline";
+import { goldenWeekly } from "../research/analysis";
+import { summarize } from "../research/classSummary";
+import { CLASS_SCAN_PATH, SUMMARY_QR_ID, URGE_CURVE_ID } from "../research/paths";
+import { useResearch } from "../research/useResearch";
+import { vietnamDay, type FocusSession } from "../state";
+import { readFlow } from "./flow";
+import { paperScreenMinutes, useScreenTime } from "./PaperScreen";
+import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./prefix";
+import { SUPPORT_IDS, SUPPORTS, supportsToday } from "./supports";
+import "./hub.css";
+
+const offFrom = (id: (typeof SUPPORTS)[number]["id"]) => SUPPORTS.find((s) => s.id === id)!.offFrom;
+const one = (n: number) => decimal(n, Number.isInteger(n) ? 0 : 1);
+
+function Tile({
+  icon,
+  title,
+  what,
+  now,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  what: string;
+  now: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="gh-tile">
+      <h3>
+        <span className="gh-icon" aria-hidden="true">
+          {icon}
+        </span>
+        {title}
+      </h3>
+      <p className="gh-what">{what}</p>
+      <p className="gh-now">{now}</p>
+      {children && <p className="gh-links">{children}</p>}
+    </li>
+  );
+}
+
+/**
+ * The countdown page's window onto the 5-step research session: what each of its parts
+ * does and where this student stands in it, from data on this device only.
+ */
+export default function GoldenHub({ sessions, now }: { sessions: readonly FocusSession[]; now: number }) {
+  const [research] = useResearch();
+  // The support schedule's start and the student's own choices live in the 5-step flow.
+  const [flow] = useState(readFlow);
+  const online = useOnline();
+  const today = vietnamDay(now);
+  const { since, week, supports } = supportsToday(
+    flow.since,
+    research.golden.map((g) => g.date),
+    flow.supportOverrides,
+    today,
+  );
+  const supportsOn = SUPPORT_IDS.filter((id) => supports[id]).length;
+  const nextOff = SUPPORTS.find((s) => s.offFrom > week);
+
+  const urgeWeeks = useMemo(
+    () => goldenWeekly(research).filter((w) => w.avgPhoneUrges !== null),
+    [research],
+  );
+  const firstUrge = urgeWeeks[0];
+  const lastUrge = urgeWeeks[urgeWeeks.length - 1];
+  const lastFelt = [...research.golden].reverse().find((g) => g.feltMinutes !== null);
+  const minutes = paperScreenMinutes(sessions, now, useScreenTime(now));
+  const qrReady = useMemo(() => summarize(research) !== null, [research]);
+
+  return (
+    <section className="gh" aria-labelledby="gh-title">
+      <div className="gh-head">
+        <div className="gh-head-copy">
+          <h2 id="gh-title">Phiên 5 bước của đề tài</h2>
+          <p>
+            Nhận nhiệm vụ, tắt thông báo, làm 20 phút trên giấy, tự đánh giá rồi nhận phản hồi. Sáu phần dưới
+            đây nằm trong phiên này; số liệu là của em và chỉ lưu trên máy này.
+          </p>
+        </div>
+        <Link className="button primary gh-start" to={GOLDEN_TASK_PATH}>
+          <Play size={16} aria-hidden="true" />
+          Bắt đầu phiên 5 bước
+        </Link>
+      </div>
+
+      <ul className="gh-grid">
+        <Tile
+          icon={<PenLine size={17} />}
+          title="Đếm cơn thèm"
+          what="Mỗi lần muốn cầm điện thoại, em gạch một vạch ở lề phiếu. Xong phiên, em nhập số vạch."
+          now={
+            !firstUrge ? (
+              "Chưa có phiên nào nhập số vạch."
+            ) : firstUrge === lastUrge ? (
+              <>
+                Tuần {firstUrge.week}: <strong>{one(firstUrge.avgPhoneUrges!)}</strong> vạch mỗi phiên.
+              </>
+            ) : (
+              <>
+                Tuần {firstUrge.week}: <strong>{one(firstUrge.avgPhoneUrges!)}</strong> vạch mỗi phiên. Tuần{" "}
+                {lastUrge.week}: <strong>{one(lastUrge.avgPhoneUrges!)}</strong>.
+              </>
+            )
+          }
+        >
+          {firstUrge && <Link to={`/hanh-trinh#${URGE_CURVE_ID}`}>Xem đường cong của em</Link>}
+        </Tile>
+
+        <Tile
+          icon={<Sprout size={17} />}
+          title="Buddy rút lui"
+          what={`Mỗi tuần app làm bớt một việc: Buddy thôi nhắc chuẩn bị từ tuần ${offFrom("reminder")}, em tự canh giờ từ tuần ${offFrom("clock")}, em tự chọn bài từ tuần ${offFrom("suggestion")}.`}
+          now={
+            !since ? (
+              "Tuần 1 bắt đầu từ phiên 5 bước đầu tiên. Hiện app hỗ trợ đủ 3 phần."
+            ) : (
+              <>
+                Tuần {week}: app còn hỗ trợ <strong>{supportsOn}</strong> trong 3 phần.
+                {nextOff
+                  ? ` Từ tuần ${nextOff.offFrom}: tắt “${nextOff.vi}”.`
+                  : " Em đã tự làm 20 phút mà không cần app dẫn."}
+              </>
+            )
+          }
+        />
+
+        <Tile
+          icon={<Hourglass size={17} />}
+          title="Giấu đồng hồ"
+          what="Trong phiên không có số đếm ngược. Cuối phiên em đoán đã bao lâu, rồi app đặt cạnh thời gian thật."
+          now={
+            lastFelt ? (
+              <>
+                Lần gần nhất: em đoán <strong>{lastFelt.feltMinutes}</strong> phút, đồng hồ đo{" "}
+                <strong>{Math.round(lastFelt.focusedMinutes)}</strong> phút.
+              </>
+            ) : (
+              "Chưa có lần đoán nào."
+            )
+          }
+        />
+
+        <Tile
+          icon={<Users size={17} />}
+          title="Con canh giờ cho bố mẹ"
+          what="Em tạo mã 4 số, bố mẹ nhập mã trên máy của bố mẹ, rồi cả nhà cùng cất điện thoại 20 phút."
+          now={
+            online
+              ? "Tạo mã ở bước 2 “Không làm phiền” của phiên 5 bước."
+              : "Cần mạng để tạo mã; máy đang ngoại tuyến."
+          }
+        >
+          <Link to={FAMILY_GOLDEN_PATH}>Trang bố mẹ nhập mã</Link>
+        </Tile>
+
+        <Tile
+          icon={<BookOpen size={17} />}
+          title="Giấy và màn hình"
+          what="Phút trên giấy là các phiên 20 phút có nhiệm vụ. Phút trên màn hình là lúc em dùng Focus Buddy. Chỉ đo trên máy này."
+          now={
+            <>
+              Hôm nay: <strong>{minutes.today.paper}</strong> phút trên giấy,{" "}
+              <strong>{minutes.today.screen}</strong> phút trên màn hình.
+              <span className="gh-line">
+                7 ngày qua: {minutes.week.paper} phút giấy, {minutes.week.screen} phút màn hình.
+              </span>
+            </>
+          }
+        />
+
+        <Tile
+          icon={<QrCode size={17} />}
+          title="Nộp bằng mã QR"
+          what="Cuối đợt, máy em hiện mã QR tóm tắt ẩn danh. Máy thầy cô quét và gộp cả lớp, không cần mạng."
+          now={
+            qrReady
+              ? "Mã QR của em đã sẵn sàng."
+              : "Mở sau khi em đồng ý tham gia và có Phiếu IVd của phụ huynh."
+          }
+        >
+          <Link to={`/nghien-cuu#${SUMMARY_QR_ID}`}>Mở mã QR của em</Link>
+          <Link to={CLASS_SCAN_PATH}>Trang quét của thầy cô</Link>
+        </Tile>
+      </ul>
+    </section>
+  );
+}

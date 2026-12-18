@@ -46,6 +46,7 @@ import {
   X,
 } from "lucide-react";
 import type { useBuddy } from "../state";
+import { MISSION_PREFIX } from "../golden/prefix";
 import { findTask, textOf } from "../golden/taskBank";
 import { TASK_IDENTITIES, TaskCategoryIllustration } from "../golden/TaskVisual";
 import MissionSelector from "./MissionSelector";
@@ -84,7 +85,6 @@ import { useAmbience, playChime } from "./useAmbience";
 import { enableNotifications, notificationsSupported } from "./alerts";
 import "./focus.css";
 const Companion = lazy(() => import("../components/Companion"));
-const MISSION_PREFIX = "mission:";
 const DIAL_TICKS = Array.from({ length: 12 }, (_, i) => i * 30);
 const formatDay = (d: string) =>
   new Intl.DateTimeFormat(locale, {
@@ -164,6 +164,7 @@ export default function FocusPage({
   autoFullscreen = false,
   requireMission = false,
   intro,
+  lead,
 }: {
   buddy: ReturnType<typeof useBuddy>;
   now: number;
@@ -179,6 +180,8 @@ export default function FocusPage({
   requireMission?: boolean;
   /** Extra content under the heading, such as a link to the paper-task flow. */
   intro?: ReactNode;
+  /** A section between the heading and the mission picker; hidden while a session runs. */
+  lead?: ReactNode;
 }) {
   const [settings, write] = useFocusSettings(),
     audio = useAmbience(settings.volume);
@@ -425,6 +428,8 @@ export default function FocusPage({
           </div>
         )}
       </header>
+
+      {lead && !expanded && !active && lead}
 
       {missionRequired && !expanded && (
         <MissionSelector

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
+import { useHashTarget } from "../foundation/useHashTarget";
 import { isFullSession } from "./analysis";
 import { dayInVietnam, indexTrend, nextStep } from "./nextStep";
 import ResearchProgress from "./ResearchProgress";
@@ -18,6 +19,7 @@ const fmt = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 }
  */
 export default function ProgressReflection({ now }: { now: number }) {
   const [data] = useResearch();
+  useHashTarget();
   const step = nextStep(data, now);
   const today = dayInVietnam(now);
   const weekAgo = dayInVietnam(now - 6 * 86_400_000);

@@ -36,6 +36,11 @@ describe("paper and screen minutes", () => {
     ]);
   });
 
+  it("counts a countdown session with a paper mission as paper time", () => {
+    const rows = [session(-60, 20, { task_id: "mission:doc-tom-tat" }), session(-200, 20, { task_id: "free-timer" })];
+    expect(paperMsByDay(rows, NOW)).toEqual({ "2026-12-02": 20 * MIN });
+  });
+
   it("shows today's two numbers and the last seven days", () => {
     localStorage.setItem(APP_TIME_KEY, JSON.stringify({ "2026-12-02": 12 * MIN, "2026-11-30": 30 * MIN, "2026-11-01": 99 * MIN }));
     render(<PaperScreen sessions={[session(-60, 20), session(-24 * 60 * 2, 18)]} now={NOW} />);
