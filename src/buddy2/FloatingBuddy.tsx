@@ -135,6 +135,10 @@ const VOICE_UNAVAILABLE = "Giọng nói AI tạm thời không khả dụng";
 
 const AVATAR_SIZE_DESKTOP = 104;
 const AVATAR_SIZE_MOBILE = 74;
+// Phones: how much of a tucked Buddy stays on screen, and how far the page must scroll
+// before Buddy tucks away (a small nudge is not reading yet).
+const TUCK_VISIBLE_PX = 28;
+const TUCK_AFTER_SCROLL_PX = 40;
 
 function getViewportSize() {
   if (typeof window === "undefined") return { width: 1280, height: 800 };
@@ -422,8 +426,40 @@ export default function FloatingBuddy({
     );
   }, [prefs.position, viewport.width, viewport.height, avatarSize, isMobile]);
 
+  const isNavEggActive =
+    machine.state === "jumping_to_nav" ||
+    machine.state === "grabbing_nav" ||
+    machine.state === "dragging_nav" ||
+    machine.state === "returning_from_nav";
+
+  // Phones: once the student scrolls, they are reading, so Buddy tucks into the screen edge
+  // (narrower than the minimized peek, and not saved) and stays there until tapped. Dragging
+  // Buddy also brings it back; the next scroll tucks it again.
+  const [tucked, setTucked] = useState(false);
+  const canTuck = isMobile && prefs.enabled && !prefs.minimized && !suppressed;
+  const isTucked = tucked && canTuck && !bubbleOpen && !dragging && !isNavEggActive;
+  const tuckedRef = useRef(isTucked);
+  tuckedRef.current = isTucked;
+  useEffect(() => {
+    if (!canTuck || tucked || bubbleOpen) return;
+    // Vertical scroll travel since Buddy last came back, per scroller (the page is `document`).
+    const lastTop = new WeakMap<object, number>([[document, window.scrollY]]);
+    let travel = 0;
+    const onScroll = (event: Event) => {
+      const el = event.target instanceof Element ? event.target : null;
+      const top = el ? el.scrollTop : window.scrollY;
+      const before = lastTop.get(el ?? document);
+      lastTop.set(el ?? document, top);
+      if (before === undefined) return;
+      travel += Math.abs(top - before);
+      if (travel >= TUCK_AFTER_SCROLL_PX) setTucked(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    return () => window.removeEventListener("scroll", onScroll, { capture: true });
+  }, [canTuck, tucked, bubbleOpen]);
+
   const peekEdge = prefs.position?.snappedEdge ?? "right";
-  const displaySize = prefs.minimized
+  const displaySize = prefs.minimized || isTucked
     ? Math.round(avatarSize * 0.78)
     : avatarSize;
 
@@ -432,12 +468,17 @@ export default function FloatingBuddy({
     ? peekEdge === "right"
       ? viewport.width - Math.round(displaySize * 0.66)
       : -Math.round(displaySize * 0.34)
-    : position.x;
+    : isTucked
+      ? peekEdge === "right"
+        ? viewport.width - TUCK_VISIBLE_PX
+        : TUCK_VISIBLE_PX - displaySize
+      : position.x;
 
   // Where Buddy rests when nothing else moves it: its corner, or the edge peek when minimized.
+  // A tucked Buddy is smaller and keeps its bottom edge where it was.
   const restingHomeY = prefs.minimized
     ? Math.min(Math.max(120, position.y), viewport.height - 92)
-    : Math.max(88, position.y - keyboardOffset);
+    : Math.max(88, position.y - keyboardOffset) + (avatarSize - displaySize);
 
   // Controls that must stay reachable (marked data-buddy-avoid, e.g. the discussion composer
   // and the notices stacked on it): when one reaches Buddy's resting spot, Buddy rises just
@@ -998,7 +1039,8 @@ export default function FloatingBuddy({
     lastSuggestionIdRef.current = suggestion.id;
     lastSuggestionAtRef.current = now;
 
-    if (prefs.minimized) {
+    // Minimized or tucked away while the student reads: the tip waits behind the "!" badge.
+    if (prefs.minimized || tuckedRef.current) {
       setUnreadPulse(true);
       setDialogue({
         fullText: suggestion.message,
@@ -1319,6 +1361,7 @@ export default function FloatingBuddy({
     if (!drag.moved && Math.hypot(dx, dy) > 6) {
       drag.moved = true;
       setDragging(true);
+      setTucked(false);
     }
     if (!drag.moved) return;
     const clamped = clampPosition(
@@ -1374,8 +1417,9 @@ export default function FloatingBuddy({
     }
     unlockAudio();
     setUnreadPulse(false);
-    if (prefs.minimized) {
-      updatePrefs((old) => ({ ...old, minimized: false }));
+    if (prefs.minimized || isTucked) {
+      if (prefs.minimized) updatePrefs((old) => ({ ...old, minimized: false }));
+      setTucked(false);
       setBuddyState("waving", { expression: "happy", force: true });
       setBubbleOpen(true);
       if (!dialogue) {
@@ -1530,12 +1574,6 @@ export default function FloatingBuddy({
           : { duration: 0.36, ease: [0.22, 1, 0.36, 1] as const },
     };
   })();
-
-  const isNavEggActive =
-    machine.state === "jumping_to_nav" ||
-    machine.state === "grabbing_nav" ||
-    machine.state === "dragging_nav" ||
-    machine.state === "returning_from_nav";
 
   // Mobile sheet: full width, directly above Buddy (or below when Buddy sits high up), and
   // never taller than the space it has. Desktop: the tail points at Buddy's head.
@@ -1857,7 +1895,7 @@ export default function FloatingBuddy({
       <motion.div
         ref={containerRef}
         data-testid="buddy2-root"
-        className={`b2-root ${dragging ? "is-dragging" : ""} ${prefs.minimized ? `is-peeking edge-${peekEdge}` : ""} ${isMobile ? "is-mobile" : ""} ${isNavEggActive ? "is-nav-stunt" : ""}`}
+        className={`b2-root ${dragging ? "is-dragging" : ""} ${prefs.minimized || isTucked ? `is-peeking edge-${peekEdge}` : ""} ${isTucked ? "is-tucked" : ""} ${isMobile ? "is-mobile" : ""} ${isNavEggActive ? "is-nav-stunt" : ""}`}
         data-buddy-state={machine.state}
         data-buddy-expression={machine.expression}
         data-voice-state={voicePrefs.enabled ? voiceState : "off"}
@@ -1878,7 +1916,7 @@ export default function FloatingBuddy({
           className="b2-character-btn"
           aria-expanded={bubbleOpen}
           aria-label={
-            prefs.minimized
+            prefs.minimized || isTucked
               ? "Mở Buddy từ mép màn hình"
               : "Trò chuyện với Buddy hoặc kéo để di chuyển"
           }
@@ -1903,7 +1941,7 @@ export default function FloatingBuddy({
             size={displaySize}
             reducedMotion={reduced}
           />
-          {!bubbleOpen && !prefs.minimized && !dragging && !isNavEggActive && !hintGone && (
+          {!bubbleOpen && !prefs.minimized && !isTucked && !dragging && !isNavEggActive && !hintGone && (
             // A standing hint while the bubble is closed; the button's own label covers screen readers.
             <span className="b2-help-hint" aria-hidden="true">
               Bấm vào tôi nếu bạn cần sự giúp đỡ

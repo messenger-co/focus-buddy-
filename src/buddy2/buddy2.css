@@ -33,6 +33,12 @@
   align-items: flex-start;
 }
 
+/* Peeking from the right edge, only Buddy's left side is on screen: the "!" badge moves there. */
+.b2-root.is-peeking.edge-right .b2-unread-indicator {
+  right: auto;
+  left: 2px;
+}
+
 .b2-character-btn {
   position: relative;
   pointer-events: auto;

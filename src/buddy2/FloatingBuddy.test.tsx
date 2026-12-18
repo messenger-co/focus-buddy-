@@ -168,6 +168,63 @@ describe("FloatingBuddy 2.0 component", () => {
     }
   });
 
+  describe("tucking away while the student reads", () => {
+    // jsdom has no visualViewport, so Buddy sizes itself from innerWidth/innerHeight.
+    const keys = ["innerWidth", "innerHeight", "scrollY"] as const;
+    const saved = keys.map((key) => [key, Object.getOwnPropertyDescriptor(window, key)] as const);
+    const setWindow = (key: (typeof keys)[number], value: number) =>
+      Object.defineProperty(window, key, { configurable: true, writable: true, value });
+    const scrollPage = (y: number) => {
+      setWindow("scrollY", y);
+      fireEvent.scroll(window);
+    };
+
+    beforeEach(() => setWindow("scrollY", 0));
+    afterEach(() => {
+      for (const [key, descriptor] of saved) {
+        if (descriptor) Object.defineProperty(window, key, descriptor);
+      }
+    });
+
+    it("tucks into the edge on a phone once the page scrolls, and comes back on a tap", async () => {
+      setWindow("innerWidth", 390);
+      setWindow("innerHeight", 844);
+      renderBuddy();
+      const root = screen.getByTestId("buddy2-root");
+      // Phone: Buddy is 74 px and rests in the corner at x = 390 - 74 - 10, y = 844 - 74 - 16.
+      await waitFor(() => expect(root.style.transform).toContain("translateX(306px)"));
+      expect(root.style.transform).toContain("translateY(754px)");
+
+      // A small nudge is not reading yet.
+      scrollPage(20);
+      expect(root.className).not.toContain("is-tucked");
+
+      scrollPage(260);
+      await waitFor(() => expect(root.className).toContain("is-tucked"));
+      // Only 28 px of the 58 px tucked Buddy stays on screen; its bottom edge stays put.
+      await waitFor(() => expect(root.style.transform).toContain("translateX(362px)"));
+      expect(root.style.transform).toContain("translateY(770px)");
+
+      fireEvent.click(screen.getByRole("button", { name: "Mở Buddy từ mép màn hình" }));
+      expect(root.className).not.toContain("is-tucked");
+      expect(screen.getByRole("textbox", { name: /Nhắn tin cho Buddy/i })).toBeTruthy();
+
+      // Tucking is not minimizing: once the bubble closes, Buddy waits in its corner.
+      fireEvent.click(screen.getByRole("button", { name: /Trò chuyện với Buddy/i }));
+      await waitFor(() => expect(root.style.transform).toContain("translateX(306px)"));
+      expect(root.className).not.toContain("is-peeking");
+    });
+
+    it("stays in its corner on a desktop while the page scrolls", async () => {
+      renderBuddy();
+      const root = screen.getByTestId("buddy2-root");
+      scrollPage(600);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      expect(root.className).not.toContain("is-tucked");
+      expect(screen.getByRole("button", { name: /Trò chuyện với Buddy/i })).toBeTruthy();
+    });
+  });
+
   it("handles simple greetings locally with zero API calls, waving animation, and zero TTS", async () => {
     const askSpy = vi.spyOn(coachApi, "askBuddyCoach");
     const speakMock = vi.fn();
