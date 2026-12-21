@@ -18,7 +18,7 @@ export default function SupportPanel({
   overrides: SupportOverrides;
   onChange: (next: SupportOverrides) => void;
 }) {
-  const onCount = SUPPORTS.filter((s) => supports[s.id]).length;
+  const onNames = SUPPORTS.filter((s) => supports[s.id]).map((s) => s.vi);
   const changed = Object.keys(overrides).length > 0;
   const set = (id: SupportId, on: boolean, scheduled: boolean) => {
     const next = { ...overrides };
@@ -29,18 +29,19 @@ export default function SupportPanel({
   return (
     <details className="gf-supports">
       <summary>
-        <span className="gf-supports-week">Tuần {week}</span>
+        <span className="gf-supports-week">{week === 1 ? "Tuần đầu" : `Tuần thứ ${week}`}</span>
         <span>
-          {onCount === SUPPORTS.length
-            ? "App đang hỗ trợ đủ 3 phần"
-            : onCount === 0
+          {onNames.length === SUPPORTS.length
+            ? "App đang giúp em đủ 3 việc"
+            : onNames.length === 0
               ? "Em tự làm, app chỉ ghi lại"
-              : `App còn hỗ trợ ${onCount} trong 3 phần`}
+              : `App còn giúp: ${onNames.join(", ")}`}
         </span>
       </summary>
       <p className="gf-supports-lead">
-        Cứ hai tuần app bớt một hỗ trợ (tuần 3, 5 và 7), để đến tuần 7 em tự làm 20 phút và app chỉ còn là sổ ghi.
-        {started ? "" : " Tuần 1 bắt đầu từ ngày em làm phiên đầu tiên."} Em bật lại hoặc tắt sớm phần nào cũng được.
+        Cứ hai tuần app bớt một việc giúp em (tuần thứ 3, 5 và 7), để đến tuần thứ 7 em tự làm 20 phút và app chỉ
+        còn là sổ ghi.
+        {started ? "" : " Tuần đầu tính từ ngày em làm phiên đầu tiên."} Em bật lại hoặc tắt sớm việc nào cũng được.
       </p>
       <ul className="gf-supports-list">
         {SUPPORTS.map((s) => {
@@ -58,7 +59,7 @@ export default function SupportPanel({
                 <span className="gf-support-name">{s.vi}</span>
               </label>
               <small className="gf-support-when">
-                {scheduled ? `Theo lịch: tắt từ tuần ${s.offFrom}` : `Theo lịch: đã tắt từ tuần ${s.offFrom}`}
+                {scheduled ? `Theo lịch: tắt từ tuần thứ ${s.offFrom}` : `Theo lịch: đã tắt từ tuần thứ ${s.offFrom}`}
                 {s.id in overrides ? ", em đã đổi" : ""}
               </small>
               <p>{on ? s.on : s.off}</p>
@@ -68,7 +69,7 @@ export default function SupportPanel({
       </ul>
       {changed && (
         <button type="button" className="text-link" onClick={() => onChange({})}>
-          Về lại lịch tuần {week}
+          Về lại lịch của tuần này
         </button>
       )}
     </details>

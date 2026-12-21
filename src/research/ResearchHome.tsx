@@ -108,7 +108,7 @@ export default function ResearchHome({
       icon: Leaf,
       kicker: "Giải pháp 1",
       title: "Chiến dịch Popcorn Brain Detox",
-      about: "Thử thách 24 giờ không Bỏng ngô và Deep Reading Journal mỗi tuần.",
+      about: "Thử thách 24 giờ không Bỏng ngô và Deep Reading Journal (nhật ký đọc sâu) mỗi tuần.",
       status: [
         detoxLine(data, clock),
         reading
@@ -154,8 +154,8 @@ export default function ResearchHome({
       title: "Ba nhà đồng hành",
       about: "Quy tắc gia đình số, Cam kết học tập tập trung và công cụ quản lý thời gian màn hình.",
       status: [
-        `${f.rulesSignedAt ? "Quy tắc gia đình: đã ký" : "Quy tắc gia đình: chưa ghi nhận"} · ${
-          f.pledgeSignedAt ? "Cam kết: đã ký" : "Cam kết: chưa ghi nhận"
+        `${f.rulesSignedAt ? "Đã ký Quy tắc gia đình số" : "Chưa ký Quy tắc gia đình số"}, ${
+          f.pledgeSignedAt ? "đã ký Cam kết học tập" : "chưa ký Cam kết học tập"
         }`,
         f.tools.length
           ? `Đang dùng ${f.tools.length} công cụ quản lý thời gian`

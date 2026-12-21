@@ -101,7 +101,7 @@ function CardBody({ card }: { card: FeedCard }) {
               <li key={textOf(step)}>{textOf(step)}</li>
             ))}
           </ol>
-          <p className="ff-source">Ngân hàng nhiệm vụ: luyện tập bổ trợ, chờ duyệt</p>
+          <p className="ff-source">Bài luyện thêm của ứng dụng, nhóm nghiên cứu chưa duyệt</p>
           <Link className="text-link ff-link" to="/tap-trung-vang">
             Làm trong 20 phút tập trung vàng
           </Link>
@@ -223,7 +223,6 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
         {cards.map((_, i) => (
           <span key={i} className={i <= index ? "is-read" : undefined} />
         ))}
-        <span className={`ff-bars-stop${atEnd ? " is-read" : ""}`} />
       </div>
 
       <ol

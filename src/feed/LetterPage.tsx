@@ -38,48 +38,40 @@ function Envelope({ sealing }: { sealing: boolean }) {
       <span className="lt-paper" />
       <span className="lt-front" />
       <span className="lt-flap" />
-      <span className="lt-seal">7</span>
+      <span className="lt-seal" />
     </div>
   );
 }
 
-/** The 49 days of a sealed letter: one row per week, one cell per day. */
-function DayGrid({ from, today, sessionDays }: { from: string; today: string; sessionDays: ReadonlySet<string> }) {
+/** How far the student is through the 49 days: one bar from the day of writing to the day of opening. */
+function DaysProgress({ from, today, sessionDays }: { from: string; today: string; sessionDays: ReadonlySet<string> }) {
   const days = Array.from({ length: LETTER_DAYS }, (_, i) => addDays(from, i));
   const passed = days.filter((d) => d < today).length;
   const withSession = days.filter((d) => sessionDays.has(d)).length;
   return (
-    <figure className="lt-weeks">
-      <figcaption>7 tuần đến ngày mở thư: mỗi hàng là một tuần, mỗi ô là một ngày.</figcaption>
-      <ol className="lt-days" aria-hidden="true">
-        {days.map((d) => (
-          <li
-            key={d}
-            className={[
-              d < today ? "is-past" : "",
-              d === today ? "is-today" : "",
-              sessionDays.has(d) ? "has-session" : "",
-            ]
-              .filter(Boolean)
-              .join(" ") || undefined}
-          />
-        ))}
-      </ol>
-      <ul className="lt-legend" aria-hidden="true">
-        <li>
-          <span className="lt-swatch is-past" /> Ngày đã qua
-        </li>
-        <li>
-          <span className="lt-swatch is-today" /> Hôm nay
-        </li>
-        <li>
-          <span className="lt-swatch has-session" /> Có phiên 20 phút trong hồ sơ
-        </li>
-      </ul>
-      <p className="lt-weeks-sum">
-        Đã qua {passed} trên {LETTER_DAYS} ngày. Có {withSession} ngày em làm phiên 20 phút tập trung vàng.
+    <div className="lt-weeks">
+      <div
+        className="lt-track"
+        role="progressbar"
+        aria-label="Chặng đường đến ngày mở thư"
+        aria-valuemin={0}
+        aria-valuemax={LETTER_DAYS}
+        aria-valuenow={passed}
+        aria-valuetext={`Đã qua ${passed} trên ${LETTER_DAYS} ngày`}
+      >
+        <span style={{ width: `${(passed / LETTER_DAYS) * 100}%` }} />
+      </div>
+      <p className="lt-track-ends" aria-hidden="true">
+        <span>Ngày viết thư</span>
+        <span>Ngày mở thư</span>
       </p>
-    </figure>
+      <p className="lt-weeks-sum">
+        Đã qua {passed} trên {LETTER_DAYS} ngày.{" "}
+        {withSession
+          ? `Từ hôm viết thư, em đã làm phiên 20 phút tập trung vàng vào ${withSession} ngày.`
+          : "Từ hôm viết thư, em chưa làm phiên 20 phút tập trung vàng nào."}
+      </p>
+    </div>
   );
 }
 
@@ -244,7 +236,7 @@ export default function LetterPage() {
               </div>
             )}
           </div>
-          <DayGrid from={sealed.writtenOn} today={today} sessionDays={sessionDays} />
+          <DaysProgress from={sealed.writtenOn} today={today} sessionDays={sessionDays} />
         </section>
       ) : reading ? (
         <section className="lt-stage" aria-labelledby="lt-open-title">

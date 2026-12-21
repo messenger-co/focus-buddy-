@@ -18,7 +18,7 @@
   color: var(--subtext);
 }
 
-/* Story-style progress bars that end in a wall, not in more bars. */
+/* Story-style progress bars: one per card, filled up to the card being read. */
 .ff-bars {
   display: flex;
   align-items: center;
@@ -36,16 +36,6 @@
 }
 .ff-bars span.is-read {
   background: var(--study-accent, #557a61);
-}
-.ff-bars .ff-bars-stop {
-  flex: none;
-  width: 3px;
-  height: 15px;
-  margin-left: 3px;
-  background: var(--quiet);
-}
-.ff-bars .ff-bars-stop.is-read {
-  background: var(--text);
 }
 
 .ff-track {

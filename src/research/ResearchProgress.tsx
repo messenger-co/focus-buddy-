@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Info } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
@@ -20,8 +21,19 @@ import { CRITERIA, type ResearchData } from "./store";
 import { URGE_CURVE_ID } from "./paths";
 
 const dm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
-const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + decimal(Math.abs(n), digits);
+const dmy = (day: string) => `${dm(day)}/${day.slice(0, 4)}`;
+const signed = (n: number, digits = 0) => (n > 0 ? "+" : n < 0 ? "−" : "") + decimal(Math.abs(n), digits);
 const num = (n: number) => n.toLocaleString(locale);
+
+/** The formula behind a figure, one tap away instead of in the way. */
+function HowCalculated({ children }: { children: ReactNode }) {
+  return (
+    <details className="pb-how">
+      <summary>Cách tính</summary>
+      <div className="pb-how-body">{children}</div>
+    </details>
+  );
+}
 
 /** Stage 5 · progress from this student's own records, with formulas. */
 export default function ResearchProgress({ data }: { data: ResearchData }) {
@@ -53,15 +65,18 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
       {series.length > 0 && (
         <div className="pb-block">
           <h3>Chỉ số Popcorn Brain qua các lần tự đánh giá</h3>
-          <p className="pb-formula">
-            Chỉ số = (Duy trì chú ý + Kiểm soát sao nhãng + Đọc sâu và ghi nhớ + Kiên trì hoàn thành nhiệm vụ + Tự kiểm soát thiết bị số) ÷ 5, thang 1–5.
-          </p>
+          <p className="pb-formula">Điểm trung bình của 5 tiêu chí em tự chấm, từ 1 đến 5. Càng cao càng tốt.</p>
+          <HowCalculated>
+            <p>
+              Chỉ số = (Duy trì chú ý + Kiểm soát sao nhãng + Đọc sâu và ghi nhớ + Kiên trì hoàn thành nhiệm vụ + Tự kiểm soát thiết bị số) ÷ 5, thang 1–5.
+            </p>
+          </HowCalculated>
           {series.length === 1 ? (
             <div className="pb-tiles">
               <StatTile
                 label="Chỉ số ban đầu"
                 value={decimal(series[0].index, 2)}
-                formula={`Lần đánh giá ngày ${series[0].date}. Cần thêm ít nhất một lần nữa để so sánh.`}
+                formula={`Lần đánh giá ngày ${dmy(series[0].date)}. Cần thêm ít nhất một lần nữa để so sánh.`}
               />
             </div>
           ) : (
@@ -75,7 +90,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                 key: p.id,
                 x: dm(p.date),
                 value: p.index,
-                detail: `${p.date}${p.baseline ? " · ban đầu" : i === series.length - 1 ? " · gần nhất" : ""}`,
+                detail: `${dmy(p.date)}${p.baseline ? ", ban đầu" : i === series.length - 1 ? ", gần nhất" : ""}`,
               }))}
             />
           )}
@@ -87,7 +102,9 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                   Chỉ số {decimal(diff.index.baseline, 2)} → {decimal(diff.index.latest, 2)} ({signed(diff.index.change, 2)})
                 </span>
               </h4>
-              <p className="pb-formula">Thay đổi = điểm lần gần nhất − điểm lần đầu.</p>
+              <HowCalculated>
+                <p>Thay đổi = điểm lần gần nhất − điểm lần đầu.</p>
+              </HowCalculated>
               <Dumbbell
                 label="Điểm từng tiêu chí lần đầu và lần gần nhất"
                 min={1}
@@ -107,21 +124,24 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
       {totals.total > 0 && (
         <div className="pb-block">
           <h3>Thời gian dùng thiết bị theo mục đích (Nhật ký 7 ngày)</h3>
-          <p className="pb-formula">
-            Phút = giờ kết thúc − giờ bắt đầu (qua nửa đêm thì cộng 24 giờ). Tỷ lệ = phút của mục đích ÷ tổng phút đã ghi × 100%.
-          </p>
+          <p className="pb-formula">Mỗi mục đích chiếm bao nhiêu phần trong số phút em đã ghi.</p>
+          <HowCalculated>
+            <p>
+              Phút = giờ kết thúc − giờ bắt đầu (qua nửa đêm thì cộng 24 giờ). Tỷ lệ = phút của mục đích ÷ tổng phút đã ghi × 100%.
+            </p>
+          </HowCalculated>
           <div className="pb-tiles">
             <StatTile
               label="Tổng thời gian đã ghi"
               value={`${num(totals.total)} phút`}
-              formula={`${totals.loggedDays}/7 ngày có ghi chép`}
+              formula={`Có ghi chép ${totals.loggedDays} trên 7 ngày`}
             />
             {PURPOSE_ORDER.map((p) => (
               <StatTile
                 key={p}
                 label={PURPOSES[p]}
                 value={`${totals.share[p]}%`}
-                formula={`${num(totals.minutes[p])} ÷ ${num(totals.total)} phút`}
+                formula={`${num(totals.minutes[p])} trên ${num(totals.total)} phút`}
               />
             ))}
           </div>
@@ -132,7 +152,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
             rows={days.map((d, i) => ({
               key: d.day,
               name: dm(d.day),
-              detail: `Ngày ${i + 1} (${d.day})`,
+              detail: `Ngày ${i + 1} (${dmy(d.day)})`,
               values: PURPOSE_ORDER.map((p) => d.minutes[p]),
             }))}
           />
@@ -153,7 +173,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                 <tbody>
                   {days.map((d) => (
                     <tr key={d.day}>
-                      <td>{d.day}</td>
+                      <td>{dmy(d.day)}</td>
                       {PURPOSE_ORDER.map((p) => (
                         <td key={p}>{d.minutes[p]}</td>
                       ))}
@@ -171,7 +191,8 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
         <div className="pb-block">
           <h3>Các phiên 20 phút tập trung vàng</h3>
           <p className="pb-formula">
-            Phút làm việc chỉ ghi nhận thời gian đồng hồ chạy, không chứng minh mức độ tập trung; hoàn thành, xao nhãng và điểm 1–5 là do học sinh tự báo cáo.
+            Số phút lấy từ đồng hồ của app. Đồng hồ chạy không có nghĩa là em tập trung suốt thời gian đó. Hoàn thành, số
+            lần xao nhãng và điểm 1–5 là do em tự ghi.
           </p>
           <div className="pb-tiles">
             <StatTile
@@ -180,38 +201,47 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
               formula={`${golden.endedEarly} phiên dừng sớm`}
             />
             <StatTile
-              label="Tự báo cáo hoàn thành"
+              label="Phiên em ghi là hoàn thành"
               value={`${golden.completionRate}%`}
-              formula={`${golden.completed} phiên “Hoàn thành” ÷ ${golden.sessions} phiên`}
+              formula={`${golden.completed} trên ${golden.sessions} phiên`}
             />
             <StatTile
-              label="Đo được: phút làm việc trung bình"
+              label="Số phút trung bình mỗi phiên"
               value={num(golden.avgFocusedMinutes)}
-              formula="Tổng phút đồng hồ chạy ÷ số phiên"
+              formula="Theo đồng hồ của app"
             />
             <StatTile
-              label="Tự báo cáo: xao nhãng trung bình"
+              label="Số lần xao nhãng trung bình mỗi phiên"
               value={num(golden.avgDistractions)}
-              formula="Tổng số lần xao nhãng ÷ số phiên"
+              formula="Theo số em tự ghi"
             />
             {golden.avgPhoneUrges !== null && (
               <StatTile
-                label="Tự báo cáo: muốn cầm điện thoại trung bình"
+                label="Số lần muốn cầm điện thoại trung bình mỗi phiên"
                 value={num(golden.avgPhoneUrges)}
-                formula={`Tổng số vạch “Muốn cầm điện thoại” ÷ ${golden.urgeSessions} phiên có đếm`}
+                formula={`Từ ${golden.urgeSessions} phiên em có đếm vạch`}
               />
             )}
             <StatTile
-              label="Tự đánh giá tập trung trung bình"
+              label="Điểm tập trung em tự chấm, trung bình"
               value={`${num(golden.avgFocusRating)}/5`}
-              formula="Tổng điểm tự chấm ÷ số phiên"
+              formula="Điểm 1 đến 5 sau mỗi phiên"
             />
           </div>
+          <HowCalculated>
+            <ul>
+              <li>Phiên hoàn thành = số phiên em chọn “Hoàn thành” ÷ số phiên × 100%.</li>
+              <li>Số phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.</li>
+              <li>Xao nhãng trung bình = tổng số lần xao nhãng em ghi ÷ số phiên.</li>
+              <li>Muốn cầm điện thoại trung bình = tổng số vạch “Muốn cầm điện thoại” ÷ số phiên có đếm.</li>
+              <li>Điểm tập trung trung bình = tổng điểm em tự chấm ÷ số phiên.</li>
+            </ul>
+          </HowCalculated>
           <WeeklyTable weeks={weeks} />
           <UrgeCurve weeks={weeks} />
           {sessions.length >= 2 && (
             <>
-              <h4>Số lần xao nhãng mỗi phiên (tự báo cáo)</h4>
+              <h4>Số lần xao nhãng em ghi ở từng phiên</h4>
               <LineChart
                 label={`Số lần xao nhãng qua ${sessions.length} phiên, từ ${sessions[0].distractions} đến ${sessions[sessions.length - 1].distractions}`}
                 min={0}
@@ -220,9 +250,9 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                 height={180}
                 points={sessions.map((s) => ({
                   key: s.id,
-                  x: `#${s.n}`,
+                  x: `Phiên ${s.n}`,
                   value: s.distractions,
-                  detail: `Phiên ${s.n} · ${s.date}`,
+                  detail: `Phiên ${s.n}, ngày ${dmy(s.date)}`,
                 }))}
               />
             </>
@@ -241,22 +271,31 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
   const rated = weeks.filter((w) => w.distractionRate !== null);
   return (
     <>
-      <h4>Theo tuần: chỉ số vận hành của Chatbot</h4>
+      <h4>Từng tuần của em</h4>
       <p className="pb-formula">
-        Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Phiên trọn vẹn = đủ 20 phút đồng hồ, không dừng sớm và báo 0 lần xao nhãng. Tỷ lệ xao nhãng = số phiên báo ít nhất 1 lần xao nhãng ÷ số phiên trong tuần × 100%. Phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.
+        Tuần 1 tính từ ngày em làm phiên đầu tiên. Phiên trọn vẹn là phiên đủ 20 phút, không dừng sớm và em không ghi lần
+        xao nhãng nào.
       </p>
+      <HowCalculated>
+        <ul>
+          <li>Tỷ lệ phiên có xao nhãng = số phiên báo ít nhất 1 lần xao nhãng ÷ số phiên trong tuần × 100%.</li>
+          <li>Phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.</li>
+        </ul>
+      </HowCalculated>
       <div className="dcs-table-wrap" tabIndex={0}>
         <table className="dcs-table">
-          <caption className="sr-only">Chỉ số các phiên theo tuần</caption>
+          <caption className="sr-only">Các phiên của em theo tuần</caption>
           <thead>
             <tr>
               <th scope="col">Tuần</th>
               <th scope="col">Số phiên</th>
-              <th scope="col">Trọn vẹn</th>
-              <th scope="col">Có xao nhãng</th>
-              <th scope="col">Tỷ lệ xao nhãng</th>
-              <th scope="col">Phút trung bình</th>
-              <th scope="col">Muốn cầm máy (TB)</th>
+              <th scope="col">Phiên trọn vẹn</th>
+              <th scope="col">Phiên có xao nhãng</th>
+              <th scope="col">Tỷ lệ phiên có xao nhãng</th>
+              <th scope="col">Phút trung bình mỗi phiên</th>
+              <th scope="col" className="dcs-wide">
+                Lần muốn cầm điện thoại mỗi phiên (trung bình)
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -277,20 +316,25 @@ function WeeklyTable({ weeks }: { weeks: GoldenWeek[] }) {
         </table>
       </div>
       {rated.length >= 2 && (
-        <LineChart
-          label={`Tỷ lệ xao nhãng theo tuần, từ ${num(rated[0].distractionRate!)}% (tuần ${rated[0].week}) đến ${num(rated[rated.length - 1].distractionRate!)}% (tuần ${rated[rated.length - 1].week})`}
-          min={0}
-          max={100}
-          ticks={[0, 25, 50, 75, 100]}
-          height={180}
-          format={(v) => `${num(v)}%`}
-          points={rated.map((w) => ({
-            key: `w${w.week}`,
-            x: `T${w.week}`,
-            value: w.distractionRate!,
-            detail: `Tuần ${w.week} · ${w.sessions} phiên`,
-          }))}
-        />
+        <>
+          <p className="pb-chart-title" aria-hidden="true">
+            Tỷ lệ phiên có xao nhãng qua từng tuần (%)
+          </p>
+          <LineChart
+            label={`Tỷ lệ phiên có xao nhãng theo tuần, từ ${num(rated[0].distractionRate!)}% (tuần ${rated[0].week}) đến ${num(rated[rated.length - 1].distractionRate!)}% (tuần ${rated[rated.length - 1].week})`}
+            min={0}
+            max={100}
+            ticks={[0, 25, 50, 75, 100]}
+            height={180}
+            format={(v) => `${num(v)}%`}
+            points={rated.map((w) => ({
+              key: `w${w.week}`,
+              x: `Tuần ${w.week}`,
+              value: w.distractionRate!,
+              detail: `Tuần ${w.week}, ${w.sessions} phiên`,
+            }))}
+          />
+        </>
       )}
     </>
   );
@@ -306,10 +350,17 @@ function UrgeCurve({ weeks }: { weeks: GoldenWeek[] }) {
   const ticks = ticksTo(Math.max(3, ...counted.map((w) => Math.ceil(w.avgPhoneUrges!))));
   return (
     <>
-      <h4 id={URGE_CURVE_ID}>Đường cong cơn thèm điện thoại theo tuần</h4>
+      <h4 id={URGE_CURVE_ID}>Số lần muốn cầm điện thoại, theo tuần</h4>
       <p className="pb-formula">
-        Mỗi điểm = tổng số vạch “Muốn cầm điện thoại” ở lề phiếu ÷ số phiên có đếm trong tuần đó. Tuần 1 bắt đầu từ ngày của phiên đầu tiên. Đây là số em tự đếm, không phải phép đo hay chẩn đoán.
+        Mỗi điểm là số vạch em gạch ở lề phiếu, tính trung bình mỗi phiên của tuần đó. Đây là số em tự đếm, không phải
+        phép đo hay chẩn đoán.
       </p>
+      <HowCalculated>
+        <p>
+          Mỗi điểm = tổng số vạch “Muốn cầm điện thoại” ở lề phiếu ÷ số phiên có đếm trong tuần đó. Tuần 1 bắt đầu từ ngày
+          của phiên đầu tiên.
+        </p>
+      </HowCalculated>
       {counted.length >= 2 ? (
         <LineChart
           label={`Số lần muốn cầm điện thoại trung bình mỗi phiên theo tuần, từ ${num(counted[0].avgPhoneUrges!)} (tuần ${counted[0].week}) đến ${num(counted[counted.length - 1].avgPhoneUrges!)} (tuần ${counted[counted.length - 1].week})`}
@@ -320,14 +371,14 @@ function UrgeCurve({ weeks }: { weeks: GoldenWeek[] }) {
           format={(v) => num(v)}
           points={counted.map((w) => ({
             key: `u${w.week}`,
-            x: `T${w.week}`,
+            x: `Tuần ${w.week}`,
             value: w.avgPhoneUrges!,
-            detail: `Tuần ${w.week} · ${w.urgeSessions} phiên có đếm`,
+            detail: `Tuần ${w.week}, ${w.urgeSessions} phiên có đếm`,
           }))}
         />
       ) : (
         <p className="muted">
-          Đã có số đếm của tuần {counted[0].week}. Đường cong hiện ra khi có thêm ít nhất một tuần nữa.
+          Đã có số đếm của tuần {counted[0].week}. Biểu đồ hiện ra khi có thêm ít nhất một tuần nữa.
         </p>
       )}
     </>
@@ -340,7 +391,8 @@ function ToolCompare({ days }: { days: ToolDay[] }) {
     <div className="pb-block">
       <h3>Đối chiếu nhật ký với công cụ quản lý thời gian màn hình</h3>
       <p className="pb-formula">
-        Chênh lệch = phút công cụ ghi nhận − phút em tự ghi trong nhật ký. Chênh lệch lớn cho thấy còn những lần dùng thiết bị chưa được ghi lại.
+        Chênh lệch là số phút công cụ ghi được trừ đi số phút em tự ghi trong nhật ký. Chênh lệch lớn nghĩa là còn những
+        lần dùng thiết bị em chưa ghi lại.
       </p>
       <div className="dcs-table-wrap" tabIndex={0}>
         <table className="dcs-table">

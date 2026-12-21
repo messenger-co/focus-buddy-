@@ -474,8 +474,13 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           >
             <span className="gf-step-no">{i < current ? <CheckCircle2 size={15} /> : i + 1}</span>
             <span>
+              {/* Phones show only the current step, so it says where it sits and what comes next. */}
+              <small className="gf-step-of">
+                Bước {i + 1} trên {STEPS.length}
+              </small>
               <strong>{s.vi}</strong>
               <small>{s.time}</small>
+              {i === current && STEPS[i + 1] && <small className="gf-step-next">Tiếp theo: {STEPS[i + 1].vi}</small>}
             </span>
           </li>
         );
@@ -844,8 +849,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                     <span className="gf-meta-type">{taskIdentity.tagVi}</span>
                     <span className={`gf-meta-source ${task.reviewed ? "approved" : "practice"}`}>
                       {task.reviewed
-                        ? "Nghiên cứu đã duyệt"
-                        : "Luyện tập bổ trợ, chờ duyệt"}
+                        ? "Bài của đề tài"
+                        : "Bài luyện thêm, nhóm chưa duyệt"}
                     </span>
                   </div>
 
@@ -871,10 +876,10 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   <details className="gf-why">
                     <summary>
                       <span>Vì sao gợi ý nhiệm vụ này?</span>
-                      <span className="gf-score-chip">
-                        Điểm quy tắc: {entry.score}
-                      </span>
                     </summary>
+                    <p className="gf-why-lead">
+                      App cộng điểm cho bài hợp với em hôm nay và trừ điểm cho bài kém hợp. Bài nhiều điểm nhất được gợi ý.
+                    </p>
                     <ul>
                       {level.reasons.map((r) => (
                         <li key={r.code}>
@@ -892,7 +897,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                       ))}
                     </ul>
                     <p className="gf-total">
-                      Tổng điểm theo quy tắc: <strong>{entry.score}</strong>
+                      Tổng điểm của bài này: <strong>{entry.score.toLocaleString("vi-VN")}</strong>
                       {flow.grade &&
                         `, ${`chỉ gồm nhiệm vụ cho lớp ${flow.grade}`}`}
                     </p>
@@ -1031,7 +1036,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   className={sourceFilter === "approved" ? "active" : ""}
                   onClick={() => setSourceFilter("approved")}
                 >
-                  {`Nghiên cứu đã duyệt (${approvedCount})`}
+                  {`Bài của đề tài (${approvedCount})`}
                 </button>
                 <button
                   type="button"
@@ -1040,7 +1045,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
                   className={sourceFilter === "practice" ? "active" : ""}
                   onClick={() => setSourceFilter("practice")}
                 >
-                  {`Luyện tập bổ trợ (${practiceCount})`}
+                  {`Bài luyện thêm (${practiceCount})`}
                 </button>
               </div>
             </div>
@@ -1076,7 +1081,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
               <div className="gf-task-group">
                 <h4 className="gf-group-label approved">
                   <ShieldCheck size={14} aria-hidden="true" />
-                  Bộ nhiệm vụ nghiên cứu đã duyệt
+                  Bài của đề tài, nhóm nghiên cứu đã duyệt
                 </h4>
                 <ul>
                   {approvedOthers.map((r) => (
@@ -1089,7 +1094,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             {practiceOthers.length > 0 && (
               <div className="gf-task-group">
                 <h4 className="gf-group-label practice">
-                  Kho bài luyện tập bổ trợ, chờ nhóm nghiên cứu duyệt
+                  Bài luyện thêm của ứng dụng, nhóm nghiên cứu chưa duyệt
                 </h4>
                 <ul>
                   {practiceOthers.map((r) => (
@@ -1499,7 +1504,7 @@ function Summary({
         </div>
         <dl className="gf-summary">
           <div className="measured">
-            <dt>Đo được: phút đồng hồ chạy</dt>
+            <dt>Số phút theo đồng hồ</dt>
             <dd>
               {m.focusedMinutes}/{m.plannedMinutes}
               {m.endedEarly ? " (dừng sớm)" : ""}
@@ -1509,7 +1514,7 @@ function Summary({
             </div>
           </div>
           <div className="measured">
-            <dt>Đo được: phút tạm dừng</dt>
+            <dt>Số phút tạm dừng</dt>
             <dd>{m.pausedMinutes}</dd>
           </div>
         </dl>
@@ -1524,27 +1529,27 @@ function Summary({
         </div>
         <dl className="gf-summary">
           <div>
-            <dt>Tự báo cáo: hoàn thành</dt>
+            <dt>Em ghi: hoàn thành chưa</dt>
             <dd>{COMPLETIONS[completion]}</dd>
           </div>
           <div>
-            <dt>Tự báo cáo: lần xao nhãng</dt>
+            <dt>Số lần xao nhãng em ghi</dt>
             <dd>{distractions}</dd>
           </div>
           <div>
-            <dt>Trong đó: muốn cầm điện thoại</dt>
+            <dt>Trong đó, lần muốn cầm điện thoại</dt>
             <dd>{phoneUrges}</dd>
           </div>
           {feltMinutes !== null && (
             <div>
-              <dt>Tự báo cáo: cảm thấy như</dt>
+              <dt>Em đoán đã bao nhiêu phút</dt>
               <dd>
                 {feltMinutes} phút <small className="muted">(đồng hồ ghi {m.focusedMinutes} phút)</small>
               </dd>
             </div>
           )}
           <div>
-            <dt>Tự báo cáo: mức tập trung</dt>
+            <dt>Điểm tập trung em tự chấm</dt>
             <dd>{focusRating}/5</dd>
             <div className="gf-meter self" aria-hidden="true">
               <span style={{ width: `${ratingPct}%` }} />
@@ -1552,7 +1557,7 @@ function Summary({
           </div>
           {family && (
             <div>
-              <dt>Phiên gia đình (bố mẹ tự báo cáo)</dt>
+              <dt>Phiên cùng gia đình (bố mẹ tự ghi)</dt>
               <dd>{family === "both-done" ? "Được tính: cả hai cùng xong" : "Chưa được tính"}</dd>
             </div>
           )}
@@ -1669,19 +1674,19 @@ function Evaluate({
           <dl className="gf-summary">
             {ev.feltMinutes !== null && (
               <div>
-                <dt>Tự báo cáo: em cảm thấy</dt>
+                <dt>Em đoán đã bao nhiêu phút</dt>
                 <dd>{ev.feltMinutes} phút</dd>
               </div>
             )}
             <div className="measured">
-              <dt>Đo được: phút đồng hồ chạy</dt>
+              <dt>Số phút theo đồng hồ</dt>
               <dd>
                 {m.focusedMinutes}/{m.plannedMinutes}
                 {m.endedEarly ? " (dừng sớm)" : ""}
               </dd>
             </div>
             <div className="measured">
-              <dt>Đo được: phút tạm dừng</dt>
+              <dt>Số phút tạm dừng</dt>
               <dd>{m.pausedMinutes}</dd>
             </div>
           </dl>

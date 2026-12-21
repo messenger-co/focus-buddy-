@@ -60,14 +60,14 @@ describe("the 5-step session on the countdown page", () => {
     renderHub();
     expect(screen.getByRole("link", { name: "Bắt đầu phiên 5 bước" }).getAttribute("href")).toBe("/tap-trung-vang/nhiem-vu");
     expect(tile("Đếm cơn thèm")).toContain("Chưa có phiên nào nhập số vạch.");
-    expect(tile("Buddy rút lui")).toContain("Tuần 1 bắt đầu từ phiên 5 bước đầu tiên.");
+    expect(tile("Buddy rút lui")).toContain("Lịch tính từ ngày em làm phiên đầu tiên.");
     expect(tile("Giấu đồng hồ")).toContain("Chưa có lần đoán nào.");
     expect(tile("Con canh giờ cho bố mẹ")).toContain("mã 4 số");
     expect(tile("Giấy và màn hình")).toContain("Hôm nay: 0 phút trên giấy, 0 phút trên màn hình.");
     expect(tile("Nộp bằng mã QR")).toContain("Phiếu IVd");
     expect(screen.getByRole("link", { name: "Mở mã QR của em" }).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
     expect(screen.getByRole("link", { name: "Trang quét của thầy cô" }).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
-    expect(screen.queryByRole("link", { name: "Xem đường cong của em" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Xem biểu đồ theo tuần của em" })).toBeNull();
   });
 
   it("fills each part from the student's own sessions", () => {
@@ -79,10 +79,14 @@ describe("the 5-step session on the countdown page", () => {
     // A countdown session with a paper mission is paper time; a free timer is not.
     renderHub([session("mission:doc-tom-tat", 60, 20), session("free-timer", 200, 20)]);
 
-    expect(tile("Đếm cơn thèm")).toContain("Tuần 1: 1,5 vạch mỗi phiên. Tuần 2: 0.");
-    expect(screen.getByRole("link", { name: "Xem đường cong của em" }).getAttribute("href")).toBe("/hanh-trinh#duong-cong-con-them");
+    expect(tile("Đếm cơn thèm")).toContain(
+      "Tuần đầu: trung bình 1,5 lần muốn cầm điện thoại mỗi phiên. Tuần thứ 2: 0 lần.",
+    );
+    expect(screen.getByRole("link", { name: "Xem biểu đồ theo tuần của em" }).getAttribute("href")).toBe("/hanh-trinh#duong-cong-con-them");
     // Week 3 since 1 December: the preparation reminder is off, the clock goes from week 5.
-    expect(tile("Buddy rút lui")).toContain("Tuần 3: app còn hỗ trợ 2 trong 3 phần. Từ tuần 5: tắt “App canh giờ”.");
+    expect(tile("Buddy rút lui")).toContain(
+      "Em đang ở tuần thứ 3. App còn giúp: App canh giờ, App gợi ý bài. Từ tuần thứ 5, “App canh giờ” sẽ tắt.",
+    );
     expect(tile("Giấu đồng hồ")).toContain("Lần gần nhất: em đoán 15 phút, đồng hồ đo 20 phút.");
     expect(tile("Giấy và màn hình")).toContain("Hôm nay: 20 phút trên giấy, 0 phút trên màn hình.");
     expect(tile("Nộp bằng mã QR")).toContain("Mã QR của em đã sẵn sàng.");

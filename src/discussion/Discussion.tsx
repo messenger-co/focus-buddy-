@@ -606,9 +606,10 @@ export default function Discussion({
         ? "Đang kết nối…"
         : "Chế độ ngoại tuyến";
 
+  // Students see what checks their messages in plain words; the model name stays in the tooltip.
   const automodLabel = moderationStatus.groqConfigured
-    ? `Groq AI · ${moderationStatus.model}`
-    : "Kiểm duyệt tự động · Sẵn sàng khóa Groq riêng";
+    ? "Tin nhắn được AI kiểm duyệt"
+    : "Tin nhắn được bộ lọc của app kiểm duyệt";
 
   return (
     <div className="discussion-page dc-page">
@@ -1208,7 +1209,7 @@ export default function Discussion({
             </div>
 
             <div className="dc-composer-foot">
-              <span>
+              <span title={moderationStatus.groqConfigured ? `Groq AI, mô hình ${moderationStatus.model}` : undefined}>
                 <ShieldCheck size={13} aria-hidden="true" /> {automodLabel}
               </span>
               <span>

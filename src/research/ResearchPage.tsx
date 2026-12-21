@@ -46,6 +46,8 @@ export default function ResearchPage() {
   const [notice, setNotice] = useState("");
   const date = (iso: string) => new Date(iso).toLocaleString(locale);
   const stamp = new Date().toISOString().slice(0, 10);
+  /** A saved day ("2026-12-21") as students write it: 21/12/2026. */
+  const day = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
 
   return (
     <div className="research-page">
@@ -139,11 +141,11 @@ export default function ResearchPage() {
       <section className="card research-section" id="bo-chi-so">
         <div className="section-heading">
           <div>
-            <h2>Bộ chỉ số Popcorn Brain <span className="heading-meta">Giai đoạn 1</span></h2>
+            <h2>Bộ chỉ số Popcorn Brain <span className="heading-meta">Làm lúc bắt đầu</span></h2>
           </div>
         </div>
         <p className="muted">
-          Chấm trung thực mỗi tiêu chí từ 1 đến 5 sao. Lần lưu đầu tiên là mốc ban đầu (baseline) để so sánh về sau.
+          Chấm trung thực mỗi tiêu chí từ 1 đến 5 sao. Lần lưu đầu tiên là mốc ban đầu, để sau này em so sánh.
         </p>
         <IndexCard />
         {data.assessments.length > 0 && (
@@ -163,7 +165,7 @@ export default function ResearchPage() {
                 {data.assessments.map((a, i) => (
                   <tr key={a.id}>
                     <td>
-                      {a.date}
+                      {day(a.date)}
                       {i === 0 && <span className="research-tag">Ban đầu</span>}
                     </td>
                     {CRITERIA.map((c) => (
@@ -180,13 +182,13 @@ export default function ResearchPage() {
 
       {data.consent.granted && (
         <section className="card research-section" id="nhat-ky">
-          <h2>Nhật ký Dấu chân số 7 ngày <span className="heading-meta">Giai đoạn 1</span></h2>
+          <h2>Nhật ký Dấu chân số 7 ngày <span className="heading-meta">Làm lúc bắt đầu</span></h2>
           <Journal7 />
         </section>
       )}
 
       <section className="card research-section">
-        <h2>Các phiên 20 phút tập trung vàng <span className="heading-meta">Giai đoạn 3–4</span></h2>
+        <h2>Các phiên 20 phút tập trung vàng <span className="heading-meta">Trong 7 tuần</span></h2>
         {data.golden.length ? (
           <div className="dcs-table-wrap" tabIndex={0}>
             <table className="dcs-table">
@@ -195,18 +197,18 @@ export default function ResearchPage() {
                 <tr>
                   <th scope="col">Ngày</th>
                   <th scope="col">Nhiệm vụ</th>
-                  <th scope="col">Đo được: phút chạy đồng hồ</th>
-                  <th scope="col">Tự báo cáo: cảm thấy (phút)</th>
-                  <th scope="col">Tự báo cáo: hoàn thành</th>
-                  <th scope="col">Tự báo cáo: lần xao nhãng</th>
-                  <th scope="col">Trong đó: muốn cầm điện thoại</th>
-                  <th scope="col">Tự đánh giá tập trung</th>
+                  <th scope="col">Số phút theo đồng hồ</th>
+                  <th scope="col">Em đoán đã bao nhiêu phút</th>
+                  <th scope="col">Em ghi: hoàn thành chưa</th>
+                  <th scope="col">Số lần xao nhãng em ghi</th>
+                  <th scope="col">Trong đó, lần muốn cầm điện thoại</th>
+                  <th scope="col">Điểm tập trung em tự chấm</th>
                 </tr>
               </thead>
               <tbody>
                 {data.golden.map((g) => (
                   <tr key={g.id}>
-                    <td>{g.date}</td>
+                    <td>{day(g.date)}</td>
                     <td>{taskTitle(g.taskId)}</td>
                     <td>{g.focusedMinutes}{g.endedEarly ? " (dừng sớm)" : ""}</td>
                     <td>{g.feltMinutes ?? "—"}</td>
@@ -230,7 +232,7 @@ export default function ResearchPage() {
       {data.consent.granted && <ActivitySummary data={data} />}
 
       <section className="card research-section">
-        <h2>Tiến bộ của em <span className="heading-meta">Giai đoạn 5</span></h2>
+        <h2>Tiến bộ của em</h2>
         <p className="muted">
           Biểu đồ Bộ chỉ số, nhật ký và các phiên 20 phút, kèm cách tính và bước tiếp theo gợi ý từ chính số liệu của em, nằm ở trang Tiến trình.
         </p>

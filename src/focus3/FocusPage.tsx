@@ -92,6 +92,11 @@ const formatDay = (d: string) =>
     month: "2-digit",
     timeZone: "UTC",
   }).format(new Date(d + "T12:00:00Z"));
+/** Day labels under the 7-day chart: "T2" … "CN", so each column reads as a day of the week. */
+const WEEKDAY_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+const WEEKDAY_NAME = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+const weekdayShort = (d: string) => WEEKDAY_SHORT[new Date(d + "T12:00:00Z").getUTCDay()];
+const weekdayName = (d: string) => WEEKDAY_NAME[new Date(d + "T12:00:00Z").getUTCDay()];
 function NumberField({
   name,
   value,
@@ -1043,32 +1048,40 @@ export default function FocusPage({
                   )}
                   <span>
                     {stats.trend === "up"
-                      ? `+${stats.delta} phút`
+                      ? `Hơn tuần trước ${stats.delta} phút`
                       : stats.trend === "down"
-                        ? `−${Math.abs(stats.delta)} phút`
-                        : "Ổn định"}
+                        ? `Ít hơn tuần trước ${Math.abs(stats.delta)} phút`
+                        : "Bằng tuần trước"}
                   </span>
                 </span>
               </div>
               <p>
-                {stats.total} phút trong tuần · {stats.streak} ngày học liên
-                tiếp
+                {stats.total} phút trong 7 ngày qua · {stats.streak} ngày học
+                liên tiếp
               </p>
-              <div className="f3-bars" aria-label="Số phút học theo ngày">
-                {stats.days.map((d) => (
+              <p className="f3-bars-cap" id="f3-bars-cap">
+                Số phút học mỗi ngày
+              </p>
+              <div className="f3-bars" role="group" aria-labelledby="f3-bars-cap">
+                {stats.days.map((d, i) => (
                   <div
                     key={d.day}
+                    className={i === stats.days.length - 1 ? "is-today" : undefined}
                     title={`${formatDay(d.day)} · ${d.minutes} phút`}
+                    aria-label={`${i === stats.days.length - 1 ? "Hôm nay" : weekdayName(d.day)} ${formatDay(d.day)}: ${d.minutes} phút`}
                   >
-                    <b>{d.minutes}</b>
+                    <b aria-hidden="true">{d.minutes}</b>
                     <i
+                      aria-hidden="true"
                       style={
                         {
                           "--bar": `${Math.min(100, (100 * d.minutes) / Math.max(settings.dayGoal, ...stats.days.map((x) => x.minutes)))}%`,
                         } as CSSProperties
                       }
                     />
-                    <small>{formatDay(d.day).slice(0, 2)}</small>
+                    <small aria-hidden="true">
+                      {i === stats.days.length - 1 ? "Nay" : weekdayShort(d.day)}
+                    </small>
                   </div>
                 ))}
               </div>

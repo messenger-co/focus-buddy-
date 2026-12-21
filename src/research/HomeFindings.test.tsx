@@ -13,7 +13,9 @@ describe("homepage findings", () => {
       </MemoryRouter>,
     );
     const section = within(screen.getByRole("region", { name: /Sau 7 tuần tác động/ }));
-    expect(section.getByText(/N = 1\.338 trước và N = 1\.332 sau tác động; 360 em/)).toBeTruthy();
+    expect(section.getByText(/1\.338 em trả lời trước và 1\.332 em trả lời sau tác động\. Trong đó, 360 em/)).toBeTruthy();
+    // No statistics notation on the homepage: the figures are said in words.
+    expect(section.queryByText(/N = |t = |p &lt;|p </)).toBeNull();
     expect(section.getByText("8,72")).toBeTruthy();
     expect(section.getByText("88,44%")).toBeTruthy();
     expect(section.getByText("3,86")).toBeTruthy();
@@ -30,9 +32,13 @@ describe("homepage findings", () => {
     expect(row(/biện pháp phòng tránh/)).toEqual(["29,7%", "48,8%"]);
     expect(row(/từ 2 giờ\/ngày trở lên/)).toEqual(["13,5%", "5,03%"]);
 
-    expect(section.getByText(/không phải dữ liệu thu từ website/)).toBeTruthy();
-    expect(section.getByText(/chưa có nhóm đối chứng/)).toBeTruthy();
-    expect(section.getByRole("link", { name: "Xem bảng số liệu và kiểm định" }).getAttribute("href")).toBe(
+    // The change is said per 100 students, rounded only where the report has decimals.
+    expect(section.getByText("Cứ 100 em thì thêm 28 em so với trước.")).toBeTruthy();
+    expect(section.getByText("Cứ 100 em thì bớt khoảng 8 em so với trước.")).toBeTruthy();
+
+    expect(section.getByText(/không phải từ website này/)).toBeTruthy();
+    expect(section.getByText(/chưa có\s+nhóm không tham gia để đối chiếu/)).toBeTruthy();
+    expect(section.getByRole("link", { name: "Xem bảng số liệu đầy đủ" }).getAttribute("href")).toBe(
       "/gioi-thieu-du-an#pj-findings",
     );
   });

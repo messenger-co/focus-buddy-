@@ -25,6 +25,9 @@ export const COMPLETIONS: Record<Completion, string> = {
   not: "Chưa hoàn thành",
 };
 
+/** A journal day ("2026-12-21") as students write it: 21/12/2026. */
+const shownDay = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+
 /**
  * Minutes a screen-time tool (Digital Wellbeing, Screen Time, Family Link,
  * Qustodio) showed for the day, so the journal can be checked against it.
@@ -154,7 +157,7 @@ export default function Journal7() {
       </div>
 
       <form className="dcs-form" onSubmit={submit}>
-        <h4>Thêm một lần sử dụng · {day}</h4>
+        <h4>Ghi một lần dùng thiết bị, ngày {shownDay(day)}</h4>
         <div className="dcs-grid">
           <label>
             Thiết bị / ứng dụng
@@ -208,7 +211,7 @@ export default function Journal7() {
       </form>
 
       <div className="dcs-day-rating">
-        <span>Tự đánh giá cả ngày ({day})</span>
+        <span>Tự đánh giá cả ngày {shownDay(day)} (1 thấp nhất, 5 cao nhất)</span>
         <div className="footprint-stars" role="group" aria-label="Tự đánh giá ngày từ 1 đến 5">
           {[1, 2, 3, 4, 5].map((n) => (
             <button

@@ -519,6 +519,32 @@ export default function ProjectPage() {
                 <Dumbbell before={REPORTED.before} after={REPORTED.after} scale />
               </div>
             </div>
+            {/* The report's notation, said in plain words for readers who are not statisticians. */}
+            <details className="pj-legend" data-reveal="">
+              <summary>Cách đọc các ký hiệu trong bảng</summary>
+              <dl>
+                <div>
+                  <dt>N, n</dt>
+                  <dd>Số học sinh được tính trong kết quả đó.</dd>
+                </div>
+                <div>
+                  <dt>M ± SD</dt>
+                  <dd>Điểm trung bình, kèm độ lệch chuẩn: điểm của các em chênh nhau nhiều hay ít quanh mức trung bình.</dd>
+                </div>
+                <div>
+                  <dt>t, χ²</dt>
+                  <dd>Kết quả của phép kiểm định thống kê, dùng để xem thay đổi có đủ lớn hay không.</dd>
+                </div>
+                <div>
+                  <dt>p &lt; 0,001</dt>
+                  <dd>Khác biệt này rất khó xảy ra do ngẫu nhiên. Điều đó chưa cho biết nguyên nhân của khác biệt.</dd>
+                </div>
+                <div>
+                  <dt>α (Cronbach)</dt>
+                  <dd>Độ tin cậy của thang đo, từ 0 đến 1; càng gần 1 thì các câu hỏi càng đo cùng một điều.</dd>
+                </div>
+              </dl>
+            </details>
             <div className="pj-tables">
               <div className="pj-table-block" data-reveal="">
                 {/* Titles sit outside the scrolling area so they wrap on a phone instead of being cut off. */}

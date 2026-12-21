@@ -11,11 +11,13 @@ import { vietnamDay, type FocusSession } from "../state";
 import { readFlow } from "./flow";
 import { paperScreenMinutes, useScreenTime } from "./PaperScreen";
 import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./prefix";
-import { SUPPORT_IDS, SUPPORTS, supportsToday } from "./supports";
+import { SUPPORTS, supportsToday } from "./supports";
 import "./hub.css";
 
 const offFrom = (id: (typeof SUPPORTS)[number]["id"]) => SUPPORTS.find((s) => s.id === id)!.offFrom;
 const one = (n: number) => decimal(n, Number.isInteger(n) ? 0 : 1);
+/** Weeks count from the student's first session: "Tuần đầu", then "Tuần thứ 2", … */
+const weekName = (week: number) => (week === 1 ? "Tuần đầu" : `Tuần thứ ${week}`);
 
 function Tile({
   icon,
@@ -61,7 +63,7 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
     flow.supportOverrides,
     today,
   );
-  const supportsOn = SUPPORT_IDS.filter((id) => supports[id]).length;
+  const supportsOn = SUPPORTS.filter((s) => supports[s.id]).map((s) => s.vi);
   const nextOff = SUPPORTS.find((s) => s.offFrom > week);
 
   const urgeWeeks = useMemo(
@@ -100,32 +102,32 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
               "Chưa có phiên nào nhập số vạch."
             ) : firstUrge === lastUrge ? (
               <>
-                Tuần {firstUrge.week}: <strong>{one(firstUrge.avgPhoneUrges!)}</strong> vạch mỗi phiên.
+                {weekName(firstUrge.week)}: trung bình <strong>{one(firstUrge.avgPhoneUrges!)}</strong> lần muốn cầm
+                điện thoại mỗi phiên.
               </>
             ) : (
               <>
-                Tuần {firstUrge.week}: <strong>{one(firstUrge.avgPhoneUrges!)}</strong> vạch mỗi phiên. Tuần{" "}
-                {lastUrge.week}: <strong>{one(lastUrge.avgPhoneUrges!)}</strong>.
+                {weekName(firstUrge.week)}: trung bình <strong>{one(firstUrge.avgPhoneUrges!)}</strong> lần muốn cầm
+                điện thoại mỗi phiên. {weekName(lastUrge.week)}: <strong>{one(lastUrge.avgPhoneUrges!)}</strong> lần.
               </>
             )
           }
         >
-          {firstUrge && <Link to={`/hanh-trinh#${URGE_CURVE_ID}`}>Xem đường cong của em</Link>}
+          {firstUrge && <Link to={`/hanh-trinh#${URGE_CURVE_ID}`}>Xem biểu đồ theo tuần của em</Link>}
         </Tile>
 
         <Tile
           icon={<Sprout size={17} />}
           title="Buddy rút lui"
-          what={`Mỗi tuần app làm bớt một việc: Buddy thôi nhắc chuẩn bị từ tuần ${offFrom("reminder")}, em tự canh giờ từ tuần ${offFrom("clock")}, em tự chọn bài từ tuần ${offFrom("suggestion")}.`}
+          what={`App bớt dần việc giúp em: Buddy thôi nhắc chuẩn bị từ tuần thứ ${offFrom("reminder")}, em tự canh giờ từ tuần thứ ${offFrom("clock")}, em tự chọn bài từ tuần thứ ${offFrom("suggestion")}.`}
           now={
             !since ? (
-              "Tuần 1 bắt đầu từ phiên 5 bước đầu tiên. Hiện app hỗ trợ đủ 3 phần."
+              "Lịch tính từ ngày em làm phiên đầu tiên. Lúc đầu app giúp đủ cả 3 việc."
             ) : (
               <>
-                Tuần {week}: app còn hỗ trợ <strong>{supportsOn}</strong> trong 3 phần.
-                {nextOff
-                  ? ` Từ tuần ${nextOff.offFrom}: tắt “${nextOff.vi}”.`
-                  : " Em đã tự làm 20 phút mà không cần app dẫn."}
+                Em đang ở tuần thứ {week}.{" "}
+                {supportsOn.length ? `App còn giúp: ${supportsOn.join(", ")}.` : "App không dẫn nữa, chỉ ghi lại."}
+                {nextOff && ` Từ tuần thứ ${nextOff.offFrom}, “${nextOff.vi}” sẽ tắt.`}
               </>
             )
           }

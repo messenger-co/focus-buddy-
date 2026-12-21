@@ -136,7 +136,10 @@ describe("letter to the student's own self", () => {
     expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBeTruthy();
     expect(screen.queryByText(/Em mong đọc hết một cuốn sách/)).toBeNull();
     expect(screen.getByText(/còn 49 ngày/)).toBeTruthy();
-    expect(screen.getByText("Đã qua 0 trên 49 ngày. Có 0 ngày em làm phiên 20 phút tập trung vàng.")).toBeTruthy();
+    expect(
+      screen.getByText("Đã qua 0 trên 49 ngày. Từ hôm viết thư, em chưa làm phiên 20 phút tập trung vàng nào."),
+    ).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Chặng đường đến ngày mở thư" }).getAttribute("aria-valuenow")).toBe("0");
     expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Mở sớm" }));

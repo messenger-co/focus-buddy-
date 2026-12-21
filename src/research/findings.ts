@@ -32,4 +32,5 @@ export const REPORTED_SHARES = [
 ] as const;
 
 /** Where the shares come from, as shown next to them. */
-export const REPORTED_SAMPLE = "Khảo sát của nhóm ở 3 trường THCS: N = 1.338 trước và N = 1.332 sau 7 tuần tác động.";
+export const REPORTED_SAMPLE =
+  "Khảo sát của nhóm ở 3 trường THCS: 1.338 học sinh trả lời trước và 1.332 học sinh trả lời sau 7 tuần.";

@@ -161,7 +161,7 @@ describe("Golden 20-minute focus", () => {
     writeResearch(grantConsent(emptyResearch()));
     localStorage.setItem(FLOW_KEY, JSON.stringify({ ...newFlow(), since: "2026-10-15" }));
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
-    expect(screen.getByText("Tuần 7")).toBeTruthy();
+    expect(screen.getByText("Tuần thứ 7")).toBeTruthy();
     expect(screen.getByText("Em tự làm, app chỉ ghi lại")).toBeTruthy();
     // No suggestion and no AI coach until the student asks for them.
     expect(screen.getByText("Tuần này em tự chọn bài.")).toBeTruthy();
@@ -210,7 +210,7 @@ describe("Golden 20-minute focus", () => {
     expect(readFlow().supportOverrides).toEqual({ suggestion: true });
     expect(screen.getByRole("button", { name: "Chọn nhiệm vụ này" })).toBeTruthy();
     expect(screen.getByText("Gợi ý theo quy tắc")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Về lại lịch tuần 7" }));
+    fireEvent.click(screen.getByRole("button", { name: "Về lại lịch của tuần này" }));
     expect(readFlow().supportOverrides).toEqual({});
     // Asking to see the suggestion once shows it for this session only.
     fireEvent.click(screen.getByRole("button", { name: "Xem gợi ý của app" }));
@@ -259,8 +259,8 @@ describe("Golden 20-minute focus", () => {
     // Intuitive grade buttons and separated source tabs
     fireEvent.click(screen.getByRole("button", { name: "Lớp 7" }));
     expect(screen.getByRole("button", { name: "Lớp 7" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("tab", { name: /Nghiên cứu đã duyệt/ })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Luyện tập bổ trợ/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Bài của đề tài/ })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Bài luyện thêm/ })).toBeTruthy();
 
     // Original poster preserved uncropped in modal
     fireEvent.click(screen.getByRole("button", { name: /Xem áp phích gốc/ }));

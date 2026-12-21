@@ -100,7 +100,7 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
           <div className="gh-hero-foot">
             <p className="gh-bot">
               <Bot size={15} aria-hidden="true" />
-              Bật Không làm phiền trước khi bắt đầu. Cứu trợ tập trung gợi ý nhiệm vụ theo quy tắc minh bạch và AI tùy chọn.
+              Bật Không làm phiền trước khi bắt đầu. Chatbot “Cứu trợ tập trung” gợi ý bài và nói rõ vì sao chọn bài đó; AI chỉ dùng khi em yêu cầu.
             </p>
             <button type="button" className="gh-poster-chip" onClick={() => setPosterOpen(true)}>
               <ImageIcon size={13} aria-hidden="true" />

@@ -951,6 +951,47 @@
   background: currentColor;
 }
 
+/* "Cách đọc các ký hiệu": the report's statistics notation in plain words. */
+.pj-legend {
+  max-width: 76ch;
+  margin: 0 0 28px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.pj-legend summary {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.pj-legend dl {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.pj-legend dl > div {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr;
+  gap: 4px 14px;
+}
+.pj-legend dt {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.pj-legend dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--subtext);
+}
+@media (max-width: 480px) {
+  .pj-legend dl > div {
+    grid-template-columns: 1fr;
+  }
+}
 .pj-tables {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);

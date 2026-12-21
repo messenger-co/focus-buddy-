@@ -248,8 +248,14 @@
   border-bottom: 1px solid var(--line);
 }
 .dcs-table th {
+  /* Wide enough that a header in words wraps to a few lines, not one letter per line;
+     the wrapper scrolls sideways on a phone. */
+  min-width: 84px;
   background: var(--study-pale);
   font-size: 12px;
+}
+.dcs-table th.dcs-wide {
+  min-width: 150px;
 }
 .dcs-table tr:last-child td {
   border-bottom: 0;
@@ -330,6 +336,35 @@
   margin: 0;
   font-size: 13px;
   color: var(--subtext);
+}
+/* "Cách tính": the formula behind a figure, folded under it. */
+.pb-how summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--study-accent-text, var(--text));
+}
+.pb-how-body {
+  font-size: 13px;
+  color: var(--subtext);
+}
+.pb-how-body p,
+.pb-how-body ul {
+  margin: 4px 0 0;
+}
+.pb-how-body ul {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+}
+.pb-chart-title {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
 }
 /*
  * Stat tiles as a ruled strip, not cards. Every tile draws its left and top

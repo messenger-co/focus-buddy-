@@ -12,6 +12,13 @@ import { REPORTED_SHARES } from "./findings";
  */
 const fmt = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
 const change = (before: number, after: number) => Math.round((after - before) * 100) / 100;
+/** A change in percentage points, said as students out of every 100. */
+function perHundred(diff: number) {
+  const size = Math.abs(diff);
+  const whole = Math.round(size);
+  const about = size !== whole ? "khoảng " : "";
+  return `Cứ 100 em thì ${diff > 0 ? "thêm" : "bớt"} ${about}${whole} em so với trước.`;
+}
 
 type Round = "before" | "after";
 const ROUND_LABEL: Record<Round, string> = { before: "Trước tác động", after: "Sau 7 tuần" };
@@ -26,7 +33,7 @@ export default function HomeFindings() {
       <header className="hf-head">
         <h2 id="hf-title">Sau 7 tuần tác động, theo báo cáo của nhóm</h2>
         <p>
-          Khảo sát học sinh ở 3 trường THCS, tháng 9 đến tháng 11 năm 2026: N = 1.338 trước và N = 1.332 sau tác động; 360 em được theo dõi chuyên sâu.
+          Khảo sát học sinh ở 3 trường THCS, từ tháng 9 đến tháng 11 năm 2026: 1.338 em trả lời trước và 1.332 em trả lời sau tác động. Trong đó, 360 em được theo dõi kỹ hơn.
         </p>
       </header>
 
@@ -38,30 +45,30 @@ export default function HomeFindings() {
             <ArrowRight size={18} aria-label="lên" />
             <strong>8,72</strong>
           </dd>
-          <dd className="hf-meta">t = 80,2; p &lt; 0,001</dd>
+          <dd className="hf-meta">Điểm trung bình trước và sau. Mức tăng này rất khó xảy ra do ngẫu nhiên.</dd>
         </div>
         <div>
           <dt>Đạt từ 7 điểm trở lên sau tác động</dt>
           <dd>
             <strong>88,44%</strong>
           </dd>
-          <dd className="hf-meta">N = 1.332</dd>
+          <dd className="hf-meta">Trong 1.332 em làm bài sau 7 tuần.</dd>
         </div>
         <div>
-          <dt>Bộ chỉ số Popcorn Brain (thang 5)</dt>
+          <dt>Bộ chỉ số Popcorn Brain (5 tiêu chí, thang 5)</dt>
           <dd>
             <span className="hf-from">2,63</span>
             <ArrowRight size={18} aria-label="lên" />
             <strong>3,86</strong>
           </dd>
-          <dd className="hf-meta">n = 360; t = 42,8</dd>
+          <dd className="hf-meta">Trung bình của 360 em được theo dõi kỹ. Càng cao càng tốt.</dd>
         </div>
         <div>
           <dt>Lúc đầu chưa hiểu rõ Popcorn Brain</dt>
           <dd>
             <strong>70,9%</strong>
           </dd>
-          <dd className="hf-meta">N = 1.338</dd>
+          <dd className="hf-meta">Trong 1.338 em trả lời lúc đầu.</dd>
         </div>
       </dl>
 
@@ -83,6 +90,10 @@ export default function HomeFindings() {
             ))}
           </span>
         </figcaption>
+        <p className="hf-hint" aria-hidden="true">
+          <i className={`hf-hint-tick ${other}`} />
+          Vạch nhỏ là mức {other === "before" ? "trước tác động" : "sau 7 tuần"}.
+        </p>
         <table className="hf-sr" aria-labelledby="hf-chart-title">
           <thead>
             <tr>
@@ -115,11 +126,8 @@ export default function HomeFindings() {
                   <span key={round} className="hf-value">
                     {fmt(bar[round])}%
                   </span>
-                  <span className="hf-change">
-                    {diff > 0 ? "+" : "−"}
-                    {fmt(Math.abs(diff))} điểm %
-                  </span>
                 </span>
+                <span className="hf-change">{perHundred(diff)}</span>
               </div>
             );
           })}
@@ -127,9 +135,10 @@ export default function HomeFindings() {
       </figure>
 
       <p className="hf-note">
-        Số liệu lấy từ báo cáo của nhóm, không phải dữ liệu thu từ website. Thiết kế một nhóm trước – sau, chưa có nhóm đối chứng, nên thay đổi không thể quy riêng cho một giải pháp hay cho ứng dụng.{" "}
+        Số liệu lấy từ báo cáo của nhóm, không phải từ website này. Nhóm so sánh học sinh trước và sau 7 tuần, chưa có
+        nhóm không tham gia để đối chiếu, nên chưa thể nói thay đổi là nhờ riêng một giải pháp hay nhờ ứng dụng.{" "}
         <Link className="inline-link" to="/gioi-thieu-du-an#pj-findings">
-          Xem bảng số liệu và kiểm định
+          Xem bảng số liệu đầy đủ
         </Link>
       </p>
     </section>

@@ -162,6 +162,27 @@
   color: var(--text);
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
 }
+/* The tick explained in words, for the round that is not shown. */
+.hf-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 6px;
+  font-size: 13px;
+  color: var(--subtext);
+}
+.hf-hint-tick {
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+}
+.hf-hint-tick.before {
+  background: var(--hf-before);
+}
+.hf-hint-tick.after {
+  background: var(--hf-after);
+}
 .hf-row {
   display: grid;
   grid-template-columns: 36% 1fr;
@@ -169,6 +190,10 @@
   gap: 6px 20px;
   padding: 14px 0;
   transition: opacity 220ms ease;
+}
+/* The change sits under the bar, as a sentence. */
+.hf-row .hf-label {
+  grid-row: span 2;
 }
 .hf-row + .hf-row {
   border-top: 1px solid var(--line);
@@ -181,7 +206,7 @@
 }
 .hf-bar {
   display: grid;
-  grid-template-columns: 1fr 60px 112px;
+  grid-template-columns: 1fr 60px;
   align-items: center;
   gap: 12px;
 }
@@ -235,25 +260,19 @@
 }
 .hf-change {
   justify-self: start;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
   color: #1d6a42;
-  background: color-mix(in srgb, #2f8a57 14%, transparent);
   transition:
     opacity 260ms ease,
     transform 260ms var(--ease-out-quint, ease-out);
 }
 .app[data-palette="dark"] .hf-change {
   color: #8ad9aa;
-  background: color-mix(in srgb, #3fae6e 22%, transparent);
 }
 .hf-viz[data-round="before"] .hf-change {
-  opacity: 0;
-  transform: translateX(-6px);
+  opacity: 0.7;
 }
 /* Pointing at one row brings it forward, the way the page asks the eye to settle. */
 @media (hover: hover) {
@@ -448,8 +467,11 @@ html:is([data-motion="off"], [data-motion="minimal"]) .hf-value {
   .hf-row {
     grid-template-columns: 1fr;
   }
+  .hf-row .hf-label {
+    grid-row: auto;
+  }
   .hf-bar {
-    grid-template-columns: 1fr 52px 104px;
+    grid-template-columns: 1fr 52px;
     gap: 10px;
   }
   .app .rh-cards {

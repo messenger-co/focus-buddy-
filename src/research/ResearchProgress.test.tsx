@@ -67,11 +67,15 @@ describe("research progress charts", () => {
       });
     show(data);
     expect(screen.getByText("50%")).toBeTruthy();
-    expect(screen.getByText("Đo được: phút làm việc trung bình")).toBeTruthy();
-    expect(screen.getByText("Tự báo cáo: xao nhãng trung bình")).toBeTruthy();
+    expect(screen.getByText("Số phút trung bình mỗi phiên")).toBeTruthy();
+    expect(screen.getByText("Theo đồng hồ của app")).toBeTruthy();
+    expect(screen.getByText("Số lần xao nhãng trung bình mỗi phiên")).toBeTruthy();
+    expect(screen.getByText("Theo số em tự ghi")).toBeTruthy();
+    // The formulas stay on the page, folded under "Cách tính".
+    expect(screen.getByText("Số phút trung bình = tổng phút đồng hồ chạy ÷ số phiên.")).toBeTruthy();
     expect(screen.getByRole("img", { name: /Số lần xao nhãng qua 2 phiên, từ 3 đến 1/ })).toBeTruthy();
     // Sessions saved before the tally existed draw no urge curve.
-    expect(screen.queryByRole("heading", { name: "Đường cong cơn thèm điện thoại theo tuần" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Số lần muốn cầm điện thoại, theo tuần" })).toBeNull();
   });
 
   it("draws the phone-urge curve week by week from the tally", () => {
@@ -95,8 +99,8 @@ describe("research progress charts", () => {
         feedbackSource: "rules",
       });
     show(data);
-    expect(screen.getByRole("heading", { name: "Đường cong cơn thèm điện thoại theo tuần" })).toBeTruthy();
-    expect(screen.getByText("Tự báo cáo: muốn cầm điện thoại trung bình")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Số lần muốn cầm điện thoại, theo tuần" })).toBeTruthy();
+    expect(screen.getByText("Số lần muốn cầm điện thoại trung bình mỗi phiên")).toBeTruthy();
     expect(
       screen.getByRole("img", { name: /muốn cầm điện thoại trung bình mỗi phiên theo tuần, từ 4 \(tuần 1\) đến 2 \(tuần 2\)/ }),
     ).toBeTruthy();

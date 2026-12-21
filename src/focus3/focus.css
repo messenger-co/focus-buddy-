@@ -919,12 +919,22 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+/* A column per day on one baseline, so an empty day reads as "no minutes", not as an empty box. */
+.f3-bars-cap {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--subtext);
+}
 .f3-bars i {
   position: relative;
   display: block;
   height: 46px;
-  background: var(--face-light);
-  border-radius: 6px;
+  border-bottom: 2px solid var(--face-light);
+}
+.f3-bars .is-today small {
+  font-weight: 700;
+  color: var(--text);
 }
 .f3-bars i:after {
   content: "";
