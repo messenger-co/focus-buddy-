@@ -7,6 +7,7 @@ import {
   encodeSummary,
   MAX_SUMMARY_CHARS,
   summarize,
+  summaryLink,
   type Answers,
   type StudentSummary,
 } from "./classSummary";
@@ -56,7 +57,10 @@ export function describeSummary(s: StudentSummary): [string, string][] {
 export default function SummaryQR({ data }: { data: ResearchData }) {
   const [shown, setShown] = useState(false);
   const summary = useMemo(() => summarize(data), [data]);
-  const text = summary ? encodeSummary(summary) : "";
+  // The code holds a link to the teacher page, so any camera app opens the results.
+  const text = summary
+    ? summaryLink(encodeSummary(summary), window.location.origin + window.location.pathname)
+    : "";
 
   return (
     <div className="research-qr" id={SUMMARY_QR_ID} role="group" aria-labelledby="research-qr-title">
@@ -74,7 +78,7 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
       ) : !shown ? (
         <>
           <p className="muted">
-            Cuối đợt, em có thể cho thầy cô quét mã QR thay vì gửi tệp. Mã chỉ chứa mã tham gia và các con số tổng hợp, không có tên hay ghi chú. Máy thầy cô cộng vào số liệu của lớp ngay tại chỗ, không cần mạng.
+            Cuối đợt, em có thể cho thầy cô quét mã QR thay vì gửi tệp. Thầy cô quét bằng camera điện thoại hoặc Zalo là thấy kết quả của em bằng lời, và kết quả được cộng vào số liệu cả lớp trên máy thầy cô. Mã chỉ chứa mã tham gia và các con số tổng hợp, không có tên hay ghi chú.
           </p>
           <button type="button" className="button secondary" onClick={() => setShown(true)}>
             <QrIcon size={15} aria-hidden="true" /> Hiện mã QR cho thầy cô
@@ -86,8 +90,8 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
             <QrCode text={text} label={`Mã QR tóm tắt ẩn danh của ${summary.participant}`} />
           </div>
           <p className="muted research-qr-tip">
-            Tăng độ sáng màn hình và giữ máy yên khi thầy cô quét. Thầy cô dùng trang{" "}
-            <Link to={CLASS_SCAN_PATH}>Gộp mã QR của lớp</Link> trên máy của thầy cô.
+            Tăng độ sáng màn hình và giữ máy yên. Thầy cô quét bằng camera điện thoại hoặc Zalo; trang{" "}
+            <Link to={CLASS_SCAN_PATH}>Gộp mã QR của lớp</Link> sẽ mở ra (lần mở đầu tiên cần mạng).
           </p>
           <details className="research-qr-contents">
             <summary>Mã này chứa gì?</summary>

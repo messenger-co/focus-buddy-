@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Download, ScanLine, Trash2 } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
 import { downloadText } from "../foundation/download";
@@ -11,9 +11,12 @@ import {
   readClass,
   removeScan,
   saveClass,
+  SUMMARY_PARAM,
   type ClassTotals,
   type ScannedStudent,
+  type StudentSummary,
 } from "./classSummary";
+import { plainSummary } from "./plainSummary";
 import { SURVEY_ANSWERS, SURVEY_ITEMS } from "./store";
 import "./research.css";
 import "./classScan.css";
@@ -32,6 +35,8 @@ export default function ClassScanPage() {
   const listRef = useRef(list);
   const [status, setStatus] = useState<Status | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  // The student whose code was read last, shown in plain sentences under the status.
+  const [latest, setLatest] = useState<StudentSummary | null>(null);
   const totals = useMemo(() => classTotals(list), [list]);
 
   const commit = useCallback((next: ScannedStudent[]) => {
@@ -48,6 +53,7 @@ export default function ClassScanPage() {
         return;
       }
       const { participant } = result;
+      setLatest(result.list.find((s) => s.summary.participant === participant)?.summary ?? null);
       if (result.outcome === "same") {
         setStatus({ tone: "ok", text: `${participant} đã có trong lớp, số liệu không đổi.` });
         return;
@@ -61,6 +67,18 @@ export default function ClassScanPage() {
     },
     [commit],
   );
+
+  // A teacher who scanned a student's code with the phone camera lands here with the summary
+  // in the link: add it once, then drop it from the address so a reload does not repeat it.
+  const [params, setParams] = useSearchParams();
+  const linked = params.get(SUMMARY_PARAM);
+  const handled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!linked || handled.current === linked) return;
+    handled.current = linked;
+    accept(linked);
+    setParams({}, { replace: true });
+  }, [linked, accept, setParams]);
 
   const remove = (participant: string) => {
     const saved = commit(removeScan(listRef.current, participant));
@@ -79,7 +97,7 @@ export default function ClassScanPage() {
       <header className="class-scan-head">
         <h1>Gộp mã QR của lớp</h1>
         <p>
-          Dành cho thầy cô phụ trách nghiên cứu. Quét mã QR trên máy của từng em: các con số được cộng ngay trên máy này, không cần mạng, tài khoản hay gửi tệp. Camera chỉ dùng để đọc mã, hình ảnh không được lưu.
+          Dành cho thầy cô. Quét mã QR trên máy của từng em bằng camera điện thoại, Zalo hoặc khung quét bên dưới: trang này ghi kết quả của em đó bằng lời và cộng vào số liệu cả lớp, chỉ trên máy này. Không cần tài khoản hay gửi tệp. Camera chỉ dùng để đọc mã, hình ảnh không được lưu.
         </p>
       </header>
 
@@ -94,6 +112,16 @@ export default function ClassScanPage() {
         <p className={`class-scan-status${status?.tone === "warn" ? " warn" : ""}`} role="status">
           {status?.text}
         </p>
+        {latest && (
+          <div className="class-scan-latest" aria-labelledby="class-scan-latest-title">
+            <h3 id="class-scan-latest-title">Kết quả của {latest.participant}</h3>
+            <ul>
+              {plainSummary(latest).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       {list.length === 0 ? (
@@ -114,8 +142,16 @@ export default function ClassScanPage() {
                 <li key={summary.participant}>
                   <span className="research-code">{summary.participant}</span>
                   <span className="muted">
-                    Quét lúc {new Date(scannedAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}, phiên bản {summary.version}
+                    Quét lúc {new Date(scannedAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" })}
                   </span>
+                  <details className="class-scan-plain">
+                    <summary>Xem kết quả</summary>
+                    <ul>
+                      {plainSummary(summary).map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  </details>
                   <button
                     type="button"
                     className="text-link"

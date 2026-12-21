@@ -106,6 +106,21 @@ describe("teacher's class page", () => {
     expect(JSON.parse(localStorage.getItem(CLASS_KEY)!)).toEqual([]);
   });
 
+  it("opens from the QR link, adds the student and shows the results in plain words", () => {
+    const data = ready();
+    const text = encodeSummary(summarize(data)!);
+    render(
+      <MemoryRouter initialEntries={[`/nghien-cuu/gop-ma-qr?m=${text}`]}>
+        <ClassScanPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(`Đã thêm ${data.participant}. Lớp có 1 em.`)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: `Kết quả của ${data.participant}` })).toBeTruthy();
+    expect(screen.getAllByText(/Đã làm 1 phiên 20 phút tập trung/).length).toBeGreaterThan(0);
+    expect(JSON.parse(localStorage.getItem(CLASS_KEY)!)).toHaveLength(1);
+    expect(screen.getByText("Xem kết quả")).toBeTruthy();
+  });
+
   it("says so when the device has no camera to open", () => {
     render(
       <MemoryRouter>

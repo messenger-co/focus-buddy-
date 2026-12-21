@@ -178,7 +178,7 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
         <Tile
           icon={<QrCode size={17} />}
           title="Nộp bằng mã QR"
-          what="Cuối đợt, máy em hiện mã QR tóm tắt ẩn danh. Máy thầy cô quét và gộp cả lớp, không cần mạng."
+          what="Cuối đợt, máy em hiện mã QR tóm tắt ẩn danh. Thầy cô quét bằng camera điện thoại hoặc Zalo, kết quả hiện bằng lời và được gộp vào lớp."
           now={
             qrReady
               ? "Mã QR của em đã sẵn sàng."

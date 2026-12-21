@@ -16,6 +16,7 @@
  * changes meaning, including when INSTRUMENT_VERSION or SURVEY_VERSION
  * changes, because the summary carries those scores and answers.
  */
+import { CLASS_SCAN_PATH } from "./paths";
 import { goldenWeekly, isFullSession, PURPOSE_ORDER, usageByDay, usageTotals } from "./analysis";
 import {
   CRITERIA,
@@ -351,9 +352,29 @@ export type ScanResult =
   | { outcome: "invalid" }
   | { outcome: "added" | "updated" | "same"; list: ScannedStudent[]; participant: string };
 
+/** Query key that carries the summary in the teacher-page link inside the QR code. */
+export const SUMMARY_PARAM = "m";
+
+/**
+ * What the QR code holds: a link to the teacher page with the summary after the #, so a
+ * teacher can scan it with any camera app and the page opens. Browsers never send the part
+ * after # to the web server; the summary uses only characters that are safe there as they are.
+ */
+export const summaryLink = (text: string, appUrl: string) =>
+  `${appUrl}#${CLASS_SCAN_PATH}?${SUMMARY_PARAM}=${text}`;
+
+/** The summary text in a scanned code: the code itself, or the summary inside a summary link. */
+export function summaryText(scanned: string): string {
+  const t = scanned.trim();
+  if (t.startsWith(SUMMARY_FORMAT + ";")) return t;
+  const marker = `${CLASS_SCAN_PATH}?${SUMMARY_PARAM}=`;
+  const at = t.indexOf(marker);
+  return at >= 0 ? t.slice(at + marker.length).split("&")[0] : t;
+}
+
 /** Adds a scanned code; a newer summary from the same participant replaces the older one. */
 export function addScan(list: ScannedStudent[], text: string, now = Date.now()): ScanResult {
-  const summary = decodeSummary(text);
+  const summary = decodeSummary(summaryText(text));
   if (!summary) return { outcome: "invalid" };
   const { participant } = summary;
   const old = list.find((s) => s.summary.participant === participant);

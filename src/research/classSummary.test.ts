@@ -12,6 +12,8 @@ import {
   saveClass,
   summarize,
   SUMMARY_FORMAT,
+  summaryLink,
+  summaryText,
   type ScannedStudent,
 } from "./classSummary";
 import { decodePixels } from "./qrScan";
@@ -161,6 +163,18 @@ describe("anonymous summary for the QR hand-in", () => {
     expect(readBack(text)).toBe(text);
     const fresh = summarize(grantConsent(emptyResearch(), NOW, { guardianForm: true }))!;
     expect(decodeSummary(encodeSummary(fresh))).toEqual(fresh);
+  });
+
+  it("travels as a link that any phone camera opens, and reads back from it", () => {
+    const s = summarize(student())!;
+    const text = encodeSummary(s);
+    const link = summaryLink(text, "https://example.org/focus-buddy-/");
+    expect(link).toBe(`https://example.org/focus-buddy-/#/nghien-cuu/gop-ma-qr?m=${text}`);
+    expect(readBack(link)).toBe(link);
+    expect(summaryText(link)).toBe(text);
+    expect(summaryText(` ${text} `)).toBe(text);
+    expect(decodeSummary(summaryText(readBack(link)!))).toEqual(s);
+    expect(addScan([], link, NOW).outcome).toBe("added");
   });
 
   it("rejects anything that is not a whole, consistent summary", () => {

@@ -164,7 +164,7 @@
   padding: 0;
   list-style: none;
 }
-.class-scan-students li {
+.class-scan-students > li {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -186,4 +186,42 @@
   color: var(--study-accent-text, var(--study-accent));
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* A student's summary in plain sentences: after a scan, and on demand in the list. */
+.class-scan-latest {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--study-pale, transparent);
+}
+.class-scan-latest h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.class-scan-latest ul,
+.class-scan-plain ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 14.5px;
+  line-height: 1.5;
+  max-width: 75ch;
+}
+.class-scan-plain {
+  order: 1;
+  flex-basis: 100%;
+}
+.class-scan-plain summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--study-accent-text, var(--study-accent));
+}
+.class-scan-plain ul {
+  margin-top: 6px;
 }
