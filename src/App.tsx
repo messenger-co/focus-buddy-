@@ -128,6 +128,7 @@ import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
 import { LETTER_PATH, URGE_SOS_PATH } from "./feed/paths";
+import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { startAppTimeCounter } from "./foundation/appTime";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
@@ -1000,6 +1001,7 @@ function App() {
                 {buddy.error}
               </div>
             )}
+            <BedtimeNudge now={now} hidden={Boolean(active)} />
             <Boundary key={location.pathname}>
               <div className="route-view" ref={routeView}>
               <Routes>

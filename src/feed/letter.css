@@ -306,3 +306,83 @@
   outline-offset: 4px;
   border-radius: 4px;
 }
+
+/* The 49 days until the letter opens. */
+.lt-weeks {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.lt-weeks figcaption {
+  font-weight: 600;
+}
+.lt-days {
+  display: grid;
+  grid-template-columns: repeat(7, 22px);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lt-days li,
+.lt-swatch {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.lt-days .is-past,
+.lt-swatch.is-past {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--study-accent, #557a61) 32%, var(--panel));
+}
+.lt-days .is-today,
+.lt-swatch.is-today {
+  outline: 2px solid var(--study-accent, #557a61);
+  outline-offset: 1px;
+}
+.lt-days .has-session::after,
+.lt-swatch.has-session::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--text);
+}
+.lt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--subtext);
+}
+.lt-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lt-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.lt-swatch.has-session::after {
+  width: 6px;
+  height: 6px;
+}
+.lt-weeks-sum {
+  margin: 0;
+  font-size: 14px;
+  color: var(--subtext);
+}

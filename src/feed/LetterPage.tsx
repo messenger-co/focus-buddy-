@@ -43,6 +43,46 @@ function Envelope({ sealing }: { sealing: boolean }) {
   );
 }
 
+/** The 49 days of a sealed letter: one row per week, one cell per day. */
+function DayGrid({ from, today, sessionDays }: { from: string; today: string; sessionDays: ReadonlySet<string> }) {
+  const days = Array.from({ length: LETTER_DAYS }, (_, i) => addDays(from, i));
+  const passed = days.filter((d) => d < today).length;
+  const withSession = days.filter((d) => sessionDays.has(d)).length;
+  return (
+    <figure className="lt-weeks">
+      <figcaption>7 tuần đến ngày mở thư: mỗi hàng là một tuần, mỗi ô là một ngày.</figcaption>
+      <ol className="lt-days" aria-hidden="true">
+        {days.map((d) => (
+          <li
+            key={d}
+            className={[
+              d < today ? "is-past" : "",
+              d === today ? "is-today" : "",
+              sessionDays.has(d) ? "has-session" : "",
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined}
+          />
+        ))}
+      </ol>
+      <ul className="lt-legend" aria-hidden="true">
+        <li>
+          <span className="lt-swatch is-past" /> Ngày đã qua
+        </li>
+        <li>
+          <span className="lt-swatch is-today" /> Hôm nay
+        </li>
+        <li>
+          <span className="lt-swatch has-session" /> Có phiên 20 phút trong hồ sơ
+        </li>
+      </ul>
+      <p className="lt-weeks-sum">
+        Đã qua {passed} trên {LETTER_DAYS} ngày. Có {withSession} ngày em làm phiên 20 phút tập trung vàng.
+      </p>
+    </figure>
+  );
+}
+
 function Compare({ then, now }: { then: LetterSnapshot; now: LetterSnapshot }) {
   return (
     <table className="lt-compare">
@@ -96,6 +136,7 @@ export default function LetterPage() {
   const reading = !sealed && !composing ? (opened[opened.length - 1] ?? null) : null;
   const earlier = opened.filter((l) => l !== reading).reverse();
   const nowSnap = letterSnapshot(data);
+  const sessionDays = new Set(data.golden.map((g) => g.date));
   const view = sealed ? `sealed-${sealed.id}` : reading ? `open-${reading.id}` : "write";
 
   useEffect(() => {
@@ -203,6 +244,7 @@ export default function LetterPage() {
               </div>
             )}
           </div>
+          <DayGrid from={sealed.writtenOn} today={today} sessionDays={sessionDays} />
         </section>
       ) : reading ? (
         <section className="lt-stage" aria-labelledby="lt-open-title">

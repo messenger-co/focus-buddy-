@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyResearch } from "../research/store";
+import BedtimeNudge from "./BedtimeNudge";
+import { BEDTIME_KEY } from "./bedtime";
 import { FEED_SEEN_KEY } from "./feed";
 import FiniteFeed from "./FiniteFeed";
 import LetterPage from "./LetterPage";
@@ -134,6 +136,7 @@ describe("letter to the student's own self", () => {
     expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBeTruthy();
     expect(screen.queryByText(/Em mong đọc hết một cuốn sách/)).toBeNull();
     expect(screen.getByText(/còn 49 ngày/)).toBeTruthy();
+    expect(screen.getByText("Đã qua 0 trên 49 ngày. Có 0 ngày em làm phiên 20 phút tập trung vàng.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Mở sớm" }));
@@ -162,5 +165,29 @@ describe("letter to the student's own self", () => {
     fireEvent.click(screen.getByRole("button", { name: "Bỏ thư" }));
     expect(screen.getByLabelText("Thư của em")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toEqual([]);
+  });
+});
+
+describe("bedtime reminder", () => {
+  const vn = (iso: string) => Date.parse(iso + "+07:00");
+
+  it("quotes the family rule once a night, and only outside a running session", () => {
+    const night = vn("2026-12-21T22:30:00");
+    const { rerender } = render(<BedtimeNudge now={vn("2026-12-21T20:00:00")} hidden={false} />);
+    expect(screen.queryByRole("complementary", { name: "Nhắc giờ đi ngủ" })).toBeNull();
+
+    rerender(<BedtimeNudge now={night} hidden={true} />);
+    expect(screen.queryByRole("complementary", { name: "Nhắc giờ đi ngủ" })).toBeNull();
+
+    rerender(<BedtimeNudge now={night} hidden={false} />);
+    expect(screen.getByText(/Đã 22:30\. Quy tắc gia đình số của đề tài: “Không sử dụng thiết bị điện tử trước giờ đi ngủ\.”/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đã hiểu" }));
+    expect(screen.queryByRole("complementary", { name: "Nhắc giờ đi ngủ" })).toBeNull();
+    expect(localStorage.getItem(BEDTIME_KEY)).toBe("2026-12-21");
+
+    rerender(<BedtimeNudge now={vn("2026-12-22T01:00:00")} hidden={false} />);
+    expect(screen.queryByRole("complementary", { name: "Nhắc giờ đi ngủ" })).toBeNull();
+    rerender(<BedtimeNudge now={vn("2026-12-22T22:05:00")} hidden={false} />);
+    expect(screen.getByRole("complementary", { name: "Nhắc giờ đi ngủ" })).toBeTruthy();
   });
 });

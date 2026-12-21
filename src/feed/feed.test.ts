@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { addGolden, emptyResearch, grantConsent, type ResearchData } from "../research/store";
+import { isBedtime, nightOf, vnClock } from "./bedtime";
 import { buildFeed, vnDay, weekCard } from "./feed";
 import {
   LETTER_DAYS,
@@ -164,5 +165,18 @@ describe("the letter to the student's own self", () => {
 
     localStorage.setItem(LETTER_KEY, JSON.stringify([{ ...list[0], openOn: "ngày mai" }, list[1]]));
     expect(readLetters()).toEqual([list[1]]);
+  });
+});
+
+describe("bedtime reminder window", () => {
+  const vn = (iso: string) => Date.parse(iso + "+07:00");
+  it("runs from 22:00 to 05:00 in Vietnam and belongs to the evening it started", () => {
+    expect(isBedtime(vn("2026-12-21T21:59:00"))).toBe(false);
+    expect(isBedtime(vn("2026-12-21T22:00:00"))).toBe(true);
+    expect(isBedtime(vn("2026-12-22T04:59:00"))).toBe(true);
+    expect(isBedtime(vn("2026-12-22T05:00:00"))).toBe(false);
+    expect(nightOf(vn("2026-12-21T23:30:00"))).toBe("2026-12-21");
+    expect(nightOf(vn("2026-12-22T01:10:00"))).toBe("2026-12-21");
+    expect(vnClock(vn("2026-12-22T01:10:00"))).toBe("01:10");
   });
 });

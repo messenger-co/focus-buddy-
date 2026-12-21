@@ -106,11 +106,12 @@ Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằn
 
 ## Công cụ ngoài hồ sơ nghiên cứu
 
-Ba công cụ dưới đây giúp học sinh trong ngày, nhưng không ghi vào hồ sơ nghiên cứu, tệp xuất hay mã QR. Chúng không thay đổi phiên 20 phút, nên không cần tăng `INTERVENTION_VERSION`.
+Các công cụ dưới đây giúp học sinh trong ngày, nhưng không ghi vào hồ sơ nghiên cứu, tệp xuất hay mã QR. Chúng không thay đổi phiên 20 phút, nên không cần tăng `INTERVENTION_VERSION`.
 
 - Bảng tin có điểm dừng (trang chủ, `src/feed/feed.ts`): mỗi ngày đúng 5 thẻ rồi một thẻ “Hết”, đổi thẻ lúc 0 giờ theo giờ Việt Nam. Thẻ chỉ trích những gì ứng dụng đã có: số phiên 7 ngày qua trong hồ sơ của em, một tỉ lệ trong báo cáo của nhóm, một nhiệm vụ luyện tập trong ngân hàng nhiệm vụ, một tình huống của 20 phút thử thách và một điều trong Quy tắc gia đình số. Khi em xem đến thẻ cuối, trình duyệt nhớ ngày đó (`focus-buddy-feed-seen-v1`) và thu bảng tin lại tới hôm sau.
 - 90 giây với cơn muốn lướt (`/#/con-them-90-giay`, `src/feed/urge.ts`): em tự chấm cơn muốn lướt từ 1 đến 10, ở lại với nó tối đa 90 giây theo 6 lời nhắc, rồi chấm lại. 90 giây là thời lượng bài tập chọn, không phải một ngưỡng khoa học; đường sóng chỉ là hình minh họa. Trình duyệt giữ 60 lần gần nhất (`focus-buddy-urge-sos-v1`) để em tự xem lại, và em có thể xoá.
-- Thư gửi em của 7 tuần sau (`/#/thu-7-tuan`, `src/feed/letter.ts`): em viết thư, thư được niêm phong 49 ngày (7 tuần của đợt tác động) kèm số liệu của em hôm đó (chỉ số lần tự đánh giá gần nhất, số phiên và số phút tập trung). Khi mở, hai cột số liệu đặt cạnh nhau để em tự nhìn lại. Thư lưu ở `focus-buddy-letters-v1`, không mã hoá: ai dùng chung máy cũng mở được.
+- Thư gửi em của 7 tuần sau (`/#/thu-7-tuan`, `src/feed/letter.ts`): em viết thư, thư được niêm phong 49 ngày (7 tuần của đợt tác động) kèm số liệu của em hôm đó (chỉ số lần tự đánh giá gần nhất, số phiên và số phút tập trung). Khi mở, hai cột số liệu đặt cạnh nhau để em tự nhìn lại. Thư lưu ở `focus-buddy-letters-v1`, không mã hoá: ai dùng chung máy cũng mở được. Khi thư còn niêm phong, trang hiện 49 ô (7 hàng, mỗi hàng một tuần): ô đã qua được tô, ô có chấm là ngày có phiên 20 phút trong hồ sơ.
+- Nhắc giờ đi ngủ (mọi trang, `src/feed/bedtime.ts`): từ 22:00 đến 05:00 theo giờ Việt Nam, ứng dụng trích một điều trong Quy tắc gia đình số: “Không sử dụng thiết bị điện tử trước giờ đi ngủ.” Lời nhắc không hiện khi đang có phiên tập trung. Bấm “Đã hiểu” thì ẩn tới đêm sau; trình duyệt chỉ nhớ đêm đã ẩn (`focus-buddy-bedtime-dismissed-v1`).
 
 Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản sao lưu cục bộ của ứng dụng.
 
