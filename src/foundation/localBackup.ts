@@ -30,6 +30,9 @@ const EXACT_KEYS = new Set([
   "focus-buddy-footprint-v1",
   "focus-buddy-research-v1",
   "focus-buddy-golden-flow-v1",
+  // Urge ratings and letters to self (feed/urge.ts, feed/letter.ts), local only.
+  "focus-buddy-urge-sos-v1",
+  "focus-buddy-letters-v1",
   CHAT_KEY,
   CHAT_PREFERENCE,
 ]);

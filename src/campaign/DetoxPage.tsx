@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
   CalendarClock,
@@ -7,6 +8,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { URGE_SOS_PATH } from "../feed/paths";
 import { locale } from "../foundation/language";
 import { CampaignFigureCard, CampaignHeroPhoto } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
@@ -562,6 +564,9 @@ export default function DetoxPage() {
           Giáo viên chủ nhiệm phát động thử thách vào 15 phút đầu giờ. Em làm theo hướng dẫn và phiếu đăng ký của lớp; ứng dụng giúp em đếm 24 giờ, ghi nhật ký trải nghiệm và lưu kết quả để chia sẻ cảm nhận sau thử thách.
         </p>
         {joined ? <Detox24 data={data} /> : <JoinPrompt what="thử thách 24 giờ" />}
+        <p className="muted detox-sos">
+          Trong 24 giờ, khi cơn muốn lướt kéo đến: <Link to={URGE_SOS_PATH}>thử ở lại với nó 90 giây</Link> rồi mới quyết định.
+        </p>
       </section>
 
       <section className="card research-section" id="doc-sau" aria-labelledby="reading-title">

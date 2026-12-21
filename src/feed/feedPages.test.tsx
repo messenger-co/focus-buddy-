@@ -1,0 +1,166 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { emptyResearch } from "../research/store";
+import { FEED_SEEN_KEY } from "./feed";
+import FiniteFeed from "./FiniteFeed";
+import LetterPage from "./LetterPage";
+import { LETTER_KEY } from "./letter";
+import { URGE_KEY, URGE_PROMPTS } from "./urge";
+import UrgeSOS from "./UrgeSOS";
+
+const NOW = Date.parse("2026-12-21T03:00:00.000Z");
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("feed that ends, on the home page", () => {
+  const show = () =>
+    render(
+      <MemoryRouter>
+        <FiniteFeed data={emptyResearch()} now={NOW} />
+      </MemoryRouter>,
+    );
+
+  it("moves card by card to a last card, then folds for the rest of the day", () => {
+    show();
+    expect(screen.getByText("Thẻ 1/5")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Thẻ trước" })).toHaveProperty("disabled", true);
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Thẻ tiếp" }));
+    expect(screen.getByText("Hết")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Hết bảng tin hôm nay" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Thẻ tiếp" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("link", { name: "Vẫn muốn lướt? Thử 90 giây" }).getAttribute("href")).toBe(
+      "/con-them-90-giay",
+    );
+    expect(localStorage.getItem(FEED_SEEN_KEY)).toBe("2026-12-21");
+
+    cleanup();
+    show();
+    expect(screen.getByText("Em đã đọc hết 5 thẻ hôm nay. Thẻ mới có vào ngày mai.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại 5 thẻ" }));
+    expect(screen.getByText("Thẻ 1/5")).toBeTruthy();
+  });
+
+  it("follows the arrow keys on the card track", () => {
+    show();
+    const track = screen.getByRole("list", { name: /Bảng tin hôm nay/ });
+    fireEvent.keyDown(track, { key: "ArrowRight" });
+    fireEvent.keyDown(track, { key: "ArrowRight" });
+    expect(screen.getByText("Thẻ 3/5")).toBeTruthy();
+    fireEvent.keyDown(track, { key: "ArrowLeft" });
+    expect(screen.getByText("Thẻ 2/5")).toBeTruthy();
+  });
+});
+
+describe("90 seconds with an urge", () => {
+  it("rates, waits the 90 seconds, rates again and keeps the result on this device", () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    vi.setSystemTime(NOW);
+    render(
+      <MemoryRouter>
+        <UrgeSOS />
+      </MemoryRouter>,
+    );
+    const start = screen.getByRole("button", { name: "Bắt đầu 90 giây" });
+    expect(start).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("button", { name: "7" }));
+    fireEvent.click(screen.getByRole("button", { name: "Video ngắn" }));
+    fireEvent.click(start);
+    expect(screen.getByText(URGE_PROMPTS[0])).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(31_000);
+    });
+    expect(screen.getByText(URGE_PROMPTS[2])).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(screen.getByRole("heading", { name: /Đã đủ 90 giây/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "4" }));
+    expect(
+      screen.getByRole("heading", { name: "Theo em tự chấm, cơn muốn lướt nhẹ đi 3 bậc: từ 7 xuống 4." }),
+    ).toBeTruthy();
+    expect(screen.getByText("Em đã làm bài tập 1 lần. Có 1 lần em chấm cơn muốn lướt nhẹ đi sau đó.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(URGE_KEY)!)).toEqual([
+      { at: new Date(NOW + 91_000).toISOString(), what: "video", before: 7, after: 4, seconds: 90 },
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Xoá các lần đã lưu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xoá" }));
+    expect(screen.queryByText(/Em đã làm bài tập/)).toBeNull();
+    expect(localStorage.getItem(URGE_KEY)).toBeNull();
+  });
+
+  it("records how long the student stayed when stopped early", () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+    vi.setSystemTime(NOW);
+    render(
+      <MemoryRouter>
+        <UrgeSOS />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 90 giây" }));
+    act(() => {
+      vi.advanceTimersByTime(20_000);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Dừng sớm" }));
+    expect(screen.getByRole("heading", { name: /Em đã ở lại 20 giây/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    expect(screen.getByRole("heading", { name: /vẫn ở mức 5/ })).toBeTruthy();
+    expect(screen.getByText(/giữ ở 5, dừng ở giây 20/)).toBeTruthy();
+  });
+});
+
+describe("letter to the student's own self", () => {
+  it("seals the letter out of sight, opens it on request and sets the figures side by side", () => {
+    render(
+      <MemoryRouter>
+        <LetterPage />
+      </MemoryRouter>,
+    );
+    const seal = screen.getByRole("button", { name: "Niêm phong thư" });
+    expect(seal).toHaveProperty("disabled", true);
+    fireEvent.click(screen.getByRole("button", { name: "Sau 7 tuần, em mong điều gì sẽ khác?" }));
+    const field = screen.getByLabelText("Thư của em") as HTMLTextAreaElement;
+    expect(field.value).toBe("Sau 7 tuần, em mong điều gì sẽ khác? ");
+    fireEvent.change(field, { target: { value: field.value + "Em mong đọc hết một cuốn sách." } });
+    fireEvent.click(seal);
+
+    expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBeTruthy();
+    expect(screen.queryByText(/Em mong đọc hết một cuốn sách/)).toBeNull();
+    expect(screen.getByText(/còn 49 ngày/)).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Mở sớm" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mở bây giờ" }));
+    expect(screen.getByText(/Em mong đọc hết một cuốn sách/)).toBeTruthy();
+    expect(screen.getByRole("table", { name: "Số liệu trong hồ sơ của em trên máy này" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Viết thư mới cho 7 tuần tới" }));
+    expect(screen.getByLabelText("Thư của em")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đọc lại thư vừa mở" }));
+    expect(screen.getByText(/Em mong đọc hết một cuốn sách/)).toBeTruthy();
+  });
+
+  it("can drop a sealed letter after asking", () => {
+    render(
+      <MemoryRouter>
+        <LetterPage />
+      </MemoryRouter>,
+    );
+    fireEvent.change(screen.getByLabelText("Thư của em"), { target: { value: "Thư thử" } });
+    fireEvent.click(screen.getByRole("button", { name: "Niêm phong thư" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thư này" }));
+    fireEvent.click(screen.getByRole("button", { name: "Giữ thư" }));
+    expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thư này" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thư" }));
+    expect(screen.getByLabelText("Thư của em")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toEqual([]);
+  });
+});

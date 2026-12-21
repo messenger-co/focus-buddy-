@@ -127,6 +127,7 @@ import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/To
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
+import { LETTER_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { startAppTimeCounter } from "./foundation/appTime";
 import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
@@ -159,6 +160,8 @@ const DetoxPage = lazy(() => import("./campaign/DetoxPage"));
 const FamilyPage = lazy(() => import("./family/FamilyPage"));
 const FamilyGoldenPage = lazy(() => import("./family/FamilyGoldenPage"));
 const ClassScanPage = lazy(() => import("./research/ClassScanPage"));
+const UrgeSOS = lazy(() => import("./feed/UrgeSOS"));
+const LetterPage = lazy(() => import("./feed/LetterPage"));
 // Hidden developer voice lab: dev builds, or after localStorage "focus-buddy-dev" = "1".
 const VoiceLab = lazy(() => import("./buddy2/VoiceLab"));
 function voiceLabEnabled(): boolean {
@@ -265,6 +268,11 @@ const navItems: NavItem[] = [
   },
 ];
 const navPage = (to: string) => navItems.find((item) => item.to === to)!;
+/** Tab titles for pages that are linked from other pages rather than from the navigation. */
+const OFF_NAV_TITLES: Record<string, string> = {
+  [URGE_SOS_PATH]: "90 giây với cơn muốn lướt",
+  [LETTER_PATH]: "Thư gửi em của 7 tuần sau",
+};
 /**
  * Primary navigation, built around the report's four solutions: two direct
  * links, the solution pages, the research pages, the student's progress and
@@ -736,11 +744,12 @@ function App() {
     </NavLink>
   );
   const page =
-    navItems.find(
+    OFF_NAV_TITLES[location.pathname] ??
+    (navItems.find(
       (item) =>
         item.to === location.pathname ||
         (item.to !== "/" && location.pathname.startsWith(item.to + "/")),
-    )?.label || "Góc của bạn";
+    )?.label || "Góc của bạn");
   useEffect(() => {
     document.title = tabTitleForFocus({
       page,
@@ -1182,6 +1191,22 @@ function App() {
                   element={
                     <Suspense fallback={<p className="route-loading" role="status">Đang mở trang gộp mã QR của lớp…</p>}>
                       <ClassScanPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={URGE_SOS_PATH}
+                  element={
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở 90 giây với cơn muốn lướt…</p>}>
+                      <UrgeSOS />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={LETTER_PATH}
+                  element={
+                    <Suspense fallback={<p className="route-loading" role="status">Đang mở thư gửi 7 tuần sau…</p>}>
+                      <LetterPage />
                     </Suspense>
                   }
                 />

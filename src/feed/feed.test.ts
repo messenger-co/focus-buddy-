@@ -1,0 +1,168 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { addGolden, emptyResearch, grantConsent, type ResearchData } from "../research/store";
+import { buildFeed, vnDay, weekCard } from "./feed";
+import {
+  LETTER_DAYS,
+  LETTER_KEEP,
+  LETTER_KEY,
+  openLetter,
+  readLetters,
+  saveLetters,
+  sealedLetter,
+  sealLetter,
+} from "./letter";
+import {
+  addUrge,
+  promptAt,
+  readUrges,
+  URGE_KEY,
+  URGE_MAX_ENTRIES,
+  URGE_PROMPTS,
+  urgeStats,
+  wavePath,
+  type UrgeEntry,
+} from "./urge";
+
+const NOW = Date.parse("2026-12-21T03:00:00.000Z");
+
+function session(data: ResearchData, date: string, minutes: number, urges: number | null) {
+  return addGolden(data, {
+    date,
+    startedAt: `${date}T08:00:00.000Z`,
+    taskId: "doc-y-chinh",
+    taskType: "doc-hieu",
+    selectedBy: "recommended",
+    aiPersonalized: false,
+    plannedMinutes: 20,
+    focusedMinutes: minutes,
+    pausedMinutes: 0,
+    endedEarly: false,
+    completion: "done",
+    distractions: 3,
+    phoneUrges: urges,
+    focusRating: 4,
+    feedbackSource: "rules",
+  });
+}
+
+beforeEach(() => localStorage.clear());
+
+describe("the feed that ends", () => {
+  it("always has the same five kinds of card, the same all day", () => {
+    const data = emptyResearch();
+    const today = buildFeed(data, "2026-12-21");
+    expect(today.map((c) => c.kind)).toEqual(["week", "finding", "task", "challenge", "rule"]);
+    expect(buildFeed(data, "2026-12-21")).toEqual(today);
+    const tomorrow = buildFeed(data, "2026-12-22");
+    expect(tomorrow).not.toEqual(today);
+  });
+
+  it("quotes only practice tasks on the task card; the team's scenarios have their own card", () => {
+    for (let d = 1; d <= 20; d++) {
+      const day = `2026-12-${String(d).padStart(2, "0")}`;
+      const task = buildFeed(emptyResearch(), day)[2];
+      expect(task.kind === "task" && task.task.source).toBe("focus-buddy");
+    }
+  });
+
+  it("sums this student's last 7 days, and says when urges were not counted", () => {
+    let data = grantConsent(emptyResearch(), NOW, { guardianForm: true });
+    data = session(data, "2026-12-14", 20, 2); // 7 days before: outside the week
+    data = session(data, "2026-12-15", 18, null);
+    data = session(data, "2026-12-21", 20, 1);
+    expect(weekCard(data, "2026-12-21")).toEqual({
+      kind: "week",
+      joined: true,
+      sessions: 2,
+      minutes: 38,
+      urges: 1,
+      urgeSessions: 1,
+    });
+    const quiet = session(grantConsent(emptyResearch(), NOW, { guardianForm: true }), "2026-12-20", 20, null);
+    expect(weekCard(quiet, "2026-12-21").urges).toBeNull();
+    expect(weekCard(emptyResearch(), "2026-12-21")).toMatchObject({ joined: false, sessions: 0 });
+  });
+
+  it("changes day at midnight in Vietnam", () => {
+    expect(vnDay(Date.parse("2026-12-21T16:59:00.000Z"))).toBe("2026-12-21");
+    expect(vnDay(Date.parse("2026-12-21T17:00:00.000Z"))).toBe("2026-12-22");
+  });
+});
+
+describe("90 seconds with an urge", () => {
+  const entry = (before: number, after: number): UrgeEntry => ({
+    at: new Date(NOW).toISOString(),
+    what: "video",
+    before,
+    after,
+    seconds: 90,
+  });
+
+  it("gives one prompt per 15 seconds and holds the last one", () => {
+    expect(promptAt(0)).toBe(URGE_PROMPTS[0]);
+    expect(promptAt(15)).toBe(URGE_PROMPTS[1]);
+    expect(promptAt(89)).toBe(URGE_PROMPTS[5]);
+    expect(promptAt(400)).toBe(URGE_PROMPTS[5]);
+  });
+
+  it("keeps the newest entries, drops malformed ones and counts eased urges", () => {
+    let list: UrgeEntry[] = [];
+    for (let i = 0; i < URGE_MAX_ENTRIES + 5; i++) list = addUrge(list, entry(7, i % 2 ? 4 : 8));
+    expect(list).toHaveLength(URGE_MAX_ENTRIES);
+    expect(readUrges()).toEqual(list);
+    expect(urgeStats([entry(7, 4), entry(5, 5), entry(3, 6)])).toEqual({ times: 3, eased: 1 });
+
+    localStorage.setItem(URGE_KEY, JSON.stringify([entry(7, 4), { ...entry(7, 4), before: 11 }, "x", null]));
+    expect(readUrges()).toEqual([entry(7, 4)]);
+    localStorage.setItem(URGE_KEY, "{not json");
+    expect(readUrges()).toEqual([]);
+  });
+
+  it("draws the whole wave, or only the part already travelled", () => {
+    const full = wavePath(320, 120);
+    expect(full.startsWith("M0.0 ")).toBe(true);
+    expect(full).toContain(" L320.0 ");
+    expect(wavePath(320, 120, 0.5).length).toBeLessThan(full.length);
+  });
+});
+
+describe("the letter to the student's own self", () => {
+  it("seals one letter for 49 days with a snapshot of the student's own records", () => {
+    let data = grantConsent(emptyResearch(), NOW, { guardianForm: true });
+    data = session(data, "2026-12-20", 20, 1);
+    const list = sealLetter([], "  Gửi em của tháng Hai.  ", NOW, data);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      writtenOn: "2026-12-21",
+      openOn: "2027-02-08",
+      text: "Gửi em của tháng Hai.",
+      then: { index: null, sessions: 1, minutes: 20 },
+      openedAt: null,
+    });
+    expect(LETTER_DAYS).toBe(49);
+    // Only one letter can be sealed at a time, and an empty letter is never sealed.
+    expect(sealLetter(list, "Thư thứ hai", NOW, data)).toEqual(list);
+    expect(sealLetter([], "   ", NOW, data)).toEqual([]);
+  });
+
+  it("opens, reads back what was saved and keeps a bounded number of letters", () => {
+    const data = emptyResearch();
+    let list = sealLetter([], "Thư một", NOW, data);
+    list = openLetter(list, list[0].id, NOW + 1000);
+    expect(sealedLetter(list)).toBeNull();
+    expect(list[0].openedAt).toBe(new Date(NOW + 1000).toISOString());
+    expect(saveLetters(list)).toBe(true);
+    expect(readLetters()).toEqual(list);
+
+    for (let i = 0; i < LETTER_KEEP + 3; i++) {
+      list = sealLetter(list, `Thư ${i}`, NOW + i * 10_000, data);
+      list = openLetter(list, sealedLetter(list)!.id, NOW + i * 10_000 + 1);
+    }
+    list = sealLetter(list, "Thư mới nhất", NOW + 999_999, data);
+    expect(list).toHaveLength(LETTER_KEEP);
+    expect(sealedLetter(list)?.text).toBe("Thư mới nhất");
+
+    localStorage.setItem(LETTER_KEY, JSON.stringify([{ ...list[0], openOn: "ngày mai" }, list[1]]));
+    expect(readLetters()).toEqual([list[1]]);
+  });
+});

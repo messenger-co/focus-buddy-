@@ -466,3 +466,67 @@ html:is([data-motion="off"], [data-motion="minimal"]) .hf-value {
     padding-inline: 16px !important;
   }
 }
+
+/* Two small tools: the 90-second urge page and the letter to self. */
+.rh-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: calc(var(--sp-8, 72px) * -0.5) 0 var(--sp-8, 72px);
+  border-top: 2px solid var(--text);
+  border-bottom: 1px solid var(--line);
+}
+.rh-tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 20px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.rh-tool + .rh-tool {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.rh-tool svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--study-accent-text, #3f6a4d);
+}
+.rh-tool span {
+  display: grid;
+  gap: 4px;
+}
+.rh-tool strong {
+  font-size: 16px;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s var(--ds-ease, ease-out);
+}
+.rh-tool:hover strong,
+.rh-tool:focus-visible strong {
+  text-decoration-color: currentColor;
+}
+.rh-tool:focus-visible {
+  outline: 2px solid var(--study-accent, #557a61);
+  outline-offset: 2px;
+}
+.rh-tool small {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--subtext);
+}
+@media (max-width: 640px) {
+  .rh-tools {
+    grid-template-columns: 1fr;
+  }
+  .rh-tool {
+    padding-right: 0;
+  }
+  .rh-tool + .rh-tool {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

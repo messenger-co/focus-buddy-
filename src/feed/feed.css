@@ -1,0 +1,273 @@
+/* "Bảng tin có điểm dừng": five cards a day, then a stop. */
+.ff {
+  margin: 0 0 var(--sp-8, 72px);
+}
+.ff-head {
+  max-width: 760px;
+  margin-bottom: 18px;
+}
+.ff-head h2 {
+  margin: 8px 0 10px;
+  font-size: var(--fs-h2);
+  text-wrap: balance;
+}
+.ff-head p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 16px;
+  color: var(--subtext);
+}
+
+/* Story-style progress bars that end in a wall, not in more bars. */
+.ff-bars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: min(420px, 100%);
+  padding-right: 4px;
+  margin: 0 0 14px;
+}
+.ff-bars span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color 0.35s var(--ds-ease, ease-out);
+}
+.ff-bars span.is-read {
+  background: var(--study-accent, #557a61);
+}
+.ff-bars .ff-bars-stop {
+  flex: none;
+  width: 3px;
+  height: 15px;
+  margin-left: 3px;
+  background: var(--quiet);
+}
+.ff-bars .ff-bars-stop.is-read {
+  background: var(--text);
+}
+
+.ff-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(260px, 31%, 340px);
+  gap: 14px;
+  margin: 0;
+  padding: 4px 2px 16px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.ff-track:focus-visible {
+  outline: 2px solid var(--study-accent, #557a61);
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+.ff-track::-webkit-scrollbar {
+  height: 6px;
+}
+.ff-track::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.ff-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 270px;
+  padding: 20px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  scroll-snap-align: start;
+  transition:
+    border-color 0.3s var(--ds-ease, ease-out),
+    box-shadow 0.3s var(--ds-ease, ease-out);
+}
+.ff-card.is-current {
+  border-color: color-mix(in srgb, var(--study-accent, #557a61) 45%, var(--line));
+  box-shadow: 0 10px 24px -16px rgb(30 50 38 / 0.35);
+}
+.ff-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--study-pale, #e9f0e9);
+  color: var(--study-accent-text, #3f6a4d);
+}
+.ff-card h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.ff-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--subtext);
+}
+.ff-card .ff-source {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.ff-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 40px;
+  font-weight: 600;
+}
+.ff-steps {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--subtext);
+}
+.ff-figure {
+  display: grid;
+  gap: 8px;
+}
+.ff-card .ff-figure span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.ff-figure strong {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--quiet);
+}
+.ff-figure span + span strong {
+  color: var(--study-accent-text, #3f6a4d);
+}
+
+/* The end card: the feed's floor. */
+.ff-card.ff-end {
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+}
+.ff-end h3 {
+  font-size: 21px;
+}
+.ff-stop-line {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--text);
+  transform-origin: left center;
+}
+.ff-end.is-current .ff-stop-line {
+  animation: ff-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ff-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ff-cta {
+  align-self: flex-start;
+  margin-top: 4px;
+  text-decoration: none;
+}
+
+.ff-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.ff-nav {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s var(--ds-ease, ease-out);
+}
+.ff-nav:hover:not(:disabled) {
+  border-color: var(--study-accent, #557a61);
+}
+.ff-nav:focus-visible {
+  outline: 2px solid var(--study-accent, #557a61);
+  outline-offset: 2px;
+}
+.ff-nav:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ff-count {
+  min-width: 76px;
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ff-folded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+.ff-folded h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.ff-folded p {
+  margin: 0;
+  color: var(--subtext);
+}
+
+@media (max-width: 640px) {
+  .ff-track {
+    grid-auto-columns: 86%;
+  }
+  .ff-card {
+    min-height: 290px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-end.is-current .ff-stop-line {
+    animation: none;
+  }
+  .ff-bars span,
+  .ff-card {
+    transition: none;
+  }
+}

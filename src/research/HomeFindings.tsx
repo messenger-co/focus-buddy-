@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { REPORTED_SHARES } from "./findings";
 
 /**
  * Headline results from the research team's report, shown on the homepage.
@@ -15,32 +16,7 @@ const change = (before: number, after: number) => Math.round((after - before) * 
 type Round = "before" | "after";
 const ROUND_LABEL: Record<Round, string> = { before: "Trước tác động", after: "Sau 7 tuần" };
 
-const BARS = [
-  {
-    id: "focus",
-    label: "Tự đánh giá tập trung tốt và rất tốt",
-    before: 39.5,
-    after: 67.5,
-  },
-  {
-    id: "under1h",
-    label: "Giải trí trên thiết bị số dưới 1 giờ/ngày",
-    before: 46.8,
-    after: 59.83,
-  },
-  {
-    id: "measures",
-    label: "Thường xuyên thực hiện biện pháp phòng tránh",
-    before: 29.7,
-    after: 48.8,
-  },
-  {
-    id: "over2h",
-    label: "Giải trí từ 2 giờ/ngày trở lên (càng thấp càng tốt)",
-    before: 13.5,
-    after: 5.03,
-  },
-] as const;
+const BARS = REPORTED_SHARES;
 
 export default function HomeFindings() {
   const [round, setRound] = useState<Round>("after");

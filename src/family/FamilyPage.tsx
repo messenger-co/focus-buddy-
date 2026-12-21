@@ -10,6 +10,7 @@ import {
 import { locale } from "../foundation/language";
 import { CampaignFigureCard, CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { useHashTarget } from "../foundation/useHashTarget";
+import { RULES_NO, RULES_YES } from "./familyText";
 import { FAMILY_GOLDEN_PATH } from "../golden/prefix";
 import JoinPrompt from "../research/JoinPrompt";
 import {
@@ -30,20 +31,7 @@ const date = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
 
 /* Texts of the two forms in the report (Hình 4 and Hình 5), kept word for word. */
-export const RULES_NO: string[] = [
-  "Không sử dụng điện thoại trong giờ học và khi làm việc cần tập trung.",
-  "Không vừa ăn vừa xem điện thoại.",
-  "Không lướt mạng xã hội, xem video ngắn quá lâu.",
-  "Không sử dụng thiết bị điện tử trước giờ đi ngủ.",
-  "Không truy cập, chia sẻ nội dung độc hại hoặc thông tin cá nhân thiếu an toàn.",
-];
-export const RULES_YES: string[] = [
-  "Có thời gian biểu sử dụng thiết bị số hợp lí.",
-  "Có mục đích rõ ràng khi sử dụng Internet (học tập, tra cứu, sáng tạo...).",
-  "Có thói quen đọc sách, vận động và vui chơi ngoài trời.",
-  "Có thời gian trò chuyện, kết nối với các thành viên trong gia đình.",
-  "Có sự đồng hành, làm gương và nhắc nhở của cha mẹ.",
-];
+export { RULES_NO, RULES_YES };
 export const FAMILY_PLEDGE: string[] = [
   "Sử dụng thiết bị số đúng mục đích, đúng thời gian.",
   "Ưu tiên học tập, đọc sách và trải nghiệm thực tế.",

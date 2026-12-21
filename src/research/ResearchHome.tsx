@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
   ClipboardList,
   House,
   Leaf,
+  Mail,
   ShieldCheck,
   Sparkles,
   Sun,
   Timer,
+  Waves,
 } from "lucide-react";
 import CampaignShowcase, { TopCampaignBanner } from "../foundation/CampaignShowcase";
+import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { greeting, locale } from "../foundation/language";
 import GoldenHomeFeature from "../golden/GoldenHomeFeature";
 import HomeFindings from "./HomeFindings";
@@ -19,6 +22,8 @@ import { detoxEnd, detoxStatus, journalDays, openDetox, type ResearchData } from
 import { useResearch } from "./useResearch";
 import "./research.css";
 import "./home.css";
+
+const FiniteFeed = lazy(() => import("../feed/FiniteFeed"));
 
 const time = (ms: number | string) =>
   new Date(ms).toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -180,6 +185,25 @@ export default function ResearchHome({
         </div>
       </div>
       <GoldenHomeFeature running={goldenRunning} />
+      <Suspense fallback={null}>
+        <FiniteFeed data={data} now={clock} />
+      </Suspense>
+      <section className="rh-tools" aria-label="Hai việc nhỏ ngoài giờ học">
+        <Link className="rh-tool" to={URGE_SOS_PATH}>
+          <Waves size={20} aria-hidden="true" />
+          <span>
+            <strong>Đang muốn lướt điện thoại?</strong>
+            <small>Ở lại với cảm giác đó 90 giây rồi mới quyết định.</small>
+          </span>
+        </Link>
+        <Link className="rh-tool" to={LETTER_PATH}>
+          <Mail size={20} aria-hidden="true" />
+          <span>
+            <strong>Thư gửi em của 7 tuần sau</strong>
+            <small>Viết hôm nay, niêm phong trên máy này, mở sau 49 ngày.</small>
+          </span>
+        </Link>
+      </section>
       <HomeFindings />
       <section className="research-section rh-hub" aria-labelledby="rh-title">
         <h2 id="rh-title">Hành trình của em qua bốn giải pháp</h2>

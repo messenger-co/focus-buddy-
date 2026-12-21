@@ -1,0 +1,308 @@
+/* "Thư gửi em của 7 tuần sau" */
+.lt-page {
+  display: grid;
+  gap: 26px;
+  max-width: 760px;
+}
+.lt-head h1 {
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+.lt-head p {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 16px;
+  color: var(--subtext);
+}
+.lt-head .lt-privacy {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+
+.lt-stage {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+.lt-stage h2 {
+  margin: 0;
+  font-size: clamp(19px, 2.2vw, 23px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.lt-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lt-prompts button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-align: left;
+  transition: border-color 0.2s var(--ds-ease, ease-out);
+}
+.lt-prompts button:hover {
+  border-color: var(--study-accent, #557a61);
+}
+.lt-prompts button:focus-visible,
+.lt-text:focus-visible {
+  outline: 2px solid var(--study-accent, #557a61);
+  outline-offset: 2px;
+}
+.lt-label {
+  font-weight: 600;
+}
+
+/* Ruled notebook paper, shared by the writing field and the opened letter. */
+.lt-text,
+.lt-letter {
+  --lt-rule: 28px;
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--study-paper, #fffdf7);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--lt-rule) - 1px),
+    color-mix(in srgb, var(--study-accent, #557a61) 16%, transparent) calc(var(--lt-rule) - 1px) var(--lt-rule)
+  );
+  background-position: 0 6px;
+  background-attachment: local;
+  color: var(--text);
+  font-size: 16px;
+  line-height: var(--lt-rule);
+}
+.lt-text {
+  width: 100%;
+  min-height: calc(var(--lt-rule) * 9 + 12px);
+  resize: vertical;
+}
+.lt-letter {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lt-count,
+.lt-attach,
+.lt-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.lt-count {
+  justify-self: end;
+  margin-top: -8px;
+  font-variant-numeric: tabular-nums;
+}
+.lt-actions,
+.lt-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.lt-confirm p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.lt-actions .text-link,
+.lt-confirm .text-link {
+  min-height: 40px;
+  padding: 0;
+}
+
+/* The sealed envelope. */
+.lt-sealed {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 24px 32px;
+}
+.lt-sealed-copy {
+  display: grid;
+  gap: 12px;
+}
+.lt-sealed-copy p {
+  margin: 0;
+  color: var(--subtext);
+}
+.lt-envelope {
+  position: relative;
+  width: 220px;
+  aspect-ratio: 16 / 10.5;
+  margin-top: 18px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--study-accent, #557a61) 14%, var(--panel));
+  box-shadow: 0 16px 30px -22px rgb(25 40 32 / 0.6);
+  perspective: 600px;
+}
+.lt-paper {
+  position: absolute;
+  inset: 8% 9% 10%;
+  border-radius: 4px;
+  background-color: var(--study-paper, #fffdf7);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 11px,
+    color-mix(in srgb, var(--study-accent, #557a61) 22%, transparent) 11px 12px
+  );
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.lt-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--study-accent, #557a61) 22%, var(--panel));
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+.lt-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--study-accent, #557a61) 30%, var(--panel));
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+}
+.lt-seal {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #9a3c2c;
+  color: #fff6ee;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  box-shadow:
+    0 2px 5px rgb(60 20 10 / 0.35),
+    inset 0 0 0 3px rgb(255 255 255 / 0.16);
+  transform: translate(-50%, -50%);
+}
+.lt-envelope.is-sealing .lt-paper {
+  animation: lt-slide 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lt-envelope.is-sealing .lt-flap {
+  animation: lt-close 0.5s 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lt-envelope.is-sealing .lt-seal {
+  animation: lt-stamp 0.4s 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes lt-slide {
+  from {
+    transform: translateY(-78%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lt-close {
+  from {
+    transform: rotateX(178deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lt-stamp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.lt-compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.lt-compare caption {
+  margin-bottom: 6px;
+  font-weight: 600;
+  text-align: left;
+}
+.lt-compare th,
+.lt-compare td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.lt-compare thead th {
+  color: var(--quiet);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.lt-compare tbody th {
+  font-weight: 500;
+  color: var(--subtext);
+}
+.lt-compare td {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lt-archive {
+  display: grid;
+  gap: 10px;
+}
+.lt-archive h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.lt-archive summary {
+  min-height: 40px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .lt-sealed {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-envelope.is-sealing .lt-paper,
+  .lt-envelope.is-sealing .lt-flap,
+  .lt-envelope.is-sealing .lt-seal {
+    animation: none;
+  }
+  .lt-prompts button {
+    transition: none;
+  }
+}
+.lt-stage h2:focus {
+  outline: none;
+}
+.lt-stage h2:focus-visible {
+  outline: 2px solid var(--study-accent, #557a61);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
