@@ -61,11 +61,11 @@ describe("project page", () => {
     expect(design.getByText(/N = 1\.338; sau tác động N = 1\.332; theo dõi chuyên sâu n = 360/)).toBeTruthy();
     expect(design.getByText(/Điều 4 Thông tư 84\/2026\/TT-BGDĐT.*Phiếu IVd.*mã hóa ẩn danh/)).toBeTruthy();
     expect([...document.querySelectorAll("#thiet-ke .pj-date")].map((d) => d.textContent)).toEqual([
-      "Bước 1: 01/09 – 15/09/2026",
-      "Bước 2: 16/09 – 30/09/2026",
-      "Bước 3: 01/10 – 20/11/2026",
-      "Bước 4: 21/11 – 23/11/2026",
-      "Bước 5: 24/11 – 25/11/2026",
+      "Bước 1: 01/09 – 15/09",
+      "Bước 2: 16/09 – 30/09",
+      "Bước 3: 01/10 – 20/11",
+      "Bước 4: 21/11 – 23/11",
+      "Bước 5: 24/11 – 25/11",
     ]);
     // The report's own wording of the five steps is kept beside the short one.
     expect(design.getByText(/kiểm định thang đo Bộ chỉ số \(α = 0,84\)/)).toBeTruthy();

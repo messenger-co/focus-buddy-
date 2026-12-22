@@ -17,9 +17,12 @@ import HoldGather from "../ui/gather/HoldGather";
 import ChapterRail from "./ChapterRail";
 import ClassOf100 from "./ClassOf100";
 import PopcornDemo from "./PopcornDemo";
+import Promises from "./Promises";
 import SchoolWall from "./SchoolWall";
 import SelectionDemo from "./SelectionDemo";
+import SessionStory from "./SessionStory";
 import SolutionPanels from "./SolutionPanels";
+import StudyPath from "./StudyPath";
 import { DESIGN, fmt, INDEX_SD, INDEX_TABLE, int, msd, pct, REPORTED, solutions, STAGES, STUDY_STEPS } from "./report";
 import "./project.css";
 
@@ -125,7 +128,7 @@ export default function ProjectPage() {
           </div>
           <div>
             <dd className="ui-num">{REPORTED.weeks}</dd>
-            <dt>tuần can thiệp, tháng 10–11/2026</dt>
+            <dt>tuần can thiệp, tháng 10⁠–⁠11/2026</dt>
           </div>
         </dl>
       </div>
@@ -196,6 +199,8 @@ export default function ProjectPage() {
           <PopcornDemo />
         </div>
       </section>
+
+      <SessionStory />
 
       <section id="giai-phap" tabIndex={-1} className="ui-sec pj-solutions" aria-labelledby="pj-solutions">
         <div className="ui-wrap">
@@ -405,20 +410,7 @@ export default function ProjectPage() {
             </h2>
             <p className="ui-lead">Năm bước, từ tháng 9 đến tháng 11/2026. Tham gia là tự nguyện và cần cha mẹ đồng ý bằng văn bản.</p>
           </header>
-          <div className="pj-path">
-            <span className="ui-thread" data-reveal="" aria-hidden="true" />
-            <ol className="reveal-stagger" data-reveal="">
-              {STUDY_STEPS.map((s, i) => (
-                <li key={s.dates} className={i === 2 ? "is-main" : undefined} style={{ "--d": i } as CSSProperties}>
-                  <span className="pj-date">
-                    Bước {i + 1}: {s.dates}
-                  </span>
-                  <h3 className="ui-h4">{s.title}</h3>
-                  <p>{s.plain}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <StudyPath />
           <div className="ui-folds pj-folds">
             <Fold title="Thiết kế, mẫu và công cụ đo" note="Phần phương pháp trong báo cáo">
               <dl className="pj-legend">
@@ -487,9 +479,10 @@ export default function ProjectPage() {
             <h2 id="pj-ethics" className="ui-h2">
               Dữ liệu của em là của em
             </h2>
-            <p className="ui-lead">Ghi chép nghiên cứu chỉ nằm trên máy của em, dưới một mã ẩn danh. Em có thể dừng và xoá bất cứ lúc nào.</p>
+            <p className="ui-lead">Ba điều luôn đúng khi em ghi chép cho nghiên cứu.</p>
           </header>
-          <div className="ui-folds">
+          <Promises />
+          <div className="ui-folds pj-folds">
             <Fold title="Bảo vệ quyền riêng tư">
               <ul className="pj-list">
                 <li>Tham gia tự nguyện, có hộp đồng ý; rút lui và xóa toàn bộ bất cứ lúc nào.</li>

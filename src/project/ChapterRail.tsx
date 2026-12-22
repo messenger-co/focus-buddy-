@@ -109,7 +109,7 @@ export default function ChapterRail() {
   };
 
   return (
-    <nav className="pj-rail" aria-label="Trong trang này">
+    <nav className="pj-rail" aria-label="Trong trang này" data-still="">
       <ol ref={list}>
         {CHAPTERS.map((c) => (
           <li key={c.id}>

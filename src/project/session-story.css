@@ -1,0 +1,228 @@
+/* One session told by scrolling (SessionStory.tsx): the desk stays, the evening moves on. */
+.app .sy {
+  --p: 0;
+  --top: calc(var(--head) + 50px);
+  position: relative;
+  height: 400svh;
+}
+.app .sy[data-ground="night"] {
+  background: linear-gradient(#0c1d40, #0a1734);
+}
+.app .sy-pin {
+  position: sticky;
+  top: var(--top);
+  display: grid;
+  grid-template-areas:
+    "title desk"
+    "steps desk"
+    "go desk";
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+  grid-template-rows: 1fr auto 1fr;
+  gap: 26px clamp(12px, 2vw, 40px);
+  width: min(100%, 1480px);
+  height: calc(100svh - var(--top));
+  min-height: 440px;
+  margin-inline: auto;
+  padding-inline: max(var(--gut), calc((100vw - 1120px) / 2 - max(0px, (100vw - 1480px) / 2)) ) 0;
+  overflow: hidden;
+}
+.app .sy-pin > .ui-h2 {
+  grid-area: title;
+  align-self: end;
+  z-index: 1;
+}
+.app .sy-pin > .ui-btn {
+  grid-area: go;
+  align-self: start;
+  justify-self: start;
+  z-index: 1;
+}
+.app .sy-desk {
+  grid-area: desk;
+  align-self: end;
+  width: min(100%, calc((100svh - var(--top)) * 1.36));
+  justify-self: end;
+  mask: linear-gradient(90deg, transparent, #000 13% 92%, transparent), linear-gradient(transparent, #000 5%);
+  mask-composite: intersect;
+}
+.app .sy-count {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  color: #dbe5fa;
+  font-size: calc(17px * var(--fs));
+  line-height: 1.2;
+}
+.app .sy-count strong {
+  color: #fff;
+  font-size: 11cqw;
+  font-weight: 640;
+  line-height: 0.98;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* The session is over: the word stands alone in the ring. */
+.app .sy-count[data-over] {
+  font-size: 0;
+}
+.app .sy-count[data-over] strong {
+  font-size: 7.6cqw;
+  letter-spacing: -0.045em;
+}
+/* The thread beside the steps fills as the page is scrolled. */
+.app .sy-steps {
+  grid-area: steps;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  margin: 0;
+  padding: 0 0 0 28px;
+  list-style: none;
+}
+.app .sy-steps::before,
+.app .sy-steps::after {
+  content: "";
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 4px;
+  border-radius: 4px;
+  background: rgb(178 200 255 / 0.2);
+}
+.app .sy-steps::after {
+  background: var(--gold);
+  transform: scaleY(var(--p));
+  transform-origin: 50% 0;
+}
+.app .sy-steps h3 {
+  margin: 0;
+  font-size: calc(clamp(20px, 15px + 0.6vw, 25px) * var(--fs));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.024em;
+}
+.app .sy-steps h3 button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.35s var(--ease);
+}
+.app .sy-steps :is(li[data-on] h3 button, h3 button:hover) {
+  color: #fff;
+}
+.app .sy-steps li > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.5s var(--ease),
+    opacity 0.35s var(--ease);
+}
+.app .sy-steps li[data-on] > div {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.app .sy-steps p {
+  max-width: 36ch;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: calc(18px * var(--fs));
+  line-height: 1.5;
+}
+.app .sy-steps li[data-on] p {
+  padding-bottom: 14px;
+}
+
+/* Everything at once, for less motion and low screens */
+.app .sy[data-still] {
+  height: auto;
+}
+.app .sy[data-still] .sy-pin {
+  position: static;
+  height: auto;
+  padding-block: clamp(48px, 7vw, 96px);
+}
+.app .sy[data-still] .sy-steps::after {
+  transform: none;
+}
+.app .sy[data-still] .sy-steps h3 {
+  padding-block: 8px;
+  color: #fff;
+}
+
+@media (max-width: 899px) {
+  .app .sy {
+    height: 380svh;
+  }
+  .app .sy-pin {
+    grid-template-areas: "title" "desk" "steps" "go";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    gap: 10px;
+    height: calc(100svh - var(--top) - var(--tabs, 70px));
+    padding: 22px var(--gut) 20px;
+  }
+  .app .sy-desk {
+    align-self: center;
+    justify-self: center;
+    width: min(calc(100% + 2 * var(--gut)), calc((100svh - var(--top) - var(--tabs, 70px) - 290px) * 1.428));
+    margin-inline: calc(var(--gut) * -1);
+    mask: linear-gradient(90deg, transparent, #000 13% 92%, transparent), linear-gradient(transparent, #000 5% 86%, transparent);
+    mask-composite: intersect;
+  }
+  .app .sy:not([data-still]) .sy-steps {
+    align-content: start;
+    padding: 16px 0 0;
+  }
+  /* A row of four, and only the step being told under it. */
+  .app .sy:not([data-still]) .sy-steps::before,
+  .app .sy:not([data-still]) .sy-steps::after {
+    inset: 0 0 auto;
+    width: auto;
+    height: 4px;
+  }
+  .app .sy:not([data-still]) .sy-steps::after {
+    transform: scaleX(var(--p));
+    transform-origin: 0 50%;
+  }
+  .app .sy:not([data-still]) .sy-steps li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 24px 0;
+    transition:
+      opacity 0.3s var(--ease),
+      translate 0.45s var(--ease);
+    pointer-events: none;
+  }
+  .app .sy:not([data-still]) .sy-steps li[data-past] {
+    translate: -24px 0;
+  }
+  .app .sy:not([data-still]) .sy-steps li[data-on] {
+    opacity: 1;
+    translate: none;
+    transition-delay: 0.12s;
+  }
+  .app .sy-steps h3 button {
+    min-height: 44px;
+    padding-bottom: 4px;
+  }
+  .app .sy-steps p {
+    font-size: calc(17px * var(--fs));
+  }
+  .app .sy-pin > .ui-btn {
+    justify-self: stretch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .sy * {
+    transition: none !important;
+  }
+}
