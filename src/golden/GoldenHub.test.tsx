@@ -48,7 +48,8 @@ const renderHub = (sessions: FocusSession[] = []) =>
       <GoldenHub sessions={sessions} now={NOW} />
     </MemoryRouter>,
   );
-const tile = (title: string) => screen.getByRole("heading", { name: title }).closest("li")!.textContent;
+/** Each part is one row: where the student stands on it, what it does inside. */
+const part = (title: string) => screen.getByText(title).closest("details")!.textContent;
 
 afterEach(() => {
   cleanup();
@@ -59,12 +60,12 @@ describe("the 5-step session on the countdown page", () => {
   it("shows all six parts and how to start, before any session", () => {
     renderHub();
     expect(screen.getByRole("link", { name: "Bắt đầu phiên 5 bước" }).getAttribute("href")).toBe("/tap-trung-vang/nhiem-vu");
-    expect(tile("Đếm cơn thèm")).toContain("Chưa có phiên nào nhập số vạch.");
-    expect(tile("Buddy rút lui")).toContain("Lịch tính từ ngày em làm phiên đầu tiên.");
-    expect(tile("Giấu đồng hồ")).toContain("Chưa có lần đoán nào.");
-    expect(tile("Con canh giờ cho bố mẹ")).toContain("mã 4 số");
-    expect(tile("Giấy và màn hình")).toContain("Hôm nay: 0 phút trên giấy, 0 phút trên màn hình.");
-    expect(tile("Nộp bằng mã QR")).toContain("Phiếu IVd");
+    expect(part("Đếm cơn thèm")).toContain("Chưa có phiên nào nhập số vạch.");
+    expect(part("Buddy rút lui")).toContain("Lịch tính từ ngày em làm phiên đầu tiên.");
+    expect(part("Giấu đồng hồ")).toContain("Chưa có lần đoán nào.");
+    expect(part("Con canh giờ cho bố mẹ")).toContain("mã 4 số");
+    expect(part("Giấy và màn hình")).toContain("Hôm nay: 0 phút trên giấy, 0 phút trên màn hình.");
+    expect(part("Nộp bằng mã QR")).toContain("Phiếu IVd");
     expect(screen.getByRole("link", { name: "Mở mã QR của em" }).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
     expect(screen.getByRole("link", { name: "Trang quét của thầy cô" }).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
     expect(screen.queryByRole("link", { name: "Xem biểu đồ theo tuần của em" })).toBeNull();
@@ -79,16 +80,16 @@ describe("the 5-step session on the countdown page", () => {
     // A countdown session with a paper mission is paper time; a free timer is not.
     renderHub([session("mission:doc-tom-tat", 60, 20), session("free-timer", 200, 20)]);
 
-    expect(tile("Đếm cơn thèm")).toContain(
+    expect(part("Đếm cơn thèm")).toContain(
       "Tuần đầu: trung bình 1,5 lần muốn cầm điện thoại mỗi phiên. Tuần thứ 2: 0 lần.",
     );
     expect(screen.getByRole("link", { name: "Xem biểu đồ theo tuần của em" }).getAttribute("href")).toBe("/hanh-trinh#duong-cong-con-them");
     // Week 3 since 1 December: the preparation reminder is off, the clock goes from week 5.
-    expect(tile("Buddy rút lui")).toContain(
+    expect(part("Buddy rút lui")).toContain(
       "Em đang ở tuần thứ 3. App còn giúp: App canh giờ, App gợi ý bài. Từ tuần thứ 5, “App canh giờ” sẽ tắt.",
     );
-    expect(tile("Giấu đồng hồ")).toContain("Lần gần nhất: em đoán 15 phút, đồng hồ đo 20 phút.");
-    expect(tile("Giấy và màn hình")).toContain("Hôm nay: 20 phút trên giấy, 0 phút trên màn hình.");
-    expect(tile("Nộp bằng mã QR")).toContain("Mã QR của em đã sẵn sàng.");
+    expect(part("Giấu đồng hồ")).toContain("Lần gần nhất: em đoán 15 phút, đồng hồ đo 20 phút.");
+    expect(part("Giấy và màn hình")).toContain("Hôm nay: 20 phút trên giấy, 0 phút trên màn hình.");
+    expect(part("Nộp bằng mã QR")).toContain("Mã QR của em đã sẵn sàng.");
   });
 });

@@ -12,5 +12,5 @@ export function displayName(name: string): string {
 /** The greeting at the top of the home page. The default nickname is a
  * placeholder, not a name, so it greets the student as "bạn" instead. */
 export function greeting(name: string): string {
-  return DEFAULT_NAMES.includes(name.trim()) ? "Chào bạn," : `Chào ${name},`;
+  return DEFAULT_NAMES.includes(name.trim()) ? "Chào bạn!" : `Chào ${name}!`;
 }

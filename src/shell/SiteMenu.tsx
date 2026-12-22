@@ -47,7 +47,7 @@ export default function SiteMenu({
         return;
       }
       if (event.key !== "Tab") return;
-      const items = sheet.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)");
+      const items = sheet.current?.querySelectorAll<HTMLElement>(":is(a[href], button:not(:disabled))");
       if (!items?.length) return;
       const first = items[0];
       const last = items[items.length - 1];

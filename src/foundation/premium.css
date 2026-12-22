@@ -252,11 +252,11 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
-.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card) {
+.app :is(.card, .rec-card, .ms-card, .campaign-story-card, .golden-card) {
   position: relative;
   isolation: isolate;
 }
-.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card)::after {
+.app :is(.card, .rec-card, .ms-card, .campaign-story-card, .golden-card)::after {
   --fx-spot-a: 0;
   content: "";
   position: absolute;
@@ -271,23 +271,23 @@
   );
   transition: --fx-spot-a 320ms var(--ease-out-quint);
 }
-.app :is(.card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card).fx-spot::after {
+.app :is(.card, .rec-card, .ms-card, .campaign-story-card, .golden-card).fx-spot::after {
   --fx-spot-a: 1;
 }
 /* Choosable cards lean toward the pointer and lift */
-.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card, .golden-card) {
+.app :is(.rec-card, .ms-card, .game-card, .campaign-story-card, .golden-card) {
   transition:
     transform 420ms var(--ease-out-quint),
     box-shadow 300ms var(--ease-out-quint),
     border-color 200ms var(--ease-out-quint),
     translate 300ms var(--ease-out-quint);
 }
-.app :is(.rec-card, .f3-mission-card, .game-card, .campaign-story-card, .golden-card).fx-tilt {
+.app :is(.rec-card, .ms-card, .game-card, .campaign-story-card, .golden-card).fx-tilt {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition-duration: 120ms, 300ms, 200ms, 300ms;
   box-shadow: var(--shadow-lift);
 }
-.app .f3-mission-card:active {
+.app .ms-card:active {
   transform: scale(0.985);
 }
 

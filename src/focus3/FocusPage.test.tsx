@@ -53,32 +53,59 @@ describe("FocusPage mandatory mission gate", () => {
       </MemoryRouter>,
     );
 
-    const lockedBtn = screen.getByRole("button", { name: /Chọn nhiệm vụ để mở khóa/ });
-    expect((lockedBtn as HTMLButtonElement).disabled).toBe(true);
+    // Without a task the big button never starts the timer; it points at the cards and says why.
+    expect(screen.queryByRole("button", { name: "Bắt đầu 20 phút" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Chọn một việc để bắt đầu" }));
+    expect(onStart).not.toHaveBeenCalled();
+    expect(screen.getByText("Chọn một việc trước, rồi bấm bắt đầu.")).toBeTruthy();
 
-    // Pressing Space while locked must NOT start the timer.
+    // Pressing Space without a task must NOT start the timer either.
     fireEvent.keyDown(window, { code: "Space" });
     expect(onStart).not.toHaveBeenCalled();
-    expect(screen.getByText(/Hãy chọn và khóa 1 nhiệm vụ/)).toBeTruthy();
 
-    // Selecting a curated mission unlocks the timer and passes the mission goal & taskId.
-    const missionButtons = screen.getAllByRole("button", { name: /Nhận nhiệm vụ này/ });
-    expect(missionButtons.length).toBeGreaterThan(0);
-    fireEvent.click(missionButtons[0]);
-
-    const unlockedBtn = screen.getByRole("button", { name: /Bắt đầu phiên tập trung/ });
-    expect((unlockedBtn as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.getByText("Nhiệm vụ đã khóa cho phiên này")).toBeTruthy();
+    // Picking a card readies the timer and passes the task's title and id.
+    const card = screen.getByRole("button", { name: /Ba ý chính và một câu hỏi/ });
+    expect(card.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(card);
+    expect(card.getAttribute("aria-pressed")).toBe("true");
 
     await act(async () => {
-      fireEvent.click(unlockedBtn);
+      fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 20 phút" }));
     });
     expect(onStart).toHaveBeenCalledTimes(1);
-    expect(started[0].goal.length).toBeGreaterThan(0);
+    expect(started[0].goal).toBe("Ba ý chính và một câu hỏi");
     expect(started[0].taskId).toMatch(/^mission:/);
   });
 
-  it("allows locking a valid custom mission and rejects empty/short custom text", async () => {
+  it("picks a task for the student who cannot decide", () => {
+    const onStart = vi.fn(async () => undefined);
+    render(
+      <MemoryRouter>
+        <FocusPage
+          title="20 phút tập trung vàng"
+          requireMission
+          buddy={makeBuddy() as never}
+          now={Date.parse("2026-12-07T10:00:00Z")}
+          busy={false}
+          start={onStart}
+          cancel={async () => undefined}
+          finish={async () => undefined}
+        />
+      </MemoryRouter>,
+    );
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole("button", { name: "Chọn giúp em" }));
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    vi.useRealTimers();
+    expect(document.querySelectorAll('.ms-card[aria-pressed="true"]')).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Bắt đầu 20 phút" })).toBeTruthy();
+    // It only picks: the student is the one who starts.
+    expect(onStart).not.toHaveBeenCalled();
+  });
+
+  it("accepts a task the student writes, but not an empty or very short one", async () => {
     const started: FocusPlan[] = [];
     const onStart = vi.fn(async (plan: FocusPlan) => {
       started.push(plan);
@@ -99,9 +126,9 @@ describe("FocusPage mandatory mission gate", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: /Tự đặt nhiệm vụ/ }));
-    const input = screen.getByLabelText("Nhiệm vụ 20 phút của em");
-    const lockBtn = screen.getByRole("button", { name: /Khóa nhiệm vụ này/ }) as HTMLButtonElement;
+    fireEvent.click(screen.getByRole("tab", { name: "Tự đặt" }));
+    const input = screen.getByLabelText("Việc em sẽ làm trong 20 phút");
+    const lockBtn = screen.getByRole("button", { name: "Chọn việc này" }) as HTMLButtonElement;
     expect(lockBtn.disabled).toBe(true);
 
     fireEvent.change(input, { target: { value: "ab" } });
@@ -111,7 +138,7 @@ describe("FocusPage mandatory mission gate", () => {
     expect(lockBtn.disabled).toBe(false);
     fireEvent.click(lockBtn);
 
-    const startBtn = screen.getByRole("button", { name: /Bắt đầu phiên tập trung/ }) as HTMLButtonElement;
+    const startBtn = screen.getByRole("button", { name: "Bắt đầu 20 phút" }) as HTMLButtonElement;
     expect(startBtn.disabled).toBe(false);
 
     await act(async () => {

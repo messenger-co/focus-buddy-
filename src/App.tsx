@@ -115,6 +115,7 @@ import TabBar from "./shell/TabBar";
 import { menuSections, navEntriesFor, pageTitle } from "./shell/nav";
 import "./shell/shell.css";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
+import GoldenWays from "./golden/GoldenWays";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
 import { LETTER_PATH, URGE_SOS_PATH } from "./feed/paths";
@@ -770,6 +771,7 @@ function App() {
                       title="20 phút tập trung vàng"
                       autoFullscreen
                       requireMission
+                      intro={<GoldenWays current="/tap-trung-vang" />}
                       lead={
                         <Suspense fallback={null}>
                           <GoldenHub sessions={buddy.progress.focus_sessions} now={now} />
@@ -1050,6 +1052,7 @@ function Dashboard(props: HomeProps) {
     <ResearchHome
       name={displayName(props.buddy.progress.profile.display_name)}
       now={props.now}
+      sessions={props.buddy.progress.focus_sessions}
       goldenRunning={Boolean(active?.task_id?.startsWith(GOLDEN_PREFIX))}
       openChat={props.openChat}
     />

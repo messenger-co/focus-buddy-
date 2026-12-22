@@ -1,0 +1,352 @@
+/* Five small scenes of one session (SessionSteps.tsx). */
+.app .ss {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 12px clamp(24px, 5vw, 64px);
+  align-items: center;
+}
+.app .ss-stage {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 390px;
+  padding: 26px clamp(20px, 3vw, 40px) 30px;
+  border-radius: var(--r-field);
+  background: var(--tone-wash);
+  text-align: center;
+}
+.app .ss-stage svg {
+  width: min(330px, 100%);
+  height: auto;
+  overflow: visible;
+}
+.app .ss-stage p {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(18px * var(--fs));
+  font-weight: 480;
+  line-height: 1.45;
+  text-wrap: balance;
+  animation: ss-text 0.5s var(--ease) backwards;
+}
+.app .ss-tabs {
+  display: grid;
+}
+.app .ss-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 70px;
+  padding: 10px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-family: var(--f);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+.app .ss-tabs button:hover,
+.app .ss-tabs button[aria-selected="true"] {
+  color: var(--ink);
+}
+.app .ss-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--field-2);
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  font-weight: 600;
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    scale 0.3s var(--ease);
+}
+.app .ss-tabs button[data-past] .ss-no {
+  background: var(--tone-wash);
+  color: var(--tone-text);
+}
+.app .ss-tabs button[aria-selected="true"] .ss-no {
+  background: var(--gold);
+  color: var(--ink-fixed);
+  scale: 1.12;
+}
+.app .ss-name {
+  font-size: calc(19px * var(--fs));
+  font-weight: 560;
+  letter-spacing: -0.016em;
+}
+.app .ss-run {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--hair);
+}
+.app .ss-run i {
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.app .ss-tabs button[aria-selected="true"] .ss-run i {
+  transform: scaleX(1);
+}
+.app .ss-tabs button[aria-selected="true"] .ss-run i[data-run] {
+  animation: ss-run 3.4s linear;
+}
+@keyframes ss-run {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ss-text {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* The drawings */
+.app .ss-stage svg :is(path, rect, circle) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app .ss-card :is(rect) {
+  fill: #fff;
+  stroke: #0d1b3e;
+  stroke-width: 3.5;
+}
+.app .ss-card path,
+.app .ss-line {
+  fill: none;
+  stroke: #9fb0d3;
+  stroke-width: 5;
+}
+.app .ss-card .ss-tick {
+  stroke: #0d1b3e;
+  stroke-width: 4;
+  stroke-dasharray: 1 1.3;
+  animation: ss-draw 0.4s 0.75s var(--ease) backwards;
+}
+.app .ss-card-a {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  rotate: -9deg;
+  animation: ss-fan 0.7s var(--ease) backwards;
+}
+.app .ss-card-b {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  rotate: 9deg;
+  animation: ss-fan 0.7s var(--ease) backwards;
+}
+.app .ss-card-main {
+  animation: ss-rise 0.75s 0.12s var(--ease) backwards;
+}
+@keyframes ss-fan {
+  from {
+    opacity: 0;
+    rotate: 0deg;
+  }
+}
+@keyframes ss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+  }
+}
+@keyframes ss-draw {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+}
+.app .ss-shade {
+  fill: rgb(13 27 62 / 0.14);
+}
+.app .ss-phone {
+  transform-origin: 130px 89px;
+  animation: ss-settle 0.5s 1.45s var(--ease) both;
+}
+.app .ss-phone > g {
+  transform-origin: 130px 89px;
+}
+.app .ss-phone-front {
+  animation: ss-front 0.28s 1.2s ease-in both;
+}
+.app .ss-phone-back {
+  animation: ss-back 0.34s 1.48s var(--ease) both;
+}
+.app .ss-ping {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: ss-ping 0.34s var(--ease) backwards;
+}
+.app .ss-ping:nth-of-type(4) {
+  animation-delay: 0.24s;
+}
+.app .ss-ping:nth-of-type(5) {
+  animation-delay: 0.48s;
+}
+@keyframes ss-ping {
+  from {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.86);
+  }
+}
+@keyframes ss-front {
+  to {
+    transform: scaleX(0);
+    visibility: hidden;
+  }
+}
+@keyframes ss-back {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ss-settle {
+  from {
+    translate: 0 -9px;
+  }
+}
+.app .ss-sheet,
+.app .ss-bubble {
+  fill: #fff;
+  stroke: #0d1b3e;
+  stroke-width: 3.5;
+}
+.app .ss-margin {
+  stroke: #e58a78;
+  stroke-width: 2;
+}
+.app .ss-write {
+  fill: none;
+  stroke: #0d1b3e;
+  stroke-width: 5;
+  stroke-dasharray: 1 1.3;
+  animation: ss-draw 0.55s calc(0.2s + var(--n) * 0.5s) linear backwards;
+}
+.app .ss-tally {
+  stroke: #c63d24;
+  stroke-width: 4;
+  stroke-dasharray: 1 1.3;
+  animation: ss-draw 0.25s 1.1s var(--ease) backwards;
+}
+.app .ss-tally + .ss-tally {
+  animation-delay: 1.75s;
+}
+.app .ss-pencil {
+  stroke: #0d1b3e;
+  stroke-width: 3;
+  transform: translate(146px, 124px);
+  animation: ss-pencil 2.2s 0.2s linear backwards;
+}
+@keyframes ss-pencil {
+  0% {
+    transform: translate(104px, 52px);
+  }
+  24% {
+    transform: translate(176px, 52px);
+  }
+  25% {
+    transform: translate(104px, 76px);
+  }
+  48% {
+    transform: translate(168px, 76px);
+  }
+  49% {
+    transform: translate(104px, 100px);
+  }
+  72% {
+    transform: translate(176px, 100px);
+  }
+  73% {
+    transform: translate(104px, 124px);
+  }
+}
+.app .ss-rate {
+  fill: #fff;
+  stroke: #0d1b3e;
+  stroke-width: 3.5;
+}
+.app .ss-rate.is-on {
+  fill: #ffbf3c;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ss-rate 0.42s calc(0.25s + var(--n) * 0.22s) var(--ease) backwards;
+}
+@keyframes ss-rate {
+  from {
+    fill: #fff;
+    transform: scale(0.8);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}
+.app .ss-bubble {
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+  animation: ss-bubble 0.5s var(--ease) backwards;
+}
+@keyframes ss-bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@media (max-width: 860px) {
+  .app .ss {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .app .ss-stage {
+    min-height: 330px;
+  }
+  .app .ss-stage p {
+    min-height: 4.4em;
+    font-size: calc(17px * var(--fs));
+  }
+  .app .ss-tabs {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .app .ss-tabs button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 0;
+    padding: 6px 0 14px;
+    text-align: center;
+  }
+  .app .ss-name {
+    font-size: calc(13px * var(--fs));
+    font-weight: 520;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+  .app .ss-run {
+    height: 3px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .ss *,
+  .app .ss {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .ss * {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+}

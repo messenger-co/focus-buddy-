@@ -68,6 +68,8 @@ export default function GatherCanvas({
   narrow,
   radius,
   alive = false,
+  rest = false,
+  color = "#ffc857",
   className = "",
   onProgress,
 }: {
@@ -82,6 +84,10 @@ export default function GatherCanvas({
   /** Ring radius as a share of the smaller side. */
   radius?: number;
   alive?: boolean;
+  /** Stop drawing once settled: for a screen that is meant to be left alone. */
+  rest?: boolean;
+  /** Colour of the thread or ring, as #rrggbb. */
+  color?: string;
   className?: string;
   /** 0 scattered, 1 gathered; called as it changes. */
   onProgress?: (g: number) => void;
@@ -89,13 +95,15 @@ export default function GatherCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const target = useRef(gathered);
   const report = useRef(onProgress);
+  const resting = useRef(rest);
   const wake = useRef<() => void>(() => {});
   report.current = onProgress;
 
   useEffect(() => {
     target.current = gathered;
+    resting.current = rest;
     wake.current();
-  }, [gathered]);
+  }, [gathered, rest]);
 
   const zoneKey = JSON.stringify([zone, narrow]);
   useEffect(() => {
@@ -139,13 +147,13 @@ export default function GatherCanvas({
       };
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      let paint: string | CanvasGradient = "#ffc857";
+      let paint: string | CanvasGradient = color;
       if (shape === "thread") {
         const fade = ctx.createLinearGradient(0, 0, w, 0);
-        fade.addColorStop(0, "rgba(255, 200, 87, 0)");
-        fade.addColorStop(0.16, "#ffc857");
-        fade.addColorStop(0.84, "#ffc857");
-        fade.addColorStop(1, "rgba(255, 200, 87, 0)");
+        fade.addColorStop(0, `${color}00`);
+        fade.addColorStop(0.16, color);
+        fade.addColorStop(0.84, color);
+        fade.addColorStop(1, `${color}00`);
         paint = fade;
       }
       ctx.strokeStyle = paint;
@@ -224,6 +232,7 @@ export default function GatherCanvas({
       if (Math.abs(goal - g) < 0.006) g = goal;
       tell();
       draw(time);
+      if (resting.current && g === goal) return;
       frame = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -306,7 +315,7 @@ export default function GatherCanvas({
     };
     // The zone is compared by value: callers write it inline.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, count, seed, zoneKey, radius, alive]);
+  }, [shape, count, seed, zoneKey, radius, alive, color]);
 
   return <canvas ref={canvasRef} className={`ui-gather ${className}`.trim()} aria-hidden="true" />;
 }

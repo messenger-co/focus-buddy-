@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Hourglass, PenLine, Play, QrCode, Sprout, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Hourglass, PenLine, QrCode, Sprout, Users } from "lucide-react";
 import { decimal } from "../foundation/language";
 import { useOnline } from "../foundation/useOnline";
 import { goldenWeekly } from "../research/analysis";
@@ -8,6 +8,7 @@ import { summarize } from "../research/classSummary";
 import { CLASS_SCAN_PATH, SUMMARY_QR_ID, URGE_CURVE_ID } from "../research/paths";
 import { useResearch } from "../research/useResearch";
 import { vietnamDay, type FocusSession } from "../state";
+import { Fold } from "../ui/Fold";
 import { readFlow } from "./flow";
 import { paperScreenMinutes, useScreenTime } from "./PaperScreen";
 import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./prefix";
@@ -19,31 +20,23 @@ const one = (n: number) => decimal(n, Number.isInteger(n) ? 0 : 1);
 /** Weeks count from the student's first session: "Tuần đầu", then "Tuần thứ 2", … */
 const weekName = (week: number) => (week === 1 ? "Tuần đầu" : `Tuần thứ ${week}`);
 
-function Tile({
-  icon,
-  title,
-  what,
-  now,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  what: string;
-  now: ReactNode;
-  children?: ReactNode;
-}) {
+/** One part of the session: where the student stands on the row, what it does inside. */
+function Part({ icon, title, what, now, children }: { icon: ReactNode; title: string; what: string; now: ReactNode; children?: ReactNode }) {
   return (
-    <li className="gh-tile">
-      <h3>
-        <span className="gh-icon" aria-hidden="true">
+    <Fold
+      icon={
+        <span className="ui-row-icon" aria-hidden="true">
           {icon}
         </span>
-        {title}
-      </h3>
-      <p className="gh-what">{what}</p>
-      <p className="gh-now">{now}</p>
-      {children && <p className="gh-links">{children}</p>}
-    </li>
+      }
+      title={title}
+      note={now}
+    >
+      <div className="gh-body">
+        <p>{what}</p>
+        {children && <div className="ui-actions">{children}</div>}
+      </div>
+    </Fold>
   );
 }
 
@@ -77,24 +70,24 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
   const qrReady = useMemo(() => summarize(research) !== null, [research]);
 
   return (
-    <section className="gh" aria-labelledby="gh-title">
-      <div className="gh-head">
-        <div className="gh-head-copy">
-          <h2 id="gh-title">Phiên 5 bước của đề tài</h2>
-          <p>
-            Nhận nhiệm vụ, tắt thông báo, làm 20 phút trên giấy, tự đánh giá rồi nhận phản hồi. Sáu phần dưới
-            đây nằm trong phiên này; số liệu là của em và chỉ lưu trên máy này.
-          </p>
-        </div>
-        <Link className="button primary gh-start" to={GOLDEN_TASK_PATH}>
-          <Play size={16} aria-hidden="true" />
+    <section className="gh" data-tone="golden" aria-labelledby="gh-title">
+      <div className="gh-copy">
+        <h2 id="gh-title" className="ui-h2">
+          Muốn app dẫn từng bước?
+        </h2>
+        <p className="ui-p">
+          Phiên 5 bước của đề tài: nhận nhiệm vụ, tắt thông báo, làm 20 phút trên giấy, tự đánh giá rồi nhận phản hồi.
+          Sáu phần sau đây nằm trong phiên này. Số liệu là của em và chỉ lưu trên máy này.
+        </p>
+        <Link className="ui-btn" to={GOLDEN_TASK_PATH}>
           Bắt đầu phiên 5 bước
+          <ArrowRight size={19} className="ui-go" aria-hidden="true" />
         </Link>
       </div>
 
-      <ul className="gh-grid">
-        <Tile
-          icon={<PenLine size={17} />}
+      <div className="ui-folds">
+        <Part
+          icon={<PenLine size={22} />}
           title="Đếm cơn thèm"
           what="Mỗi lần muốn cầm điện thoại, em gạch một vạch ở lề phiếu. Xong phiên, em nhập số vạch."
           now={
@@ -113,11 +106,11 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
             )
           }
         >
-          {firstUrge && <Link to={`/hanh-trinh#${URGE_CURVE_ID}`}>Xem biểu đồ theo tuần của em</Link>}
-        </Tile>
+          {firstUrge && <Link className="ui-link" to={`/hanh-trinh#${URGE_CURVE_ID}`}>Xem biểu đồ theo tuần của em</Link>}
+        </Part>
 
-        <Tile
-          icon={<Sprout size={17} />}
+        <Part
+          icon={<Sprout size={22} />}
           title="Buddy rút lui"
           what={`App bớt dần việc giúp em: Buddy thôi nhắc chuẩn bị từ tuần thứ ${offFrom("reminder")}, em tự canh giờ từ tuần thứ ${offFrom("clock")}, em tự chọn bài từ tuần thứ ${offFrom("suggestion")}.`}
           now={
@@ -133,8 +126,8 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
           }
         />
 
-        <Tile
-          icon={<Hourglass size={17} />}
+        <Part
+          icon={<Hourglass size={22} />}
           title="Giấu đồng hồ"
           what="Trong phiên không có số đếm ngược. Cuối phiên em đoán đã bao lâu, rồi app đặt cạnh thời gian thật."
           now={
@@ -149,8 +142,8 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
           }
         />
 
-        <Tile
-          icon={<Users size={17} />}
+        <Part
+          icon={<Users size={22} />}
           title="Con canh giờ cho bố mẹ"
           what="Em tạo mã 4 số, bố mẹ nhập mã trên máy của bố mẹ, rồi cả nhà cùng cất điện thoại 20 phút."
           now={
@@ -159,26 +152,24 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
               : "Cần mạng để tạo mã; máy đang ngoại tuyến."
           }
         >
-          <Link to={FAMILY_GOLDEN_PATH}>Trang bố mẹ nhập mã</Link>
-        </Tile>
+          <Link className="ui-link" to={FAMILY_GOLDEN_PATH}>Trang bố mẹ nhập mã</Link>
+        </Part>
 
-        <Tile
-          icon={<BookOpen size={17} />}
+        <Part
+          icon={<BookOpen size={22} />}
           title="Giấy và màn hình"
           what="Phút trên giấy là các phiên 20 phút có nhiệm vụ. Phút trên màn hình là lúc em dùng Focus Buddy. Chỉ đo trên máy này."
           now={
             <>
               Hôm nay: <strong>{minutes.today.paper}</strong> phút trên giấy,{" "}
-              <strong>{minutes.today.screen}</strong> phút trên màn hình.
-              <span className="gh-line">
-                7 ngày qua: {minutes.week.paper} phút giấy, {minutes.week.screen} phút màn hình.
-              </span>
+              <strong>{minutes.today.screen}</strong> phút trên màn hình. 7 ngày qua: {minutes.week.paper} phút giấy,{" "}
+              {minutes.week.screen} phút màn hình.
             </>
           }
         />
 
-        <Tile
-          icon={<QrCode size={17} />}
+        <Part
+          icon={<QrCode size={22} />}
           title="Nộp bằng mã QR"
           what="Cuối đợt, máy em hiện mã QR tóm tắt ẩn danh. Thầy cô quét bằng camera điện thoại hoặc Zalo, kết quả hiện bằng lời và được gộp vào lớp."
           now={
@@ -187,10 +178,10 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
               : "Mở sau khi em đồng ý tham gia và có Phiếu IVd của phụ huynh."
           }
         >
-          <Link to={`/nghien-cuu#${SUMMARY_QR_ID}`}>Mở mã QR của em</Link>
-          <Link to={CLASS_SCAN_PATH}>Trang quét của thầy cô</Link>
-        </Tile>
-      </ul>
+          <Link className="ui-link" to={`/nghien-cuu#${SUMMARY_QR_ID}`}>Mở mã QR của em</Link>
+          <Link className="ui-link" to={CLASS_SCAN_PATH}>Trang quét của thầy cô</Link>
+        </Part>
+      </div>
     </section>
   );
 }

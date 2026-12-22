@@ -14,6 +14,15 @@ export const soundscapes = {
 } as const;
 export type Soundscape = keyof typeof soundscapes;
 export type ClockLook = "leaf" | "ocean" | "dusk" | "sunlit" | "lavender";
+/** Ring colours, bright enough for the night field. "lavender" keeps its id from an older
+ * palette: it is what everyone who never picked a colour has saved, now the lamp gold. */
+export const CLOCK_LOOKS: Record<ClockLook, { name: string; color: string }> = {
+  lavender: { name: "Ánh đèn", color: "#ffbf3c" },
+  sunlit: { name: "Nắng mai", color: "#ffe6a6" },
+  leaf: { name: "Lá non", color: "#5fd6a8" },
+  ocean: { name: "Nước biển", color: "#8fb0ff" },
+  dusk: { name: "Hoàng hôn", color: "#ff9d85" },
+};
 export interface FocusSettings {
   mode: FocusMode;
   custom: number;
@@ -80,9 +89,10 @@ function parse(raw: string | null): FocusSettings {
         : [],
       dayGoal: n(d.dayGoal, 1, 480, 40),
       weekGoal: n(d.weekGoal, 1, 3360, 200),
-      look: ["leaf", "ocean", "dusk", "sunlit", "lavender"].includes(d.look)
-        ? d.look
-        : "leaf",
+      look:
+        typeof d.look === "string" && Object.hasOwn(CLOCK_LOOKS, d.look)
+          ? d.look
+          : defaults.look,
       sound:
         typeof d.sound === "string" && Object.hasOwn(soundscapes, d.sound)
           ? d.sound

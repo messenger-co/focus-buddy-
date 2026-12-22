@@ -1,263 +1,236 @@
 /* "Bảng tin có điểm dừng": five cards a day, then a stop. */
-.ff {
-  margin: 0 0 var(--sp-8, 72px);
+.app .ff .ui-head {
+  margin-bottom: 22px;
 }
-.ff-head {
-  max-width: 760px;
-  margin-bottom: 18px;
-}
-.ff-head h2 {
-  margin: 8px 0 10px;
-  font-size: var(--fs-h2);
-  text-wrap: balance;
-}
-.ff-head p {
-  margin: 0;
-  max-width: 68ch;
-  font-size: 16px;
-  color: var(--subtext);
-}
-
-/* Story-style progress bars: one per card, filled up to the card being read. */
-.ff-bars {
+/* Story-style progress: one bar per card, filled up to the card being read. */
+.app .ff-bars {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  max-width: min(420px, 100%);
-  padding-right: 4px;
-  margin: 0 0 14px;
+  gap: 6px;
+  max-width: 420px;
+  margin: 0 0 18px;
 }
-.ff-bars span {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--line);
-  transition: background-color 0.35s var(--ds-ease, ease-out);
-}
-.ff-bars span.is-read {
-  background: var(--study-accent, #557a61);
-}
-
-.ff-track {
+.app .ff-bars span {
   position: relative;
+  flex: 1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--field-2);
+}
+.app .ff-bars span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+.app .ff-bars span.is-read::after {
+  transform: none;
+}
+.app .ff-track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: clamp(260px, 31%, 340px);
+  grid-auto-columns: clamp(270px, 31%, 350px);
   gap: 14px;
   margin: 0;
-  padding: 4px 2px 16px;
-  list-style: none;
+  padding: 2px 0 18px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  list-style: none;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 2px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  scrollbar-width: none;
 }
-.ff-track:focus-visible {
-  outline: 2px solid var(--study-accent, #557a61);
-  outline-offset: 4px;
-  border-radius: 16px;
+.app .ff-track:focus-visible {
+  border-radius: var(--r-field);
 }
-.ff-track::-webkit-scrollbar {
-  height: 6px;
-}
-.ff-track::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: var(--line);
-}
-
-.ff-card {
+.app .ff-card {
+  --tone-wash: var(--field);
+  --tone-text: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 270px;
-  padding: 20px 20px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
+  gap: 12px;
+  min-height: 330px;
+  padding: 24px;
+  border-radius: var(--r-field);
+  background: var(--tone-wash);
   scroll-snap-align: start;
-  transition:
-    border-color 0.3s var(--ds-ease, ease-out),
-    box-shadow 0.3s var(--ds-ease, ease-out);
+  transition: opacity 0.35s var(--ease);
 }
-.ff-card.is-current {
-  border-color: color-mix(in srgb, var(--study-accent, #557a61) 45%, var(--line));
-  box-shadow: 0 10px 24px -16px rgb(30 50 38 / 0.35);
+.app .ff-finding {
+  --tone-wash: var(--trace-wash);
+  --tone-text: var(--trace-text);
 }
-.ff-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--study-pale, #e9f0e9);
-  color: var(--study-accent-text, #3f6a4d);
+.app .ff-task {
+  --tone-wash: var(--golden-wash);
+  --tone-text: var(--golden-text);
 }
-.ff-card h3 {
+.app .ff-challenge {
+  --tone-wash: var(--detox-wash);
+  --tone-text: var(--detox-text);
+}
+.app .ff-rule {
+  --tone-wash: var(--family-wash);
+  --tone-text: var(--family-text);
+}
+.app .ff-icon {
+  color: var(--tone-text);
+}
+.app .ff-card h3 {
   margin: 0;
-  font-size: 17px;
-  line-height: 1.35;
+  font-family: var(--f);
+  font-size: calc(20px * var(--fs));
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
-.ff-card p {
+.app .ff-card p {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--subtext);
+  color: var(--ink-2);
+  line-height: 1.5;
 }
-.ff-card .ff-source {
+.app .ff-card .ff-source {
   margin-top: auto;
-  padding-top: 6px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--quiet);
+  padding-top: 8px;
+  color: var(--ink-3);
+  font-size: calc(13.5px * var(--fs));
 }
-.ff-link {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  min-height: 40px;
-  font-weight: 600;
-}
-.ff-steps {
+.app .ff-steps {
   display: grid;
-  gap: 4px;
+  gap: 5px;
   margin: 0;
   padding-left: 20px;
   list-style: decimal;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--subtext);
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.45;
 }
-.ff-figure {
+.app .ff-card .ff-figure {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
-.ff-card .ff-figure span {
+.app .ff-figure span {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13.5px;
 }
-.ff-figure strong {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.1;
+.app .ff-figure strong {
+  color: var(--ink-3);
+  font-size: calc(26px * var(--fs));
+  font-weight: 620;
+  letter-spacing: -0.03em;
   font-variant-numeric: lining-nums tabular-nums;
-  color: var(--quiet);
 }
-.ff-figure span + span strong {
-  color: var(--study-accent-text, #3f6a4d);
+.app .ff-figure span + span strong {
+  color: var(--tone-text);
+  font-size: calc(38px * var(--fs));
 }
-
-/* The end card: the feed's floor. */
-.ff-card.ff-end {
+/* The end of the feed: the floor. */
+.app .ff-card.ff-end {
   justify-content: center;
-  border-style: dashed;
-  background: transparent;
+  background: var(--night);
+  color: var(--on-night);
 }
-.ff-end h3 {
-  font-size: 21px;
+.app .ff-end h3 {
+  color: var(--on-night);
+  font-size: calc(25px * var(--fs));
 }
-.ff-stop-line {
+.app .ff-end p {
+  color: var(--on-night-2);
+}
+.app .ff-end .ui-link {
+  color: var(--on-night);
+}
+.app .ff-stop-line {
   display: block;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--text);
+  height: 4px;
+  border-radius: 4px;
+  background: var(--gold);
   transform-origin: left center;
 }
-.ff-end.is-current .ff-stop-line {
-  animation: ff-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+.app .ff-end.is-current .ff-stop-line {
+  animation: ff-draw 1s var(--ease) both;
 }
 @keyframes ff-draw {
   from {
     transform: scaleX(0);
   }
-  to {
-    transform: scaleX(1);
-  }
 }
-.ff-cta {
+.app .ff-cta {
   align-self: flex-start;
-  margin-top: 4px;
-  text-decoration: none;
 }
-
-.ff-controls {
+.app .ff-controls {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 14px;
 }
-.ff-nav {
+.app .ff-nav {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--line);
+  width: 50px;
+  height: 50px;
+  border: 0;
   border-radius: 50%;
-  background: var(--panel);
-  color: var(--text);
+  background: var(--press);
+  color: #fff;
   cursor: pointer;
-  transition: border-color 0.2s var(--ds-ease, ease-out);
+  transition:
+    background-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
 }
-.ff-nav:hover:not(:disabled) {
-  border-color: var(--study-accent, #557a61);
+.app .ff-nav:active:not(:disabled) {
+  scale: 0.93;
 }
-.ff-nav:focus-visible {
-  outline: 2px solid var(--study-accent, #557a61);
-  outline-offset: 2px;
+.app .ff-nav:disabled {
+  background: var(--field-2);
+  color: var(--ink-3);
+  opacity: 1;
 }
-.ff-nav:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.ff-count {
+.app .ff-count {
   min-width: 76px;
   margin: 0;
-  font-weight: 600;
+  font-weight: 560;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-
-.ff-folded {
+.app .ff-folded {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding: 18px 20px;
-  border: 1px dashed var(--line);
-  border-radius: 14px;
+  gap: 16px 32px;
+  padding: 26px clamp(22px, 3.4vw, 40px);
+  border-radius: var(--r-field);
+  background: var(--field);
 }
-.ff-folded h2 {
-  margin: 0 0 4px;
-  font-size: 18px;
+.app .ff-folded .ui-h2 {
+  font-size: calc(23px * var(--fs));
 }
-.ff-folded p {
-  margin: 0;
-  color: var(--subtext);
+.app .ff-folded p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
 }
-
 @media (max-width: 640px) {
-  .ff-track {
-    grid-auto-columns: 86%;
+  .app .ff-track {
+    grid-auto-columns: 84%;
+    margin-inline: calc(var(--gut) * -1);
+    padding-inline: var(--gut);
+    scroll-padding-inline: var(--gut);
   }
-  .ff-card {
-    min-height: 290px;
+  .app .ff-controls {
+    justify-content: center;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .ff-end.is-current .ff-stop-line {
+  .app .ff-end.is-current .ff-stop-line {
     animation: none;
   }
-  .ff-bars span,
-  .ff-card {
+  .app .ff-bars span::after,
+  .app .ff-card {
     transition: none;
   }
 }

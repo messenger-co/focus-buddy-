@@ -1,163 +1,48 @@
-import { locale } from "../foundation/language";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { paletteLibrary } from "../foundation/themes";
-import { NavLink } from "react-router-dom";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  Bell,
-  BellOff,
-  BellRing,
-  BookOpen,
-  Bookmark,
-  Check,
-  CheckCircle2,
-  Coffee,
-  Flame,
-  Gamepad2,
-  Headphones,
-  Leaf,
-  ListChecks,
-  Lock,
-  Maximize2,
-  Minimize2,
-  Minus,
-  Pause,
-  Play,
-  Plus,
-  Sparkles,
-  Sprout,
-  Target,
-  Trash2,
-  Trophy,
-  VolumeX,
-  Wind,
-  X,
-} from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUp, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
 import type { useBuddy } from "../state";
+import { useBeta } from "../foundation/beta";
+import { motionAllowed } from "../foundation/motion";
+import { paletteLibrary } from "../foundation/themes";
 import { MISSION_PREFIX } from "../golden/prefix";
-import { findTask, textOf } from "../golden/taskBank";
-import { TASK_IDENTITIES, TaskCategoryIllustration } from "../golden/TaskVisual";
+import { findTask, textOf, type FocusTask } from "../golden/taskBank";
+import ClockDial, { type DialState } from "./ClockDial";
+import { DurationPicker, NotesFold, SettingsFold, TasksFold, WeekFold } from "./ClockFolds";
 import MissionSelector from "./MissionSelector";
+import SoundControl from "./SoundControl";
 import { isMissionLocked, type LockedMission } from "./missionGate";
 import {
-  clockText,
-  faceMs,
-  plannedMs,
-  planFor,
-  focusModes,
-  isPresetActive,
-  presetPatchForMinutes,
-  QUICK_DURATIONS,
-  sessionMinutes,
-  studyReward,
-  studyWeek,
   elapsedMs,
+  faceMs,
+  focusModes,
   latestBreak,
   MINUTE,
+  plannedMs,
+  studyReward,
+  studyWeek,
   type FocusPlan,
 } from "./model";
-import {
-  dress,
-  studyTools,
-  useWardrobe,
-  type Wardrobe,
-} from "../buddy3/wardrobe";
-import {
-  useFocusSettings,
-  soundscapes,
-  selectedPlan,
-  type Soundscape,
-} from "./settings";
-import { useBeta } from "../foundation/beta";
-import { useAmbience, playChime } from "./useAmbience";
-import { enableNotifications, notificationsSupported } from "./alerts";
+import { CLOCK_LOOKS, selectedPlan, useFocusSettings } from "./settings";
+import { useAmbience } from "./useAmbience";
 import "./focus.css";
+
 const Companion = lazy(() => import("../components/Companion"));
-const DIAL_TICKS = Array.from({ length: 12 }, (_, i) => i * 30);
-const formatDay = (d: string) =>
-  new Intl.DateTimeFormat(locale, {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "UTC",
-  }).format(new Date(d + "T12:00:00Z"));
-/** Day labels under the 7-day chart: "T2" … "CN", so each column reads as a day of the week. */
-const WEEKDAY_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-const WEEKDAY_NAME = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
-const weekdayShort = (d: string) => WEEKDAY_SHORT[new Date(d + "T12:00:00Z").getUTCDay()];
-const weekdayName = (d: string) => WEEKDAY_NAME[new Date(d + "T12:00:00Z").getUTCDay()];
-function NumberField({
-  name,
-  value,
-  onSave,
-  min,
-  max,
-}: {
-  name: string;
-  value: number;
-  onSave: (n: number) => void;
-  min: number;
-  max: number;
-}) {
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value]);
-  const save = (v: string) => {
-    const n = Number(v);
-    if (v && Number.isInteger(n) && n >= min && n <= max) onSave(n);
-  };
+
+/** The task's steps on paper, so the student need not leave the clock to read them. */
+function Steps({ task, open }: { task: FocusTask; open: boolean }) {
   return (
-    <label className="f3-field">
-      {name}
-      <input
-        type="number"
-        min={min}
-        max={max}
-        value={draft}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          save(e.target.value);
-        }}
-        onBlur={() => setDraft(String(value))}
-      />
-    </label>
+    <details className="fc-steps" open={open}>
+      <summary>{task.steps.length} bước làm trên giấy</summary>
+      <ol>
+        {task.steps.map((step, i) => (
+          <li key={i}>{textOf(step)}</li>
+        ))}
+      </ol>
+    </details>
   );
 }
-function NoteEditor({
-  note,
-  onEdit,
-}: {
-  note: string;
-  onEdit: (s: string) => void;
-}) {
-  const [draft, setDraft] = useState(note);
-  const input = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (document.activeElement !== input.current) setDraft(note);
-  }, [note]);
-  return (
-    <textarea
-      ref={input}
-      value={draft}
-      maxLength={1600}
-      placeholder="Bạn đã hiểu thêm điều gì? Lần sau nên bắt đầu từ đâu?"
-      onChange={(e) => {
-        setDraft(e.target.value);
-        onEdit(e.target.value);
-      }}
-    />
-  );
-}
+
 export default function FocusPage({
   buddy,
   now,
@@ -181,127 +66,109 @@ export default function FocusPage({
   title?: string;
   /** Enter full screen as the countdown starts (the start press is the required user gesture). */
   autoFullscreen?: boolean;
-  /** Require choosing/locking a mission before the student can start the focus countdown. */
+  /** Require choosing a mission before the student can start the focus countdown. */
   requireMission?: boolean;
-  /** Extra content under the heading, such as a link to the paper-task flow. */
+  /** Beside the heading, such as the switch to the guided session. */
   intro?: ReactNode;
-  /** A section between the heading and the mission picker; hidden while a session runs. */
+  /** A section under the clock; hidden while a session runs. */
   lead?: ReactNode;
 }) {
-  const [settings, write] = useFocusSettings(),
-    audio = useAmbience(settings.volume);
-  const { look } = useWardrobe();
-  // Points and the games link belong to beta features; without them the page
-  // stays a plain study timer.
+  const [settings, write] = useFocusSettings();
+  const audio = useAmbience(settings.volume);
+  // Points and the games belong to beta features; without them the page stays a plain study timer.
   const beta = useBeta();
-  const [taskName, setTaskName] = useState(""),
-    [confirm, setConfirm] = useState(false),
-    [expanded, setExpanded] = useState(false),
-    [breathing, setBreathing] = useState(false),
-    [feedback, setFeedback] = useState(""),
-    [lockedMission, setLockedMission] = useState<LockedMission | null>(null),
-    [missionPrompted, setMissionPrompted] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [breathing, setBreathing] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const [mission, setMission] = useState<LockedMission | null>(null);
+  const [prompted, setPrompted] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const missionDeckRef = useRef<HTMLElement | null>(null);
-  const clockSectionRef = useRef<HTMLElement | null>(null);
-  const rows = buddy.progress.focus_sessions,
-    p = buddy.progress.profile;
-  const active = rows.find((s) => s.status === "active"),
-    rest = latestBreak(rows);
+  const deck = useRef<HTMLElement | null>(null);
+  const stage = useRef<HTMLElement | null>(null);
+
+  const rows = buddy.progress.focus_sessions;
+  const profile = buddy.progress.profile;
+  const active = rows.find((s) => s.status === "active");
+  const rest = latestBreak(rows);
   const plan = selectedPlan(settings);
   const phase = active ? "study" : rest ? "rest" : "ready";
-  const missionRequired = requireMission && phase === "ready";
-  const missionLocked = isMissionLocked(lockedMission);
-  const startBlockedByMission = missionRequired && !missionLocked;
-  const activeCuratedTask = active?.task_id?.startsWith(MISSION_PREFIX)
-    ? findTask(active.task_id.slice(MISSION_PREFIX.length))
-    : undefined;
-  const mode = active?.mode ?? plan.mode,
-    watch = mode === "stopwatch",
-    paused = !!active?.paused_at;
-  const breakLeft = rest
-    ? Math.max(0, Date.parse(rest.break_ends_at!) - now)
-    : 0;
-  const ms = active
-    ? faceMs(active, now)
-    : rest
-      ? breakLeft
-      : plan.minutes * MINUTE;
-  const duration = active
-    ? plannedMs(active)
-    : rest
-      ? (rest.break_minutes ?? 5) * MINUTE
-      : plan.minutes * MINUTE;
-  const ratio =
-    watch && active
-      ? (ms % MINUTE) / MINUTE
-      : Math.max(0, Math.min(1, duration ? ms / duration : 0));
-  const name = focusModes.find((item) => item.id === mode)?.name ?? "Tập trung";
-  const currentDay = new Date(now + 7 * 60 * MINUTE).toISOString().slice(0, 10);
-  const stats = useMemo(
-    () => studyWeek(rows, Date.parse(currentDay + "T06:00:00Z")),
-    [rows, currentDay],
-  );
+  const choosing = requireMission && phase === "ready";
+  const chosen = isMissionLocked(mission) ? mission : null;
+  const blocked = choosing && !chosen;
+  const task = active
+    ? active.task_id?.startsWith(MISSION_PREFIX)
+      ? findTask(active.task_id.slice(MISSION_PREFIX.length))
+      : undefined
+    : choosing && chosen?.kind === "curated"
+      ? chosen.task
+      : undefined;
+  const mode = active?.mode ?? plan.mode;
+  const watch = mode === "stopwatch";
+  const paused = !!active?.paused_at;
+  const breakLeft = rest ? Math.max(0, Date.parse(rest.break_ends_at!) - now) : 0;
+  const ms = active ? faceMs(active, now) : rest ? breakLeft : plan.minutes * MINUTE;
+  const duration = active ? plannedMs(active) : rest ? (rest.break_minutes ?? 5) * MINUTE : plan.minutes * MINUTE;
+  const day = new Date(now + 7 * 60 * MINUTE).toISOString().slice(0, 10);
+  const stats = useMemo(() => studyWeek(rows, Date.parse(day + "T06:00:00Z")), [rows, day]);
   const recent = rows.filter((s) => s.status === "completed").slice(0, 8);
+  const noteRow = active ?? rest ?? recent[0];
+  const color = CLOCK_LOOKS[settings.look].color;
+
   const report = (work: Promise<unknown>) => {
-    void work.catch((e) =>
-      setFeedback(e instanceof Error ? e.message : "Chưa lưu được thay đổi."),
-    );
+    void work.catch((e) => setFeedback(e instanceof Error ? e.message : "Chưa lưu được thay đổi."));
   };
   const dismiss = () => {
     if (rest) report(buddy.changeFocus(rest.id, "endBreak"));
   };
-  function promptMissionSelection() {
-    setMissionPrompted(true);
-    setFeedback("Hãy chọn và khóa 1 nhiệm vụ trước khi bắt đầu phiên 20 phút.");
-    missionDeckRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const glide = (el: HTMLElement | null, block: ScrollLogicalPosition) =>
+    el?.scrollIntoView({ behavior: motionAllowed() ? "smooth" : "auto", block });
+
+  function askForMission() {
+    setPrompted(true);
+    setFeedback("Chọn một việc trước, rồi bấm bắt đầu.");
+    glide(deck.current, "center");
   }
-  function handleMissionSelect(mission: LockedMission) {
-    setLockedMission(mission);
-    setMissionPrompted(false);
+  function pickMission(next: LockedMission) {
+    setMission(next);
+    setPrompted(false);
     setFeedback("");
+    // On a phone the clock is under the cards: bring the start button into view.
+    requestAnimationFrame(() => {
+      const button = stage.current?.querySelector("[data-start]");
+      if (button && button.getBoundingClientRect().bottom > window.innerHeight - 96) glide(stage.current, "center");
+    });
   }
   function toggle() {
     if (busy) return;
-    if (active) {
-      report(buddy.changeFocus(active.id, paused ? "resume" : "pause"));
-    } else if (rest) dismiss();
-    else {
-      if (startBlockedByMission) {
-        promptMissionSelection();
-        return;
-      }
-      const launchPlan: FocusPlan =
-        requireMission && lockedMission
-          ? {
-              ...plan,
-              goal: lockedMission.title.slice(0, 180),
-              taskId:
-                lockedMission.kind === "curated"
-                  ? MISSION_PREFIX + lockedMission.task.id
-                  : plan.taskId,
-            }
-          : plan;
-      // Request full screen before the session call awaits, while the press still counts as a gesture.
-      if (autoFullscreen && !expanded) void full();
-      void start(launchPlan);
-    }
+    if (active) return report(buddy.changeFocus(active.id, paused ? "resume" : "pause"));
+    if (rest) return dismiss();
+    if (blocked) return askForMission();
+    const launch: FocusPlan =
+      requireMission && chosen
+        ? {
+            ...plan,
+            goal: chosen.title.slice(0, 180),
+            taskId: chosen.kind === "curated" ? MISSION_PREFIX + chosen.task.id : plan.taskId,
+          }
+        : plan;
+    // Request full screen before the session call awaits, while the press still counts as a gesture.
+    if (autoFullscreen && !expanded) void full();
+    void start(launch);
   }
   async function full() {
     if (!root.current) return;
     if (expanded) {
-      if (document.fullscreenElement)
-        await document.exitFullscreen().catch(() => {});
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
       setExpanded(false);
-    } else {
-      try {
-        if (root.current.requestFullscreen)
-          await root.current.requestFullscreen();
-      } catch {
-        /* Dùng chế độ phủ toàn khung trên thiết bị di động. */
-      }
-      setExpanded(true);
+      return;
     }
+    try {
+      await root.current.requestFullscreen?.();
+    } catch {
+      /* Phones without full screen get the same view over the whole page. */
+    }
+    setExpanded(true);
   }
   useEffect(() => {
     const changed = () => setExpanded(!!document.fullscreenElement);
@@ -317,9 +184,7 @@ export default function FocusPage({
         e.repeat ||
         e.isComposing ||
         document.querySelector('[role="dialog"],dialog[open]') ||
-        (e.target as HTMLElement)?.closest?.(
-          "input,select,textarea,button,a,[contenteditable=true],summary",
-        )
+        (e.target as HTMLElement)?.closest?.("input,select,textarea,button,a,[contenteditable=true],summary")
       )
         return;
       if (e.code === "Space") {
@@ -344,929 +209,272 @@ export default function FocusPage({
     // when the student is on another page when time runs out.
     if (phase !== "rest") setBreathing(false);
   }, [phase]);
-  const breathCycle = Math.floor(now / 1000) % 12;
-  const breathStage =
-    breathCycle < 4
-      ? { label: "Hít vào chậm rãi", step: 4 - breathCycle, cls: "inhale" }
-      : breathCycle < 8
-        ? { label: "Giữ nhẹ hơi thở", step: 8 - breathCycle, cls: "hold" }
-        : { label: "Thở ra thật êm", step: 12 - breathCycle, cls: "exhale" };
-  const noteRow = active ?? rest ?? recent[0];
-  const night =
-    typeof window !== "undefined" &&
-    (new Date(now).getHours() >= 19 ||
-      new Date(now).getHours() < 7 ||
-      paletteLibrary.some(([id, , , dark]) => id === p.theme && dark));
-  const todayPct = Math.min(
-    100,
-    Math.round((stats.days[6].minutes / Math.max(1, settings.dayGoal)) * 100),
-  );
-  const displayGoal =
-    active?.goal ||
-    rest?.goal ||
-    (missionLocked && lockedMission ? lockedMission.title : "") ||
-    (requireMission
-      ? "Chọn 1 nhiệm vụ cụ thể trên giấy trước khi bắt đầu đồng hồ 20 phút."
-      : "Chọn một việc vừa sức và dành thời gian cho nó.");
+
+  const beat = Math.floor(now / 1000) % 12;
+  const breath =
+    beat < 4
+      ? ({ id: "inhale", say: "Hít vào chậm", left: 4 - beat } as const)
+      : beat < 8
+        ? ({ id: "hold", say: "Giữ nhẹ", left: 8 - beat } as const)
+        : ({ id: "exhale", say: "Thở ra thật êm", left: 12 - beat } as const);
+  const dial: DialState = active ? (paused ? "paused" : "running") : rest ? "resting" : blocked ? "empty" : "ready";
+  const hour = new Date(now).getHours();
+  const night = hour >= 19 || hour < 7 || paletteLibrary.some(([id, , , dark]) => id === profile.theme && dark);
+
+  const heading = rest
+    ? breakLeft
+      ? "Xong rồi. Nghỉ một chút nhé."
+      : "Hết giờ nghỉ. Học tiếp khi em sẵn sàng."
+    : active
+      ? active.goal || (task ? textOf(task.title) : (focusModes.find((m) => m.id === mode)?.name ?? "Tập trung"))
+      : choosing
+        ? chosen
+          ? chosen.title
+          : "Em sẽ làm việc gì?"
+        : plan.goal || "Chọn một việc vừa sức và dành trọn thời gian cho nó.";
+  const tip = rest
+    ? breakLeft
+      ? "Đứng dậy, nhìn ra xa, uống một ngụm nước."
+      : ""
+    : paused
+      ? "Đồng hồ đứng yên cho tới khi em tiếp tục."
+      : active
+        ? watch
+          ? "Lưu phiên khi học xong."
+          : "Để máy ngoài tầm mắt. Mở lại lúc nào phiên cũng còn đó."
+        : blocked
+          ? "Chọn một thẻ việc, đồng hồ sẽ sẵn sàng."
+          : task
+            ? `Chuẩn bị: ${textOf(task.materials)}.`
+            : watch
+              ? "Bấm giờ và tự kết thúc khi học xong."
+              : beta.gamifiedHome
+                ? `Xong phiên này em nhận ${studyReward(plan.minutes * MINUTE)} điểm.`
+                : "Cất điện thoại ra xa tầm mắt trước khi bắt đầu.";
+
   return (
     <div
       ref={root}
-      className={`focus3 ${expanded ? "f3-expanded" : ""}${requireMission ? " f3-mission-mode" : ""}`}
-      data-look={settings.look}
+      className="ui-page fc"
+      data-phase={phase}
+      data-choosing={(choosing && !expanded) || undefined}
+      data-expanded={expanded || undefined}
+      data-no-reveal=""
+      style={{ "--face": color } as CSSProperties}
     >
-      <header className="f3-heading">
-        <div className="f3-heading-main">
-          <div className="f3-heading-copy">
-            <h1>{title}</h1>
-            <p className="f3-heading-sub">{displayGoal}</p>
-            {intro && <div className="f3-intro-row">{intro}</div>}
-          </div>
-          <button
-            className="button secondary f3-fs-btn"
-            onClick={() => void full()}
-            aria-pressed={expanded}
-            aria-label={expanded ? "Thu nhỏ" : "Toàn màn hình"}
-          >
-            {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-            <span>{expanded ? "Thu nhỏ" : "Toàn màn hình"}</span>
-          </button>
-        </div>
-
-        {!expanded && (
-          <div className="f3-momentum" aria-label="Nhịp tập trung hôm nay">
-            <div className="f3-stat">
-              <span className="f3-stat-icon" aria-hidden="true">
-                <Flame size={16} />
-              </span>
-              <div>
-                <small>Chuỗi học</small>
-                <strong>{stats.streak} ngày</strong>
-              </div>
-            </div>
-            <div className="f3-stat f3-stat-progress">
-              <span className="f3-stat-icon" aria-hidden="true">
-                <Target size={16} />
-              </span>
-              <div className="f3-stat-grow">
-                <div className="f3-stat-row">
-                  <small>Mục tiêu hôm nay</small>
-                  <strong>
-                    {stats.days[6].minutes}/{settings.dayGoal} phút
-                  </strong>
-                </div>
-                <div className="f3-stat-bar" aria-hidden="true">
-                  <span style={{ width: `${todayPct}%` }} />
-                </div>
-              </div>
-            </div>
-            <div className="f3-stat">
-              <span className="f3-stat-icon" aria-hidden="true">
-                <Trophy size={16} />
-              </span>
-              <div>
-                <small>Thưởng hoàn thành</small>
-                <strong>
-                  {watch ? "Theo thời gian" : `+${studyReward(plan.minutes * MINUTE)} điểm`}
-                </strong>
-              </div>
-            </div>
-          </div>
-        )}
+      <header className="fc-head">
+        <h1 className="ui-h1">{title}</h1>
+        {!active && intro}
       </header>
 
-      {lead && !expanded && !active && lead}
+      <div className="fc-main">
+        {choosing && !expanded && (
+          <MissionSelector selected={chosen} onSelect={pickMission} highlight={prompted} deckRef={deck} />
+        )}
 
-      {missionRequired && !expanded && (
-        <MissionSelector
-          selected={lockedMission}
-          onSelect={handleMissionSelect}
-          onLaunch={toggle}
-          busy={busy}
-          highlight={missionPrompted}
-          deckRef={missionDeckRef}
-        />
-      )}
+        <section ref={stage} className="fc-stage" data-ground="night" aria-label="Đồng hồ tập trung">
+          <div className="fc-clock">
+            {phase === "ready" && !requireMission && <DurationPicker settings={settings} write={write} />}
+            <ClockDial
+              ms={ms}
+              duration={duration}
+              countUp={watch && !!active}
+              state={dial}
+              color={color}
+              label={watch && active ? "Thời gian đã học" : rest ? "Giờ nghỉ còn lại" : "Thời gian còn lại"}
+              caption={
+                rest
+                  ? breathing
+                    ? `${breath.say}, ${breath.left} giây`
+                    : "giờ nghỉ"
+                  : paused
+                    ? "đang tạm dừng"
+                    : active
+                      ? "đang tập trung"
+                      : "phút"
+              }
+              breath={breathing && breakLeft ? breath.id : undefined}
+            />
+            <div className="fc-now">
+              <p className="fc-task">{heading}</p>
+              {tip && <p className="fc-tip">{tip}</p>}
+            </div>
 
-      <div className="f3-grid">
-        <section
-          ref={clockSectionRef}
-          className={`card f3-clock${startBlockedByMission ? " is-locked-out" : ""}${missionRequired && missionLocked ? " is-ready" : ""}`}
-          data-phase={phase}
-        >
-          <div className="f3-clock-head">
-            {rest ? <Coffee size={17} /> : <BookOpen size={17} />}
-            <strong>
-              {rest
-                ? "Giờ nghỉ"
-                : requireMission
-                  ? "Bước 2: phiên tập trung"
-                  : name}
-            </strong>
-            <span className="f3-phase-text">
-              {active
-                ? paused
-                  ? "Đã tạm dừng"
-                  : "Đang tập trung"
-                : rest
-                  ? breakLeft
-                    ? "Đang nghỉ"
-                    : "Đã nghỉ xong"
-                  : startBlockedByMission
-                    ? "Chờ chọn nhiệm vụ"
-                    : "Sẵn sàng bấm giờ"}
-            </span>
-          </div>
-
-          {missionRequired &&
-            (missionLocked && lockedMission ? (
-              <div
-                className="f3-locked-brief"
-                style={
-                  lockedMission.kind === "curated"
-                    ? ({
-                        "--task-accent": TASK_IDENTITIES[lockedMission.task.type].accent,
-                        "--task-tint": TASK_IDENTITIES[lockedMission.task.type].tint,
-                      } as CSSProperties)
-                    : undefined
-                }
-              >
-                <div className="f3-locked-brief-main">
-                  {lockedMission.kind === "curated" ? (
-                    <TaskCategoryIllustration type={lockedMission.task.type} compact />
-                  ) : (
-                    <span className="f3-custom-art" aria-hidden="true">
-                      <Target size={20} />
-                    </span>
-                  )}
-                  <div className="f3-locked-brief-text">
-                    <small>Nhiệm vụ đã khóa cho phiên này</small>
-                    <strong>{lockedMission.title}</strong>
-                    {lockedMission.kind === "curated" && (
-                      <span>Chuẩn bị: {textOf(lockedMission.task.materials)}</span>
-                    )}
-                  </div>
+            {confirm && active ? (
+              <div className="fc-confirm" role="alertdialog" aria-label="Kết thúc phiên sớm?">
+                <p>
+                  {beta.gamifiedHome
+                    ? "Kết thúc sớm sẽ không cộng điểm. Ghi chú của em vẫn được lưu."
+                    : "Kết thúc phiên sớm? Ghi chú của em vẫn được lưu."}
+                </p>
+                <div className="ui-actions">
+                  <button type="button" className="ui-btn" data-kind="gold" onClick={() => setConfirm(false)}>
+                    Học tiếp
+                  </button>
                   <button
                     type="button"
-                    className="f3-change-mission"
+                    className="ui-btn"
+                    data-kind="line"
                     onClick={() => {
-                      missionDeckRef.current?.scrollIntoView({
-                        behavior: "smooth",
-                        block: "start",
-                      });
+                      setConfirm(false);
+                      void cancel();
                     }}
                   >
-                    Đổi nhiệm vụ
+                    Kết thúc phiên
                   </button>
                 </div>
-                {lockedMission.kind === "curated" && (
-                  <details className="f3-brief-steps">
-                    <summary>
-                      <ListChecks size={15} aria-hidden="true" />
-                      <span>Xem nhanh {lockedMission.task.steps.length} bước làm trên giấy</span>
-                    </summary>
-                    <ol>
-                      {lockedMission.task.steps.map((step, idx) => (
-                        <li key={idx}>{textOf(step)}</li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
               </div>
             ) : (
-              <div className="f3-lock-banner" role="status">
-                <Lock size={17} aria-hidden="true" />
-                <div>
-                  <strong>Cần chọn nhiệm vụ trước khi bấm giờ</strong>
-                  <p>
-                    Hãy chọn 1 nhiệm vụ trên giấy ở Bước 1 phía trên (hoặc tự đặt nhiệm vụ) để mở khóa đồng hồ 20 phút.
-                  </p>
-                </div>
-              </div>
-            ))}
-
-          {active && (activeCuratedTask || active.goal) && (
-            <div className="f3-active-mission">
-              <small>Nhiệm vụ đang thực hiện</small>
-              <strong>{active.goal || (activeCuratedTask ? textOf(activeCuratedTask.title) : "")}</strong>
-              {activeCuratedTask && (
-                <details className="f3-brief-steps">
-                  <summary>
-                    <ListChecks size={15} aria-hidden="true" />
-                    <span>Xem lại các bước trên giấy</span>
-                  </summary>
-                  <ol>
-                    {activeCuratedTask.steps.map((step, idx) => (
-                      <li key={idx}>{textOf(step)}</li>
-                    ))}
-                  </ol>
-                </details>
-              )}
-            </div>
-          )}
-
-          <div className="f3-dial">
-            <svg viewBox="0 0 240 240" aria-hidden="true">
-              <circle className="f3-outer-halo" cx="120" cy="120" r="114" />
-              <g className="f3-ticks">
-                {DIAL_TICKS.map((deg) => (
-                  <line
-                    key={deg}
-                    x1="120"
-                    y1="14"
-                    x2="120"
-                    y2={deg % 90 === 0 ? "22" : "18"}
-                    transform={`rotate(${deg} 120 120)`}
-                  />
-                ))}
-              </g>
-              <circle className="f3-track" cx="120" cy="120" r="98" />
-              <circle
-                className="f3-fill"
-                cx="120"
-                cy="120"
-                r="98"
-                pathLength="100"
-                strokeDasharray="100"
-                strokeDashoffset={100 * (1 - ratio)}
-                transform="rotate(-90 120 120)"
-              />
-            </svg>
-            <div>
-              <span
-                role="timer"
-                className="f3-time"
-                aria-label={`${watch && active ? "Thời gian đã học" : "Thời gian còn lại"} ${clockText(ms, watch && !!active)}`}
-              >
-                {clockText(ms, watch && !!active)}
-              </span>
-              <span className="f3-time-caption">
-                {rest
-                  ? "Nghỉ giữa phiên"
-                  : watch
-                    ? "Thời gian đã học"
-                    : startBlockedByMission
-                      ? "Đang khóa: chọn nhiệm vụ trước"
-                      : "Phút và giây"}
-              </span>
-            </div>
-          </div>
-          <div className="f3-actions">
-            {rest ? (
-              <button className="button primary" onClick={dismiss}>
-                <ArrowRight size={16} />
-                {breakLeft > 0 ? "Trở lại bàn học" : "Chuẩn bị phiên tiếp"}
-              </button>
-            ) : (
-              <>
-                <button
-                  className="button primary f3-start-btn"
-                  disabled={busy || startBlockedByMission}
-                  onClick={toggle}
-                >
-                  {startBlockedByMission ? (
-                    <Lock size={16} aria-hidden="true" />
-                  ) : active && !paused ? (
-                    <Pause size={16} aria-hidden="true" />
-                  ) : (
-                    <Play size={16} aria-hidden="true" />
-                  )}{" "}
-                  {active
-                    ? paused
-                      ? "Tiếp tục phiên học"
-                      : "Tạm dừng phiên học"
-                    : startBlockedByMission
-                      ? "Chọn nhiệm vụ để mở khóa"
-                      : "Bắt đầu phiên tập trung"}
-                </button>
-                {startBlockedByMission && (
+              <div className="fc-actions" data-buddy-avoid="">
+                {rest ? (
+                  <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={dismiss}>
+                    {breakLeft > 0 ? "Trở lại bàn học" : "Chuẩn bị phiên tiếp"}
+                    <ArrowRight size={20} className="ui-go" aria-hidden="true" />
+                  </button>
+                ) : blocked ? (
+                  <button type="button" className="ui-btn" data-kind="line" data-size="lg" data-start="" onClick={askForMission}>
+                    <ArrowUp size={20} aria-hidden="true" />
+                    Chọn một việc để bắt đầu
+                  </button>
+                ) : (
                   <button
                     type="button"
-                    className="button secondary"
-                    onClick={promptMissionSelection}
+                    className="ui-btn"
+                    data-kind={active && !paused ? "soft" : "gold"}
+                    data-size="lg"
+                    data-start=""
+                    disabled={busy}
+                    onClick={toggle}
                   >
-                    <ArrowUp size={15} aria-hidden="true" />
-                    Chọn nhiệm vụ ngay
+                    {active && !paused ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
+                    {active ? (paused ? "Học tiếp" : "Tạm dừng") : watch ? "Bắt đầu bấm giờ" : `Bắt đầu ${plan.minutes} phút`}
                   </button>
                 )}
-              </>
-            )}
-            {active && (
-              <button
-                className="button secondary"
-                disabled={busy}
-                onClick={() => (watch ? void finish() : setConfirm(true))}
-              >
-                {watch ? "Lưu thời gian học" : "Kết thúc sớm"}
-              </button>
-            )}
-          </div>
-          {confirm && active && (
-            <div className="f3-confirm">
-              <p>
-                {beta.gamifiedHome
-                  ? "Kết thúc phiên sớm sẽ không cộng điểm. Ghi chú của bạn vẫn được lưu."
-                  : "Kết thúc phiên sớm? Ghi chú của bạn vẫn được lưu."}
-              </p>
-              <button
-                className="button secondary"
-                onClick={() => setConfirm(false)}
-              >
-                Tiếp tục tập trung
-              </button>{" "}
-              <button
-                className="button primary"
-                onClick={() => {
-                  setConfirm(false);
-                  void cancel();
-                }}
-              >
-                Kết thúc phiên
-              </button>
-            </div>
-          )}
-          {rest ? (
-            <div className="f3-recess">
-              <p>
-                {breakLeft
-                  ? "Bạn có thể đứng dậy, nhìn ra xa, hít thở sâu hoặc chơi một ván ngắn."
-                  : "Đã tới giờ học tiếp. Bạn có thể bắt đầu khi sẵn sàng."}
-              </p>
-              {breakLeft > 0 && (
-                <div className="f3-breath-wrap">
+                {active && (
                   <button
                     type="button"
-                    className="button secondary f3-breath-btn"
+                    className="ui-btn"
+                    data-kind="line"
+                    disabled={busy}
+                    onClick={() => (watch ? void finish() : setConfirm(true))}
+                  >
+                    {watch ? "Lưu thời gian học" : "Kết thúc sớm"}
+                  </button>
+                )}
+                {rest && breakLeft > 0 && (
+                  <button
+                    type="button"
+                    className="ui-btn"
+                    data-kind="line"
                     aria-pressed={breathing}
                     onClick={() => setBreathing((v) => !v)}
                   >
-                    <Wind size={15} />
-                    {breathing ? "Dừng bài tập thở" : "Thở thư giãn 4-4-4"}
+                    <Wind size={18} aria-hidden="true" />
+                    {breathing ? "Dừng bài tập thở" : "Thở cùng vòng tròn"}
                   </button>
-                  {breathing && (
-                    <div className={`f3-breath-box ${breathStage.cls}`} role="status">
-                      <span className="f3-breath-orb" aria-hidden="true" />
-                      <div>
-                        <strong>{breathStage.label}</strong>
-                        <small>{breathStage.step} giây</small>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-              <NavLink to="/tro-choi?ghim=1">
-                <Bookmark size={15} />
-                Trò chơi đã ghim
-              </NavLink>
-              {breakLeft > 0 && (
-                <div>
-                  <NavLink to="/tro-choi/noi-so">
-                    <Gamepad2 size={15} />
-                    Bước chân con số · 1 phút
-                  </NavLink>
-                  <NavLink to="/tro-choi/lat-the">
-                    <Leaf size={15} />
-                    Lật lá · 2 phút
-                  </NavLink>
-                </div>
-              )}
-            </div>
-          ) : (
-            <p className="f3-tip">
-              {paused
-                ? "Đồng hồ đứng yên cho tới khi bạn tiếp tục."
-                : active
-                  ? watch
-                    ? "Lưu phiên khi học xong."
-                    : "Đặt thiết bị ngoài tầm mắt và làm nhiệm vụ trên giấy. Phiên tự khôi phục khi mở lại."
-                  : startBlockedByMission
-                    ? "Bật Không làm phiền sau khi chọn nhiệm vụ để giữ trọn 20 phút sâu."
-                    : watch
-                      ? "Bấm giờ và tự kết thúc khi hoàn thành."
-                      : beta.gamifiedHome
-                        ? `Hoàn thành phiên này nhận ${studyReward(plan.minutes * MINUTE)} điểm.`
-                        : "Cất điện thoại ra xa tầm mắt trước khi bắt đầu."}
-            </p>
-          )}
-          {!rest && !requireMission && beta.games && (
-            <NavLink className="focus-games-link" to="/tro-choi">
-              <Gamepad2 size={16} />
-              Chơi một ván tập trung
-            </NavLink>
-          )}
-        </section>
-        <aside className="card f3-friend">
-          <div className="f3-companion-stage">
-            <Suspense fallback={<Sprout size={40} />}>
-              <Companion
-                kind={p.companion}
-                color={p.color}
-                accessory={p.accessory}
-                size={180}
-                paused={!!active}
-                activity={
-                  rest
-                    ? breakLeft > 0 && now - Date.parse(rest.completed_at!) < 6500
-                      ? "celebrate"
-                      : "stretch"
-                    : "study"
-                }
-                night={night}
-              />
-            </Suspense>
-          </div>
-          <h2>
-            {rest
-              ? "Giãn vai cùng mình nhé"
-              : active
-                ? "Mình đang giữ nhịp cùng bạn"
-                : startBlockedByMission
-                  ? "Chọn nhiệm vụ rồi mình cùng bắt đầu"
-                  : missionLocked
-                    ? "Khóa mục tiêu rồi, triển thôi!"
-                    : "Bàn học đã sẵn sàng"}
-          </h2>
-          <p>
-            {active && elapsedMs(active, now) >= 45 * MINUTE
-              ? "Đã học được một lúc rồi. Hãy thả lỏng vai và nhìn xa một chút."
-              : rest
-                ? "Uống một ngụm nước và nghỉ mắt trước khi bắt đầu việc tiếp theo."
-                : active?.goal ||
-                  (missionLocked && lockedMission
-                    ? `Cùng hoàn thành: “${lockedMission.title}”.`
-                    : "Mỗi phiên chỉ cần một nhiệm vụ rõ ràng trên giấy.")}
-          </p>
-          <label className="f3-field f3-study-tool">
-            Dụng cụ khi học
-            <select
-              aria-label="Dụng cụ khi học"
-              value={look.studyTool}
-              onChange={(e) =>
-                dress({ studyTool: e.target.value as Wardrobe["studyTool"] })
-              }
-            >
-              {Object.entries(studyTools).map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="f3-sound">
-            <label className="f3-field">
-              Âm thanh nền
-              <select
-                aria-label="Âm thanh nền"
-                value={settings.sound}
-                onChange={(e) => {
-                  const sound = e.target.value as Soundscape;
-                  write({ sound });
-                  void audio.play(sound);
-                }}
-              >
-                {Object.entries(soundscapes).map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {settings.sound !== "off" && (
-              <button
-                aria-label={
-                  audio.playing ? "Tắt âm thanh nền" : "Phát âm thanh nền"
-                }
-                className="f3-icon"
-                onClick={() =>
-                  audio.playing ? audio.stop() : void audio.play(settings.sound)
-                }
-              >
-                {audio.playing ? (
-                  <VolumeX size={18} />
-                ) : (
-                  <Headphones size={18} />
                 )}
-              </button>
+              </div>
+            )}
+            {rest && beta.games && breakLeft > 0 && (
+              <p className="fc-games">
+                <Gamepad2 size={18} aria-hidden="true" />
+                <Link className="ui-link" to="/tro-choi/noi-so">
+                  Bước chân con số, 1 phút
+                </Link>
+                <Link className="ui-link" to="/tro-choi/lat-the">
+                  Lật lá, 2 phút
+                </Link>
+                <Link className="ui-link" to="/tro-choi?ghim=1">
+                  Trò chơi đã ghim
+                </Link>
+              </p>
             )}
           </div>
-          {settings.sound !== "off" && (
-            <label className="f3-volume">
-              <span>Âm lượng</span>
-              <output aria-hidden="true">{settings.volume}%</output>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="1"
-                value={settings.volume}
-                aria-label="Âm lượng nền"
-                aria-valuetext={settings.volume + "%"}
-                onChange={(e) => write({ volume: Number(e.target.value) })}
-              />
-            </label>
-          )}
-          {audio.error && <p role="status">{audio.error}</p>}
-        </aside>
-      </div>
-      {!expanded && (
-        <>
-          <section className="card f3-plan">
-            <div className="f3-plan-head">
-              <h2>Thiết lập phiên học</h2>
-              <div className="f3-alert-toggles">
-                <button
-                  type="button"
-                  className="f3-chime-toggle"
-                  aria-pressed={settings.chime}
-                  onClick={() => {
-                    const next = !settings.chime;
-                    write({ chime: next });
-                    if (next) playChime(settings.volume);
-                  }}
-                >
-                  {settings.chime ? <Bell size={15} /> : <BellOff size={15} />}
-                  <span>{settings.chime ? "Chuông báo: Bật" : "Chuông báo: Tắt"}</span>
-                </button>
-                {notificationsSupported() && (
-                  <button
-                    type="button"
-                    className="f3-chime-toggle"
-                    aria-pressed={settings.notify}
-                    title="Báo trên màn hình khi hết giờ, kể cả khi bạn đang ở thẻ khác"
-                    onClick={async () => {
-                      if (settings.notify) {
-                        write({ notify: false });
-                        return;
+
+          {(task || phase !== "ready") && (
+            <div className="fc-side">
+              {task && <Steps key={phase} task={task} open={phase === "study"} />}
+              {phase !== "ready" && (
+                <div className="fc-mate">
+                  <Suspense fallback={null}>
+                    <Companion
+                      kind={profile.companion}
+                      color={profile.color}
+                      accessory={profile.accessory}
+                      size={150}
+                      paused={!!active}
+                      activity={
+                        rest
+                          ? breakLeft > 0 && now - Date.parse(rest.completed_at!) < 6500
+                            ? "celebrate"
+                            : "stretch"
+                          : "study"
                       }
-                      const allowed = await enableNotifications();
-                      write({ notify: allowed });
-                      setFeedback(
-                        allowed
-                          ? "Sẽ báo trên màn hình khi hết giờ học hoặc giờ nghỉ."
-                          : "Trình duyệt chưa cho phép thông báo. Bạn có thể bật trong cài đặt trang web.",
-                      );
-                    }}
-                  >
-                    {settings.notify ? <BellRing size={15} /> : <BellOff size={15} />}
-                    <span>
-                      {settings.notify ? "Thông báo: Bật" : "Thông báo: Tắt"}
-                    </span>
-                  </button>
-                )}
-              </div>
-            </div>
-            <fieldset disabled={!!active || !!rest}>
-              <div className="f3-presets" role="group" aria-label="Chọn nhanh thời lượng">
-                {QUICK_DURATIONS.map((mins) => {
-                  const activePreset = isPresetActive(
-                    settings.mode,
-                    settings.custom,
-                    mins,
-                  );
-                  return (
-                    <button
-                      key={mins}
-                      type="button"
-                      className={`f3-preset-btn${activePreset ? " active" : ""}`}
-                      aria-pressed={activePreset}
-                      onClick={() => write(presetPatchForMinutes(mins))}
-                    >
-                      {mins} phút
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="f3-fields">
-                <label className="f3-field">
-                  Chế độ học
-                  <select
-                    value={settings.mode}
-                    onChange={(e) =>
-                      write({ mode: planFor(e.target.value).mode })
-                    }
-                  >
-                    {focusModes.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                        {m.minutes > 0 && m.id !== "custom"
-                          ? ` · ${m.minutes} phút`
-                          : ""}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {settings.mode === "custom" && (
-                  <NumberField
-                    name="Thời lượng (phút)"
-                    value={settings.custom}
-                    min={1}
-                    max={180}
-                    onSave={(custom) => write({ custom })}
-                  />
-                )}
-                <NumberField
-                  name="Thời gian nghỉ (phút)"
-                  value={settings.breakMinutes}
-                  min={0}
-                  max={60}
-                  onSave={(breakMinutes) => write({ breakMinutes })}
-                />
-                <label className="f3-field">
-                  Gắn việc học
-                  <select
-                    value={settings.task}
-                    onChange={(e) => write({ task: e.target.value })}
-                  >
-                    <option value="">Tự đặt mục tiêu</option>
-                    {settings.tasks
-                      .filter((t) => !t.done || t.id === settings.task)
-                      .map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.title}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label className="f3-field f3-wide">
-                  Mục tiêu của phiên
-                  <input
-                    maxLength={180}
-                    value={settings.goal}
-                    placeholder={
-                      plan.goal || "Ví dụ: đọc chương 2 và ghi ba ý chính"
-                    }
-                    onChange={(e) => write({ goal: e.target.value })}
-                  />
-                </label>
-              </div>
-            </fieldset>
-            <div className="f3-looks" aria-label="Màu mặt đồng hồ">
-              <span>Viền đồng hồ</span>
-              {(
-                [
-                  ["leaf", "Lá non"],
-                  ["ocean", "Nước biển"],
-                  ["dusk", "Hoàng hôn"],
-                  ["sunlit", "Nắng mai"],
-                  ["lavender", "Hoa oải hương"],
-                ] as const
-              ).map(([id, n]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="f3-swatch"
-                  data-color={id}
-                  aria-label={n}
-                  aria-pressed={settings.look === id}
-                  onClick={() => write({ look: id })}
-                >
-                  {settings.look === id && <Check size={14} />}
-                </button>
-              ))}
-            </div>
-          </section>
-          <div className="f3-lower">
-            <section className="card f3-week">
-              <div className="f3-week-head">
-                <h2>Bảy ngày học tập</h2>
-                <span
-                  className={`weekly-trend trend-${stats.trend}`}
-                  data-trend={stats.trend}
-                  title={
-                    stats.trend === "up"
-                      ? `Tăng ${stats.delta} phút so với tuần trước (${stats.previousTotal} phút)`
-                      : stats.trend === "down"
-                        ? `Giảm ${Math.abs(stats.delta)} phút so với tuần trước (${stats.previousTotal} phút)`
-                        : `Bằng tuần trước (${stats.previousTotal} phút)`
-                  }
-                >
-                  {stats.trend === "up" ? (
-                    <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
-                  ) : stats.trend === "down" ? (
-                    <ArrowDownRight size={13} strokeWidth={2.5} aria-hidden="true" />
-                  ) : (
-                    <Minus size={13} strokeWidth={2.5} aria-hidden="true" />
-                  )}
-                  <span>
-                    {stats.trend === "up"
-                      ? `Hơn tuần trước ${stats.delta} phút`
-                      : stats.trend === "down"
-                        ? `Ít hơn tuần trước ${Math.abs(stats.delta)} phút`
-                        : "Bằng tuần trước"}
-                  </span>
-                </span>
-              </div>
-              <p>
-                {stats.total} phút trong 7 ngày qua · {stats.streak} ngày học
-                liên tiếp
-              </p>
-              <p className="f3-bars-cap" id="f3-bars-cap">
-                Số phút học mỗi ngày
-              </p>
-              <div className="f3-bars" role="group" aria-labelledby="f3-bars-cap">
-                {stats.days.map((d, i) => (
-                  <div
-                    key={d.day}
-                    className={i === stats.days.length - 1 ? "is-today" : undefined}
-                    title={`${formatDay(d.day)} · ${d.minutes} phút`}
-                    aria-label={`${i === stats.days.length - 1 ? "Hôm nay" : weekdayName(d.day)} ${formatDay(d.day)}: ${d.minutes} phút`}
-                  >
-                    <b aria-hidden="true">{d.minutes}</b>
-                    <i
-                      aria-hidden="true"
-                      style={
-                        {
-                          "--bar": `${Math.min(100, (100 * d.minutes) / Math.max(settings.dayGoal, ...stats.days.map((x) => x.minutes)))}%`,
-                        } as CSSProperties
-                      }
+                      night={night}
                     />
-                    <small aria-hidden="true">
-                      {i === stats.days.length - 1 ? "Nay" : weekdayShort(d.day)}
-                    </small>
-                  </div>
-                ))}
-              </div>
-              <div className="f3-target">
-                <span>
-                  Hôm nay{" "}
-                  <strong>
-                    {stats.days[6].minutes}/{settings.dayGoal} phút
-                  </strong>
-                </span>
-                <progress
-                  value={stats.days[6].minutes}
-                  max={settings.dayGoal}
-                />
-                <span>
-                  Bảy ngày{" "}
-                  <strong>
-                    {stats.total}/{settings.weekGoal} phút
-                  </strong>
-                </span>
-                <progress value={stats.total} max={settings.weekGoal} />
-              </div>
-              <details>
-                <summary>Điều chỉnh mục tiêu</summary>
-                <div className="f3-fields">
-                  <NumberField
-                    name="Phút mỗi ngày"
-                    value={settings.dayGoal}
-                    min={1}
-                    max={480}
-                    onSave={(dayGoal) => write({ dayGoal })}
-                  />
-                  <NumberField
-                    name="Phút mỗi tuần"
-                    value={settings.weekGoal}
-                    min={1}
-                    max={3360}
-                    onSave={(weekGoal) => write({ weekGoal })}
-                  />
+                  </Suspense>
+                  <p>
+                    {active && elapsedMs(active, now) >= 45 * MINUTE
+                      ? "Học được một lúc rồi. Thả lỏng vai và nhìn xa một chút nhé."
+                      : rest
+                        ? "Giãn vai cùng mình nhé."
+                        : "Mình học cùng em đây."}
+                  </p>
                 </div>
-              </details>
-            </section>
-            <section className="card f3-tasks">
-              <div className="f3-tasks-head">
-                <h2>
-                  Việc học của bạn
-                  {settings.tasks.length > 0 && (
-                    <small className="f3-tasks-count">
-                      {settings.tasks.filter((t) => t.done).length}/
-                      {settings.tasks.length}
-                    </small>
-                  )}
-                </h2>
-                {settings.tasks.some((t) => t.done) && (
-                  <button
-                    type="button"
-                    className="f3-clear-done"
-                    onClick={() =>
-                      write({
-                        tasks: settings.tasks.filter((t) => !t.done),
-                      })
-                    }
-                  >
-                    <Trash2 size={14} /> Xóa việc đã xong
-                  </button>
-                )}
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const title = taskName.trim();
-                  if (!title || settings.tasks.length >= 80) return;
-                  const id = crypto.randomUUID();
-                  write({
-                    tasks: [...settings.tasks, { id, title, done: false }],
-                    ...(!active && !rest ? { task: id } : {}),
-                  });
-                  setTaskName("");
-                }}
-              >
-                <input
-                  aria-label="Việc học mới"
-                  maxLength={100}
-                  placeholder="Thêm việc cho phiên sau"
-                  value={taskName}
-                  onChange={(e) => setTaskName(e.target.value)}
-                />
-                <button
-                  className="f3-icon"
-                  aria-label="Thêm việc học"
-                  disabled={!taskName.trim() || settings.tasks.length >= 80}
-                >
-                  <Plus size={18} />
-                </button>
-              </form>
-              <ul>
-                {settings.tasks.map((t) => (
-                  <li key={t.id}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={t.done}
-                        onChange={() =>
-                          write({
-                            tasks: settings.tasks.map((item) =>
-                              item.id === t.id
-                                ? { ...item, done: !item.done }
-                                : item,
-                            ),
-                            ...(settings.task === t.id && !t.done
-                              ? { task: "" }
-                              : {}),
-                          })
-                        }
-                      />
-                      {t.title}
-                    </label>
-                    <button
-                      className="f3-icon"
-                      aria-label={`Xóa việc ${t.title}`}
-                      onClick={() =>
-                        write({
-                          tasks: settings.tasks.filter((x) => x.id !== t.id),
-                          ...(settings.task === t.id ? { task: "" } : {}),
-                        })
-                      }
-                    >
-                      <X size={15} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-          {noteRow && (
-            <section className="card f3-notes">
-              <h2>Nhật ký phiên học</h2>
-              <label className="f3-field">
-                {active
-                  ? "Ghi chú cho phiên đang học"
-                  : "Ghi chú cho phiên vừa xong"}
-                <NoteEditor
-                  key={noteRow.id}
-                  note={noteRow.note ?? ""}
-                  onEdit={(text) =>
-                    report(buddy.saveSessionNote(noteRow.id, text))
-                  }
-                />
-              </label>
-              {recent.length > 0 && (
-                <details>
-                  <summary>Các phiên gần đây</summary>
-                  <ul>
-                    {recent.map((s) => (
-                      <li key={s.id}>
-                        <CheckCircle2 size={16} />
-                        <div>
-                          <strong>
-                            {s.goal ||
-                              focusModes.find(
-                                (m) => m.id === (s.mode ?? "classic"),
-                              )?.name}
-                          </strong>
-                          <small>
-                            {new Date(
-                              s.completed_at ?? s.ends_at,
-                            ).toLocaleDateString(locale)}{" "}
-                            · {sessionMinutes(s)} phút
-                          </small>
-                          {s.note && <p>{s.note}</p>}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
               )}
-            </section>
+            </div>
           )}
-          <p className="f3-shortcuts">
-            <Sparkles size={14} />
-            Phím cách để bắt đầu hoặc tạm dừng · F để toàn màn hình
-          </p>
-        </>
+
+          <div className="fc-tools">
+            <SoundControl settings={settings} write={write} audio={audio} />
+            <button
+              type="button"
+              className="fc-round"
+              onClick={() => void full()}
+              aria-pressed={expanded}
+              aria-label={expanded ? "Thu nhỏ" : "Toàn màn hình"}
+              title={expanded ? "Thu nhỏ" : "Toàn màn hình"}
+            >
+              {expanded ? <Minimize2 size={19} aria-hidden="true" /> : <Maximize2 size={19} aria-hidden="true" />}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <p className="fc-say" role="status">
+        {feedback}
+      </p>
+
+      {lead && !expanded && !active && lead}
+
+      {!expanded && (
+        <section className="fc-more" aria-labelledby="fc-more">
+          <h2 id="fc-more" className="ui-h3">
+            Góc học của em
+          </h2>
+          <div className="ui-folds" data-tone="golden">
+            <WeekFold stats={stats} settings={settings} write={write} />
+            <TasksFold settings={settings} write={write} idle={phase === "ready"} />
+            {noteRow && (
+              <NotesFold
+                key={noteRow.id}
+                row={noteRow}
+                live={!!active}
+                recent={recent}
+                open={phase === "rest"}
+                onEdit={(text) => report(buddy.saveSessionNote(noteRow.id, text))}
+              />
+            )}
+            <SettingsFold
+              settings={settings}
+              write={write}
+              running={phase !== "ready"}
+              needsMission={requireMission}
+              onNotice={setFeedback}
+            />
+          </div>
+        </section>
       )}
-      {feedback && <p role="status">{feedback}</p>}
     </div>
   );
 }

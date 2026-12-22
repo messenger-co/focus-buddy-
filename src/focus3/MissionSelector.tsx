@@ -1,21 +1,10 @@
-import { useState, type CSSProperties, type RefObject } from "react";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Compass,
-  PenLine,
-  Shuffle,
-  Sparkles,
-} from "lucide-react";
-import {
-  TASK_BANK,
-  TASK_TYPE_ORDER,
-  TASK_TYPES,
-  textOf,
-  type FocusTask,
-} from "../golden/taskBank";
-import { TASK_IDENTITIES, TaskCategoryIllustration } from "../golden/TaskVisual";
+import { useEffect, useRef, useState, type RefObject } from "react";
+import { motion } from "motion/react";
+import { Check, Shuffle } from "lucide-react";
+import { motionAllowed } from "../foundation/motion";
+import { SPRING_LAYOUT } from "../foundation/motionTokens";
+import { TASK_BANK, TASK_TYPE_ORDER, TASK_TYPES, textOf, type FocusTask } from "../golden/taskBank";
+import { TaskCategoryIllustration } from "../golden/TaskVisual";
 import {
   filterMissions,
   lockCuratedMission,
@@ -35,64 +24,80 @@ const CUSTOM_SUBJECTS: readonly { label: string; starter: string }[] = [
   { label: "Lịch sử & Địa lí", starter: "Lập trục thời gian hoặc bảng so sánh 2 sự kiện trên giấy" },
 ];
 
-function DifficultyBars({ level }: { level: 1 | 2 | 3 }) {
-  const label =
-    level === 1
-      ? "Nhẹ nhàng"
-      : level === 2
-        ? "Vừa sức"
-        : "Thử thách";
-  return (
-    <span className="f3-diff" aria-label={`Độ khó ${level}/3 · ${label}`}>
-      <span className="f3-diff-bars" aria-hidden="true">
-        {[1, 2, 3].map((n) => (
-          <i key={n} className={n <= level ? "filled" : ""} />
-        ))}
-      </span>
-      <span>{label}</span>
-    </span>
-  );
-}
+const LEVELS = { 1: "nhẹ nhàng", 2: "vừa sức", 3: "thử thách" } as const;
 
+/** A random pick passes over this many cards, then stops on the one it chose. */
+const HOPS = 6;
+const HOP_MS = 95;
+
+const CHIPS: readonly { id: MissionCategory; label: string }[] = [
+  { id: "recommended", label: "Gợi ý" },
+  ...TASK_TYPE_ORDER.map((id) => ({ id, label: textOf(TASK_TYPES[id]) })),
+  { id: "custom", label: "Tự đặt" },
+];
+
+/** Step one of the 20 minutes: one task on paper, picked, drawn at random or written by the student. */
 export default function MissionSelector({
   selected,
   onSelect,
-  onLaunch,
-  busy = false,
   highlight,
   deckRef,
 }: {
   selected: LockedMission | null;
   onSelect: (mission: LockedMission) => void;
-  onLaunch?: () => void;
-  busy?: boolean;
+  /** The student pressed start without a task: point here. */
   highlight?: boolean;
   deckRef?: RefObject<HTMLElement | null>;
 }) {
   const [category, setCategory] = useState<MissionCategory>("recommended");
   const [customSubject, setCustomSubject] = useState("");
-  const [customInput, setCustomInput] = useState(
-    selected?.kind === "custom" ? selected.title : "",
-  );
+  const [customInput, setCustomInput] = useState(selected?.kind === "custom" ? selected.title : "");
   const [customError, setCustomError] = useState("");
+  /** The card the random pick is passing over right now. */
+  const [passing, setPassing] = useState<string | null>(null);
+  const timer = useRef(0);
+  const strip = useRef<HTMLUListElement>(null);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const visibleTasks: FocusTask[] = filterMissions(category, TASK_BANK);
   const selectedId = selected?.kind === "curated" ? selected.task.id : null;
+  const shownId = passing ?? selectedId;
 
-  const rollRandom = () => {
-    const pool = category === "custom" || visibleTasks.length < 2 ? TASK_BANK : visibleTasks;
-    const picked = pickNextMission(pool, selectedId);
-    if (!picked) return;
-    if (category === "custom") setCategory("recommended");
-    onSelect(lockCuratedMission(picked));
+  const showCard = (id: string) => {
+    const card = strip.current?.querySelector<HTMLElement>(`[data-task="${id}"]`);
+    const box = strip.current;
+    // Only the strip moves, never the page.
+    if (card && box && box.scrollWidth > box.clientWidth)
+      box.scrollTo({ left: card.offsetLeft - (box.clientWidth - card.offsetWidth) / 2, behavior: motionAllowed() ? "smooth" : "auto" });
   };
 
-  const submitCustom = (rawText = customInput, subject = customSubject) => {
-    const locked = lockCustomMission(rawText, subject);
+  const rollRandom = () => {
+    window.clearTimeout(timer.current);
+    const pool = category === "custom" || visibleTasks.length < 2 ? filterMissions("recommended", TASK_BANK) : visibleTasks;
+    const picked = pickNextMission(pool, selectedId);
+    if (!picked) return;
+    if (pool !== visibleTasks) setCategory("recommended");
+    const settle = () => {
+      setPassing(null);
+      onSelect(lockCuratedMission(picked));
+      requestAnimationFrame(() => showCard(picked.id));
+    };
+    if (!motionAllowed() || pool.length < 3) return settle();
+    const from = Math.max(0, pool.findIndex((t) => t.id === selectedId));
+    const hop = (n: number) => {
+      if (n >= HOPS) return settle();
+      const id = pool[(from + n + 1) % pool.length].id;
+      setPassing(id);
+      showCard(id);
+      timer.current = window.setTimeout(() => hop(n + 1), HOP_MS + n * 16);
+    };
+    hop(0);
+  };
+
+  const submitCustom = () => {
+    const locked = lockCustomMission(customInput, customSubject);
     if (!locked) {
-      setCustomError(
-        `Nhập ít nhất ${MIN_CUSTOM_MISSION_LENGTH} ký tự để khóa nhiệm vụ 20 phút.`,
-      );
+      setCustomError(`Viết ít nhất ${MIN_CUSTOM_MISSION_LENGTH} ký tự để biết em sẽ làm gì.`);
       return;
     }
     setCustomError("");
@@ -100,214 +105,117 @@ export default function MissionSelector({
   };
 
   return (
-    <section
-      ref={deckRef}
-      className={`card f3-mission-deck${highlight ? " is-prompted" : ""}${selected ? " is-locked" : ""}`}
-      aria-labelledby="f3-mission-heading"
-    >
-      <div className="f3-mission-top">
-        <div className="f3-mission-title-group">
-          <h2 id="f3-mission-heading">
-            Hôm nay em sẽ hoàn thành nhiệm vụ nào trong 20 phút?
-          </h2>
-          <span className="f3-step-status">
-            {selected ? (
-              <>
-                <Check size={14} aria-hidden="true" />
-                Bước 1 xong: đã khóa nhiệm vụ
-              </>
-            ) : (
-              <>
-                <Compass size={14} aria-hidden="true" />
-                Bước 1: chọn một nhiệm vụ trước khi bấm giờ
-              </>
-            )}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          className="f3-shuffle-btn"
-          onClick={rollRandom}
-        >
-          <Shuffle size={15} aria-hidden="true" />
-          <span>Chọn ngẫu nhiên</span>
+    <section ref={deckRef} className="ms" data-prompted={highlight || undefined} aria-labelledby="ms-title">
+      <div className="ms-head">
+        <h2 id="ms-title" className="ui-h3">
+          Chọn một việc
+        </h2>
+        <button type="button" className="ui-btn" data-kind="soft" data-size="sm" onClick={rollRandom}>
+          <Shuffle size={17} aria-hidden="true" />
+          Chọn giúp em
         </button>
       </div>
 
-      {selected && onLaunch && (
-        <div className="f3-mission-launch-bar" role="status">
-          <div className="f3-mission-launch-info">
-            <strong>{selected.title}</strong>
-            <span className="f3-mission-launch-kicker">
-              <Check size={14} aria-hidden="true" />
-              Nhiệm vụ sẵn sàng
-            </span>
-          </div>
+      <div className="ms-kinds" role="tablist" aria-label="Loại nhiệm vụ">
+        {CHIPS.map((chip) => (
           <button
-            type="button"
-            className="button primary f3-mission-launch-cta"
-            disabled={busy}
-            onClick={onLaunch}
-          >
-            <span>Bắt đầu 20 phút ngay</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-        </div>
-      )}
-
-      <div
-        className="f3-mission-tabs"
-        role="tablist"
-        aria-label="Chọn nhóm nhiệm vụ"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={category === "recommended"}
-          className={category === "recommended" ? "active" : ""}
-          onClick={() => setCategory("recommended")}
-        >
-          <Sparkles size={14} aria-hidden="true" />
-          <span>Đề xuất nhanh</span>
-        </button>
-        {TASK_TYPE_ORDER.map((type) => (
-          <button
-            key={type}
+            key={chip.id}
             type="button"
             role="tab"
-            aria-selected={category === type}
-            className={category === type ? "active" : ""}
-            onClick={() => setCategory(type)}
+            aria-selected={category === chip.id}
+            onClick={() => {
+              setCategory(chip.id);
+              if (strip.current) strip.current.scrollLeft = 0;
+            }}
           >
-            <span>{textOf(TASK_TYPES[type])}</span>
+            {chip.label}
           </button>
         ))}
-        <button
-          type="button"
-          role="tab"
-          aria-selected={category === "custom"}
-          className={category === "custom" ? "active" : ""}
-          onClick={() => setCategory("custom")}
-        >
-          <PenLine size={14} aria-hidden="true" />
-          <span>Tự đặt nhiệm vụ</span>
-        </button>
       </div>
 
       {category === "custom" ? (
-        <div className="f3-custom-mission">
-          <p className="f3-custom-hint">
-            Chọn nhanh môn đang học hoặc tự ghi rõ 1 việc làm trên giấy/sách giáo khoa trong 20 phút:
-          </p>
-          <div className="f3-subject-starters" role="group" aria-label="Mẫu nhiệm vụ theo môn">
-            {CUSTOM_SUBJECTS.map((item) => {
-              const activeChip = customSubject === item.label;
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  className={activeChip ? "active" : ""}
-                  aria-pressed={activeChip}
-                  onClick={() => {
-                    setCustomSubject(item.label);
-                    const nextText = `${item.label}: ${item.starter}`;
-                    setCustomInput(nextText);
-                    setCustomError("");
-                  }}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-          <form
-            className="f3-custom-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submitCustom();
-            }}
-          >
-            <label className="sr-only" htmlFor="f3-custom-mission-input">
-              Nhiệm vụ 20 phút của em
-            </label>
+        <form
+          className="ms-custom"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitCustom();
+          }}
+        >
+          <label className="ui-field">
+            Việc em sẽ làm trong 20 phút
             <input
-              id="f3-custom-mission-input"
+              className="ui-input"
               type="text"
               maxLength={140}
               value={customInput}
-              placeholder="VD: Đọc 2 trang Ngữ văn và gạch chân 5 từ khóa quan trọng ra vở"
+              placeholder="Ví dụ: đọc 2 trang Ngữ văn, ghi 5 từ khóa ra vở"
               onChange={(e) => {
                 setCustomInput(e.target.value);
                 if (customError) setCustomError("");
               }}
             />
-            <button
-              type="submit"
-              className="button primary"
-              disabled={normalizeCustomMission(customInput).length < MIN_CUSTOM_MISSION_LENGTH}
-            >
-              <Check size={15} aria-hidden="true" />
-              <span>Khóa nhiệm vụ này</span>
-            </button>
-          </form>
+          </label>
+          <div className="ms-subjects" role="group" aria-label="Mẫu theo môn">
+            <span>Lấy mẫu theo môn</span>
+            {CUSTOM_SUBJECTS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                aria-pressed={customSubject === item.label}
+                onClick={() => {
+                  setCustomSubject(item.label);
+                  setCustomInput(`${item.label}: ${item.starter}`);
+                  setCustomError("");
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="submit"
+            className="ui-btn"
+            disabled={normalizeCustomMission(customInput).length < MIN_CUSTOM_MISSION_LENGTH}
+          >
+            <Check size={18} aria-hidden="true" />
+            Chọn việc này
+          </button>
           {customError && (
-            <p className="form-error" role="status">
+            <p className="ui-small" role="status">
               {customError}
             </p>
           )}
-        </div>
+        </form>
       ) : (
-        <ul className="f3-mission-grid">
-          {visibleTasks.map((task) => {
-            const identity = TASK_IDENTITIES[task.type];
-            const isSelected = selectedId === task.id;
-            return (
-              <li key={task.id}>
-                <button
-                  type="button"
-                  className={`f3-mission-card${isSelected ? " selected" : ""}`}
-                  aria-pressed={isSelected}
-                  style={
-                    {
-                      "--task-accent": identity.accent,
-                      "--task-tint": identity.tint,
-                    } as CSSProperties
-                  }
-                  onClick={() => onSelect(lockCuratedMission(task))}
-                >
-                  <div className="f3-mission-card-head">
-                    <TaskCategoryIllustration type={task.type} compact />
-                    <div className="f3-mission-card-meta">
-                      <span className="f3-mission-cat">
-                        {identity.tagVi}
-                      </span>
-                      <DifficultyBars level={task.difficulty} />
-                    </div>
-                  </div>
-                  <strong className="f3-mission-card-title">{textOf(task.title)}</strong>
-                  <p className="f3-mission-card-mat">
-                    <BookOpen size={13} aria-hidden="true" />
-                    <span>{textOf(task.materials)}</span>
-                  </p>
-                  <span className="f3-mission-card-cta">
-                    {isSelected ? (
-                      <>
-                        <Check size={14} aria-hidden="true" />
-                        Đã khóa nhiệm vụ
-                      </>
-                    ) : (
-                      <>
-                        Nhận nhiệm vụ này
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <motion.ul className="ms-cards" ref={strip} layoutScroll key={category}>
+          {visibleTasks.map((task) => (
+            <li key={task.id} data-task={task.id}>
+              <button
+                type="button"
+                className="ms-card"
+                aria-pressed={selectedId === task.id}
+                data-on={shownId === task.id || undefined}
+                onClick={() => {
+                  window.clearTimeout(timer.current);
+                  setPassing(null);
+                  onSelect(lockCuratedMission(task));
+                }}
+              >
+                {shownId === task.id && (
+                  <motion.span layoutId="ms-pick" className="ms-pick" transition={SPRING_LAYOUT} aria-hidden="true" />
+                )}
+                <TaskCategoryIllustration type={task.type} compact />
+                <strong>{textOf(task.title)}</strong>
+                <small>
+                  {textOf(TASK_TYPES[task.type])}, {LEVELS[task.difficulty]}
+                </small>
+                <span className="ms-mark" aria-hidden="true">
+                  <Check size={15} strokeWidth={3} />
+                </span>
+              </button>
+            </li>
+          ))}
+        </motion.ul>
       )}
     </section>
   );

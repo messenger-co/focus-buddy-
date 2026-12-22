@@ -83,6 +83,7 @@ import { toSpokenVietnamese } from "./voice/speechText";
 import { buddyVoice, type SpeakHandle } from "./voice/voicePlayer";
 import { useVoicePrefs, voiceCharacter, voiceForCharacter } from "./voice/voicePrefs";
 import { VoiceSettings, type VoiceUiState } from "./voice/VoiceSettings";
+import { textUnder } from "./textUnder";
 import "./buddy2.css";
 
 export interface FloatingBuddyProps {
@@ -525,6 +526,24 @@ export default function FloatingBuddy({
       observer.disconnect();
     };
   }, [targetHomeX, restingHomeY, displaySize, location.pathname]);
+
+  // On arrival, before any scroll, Buddy may stand on a line of the page: it then steps into the
+  // edge at once. Looked at once per page, after the "tap me" hint has had its turn, so a Buddy
+  // the student has called back or dragged somewhere stays there.
+  const lookedAt = useRef("");
+  useEffect(() => {
+    if (!canTuck || tucked || bubbleOpen || dragging || !hintGone || machine.state !== "idle") return;
+    if (lookedAt.current === location.pathname) return;
+    const timer = window.setTimeout(() => {
+      lookedAt.current = location.pathname;
+      const top = restingHomeY - avoidLift;
+      // The drawing leaves a little air round Buddy, so a line that only touches the frame is fine.
+      const air = 6;
+      if (textUnder({ left: position.x + air, top: top + air, right: position.x + avatarSize - air, bottom: top + avatarSize - air }))
+        setTucked(true);
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [canTuck, tucked, bubbleOpen, dragging, hintGone, machine.state, location.pathname, restingHomeY, avoidLift, position.x, avatarSize]);
 
   // Entrance landing settle: flying_in -> waving -> idle
   useEffect(() => {

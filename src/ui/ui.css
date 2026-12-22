@@ -458,6 +458,121 @@ html[data-font-scale="large"] .app {
   background: var(--seg-thumb, var(--study-accent));
 }
 
+/* ---------- Fields ---------- */
+.app .ui-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 540;
+  line-height: 1.35;
+}
+.app .ui-field > small {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+  font-weight: 400;
+}
+.app :is(.ui-input, .ui-select, .ui-textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  margin: 0;
+  padding: 11px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: var(--r-ctl);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  font-weight: 420;
+  line-height: 1.45;
+  box-shadow: none;
+  transition: border-color 0.2s var(--ease);
+}
+.app :is(.ui-input, .ui-select, .ui-textarea):hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ink) 52%, transparent);
+}
+.app :is(.ui-input, .ui-select, .ui-textarea):disabled {
+  background: var(--field);
+  color: var(--ink-3);
+  opacity: 1;
+}
+.app :is(.ui-input, .ui-textarea)::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.app .ui-textarea {
+  min-height: 116px;
+  resize: vertical;
+}
+.app .ui-select {
+  padding-right: 44px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237c8db3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.500 6 4.500 4.500L12.500 6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.app .ui-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  font-weight: 540;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.app .ui-switch small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 400;
+}
+.app .ui-switch-track {
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 34%, var(--ground));
+  transition: background-color 0.25s var(--ease);
+}
+.app .ui-switch-track i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition:
+    translate 0.3s var(--ease),
+    width 0.2s var(--ease);
+}
+.app .ui-switch[aria-checked="true"] .ui-switch-track {
+  background: var(--tone, var(--press));
+}
+.app .ui-switch[aria-checked="true"] .ui-switch-track i {
+  translate: 22px 0;
+}
+.app .ui-switch:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
 /* Detail that waits until it is asked for. */
 .app .ui-folds {
   border-bottom: 1px solid var(--hair);

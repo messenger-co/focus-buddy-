@@ -82,12 +82,8 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     mount("/");
     // By default only the pages the research needs are in the navigation.
     expect(navHrefs()).toEqual([...RESEARCH_PAGES].sort());
-    expect(
-      screen.getByRole("heading", { name: "20 phút tập trung vàng" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: /Bắt đầu 20 phút tập trung vàng/ }).getAttribute("href"),
-    ).toBe("/tap-trung-vang"); // the 20-minute countdown timer
+    // The home page has one main button: the 20-minute countdown.
+    expect(screen.getByRole("link", { name: "Bắt đầu 20 phút" }).getAttribute("href")).toBe("/tap-trung-vang");
     cleanup();
     // With every beta feature on, their pages appear once, in the beta menu.
     enableBeta();
@@ -108,19 +104,28 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
 
   it("mở trang chủ theo đề tài với khảo sát và bốn giải pháp", () => {
     mount("/");
-    expect(screen.getByRole("heading", { name: "Chào bạn," })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Chào bạn!" })).toBeTruthy();
     expect(
       screen.getByRole("heading", { name: "Hành trình của em qua bốn giải pháp" }),
     ).toBeTruthy();
-    const hrefs = ["Làm khảo sát", "Mở chiến dịch", "Mở hồ sơ", "Bắt đầu 20 phút", "Mở mô hình"].map(
-      (name) => screen.getByRole("link", { name }).getAttribute("href"),
-    );
+    const page = within(document.querySelector("main")!);
+    const hrefs = [
+      /^Phiếu khảo sát trước và sau 7 tuần/,
+      /^Popcorn Brain Detox/,
+      /^Bộ chỉ số và Dấu chân số/,
+      /^20 phút tập trung vàng/,
+      /^Ba nhà đồng hành/,
+      /^Đang muốn lướt điện thoại\?/,
+      /^Kết quả nghiên cứu và hình ảnh ở trường/,
+    ].map((name) => page.getByRole("link", { name }).getAttribute("href"));
     expect(hrefs).toEqual([
       "/nghien-cuu#khao-sat",
       "/popcorn-detox",
       "/nghien-cuu",
       "/tap-trung-vang",
       "/ba-nha-dong-hanh",
+      "/con-them-90-giay",
+      "/gioi-thieu-du-an#ket-qua",
     ]);
     // The gamified home (points, mood check-in) is a beta feature.
     expect(screen.queryByRole("button", { name: /Rất vui/ })).toBeNull();
@@ -168,7 +173,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   it("mở không cần dịch vụ, điểm danh và lưu bạn đồng hành", async () => {
     enableBeta();
     mount();
-    expect(screen.getByRole("heading", { name: "Chào bạn," })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Chào bạn!" })).toBeTruthy();
     expect(screen.getByText("Lưu trên thiết bị")).toBeTruthy();
     await screen.findByRole(
       "img",
@@ -314,7 +319,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     let app = mount("/tap-trung");
     // The focus page loads on demand.
     fireEvent.click(
-      await screen.findByRole("button", { name: "Bắt đầu phiên tập trung" }),
+      await screen.findByRole("button", { name: /^Bắt đầu \d+ phút$/ }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
     await screen.findByRole("img", { name: "Cáo Mây cùng bạn tập trung" });
@@ -429,7 +434,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     expect(localStorage.getItem(DEMO_STORAGE_KEY)).toBeNull();
     fireEvent.click(navLink(BETA, "Giờ tập trung"));
     fireEvent.click(
-      screen.getByRole("button", { name: "Bắt đầu phiên tập trung" }),
+      screen.getByRole("button", { name: /^Bắt đầu \d+ phút$/ }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
     fireEvent.click(navLink(BETA, "Bạn đồng hành"));

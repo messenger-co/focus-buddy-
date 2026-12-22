@@ -42,7 +42,7 @@ function CardBody({ card }: { card: FeedCard }) {
             <h3>7 ngày qua của em</h3>
             <p>Số phiên và số phút của em sẽ hiện ở đây khi em tham gia nghiên cứu. Mọi số liệu chỉ lưu trên máy này.</p>
             <p className="ff-source">Từ hồ sơ nghiên cứu trên máy này</p>
-            <Link className="text-link ff-link" to="/nghien-cuu">
+            <Link className="ui-link ff-link" to="/nghien-cuu">
               Tìm hiểu và tham gia
             </Link>
           </>
@@ -53,7 +53,7 @@ function CardBody({ card }: { card: FeedCard }) {
             <h3>7 ngày qua: chưa có phiên nào</h3>
             <p>Một phiên chỉ cần 20 phút làm bài trên giấy, điện thoại úp xuống hoặc để xa.</p>
             <p className="ff-source">Từ hồ sơ nghiên cứu trên máy này</p>
-            <Link className="text-link ff-link" to="/tap-trung-vang">
+            <Link className="ui-link ff-link" to="/tap-trung-vang">
               Bắt đầu 20 phút tập trung vàng
             </Link>
           </>
@@ -69,7 +69,7 @@ function CardBody({ card }: { card: FeedCard }) {
               : `Em đếm được ${card.urges} lần muốn cầm điện thoại trong ${card.urgeSessions} phiên có đếm.`}
           </p>
           <p className="ff-source">Từ hồ sơ nghiên cứu trên máy này</p>
-          <Link className="text-link ff-link" to="/hanh-trinh">
+          <Link className="ui-link ff-link" to="/hanh-trinh">
             Xem tiến trình của em
           </Link>
         </>
@@ -87,7 +87,7 @@ function CardBody({ card }: { card: FeedCard }) {
             </span>
           </p>
           <p className="ff-source">{REPORTED_SAMPLE}</p>
-          <Link className="text-link ff-link" to="/gioi-thieu-du-an">
+          <Link className="ui-link ff-link" to="/gioi-thieu-du-an">
             Xem đề tài và kết quả
           </Link>
         </>
@@ -102,7 +102,7 @@ function CardBody({ card }: { card: FeedCard }) {
             ))}
           </ol>
           <p className="ff-source">Bài luyện thêm của ứng dụng, nhóm nghiên cứu chưa duyệt</p>
-          <Link className="text-link ff-link" to="/tap-trung-vang">
+          <Link className="ui-link ff-link" to="/tap-trung-vang">
             Làm trong 20 phút tập trung vàng
           </Link>
         </>
@@ -113,7 +113,7 @@ function CardBody({ card }: { card: FeedCard }) {
           <h3>{card.challenge.title}</h3>
           <p>{card.challenge.scenario}</p>
           <p className="ff-source">Tình huống số {card.number} của nhóm nghiên cứu</p>
-          <Link className="text-link ff-link" to="/thu-thach">
+          <Link className="ui-link ff-link" to="/thu-thach">
             Mở 20 phút thử thách
           </Link>
         </>
@@ -126,7 +126,7 @@ function CardBody({ card }: { card: FeedCard }) {
           <p className="ff-source">
             {card.keep ? "Điều nên làm" : "Điều không nên làm"} trong Quy tắc gia đình số của đề tài
           </p>
-          <Link className="text-link ff-link" to="/ba-nha-dong-hanh">
+          <Link className="ui-link ff-link" to="/ba-nha-dong-hanh">
             Xem Quy tắc gia đình số
           </Link>
         </>
@@ -194,12 +194,12 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
     return (
       <section className="ff ff-folded" aria-labelledby="ff-title">
         <div>
-          <h2 id="ff-title">Bảng tin có điểm dừng</h2>
+          <h2 id="ff-title" className="ui-h2">Bảng tin có điểm dừng</h2>
           <p>Em đã đọc hết {FEED_SIZE} thẻ hôm nay. Thẻ mới có vào ngày mai.</p>
         </div>
         <button
           type="button"
-          className="button secondary"
+          className="ui-btn" data-kind="line"
           onClick={() => {
             setIndex(0);
             setFolded(false);
@@ -212,11 +212,9 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
 
   return (
     <section className="ff" aria-labelledby="ff-title">
-      <header className="ff-head">
-        <h2 id="ff-title">Bảng tin có điểm dừng</h2>
-        <p>
-          Năm thẻ mỗi ngày, rồi hết. Nhiều ứng dụng được làm để cuộn mãi không hết; bảng tin này dừng ở thẻ thứ năm và đổi thẻ vào ngày mai.
-        </p>
+      <header className="ui-head">
+        <h2 id="ff-title" className="ui-h2">Bảng tin có điểm dừng</h2>
+        <p className="ui-lead">Năm thẻ mỗi ngày, rồi hết. Không cuộn mãi như mạng xã hội.</p>
       </header>
 
       <div className="ff-bars" aria-hidden="true">
@@ -238,7 +236,7 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
           return (
             <li key={card.kind} className={`ff-card ff-${card.kind}${i === index ? " is-current" : ""}`}>
               <span className="ff-icon" aria-hidden="true">
-                <Icon size={18} />
+                <Icon size={22} />
               </span>
               <CardBody card={card} />
             </li>
@@ -248,10 +246,10 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
           <h3>Hết bảng tin hôm nay</h3>
           <span className="ff-stop-line" aria-hidden="true" />
           <p>Không có thẻ thứ sáu. Thẻ mới có vào ngày mai. Đây là lúc đặt màn hình xuống.</p>
-          <Link className="button primary ff-cta" to="/tap-trung-vang">
+          <Link className="ui-btn ff-cta" data-kind="gold" to="/tap-trung-vang">
             Bắt đầu 20 phút tập trung vàng
           </Link>
-          <Link className="text-link ff-link" to={URGE_SOS_PATH}>
+          <Link className="ui-link ff-link" to={URGE_SOS_PATH}>
             Vẫn muốn lướt? Thử 90 giây
           </Link>
         </li>
@@ -259,13 +257,13 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
 
       <div className="ff-controls">
         <button type="button" className="ff-nav" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Thẻ trước">
-          <ChevronLeft size={20} aria-hidden="true" />
+          <ChevronLeft size={22} aria-hidden="true" />
         </button>
         <p className="ff-count" aria-live="polite">
           {atEnd ? "Hết" : `Thẻ ${index + 1}/${FEED_SIZE}`}
         </p>
         <button type="button" className="ff-nav" onClick={() => go(index + 1)} disabled={atEnd} aria-label="Thẻ tiếp">
-          <ChevronRight size={20} aria-hidden="true" />
+          <ChevronRight size={22} aria-hidden="true" />
         </button>
       </div>
     </section>

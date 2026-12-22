@@ -215,6 +215,31 @@ describe("FloatingBuddy 2.0 component", () => {
       expect(root.className).not.toContain("is-peeking");
     });
 
+    it("steps into the edge on arrival when it would stand on a line of the page", async () => {
+      sessionStorage.setItem("fb-buddy-hint-seen", "1");
+      setWindow("innerWidth", 390);
+      setWindow("innerHeight", 844);
+      const rect = (left: number, top: number, width: number, height: number) =>
+        ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
+      const page = document.createElement("main");
+      page.innerHTML = "<p>Một dòng chữ chạy tới góc màn hình</p>";
+      document.body.append(page);
+      page.querySelector("p")!.getBoundingClientRect = () => rect(20, 770, 350, 24);
+      const line = vi.fn(() => [rect(20, 770, 320, 24)]);
+      const own = Object.getOwnPropertyDescriptor(Range.prototype, "getClientRects");
+      Object.defineProperty(Range.prototype, "getClientRects", { configurable: true, value: line });
+      try {
+        renderBuddy();
+        const root = screen.getByTestId("buddy2-root");
+        await waitFor(() => expect(root.className).toContain("is-tucked"), { timeout: 4000 });
+      } finally {
+        page.remove();
+        sessionStorage.clear();
+        if (own) Object.defineProperty(Range.prototype, "getClientRects", own);
+        else delete (Range.prototype as { getClientRects?: unknown }).getClientRects;
+      }
+    });
+
     it("stays in its corner on a desktop while the page scrolls", async () => {
       renderBuddy();
       const root = screen.getByTestId("buddy2-root");
