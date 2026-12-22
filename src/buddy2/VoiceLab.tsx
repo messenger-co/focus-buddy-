@@ -225,7 +225,10 @@ export default function VoiceLab() {
               max={max}
               step={0.01}
               value={values[key]}
-              onChange={(e) => setValues((v) => ({ ...v, [key]: Number(e.target.value) }))}
+              onChange={(e) => {
+                const value = Number(e.target.value);
+                setValues((v) => ({ ...v, [key]: value }));
+              }}
             />
           </label>
         ))}

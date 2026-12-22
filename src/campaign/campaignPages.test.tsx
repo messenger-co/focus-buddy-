@@ -207,6 +207,38 @@ describe("Ba nhà đồng hành page", () => {
 });
 
 describe("survey form", () => {
+  it("keeps a score typed the moment its question appears", async () => {
+    join();
+    render(
+      <MemoryRouter initialEntries={["/nghien-cuu#khao-sat"]}>
+        <ResearchPage />
+      </MemoryRouter>,
+    );
+    // The page moves the focus to a new question just after showing it. Typing in
+    // that same instant must not be undone when React settles the field again.
+    const typed = new Promise<void>((done) => {
+      const watch = new MutationObserver(() => {
+        const score = screen.queryByRole("textbox", { name: /Điểm/ });
+        if (!score) return;
+        watch.disconnect();
+        fireEvent.change(score, { target: { value: "7,5" } });
+        done();
+      });
+      watch.observe(document.body, { childList: true, subtree: true });
+    });
+    for (const [answer, next] of [
+      ["Đã nghe nhưng chưa hiểu rõ", /Thời gian em sử dụng/],
+      ["Dưới 1 giờ", /khả năng tập trung/],
+      ["Tốt", /chủ động thực hiện/],
+      ["Đã thực hiện thường xuyên", /bài kiểm tra/],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`${answer}$`) }));
+      await screen.findByRole("heading", { name: next });
+    }
+    await typed;
+    expect((screen.getByRole("textbox", { name: /Điểm/ }) as HTMLInputElement).value).toBe("7,5");
+  });
+
   it("asks one question at a time, saves both rounds and compares them", async () => {
     join();
     render(
@@ -255,5 +287,6 @@ describe("survey form", () => {
     // Both answers stand side by side.
     const time = screen.getByText(/Thời gian em sử dụng thiết bị số/).closest("div")!;
     expect(time.textContent).toMatch(/Lần 1Từ 2 đến dưới 3 giờ.*Lần 2Dưới 1 giờ/);
-  });
+    // Nine answers, each shown for 0.42 s before the page turns: about 4 s before any work is done.
+  }, 20_000);
 });

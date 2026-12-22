@@ -112,7 +112,10 @@ function AskAi({ flow, setFlow, coach, onPicked }: { flow: Flow; setFlow: SetFlo
             maxLength={80}
             value={flow.subject}
             placeholder="Môn hoặc bài học"
-            onChange={(e) => setFlow((f) => ({ ...f, subject: e.target.value }))}
+            onChange={(e) => {
+              const subject = e.target.value;
+              setFlow((f) => ({ ...f, subject }));
+            }}
           />
         </label>
         <div className="ui-pills" role="group" aria-label="Chọn nhanh môn học">

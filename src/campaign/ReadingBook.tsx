@@ -168,7 +168,11 @@ export default function ReadingBook({ data }: { data: ResearchData }) {
   const joined = data.consent.granted;
   const text = (key: "date" | "book" | "end" | "content" | "ideas" | "lesson") => ({
     value: form[key],
-    onChange: (e: { target: { value: string } }) => setForm((old) => ({ ...old, [key]: e.target.value })),
+    onChange: (e: { target: { value: string } }) => {
+      // Read now: React may settle the field again before the update runs.
+      const { value } = e.target;
+      setForm((old) => ({ ...old, [key]: value }));
+    },
   });
 
   function submit(e: FormEvent) {
@@ -235,13 +239,14 @@ export default function ReadingBook({ data }: { data: ResearchData }) {
                     type="time"
                     required
                     value={form.start}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const start = e.target.value;
                       setForm((old) => ({
                         ...old,
-                        start: e.target.value,
-                        end: custom ? old.end : addMinutes(e.target.value, durationMinutes(old.start, old.end)),
-                      }))
-                    }
+                        start,
+                        end: custom ? old.end : addMinutes(start, durationMinutes(old.start, old.end)),
+                      }));
+                    }}
                   />
                 </label>
               </div>

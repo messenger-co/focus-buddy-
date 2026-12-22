@@ -210,7 +210,11 @@ export default function Survey({ data }: { data: ResearchData }) {
                     placeholder="–"
                     aria-label="Điểm bài kiểm tra nhận thức, từ 0 đến 10"
                     value={draft.quiz}
-                    onChange={(e) => setDraft((old) => ({ ...old, quiz: e.target.value }))}
+                    onChange={(e) => {
+                      // Read now: React may settle the field again before the update runs.
+                      const quiz = e.target.value;
+                      setDraft((old) => ({ ...old, quiz }));
+                    }}
                   />
                   trên 10
                 </span>
