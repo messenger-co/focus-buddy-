@@ -23,8 +23,12 @@
   min-height: clamp(540px, 74vh, 660px);
   overflow: hidden;
   border-radius: 36px;
-  background: linear-gradient(#04261f, var(--deep) 52%);
+  background: #0a4436;
   color: var(--ink);
+}
+/* The scene has its own lamp and moon. */
+.app .us-stage.us-stage::before {
+  display: none;
 }
 .app .us-sea {
   position: absolute;
@@ -136,13 +140,20 @@
   display: none;
 }
 .app .us-tag strong {
-  display: block;
-  color: var(--ink);
-  font-size: calc(clamp(58px, 48px + 2.6vw, 84px) * var(--fs));
-  font-weight: 640;
+  display: grid;
+  place-items: center;
+  min-width: 1.72em;
+  height: 1.5em;
+  padding: 0 0.32em;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-fixed);
+  box-shadow: 0 14px 26px -14px rgb(1 20 16 / 0.8);
+  font-size: calc(clamp(34px, 28px + 1.2vw, 46px) * var(--fs));
+  font-weight: 660;
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
   animation: us-level 0.3s var(--ease);
 }
 @keyframes us-level {
@@ -314,17 +325,18 @@ html:has(.us-stage[data-phase="ride"]) {
   font-weight: 540;
   text-align: right;
 }
+/* The same scale as on the water: a ring where it began, a gold disc where it ended. */
 .app .us-row-line {
   position: relative;
-  height: 26px;
-  margin-inline: 14px;
+  height: 36px;
+  margin-inline: 18px;
 }
 .app .us-row-line::before,
 .app .us-row-line > i {
   position: absolute;
-  top: 12px;
-  height: 3px;
-  border-radius: 3px;
+  top: 16px;
+  height: 4px;
+  border-radius: 4px;
 }
 .app .us-row-line::before {
   content: "";
@@ -332,26 +344,42 @@ html:has(.us-stage[data-phase="ride"]) {
   background: var(--hair);
 }
 .app .us-row-line > i {
-  left: calc(var(--a) * 100%);
-  width: calc((var(--b) - var(--a)) * 100%);
-  background: var(--gold);
+  left: calc(min(var(--from), var(--to)) * 100%);
+  width: calc(max(var(--from) - var(--to), var(--to) - var(--from)) * 100%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 30%, transparent), var(--gold));
+  transform-origin: 0 50%;
+  animation: us-slide 0.8s 0.25s var(--ease) backwards;
+}
+.app .us-row-line > i[data-back] {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--gold) 30%, transparent), var(--gold));
+  transform-origin: 100% 50%;
+}
+@keyframes us-slide {
+  from {
+    transform: scaleX(0);
+  }
 }
 .app .us-row-line > span {
   position: absolute;
   top: 0;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
+  left: calc(var(--to) * 100%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: calc(16px * var(--fs));
+  font-weight: 640;
+  font-variant-numeric: lining-nums tabular-nums;
 }
-.app .us-row-line .ui-pop {
-  display: block;
-  width: 100%;
-  height: 100%;
-  stroke: #a56a00;
-  stroke-width: 1;
-}
-.app .us-row-line [data-was] {
-  opacity: 0.42;
+.app .us-row-line > [data-was] {
+  left: calc(var(--from) * 100%);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 2px #d39a1f;
+  color: var(--ink);
 }
 .app .us-clear {
   display: flex;
@@ -423,14 +451,14 @@ html:has(.us-stage[data-phase="ride"]) {
 
 @media (prefers-reduced-motion: reduce) {
   .app .us,
-  .app .us :is(.ui-h2, .us-prompt, .us-problem, .us-what, .us-tag strong, .us-grab svg),
+  .app .us :is(.ui-h2, .us-prompt, .us-problem, .us-what, .us-tag strong, .us-grab svg, .us-row-line > i),
   .app .us-what {
     animation: none;
   }
 }
 html:is([data-motion="off"], [data-motion="minimal"]) {
   .app .us,
-  .app .us :is(.ui-h2, .us-prompt, .us-problem, .us-what, .us-tag strong, .us-grab svg),
+  .app .us :is(.ui-h2, .us-prompt, .us-problem, .us-what, .us-tag strong, .us-grab svg, .us-row-line > i),
   .app .us-what {
     animation: none;
   }

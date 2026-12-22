@@ -1,0 +1,151 @@
+/* The river behind the 90 seconds. --storm, --dawn and --calm come from UrgeSea. */
+.app .usk {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: linear-gradient(#031719, #072d2c 36%, #0f4b46 66%, #247b6d) 0 0 / 100% var(--calm, 66%) no-repeat, #0a4436;
+  pointer-events: none;
+}
+.app .usk > * {
+  position: absolute;
+}
+/* Dark enough at the top for the words, light only over the hills. */
+.app .usk-dawn {
+  inset: 0 0 auto;
+  height: var(--calm, 66%);
+  background: linear-gradient(#0b4449, #22625f 42%, #6ea48f 62%, #efb98b 82%, #ffdc9f);
+  opacity: var(--dawn);
+}
+.app .usk-gloom {
+  inset: 0 0 auto;
+  height: var(--calm, 66%);
+  background: linear-gradient(#021113, #06282a 60%, transparent);
+  opacity: calc(var(--storm) * 0.62);
+}
+.app .usk-stars {
+  inset: 0 0 auto;
+  width: 100%;
+  height: 34%;
+  fill: #fff8e0;
+  opacity: calc((1 - var(--dawn)) * (1 - var(--storm) * 0.9));
+  mask: linear-gradient(90deg, transparent 58%, #000 68%);
+}
+.app .usk-stars circle {
+  animation: usk-twinkle 4.6s calc(var(--n) * -0.83s) var(--ease-in-out) infinite alternate;
+}
+@keyframes usk-twinkle {
+  from {
+    opacity: 0.35;
+  }
+}
+.app .usk-moon {
+  top: 13%;
+  left: 70%;
+  width: clamp(130px, 14vw, 190px);
+  translate: -50% -50%;
+  opacity: calc(1 - var(--dawn) * 1.3);
+}
+
+/* The land stands on the line of still water; the wave in front covers its foot. */
+.app .usk-land {
+  right: 0;
+  bottom: calc(100% - var(--calm, 66%) - 10px);
+  left: 0;
+  width: 100%;
+  height: clamp(190px, 42%, 350px);
+  overflow: visible;
+}
+.app .usk-day {
+  opacity: var(--dawn);
+}
+.app .usk-sun {
+  opacity: min(1, calc(var(--dawn) * 2));
+  transform: translate(440px, calc(248px - var(--dawn) * 172px));
+}
+.app .usk-windows {
+  fill: #ffd88c;
+  opacity: calc(1 - var(--dawn));
+}
+.app .usk-glints {
+  opacity: calc(0.34 + var(--dawn) * 0.4);
+  stroke-dasharray: 30 16;
+  animation: usk-flow 9s linear infinite;
+}
+@keyframes usk-flow {
+  to {
+    stroke-dashoffset: -92;
+  }
+}
+
+/* The stronger the urge, the lower the clouds hang. The words stay on them, clear of their edge. */
+.app .usk-cloud {
+  top: 0;
+  left: -3%;
+  width: 106%;
+  height: 40%;
+  opacity: min(1, calc(var(--storm) * 2.2));
+  translate: 0 calc((var(--storm) - 1) * 62%);
+}
+.app .usk-cloud path {
+  animation: usk-drift 19s var(--ease-in-out) infinite alternate;
+}
+.app .usk-cloud[data-n="1"] path {
+  animation-duration: 27s;
+  animation-direction: alternate-reverse;
+}
+@keyframes usk-drift {
+  from {
+    transform: translateX(-22px);
+  }
+  to {
+    transform: translateX(22px);
+  }
+}
+
+/* The ride has the whole screen and its words in the middle. */
+.app [data-phase="ride"] .usk-stars {
+  mask: linear-gradient(90deg, #000 20%, transparent 31%, transparent 69%, #000 80%);
+}
+.app [data-phase="ride"] .usk-moon {
+  top: 17%;
+  left: 82%;
+}
+.app [data-phase="ride"] .usk-sun {
+  transform: translate(1010px, calc(248px - var(--dawn) * 158px));
+}
+@media (max-width: 899px) {
+  .app .usk-stars,
+  .app [data-phase="ride"] .usk-stars {
+    height: 60%;
+    mask: linear-gradient(transparent 62%, #000 72%);
+  }
+  .app .usk-moon {
+    top: 34%;
+    left: 27%;
+    width: 128px;
+  }
+  .app [data-phase="ride"] .usk-moon {
+    top: 9.500%;
+    left: 81%;
+  }
+  .app .usk-land {
+    bottom: calc(100% - var(--calm, 66%) + 4px);
+    height: clamp(180px, 34%, 260px);
+  }
+  .app [data-phase="ride"] .usk-sun {
+    transform: translate(820px, calc(248px - var(--dawn) * 158px));
+  }
+  .app .usk-cloud {
+    height: 36%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .usk :is(.usk-stars circle, .usk-glints, .usk-cloud path) {
+    animation: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .usk :is(.usk-stars circle, .usk-glints, .usk-cloud path) {
+  animation: none;
+}

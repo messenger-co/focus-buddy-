@@ -33,3 +33,12 @@ export function breath(seconds: number) {
   const s = Math.max(0, seconds) % (BREATH_IN + BREATH_OUT);
   return smooth(s < BREATH_IN ? s / BREATH_IN : 1 - (s - BREATH_IN) / BREATH_OUT);
 }
+
+/** The weather over the water, 0 to 1: still at level 1, heavy cloud and rain at level 10. */
+export const stormAt = (level: number) => smooth((clamp(level, 1, 10) - 1) / 9);
+
+/** During the ride the weather holds until the crest, and clears on the way down. `x` is the place on the wave. */
+export const stormDuring = (x: number, level: number) => stormAt(level) * (x < 0.42 ? 1 : swell(x));
+
+/** How much of the morning has come after a share of the 90 seconds. The night lasts until the crest. */
+export const dawnAt = (share: number) => smooth((clamp(share) - 0.4) / 0.55);

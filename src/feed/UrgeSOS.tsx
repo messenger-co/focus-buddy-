@@ -1,13 +1,12 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as Press } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as Press } from "react";
 import { Link } from "react-router-dom";
-import { MoveHorizontal, RotateCcw } from "lucide-react";
+import { CircleDashed, Clapperboard, Gamepad2, MessageCircle, MoveHorizontal, RotateCcw, UsersRound, type LucideIcon } from "lucide-react";
 import { clock } from "../campaign/detoxTime";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { dm } from "../research/labels";
 import { Fold } from "../ui/Fold";
-import Popcorn from "../ui/Popcorn";
 import { vnDay } from "./feed";
-import { levelAt } from "./sea";
+import { dawnAt, levelAt } from "./sea";
 import {
   addUrge,
   clearUrges,
@@ -23,9 +22,18 @@ import {
   type UrgeWhat,
 } from "./urge";
 import UrgeSea, { type SeaView } from "./UrgeSea";
+import UrgeSky from "./UrgeSky";
 import "./urge.css";
 
 type Phase = "before" | "ride" | "after" | "done";
+
+const WHAT_ICON: Record<UrgeWhat, LucideIcon> = {
+  video: Clapperboard,
+  social: UsersRound,
+  game: Gamepad2,
+  chat: MessageCircle,
+  other: CircleDashed,
+};
 
 /** What the student's own two ratings say, and nothing more. */
 function result(before: number, after: number): [title: string, line: string] {
@@ -72,6 +80,7 @@ export default function UrgeSOS() {
   const range = useRef<HTMLInputElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const tag = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; on: boolean } | null>(null);
 
   const rating = phase === "before" || phase === "after";
@@ -79,8 +88,13 @@ export default function UrgeSOS() {
     () =>
       phase === "ride"
         ? { kind: "ride", startedAt: startedAt.current, force: before ?? 5 }
-        : { kind: "scale", level, earlier: phase === "done" ? before : null },
-    [phase, level, before],
+        : {
+            kind: "scale",
+            level,
+            earlier: phase === "done" ? before : null,
+            dawn: phase === "before" ? 0 : dawnAt(stayed / URGE_SECONDS),
+          },
+    [phase, level, before, stayed],
   );
 
   const stop = () => {
@@ -155,7 +169,7 @@ export default function UrgeSOS() {
     setProblem("");
   };
   const asked = () => {
-    setProblem("Em kéo hạt bỏng ngô để chọn mức trước nhé.");
+    setProblem("Em kéo chiếc thuyền để chọn mức trước nhé.");
     range.current?.focus({ preventScroll: true });
   };
   const start = () => {
@@ -227,7 +241,7 @@ export default function UrgeSOS() {
         <section
           ref={stage}
           className="us-stage"
-        data-still=""
+          data-still=""
           data-tone="detox"
           data-ground="deep"
           data-panel=""
@@ -235,9 +249,10 @@ export default function UrgeSOS() {
           data-phase={phase}
           aria-labelledby="us-step"
         >
-          <UrgeSea view={view} tick={seconds} band={band} label={tag} />
+          <UrgeSky />
+          <UrgeSea view={view} tick={seconds} band={band} label={tag} words={words} />
 
-          <div className="us-say">
+          <div className="us-say" ref={words}>
             {phase === "ride" ? (
               <>
                 <h2 id="us-step" ref={heading} tabIndex={-1} className="ui-sr">
@@ -246,7 +261,7 @@ export default function UrgeSOS() {
                 <p key={prompt} className="us-prompt" aria-live="polite">
                   {prompt}
                   {prompt === URGE_PROMPTS[2] && !prefersLessMotion() && (
-                    <small>Vầng sáng quanh hạt bỏng ngô đi theo nhịp thở đó.</small>
+                    <small>Đèn trên thuyền sáng dần khi hít vào, tối dần khi thở ra.</small>
                   )}
                 </p>
               </>
@@ -268,8 +283,8 @@ export default function UrgeSOS() {
                 </h2>
                 <p>
                   {phase === "before"
-                    ? "Kéo hạt bỏng ngô. Sóng càng cao, em càng muốn lướt."
-                    : "Kéo hạt bỏng ngô tới mức của lúc này."}
+                    ? "Kéo chiếc thuyền. Sóng càng cao, em càng muốn lướt."
+                    : "Kéo chiếc thuyền tới mức của lúc này."}
                 </p>
               </>
             )}
@@ -379,11 +394,15 @@ export default function UrgeSOS() {
             Lúc nãy em định mở gì?
           </h2>
           <div className="ui-pills" role="group" aria-labelledby="us-what">
-            {(Object.keys(URGE_WHAT) as UrgeWhat[]).map((id) => (
-              <button key={id} type="button" aria-pressed={saved.what === id} onClick={() => name(id)}>
-                {URGE_WHAT[id]}
-              </button>
-            ))}
+            {(Object.keys(URGE_WHAT) as UrgeWhat[]).map((id) => {
+              const Icon = WHAT_ICON[id];
+              return (
+                <button key={id} type="button" aria-pressed={saved.what === id} onClick={() => name(id)}>
+                  <Icon size={19} aria-hidden="true" />
+                  {URGE_WHAT[id]}
+                </button>
+              );
+            })}
           </div>
           <p className="ui-small">Không bắt buộc. Ghi lại để em biết thứ gì hay kéo mình đi.</p>
         </section>
@@ -413,15 +432,11 @@ export default function UrgeSOS() {
                 <span
                   className="us-row-line"
                   aria-hidden="true"
-                  style={{ "--a": (Math.min(e.before, e.after) - 1) / 9, "--b": (Math.max(e.before, e.after) - 1) / 9 } as React.CSSProperties}
+                  style={{ "--from": (e.before - 1) / 9, "--to": (e.after - 1) / 9 } as CSSProperties}
                 >
-                  <i />
-                  <span data-was="" style={{ left: `${((e.before - 1) / 9) * 100}%` }}>
-                    <Popcorn />
-                  </span>
-                  <span style={{ left: `${((e.after - 1) / 9) * 100}%` }}>
-                    <Popcorn />
-                  </span>
+                  <i data-back={e.after < e.before || undefined} />
+                  <span data-was="">{e.before}</span>
+                  <span>{e.after}</span>
                 </span>
                 <span className="us-row-change ui-num">{change(e)}</span>
               </li>
@@ -460,7 +475,7 @@ export default function UrgeSOS() {
             Bài tập dựa trên cách “lướt trên cơn thèm” (urge surfing): quan sát cảm giác, không làm theo và cũng không cố
             đè nén nó.
           </p>
-          <p className="ui-p">Con sóng trong 90 giây chỉ là hình minh họa, không phải số đo của em.</p>
+          <p className="ui-p">Con sóng, cơn mưa và trời sáng chỉ là hình minh họa, không phải số đo của em.</p>
           <p className="ui-p">Điểm em tự chấm chỉ lưu trên máy này và không nằm trong hồ sơ nghiên cứu.</p>
         </Fold>
       </div>

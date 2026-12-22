@@ -23,7 +23,7 @@ import {
   urgeStats,
   type UrgeEntry,
 } from "./urge";
-import { breath, levelAt, levelX, slope, swell } from "./sea";
+import { breath, dawnAt, levelAt, levelX, slope, stormAt, stormDuring, swell } from "./sea";
 
 const NOW = Date.parse("2026-12-21T03:00:00.000Z");
 
@@ -142,6 +142,14 @@ describe("90 seconds with an urge", () => {
     expect(swell(0.42)).toBe(1);
     expect(swell(1)).toBeLessThan(0.05);
     expect(swell(1, 1.3)).toBeGreaterThan(swell(1));
+  });
+
+  it("brings heavier weather with a stronger urge, and clears after the crest", () => {
+    expect([stormAt(1), stormAt(10)]).toEqual([0, 1]);
+    for (let n = 2; n <= 10; n++) expect(stormAt(n)).toBeGreaterThan(stormAt(n - 1));
+    expect(stormDuring(0.1, 8)).toBe(stormAt(8));
+    expect(stormDuring(0.97, 8)).toBeLessThan(0.05);
+    expect([dawnAt(0), dawnAt(0.4), dawnAt(1)]).toEqual([0, 0, 1]);
   });
 
   it("breathes in for 4 seconds and out for 6", () => {
