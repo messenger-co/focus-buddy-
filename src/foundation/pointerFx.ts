@@ -22,10 +22,11 @@ const PULL_MAX = 6;
 
 /**
  * The lamp lights the dark fields. It stays off coloured ground and off whatever
- * can be pressed or written in, because it would wash out their colour.
+ * can be pressed or written in, because it would wash out their colour. A field
+ * that answers the pointer in its own way opts out with data-lamp="off".
  */
 function lampOn(el: Element | null): boolean {
-  if (!el || el.closest(PRESSABLE)) return false;
+  if (!el || el.closest(PRESSABLE) || el.closest("[data-lamp='off']")) return false;
   const ground = el.closest<HTMLElement>("[data-ground]")?.dataset.ground;
   return !ground || ground === "night" || ground === "deep";
 }

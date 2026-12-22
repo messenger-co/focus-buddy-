@@ -1,269 +1,437 @@
-/* "90 giây với cơn muốn lướt" */
-.us-page {
+/* 90 giây với cơn muốn lướt: one night sea for the whole exercise. */
+.app .us {
   display: grid;
-  gap: 28px;
-  max-width: 760px;
-}
-.us-head h1 {
-  margin: 0 0 10px;
-  text-wrap: balance;
-}
-.us-head p {
-  margin: 0;
-  max-width: 68ch;
-  font-size: 16px;
-  color: var(--subtext);
-}
-
-.us-stage {
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-  padding: clamp(20px, 3vw, 30px);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--panel);
-}
-.us-stage h2 {
-  margin: 0;
-  font-size: clamp(19px, 2.2vw, 23px);
-  line-height: 1.35;
-  text-wrap: balance;
-}
-.us-stage h2:focus {
-  outline: none;
-}
-.us-stage h2:focus-visible {
-  outline: 2px solid var(--study-accent, #557a61);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-.us-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.us-scale,
-.us-what {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.us-scale legend,
-.us-what legend {
-  margin-bottom: 10px;
-  padding: 0;
-  font-weight: 600;
-}
-.us-scale-row {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 6px;
-}
-.us-scale-row button,
-.us-chips button {
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  color: var(--text);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  transition:
-    background-color 0.2s var(--ds-ease, ease-out),
-    border-color 0.2s var(--ds-ease, ease-out),
-    color 0.2s var(--ds-ease, ease-out);
-}
-.us-scale-row button:hover,
-.us-chips button:hover {
-  border-color: var(--study-accent, #557a61);
-}
-.us-scale-row button.is-on,
-.us-chips button.is-on {
-  border-color: var(--study-accent, #557a61);
-  background: var(--study-accent, #557a61);
-  color: #fff;
-}
-.us-scale-row button:focus-visible,
-.us-chips button:focus-visible {
-  outline: 2px solid var(--study-accent, #557a61);
-  outline-offset: 2px;
-}
-.us-scale-ends {
-  display: flex;
-  justify-content: space-between;
-  margin: 8px 0 0;
-  font-size: 12.5px;
-  color: var(--quiet);
-}
-.us-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.us-chips button {
-  padding: 0 16px;
-  border-radius: 999px;
-  font-weight: 500;
-}
-.us-go {
-  min-height: 46px;
-}
-.us-hint {
-  margin: -8px 0 0;
-  font-size: 13px;
-  color: var(--quiet);
-}
-
-/* The wave: drawn once, then traced in time. */
-.us-wave {
-  width: 100%;
-  margin: 0;
-}
-.us-wave svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.us-wave-base,
-.us-wave-done {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.us-wave-base {
-  stroke: var(--line);
-  stroke-width: 3;
-}
-.us-wave-done {
-  stroke: var(--study-accent, #557a61);
-  stroke-width: 3;
-}
-.us-wave-dot {
-  fill: var(--study-accent, #557a61);
-  stroke: var(--panel);
-  stroke-width: 3;
-}
-.us-wave figcaption {
-  margin-top: 8px;
-  font-size: 12.5px;
-  color: var(--quiet);
-}
-.us-clock {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(44px, 7vw, 60px);
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.02em;
-}
-.us-prompt {
-  min-height: 3.2em;
-  margin: 0;
-  max-width: 52ch;
-  font-size: 18px;
-  line-height: 1.5;
-  animation: us-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  gap: clamp(20px, 2.6vw, 32px);
+  animation: us-in 0.5s var(--ease) backwards;
 }
 @keyframes us-in {
   from {
     opacity: 0;
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
+    translate: 0 14px;
   }
 }
-.us-lead {
-  margin: -6px 0 0;
-  color: var(--subtext);
-}
-.us-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-}
-.us-actions .button {
-  text-decoration: none;
+.app .us > .us-log,
+.app .us > .ui-folds {
+  margin-top: clamp(24px, 4vw, 56px);
 }
 
-.us-log {
+.app .us-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: clamp(540px, 74vh, 660px);
+  overflow: hidden;
+  border-radius: 36px;
+  background: linear-gradient(#04261f, var(--deep) 52%);
+  color: var(--ink);
+}
+.app .us-sea {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.app .us-say {
   display: grid;
   gap: 10px;
+  padding: clamp(26px, 4.2vw, 50px) clamp(24px, 4.2vw, 54px) 0;
 }
-.us-log h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.app .us-say > .ui-h2 {
+  max-width: 21ch;
+  animation: us-in 0.5s var(--ease) backwards;
+}
+.app .us-say > p:not(.us-prompt) {
   margin: 0;
-  font-size: 18px;
+  max-width: 52ch;
+  color: var(--ink-2);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.5;
 }
-.us-log > p {
+
+/* The water is the scale: slide or tap anywhere on it. */
+.app .us-scale {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(210px, 1fr) auto auto;
+  align-content: stretch;
+  min-height: 0;
+}
+.app .us-scale[data-live] {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.app .us-scale[data-live]:active {
+  cursor: grabbing;
+}
+.app .us-scale:has(.us-range:focus-visible) {
+  border-radius: 26px;
+  outline: 3px solid var(--ring);
+  outline-offset: -8px;
+}
+.app .us-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   margin: 0;
-  color: var(--subtext);
+  opacity: 0;
+  pointer-events: none;
 }
-.us-log ul {
+.app .us-ticks {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
 }
-.us-log li {
+.app .us-ticks li {
   display: grid;
-  grid-template-columns: 9.5em 8em 1fr;
-  gap: 4px 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  place-items: center;
 }
-.us-log li span:first-child {
-  color: var(--quiet);
+.app .us-ticks span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  font-weight: 540;
+  font-variant-numeric: lining-nums tabular-nums;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
-.us-clear {
+.app .us-ticks [data-was] span {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 80%, transparent);
+  color: var(--ink);
+}
+.app .us-ticks [data-on] span {
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-weight: 640;
+}
+.app .us-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 0;
+  padding: 0 clamp(14px, 1.6vw, 24px);
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.4;
+}
+
+/* Carried by the wave, above the kernel. */
+.app .us-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -100%;
+  pointer-events: none;
+  will-change: transform;
+}
+.app .us-tag[hidden] {
+  display: none;
+}
+.app .us-tag strong {
+  display: block;
+  color: var(--ink);
+  font-size: calc(clamp(58px, 48px + 2.6vw, 84px) * var(--fs));
+  font-weight: 640;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  animation: us-level 0.3s var(--ease);
+}
+@keyframes us-level {
+  from {
+    opacity: 0.35;
+    scale: 0.82;
+  }
+}
+.app .us-grab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-fixed);
+  font-size: calc(16px * var(--fs));
+  font-weight: 580;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.app .us-grab svg {
+  animation: us-tug 1.7s var(--ease-in-out) infinite;
+}
+@keyframes us-tug {
+  50% {
+    translate: 5px 0;
+  }
+}
+
+.app .us-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 12px 22px;
+  padding: clamp(16px, 2.2vw, 26px) clamp(20px, 4.2vw, 54px) clamp(22px, 3.4vw, 42px);
 }
-.us-clear p {
-  flex-basis: 100%;
+.app .us-foot p {
   margin: 0;
 }
-.us-clear-open,
-.us-clear .text-link {
-  min-height: 40px;
-  padding: 0;
-  justify-self: start;
+.app .us-aside {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.45;
+}
+.app .us-problem {
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: #fff;
+  color: #a42219;
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+  animation: us-in 0.35s var(--ease) backwards;
 }
 
-@media (max-width: 520px) {
-  .us-scale-row {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+/* The 90 seconds: nothing on the screen but the wave, one line and the way out. */
+html:has(.us-stage[data-phase="ride"]) {
+  overflow: hidden;
+}
+.app:has(.us-stage[data-phase="ride"]) .b2-root {
+  visibility: hidden;
+}
+.app .us-stage[data-phase="ride"] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  min-height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+}
+.app .us-stage[data-phase="ride"] .us-say {
+  align-content: end;
+  justify-items: center;
+  min-height: clamp(190px, 31vh, 330px);
+  padding-top: calc(24px + env(safe-area-inset-top, 0px));
+  text-align: center;
+}
+.app .us-prompt {
+  margin: 0;
+  max-width: 27ch;
+  color: var(--ink);
+  font-size: calc(clamp(23px, 18px + 1.5vw, 38px) * var(--fs));
+  font-weight: 540;
+  line-height: 1.32;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+  animation: us-prompt 1.1s var(--ease) backwards;
+}
+.app .us-prompt small {
+  display: block;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  font-weight: 420;
+  letter-spacing: 0;
+}
+@keyframes us-prompt {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    translate: 0 14px;
   }
-  .us-log li {
-    grid-template-columns: 1fr 1fr;
+}
+.app .us-stage[data-phase="ride"] .us-foot {
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding-bottom: calc(clamp(24px, 6vh, 60px) + env(safe-area-inset-bottom, 0px));
+}
+.app .us-left {
+  color: var(--ink-2);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.2;
+}
+.app .us-left strong {
+  display: inline-block;
+  min-width: 2ch;
+  margin-inline: 5px;
+  color: var(--ink);
+  font-size: calc(clamp(40px, 34px + 1.6vw, 58px) * var(--fs));
+  font-weight: 620;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+
+.app .us-what {
+  display: grid;
+  gap: 14px;
+  animation: us-in 0.5s 0.5s var(--ease) backwards;
+}
+
+/* The last few times, each drawn as the same slide from one level to another. */
+.app .us-log {
+  display: grid;
+  justify-items: start;
+}
+.app .us-log > .ui-head {
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+.app .us-log > .ui-rows {
+  width: 100%;
+}
+.app .us-log > .ui-link {
+  margin-top: 14px;
+}
+.app .us-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 9.5em;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 14px 0;
+}
+.app .us-row-when strong {
+  display: block;
+  font-size: calc(16px * var(--fs));
+  font-weight: 560;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .us-row-when small {
+  display: block;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .us-row-change {
+  color: var(--ink);
+  font-size: calc(16px * var(--fs));
+  font-weight: 540;
+  text-align: right;
+}
+.app .us-row-line {
+  position: relative;
+  height: 26px;
+  margin-inline: 14px;
+}
+.app .us-row-line::before,
+.app .us-row-line > i {
+  position: absolute;
+  top: 12px;
+  height: 3px;
+  border-radius: 3px;
+}
+.app .us-row-line::before {
+  content: "";
+  inset-inline: 0;
+  background: var(--hair);
+}
+.app .us-row-line > i {
+  left: calc(var(--a) * 100%);
+  width: calc((var(--b) - var(--a)) * 100%);
+  background: var(--gold);
+}
+.app .us-row-line > span {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+}
+.app .us-row-line .ui-pop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: #a56a00;
+  stroke-width: 1;
+}
+.app .us-row-line [data-was] {
+  opacity: 0.42;
+}
+.app .us-clear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.app .us-clear .ui-p {
+  flex: 1 1 260px;
+}
+
+/* Wide enough for the wave to climb beside the words. */
+@media (min-width: 900px) {
+  .app .us-stage:not([data-phase="ride"]) > :is(.us-say, .us-scale) {
+    grid-area: 1 / 1 / 3 / 2;
   }
-  .us-log li span:last-child {
+  .app .us-stage:not([data-phase="ride"]) .us-say {
+    align-self: start;
+    pointer-events: none;
+  }
+}
+@media (max-width: 899px) {
+  .app .us-stage {
+    min-height: max(500px, min(660px, calc(100svh - var(--head) - var(--tabs) - 116px)));
+    margin-inline: calc(var(--gut) * -1 + 8px);
+    border-radius: 30px;
+  }
+  .app .us-foot > .ui-btn[data-size="lg"],
+  .app .us-foot .ui-actions,
+  .app .us-foot .ui-actions > .ui-btn {
+    width: 100%;
+  }
+  .app .us-stage:not([data-phase="ride"]) .us-foot {
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (max-width: 599px) {
+  .app .us-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .app .us-row-line {
     grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .app .us-scale {
+    grid-template-rows: minmax(196px, 1fr) auto auto;
+  }
+}
+/* A short screen on its side: the words and the wave share it. */
+@media (max-height: 480px) {
+  .app .us-stage[data-phase="ride"] .us-say {
+    min-height: 0;
+    padding-top: 14px;
+  }
+  .app .us-stage[data-phase="ride"] .us-scale {
+    grid-template-rows: minmax(120px, 1fr);
+  }
+  .app .us-stage[data-phase="ride"] .us-foot {
+    flex-direction: row;
+    padding-block: 6px 14px;
+  }
+  .app .us-prompt {
+    max-width: 60ch;
+    font-size: calc(19px * var(--fs));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .us-prompt {
+  .app .us,
+  .app .us :is(.ui-h2, .us-prompt, .us-problem, .us-what, .us-tag strong, .us-grab svg),
+  .app .us-what {
     animation: none;
   }
-  .us-scale-row button,
-  .us-chips button {
-    transition: none;
+}
+html:is([data-motion="off"], [data-motion="minimal"]) {
+  .app .us,
+  .app .us :is(.ui-h2, .us-prompt, .us-problem, .us-what, .us-tag strong, .us-grab svg),
+  .app .us-what {
+    animation: none;
   }
 }

@@ -59,7 +59,7 @@ describe("feed that ends, on the home page", () => {
 });
 
 describe("90 seconds with an urge", () => {
-  it("rates, waits the 90 seconds, rates again and keeps the result on this device", () => {
+  const show = () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
     vi.setSystemTime(NOW);
     render(
@@ -67,54 +67,70 @@ describe("90 seconds with an urge", () => {
         <UrgeSOS />
       </MemoryRouter>,
     );
-    const start = screen.getByRole("button", { name: "Bắt đầu 90 giây" });
-    expect(start).toHaveProperty("disabled", true);
-    fireEvent.click(screen.getByRole("button", { name: "7" }));
-    fireEvent.click(screen.getByRole("button", { name: "Video ngắn" }));
-    fireEvent.click(start);
-    expect(screen.getByText(URGE_PROMPTS[0])).toBeTruthy();
+  };
+  const rate = (level: number) => fireEvent.change(screen.getByRole("slider"), { target: { value: String(level) } });
+  const wait = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
 
-    act(() => {
-      vi.advanceTimersByTime(31_000);
-    });
+  it("rates, waits the 90 seconds, rates again and keeps the result on this device", () => {
+    show();
+    expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("Chưa chọn");
+    // Nothing is assumed: without a level the student is asked for one.
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 90 giây" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/chọn mức trước/);
+    expect(document.activeElement).toBe(screen.getByRole("slider"));
+    rate(7);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("slider").getAttribute("aria-valuetext")).toBe("7 trên 10");
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 90 giây" }));
+    expect(screen.getByText(URGE_PROMPTS[0])).toBeTruthy();
+    expect(screen.queryByRole("slider")).toBeNull();
+
+    wait(31_000);
     expect(screen.getByText(URGE_PROMPTS[2])).toBeTruthy();
-    act(() => {
-      vi.advanceTimersByTime(60_000);
-    });
-    expect(screen.getByRole("heading", { name: /Đã đủ 90 giây/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "4" }));
-    expect(
-      screen.getByRole("heading", { name: "Theo em tự chấm, cơn muốn lướt nhẹ đi 3 bậc: từ 7 xuống 4." }),
-    ).toBeTruthy();
-    expect(screen.getByText("Em đã làm bài tập 1 lần. Có 1 lần em chấm cơn muốn lướt nhẹ đi sau đó.")).toBeTruthy();
-    expect(JSON.parse(localStorage.getItem(URGE_KEY)!)).toEqual([
-      { at: new Date(NOW + 91_000).toISOString(), what: "video", before: 7, after: 4, seconds: 90 },
-    ]);
+    expect(screen.getByRole("timer", { name: "Còn 59 giây" })).toBeTruthy();
+    wait(60_000);
+    expect(screen.getByRole("heading", { name: /Đủ 90 giây rồi/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    expect(screen.getByRole("alert")).toBeTruthy();
+    rate(4);
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    expect(screen.getByRole("heading", { name: "Cơn muốn lướt nhẹ đi 3 bậc" })).toBeTruthy();
+    expect(screen.getByText("Theo em tự chấm: từ 7 xuống 4.")).toBeTruthy();
+    expect(screen.getByText("Em đã làm 1 lần. Có 1 lần em chấm cơn muốn lướt nhẹ đi sau đó.")).toBeTruthy();
+
+    const entry = { at: new Date(NOW + 91_000).toISOString(), what: null, before: 7, after: 4, seconds: 90 };
+    expect(JSON.parse(localStorage.getItem(URGE_KEY)!)).toEqual([entry]);
+    fireEvent.click(screen.getByRole("button", { name: "Video ngắn" }));
+    expect(JSON.parse(localStorage.getItem(URGE_KEY)!)).toEqual([{ ...entry, what: "video" }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Xoá các lần đã lưu" }));
     fireEvent.click(screen.getByRole("button", { name: "Xoá" }));
-    expect(screen.queryByText(/Em đã làm bài tập/)).toBeNull();
+    expect(screen.queryByText(/Em đã làm 1 lần/)).toBeNull();
     expect(localStorage.getItem(URGE_KEY)).toBeNull();
   });
 
-  it("records how long the student stayed when stopped early", () => {
-    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
-    vi.setSystemTime(NOW);
-    render(
-      <MemoryRouter>
-        <UrgeSOS />
-      </MemoryRouter>,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "5" }));
+  it("records how long the student stayed when stopped early, by button or Escape", () => {
+    show();
+    rate(5);
     fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 90 giây" }));
-    act(() => {
-      vi.advanceTimersByTime(20_000);
-    });
+    wait(20_000);
     fireEvent.click(screen.getByRole("button", { name: "Dừng sớm" }));
     expect(screen.getByRole("heading", { name: /Em đã ở lại 20 giây/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "5" }));
-    expect(screen.getByRole("heading", { name: /vẫn ở mức 5/ })).toBeTruthy();
-    expect(screen.getByText(/giữ ở 5, dừng ở giây 20/)).toBeTruthy();
+    rate(5);
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    expect(screen.getByRole("heading", { name: "Cơn muốn lướt vẫn như cũ" })).toBeTruthy();
+    expect(screen.getByText("dừng ở giây 20")).toBeTruthy();
+    expect(screen.getByText("giữ ở 5")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm lại 90 giây" }));
+    rate(3);
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 90 giây" }));
+    wait(8_000);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByRole("heading", { name: /Em đã ở lại 8 giây/ })).toBeTruthy();
   });
 });
 

@@ -376,7 +376,7 @@ html {
   background: conic-gradient(var(--study-ink) calc(var(--done) * 360deg), var(--study-line) 0);
   mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
 }
-.app:has(.fc[data-expanded], .gf-zen) .sh-tabs {
+.app:has(.fc[data-expanded], .gf-zen, .us-stage[data-phase="ride"]) .sh-tabs {
   display: none;
 }
 

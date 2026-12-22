@@ -89,27 +89,18 @@ export function clearUrges(): UrgeEntry[] {
   return [];
 }
 
+/** Says afterwards what the student had wanted to open, on the entry saved at `at`. */
+export function nameUrge(list: readonly UrgeEntry[], at: string, what: UrgeWhat | null): UrgeEntry[] {
+  const next = list.map((entry) => (entry.at === at ? { ...entry, what } : entry));
+  try {
+    localStorage.setItem(URGE_KEY, JSON.stringify(next));
+  } catch {
+    /* Storage blocked: the choice still shows on screen. */
+  }
+  return next;
+}
+
 /** How many times the exercise was finished, and in how many the student rated the urge lower afterwards. */
 export function urgeStats(list: readonly UrgeEntry[]) {
   return { times: list.length, eased: list.filter((e) => e.after < e.before).length };
-}
-
-/**
- * The drawn wave, as SVG path data over a width × height box: a smooth swell
- * that rises, crests a little before the middle and settles. It illustrates
- * staying with a feeling; it is not a measurement of the student.
- */
-export function wavePath(width: number, height: number, upTo = 1, samples = 60): string {
-  const points: string[] = [];
-  const last = Math.max(1, Math.round(samples * Math.min(1, Math.max(0, upTo))));
-  for (let i = 0; i <= last; i++) {
-    const x = i / samples;
-    points.push(`${(x * width).toFixed(1)} ${waveY(x, height).toFixed(1)}`);
-  }
-  return "M" + points.join(" L");
-}
-
-export function waveY(x: number, height: number) {
-  const crest = Math.exp(-(((x - 0.42) / 0.2) ** 2));
-  return height - 8 - crest * (height - 22);
 }

@@ -19,10 +19,11 @@ import {
   URGE_KEY,
   URGE_MAX_ENTRIES,
   URGE_PROMPTS,
+  nameUrge,
   urgeStats,
-  wavePath,
   type UrgeEntry,
 } from "./urge";
+import { breath, levelAt, levelX, slope, swell } from "./sea";
 
 const NOW = Date.parse("2026-12-21T03:00:00.000Z");
 
@@ -119,11 +120,33 @@ describe("90 seconds with an urge", () => {
     expect(readUrges()).toEqual([]);
   });
 
-  it("draws the whole wave, or only the part already travelled", () => {
-    const full = wavePath(320, 120);
-    expect(full.startsWith("M0.0 ")).toBe(true);
-    expect(full).toContain(" L320.0 ");
-    expect(wavePath(320, 120, 0.5).length).toBeLessThan(full.length);
+  it("says afterwards what the student wanted to open, on that entry only", () => {
+    const first = { ...entry(6, 5), at: new Date(NOW - 60_000).toISOString(), what: null };
+    const list = addUrge([first], { ...entry(7, 4), what: null });
+    const named = nameUrge(list, list[1].at, "chat");
+    expect(named.map((e) => e.what)).toEqual([null, "chat"]);
+    expect(readUrges()).toEqual(named);
+    expect(nameUrge(named, list[1].at, null)[1].what).toBeNull();
+  });
+
+  it("puts each level on its own tenth of the water", () => {
+    for (let n = 1; n <= 10; n++) expect(levelAt(levelX(n))).toBe(n);
+    expect(levelAt(-0.2)).toBe(1);
+    expect(levelAt(1.4)).toBe(10);
+  });
+
+  it("climbs across the scale; the wave of the 90 seconds rises, crests and settles", () => {
+    for (let n = 2; n <= 10; n++) expect(slope(levelX(n))).toBeGreaterThan(slope(levelX(n - 1)));
+    expect(swell(0)).toBeLessThan(0.05);
+    expect(swell(0.42)).toBe(1);
+    expect(swell(1)).toBeLessThan(0.05);
+    expect(swell(1, 1.3)).toBeGreaterThan(swell(1));
+  });
+
+  it("breathes in for 4 seconds and out for 6", () => {
+    expect([breath(0), breath(4), breath(10), breath(14)]).toEqual([0, 1, 0, 1]);
+    expect(breath(2)).toBeCloseTo(0.5);
+    expect(breath(7)).toBeCloseTo(0.5);
   });
 });
 
