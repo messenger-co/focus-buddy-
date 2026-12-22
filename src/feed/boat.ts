@@ -12,8 +12,9 @@ export const BOAT = {
   lamp: [115, 33],
 } as const;
 
-const HULL = "M7 57C27 67 45 69 66 69C90 69 111 65 127 51C122 67 109 81 92 83H37C22 82 11 71 7 57Z";
-const INSIDE = "M7 57C28 60 46 61 66 61C90 61 111 58 127 51C111 65 90 69 66 69C45 69 27 67 7 57Z";
+/** The near side of the hull, and what is seen of its inside. The letter's boat has the same ones. */
+export const HULL = "M7 57C27 67 45 69 66 69C90 69 111 65 127 51C122 67 109 81 92 83H37C22 82 11 71 7 57Z";
+export const INSIDE = "M7 57C28 60 46 61 66 61C90 61 111 58 127 51C111 65 90 69 66 69C45 69 27 67 7 57Z";
 
 export function drawBoat(width: number): HTMLCanvasElement | null {
   const canvas = document.createElement("canvas");

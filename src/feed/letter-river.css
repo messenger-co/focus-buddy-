@@ -1,0 +1,132 @@
+/* The river the letter goes down (lr). --p is the share of the 49 days that is over. */
+.app .lr {
+  --post: clamp(20px, 2.7vw, 30px);
+  --ship: clamp(92px, 11vw, 128px);
+  position: relative;
+  height: clamp(64px, 8vw, 92px);
+  margin-inline: calc(var(--ship) * 0.5 + 6px) calc(var(--ship) * 0.5 + 34px);
+}
+.app .lr-lamp {
+  position: absolute;
+  bottom: -6px;
+  left: calc(var(--w) * 100% + var(--ship) * 0.5);
+  width: var(--post);
+  margin-left: calc(var(--post) / -2);
+  overflow: visible;
+}
+.app .lr-halo {
+  fill: url(#lr-light);
+  opacity: 0;
+  transform: scale(2.9);
+  transform-origin: 15px 17px;
+}
+.app .lr-post {
+  fill: none;
+  stroke: #0a1534;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.app .lr-cap {
+  fill: #0a1534;
+}
+/* The moon catches the side of each post, lit or not. */
+.app .lr-edge {
+  fill: none;
+  stroke: #7f9ae6;
+  stroke-opacity: 0.75;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+.app .lr-pane {
+  fill: #3a539c;
+}
+.app .lr-shine {
+  fill: none;
+  stroke: #8fabff;
+  stroke-opacity: 0.4;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.app .lr-lamp[data-on] .lr-halo {
+  opacity: 0.8;
+}
+.app .lr-lamp[data-on] .lr-pane {
+  fill: #ffd873;
+}
+.app .lr-lamp[data-on] .lr-shine {
+  stroke: #ffd98a;
+  stroke-opacity: 0.85;
+}
+.app .lr-boat {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--p) * 100%);
+  width: var(--ship);
+  margin-left: calc(var(--ship) / -2);
+}
+.app .lr-boat svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+/* What lies under water, and the lamp on it. */
+.app .lr-boat::after {
+  content: "";
+  position: absolute;
+  right: -4%;
+  bottom: 0;
+  left: 4%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(60% 100% at 82% 40%, rgb(255 206 110 / 0.75), transparent), linear-gradient(rgb(20 40 86 / 0.2), #101f49);
+  mask: linear-gradient(transparent, #000 55%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .lr-boat svg {
+      animation: lr-float 4.6s ease-in-out infinite alternate;
+      transform-origin: 50% 80%;
+    }
+    .lr-glow {
+      animation: lr-flicker 3.4s ease-in-out infinite alternate;
+    }
+    .lr-oar {
+      animation: lr-row 3.8s ease-in-out infinite;
+      transform-box: view-box;
+      transform-origin: 49px 45px;
+    }
+    .lr-lamp[data-on] :is(.lr-halo, .lr-pane) {
+      animation: lr-light 0.7s calc(0.5s + var(--n) * 0.13s) var(--ease) backwards;
+    }
+    .lr-lamp[data-on] .lr-halo {
+      animation:
+        lr-light 0.7s calc(0.5s + var(--n) * 0.13s) var(--ease) backwards,
+        lr-flicker 3.8s calc(1.4s + var(--n) * -0.4s) ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes lr-float {
+  from {
+    transform: translateY(1.5px) rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(-2.5px) rotate(1.6deg);
+  }
+}
+@keyframes lr-row {
+  50% {
+    transform: rotate(-15deg);
+  }
+}
+@keyframes lr-flicker {
+  to {
+    opacity: 0.62;
+  }
+}
+@keyframes lr-light {
+  from {
+    fill: #3a539c;
+    opacity: 0;
+  }
+}

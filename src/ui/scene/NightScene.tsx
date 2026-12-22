@@ -26,13 +26,66 @@ const STARS = [
   [440, 226, 1.2],
 ] as const;
 
+/** The hills by night, the village at their foot and the river in front. */
+export function NightLand({ className, boat = true }: { className: string; boat?: boolean }) {
+  return (
+    <svg className={className} viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="nt-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a55a0" />
+          <stop offset="1" stopColor="#1d3068" />
+        </linearGradient>
+        <linearGradient id="nt-mid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a4182" />
+          <stop offset="1" stopColor="#142350" />
+        </linearGradient>
+        <linearGradient id="nt-near" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a2c62" />
+          <stop offset="1" stopColor="#0b1738" />
+        </linearGradient>
+        <linearGradient id="nt-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#24407f" />
+          <stop offset="1" stopColor="#0b1632" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#nt-far)" fillOpacity="0.55" d={HILLS.far} />
+      <path fill="url(#nt-mid)" d={HILLS.mid} />
+      <path fill="url(#nt-near)" d={HILLS.near} />
+      <g className="nt-windows">
+        {WINDOWS.map(([x, y], i) => (
+          <rect key={x} x={x} y={y} width="6" height="7" rx="1.5" style={{ "--n": i } as CSSProperties} />
+        ))}
+      </g>
+      <path fill="url(#nt-water)" d="M-20 248c200-8 420-10 640-6 220 4 420 4 600 0v80H-20Z" />
+      <path
+        className="nt-glints"
+        d="M470 262h64M560 256h90M690 264h54M518 276h110M650 282h72M430 286h48M744 278h40"
+        fill="none"
+        stroke="#8fabff"
+        strokeOpacity="0.5"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      {boat && (
+        <g className="nt-boat">
+          <path d="M836 262c16 7 42 7 58 0-5 9-14 13-29 13s-24-4-29-13Z" fill="#050c20" />
+          <path d="M856 263l4-14h9l4 14Z" fill="#050c20" />
+          <circle cx="886" cy="256" r="3.6" fill="#ffd27a" />
+          <circle cx="886" cy="256" r="16" fill="#ffd27a" fillOpacity="0.2" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 /**
  * Night over the hills and the river of Ninh Bình, behind whatever is being done
  * for 20 minutes. With a `share`, 0 to 1, the moon crosses the sky with it and the
  * sky behind the hills turns gold; without one the night stands still and says
- * nothing about the time.
+ * nothing about the time. Without `land` only the sky is drawn, for a page that
+ * puts the hills where it needs them.
  */
-export default function NightScene({ share, className = "" }: { share?: number; className?: string }) {
+export default function NightScene({ share, land = true, className = "" }: { share?: number; land?: boolean; className?: string }) {
   return (
     <div
       className={`nt ${className}`}
@@ -47,50 +100,7 @@ export default function NightScene({ share, className = "" }: { share?: number; 
       </svg>
       {share !== undefined && <span className="nt-glow" />}
       <span className="nt-moon" />
-      <svg className="nt-land" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="nt-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3a55a0" />
-            <stop offset="1" stopColor="#1d3068" />
-          </linearGradient>
-          <linearGradient id="nt-mid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#2a4182" />
-            <stop offset="1" stopColor="#142350" />
-          </linearGradient>
-          <linearGradient id="nt-near" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1a2c62" />
-            <stop offset="1" stopColor="#0b1738" />
-          </linearGradient>
-          <linearGradient id="nt-water" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#24407f" />
-            <stop offset="1" stopColor="#0b1632" />
-          </linearGradient>
-        </defs>
-        <path fill="url(#nt-far)" fillOpacity="0.55" d={HILLS.far} />
-        <path fill="url(#nt-mid)" d={HILLS.mid} />
-        <path fill="url(#nt-near)" d={HILLS.near} />
-        <g className="nt-windows">
-          {WINDOWS.map(([x, y], i) => (
-            <rect key={x} x={x} y={y} width="6" height="7" rx="1.5" style={{ "--n": i } as CSSProperties} />
-          ))}
-        </g>
-        <path fill="url(#nt-water)" d="M-20 248c200-8 420-10 640-6 220 4 420 4 600 0v80H-20Z" />
-        <path
-          className="nt-glints"
-          d="M470 262h64M560 256h90M690 264h54M518 276h110M650 282h72M430 286h48M744 278h40"
-          fill="none"
-          stroke="#8fabff"
-          strokeOpacity="0.5"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <g className="nt-boat">
-          <path d="M836 262c16 7 42 7 58 0-5 9-14 13-29 13s-24-4-29-13Z" fill="#050c20" />
-          <path d="M856 263l4-14h9l4 14Z" fill="#050c20" />
-          <circle cx="886" cy="256" r="3.6" fill="#ffd27a" />
-          <circle cx="886" cy="256" r="16" fill="#ffd27a" fillOpacity="0.2" />
-        </g>
-      </svg>
+      {land && <NightLand className="nt-land" />}
     </div>
   );
 }

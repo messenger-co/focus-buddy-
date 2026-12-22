@@ -1,4 +1,7 @@
-/* Thư gửi em của 7 tuần sau: a sheet of paper, its envelope and a gold seal, on the night desk. */
+/*
+ * Thư gửi em của 7 tuần sau: written on the desk by the lamp, sealed with gold
+ * wax, carried down the river for 49 days, and read again in the morning light.
+ */
 .app .lt {
   display: grid;
   gap: clamp(20px, 2.6vw, 32px);
@@ -7,22 +10,26 @@
   margin-top: clamp(24px, 4vw, 56px);
 }
 .app .lt-stage {
+  --pad: clamp(28px, 4.6vw, 62px);
   --lt-out: #fbf4e4;
-  --lt-side: #f0e3c8;
-  --lt-in: #d9c69f;
   --lt-edge: rgb(116 80 22 / 0.24);
+  --pool: 76% 34%;
+  --pool-size: 46% 78%;
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template: "words object" auto "do object" 1fr / minmax(0, 1fr) minmax(0, 1.08fr);
+  grid-template: "words object" auto "do object" auto "kit object" 1fr / minmax(0, 1fr) minmax(0, 1.08fr);
   gap: 28px clamp(32px, 5.6vw, 84px);
-  padding: clamp(28px, 4.6vw, 62px);
+  padding: var(--pad);
   overflow: clip;
   border-radius: 36px;
-  background: radial-gradient(90% 78% at 74% 36%, rgb(255 191 60 / 0.13), transparent 70%), var(--ground);
   color: var(--ink);
   scroll-margin-top: calc(var(--head, 72px) + 14px);
   animation: lt-in 0.5s var(--ease) backwards;
+}
+.app .lt-stage > :is(.lt-words, .lt-do, .lt-object) {
+  position: relative;
+  z-index: 2;
 }
 @keyframes lt-in {
   from {
@@ -30,15 +37,120 @@
     translate: 0 14px;
   }
 }
+/* Under way: the river runs along the foot of the panel, from edge to edge. */
 .app .lt-stage[data-view="sealed"] {
-  grid-template-rows: 1fr 1fr;
-  min-height: min(600px, 72vh);
+  grid-template: "words object" auto "do object" 1fr "way way" auto / minmax(0, 1fr) minmax(0, 1.08fr);
+  padding-bottom: 0;
 }
-.app .lt-stage[data-view="sealed"] .lt-words {
-  align-self: end;
+.app .lt-stage[data-view="sealed"]::before {
+  display: none;
 }
+/* The envelope hangs a little lower, so that the moon can pass above it. */
 .app .lt-stage[data-view="sealed"] .lt-object {
   align-self: center;
+  margin-top: 46px;
+}
+.app .lt .nt {
+  --nt-moon: 62px;
+  --nt-moon-left: calc(58% + 34% * var(--share));
+  --nt-moon-top: calc(58px - 14px * sin(var(--share) * 180deg));
+  --nt-horizon: 170px;
+}
+.app .lt .nt-sky {
+  mask: linear-gradient(90deg, transparent 44%, #000 54%);
+}
+.app .lt-way {
+  --river: clamp(218px, 25vw, 296px);
+  grid-area: way;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  margin: -92px calc(var(--pad) * -1) 0;
+  padding-bottom: 26px;
+}
+.app .lt-way::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--river) - 1px) 0 0;
+  background: linear-gradient(#0b1632, #060d20);
+}
+.app .lt-river {
+  position: relative;
+  height: var(--river);
+}
+.app .lt-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .lt-land .nt-windows {
+  fill: #ffd27a;
+}
+.app .lt-river > .lr {
+  position: absolute;
+  right: 0;
+  bottom: -8px;
+  left: 0;
+}
+.app .lt-ends {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4px 20px;
+  padding: 26px var(--pad) 0;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .lt-ends p {
+  margin: 0;
+}
+.app .lt-ends p:last-child {
+  text-align: right;
+}
+.app .lt-ends strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .lt-sum {
+  margin: 0;
+  padding: 6px var(--pad) 0;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The 49 days are over: the window throws the morning across the desk. */
+.app .lt-stage[data-view="read"] {
+  --pool: 72% 8%;
+  --pool-size: 62% 90%;
+  grid-template: "words object" auto "do object" auto "do kit" 1fr / minmax(0, 1fr) minmax(0, 1.08fr);
+}
+.app .lt-stage[data-view="read"] .lt-object {
+  align-self: start;
+}
+.app .lt-stage[data-view="read"] .lt-kit {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+}
+.app .lt-stage[data-view="read"]::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -8%;
+  right: -7%;
+  width: 48%;
+  height: 92%;
+  background: linear-gradient(90deg, #fff1c9 0 29%, transparent 29.5% 35%, #fff1c9 35.5% 64%, transparent 64.5% 70%, #fff1c9 70.5%);
+  mask: linear-gradient(#000 0 30%, transparent 30.5% 34%, #000 34.5% 65%, transparent 65.5% 69%, #000 69.5%, transparent);
+  opacity: 0.17;
+  transform: skewX(-24deg);
+  pointer-events: none;
 }
 .app .lt-words {
   grid-area: words;
@@ -55,6 +167,21 @@
   color: var(--ink-2);
   font-size: calc(17px * var(--fs));
   line-height: 1.55;
+}
+.app .lt-kit {
+  grid-area: kit;
+  align-self: end;
+  width: min(100%, 360px);
+  margin-top: 14px;
+  overflow: visible;
+}
+.app .lt-kit > g {
+  filter: drop-shadow(-6px 10px 6px rgb(24 8 0 / 0.55));
+  transition: transform 0.5s var(--spring);
+}
+/* The stamp stirs when its button is pointed at. */
+.app .lt-stage:has(.lt-do > .ui-btn[data-size="lg"]:is(:hover, :focus-visible)) .lt-kit-stamp {
+  transform: translate(10px, -10px) rotate(-5deg);
 }
 .app .lt-do {
   grid-area: do;
@@ -121,7 +248,21 @@
   padding: clamp(20px, 5cqw, 30px) clamp(18px, 5.6cqw, 34px) 31cqw;
   border-radius: 12px 12px 4px 4px;
   background: linear-gradient(180deg, #fff, #fff 70%, #f3f1ec);
+  box-shadow: -14px 26px 40px -22px rgb(24 8 0 / 0.75), 0 2px 6px rgb(24 8 0 / 0.22);
   color: var(--ink-fixed);
+}
+/* The shadow under the envelope. */
+.app .lt-object[data-pose="open"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 2%;
+  bottom: -14px;
+  left: -2%;
+  height: 34%;
+  border-radius: 30px;
+  background: rgb(24 8 0 / 0.62);
+  filter: blur(20px);
 }
 .app[data-palette="dark"] .lt-paper {
   background: linear-gradient(180deg, #f3f5fb, #f3f5fb 70%, #e4e7f0);
@@ -130,7 +271,13 @@
   position: absolute;
   inset: 0;
   border-radius: 8px 8px 18px 18px;
-  background: linear-gradient(180deg, var(--lt-in), color-mix(in srgb, var(--lt-in) 84%, #6b4a12));
+  background: radial-gradient(circle, rgb(255 207 110 / 0.5) 0 2.6px, transparent 3.2px) 0 0 / 34px 34px, linear-gradient(#16296a, #0d1d4f);
+}
+.app .lt-object[data-pose="sealed"] .lt-in {
+  border-radius: 14px 14px 18px 18px;
+}
+.app .lt-paints {
+  position: absolute;
 }
 .app .lt-flap {
   position: absolute;
@@ -140,15 +287,24 @@
   width: 100%;
   height: 61.2%;
   overflow: visible;
-  fill: var(--lt-out);
+  filter: drop-shadow(0 5px 5px rgb(60 30 4 / 0.28));
+  transform-origin: 50% 0;
+}
+.app .lt-flap .lt-out {
+  fill: url(#lt-p-flap);
   stroke: var(--lt-edge);
   stroke-width: 1.5;
-  transform-origin: 50% 0;
+}
+.app .lt-lining {
+  opacity: 0;
 }
 .app .lt-object[data-pose="open"] .lt-flap {
   z-index: 0;
-  fill: color-mix(in srgb, var(--lt-in) 76%, #fff);
+  filter: none;
   transform: perspective(1200px) rotateX(180deg);
+}
+.app .lt-object[data-pose="open"] .lt-lining {
+  opacity: 1;
 }
 .app .lt-pocket {
   position: absolute;
@@ -164,10 +320,14 @@
   stroke-width: 1.5;
 }
 .app .lt-pocket .lt-side {
-  fill: var(--lt-side);
+  fill: url(#lt-p-side);
+}
+.app .lt-pocket .lt-fold {
+  fill: rgb(80 44 8 / 0.16);
+  stroke: none;
 }
 .app .lt-pocket .lt-low {
-  fill: var(--lt-out);
+  fill: url(#lt-p-low);
 }
 .app .lt-seal {
   position: absolute;
@@ -182,8 +342,18 @@
   width: 100%;
   overflow: visible;
 }
+.app .lt-seal svg {
+  filter: drop-shadow(0 4px 4px rgb(80 44 8 / 0.45));
+}
 .app .lt-wax {
-  fill: var(--gold);
+  fill: url(#lt-p-wax);
+}
+.app .lt-wax-shine {
+  fill: none;
+  stroke: #fff6d8;
+  stroke-linecap: round;
+  stroke-opacity: 0.8;
+  stroke-width: 3;
 }
 .app .lt-wax-ring {
   fill: #f2ab22;
@@ -268,7 +438,7 @@
   color: var(--ink);
 }
 .app .lt-compare td:last-child {
-  color: var(--gold);
+  color: #ffd98a;
   font-size: calc(21px * var(--fs));
   font-weight: 620;
 }
@@ -293,71 +463,6 @@
   line-height: 1.05;
   letter-spacing: -0.05em;
 }
-.app .lt-way {
-  display: grid;
-  gap: 6px;
-  max-width: 460px;
-}
-.app .lt-thread {
-  --at: calc(var(--p) * (100% - 30px) + 15px);
-  position: relative;
-  height: 38px;
-}
-.app .lt-thread::before,
-.app .lt-thread > i {
-  content: "";
-  position: absolute;
-  top: 17px;
-  left: 0;
-  height: 4px;
-  border-radius: 4px;
-}
-.app .lt-thread::before {
-  right: 0;
-  background: color-mix(in srgb, var(--ink) 24%, transparent);
-}
-.app .lt-thread > i {
-  width: var(--at);
-  background: var(--gold);
-  transform-origin: 0 50%;
-  animation: lt-along 1.1s 0.3s var(--ease) backwards;
-}
-@keyframes lt-along {
-  from {
-    transform: scaleX(0);
-  }
-}
-.app .lt-thread > span {
-  position: absolute;
-  top: 3px;
-  left: var(--at);
-  width: 32px;
-  height: 32px;
-  margin-left: -16px;
-}
-.app .lt-thread .ui-pop {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.app .lt-ends {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 0;
-  color: var(--ink-2);
-  font-size: calc(15px * var(--fs));
-}
-.app .lt-ends strong {
-  color: var(--ink);
-  font-weight: 580;
-}
-.app .lt-sum {
-  margin: 8px 0 0;
-  color: var(--ink-2);
-  font-size: calc(15.5px * var(--fs));
-  line-height: 1.5;
-}
 .app .lt-turn {
   display: block;
   width: 100%;
@@ -368,6 +473,19 @@
   font-family: var(--f);
   perspective: 1400px;
   cursor: pointer;
+}
+/* Lit from the moon above, so its shadow falls on the water side. */
+.app .lt-turn {
+  position: relative;
+}
+.app .lt-turn::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 12% 3% -8%;
+  border-radius: 30px;
+  background: rgb(2 6 20 / 0.6);
+  filter: blur(26px);
 }
 .app .lt-card {
   position: relative;
@@ -408,7 +526,7 @@
 }
 .app .lt-hint {
   margin: 18px 0 0;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: calc(15px * var(--fs));
   text-align: center;
 }
@@ -554,39 +672,83 @@
 .app .lt-object[data-fresh] .lt-flap {
   animation: lt-shut 0.6s 0.95s cubic-bezier(0.5, 0, 0.3, 1) backwards;
 }
+.app .lt-object[data-fresh] .lt-lining {
+  animation: lt-lining 0.6s 0.95s backwards;
+}
+/* Half way over, the lining turns out of sight. */
+@keyframes lt-lining {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  46.1% {
+    opacity: 0;
+  }
+}
 @keyframes lt-shut {
   from {
     z-index: 0;
-    fill: var(--lt-in);
     transform: perspective(1200px) rotateX(180deg);
   }
   49.9% {
     z-index: 0;
-    fill: var(--lt-in);
     transform: perspective(1200px) rotateX(91deg);
   }
   50% {
     z-index: 4;
-    fill: var(--lt-side);
     transform: perspective(1200px) rotateX(89deg);
   }
   to {
     transform: perspective(1200px) rotateX(0deg);
   }
 }
-.app .lt-object[data-fresh] .lt-seal {
-  animation: lt-stamp 0.5s 1.5s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+/* The brass stamp from above: down on the wax, a moment of weight, and away. */
+.app .lt-press {
+  position: absolute;
+  top: 57%;
+  left: 50%;
+  z-index: 6;
+  width: clamp(76px, 21cqw, 112px);
+  aspect-ratio: 1;
+  margin: calc(clamp(76px, 21cqw, 112px) / -2);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 62% 34%, #f3bd88, #bd7338 30%, #74390f 58%, #47200a 63%, transparent 64%),
+    radial-gradient(circle at 60% 30%, #fff3c8, #f2b63d 48%, #99600c);
+  opacity: 0;
+  animation: lt-press 1.15s 1.3s cubic-bezier(0.4, 0, 0.25, 1) forwards;
 }
-@keyframes lt-stamp {
+@keyframes lt-press {
   from {
     opacity: 0;
-    rotate: -34deg;
-    scale: 2.4;
+    transform: translate(70%, -230%) scale(2.2);
+    box-shadow: -50px 120px 44px rgb(24 8 0 / 0.32);
   }
+  16% {
+    opacity: 1;
+  }
+  46%,
   62% {
     opacity: 1;
-    rotate: 3deg;
-    scale: 0.9;
+    transform: translate(0, 0) scale(0.94);
+    box-shadow: -2px 5px 7px rgb(24 8 0 / 0.6);
+  }
+  86% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-80%, -220%) scale(2.1);
+    box-shadow: -50px 120px 44px rgb(24 8 0 / 0.32);
+  }
+}
+.app .lt-object[data-fresh] .lt-seal {
+  animation: lt-wax 0.3s 1.86s var(--ease) backwards;
+}
+@keyframes lt-wax {
+  from {
+    opacity: 0;
+    scale: 0.72;
   }
 }
 .app .lt-object[data-fresh] .lt-seal::after {
@@ -596,7 +758,7 @@
   border: 2px solid var(--gold);
   border-radius: 50%;
   opacity: 0;
-  animation: lt-ripple 0.8s 1.8s var(--ease) backwards;
+  animation: lt-ripple 0.9s 2.1s var(--ease) backwards;
 }
 @keyframes lt-ripple {
   from {
@@ -608,14 +770,64 @@
     scale: 2.6;
   }
 }
+.app .lt-object[data-fresh] .lt-card {
+  animation:
+    lt-dip 0.34s 1.82s ease-in-out,
+    lt-float 7s 3.4s ease-in-out infinite;
+}
+@keyframes lt-dip {
+  50% {
+    scale: 0.982;
+  }
+}
+/* Sealed: the desk gives way to the river, and the letter sets off. The stamp is in use meanwhile. */
+.app .lt-desk .lt-kit {
+  position: absolute;
+  top: var(--kit);
+  left: var(--pad);
+  margin: 0;
+}
+.app .lt-desk .lt-kit-stamp {
+  display: none;
+}
+.app .lt-desk {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation: lt-leave 0.9s 2.35s var(--ease-in-out) backwards;
+}
+@keyframes lt-leave {
+  from {
+    opacity: 1;
+  }
+}
+.app .lt-stage[data-view="sealed"][data-fresh] .lt-way {
+  animation: lt-come 0.9s 2.35s var(--ease-in-out) backwards;
+}
+@keyframes lt-come {
+  from {
+    opacity: 0;
+  }
+}
+.app .lt-stage[data-view="sealed"][data-fresh] .lr-boat {
+  animation: lt-setoff 2.2s 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+@keyframes lt-setoff {
+  from {
+    translate: -130%;
+  }
+}
 .app .lt-stage[data-view="sealed"][data-fresh] :is(.lt-words > *, .lt-do, .lt-hint) {
-  animation: lt-in 0.6s 1.35s var(--ease) backwards;
+  animation: lt-in 0.6s 2.6s var(--ease) backwards;
 }
 .app .lt-stage[data-view="sealed"][data-fresh] .lt-words > :nth-child(2) {
-  animation-delay: 1.45s;
+  animation-delay: 2.7s;
 }
-.app .lt-stage[data-view="sealed"][data-fresh] .lt-words > :nth-child(3) {
-  animation-delay: 1.55s;
+.app .lt-stage[data-view="sealed"][data-fresh] .lt-do {
+  animation-delay: 2.8s;
 }
 .app .lt-stage[data-fresh] {
   animation: none;
@@ -652,42 +864,94 @@
 .app .lt-object[data-broken] .lt-flap {
   animation: lt-unshut 0.6s 0.35s cubic-bezier(0.4, 0, 0.3, 1) backwards;
 }
+.app .lt-object[data-broken] .lt-lining {
+  animation: lt-unlining 0.6s 0.35s backwards;
+}
+@keyframes lt-unlining {
+  0%,
+  54% {
+    opacity: 0;
+  }
+  54.1% {
+    opacity: 1;
+  }
+}
 @keyframes lt-unshut {
   from {
     z-index: 4;
-    fill: var(--lt-out);
     transform: perspective(1200px) rotateX(0deg);
   }
   50% {
     z-index: 4;
-    fill: var(--lt-side);
     transform: perspective(1200px) rotateX(89deg);
   }
   50.1% {
     z-index: 0;
-    fill: var(--lt-in);
     transform: perspective(1200px) rotateX(91deg);
   }
 }
 .app .lt-object[data-broken] .lt-paper {
   animation: lt-rise 1.3s 0.8s var(--ease) backwards;
 }
-.app .lt-stage[data-view="read"][data-fresh] :is(.lt-words, .lt-do) {
+.app .lt-stage[data-view="read"][data-fresh] :is(.lt-words, .lt-do, .lt-kit) {
   animation: lt-in 0.7s 1.7s var(--ease) backwards;
 }
 
 @media (max-width: 899px) {
   .app .lt-stage {
+    --pad: 18px;
+    --pool: 50% 46%;
+    --pool-size: 74% 30%;
     grid-template: "words" auto "object" auto "do" auto / minmax(0, 1fr);
     gap: 24px;
     margin-inline: calc(var(--gut) * -1 + 8px);
     padding: 26px 18px 26px;
     border-radius: 30px;
-    background: radial-gradient(120% 52% at 50% 46%, rgb(255 191 60 / 0.13), transparent 70%), var(--ground);
+  }
+  .app .lt-stage[data-view="read"] {
+    --pool: 104% 4%;
+    --pool-size: 60% 44%;
+    grid-template: "words" auto "object" auto "do" auto / minmax(0, 1fr);
   }
   .app .lt-stage[data-view="sealed"] {
-    grid-template-rows: auto auto auto;
-    min-height: 0;
+    grid-template: "words" auto "object" auto "do" auto "way" auto / minmax(0, 1fr);
+  }
+  .app .lt-kit {
+    display: none;
+  }
+  .app .lt-stage[data-view="sealed"] .lt-object {
+    margin-top: 0;
+  }
+  .app .lt-stage[data-view="read"]::after {
+    right: -22%;
+    width: 64%;
+    height: 440px;
+    opacity: 0.12;
+  }
+  .app .lt .nt {
+    --nt-moon: 40px;
+    --nt-moon-left: calc(83% + 7% * var(--share));
+    --nt-moon-top: 52px;
+    --nt-horizon: 280px;
+  }
+  /* No stars where the words fill the sky: beside a letter they read as an accent. */
+  .app .lt .nt-sky {
+    display: none;
+  }
+  .app .lt-way {
+    --river: 190px;
+    margin-top: -40px;
+  }
+  .app .lt-ends {
+    grid-template-columns: 1fr 1fr;
+    padding-inline: 24px;
+  }
+  .app .lt-ends p:nth-child(2) {
+    grid-area: 2 / 1 / auto / -1;
+    text-align: center;
+  }
+  .app .lt-sum {
+    padding-inline: 24px;
   }
   .app .lt-words {
     gap: 10px;
@@ -709,9 +973,6 @@
   .app .lt p.lt-aside {
     justify-self: start;
   }
-  .app .lt-way {
-    max-width: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -725,7 +986,7 @@
   .app .lt-starts button svg {
     transition: none;
   }
-  .app :is(.lt-ghost, .lt-half) {
+  .app :is(.lt-ghost, .lt-half, .lt-press, .lt-desk) {
     display: none;
   }
 }
@@ -740,7 +1001,7 @@ html:is([data-motion="off"], [data-motion="minimal"]) {
   .app .lt-starts button svg {
     transition: none;
   }
-  .app :is(.lt-ghost, .lt-half) {
+  .app :is(.lt-ghost, .lt-half, .lt-press, .lt-desk) {
     display: none;
   }
 }

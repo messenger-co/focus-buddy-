@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Fold } from "../ui/Fold";
-import Popcorn from "../ui/Popcorn";
+import NightScene, { NightLand } from "../ui/scene/NightScene";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { dm, dmy, weekday } from "../research/labels";
 import { useResearch } from "../research/useResearch";
-import { OpenEnvelope, SealedEnvelope } from "./Envelope";
+import { OpenEnvelope, SealedEnvelope, SealKit } from "./Envelope";
 import { vnDay } from "./feed";
 import {
   addDays,
@@ -25,6 +25,7 @@ import {
   type Letter,
   type LetterSnapshot,
 } from "./letter";
+import LetterRiver from "./LetterRiver";
 import "./letter.css";
 
 /** "thứ Ba, 09/02/2027", for the middle of a sentence; the weekday stays on one line. */
@@ -32,36 +33,23 @@ const longDay = (day: string) => `${weekday(day).replace(/^Thứ/, "thứ").repl
 const index = (n: number | null) =>
   n === null ? "chưa có" : n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
 
-/** The 49 days as one thread, with the student on it. */
-function Way({ from, to, today, sessionDays }: { from: string; to: string; today: string; sessionDays: ReadonlySet<string> }) {
-  const days = Array.from({ length: LETTER_DAYS }, (_, i) => addDays(from, i));
-  const passed = days.filter((d) => d < today).length;
-  const withSession = days.filter((d) => sessionDays.has(d)).length;
+/** The 49 days as the river below the envelope, with the letter on its way down. */
+function Way({ from, to, passed, withSession }: { from: string; to: string; passed: number; withSession: number }) {
   return (
     <div className="lt-way">
-      <div
-        className="lt-thread"
-        role="progressbar"
-        aria-label="Chặng đường đến ngày mở thư"
-        aria-valuemin={0}
-        aria-valuemax={LETTER_DAYS}
-        aria-valuenow={passed}
-        aria-valuetext={`Đã qua ${passed} trên ${LETTER_DAYS} ngày`}
-        style={{ "--p": passed / LETTER_DAYS } as React.CSSProperties}
-      >
-        <i />
-        <span>
-          <Popcorn />
-        </span>
+      <div className="lt-river">
+        <NightLand className="lt-land" boat={false} />
+        <LetterRiver passed={passed} days={LETTER_DAYS} />
       </div>
-      <p className="lt-ends" aria-hidden="true">
-        <span>
+      <div className="lt-ends">
+        <p>
           <strong>{dm(from)}</strong> viết thư
-        </span>
-        <span>
+        </p>
+        <p>Mỗi ngọn đèn là một tuần</p>
+        <p>
           <strong>{dm(to)}</strong> mở thư
-        </span>
-      </p>
+        </p>
+      </div>
       <p className="lt-sum">
         Đã qua {passed} trên {LETTER_DAYS} ngày.{" "}
         {withSession
@@ -125,7 +113,7 @@ export default function LetterPage() {
   const [begun, setBegun] = useState(0);
   const [composing, setComposing] = useState(false);
   const [confirm, setConfirm] = useState<null | "early" | "drop">(null);
-  const [fresh, setFresh] = useState<{ height: number; text: string } | null>(null);
+  const [fresh, setFresh] = useState<{ height: number; text: string; kit: number } | null>(null);
   const [broken, setBroken] = useState(false);
   const [problem, setProblem] = useState("");
   // After the student seals, opens or drops a letter, focus follows to the new step's heading.
@@ -141,6 +129,8 @@ export default function LetterPage() {
   const earlier = opened.filter((l) => l !== reading).reverse();
   const snap = letterSnapshot(data);
   const sessionDays = new Set(data.golden.map((g) => g.date));
+  const days = sealed ? Array.from({ length: LETTER_DAYS }, (_, i) => addDays(sealed.writtenOn, i)) : [];
+  const passed = days.filter((d) => d < today).length;
   const view = sealed ? `sealed-${sealed.id}` : reading ? `open-${reading.id}` : "write";
 
   useEffect(() => {
@@ -175,9 +165,12 @@ export default function LetterPage() {
       field.current?.focus();
       return;
     }
+    // The scene goes on from where things lie now: the height of the sheet, the place of the tools.
     const height = field.current?.closest<HTMLElement>(".lt-paper")?.offsetHeight ?? 0;
+    const desk = stage.current;
+    const kit = desk ? (desk.querySelector(".lt-kit")?.getBoundingClientRect().top ?? 0) - desk.getBoundingClientRect().top : 0;
     if (!commit(sealLetter(list, text, Date.now(), data))) return;
-    setFresh({ height, text });
+    setFresh({ height, text, kit });
     setText("");
     setComposing(false);
   };
@@ -208,7 +201,7 @@ export default function LetterPage() {
         ref={stage}
         className="lt-stage"
         data-still=""
-        data-ground="night"
+        data-ground={sealed ? "night" : "wood"}
         data-panel=""
         data-view={sealed ? "sealed" : reading ? "read" : "write"}
         data-fresh={(sealed && fresh) || (reading && broken) ? "" : undefined}
@@ -216,6 +209,12 @@ export default function LetterPage() {
       >
         {sealed ? (
           <>
+            <NightScene share={passed / LETTER_DAYS} land={false} />
+            {fresh && (
+              <div className="lt-desk" data-ground="wood" aria-hidden="true" style={{ "--kit": `${fresh.kit}px` } as CSSProperties}>
+                <SealKit />
+              </div>
+            )}
             <div className="lt-words">
               <h2 id="lt-title" ref={heading} tabIndex={-1} className="ui-h2">
                 {due ? "Đã đến ngày mở thư" : "Thư đã niêm phong"}
@@ -230,7 +229,6 @@ export default function LetterPage() {
                   Mở vào {longDay(sealed.openOn)}.
                 </p>
               )}
-              <Way from={sealed.writtenOn} to={sealed.openOn} today={today} sessionDays={sessionDays} />
             </div>
             <SealedEnvelope writtenOn={sealed.writtenOn} openOn={sealed.openOn} due={due} fresh={fresh} onOpen={open} />
             <div className="lt-do">
@@ -276,6 +274,12 @@ export default function LetterPage() {
                 </p>
               )}
             </div>
+            <Way
+              from={sealed.writtenOn}
+              to={sealed.openOn}
+              passed={passed}
+              withSession={days.filter((d) => sessionDays.has(d)).length}
+            />
           </>
         ) : reading ? (
           <>
@@ -308,6 +312,7 @@ export default function LetterPage() {
                 </Link>
               </div>
             </div>
+            <SealKit />
           </>
         ) : (
           <>
@@ -387,6 +392,7 @@ export default function LetterPage() {
                 </button>
               )}
             </div>
+            <SealKit />
           </>
         )}
       </section>
