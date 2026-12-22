@@ -1,0 +1,255 @@
+import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Bot, ListChecks, RotateCcw, TrendingUp } from "lucide-react";
+import { Answer } from "../../ai3/Answer";
+import { COMPLETIONS } from "../../research/Journal7";
+import type { FocusSession } from "../../state";
+import { Fold } from "../../ui/Fold";
+import { ruleFeedback, type Line, type Measured } from "../feedback";
+import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
+import { measure } from "../measure";
+import PaperScreen from "../PaperScreen";
+import type { FocusTask } from "../taskBank";
+import { mins } from "./EvaluateStep";
+import SessionRing from "./SessionRing";
+
+const BASIS: Record<Line["basis"], string> = {
+  measured: "Đồng hồ đo",
+  "self-report": "Em tự ghi",
+  task: "Theo bài em làm",
+};
+
+function Lines({ title, lines, none }: { title: string; lines: readonly Line[]; none?: string }) {
+  return (
+    <section>
+      <h3 className="ui-h3">{title}</h3>
+      <ul>
+        {lines.map((l, i) => (
+          <li key={i} style={{ "--n": i } as CSSProperties}>
+            {l.vi}
+            <small>{BASIS[l.basis]}</small>
+          </li>
+        ))}
+        {!lines.length && none && <li>{none}</li>}
+      </ul>
+    </section>
+  );
+}
+
+/** Every number of the session, with what the clock measured apart from what the student wrote. */
+function Numbers({ flow, m }: { flow: Flow; m: Measured }) {
+  const ev = flow.evaluation;
+  const groups: { name: string; note: string; rows: [string, ReactNode][] }[] = [
+    {
+      name: "Đồng hồ đo",
+      note: "Chỉ là thời gian đồng hồ chạy, không chứng minh em tập trung đến đâu.",
+      rows: [
+        ["Thời gian làm bài", `${mins(m.focusedMinutes)} trên ${m.plannedMinutes} phút${m.endedEarly ? ", dừng sớm" : ""}`],
+        ["Thời gian tạm dừng", `${mins(m.pausedMinutes)} phút`],
+      ],
+    },
+    {
+      name: "Em tự ghi",
+      note: "Đánh giá của riêng em sau khi làm bài trên giấy.",
+      rows: [
+        ["Hoàn thành", COMPLETIONS[ev.completion]],
+        ["Số lần xao nhãng", ev.distractions],
+        ["Trong đó, muốn cầm điện thoại", ev.phoneUrges],
+        ...(ev.feltMinutes !== null ? ([["Em đoán phiên dài", `${ev.feltMinutes} phút`]] as [string, ReactNode][]) : []),
+        ["Mức tập trung", `${ev.focusRating} trên 5`],
+        ...(flow.familyOutcome
+          ? ([
+              [
+                "Phiên cùng gia đình (bố mẹ tự ghi)",
+                flow.familyOutcome === "both-done" ? "Được tính: cả hai cùng xong" : "Chưa được tính",
+              ],
+            ] as [string, ReactNode][])
+          : []),
+      ],
+    },
+  ];
+  return (
+    <div className="ft-numbers">
+      {groups.map((g) => (
+        <section key={g.name}>
+          <h3 className="ui-h4">{g.name}</h3>
+          <p className="ui-small">{g.note}</p>
+          <dl>
+            {g.rows.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** Self-rated focus over the last sessions on this device, newest on the right. */
+function Recent({ history }: { history: Flow["history"] }) {
+  const recent = history.slice(-5);
+  return (
+    <ol className="ft-recent">
+      {recent.map((s, i) => (
+        <li key={`${s.taskId}-${i}`} style={{ "--h": s.focusRating / 5, "--n": i } as CSSProperties}>
+          <b>{s.focusRating} trên 5</b>
+          <i aria-hidden="true" />
+          <small>
+            {i === recent.length - 1 ? "Vừa xong: " : `${recent.length - 1 - i} phiên trước: `}
+            {s.endedEarly ? "dừng sớm" : COMPLETIONS[s.completion].toLowerCase()}
+          </small>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Step 5: what went well, one thing for next time, and the numbers behind both. */
+export default function FeedbackStep({
+  flow,
+  task,
+  session,
+  sessions,
+  now,
+  participant,
+  coach,
+  onRestart,
+}: {
+  flow: Flow;
+  task: FocusTask;
+  session: FocusSession;
+  sessions: readonly FocusSession[];
+  now: number;
+  /** The student's research code; null when they have not joined the study. */
+  participant: string | null;
+  coach: { online: boolean; busy: boolean; note: string; ask: (m: Measured) => void };
+  onRestart: () => void;
+}) {
+  const m = measure(session);
+  const { went, next } = ruleFeedback(task, flow.evaluation, m);
+  const whole = !m.endedEarly && m.focusedMinutes >= m.plannedMinutes - 0.5;
+  return (
+    <section className="gs-feedback" id={GOLDEN_CURRENT_STEP_ID} aria-labelledby="gf-feedback">
+      <div className="gs-desk" data-ground="night">
+        <SessionRing gathered={whole} share={m.focusedMinutes / Math.max(1, m.plannedMinutes)} state="over">
+          <span>
+            <strong>{mins(m.focusedMinutes)}</strong>
+            <small>phút trên giấy</small>
+          </span>
+        </SessionRing>
+        <div className="ft-lead">
+          <h2 id="gf-feedback" className="ui-h2" tabIndex={-1}>
+            Bước 5: Nhận phản hồi
+          </h2>
+          <p className="ui-lead">
+            {whole
+              ? "Một phiên trọn vẹn. Bên dưới là điều em làm tốt và điều để thử lần sau."
+              : "Phiên này dừng sớm. Bên dưới là điều em làm tốt và điều để thử lần sau."}
+          </p>
+          <div className="ui-actions">
+            <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onRestart}>
+              <RotateCcw size={19} aria-hidden="true" />
+              Phiên mới
+            </button>
+            {task.challengeId && (
+              <Link className="ui-btn" data-kind="line" to="/thu-thach">
+                Tự chấm bài này theo tiêu chí
+                <ArrowRight size={18} className="ui-go" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+          <p className="ui-small" role="status">
+            {participant === null ? (
+              <>
+                Phiên này không được lưu vào hồ sơ nghiên cứu vì em chưa tham gia.{" "}
+                <Link className="ui-link" to="/nghien-cuu">
+                  Tìm hiểu
+                </Link>
+              </>
+            ) : flow.recordId ? (
+              <>
+                Đã lưu vào hồ sơ nghiên cứu với mã <strong>{participant}</strong>.{" "}
+                <Link className="ui-link" to="/nghien-cuu">
+                  Xem hồ sơ
+                </Link>
+              </>
+            ) : (
+              "Phiên này chưa được lưu vào hồ sơ nghiên cứu."
+            )}
+          </p>
+        </div>
+      </div>
+
+      <div className="ft-lines">
+        <Lines title="Em đã làm tốt" lines={went} none="Em đã thử, và đó là bước đầu." />
+        <Lines title="Lần sau thử" lines={next} />
+        <p className="ui-small">Phản hồi này viết theo quy tắc có sẵn, không dùng AI.</p>
+      </div>
+
+      <div className="ui-folds gs-more" data-tone="golden">
+        <Fold
+          icon={
+            <span className="ui-row-icon" data-tone="trace" aria-hidden="true">
+              <Bot size={23} />
+            </span>
+          }
+          title="Nhờ AI góp ý thêm"
+          note={flow.aiFeedback ? "Góp ý đã có ở bên dưới." : coach.online ? "Không bắt buộc." : "Cần có mạng."}
+          open={flow.aiFeedback !== null}
+        >
+          <div className="ft-ai">
+            {flow.aiFeedback ? (
+              <>
+                <Answer text={flow.aiFeedback} />
+                <p className="ui-small">Do AI tạo, chỉ để tham khảo. Thầy cô và em mới là người đánh giá.</p>
+              </>
+            ) : (
+              <>
+                <p className="ui-p">
+                  AI chỉ nhận tên nhiệm vụ, số liệu của phiên và ghi chú ngắn của em (đã ẩn số điện thoại, email).
+                </p>
+                <button type="button" className="ui-btn" disabled={coach.busy || !coach.online} onClick={() => coach.ask(m)}>
+                  <Bot size={19} aria-hidden="true" />
+                  {coach.busy ? "AI đang viết…" : "Nhận góp ý từ AI"}
+                </button>
+              </>
+            )}
+            {coach.note && (
+              <p className="gs-alert" role="status">
+                {coach.note}
+              </p>
+            )}
+          </div>
+        </Fold>
+        <Fold
+          icon={
+            <span className="ui-row-icon" aria-hidden="true">
+              <ListChecks size={23} />
+            </span>
+          }
+          title="Số liệu của phiên này"
+          note="Cái gì đồng hồ đo, cái gì em tự ghi."
+        >
+          <Numbers flow={flow} m={m} />
+        </Fold>
+        {flow.history.length >= 2 && (
+          <Fold
+            icon={
+              <span className="ui-row-icon" aria-hidden="true">
+                <TrendingUp size={23} />
+              </span>
+            }
+            title="So với các phiên trước"
+            note="Mức tập trung em tự chấm, trên máy này."
+          >
+            <Recent history={flow.history} />
+          </Fold>
+        )}
+        <PaperScreen sessions={sessions} now={now} />
+      </div>
+    </section>
+  );
+}

@@ -130,6 +130,32 @@ html[data-font-scale="large"] .app {
   color: var(--ink);
 }
 
+/* A sheet of paper lying on the night desk: ink on white in either theme. */
+.app [data-ground="paper"] {
+  --ink: #0d1b3f;
+  --ink-2: #415071;
+  --ink-3: #5a6787;
+  --ground: #ffffff;
+  --field: #f3f6fc;
+  --field-2: #dde4f3;
+  --hair: #d5ddeb;
+  --press: #1a3170;
+  --press-text: #1a3170;
+  background: var(--ground);
+  color: var(--ink);
+  color-scheme: light;
+}
+.app[data-palette="dark"] [data-ground="paper"] {
+  --ground: #eaeffa;
+  --field: #dce4f4;
+  --field-2: #c9d4ea;
+  --hair: #bccae4;
+  --ink-3: #4a5778;
+}
+.app [data-ground="paper"] :is(a, button, input, summary, [tabindex="0"]):focus-visible {
+  outline-color: var(--trace);
+}
+
 /* ---------- Page frame ---------- */
 .app .workspace.workspace-topnav {
   background: var(--ground);
@@ -181,6 +207,26 @@ html[data-font-scale="large"] .app {
   gap: 14px;
   max-width: 720px;
   margin-bottom: clamp(26px, 3.6vw, 44px);
+}
+
+/* A page's name, and beside it the one switch that belongs to the whole page. */
+.app .ui-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 28px;
+}
+.app .ui-top .ui-h1 {
+  font-size: calc(clamp(27px, 20px + 1.9vw, 42px) * var(--fs));
+}
+@media (max-width: 899px) {
+  .app .ui-top .ui-seg {
+    width: 100%;
+  }
+  .app .ui-top .ui-seg-item {
+    flex: 1;
+  }
 }
 
 /* ---------- Type ---------- */
@@ -290,12 +336,6 @@ html[data-font-scale="large"] .app {
 .app .ui-btn:active:not(:disabled) {
   scale: 0.97;
 }
-.app .ui-btn:disabled {
-  background: var(--field-2);
-  color: var(--ink-3);
-  opacity: 1;
-  cursor: not-allowed;
-}
 .app .ui-btn[data-size="lg"] {
   min-height: 58px;
   padding: 14px 30px;
@@ -339,6 +379,13 @@ html[data-font-scale="large"] .app {
 }
 .app [data-tone="golden"] .ui-btn[data-kind="on-tone"] {
   color: #fff;
+}
+/* Outranks every kind: a button that cannot be pressed yet must not look as if it could. */
+.app .ui-btn:disabled:disabled {
+  background: var(--field-2);
+  color: var(--ink-3);
+  opacity: 1;
+  cursor: not-allowed;
 }
 .app .ui-btn svg {
   flex: none;
@@ -386,12 +433,16 @@ html[data-font-scale="large"] .app {
   min-height: 0;
   font-size: inherit;
 }
-.app :is(.ui-page, .sh-head, .sh-tabs, .sh-foot, .sh-menu) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+/* Headings and sections that only take focus from code (tabindex -1) need no ring. */
+.app .ui-page [tabindex="-1"]:focus {
+  outline: none;
+}
+.app :is(.ui-page, .sh-head, .sh-tabs, .sh-foot, .sh-menu) :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--trace) 70%, var(--ground));
   outline-offset: 3px;
   box-shadow: none;
 }
-.app [data-ground="night"] :is(a, button, input, summary, [tabindex]):focus-visible {
+.app [data-ground="night"] :is(a, button, input, summary, [tabindex="0"]):focus-visible {
   outline-color: var(--gold);
 }
 
@@ -456,6 +507,44 @@ html[data-font-scale="large"] .app {
 }
 .app[data-palette="dark"] .ui-seg-thumb {
   background: var(--seg-thumb, var(--study-accent));
+}
+
+/* Filters and quick picks: a row of pills, the pressed one filled. */
+.app .ui-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app .ui-pills button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(15px * var(--fs));
+  font-weight: 540;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.app .ui-pills button:hover {
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  color: var(--ink);
+}
+.app .ui-pills button:is([aria-pressed="true"], [aria-selected="true"]) {
+  border-color: transparent;
+  background: var(--press);
+  color: #fff;
 }
 
 /* ---------- Fields ---------- */

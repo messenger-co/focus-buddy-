@@ -160,7 +160,7 @@ export function targetLevel(
   const reasons: Reason[] = [
     {
       code: "energy",
-      vi: `Năng lượng em chọn: ${ENERGY_NAMES[energy].vi} → độ khó ${level}/3`,
+      vi: `Năng lượng ${ENERGY_NAMES[energy].vi.toLowerCase()}: hợp với bài độ khó ${level} trên 3`,
       points: 0,
     },
   ];
@@ -171,7 +171,7 @@ export function targetLevel(
       level -= 1;
       reasons.push({
         code: "eased",
-        vi: `Phiên trước chưa xong → giảm còn ${level}/3`,
+        vi: `Phiên trước chưa xong, nên giảm còn độ khó ${level} trên 3`,
         points: 0,
       });
     }
@@ -184,7 +184,7 @@ export function targetLevel(
       level += 1;
       reasons.push({
         code: "stretched",
-        vi: `Hai phiên gần nhất hoàn thành tốt → tăng lên ${level}/3`,
+        vi: `Hai phiên gần nhất làm tốt, nên tăng lên độ khó ${level} trên 3`,
         points: 0,
       });
     }
@@ -217,19 +217,19 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
         if (matched === "device") {
           reasons.push({
             code: "journal-device",
-            vi: `Nhật ký 7 ngày ghi nhận ${journal.entertainmentShare}% thời gian giải trí (${journal.entertainmentMinutes} phút) → rèn tự kiểm soát thiết bị`,
+            vi: `Nhật ký 7 ngày ghi nhận ${journal.entertainmentShare}% thời gian giải trí (${journal.entertainmentMinutes} phút), nên rèn tự kiểm soát thiết bị`,
             points: WEIGHTS.journalSignal,
           });
         } else if (matched === "distraction") {
           reasons.push({
             code: "journal-distraction",
-            vi: `Nhật ký 7 ngày có ${journal.distractedStudyLogs} lượt học bị xao nhãng → rèn kiểm soát sao nhãng`,
+            vi: `Nhật ký 7 ngày có ${journal.distractedStudyLogs} lượt học bị xao nhãng, nên rèn kiểm soát sao nhãng`,
             points: WEIGHTS.journalSignal,
           });
         } else if (matched === "persistence") {
           reasons.push({
             code: "journal-persistence",
-            vi: `Nhật ký 7 ngày ghi nhận nhiệm vụ chưa trọn vẹn hoặc điểm ngày thấp → rèn tính kiên trì`,
+            vi: `Nhật ký 7 ngày ghi nhận nhiệm vụ chưa trọn vẹn hoặc điểm ngày thấp, nên rèn tính kiên trì`,
             points: WEIGHTS.journalSignal,
           });
         }
@@ -238,13 +238,13 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
       if (gap === 0)
         reasons.push({
           code: "level-match",
-          vi: `Độ khó ${task.difficulty}/3 vừa với hôm nay`,
+          vi: `Độ khó ${task.difficulty} trên 3, vừa với hôm nay`,
           points: WEIGHTS.levelMatch,
         });
       else if (gap === 2)
         reasons.push({
           code: "level-far",
-          vi: `Độ khó ${task.difficulty}/3 chênh nhiều so với mức ${level}/3`,
+          vi: `Độ khó ${task.difficulty} trên 3, lệch nhiều so với mức ${level} hợp với hôm nay`,
           points: WEIGHTS.levelFar,
         });
       if (recent.includes(task.id))

@@ -289,10 +289,10 @@
 }
 
 /* ---------- Dialogs and popovers ---------- */
-.app :is(.modal-backdrop, .gf-poster-modal) {
+.app .modal-backdrop {
   animation: fb-fade-in var(--motion-panel) var(--ease-out) both;
 }
-.app :is(.modal-backdrop > .modal, .gf-poster-dialog) {
+.app .modal-backdrop > .modal {
   animation: fb-dialog-in var(--motion-panel) var(--ease-out) both;
 }
 .app .dc-profile-popover {

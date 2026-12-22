@@ -7,16 +7,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(18px, 2.4vw, 28px);
 }
-.app .fc-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 28px;
-}
-.app .fc-head .ui-h1 {
-  font-size: calc(clamp(27px, 20px + 1.9vw, 42px) * var(--fs));
-}
 .app .fc-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -65,43 +55,6 @@
   65% {
     translate: -4px 0;
   }
-}
-.app .ms-kinds {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.app :is(.ms-kinds, .ms-subjects) button {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 6px;
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1.5px solid var(--hair);
-  border-radius: 999px;
-  background: none;
-  color: var(--ink-2);
-  font-family: var(--f);
-  font-size: calc(15px * var(--fs));
-  font-weight: 540;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    color 0.2s var(--ease);
-}
-.app :is(.ms-kinds, .ms-subjects) button:hover {
-  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
-  color: var(--ink);
-}
-.app .ms-kinds button[aria-selected="true"],
-.app .ms-subjects button[aria-pressed="true"] {
-  border-color: transparent;
-  background: var(--press);
-  color: #fff;
 }
 .app .ms-cards {
   display: grid;
@@ -206,11 +159,6 @@
 }
 .app .ms-custom .ui-field {
   width: 100%;
-}
-.app .ms-subjects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 .app .ms-subjects > span {
   width: 100%;
@@ -850,12 +798,6 @@
 }
 
 @media (max-width: 899px) {
-  .app .fc-head .ui-seg {
-    width: 100%;
-  }
-  .app .fc-head .ui-seg-item {
-    flex: 1;
-  }
   .app .ms-kinds,
   .app .ms-cards {
     margin-inline: calc(var(--gut) * -1);

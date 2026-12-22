@@ -82,7 +82,7 @@ async function openRoomAndJoin() {
       </MemoryRouter>,
     ).container,
   );
-  fireEvent.click(kid.getByRole("button", { name: "Chọn nhiệm vụ này" }));
+  fireEvent.click(kid.getByRole("button", { name: "Chọn bài này" }));
   fireEvent.click(kid.getByRole("button", { name: "Tạo mã cho bố mẹ" }));
   const code = document.querySelector(".gf-family-code")!.textContent!;
   expect(code).toMatch(/^\d{4}$/);

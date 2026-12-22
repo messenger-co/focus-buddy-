@@ -53,7 +53,7 @@ Mỗi dòng ghi: ngày, thiết bị hoặc ứng dụng, giờ bắt đầu, gi
 - Mức độ khó hôm nay: năng lượng Thấp, Vừa, Cao tương ứng độ khó 1, 2, 3. Nếu phiên trước dừng sớm hoặc chưa xong, giảm 1 bậc. Nếu hai phiên gần nhất đều hoàn thành, không dừng sớm và tự chấm tập trung từ 4 trở lên, tăng 1 bậc.
 - Nếu 5 tiêu chí bằng nhau, không ưu tiên tiêu chí nào. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.
 - Bộ quy tắc chạy trên máy, nên vẫn dùng được khi mất mạng.
-- Nút “Cá nhân hóa bằng AI” là tùy chọn. AI (`openai/gpt-oss-120b` qua Groq, gọi qua Supabase Edge Function) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Nếu trả lời sai định dạng, chọn nhiệm vụ ngoài danh sách, lỗi mạng hoặc quá 30 giây, ứng dụng giữ kết quả theo quy tắc.
+- Nút “Nhờ AI chọn bài” là tùy chọn. AI (`openai/gpt-oss-120b` qua Groq, gọi qua Supabase Edge Function) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Nếu trả lời sai định dạng, chọn nhiệm vụ ngoài danh sách, lỗi mạng hoặc quá 30 giây, ứng dụng giữ kết quả theo quy tắc.
 - AI chỉ nhận: lớp, mức năng lượng, tên hai tiêu chí thấp nhất, dạng nhiệm vụ gần đây, môn học học sinh tự ghi (đã ẩn số điện thoại, email) và danh sách ứng viên. AI không nhận mã tham gia, biệt danh hay hồ sơ đã lưu.
 
 Ngân hàng có 20 nhiệm vụ: 5 thử thách tình huống của nhóm nghiên cứu và 15 nhiệm vụ đọc hiểu, quan sát, trí nhớ, tư duy do trợ lý AI soạn. 15 nhiệm vụ này hiện ghi “chờ nhóm nghiên cứu duyệt” trong ứng dụng. Nhóm cần duyệt nội dung và độ khó trước khi dùng trong đánh giá chính thức (tệp `src/golden/taskBank.ts`, đổi `reviewed` thành `true` sau khi duyệt).
@@ -133,7 +133,7 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 
 1. Mở `/#/nghien-cuu`, đánh dấu đồng ý, chấm bộ chỉ số, ghi vài dòng nhật ký rồi tải lại trang. Dữ liệu phải còn.
 2. Mở `/#/tap-trung-vang`. Đổi lớp, năng lượng và kiểm tra danh sách lý do cộng, trừ điểm.
-3. Bấm “Cá nhân hóa bằng AI” khi có mạng (cần Edge Function `chat` đã triển khai). Tắt mạng rồi thử lại: ứng dụng phải giữ gợi ý theo quy tắc.
+3. Bấm “Nhờ AI chọn bài” khi có mạng (cần Edge Function `chat` đã triển khai). Tắt mạng rồi thử lại: ứng dụng phải giữ gợi ý theo quy tắc.
 4. Đánh dấu đủ 4 mục chuẩn bị, bắt đầu 20 phút, chuyển sang thẻ khác vài phút rồi quay lại. Đồng hồ phải tính đúng thời gian đã trôi.
 5. Kết thúc sớm, tự đánh giá, xem phản hồi. Mở lại “Hồ sơ nghiên cứu” và kiểm tra phiên mới trong biểu đồ.
 6. Xuất CSV, mở bằng Excel hoặc Google Trang tính, kiểm tra tiếng Việt và mã tham gia.

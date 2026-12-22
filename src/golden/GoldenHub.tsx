@@ -148,7 +148,7 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
           what="Em tạo mã 4 số, bố mẹ nhập mã trên máy của bố mẹ, rồi cả nhà cùng cất điện thoại 20 phút."
           now={
             online
-              ? "Tạo mã ở bước 2 “Không làm phiền” của phiên 5 bước."
+              ? "Tạo mã ở bước 2 “Cất điện thoại” của phiên 5 bước."
               : "Cần mạng để tạo mã; máy đang ngoại tuyến."
           }
         >

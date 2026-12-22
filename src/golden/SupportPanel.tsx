@@ -1,9 +1,15 @@
+import { Sprout } from "lucide-react";
+import { Fold } from "../ui/Fold";
+import { Switch } from "../ui/Switch";
 import { SUPPORTS, type SupportId, type SupportOverrides, type Supports } from "./supports";
 
+/** The schedule runs until the last support has stepped back. */
+const WEEKS = Math.max(...SUPPORTS.map((s) => s.offFrom));
+
 /**
- * The full support schedule: what the app still does for the student this week,
- * when each support steps back, and a switch to turn any of them back on (or off
- * early). A switch set back to what the schedule says drops the override.
+ * "Buddy rút lui": what the app still does for the student this week, when each
+ * support steps back, and a switch to turn any of them back on (or off early).
+ * A switch set back to what the schedule says drops the override.
  */
 export default function SupportPanel({
   week,
@@ -19,59 +25,60 @@ export default function SupportPanel({
   onChange: (next: SupportOverrides) => void;
 }) {
   const onNames = SUPPORTS.filter((s) => supports[s.id]).map((s) => s.vi);
-  const changed = Object.keys(overrides).length > 0;
   const set = (id: SupportId, on: boolean, scheduled: boolean) => {
     const next = { ...overrides };
     if (on === scheduled) delete next[id];
     else next[id] = on;
     onChange(next);
   };
+  const weekName = week === 1 ? "Tuần đầu" : `Tuần thứ ${week}`;
   return (
-    <details className="gf-supports">
-      <summary>
-        <span className="gf-supports-week">{week === 1 ? "Tuần đầu" : `Tuần thứ ${week}`}</span>
-        <span>
-          {onNames.length === SUPPORTS.length
-            ? "App đang giúp em đủ 3 việc"
-            : onNames.length === 0
-              ? "Em tự làm, app chỉ ghi lại"
-              : `App còn giúp: ${onNames.join(", ")}`}
+    <Fold
+      icon={
+        <span className="ui-row-icon" aria-hidden="true">
+          <Sprout size={23} />
         </span>
-      </summary>
-      <p className="gf-supports-lead">
-        Cứ hai tuần app bớt một việc giúp em (tuần thứ 3, 5 và 7), để đến tuần thứ 7 em tự làm 20 phút và app chỉ
-        còn là sổ ghi.
-        {started ? "" : " Tuần đầu tính từ ngày em làm phiên đầu tiên."} Em bật lại hoặc tắt sớm việc nào cũng được.
-      </p>
-      <ul className="gf-supports-list">
-        {SUPPORTS.map((s) => {
-          const scheduled = week < s.offFrom;
-          const on = supports[s.id];
-          return (
-            <li key={s.id} className={on ? "on" : "off"}>
-              <label className="gf-support-switch">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={on}
-                  onChange={(e) => set(s.id, e.target.checked, scheduled)}
-                />
-                <span className="gf-support-name">{s.vi}</span>
-              </label>
-              <small className="gf-support-when">
-                {scheduled ? `Theo lịch: tắt từ tuần thứ ${s.offFrom}` : `Theo lịch: đã tắt từ tuần thứ ${s.offFrom}`}
-                {s.id in overrides ? ", em đã đổi" : ""}
-              </small>
-              <p>{on ? s.on : s.off}</p>
-            </li>
-          );
-        })}
-      </ul>
-      {changed && (
-        <button type="button" className="text-link" onClick={() => onChange({})}>
-          Về lại lịch của tuần này
-        </button>
-      )}
-    </details>
+      }
+      title="Buddy rút lui dần"
+      note={`${weekName}: ${
+        onNames.length === SUPPORTS.length
+          ? "app đang giúp em đủ 3 việc."
+          : onNames.length === 0
+            ? "em tự làm, app chỉ ghi lại."
+            : `app còn giúp: ${onNames.join(", ")}.`
+      }`}
+    >
+      <div className="sp">
+        <p className="ui-p">
+          Cứ hai tuần app bớt một việc giúp em. Đến tuần thứ {WEEKS}, em tự làm trọn 20 phút và app chỉ còn là sổ ghi.
+          {started ? "" : " Tuần đầu tính từ ngày em làm phiên đầu tiên."} Em bật lại hoặc tắt sớm việc nào cũng được.
+        </p>
+        <ul>
+          {SUPPORTS.map((s) => {
+            const scheduled = week < s.offFrom;
+            const on = supports[s.id];
+            return (
+              <li key={s.id}>
+                <Switch label={s.vi} note={on ? s.on : s.off} on={on} onChange={(next) => set(s.id, next, scheduled)} />
+                <p className="sp-weeks">
+                  <span aria-hidden="true">
+                    {Array.from({ length: WEEKS }, (_, i) => (
+                      <i key={i} data-on={i + 1 < s.offFrom || undefined} data-now={i + 1 === Math.min(week, WEEKS) || undefined} />
+                    ))}
+                  </span>
+                  Theo lịch: {scheduled ? "tắt" : "đã tắt"} từ tuần thứ {s.offFrom}
+                  {s.id in overrides ? ", em đã đổi" : ""}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        {Object.keys(overrides).length > 0 && (
+          <button type="button" className="ui-link" onClick={() => onChange({})}>
+            Về lại lịch của tuần này
+          </button>
+        )}
+      </div>
+    </Fold>
   );
 }

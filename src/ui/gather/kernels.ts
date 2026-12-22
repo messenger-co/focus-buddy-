@@ -71,9 +71,13 @@ export function makeKernels(count: number, seed = 7, zone: Zone = WHOLE): Kernel
   });
 }
 
+/** Where the thread runs: its height in the field and how far it swells, as shares of the field. */
+export type Course = { y: number; swell: number };
+const MIDDLE: Course = { y: 0.52, swell: 0.17 };
+
 /** The thread of the key visual: it swells once, dips, and runs on to the desk. */
-export function threadPoint(t: number, w: number, h: number): [number, number] {
-  const y = 0.52 - 0.17 * Math.sin(t * Math.PI * 1.9 + 0.35) * (1 - t * 0.35);
+export function threadPoint(t: number, w: number, h: number, course: Course = MIDDLE): [number, number] {
+  const y = course.y - course.swell * Math.sin(t * Math.PI * 1.9 + 0.35) * (1 - t * 0.35);
   return [t * w, y * h];
 }
 
@@ -84,8 +88,8 @@ export function ringPoint(t: number, w: number, h: number, radius = 0.36): [numb
   return [w / 2 + Math.cos(angle) * r, h / 2 + Math.sin(angle) * r];
 }
 
-export const pointOn = (shape: Shape, t: number, w: number, h: number, radius?: number) =>
-  shape === "ring" ? ringPoint(t, w, h, radius) : threadPoint(t, w, h);
+export const pointOn = (shape: Shape, t: number, w: number, h: number, radius?: number, course?: Course) =>
+  shape === "ring" ? ringPoint(t, w, h, radius) : threadPoint(t, w, h, course);
 
 /** How far one kernel has come when the whole field is at `g`, eased at both ends. */
 export function arrived(g: number, lag: number): number {

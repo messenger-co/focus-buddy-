@@ -5,8 +5,9 @@ import { MemoryRouter } from "react-router-dom";
 import type { FocusPlan } from "../focus3/model";
 import type { FocusSession } from "../state";
 import { addUsage, emptyResearch, grantConsent, readResearch, writeResearch } from "../research/store";
-import GoldenFocus, { measure } from "./GoldenFocus";
+import GoldenFocus from "./GoldenFocus";
 import { FLOW_KEY, newFlow, readFlow } from "./flow";
+import { measure } from "./measure";
 
 const MIN = 60_000;
 let plans: FocusPlan[] = [];
@@ -59,7 +60,7 @@ function Harness({ now }: { now: number }) {
 }
 
 async function startSession() {
-  fireEvent.click(screen.getByRole("button", { name: "Chọn nhiệm vụ này" }));
+  fireEvent.click(screen.getByRole("button", { name: "Chọn bài này" }));
   // The task sheet carries the tally margin the student marks during the session.
   expect(screen.getByRole("heading", { name: "Lề đếm vạch" })).toBeTruthy();
   expect(screen.getByText("Muốn cầm điện thoại")).toBeTruthy();
@@ -83,10 +84,11 @@ describe("Golden 20-minute focus", () => {
   it("explains the suggestion and starts a 20-minute session after the Do Not Disturb checklist", async () => {
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
     expect(screen.getByRole("heading", { level: 1, name: "20 phút tập trung vàng" })).toBeTruthy();
-    expect(screen.getByText("Gợi ý theo quy tắc")).toBeTruthy();
-    expect(screen.getByText("Vì sao gợi ý nhiệm vụ này?")).toBeTruthy();
+    expect(screen.getByText("App gợi ý")).toBeTruthy();
+    expect(screen.getByText("Vì sao là bài này?")).toBeTruthy();
+    expect(screen.getByText(/theo quy tắc có sẵn, không dùng AI/)).toBeTruthy();
     // Without the online assistant, the rules still work and AI is clearly unavailable.
-    expect((screen.getByRole("button", { name: /Cá nhân hóa bằng AI/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Nhờ AI chọn bài" }) as HTMLButtonElement).disabled).toBe(true);
 
     await startSession();
     expect(plans).toEqual([
@@ -110,13 +112,15 @@ describe("Golden 20-minute focus", () => {
     });
     expect(screen.getByRole("heading", { name: /Bước 4/ })).toBeTruthy();
     // The felt time is asked before the measured minutes are shown.
-    expect(screen.queryByText(/7\/20/)).toBeNull();
+    expect(screen.queryByText("7 phút")).toBeNull();
     const reveal = screen.getByRole("button", { name: "Xem thời gian thật" }) as HTMLButtonElement;
     expect(reveal.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Số phút em cảm thấy"), { target: { value: "12" } });
     fireEvent.click(reveal);
-    expect(screen.getByText(/7\/20 \(dừng sớm\)/)).toBeTruthy();
+    expect(screen.getByText("7 phút")).toBeTruthy();
     expect(screen.getByText("12 phút")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Em thấy phiên dài hơn thật 5 phút" })).toBeTruthy();
+    expect(screen.getByText(/Dự định 20 phút, phiên dừng sớm/)).toBeTruthy();
     expect(screen.queryByLabelText("Số phút em cảm thấy")).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Một phần" }));
     fireEvent.click(screen.getByRole("button", { name: "Thêm một lần" }));
@@ -132,7 +136,7 @@ describe("Golden 20-minute focus", () => {
     fireEvent.click(screen.getByRole("button", { name: "4/5" }));
     fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
 
-    expect(screen.getByText("Phản hồi theo quy tắc")).toBeTruthy();
+    expect(screen.getByText("Phản hồi này viết theo quy tắc có sẵn, không dùng AI.")).toBeTruthy();
     const [record] = readResearch().golden;
     expect(record).toMatchObject({
       focusedMinutes: 7,
@@ -161,18 +165,17 @@ describe("Golden 20-minute focus", () => {
     writeResearch(grantConsent(emptyResearch()));
     localStorage.setItem(FLOW_KEY, JSON.stringify({ ...newFlow(), since: "2026-10-15" }));
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
-    expect(screen.getByText("Tuần thứ 7")).toBeTruthy();
-    expect(screen.getByText("Em tự làm, app chỉ ghi lại")).toBeTruthy();
+    expect(screen.getByText("Tuần thứ 7: em tự làm, app chỉ ghi lại.")).toBeTruthy();
     // No suggestion and no AI coach until the student asks for them.
     expect(screen.getByText("Tuần này em tự chọn bài.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Chọn nhiệm vụ này" })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Cá nhân hóa bằng AI/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chọn bài này" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Nhờ AI chọn bài" })).toBeNull();
     fireEvent.click(document.querySelector<HTMLButtonElement>(".gf-option-btn")!);
     expect(screen.getByText("Em tự chọn")).toBeTruthy();
-    expect(screen.queryByText("Vì sao gợi ý nhiệm vụ này?")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Chọn nhiệm vụ này" }));
+    expect(screen.queryByText(/hợp với em đến đâu/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Chọn bài này" }));
     // Buddy no longer reminds, so the Do Not Disturb guide waits folded.
-    expect(screen.getByText("Xem hướng dẫn bật Không làm phiền")).toBeTruthy();
+    expect(screen.getByText("Cách bật Không làm phiền").closest("details")!.open).toBe(false);
     expect(screen.getByText(/Tuần này em tự canh giờ/)).toBeTruthy();
     for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
     await act(async () => {
@@ -184,7 +187,7 @@ describe("Golden 20-minute focus", () => {
       fireEvent.click(screen.getByRole("button", { name: /Em đã xong/ }));
     });
     fireEvent.click(screen.getByRole("button", { name: "Bỏ qua câu này" }));
-    expect(screen.getByText("21/20")).toBeTruthy();
+    expect(screen.getByText("21 phút")).toBeTruthy();
     expect(screen.getByText(/Phiên này em tự canh giờ: số phút/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
     expect(readResearch().golden[0]).toMatchObject({
@@ -204,17 +207,17 @@ describe("Golden 20-minute focus", () => {
   it("lets the student switch a support back on, and back to the schedule", () => {
     localStorage.setItem(FLOW_KEY, JSON.stringify({ ...newFlow(), since: "2026-10-15" }));
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
-    const suggestion = screen.getByRole("switch", { name: "App gợi ý bài" }) as HTMLInputElement;
-    expect(suggestion.checked).toBe(false);
+    const suggestion = screen.getByRole("switch", { name: "App gợi ý bài" });
+    expect(suggestion.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(suggestion);
     expect(readFlow().supportOverrides).toEqual({ suggestion: true });
-    expect(screen.getByRole("button", { name: "Chọn nhiệm vụ này" })).toBeTruthy();
-    expect(screen.getByText("Gợi ý theo quy tắc")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Chọn bài này" })).toBeTruthy();
+    expect(screen.getByText("App gợi ý")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Về lại lịch của tuần này" }));
     expect(readFlow().supportOverrides).toEqual({});
     // Asking to see the suggestion once shows it for this session only.
     fireEvent.click(screen.getByRole("button", { name: "Xem gợi ý của app" }));
-    expect(screen.getByRole("button", { name: "Chọn nhiệm vụ này" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Chọn bài này" })).toBeTruthy();
     expect(readFlow().suggestionShown).toBe(true);
   });
 
@@ -251,29 +254,51 @@ describe("Golden 20-minute focus", () => {
     expect(localStorage.getItem(FLOW_KEY)).toContain('"stage":"feedback"');
   });
 
-  it("collapses rule scores by default, separates approved vs practice tasks, and opens the original poster", () => {
+  it("folds the rule scores, keeps approved and practice tasks apart, and opens the original poster", () => {
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
-    const whyDetails = screen.getByText("Vì sao gợi ý nhiệm vụ này?").closest("details") as HTMLDetailsElement;
+    const whyDetails = screen.getByText("Vì sao là bài này?").closest("details") as HTMLDetailsElement;
     expect(whyDetails.open).toBe(false);
 
-    // Intuitive grade buttons and separated source tabs
+    // Grade buttons, and a filter for who wrote the task
     fireEvent.click(screen.getByRole("button", { name: "Lớp 7" }));
     expect(screen.getByRole("button", { name: "Lớp 7" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("tab", { name: /Bài của đề tài/ })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Bài luyện thêm/ })).toBeTruthy();
+    const approved = "Bài của đề tài, nhóm nghiên cứu đã duyệt";
+    const practice = "Bài luyện thêm của ứng dụng, nhóm nghiên cứu chưa duyệt";
+    expect(screen.getByRole("heading", { name: approved })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: practice })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Bài của đề tài" }));
+    expect(screen.getByRole("heading", { name: approved })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: practice })).toBeNull();
 
-    // Original poster preserved uncropped in modal
+    // The original poster, whole
     fireEvent.click(screen.getByRole("button", { name: /Xem áp phích gốc/ }));
-    expect(screen.getByRole("dialog", { name: /Áp phích gốc/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Đóng áp phích" }));
+    expect(screen.getByRole("dialog", { name: /20 phút tập trung vàng/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng xem ảnh" }));
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    // Device-specific Do Not Disturb tabs in Step 2
-    fireEvent.click(screen.getByRole("button", { name: "Chọn nhiệm vụ này" }));
-    const iosTab = screen.getByRole("tab", { name: /iPhone \/ iPad/ });
-    fireEvent.click(iosTab);
-    expect(iosTab.getAttribute("aria-selected")).toBe("true");
+    // Do Not Disturb steps for the student's own device in step 2
+    fireEvent.click(screen.getByRole("button", { name: "Chọn bài này" }));
+    const ios = screen.getByRole("button", { name: /iPhone \/ iPad/ });
+    fireEvent.click(ios);
+    expect(ios.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByText(/Trung tâm điều khiển/)).toBeTruthy();
+  });
+
+  it("goes through the pile of tasks one sheet at a time", () => {
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    const title = () => document.getElementById("gf-pick-title")!.textContent;
+    const first = title();
+    fireEvent.click(screen.getByRole("button", { name: "Đổi bài khác" }));
+    expect(title()).not.toBe(first);
+    expect(screen.getByText("Em tự chọn")).toBeTruthy();
+    expect(readFlow().selectedBy).toBe("student");
+    // The suggested task again, picked from the list, counts as the suggestion.
+    const suggested = [...document.querySelectorAll<HTMLButtonElement>(".gf-option-btn")].find((b) =>
+      b.textContent!.includes(first!),
+    )!;
+    fireEvent.click(suggested);
+    expect(title()).toBe(first);
+    expect(readFlow().selectedBy).toBe("recommended");
   });
 
   it("connects approved 7-day journal entries to Step 1 context", () => {

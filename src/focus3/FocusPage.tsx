@@ -262,7 +262,7 @@ export default function FocusPage({
       data-no-reveal=""
       style={{ "--face": color } as CSSProperties}
     >
-      <header className="fc-head">
+      <header className="ui-top">
         <h1 className="ui-h1">{title}</h1>
         {!active && intro}
       </header>

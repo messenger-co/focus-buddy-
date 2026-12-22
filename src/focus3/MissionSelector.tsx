@@ -116,7 +116,7 @@ export default function MissionSelector({
         </button>
       </div>
 
-      <div className="ms-kinds" role="tablist" aria-label="Loại nhiệm vụ">
+      <div className="ui-pills ms-kinds" role="tablist" aria-label="Loại nhiệm vụ">
         {CHIPS.map((chip) => (
           <button
             key={chip.id}
@@ -155,7 +155,7 @@ export default function MissionSelector({
               }}
             />
           </label>
-          <div className="ms-subjects" role="group" aria-label="Mẫu theo môn">
+          <div className="ui-pills ms-subjects" role="group" aria-label="Mẫu theo môn">
             <span>Lấy mẫu theo môn</span>
             {CUSTOM_SUBJECTS.map((item) => (
               <button

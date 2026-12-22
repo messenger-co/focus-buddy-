@@ -559,7 +559,9 @@
   z-index: 1;
   pointer-events: none;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(230, 170, 60, 0.1), rgba(108, 99, 214, 0.05) 55%, transparent);
+  /* Lamp light: it brightens the night fields and leaves white paper white. */
+  background: radial-gradient(closest-side, rgba(255, 200, 96, 0.2), rgba(255, 190, 80, 0.07) 52%, transparent);
+  mix-blend-mode: screen;
   opacity: 0;
   transition: opacity 400ms var(--ease-out-quint);
   will-change: transform;

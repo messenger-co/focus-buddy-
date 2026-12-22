@@ -1,0 +1,1664 @@
+/*
+ * The guided 20 minutes: five stops on one thread (gs-thread), then each step on
+ * the same night desk (gs-desk). The task is a sheet of paper lying on it.
+ */
+html.gf-zen-open {
+  overflow: hidden;
+}
+.app .gs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(20px, 2.6vw, 32px);
+}
+.app .gs h2 {
+  scroll-margin-top: calc(var(--head, 72px) + 24px);
+}
+
+/* ---------- Where the student is ---------- */
+.app .gs-thread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .gs-thread::before,
+.app .gs-thread::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 10%;
+  right: 10%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--field-2);
+}
+.app .gs-thread::after {
+  background: var(--gold);
+  transform-origin: left center;
+  transform: scaleX(var(--done));
+  transition: transform 0.9s var(--ease);
+}
+.app .gs-thread li {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 9px;
+  text-align: center;
+}
+.app .gs-thread i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 4px solid var(--field-2);
+  border-radius: 50%;
+  background: var(--ground);
+  color: var(--ink-3);
+  font-size: calc(15px * var(--fs));
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    background-color 0.4s 0.3s var(--ease),
+    border-color 0.4s 0.3s var(--ease);
+}
+.app .gs-thread [data-state="done"] i {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .gs-thread [data-state="now"] i {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.app .gs-thread strong {
+  display: block;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 540;
+  line-height: 1.3;
+}
+.app .gs-thread [data-state="now"] strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.app .gs-thread small {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+
+/* ---------- The desk ---------- */
+.app .gs-desk {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  padding: clamp(28px, 4.4vw, 56px);
+  overflow: hidden;
+  border-radius: 34px;
+  scroll-margin-top: calc(var(--head, 72px) + 16px);
+}
+.app .gs-desk > .ui-gather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+:where(.app .gs-desk > *) {
+  position: relative;
+  z-index: 1;
+}
+.app .gs-intro {
+  display: grid;
+  gap: 10px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+}
+
+/* ---------- 1. A task ---------- */
+.app .gs-step {
+  display: grid;
+  grid-template: "intro desk" 1fr "ask desk" 1fr / minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: 28px clamp(32px, 5vw, 64px);
+  scroll-margin-top: calc(var(--head, 72px) + 16px);
+}
+.app .gs-step .gs-intro {
+  grid-area: intro;
+  align-self: end;
+  margin: 0;
+}
+.app .gs-step .gs-desk {
+  grid-area: desk;
+}
+.app .gs-ask {
+  grid-area: ask;
+  display: grid;
+  align-content: start;
+  gap: 26px;
+}
+.app .gs-q {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.app .gs-q .ui-seg-item {
+  white-space: nowrap;
+}
+.app .gs-q .ui-seg-item svg {
+  flex: none;
+}
+.app .ts {
+  position: relative;
+  width: min(100%, 440px);
+  margin-block: 6px;
+}
+/* The rest of the pile, under the sheet that is up. */
+.app .ts::before,
+.app .ts::after {
+  content: "";
+  position: absolute;
+  inset: 6px 2px -4px;
+  border-radius: 24px;
+  background: #b9c6e2;
+  rotate: -2.6deg;
+}
+.app .ts::after {
+  background: #d5def0;
+  rotate: 2deg;
+}
+.app .ts-sheet {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 16px;
+  padding: 24px 26px 14px;
+  border-radius: 24px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  animation: ts-in 0.5s 0.06s var(--ease) backwards;
+}
+.app .ts-sheet:active {
+  cursor: grabbing;
+}
+@keyframes ts-in {
+  from {
+    translate: 0 12px;
+    rotate: 2deg;
+    scale: 0.965;
+  }
+}
+.app .ts-gone {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  align-content: start;
+  pointer-events: none;
+  animation: ts-out 0.6s var(--ease) both;
+}
+@keyframes ts-out {
+  from {
+    translate: var(--from) 0;
+  }
+  to {
+    translate: calc(var(--from) + var(--way) * 74%) -5%;
+    rotate: calc(var(--way) * 11deg);
+    opacity: 0;
+  }
+}
+.app .ts-front {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.app .ts-front .gf-task-art,
+.app .ts-front .gf-task-art svg {
+  display: block;
+  width: 78px;
+  height: 78px;
+}
+.app .ts-kind {
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 540;
+}
+.app .ts-text {
+  display: grid;
+  gap: 7px;
+}
+.app .ts-text p {
+  margin: 0;
+}
+.app .ts-from {
+  color: #7d5200;
+  font-size: calc(15px * var(--fs));
+  font-weight: 600;
+}
+.app .ts-text .ui-h3 {
+  font-size: calc(clamp(21px, 18px + 0.8vw, 27px) * var(--fs));
+  letter-spacing: -0.022em;
+}
+.app .ts-need {
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.5;
+}
+.app .ts-need strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.app .ts-level {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .ts-level span {
+  display: flex;
+  gap: 4px;
+}
+.app .ts-level i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--field-2);
+}
+.app .ts-level i[data-on] {
+  background: var(--gold);
+}
+.app .gs-take .ui-btn {
+  flex: 1 1 auto;
+}
+.app .gs-source {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+.app .gs-ai-says {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #e6ecff;
+  color: #0d1b3f;
+  font-size: calc(15px * var(--fs));
+  line-height: 1.5;
+}
+.app .gs-ai-says p {
+  margin: 0;
+}
+.app .gs-ai-says small {
+  color: #415071;
+  font-size: calc(14px * var(--fs));
+}
+.app .gs-own {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 440px;
+  padding-block: 24px;
+  text-align: center;
+}
+.app .gs-own .ui-actions {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* A small explanation that opens under its question. */
+.app .gs-why > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(15px * var(--fs));
+  font-weight: 540;
+  cursor: pointer;
+}
+.app .gs-why > summary::-webkit-details-marker {
+  display: none;
+}
+.app .gs-why > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition:
+    rotate 0.3s var(--ease),
+    margin 0.3s var(--ease);
+}
+.app .gs-why[open] > summary::after {
+  margin-top: 4px;
+  rotate: 225deg;
+}
+.app .gs-why > summary:hover {
+  color: var(--ink);
+}
+.app .gs-why::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size 0.38s var(--ease),
+    opacity 0.28s var(--ease),
+    content-visibility 0.38s allow-discrete;
+}
+.app .gs-why[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+.app .gs-why :is(p, ul, ol) {
+  margin: 0 0 12px;
+  max-width: 66ch;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.55;
+}
+.app .gs-why ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.app .gs-why li {
+  position: relative;
+}
+.app .gs-why ul li:has(b) {
+  padding-left: 40px;
+}
+.app .gs-why li b {
+  position: absolute;
+  left: 0;
+  color: var(--ok-paper, #08694e);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.app .gs-why li b[data-minus] {
+  color: #a93119;
+}
+.app .gs-why ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.app .gs-why li::marker {
+  color: var(--ink-3);
+}
+
+.app .gs-more {
+  margin-top: clamp(8px, 2vw, 24px);
+  scroll-margin-top: calc(var(--head, 72px) + 16px);
+}
+.app :is(.gs-ai, .gs-list) {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.app .gs-ai {
+  max-width: 660px;
+}
+.app .gs-ai .ui-field {
+  width: 100%;
+}
+.app .gs-list section {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+.app .gs-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .gf-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  min-height: 72px;
+  padding: 12px 16px 12px 12px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .gf-option-btn:hover {
+  background: var(--field-2);
+}
+.app .gf-option-btn:active {
+  scale: 0.98;
+}
+.app .gf-option-btn[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .gf-option-btn .gf-task-art,
+.app .gf-print .gf-task-art {
+  flex: none;
+  display: block;
+}
+.app .gf-option-btn strong {
+  display: block;
+  font-size: calc(16px * var(--fs));
+  font-weight: 580;
+  line-height: 1.3;
+}
+.app .gf-option-btn small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+.app .gf-option-btn[aria-pressed="true"] small {
+  color: #5c4408;
+}
+
+/* What the app still helps with, week by week. */
+.app .sp {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 720px;
+}
+.app .sp ul {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .sp-weeks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+.app .sp-weeks span {
+  display: flex;
+  gap: 4px;
+}
+.app .sp-weeks i {
+  position: relative;
+  width: 26px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--field-2);
+}
+.app .sp-weeks i[data-on] {
+  background: var(--gold);
+}
+.app .sp-weeks i[data-now] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Paper beside screen, today. */
+.app .pb {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+}
+.app .pb dl,
+.app .ev-times dl {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+.app :is(.pb, .ev-times) dl > div {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.app :is(.pb, .ev-times) dl > div::before,
+.app :is(.pb, .ev-times) dl > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--field-2);
+}
+.app :is(.pb, .ev-times) dl > div::after {
+  right: auto;
+  width: max(calc(var(--w) * 100%), 14px);
+  background: var(--ink-3);
+}
+.app .pb [data-kind="paper"]::after,
+.app .ev-times [data-real]::after {
+  background: var(--gold);
+}
+.app .ui-fold[open] .pb dl > div::after,
+.app .ev-times dl > div::after {
+  animation: bar-out 0.9s 0.12s var(--ease) backwards;
+}
+@keyframes bar-out {
+  from {
+    width: 14px;
+  }
+}
+.app :is(.pb, .ev-times) dt {
+  color: var(--ink-2);
+}
+.app :is(.pb, .ev-times) dd {
+  margin: 0;
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.app .pb dd strong {
+  font-size: calc(24px * var(--fs));
+  font-weight: 620;
+}
+
+/* ---------- The ring ---------- */
+.app .sr {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: var(--ring, 210px);
+  aspect-ratio: 1;
+}
+.app .sr-kernels {
+  position: absolute;
+  inset: -38%;
+  z-index: 1;
+  width: 176%;
+  height: 176%;
+  pointer-events: none;
+}
+.app .sr > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app :is(.sr-track, .sr-fill) {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.app .sr-track {
+  stroke: var(--night-3);
+  stroke-dasharray: var(--arc) 400;
+}
+.app .sr-fill {
+  stroke: var(--gold);
+  stroke-dasharray: var(--on) 400;
+  transition: stroke-dasharray 0.7s var(--ease);
+}
+/* A round cap would leave a dot where nothing is filled yet. */
+.app .sr g[style*="--on: 0"] .sr-fill {
+  stroke: transparent;
+}
+.app .sr[data-state="over"] .sr-fill {
+  animation: sr-fill 1.4s 0.2s var(--ease) backwards;
+}
+@keyframes sr-fill {
+  from {
+    stroke-dasharray: 0 400;
+  }
+}
+.app .sr[data-state="running"] > svg {
+  animation: sr-calm 8s ease-in-out infinite;
+  will-change: opacity;
+}
+@keyframes sr-calm {
+  50% {
+    opacity: 0.6;
+  }
+}
+.app .sr[data-state="paused"] > svg {
+  opacity: 0.42;
+}
+.app .sr-face {
+  position: relative;
+  z-index: 2;
+  max-width: 64%;
+  text-align: center;
+}
+.app .sr-face strong {
+  display: block;
+  color: var(--ink);
+  font-size: calc(22px * var(--fs));
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.app .sr-face small {
+  display: block;
+  text-wrap: balance;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.35;
+}
+
+/* ---------- 2. Phone away ---------- */
+.app .gs-prepare,
+.app .gs-evaluate,
+.app .gs-feedback {
+  scroll-margin-top: calc(var(--head, 72px) + 16px);
+}
+.app .gs-prepare .gs-desk {
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: start;
+  justify-items: stretch;
+  gap: clamp(28px, 4vw, 52px);
+  overflow: clip;
+}
+.app .gs-paper {
+  z-index: 2;
+  display: grid;
+  gap: 18px;
+}
+.app .gf-print {
+  display: grid;
+  gap: 16px;
+  padding: clamp(20px, 2.6vw, 32px);
+  border-radius: 24px;
+  line-height: 1.55;
+  animation: ts-in 0.6s var(--ease) backwards;
+}
+.app .gf-print header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.app .gf-print .gf-task-art svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+}
+.app .gf-print p {
+  margin: 0;
+}
+.app .gf-print strong {
+  font-weight: 600;
+}
+.app .gf-print ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.app .gf-print li {
+  position: relative;
+  min-height: 30px;
+  padding: 2px 0 0 44px;
+  counter-increment: step;
+}
+.app .gf-print li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff2cf;
+  color: #7d5200;
+  font-size: calc(15px * var(--fs));
+  font-weight: 620;
+}
+.app .gf-tally {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--hair);
+}
+.app .gf-tally p {
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .gf-tally dl {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0;
+}
+.app .gf-tally dl > div {
+  display: grid;
+  grid-template-columns: 12.5em minmax(0, 1fr);
+  align-items: end;
+  gap: 12px;
+}
+.app .gf-tally dt {
+  font-size: calc(15px * var(--fs));
+  font-weight: 560;
+}
+.app .gf-tally dd {
+  min-height: 26px;
+  margin: 0;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.app .gs-ready {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+}
+.app .gs-ready .sr {
+  --ring: 172px;
+  margin-block: 4px 10px;
+}
+/* The kernels drift behind the list, never over it. */
+.app .gs-ready > :not(.sr) {
+  position: relative;
+  z-index: 1;
+}
+.app .gs-ready .sr-face strong {
+  font-size: calc(20px * var(--fs));
+}
+.app .gs-checks {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app .gs-checks > div {
+  border-radius: 20px;
+  background: var(--night-2);
+  transition: background-color 0.3s var(--ease);
+}
+.app .gs-checks > div[data-on] {
+  background: color-mix(in srgb, var(--gold) 15%, var(--night));
+}
+.app .gs-checks label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+.app .gs-checks input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.app .gs-checks > div:has(input:focus-visible) {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.app .gs-checks label > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid #7387b3;
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color 0.22s var(--ease),
+    border-color 0.22s var(--ease),
+    scale 0.35s var(--ease);
+}
+.app .gs-checks svg path {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+.app .gs-checks [data-on] label > i {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .gs-checks [data-on] svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s 0.06s var(--ease);
+}
+.app .gs-checks label:active > i {
+  scale: 0.86;
+}
+.app .gs-checks strong {
+  display: block;
+  font-size: calc(16.5px * var(--fs));
+  font-weight: 580;
+  line-height: 1.3;
+}
+.app .gs-checks small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.4;
+}
+.app .gs-quiet {
+  padding: 0 16px;
+}
+.app .gs-quiet > summary {
+  color: var(--ink);
+}
+.app .gs-quiet .ui-seg {
+  margin: 4px 0 14px;
+}
+.app .gs-quiet .ui-seg-item {
+  padding: 8px 13px;
+  font-size: calc(14.5px * var(--fs));
+}
+.app .gs-quiet ol {
+  animation: gs-swap 0.4s var(--ease) backwards;
+}
+@keyframes gs-swap {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}
+.app .gs-start {
+  width: 100%;
+}
+.app .gs-start:not(:disabled) {
+  animation: gs-open 0.6s var(--ease);
+}
+@keyframes gs-open {
+  40% {
+    scale: 1.035;
+  }
+}
+
+/* The family room, on the student's side. */
+.app .gf-family {
+  width: 100%;
+  border-radius: 20px;
+  background: var(--night-2);
+}
+.app .gf-family > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 18px;
+  list-style: none;
+  font-size: calc(16px * var(--fs));
+  font-weight: 560;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.app .gf-family > summary::-webkit-details-marker {
+  display: none;
+}
+.app .gf-family > summary > svg {
+  flex: none;
+  width: 32px;
+  color: #ffb4a2;
+}
+.app .gf-family > summary small {
+  display: block;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 400;
+}
+.app .gf-family > :not(summary) {
+  margin: 0 18px 14px;
+}
+.app .gf-family > p {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.55;
+}
+.app .gf-family-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.app .gf-family-code {
+  display: inline-flex;
+  gap: 7px;
+}
+.app .gf-family-code span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: calc(28px * var(--fs));
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  animation: ts-in 0.4s var(--ease) backwards;
+}
+.app .gf-family-code span:nth-child(2) {
+  animation-delay: 60ms;
+}
+.app .gf-family-code span:nth-child(3) {
+  animation-delay: 120ms;
+}
+.app .gf-family-code span:nth-child(4) {
+  animation-delay: 180ms;
+}
+.app .gf-family p.gf-family-status {
+  color: var(--ink);
+  font-weight: 560;
+}
+.app .gf-family-url {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.app .gf-family-result {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--family-wash);
+  color: var(--ink);
+}
+.app .gf-family-result h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.app .gf-family-result p {
+  margin: 0;
+}
+.app .gf-family-result .ui-small {
+  color: var(--ink-2);
+}
+
+/* ---------- 3. Twenty minutes ---------- */
+.app .gf-zen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: safe center;
+  padding: clamp(24px, 5vw, 56px) var(--gut);
+  overflow: auto;
+  color-scheme: dark;
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.6;
+  animation: zen-in 0.7s var(--ease);
+}
+@keyframes zen-in {
+  from {
+    opacity: 0;
+  }
+}
+.app .gf-zen-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 24px;
+  width: min(580px, 100%);
+  text-align: center;
+}
+.app .gf-zen .sr {
+  --ring: clamp(220px, min(34vh, 62vw), 320px);
+  margin-bottom: 12px;
+}
+.app .gf-zen .sr-face strong {
+  font-size: calc(30px * var(--fs));
+}
+.app .gf-zen-inner > :not(.sr) {
+  position: relative;
+  z-index: 1;
+}
+.app .gf-zen-text {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.app .gf-zen h1 {
+  font-size: calc(clamp(24px, 19px + 1.4vw, 34px) * var(--fs));
+}
+.app .gf-zen h1:focus {
+  outline: none;
+}
+.app .gf-zen .ui-p {
+  text-wrap: balance;
+}
+.app .gf-zen p.gf-zen-family {
+  color: #ffb4a2;
+}
+.app .gf-zen .ui-actions {
+  justify-content: center;
+}
+.app .gs-confirm {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background: var(--night-2);
+}
+.app .gs-confirm p {
+  max-width: 38ch;
+  margin: 0;
+}
+.app .gf-zen-steps {
+  width: 100%;
+}
+.app .gf-zen-steps ol {
+  text-align: left;
+}
+
+/* ---------- 4. How it went ---------- */
+.app .ev-felt {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 620px;
+  margin: 0;
+  text-align: center;
+}
+.app .ev-felt p {
+  margin: 0;
+}
+.app .ev-felt .ui-h2 {
+  font-size: calc(clamp(22px, 17px + 1.5vw, 32px) * var(--fs));
+}
+.app .ev-felt label {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-block: 4px 10px;
+  color: var(--ink-2);
+  font-size: calc(20px * var(--fs));
+}
+.app .gs-evaluate .gs-desk {
+  padding-top: clamp(96px, 9vw, 120px);
+}
+.app .gs-evaluate .ev-felt input[type="number"] {
+  width: 3.2ch;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 4px solid var(--gold);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-family: var(--f);
+  font-size: calc(72px * var(--fs));
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-align: center;
+  appearance: textfield;
+}
+.app :is(.ev-felt, .ev-count) input::-webkit-inner-spin-button {
+  display: none;
+}
+.app .ev-felt input::placeholder {
+  color: #7387b3;
+  opacity: 1;
+}
+.app .ev-felt .ui-actions {
+  justify-content: center;
+}
+.app .ev-times {
+  display: grid;
+  gap: 24px;
+  width: min(100%, 660px);
+}
+.app .ev-times .ui-h2 {
+  text-align: center;
+}
+.app .ev-times .ui-p {
+  text-align: center;
+  justify-self: center;
+}
+.app .ev-form {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.38fr);
+  gap: 28px clamp(32px, 5vw, 72px);
+  margin-top: clamp(28px, 4vw, 52px);
+}
+.app .ev-aside {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.app .ev-form form {
+  display: grid;
+  gap: 38px;
+  margin: 0;
+}
+.app .ev-form fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app .ev-form legend,
+.app .ev-count strong {
+  padding: 0;
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.4;
+}
+.app .ev-form legend {
+  margin-bottom: 14px;
+}
+.app .ev-done > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.app .ev-done label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--field);
+  font-weight: 540;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease);
+}
+.app .ev-done label:hover {
+  background: var(--field-2);
+}
+.app .ev-done label[data-on] {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .ev-done input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.app .ev-done label:has(input:focus-visible) {
+  outline: 3px solid var(--trace);
+  outline-offset: 3px;
+}
+.app .ev-done svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  rotate: -90deg;
+}
+.app .ev-done circle:first-child {
+  stroke-width: 2.5;
+}
+.app .ev-done circle:last-child {
+  stroke-width: 12.5;
+}
+.app .ev-count {
+  display: grid;
+  gap: 14px;
+}
+.app .ev-count p {
+  margin: 0;
+}
+.app .ev-count small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .ev-count > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.app .ev-count button {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .ev-count button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--field-2) 76%, var(--ink) 14%);
+}
+.app .ev-count button:active:not(:disabled) {
+  scale: 0.92;
+}
+.app .ev-count button:disabled {
+  background: var(--field);
+  color: var(--ink-3);
+  cursor: default;
+}
+.app .gs-evaluate .ev-count input[type="number"] {
+  width: 72px;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(30px * var(--fs));
+  font-weight: 620;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.app .ev-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  flex: 1 1 140px;
+  padding-left: 10px;
+}
+.app .ev-tally svg {
+  width: 42px;
+  height: 32px;
+  fill: none;
+  stroke: var(--golden-text);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.app .ev-tally path {
+  stroke-dasharray: 1;
+  animation: ev-stroke 0.26s var(--ease) backwards;
+}
+@keyframes ev-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.app .ev-rate > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.app .ev-rate button {
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--field-2);
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(20px * var(--fs));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.3s calc(var(--n) * 35ms) var(--ease),
+    color 0.3s calc(var(--n) * 35ms) var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .ev-rate button[data-on] {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .ev-rate button:active {
+  scale: 0.94;
+}
+.app .ev-rate p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .ev-rate p span:last-child {
+  text-align: right;
+}
+
+/* ---------- 5. Feedback ---------- */
+.app .gs-feedback .gs-desk {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 32px clamp(48px, 9vw, 120px);
+  padding: clamp(40px, 6vw, 76px) clamp(28px, 7vw, 96px);
+}
+.app .gs-feedback .sr {
+  --ring: clamp(190px, 20vw, 230px);
+}
+.app .gs-feedback .sr-face strong {
+  font-size: calc(54px * var(--fs));
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.app .ft-lead {
+  display: grid;
+  gap: 14px;
+}
+.app .ft-lead .ui-actions {
+  margin-block: 8px 2px;
+}
+.app .ft-lines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(32px, 5vw, 72px);
+  margin-block: clamp(32px, 4.6vw, 60px);
+}
+.app .ft-lines > .ui-small {
+  grid-column: 1 / -1;
+}
+.app .ft-lines ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ft-lines li {
+  padding: 16px 0;
+  border-top: 1px solid var(--hair);
+  font-size: calc(16.5px * var(--fs));
+  line-height: 1.5;
+  animation: gs-swap 0.5s calc(0.25s + var(--n, 0) * 90ms) var(--ease) backwards;
+}
+.app .ft-lines small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+.app .ft-ai {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 720px;
+}
+.app .ft-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 28px clamp(32px, 5vw, 64px);
+}
+.app .ft-numbers dl {
+  margin: 12px 0 0;
+}
+.app .ft-numbers dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 0;
+  border-top: 1px solid var(--hair);
+}
+.app .ft-numbers dt {
+  color: var(--ink-2);
+}
+.app .ft-numbers dd {
+  margin: 0;
+  font-weight: 560;
+  text-align: right;
+}
+.app .ft-recent {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 14px;
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ft-recent li {
+  display: grid;
+  gap: 8px;
+}
+.app .ft-recent b {
+  font-size: calc(15px * var(--fs));
+  font-weight: 580;
+}
+.app .ft-recent i {
+  display: flex;
+  align-items: end;
+  height: 110px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--field-2);
+}
+.app .ft-recent i::after {
+  content: "";
+  width: 100%;
+  height: calc(var(--h) * 100%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--gold) 60%, var(--field-2));
+  transform-origin: bottom;
+}
+.app .ft-recent li:last-child i::after {
+  background: var(--gold);
+}
+.app .ui-fold[open] .ft-recent i::after {
+  animation: ft-grow 0.7s calc(0.1s + var(--n) * 60ms) var(--ease) backwards;
+}
+@keyframes ft-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.app .ft-recent small {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.4;
+}
+
+/* ---------- Notices ---------- */
+.app .gs-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--golden-wash);
+  color: var(--golden-text);
+  line-height: 1.5;
+}
+.app .gs-note p {
+  margin: 0;
+}
+.app [data-ground="night"] .gs-note {
+  background: color-mix(in srgb, var(--gold) 15%, var(--night));
+  color: var(--ink);
+}
+.app .gs-alert {
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bad) 11%, var(--ground));
+  color: var(--bad);
+  line-height: 1.5;
+}
+.app .gs-poster {
+  margin: 0;
+}
+.app .gs-poster .ui-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+}
+
+@media (min-width: 900px) {
+  .app .gs-step .gs-desk {
+    min-height: 520px;
+  }
+  .app .gs-ready {
+    position: sticky;
+    top: calc(var(--head, 72px) + 20px);
+  }
+  .app .gs-evaluate .gs-desk {
+    min-height: 400px;
+  }
+  .app .ev-aside {
+    position: sticky;
+    top: calc(var(--head, 72px) + 28px);
+    align-self: start;
+  }
+}
+@media (max-width: 899px) {
+  .app :is(.ev-form, .ft-lines),
+  .app :is(.gs-prepare, .gs-feedback) .gs-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .gs-step {
+    grid-template: "intro" "desk" "ask" / minmax(0, 1fr);
+    gap: 20px;
+  }
+  .app .gs-desk {
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    padding: 26px 18px;
+  }
+  .app .gs-evaluate .gs-desk {
+    padding: 100px 18px 28px;
+  }
+  .app .gs-feedback .gs-desk {
+    padding: 44px 22px 30px;
+  }
+  .app .gs-feedback .ft-lead {
+    margin-top: 14px;
+  }
+  .app .gs-ready .sr {
+    margin-top: 54px;
+  }
+  .app .gs-thread {
+    max-width: 380px;
+  }
+  .app .gs-thread li > span:not(.ui-sr) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .app .gs-thread i {
+    width: 34px;
+    height: 34px;
+  }
+  .app .gs-thread::before,
+  .app .gs-thread::after {
+    top: 15px;
+  }
+  .app .gs-ask {
+    gap: 18px;
+  }
+  .app .gs-q .ui-seg {
+    display: flex;
+    width: 100%;
+  }
+  .app .gs-q .ui-seg-item {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+  }
+  .app .ts-sheet {
+    padding: 20px 20px 10px;
+  }
+  .app .gs-take .ui-btn {
+    width: 100%;
+  }
+  .app .ev-done > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .ev-done label {
+    min-height: 60px;
+  }
+  .app .gf-tally dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* Only the task sheet goes on paper: everything that neither holds it nor belongs to it is left out. */
+@media print {
+  body:has(.gf-print) :not(:has(.gf-print), .gf-print, .gf-print *) {
+    display: none !important;
+  }
+  body:has(.gf-print) :has(.gf-print) {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .app .gf-print {
+    padding: 0;
+    color: #000;
+    background: none;
+    animation: none;
+  }
+  .app .gf-print .gf-tally-copy {
+    display: none;
+  }
+  .app .gf-tally p {
+    color: #000;
+  }
+  .app .gf-tally dd {
+    min-height: 40px;
+    border-bottom-color: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app :is(.gs, .gf-zen) :is(*, *::before, *::after),
+  .app .gf-zen {
+    animation: none !important;
+  }
+  .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) :is(*, *::before, *::after),
+  .app .gs-thread::after,
+  .app .gs-why::details-content {
+    transition: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs, .gf-zen) :is(*, *::before, *::after),
+html:is([data-motion="off"], [data-motion="minimal"]) .app .gf-zen {
+  animation: none !important;
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) :is(*, *::before, *::after),
+html:is([data-motion="off"], [data-motion="minimal"]) .app .gs-thread::after,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .gs-why::details-content {
+  transition: none !important;
+}

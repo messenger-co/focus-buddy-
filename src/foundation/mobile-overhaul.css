@@ -195,10 +195,7 @@ body {
   .app .icon-button,
   .app .rec-filter-btn,
   .app .rec-action-btn,
-  .app .site-top-banner-link,
-  .app .gf-btn,
-  .app .gf-chip,
-  .app .gf-pill {
+  .app .site-top-banner-link {
     min-height: 44px;
   }
 
@@ -263,41 +260,6 @@ body {
   .buddy-layout,
   .studio-grid {
     grid-template-columns: 1fr !important;
-  }
-
-  /* Golden Focus mobile ergonomics */
-  .gf-hero,
-  .gf-home {
-    padding: 16px;
-    border-radius: 16px;
-  }
-
-  .gf-steps {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .gf-steps::-webkit-scrollbar {
-    display: none;
-  }
-
-  .gf-step {
-    flex-shrink: 0;
-  }
-
-  .gf-actions,
-  .gf-btn-row {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .gf-actions > *,
-  .gf-btn-row > * {
-    width: 100%;
-    justify-content: center;
   }
 
   /* Modals (Settings & Main 120B AI Chat): full-viewport comfortable bottom-sheet feel */
@@ -495,12 +457,6 @@ body {
   }
   .dc-category-toggle {
     min-height: 40px;
-  }
-  .gf-subject-chips {
-    gap: 7px;
-  }
-  .gf-subject-chips button {
-    min-height: 36px;
   }
 }
 

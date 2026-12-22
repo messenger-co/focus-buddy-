@@ -1,7 +1,9 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
+import { BookOpen } from "lucide-react";
 import { readAppTime } from "../foundation/appTime";
 import { elapsedMs, MINUTE } from "../focus3/model";
 import { vietnamDay, type FocusSession } from "../state";
+import { Fold } from "../ui/Fold";
 import { isPaperTask } from "./prefix";
 import { SELF_TIMED_CAP_MINUTES } from "./supports";
 
@@ -55,35 +57,43 @@ export function useScreenTime(now: number): Record<string, number> {
   return useMemo(() => readAppTime(), [slot]);
 }
 
-/** "Tỉ lệ giấy / màn hình": two numbers, measured on this device only. */
+/** Minutes on paper beside minutes on screen, as two bars: measured on this device only. */
 export default function PaperScreen({ sessions, now }: { sessions: readonly FocusSession[]; now: number }) {
-  const totals = paperScreenMinutes(sessions, now, useScreenTime(now));
+  const { today, week } = paperScreenMinutes(sessions, now, useScreenTime(now));
+  const most = Math.max(today.paper, today.screen, 1);
+  const rows = [
+    { id: "paper", name: "Trên giấy", minutes: today.paper },
+    { id: "screen", name: "Trên màn hình Focus Buddy", minutes: today.screen },
+  ];
   return (
-    <section className="gf-paper-screen" aria-labelledby="gf-paper-screen-title">
-      <h3 id="gf-paper-screen-title">Giấy và màn hình hôm nay</h3>
-      <dl>
-        <div>
-          <dt>Trên giấy</dt>
-          <dd>
-            <strong>{totals.today.paper}</strong> phút
-          </dd>
-        </div>
-        <div>
-          <dt>Trên màn hình Focus Buddy</dt>
-          <dd>
-            <strong>{totals.today.screen}</strong> phút
-          </dd>
-        </div>
-      </dl>
-      <p className="muted">
-        7 ngày qua: {totals.week.paper} phút trên giấy, {totals.week.screen} phút trên màn hình.
-      </p>
-      <details className="gf-privacy">
-        <summary>Đo thế nào?</summary>
-        <p>
-          {PAPER_SCREEN_METHOD}
+    <Fold
+      icon={
+        <span className="ui-row-icon" aria-hidden="true">
+          <BookOpen size={23} />
+        </span>
+      }
+      title="Giấy và màn hình hôm nay"
+      note={`${today.paper} phút trên giấy, ${today.screen} phút trên màn hình.`}
+    >
+      <div className="pb">
+        <dl>
+          {rows.map((r) => (
+            <div key={r.id} data-kind={r.id} style={{ "--w": r.minutes / most } as CSSProperties}>
+              <dt>{r.name}</dt>
+              <dd>
+                <strong>{r.minutes}</strong> phút
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="ui-p">
+          7 ngày qua: {week.paper} phút trên giấy, {week.screen} phút trên màn hình.
         </p>
-      </details>
-    </section>
+        <details className="gs-why">
+          <summary>Đo thế nào?</summary>
+          <p>{PAPER_SCREEN_METHOD}</p>
+        </details>
+      </div>
+    </Fold>
   );
 }

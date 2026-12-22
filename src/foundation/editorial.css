@@ -502,11 +502,11 @@ body {
   box-shadow: none;
 }
 /* Photo banners keep their image but lose the rounded "card" look. */
-.app :is(.gf-hero-banner, .music-hero) {
+.app .music-hero {
   border-radius: var(--radius-lg);
   box-shadow: none;
 }
-.app :is(.gf-hero-banner, .music-hero) h1 {
+.app .music-hero h1 {
   color: #f7f8fc;
 }
 
@@ -533,7 +533,7 @@ body {
 }
 
 /* Pills and chips: squarer and quieter. */
-.app :is(.chip, .pill, .tag, .badge, .gf-tag, .golden-tag) {
+.app :is(.chip, .pill, .tag, .badge, .golden-tag) {
   border-radius: var(--radius-sm);
   box-shadow: none;
 }
@@ -781,18 +781,6 @@ body {
   font-weight: 650;
 }
 
-/* On the navy photo banners the main action is lamp gold, as on the home hero. */
-.app .gf-hero-banner .gf-hero-cta {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: #1a1405;
-}
-.app .gf-hero-banner .gf-hero-cta:hover {
-  border-color: #efbd5e;
-  background: #efbd5e;
-  color: #1a1405;
-}
-
 /* ---------- The notebook page ----------
    The one decorative device in the system. Surfaces where a student writes
    or reads a paper task are drawn as a page of a Vietnamese school notebook
@@ -825,41 +813,6 @@ body {
     );
   background-position: 0 0, 0 8px;
   background-attachment: local;
-}
-
-/* The recommended paper task: the task icon sits in the margin, the task
-   itself to the right of the red rule. */
-.app .gf-pick {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--study-line);
-  border-radius: var(--radius-lg);
-  background-color: var(--study-card);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0 calc(var(--notebook-step) - 1px),
-    var(--notebook-rule) calc(var(--notebook-step) - 1px) var(--notebook-step)
-  );
-  box-shadow: 0 14px 28px -22px rgba(20, 28, 51, 0.45);
-}
-.app .gf-pick-body {
-  position: relative;
-}
-.app .gf-pick-body::before {
-  content: "";
-  position: absolute;
-  top: -24px;
-  bottom: -24px;
-  left: -10px;
-  width: 1px;
-  background: var(--notebook-margin);
-}
-/* On a phone the icon stacks above the task, so there is no margin column
-   for the red rule; the ruled lines alone carry the page. */
-@media (max-width: 700px) {
-  .app .gf-pick-body::before {
-    display: none;
-  }
 }
 
 /* ---------- Phones ---------- */

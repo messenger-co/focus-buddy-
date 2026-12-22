@@ -208,8 +208,8 @@ describe("selection demo", () => {
 
     // Profile C has two good sessions: the level is raised (capped at 3).
     fireEvent.click(screen.getByRole("button", { name: "Hồ sơ mô phỏng C" }));
-    expect(screen.getByText(/Năng lượng em chọn: Cao → độ khó 3\/3/)).toBeTruthy();
+    expect(screen.getByText(/Năng lượng cao: hợp với bài độ khó 3 trên 3/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Năng lượng"), { target: { value: "medium" } });
-    expect(screen.getByText(/Hai phiên gần nhất hoàn thành tốt → tăng lên 3\/3/)).toBeTruthy();
+    expect(screen.getByText(/Hai phiên gần nhất làm tốt, nên tăng lên độ khó 3 trên 3/)).toBeTruthy();
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motionAllowed } from "../../foundation/motion";
-import { arrived, makeKernels, pointOn, seeded, SPRITES, type Shape, type Zone } from "./kernels";
+import { arrived, makeKernels, pointOn, seeded, SPRITES, type Course, type Shape, type Zone } from "./kernels";
 
 /** One popped kernel, drawn once per variant and then stamped: soft lobes, no outlines. */
 function drawSprite(variant: number, size: number): HTMLCanvasElement | null {
@@ -67,6 +67,7 @@ export default function GatherCanvas({
   zone,
   narrow,
   radius,
+  course,
   alive = false,
   rest = false,
   color = "#ffc857",
@@ -83,6 +84,8 @@ export default function GatherCanvas({
   narrow?: { count: number; zone: Zone };
   /** Ring radius as a share of the smaller side. */
   radius?: number;
+  /** Where the thread runs, when it has to keep off what lies over the middle. */
+  course?: Course;
   alive?: boolean;
   /** Stop drawing once settled: for a screen that is meant to be left alone. */
   rest?: boolean;
@@ -105,7 +108,7 @@ export default function GatherCanvas({
     wake.current();
   }, [gathered, rest]);
 
-  const zoneKey = JSON.stringify([zone, narrow]);
+  const zoneKey = JSON.stringify([zone, narrow, course]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || typeof ResizeObserver !== "function" || typeof IntersectionObserver !== "function") return;
@@ -140,7 +143,7 @@ export default function GatherCanvas({
       const path = () => {
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
-          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, radius);
+          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, radius, course);
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
@@ -165,7 +168,7 @@ export default function GatherCanvas({
       }
       if (moving && alpha > 0.9) {
         // A spark that keeps running along what is being held together.
-        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, radius);
+        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, radius, course);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, 15);
         glow.addColorStop(0, "rgba(255, 246, 220, 0.95)");
         glow.addColorStop(1, "rgba(255, 205, 100, 0)");
@@ -204,7 +207,7 @@ export default function GatherCanvas({
         nudge.y *= 0.94;
         const hx = homes[i].x + Math.sin(drift * k.speed + k.phase) * 16 + nudge.x;
         const hy = homes[i].y + Math.cos(drift * k.speed * 0.83 + k.phase * 1.7) * 12 + nudge.y;
-        const [tx, ty] = pointOn(shape, k.t, w, h, radius);
+        const [tx, ty] = pointOn(shape, k.t, w, h, radius, course);
         // Not a straight line in: each one swings round a little on its way.
         const swing = Math.sin(p * Math.PI) * (k.spin * 90);
         const x = hx + (tx - hx) * p - ((ty - hy) / (h || 1)) * swing;
@@ -313,7 +316,7 @@ export default function GatherCanvas({
       host?.removeEventListener("pointermove", move);
       host?.removeEventListener("pointerleave", leave);
     };
-    // The zone is compared by value: callers write it inline.
+    // The zones and the course are compared by value: callers write them inline.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shape, count, seed, zoneKey, radius, alive, color]);
 
