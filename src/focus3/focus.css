@@ -64,63 +64,63 @@
   padding: 0;
   list-style: none;
 }
+/* A printed card: the picture inside a frame that turns gold once it is chosen. */
+.app .ms-cards {
+  perspective: 1100px;
+}
 .app .ms-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
   height: 100%;
-  min-height: 138px;
-  padding: 16px 18px;
+  padding: 7px 7px 0;
   border: 0;
-  border-radius: 22px;
-  background: var(--field);
+  border-radius: 24px;
+  background: var(--card, var(--field));
+  box-shadow: var(--card-shade);
   color: var(--ink);
   font-family: var(--f);
   text-align: left;
   cursor: pointer;
   isolation: isolate;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition:
-    background-color 0.2s var(--ease),
+    transform 0.25s var(--ease),
     color 0.25s var(--ease),
     scale 0.2s var(--ease);
 }
-.app .ms-card:hover {
-  background: var(--field-2);
-}
 .app .ms-card:active {
   scale: 0.98;
+}
+.app .ms-card .cc {
+  height: clamp(124px, 10.4vw, 156px);
+  border-radius: 18px;
 }
 .app .ms-pick {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 22px;
-  background: var(--gold);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffd573, #ffb92e);
+  box-shadow: 0 14px 30px rgb(214 140 12 / 0.34);
 }
 .app .ms-card[data-on] {
   color: var(--ink-fixed);
 }
-.app .ms-card .gf-task-art {
-  display: block;
-  width: 48px;
-  height: 48px;
-  margin: 0 0 auto -3px;
-}
-.app .ms-card .gf-task-art svg {
-  width: 48px;
-  height: 48px;
+.app .ms-words {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 11px 11px 14px;
 }
 .app .ms-card strong {
-  margin-top: 14px;
   font-size: calc(16.5px * var(--fs));
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.012em;
 }
 .app .ms-card small {
-  margin-top: 4px;
   color: var(--ink-3);
   font-size: calc(14px * var(--fs));
   line-height: 1.35;
@@ -130,24 +130,24 @@
 }
 .app .ms-mark {
   position: absolute;
-  top: 18px;
-  right: 18px;
+  top: 16px;
+  right: 16px;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 2px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  color: transparent;
-  transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    color 0.2s var(--ease);
-}
-.app .ms-card[data-on] .ms-mark {
-  border-color: var(--ink-fixed);
   background: var(--ink-fixed);
   color: var(--gold);
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.2s var(--ease),
+    scale 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.app .ms-card[data-on] .ms-mark {
+  opacity: 1;
+  scale: 1;
 }
 .app .ms-custom {
   display: grid;
@@ -179,6 +179,12 @@
   border-radius: 34px;
   color-scheme: dark;
   scroll-margin-block: calc(var(--head, 72px) + 14px) calc(var(--tabs, 0px) + 14px);
+}
+.app .fc-stage > :not(.nt) {
+  z-index: 1;
+}
+.app .fc-stage .nt {
+  --nt-land: clamp(210px, 40%, 330px);
 }
 .app .fc-clock {
   display: grid;
@@ -313,8 +319,49 @@
 
 .app .fc-now {
   display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.app .fc-now > div {
+  display: grid;
   gap: 6px;
   max-width: 42ch;
+}
+.app .fc-now:has(.fc-print) {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 18px;
+  text-align: left;
+}
+/* The chosen task's picture, laid beside the clock as a small print. */
+.app .fc-print {
+  display: block;
+  width: 122px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 26px rgb(3 9 28 / 0.5);
+  rotate: -4deg;
+}
+.app .fc-print .cc {
+  height: 82px;
+  border-radius: 12px;
+}
+.app .fc:not([data-choosing]) .fc-print {
+  width: 156px;
+}
+.app .fc:not([data-choosing]) .fc-print .cc {
+  height: 104px;
+}
+/* The picture on its way from the card to the clock. */
+.app .fc-ghost {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  box-shadow: 0 22px 44px rgb(3 9 28 / 0.42);
 }
 .app .fc-task {
   margin: 0;
@@ -812,25 +859,47 @@
   .app .ms-cards {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(206px, 58vw);
+    grid-auto-columns: min(222px, 60vw);
     gap: 10px;
+    padding-block: 4px 18px;
     scroll-snap-type: x proximity;
     scroll-padding-inline: var(--gut);
   }
   .app .ms-cards li {
     scroll-snap-align: start;
   }
-  .app .ms-card {
-    min-height: 146px;
-    padding: 14px 16px;
+  .app .ms-card .cc {
+    height: 132px;
+  }
+  .app .ms-words {
+    align-content: start;
+    padding: 10px 9px 14px;
   }
   .app .ms-card strong {
-    margin-top: 10px;
     font-size: calc(16px * var(--fs));
   }
   .app .fc-stage {
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 22px 18px 74px;
+  }
+  .app .fc:not([data-choosing]) .fc-print {
+    width: 122px;
+  }
+  .app .fc:not([data-choosing]) .fc-print .cc {
+    height: 82px;
+  }
+  .app .fc:not([data-choosing]) .fc-task {
+    font-size: calc(20px * var(--fs));
+  }
+  .app .fc-actions {
+    gap: 8px;
+  }
+  .app .fc-actions .ui-btn {
+    padding-inline: 22px;
+  }
+  /* While a session runs the fox studies inside the panel; a second one would lie on the steps. */
+  .app:has(.fc-mate) .b2-root {
+    display: none;
   }
   .app .fc[data-expanded] .fc-stage {
     margin: 0;

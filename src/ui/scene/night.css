@@ -1,0 +1,91 @@
+/* Night over the river (nt): it lies behind the clock and the night panels. */
+.app .nt {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* The golden hour: the sky behind the hills warms as the minutes pass. */
+.app .nt-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 420px at 50% calc(100% - 130px), rgb(255 170 66 / 0.8), rgb(224 92 84 / 0.4) 48%, transparent),
+    linear-gradient(0deg, rgb(150 70 110 / 0.5), transparent 560px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--share, 0) * var(--share, 0));
+  transition: opacity 1.2s linear;
+}
+.app .nt svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.app .nt-sky {
+  top: 0;
+  height: min(46%, 420px);
+  fill: #dfe8ff;
+}
+.app .nt-sky circle {
+  opacity: 0.75;
+}
+/* Wide panels show the whole land, narrow ones a part of it; --nt-drop lets it sink below the edge. */
+.app .nt-land {
+  bottom: calc(var(--nt-drop, 0px) * -1);
+  height: var(--nt-land, 38%);
+  overflow: visible;
+}
+.app .nt-windows rect {
+  fill: #ffd27a;
+}
+.app .nt-moon {
+  --at: var(--share, 0.8);
+  position: absolute;
+  top: var(--nt-moon-top, calc(66px - 40px * sin(var(--at) * 180deg)));
+  left: var(--nt-moon-left, calc(9% + 82% * var(--at)));
+  width: var(--nt-moon, 34px);
+  aspect-ratio: 1;
+  margin: calc(var(--nt-moon, 34px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 64% 34%, #fffdf2, #ffeebb 62%, #f3cf7c);
+  box-shadow:
+    0 0 26px 6px rgb(255 235 178 / 0.42),
+    0 0 90px 34px rgb(143 171 255 / 0.2);
+}
+.app .nt[data-crossing] .nt-moon {
+  transition:
+    left 1.2s linear,
+    top 1.2s linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .nt-sky [data-twinkle] {
+      animation: nt-twinkle 5.2s calc(var(--n) * -0.83s) ease-in-out infinite;
+    }
+    .nt-glints {
+      stroke-dasharray: 60 12;
+      animation: nt-glint 9s linear infinite;
+    }
+    .nt-boat {
+      animation: nt-drift 26s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes nt-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes nt-glint {
+  to {
+    stroke-dashoffset: -144;
+  }
+}
+@keyframes nt-drift {
+  to {
+    transform: translate(-190px);
+  }
+}

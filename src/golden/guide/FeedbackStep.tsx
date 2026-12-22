@@ -5,6 +5,7 @@ import { Answer } from "../../ai3/Answer";
 import { COMPLETIONS } from "../../research/labels";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
+import NightScene from "../../ui/scene/NightScene";
 import { ruleFeedback, type Line, type Measured } from "../feedback";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
 import { measure } from "../measure";
@@ -134,6 +135,7 @@ export default function FeedbackStep({
   return (
     <section className="gs-feedback" id={GOLDEN_CURRENT_STEP_ID} aria-labelledby="gf-feedback">
       <div className="gs-desk" data-ground="night" data-panel="">
+        <NightScene />
         <SessionRing gathered={whole} share={m.focusedMinutes / Math.max(1, m.plannedMinutes)} state="over">
           <span>
             <strong>{mins(m.focusedMinutes)}</strong>

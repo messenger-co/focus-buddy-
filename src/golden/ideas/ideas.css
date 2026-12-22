@@ -1,0 +1,355 @@
+/*
+ * The six ideas of the guided session (idea): a small scene to try, how it works,
+ * and where this student stands. On phones they lie in a row to swipe.
+ */
+.app .idea {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .idea > li {
+  display: grid;
+}
+.app .idea-card {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border-radius: 28px;
+  background: var(--card, var(--field));
+  box-shadow: var(--card-shade);
+}
+.app .idea-try {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 21px;
+  background: none;
+  color: inherit;
+  font-family: var(--f);
+  cursor: pointer;
+  transition: scale 0.25s var(--ease);
+}
+.app .idea-try:active {
+  scale: 0.985;
+}
+.app .idea-try .cc {
+  height: clamp(208px, 18vw, 252px);
+}
+.app .idea-say {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 20px);
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-fixed);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 580;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgb(5 12 34 / 0.36);
+  translate: -50%;
+}
+.app .idea-say[data-tried] {
+  background: var(--gold);
+}
+.app .idea-say svg {
+  flex: none;
+}
+.app .idea-card h3 {
+  margin: 10px 12px 0;
+  font-size: calc(19px * var(--fs));
+}
+.app .idea-card > p {
+  margin: 0 12px;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.5;
+}
+.app .idea-mine {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 74px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--golden-wash);
+  color: var(--golden-text);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.45;
+}
+.app .idea-mine > span {
+  color: var(--ink);
+}
+.app .idea-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+/* ---------- Each scene ---------- */
+.app .idea-stroke {
+  stroke-dasharray: 1;
+}
+.app .idea-waves {
+  opacity: 0;
+}
+.app .idea-token {
+  fill: #ffcf5c;
+  transition: fill 0.5s var(--ease);
+}
+.app .idea-icon {
+  stroke: #14264d;
+  transition: stroke 0.5s var(--ease);
+}
+.app .idea-help .idea-halo {
+  scale: 1.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.5s var(--ease);
+}
+.app .idea-help[data-off] {
+  .idea-token {
+    fill: #1c3272;
+  }
+  .idea-icon {
+    stroke: #7d8fc4;
+  }
+  .idea-halo {
+    opacity: 0;
+  }
+}
+.app .idea-cover {
+  transform-origin: 100px 110px;
+}
+.app .idea-cover[data-open] {
+  transform: translate(66px, 20px) rotate(28deg);
+}
+.app .idea-slice {
+  opacity: 0.9;
+}
+.app .idea-round,
+.app .idea-send {
+  fill: none;
+  stroke: #ffcf5c;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.app .idea-round {
+  stroke-width: 5;
+}
+.app .idea-round[data-on] {
+  stroke-dashoffset: 0;
+}
+.app .idea-send {
+  stroke-width: 4;
+  opacity: 0;
+}
+.app :is(.idea-front, .idea-rear) {
+  transform-origin: 0 0;
+}
+.app .idea-front[data-down] {
+  transform: scaleX(0);
+}
+.app .idea-rear:not([data-down]) {
+  transform: scaleX(0);
+}
+.app .idea-beam {
+  transform-origin: 100px 34px;
+}
+.app .idea-sweep {
+  opacity: 0;
+}
+.app .idea-slip {
+  transform: translateY(64px) scale(0.8);
+  transform-origin: 146px 100px;
+  opacity: 0;
+}
+.app .idea-slip[data-on] {
+  transform: none;
+  opacity: 1;
+}
+
+@media (max-width: 1080px) and (min-width: 700px) {
+  .app .idea {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .app .idea {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(304px, 82vw);
+    gap: 12px;
+    margin-inline: calc(var(--gut) * -1);
+    padding: 4px var(--gut) 26px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gut);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .app .idea > li {
+    scroll-snap-align: start;
+  }
+  .app .idea-try .cc {
+    height: 216px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .idea-stroke {
+      animation: idea-draw 0.34s 0.22s var(--ease) backwards;
+    }
+    .idea-buzz[data-on] {
+      animation: idea-buzz 0.42s linear;
+      transform-origin: 164px 90px;
+    }
+    .idea-buzz[data-on] .idea-waves {
+      animation: idea-waves 0.6s var(--ease);
+    }
+    .idea-fox {
+      transition: transform 0.95s cubic-bezier(0.45, 0.05, 0.3, 1);
+    }
+    .idea-hop[data-on] {
+      animation: idea-hop 0.95s var(--ease);
+    }
+    .idea-cover {
+      transition: transform 0.75s cubic-bezier(0.3, 1.25, 0.5, 1);
+    }
+    .idea-round {
+      transition: stroke-dashoffset 1.2s 0.45s var(--ease);
+    }
+    .idea-send[data-on] {
+      animation: idea-send 0.75s var(--ease);
+    }
+    .idea-digit {
+      animation: idea-digit 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    }
+    .idea-front {
+      transition: transform 0.24s 0.24s cubic-bezier(0, 0, 0.3, 1);
+    }
+    .idea-front[data-down] {
+      transition: transform 0.24s cubic-bezier(0.6, 0, 1, 1);
+    }
+    .idea-rear {
+      transition: transform 0.24s cubic-bezier(0.6, 0, 1, 1);
+    }
+    .idea-rear[data-down] {
+      transition: transform 0.24s 0.24s cubic-bezier(0, 0, 0.3, 1);
+    }
+    :is(.idea-beam, .idea-pan) {
+      transition: transform 1.1s cubic-bezier(0.3, 1.5, 0.45, 1);
+    }
+    .idea-sweep[data-on] {
+      animation: idea-sweep 0.95s ease-in-out;
+    }
+    .idea-slip[data-on] {
+      transition:
+        transform 0.7s 0.7s cubic-bezier(0.3, 1.3, 0.5, 1),
+        opacity 0.25s 0.7s linear;
+    }
+    .idea-say[data-tried] {
+      animation: idea-say 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .idea-try .cc svg {
+      transition: scale 0.7s var(--ease);
+    }
+    .idea-try:hover .cc svg,
+    .idea-try:focus-visible .cc svg {
+      scale: 1.045;
+    }
+  }
+}
+@keyframes idea-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes idea-buzz {
+  20%,
+  60% {
+    transform: rotate(4deg);
+  }
+  40%,
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes idea-waves {
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes idea-hop {
+  20%,
+  60% {
+    transform: translateY(-7px) rotate(-3deg);
+  }
+  40%,
+  80% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+@keyframes idea-send {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  60% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes idea-digit {
+  from {
+    opacity: 0;
+    transform: translateY(7px) scale(0.4);
+  }
+}
+@keyframes idea-sweep {
+  0% {
+    opacity: 1;
+    transform: translateY(-26px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(26px);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+@keyframes idea-say {
+  from {
+    scale: 0.8;
+  }
+}

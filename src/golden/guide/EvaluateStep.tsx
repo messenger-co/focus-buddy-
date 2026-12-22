@@ -5,6 +5,7 @@ import { COMPLETIONS } from "../../research/labels";
 import type { Completion } from "../../research/store";
 import type { FocusSession } from "../../state";
 import GatherCanvas from "../../ui/gather/GatherCanvas";
+import NightScene from "../../ui/scene/NightScene";
 import { FamilyRoundResult } from "../FamilyRoomCard";
 import type { Measured } from "../feedback";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
@@ -204,6 +205,7 @@ export default function EvaluateStep({
         <p className="ui-lead">Bài em vừa làm: {textOf(task.title)}.</p>
       </div>
       <div className="gs-desk" data-ground="night" data-panel="">
+        <NightScene />
         <GatherCanvas gathered={ev.timeRevealed} count={30} seed={77} narrow={ABOVE} course={OVERHEAD} alive />
         {ev.timeRevealed ? (
           <GuessAndClock felt={ev.feltMinutes} m={m} />

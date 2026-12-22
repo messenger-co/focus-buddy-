@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { Check, Play, Printer, RotateCcw } from "lucide-react";
+import NightScene from "../../ui/scene/NightScene";
 import { Segmented } from "../../ui/Segmented";
 import FamilyRoomCard from "../FamilyRoomCard";
 import { CHECKLIST, GOLDEN_CURRENT_STEP_ID, type CheckId, type Flow } from "../flow";
 import type { Supports } from "../supports";
 import { TASK_TYPES, textOf, type FocusTask } from "../taskBank";
-import { detectDevicePlatform, DEVICE_DND_GUIDES, TaskCategoryIllustration, type DevicePlatform } from "../TaskVisual";
+import TaskArt from "../TaskArt";
+import { detectDevicePlatform, DEVICE_DND_GUIDES, type DevicePlatform } from "../deviceGuides";
 import SessionRing from "./SessionRing";
 
 const CHECKS: Record<CheckId, { name: string; note: string }> = {
@@ -20,7 +22,7 @@ export function PrintSheet({ task }: { task: FocusTask }) {
   return (
     <article className="gf-print" data-ground="paper">
       <header>
-        <TaskCategoryIllustration type={task.type} compact />
+        <TaskArt id={task.id} />
         <div>
           <h3 className="ui-h3">{textOf(task.title)}</h3>
           <p className="ui-small">
@@ -122,6 +124,7 @@ export default function PrepareStep({
         <p className="ui-lead">Đọc tờ bài, rồi tích đủ bốn việc. Xong là bắt đầu được.</p>
       </div>
       <div className="gs-desk" data-ground="night" data-panel="">
+        <NightScene />
         <div className="gs-paper">
           <PrintSheet task={task} />
           <div className="ui-actions">

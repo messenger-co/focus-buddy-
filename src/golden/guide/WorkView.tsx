@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Pause, Play } from "lucide-react";
 import type { FocusSession, useBuddy } from "../../state";
+import NightScene from "../../ui/scene/NightScene";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
 import SessionRing from "./SessionRing";
@@ -26,6 +27,7 @@ export default function WorkView({
   const selfTimed = session.mode === "stopwatch";
   return (
     <div className="gf-zen" role="region" aria-label="Phiên 20 phút tập trung vàng" data-ground="night">
+      <NightScene />
       <div className="gf-zen-inner">
         <SessionRing gathered={!paused} rest={!paused} state={paused ? "paused" : "running"}>
           <span role="status">

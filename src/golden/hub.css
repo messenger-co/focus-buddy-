@@ -1,46 +1,19 @@
-/* The guided session's six parts, on the clock page (GoldenHub). */
+/* The guided session's six ideas, on the clock page (GoldenHub). */
 .app .gh {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: 24px clamp(32px, 6vw, 80px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 28px);
   margin-top: clamp(28px, 5vw, 64px);
 }
 .app .gh-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px 40px;
+}
+.app .gh-copy > div {
   display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: 14px;
-}
-.app .gh-copy .ui-btn {
-  margin-top: 8px;
-}
-.app .gh .ui-fold > summary {
-  min-height: 74px;
-}
-.app .gh .ui-fold > summary small {
-  color: var(--ink-2);
-}
-.app .gh-body {
-  display: grid;
-  gap: 8px;
-  padding-left: 62px;
-}
-.app .gh-body p {
-  margin: 0;
-  color: var(--ink-2);
-}
-@media (min-width: 900px) {
-  .app .gh-copy {
-    position: sticky;
-    top: calc(var(--head, 72px) + 24px);
-    align-self: start;
-  }
-}
-@media (max-width: 899px) {
-  .app .gh {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app .gh-body {
-    padding-left: 0;
-  }
+  gap: 12px;
+  max-width: 68ch;
 }

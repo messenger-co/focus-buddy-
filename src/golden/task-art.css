@@ -1,0 +1,118 @@
+/*
+ * The movement in each task picture. It plays while the card is under the pointer
+ * or in focus, while it is the chosen one, or inside something marked data-live.
+ */
+.app .tk-links,
+.app .tk-write,
+.app .tk-circle,
+.app .tk-mark {
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    :is(.tk-rise, .tk-lens, .tk-grow, .tk-fan-a, .tk-fan-b, .tk-turn, .tk-drop, .tk-phone, .tk-ask) {
+      transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    :is(.ms-card:hover, .ms-card:focus-visible, .ms-card[data-on], [data-live]) {
+      .tk-rise {
+        transform: translateY(-9px);
+      }
+      .tk-pencil {
+        animation: tk-write 0.9s ease-in-out 3;
+      }
+      :is(.tk-links, .tk-write, .tk-circle, .tk-mark) {
+        animation: tk-draw 1.1s var(--ease) backwards;
+      }
+      .tk-lens {
+        transform: translate(-17px, 7px);
+      }
+      .tk-bug {
+        animation: tk-crawl 2.4s ease-in-out infinite;
+      }
+      .tk-ring {
+        animation: tk-ring 1.1s ease-in-out 2;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .tk-grow {
+        transform: rotate(5deg) scale(1.07);
+        transform-origin: 84px 78px;
+      }
+      .tk-fan-a {
+        transform: translate(-9px, 3px) rotate(-6deg);
+        transform-origin: 80px 130px;
+      }
+      .tk-fan-b {
+        transform: translate(9px, 3px) rotate(6deg);
+        transform-origin: 120px 130px;
+      }
+      .tk-turn {
+        transform: translate(-8px, 9px) rotate(-22deg);
+        transform-origin: 146px 46px;
+      }
+      .tk-drop {
+        transform: translateY(20px);
+      }
+      .tk-phone {
+        translate: 7px 9px;
+      }
+      .tk-ask {
+        transform: rotate(-7deg) scale(1.1);
+      }
+      .tk-day {
+        animation: tk-ring 1.1s ease-in-out 2;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      :is(.tk-step, .tk-node) {
+        animation: tk-pop 0.55s var(--ease) backwards;
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      :is(.tk-step, .tk-node):nth-of-type(2) {
+        animation-delay: 0.1s;
+      }
+      :is(.tk-step, .tk-node):nth-of-type(3) {
+        animation-delay: 0.2s;
+      }
+      .tk-node:nth-of-type(4) {
+        animation-delay: 0.3s;
+      }
+    }
+  }
+}
+@keyframes tk-write {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-7px, 3px) rotate(4deg);
+  }
+  65% {
+    transform: translate(6px, -2px) rotate(-3deg);
+  }
+}
+@keyframes tk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tk-crawl {
+  50% {
+    transform: translate(7px, -5px) rotate(12deg);
+  }
+}
+@keyframes tk-ring {
+  50% {
+    transform: scale(1.2);
+  }
+}
+@keyframes tk-pop {
+  from {
+    transform: scale(0.7, 0.2);
+  }
+}

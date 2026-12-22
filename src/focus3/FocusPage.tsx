@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUp, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
 import type { useBuddy } from "../state";
@@ -6,7 +6,9 @@ import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
 import { paletteLibrary } from "../foundation/themes";
 import { MISSION_PREFIX } from "../golden/prefix";
+import TaskArt from "../golden/TaskArt";
 import { findTask, textOf, type FocusTask } from "../golden/taskBank";
+import NightScene from "../ui/scene/NightScene";
 import ClockDial, { type DialState } from "./ClockDial";
 import { DurationPicker, NotesFold, SettingsFold, TasksFold, WeekFold } from "./ClockFolds";
 import MissionSelector from "./MissionSelector";
@@ -24,6 +26,7 @@ import {
   type FocusPlan,
 } from "./model";
 import { CLOCK_LOOKS, selectedPlan, useFocusSettings } from "./settings";
+import { flyPicture } from "./flyPicture";
 import { useAmbience } from "./useAmbience";
 import "./focus.css";
 
@@ -86,6 +89,8 @@ export default function FocusPage({
   const root = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLElement | null>(null);
   const stage = useRef<HTMLElement | null>(null);
+  /** The picture on the card that was just picked, for as long as it takes to lay it beside the clock. */
+  const picked = useRef<HTMLElement | null>(null);
 
   const rows = buddy.progress.focus_sessions;
   const profile = buddy.progress.profile;
@@ -121,6 +126,10 @@ export default function FocusPage({
   const dismiss = () => {
     if (rest) report(buddy.changeFocus(rest.id, "endBreak"));
   };
+  const startHidden = () => {
+    const button = stage.current?.querySelector("[data-start]");
+    return !!button && button.getBoundingClientRect().bottom > window.innerHeight - 96;
+  };
   const glide = (el: HTMLElement | null, block: ScrollLogicalPosition) =>
     el?.scrollIntoView({ behavior: motionAllowed() ? "smooth" : "auto", block });
 
@@ -130,15 +139,23 @@ export default function FocusPage({
     glide(deck.current, "center");
   }
   function pickMission(next: LockedMission) {
+    if (next.kind === "curated" && next.task.id !== task?.id)
+      picked.current = deck.current?.querySelector<HTMLElement>(`[data-task="${next.task.id}"] .cc`) ?? null;
     setMission(next);
     setPrompted(false);
     setFeedback("");
-    // On a phone the clock is under the cards: bring the start button into view.
-    requestAnimationFrame(() => {
-      const button = stage.current?.querySelector("[data-start]");
-      if (button && button.getBoundingClientRect().bottom > window.innerHeight - 96) glide(stage.current, "center");
-    });
   }
+  const shown = task?.id;
+  useLayoutEffect(() => {
+    const from = picked.current;
+    picked.current = null;
+    const to = stage.current?.querySelector<HTMLElement>(".fc-print");
+    if (from && to && root.current && !startHidden()) flyPicture(from, to, root.current);
+  }, [shown]);
+  useEffect(() => {
+    // On a phone the clock is under the cards: bring the start button into view.
+    if (chosen && startHidden()) glide(stage.current, "center");
+  }, [chosen]);
   function toggle() {
     if (busy) return;
     if (active) return report(buddy.changeFocus(active.id, paused ? "resume" : "pause"));
@@ -273,6 +290,7 @@ export default function FocusPage({
         )}
 
         <section ref={stage} className="fc-stage" data-ground="night" data-panel="" aria-label="Đồng hồ tập trung">
+          <NightScene share={watch ? undefined : rest ? 1 : active && duration ? 1 - Math.min(1, ms / duration) : 0} />
           <div className="fc-clock">
             {phase === "ready" && !requireMission && <DurationPicker settings={settings} write={write} />}
             <ClockDial
@@ -296,8 +314,15 @@ export default function FocusPage({
               breath={breathing && breakLeft ? breath.id : undefined}
             />
             <div className="fc-now">
-              <p className="fc-task">{heading}</p>
-              {tip && <p className="fc-tip">{tip}</p>}
+              {task && (
+                <span className="fc-print" key={task.id}>
+                  <TaskArt id={task.id} />
+                </span>
+              )}
+              <div>
+                <p className="fc-task">{heading}</p>
+                {tip && <p className="fc-tip">{tip}</p>}
+              </div>
             </div>
 
             {confirm && active ? (

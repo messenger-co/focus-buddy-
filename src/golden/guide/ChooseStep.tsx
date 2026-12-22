@@ -6,13 +6,14 @@ import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
 import { Segmented } from "../../ui/Segmented";
 import GatherCanvas from "../../ui/gather/GatherCanvas";
+import NightScene from "../../ui/scene/NightScene";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
 import PaperScreen from "../PaperScreen";
 import type { Energy, JournalSummary, Ranked, Reason } from "../select";
 import SupportPanel from "../SupportPanel";
 import type { Supports } from "../supports";
 import { TASK_TYPE_ORDER, TASK_TYPES, textOf, type TaskType } from "../taskBank";
-import { TaskCategoryIllustration } from "../TaskVisual";
+import TaskArt from "../TaskArt";
 import TaskSheet from "./TaskSheet";
 
 type SetFlow = (change: (old: Flow) => Flow) => void;
@@ -223,7 +224,7 @@ function AllTasks({
                     aria-pressed={task.id === picked}
                     onClick={() => onPick(task.id)}
                   >
-                    <TaskCategoryIllustration type={task.type} compact />
+                    <TaskArt id={task.id} />
                     <span>
                       <strong>{textOf(task.title)}</strong>
                       <small>
@@ -345,6 +346,7 @@ export default function ChooseStep({
         </div>
 
         <div className="gs-desk" data-ground="night" data-panel="" ref={desk}>
+          <NightScene />
           <GatherCanvas gathered={near} count={30} seed={51} alive />
           {entry ? (
             <TaskSheet

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Image as ImageIcon } from "lucide-react";
 import { apiConfigured } from "../cloud";
@@ -18,7 +18,7 @@ import ChooseStep from "./guide/ChooseStep";
 import EvaluateStep from "./guide/EvaluateStep";
 import FeedbackStep from "./guide/FeedbackStep";
 import PrepareStep from "./guide/PrepareStep";
-import StepThread from "./guide/StepThread";
+import StepThread, { STEPS } from "./guide/StepThread";
 import WorkView from "./guide/WorkView";
 import { GOLDEN_MINUTES, measure } from "./measure";
 import { GOLDEN_TASK_PATH } from "./prefix";
@@ -31,6 +31,7 @@ import "./guide/guide.css";
 type Buddy = ReturnType<typeof useBuddy>;
 
 const POSTER = [getCampaignAsset("poster-20min-golden")];
+const placeOf = (stage: Stage) => STEPS.findIndex((s) => s.id === stage);
 
 /**
  * "20 phút tập trung vàng", guided: task, phone away, 20 minutes on paper,
@@ -104,6 +105,9 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   const entry = ranked.find((r) => r.task.id === task?.id);
   const online = useOnline();
   const stage: Stage = golden ? "work" : flow.stage;
+  // Which way the last step change went, so the next step comes in from that side.
+  const [turn, setTurn] = useState({ stage, way: 0 });
+  if (turn.stage !== stage) setTurn({ stage, way: Math.sign(placeOf(stage) - placeOf(turn.stage)) });
 
   // "Buddy rút lui": which supports are on in this week of the student's own schedule.
   const today = vietnamDay(now);
@@ -377,60 +381,62 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         </p>
       )}
 
-      {stage === "choose" && (
-        <ChooseStep
-          flow={flow}
-          setFlow={setFlow}
-          ranked={ranked}
-          entry={featuredId ? entry : undefined}
-          level={level.reasons}
-          recommendedId={recommendedId}
-          suggestionOpen={suggestionOpen}
-          scoreDate={scoreDate}
-          drafted={!scoreDate && weak.length > 0}
-          journal={journalSummary}
-          coach={{ online: coachOnline, busy: aiBusy, note: aiNote, ask: personalize }}
-          week={week}
-          started={since !== null}
-          supports={supports}
-          sessions={sessions}
-          now={now}
-          onChoose={choose}
-        />
-      )}
-      {stage === "prepare" && task && (
-        <PrepareStep
-          task={task}
-          flow={flow}
-          setFlow={setFlow}
-          supports={supports}
-          online={online}
-          blocked={Boolean(otherActive) || buddy.loading}
-          onStart={() => void start(task)}
-        />
-      )}
-      {stage === "evaluate" && task && ended && (
-        <EvaluateStep
-          flow={flow}
-          setFlow={setFlow}
-          task={task}
-          session={ended}
-          onSubmit={() => submitEvaluation(task, ended)}
-          onSkip={restart}
-        />
-      )}
-      {stage === "feedback" && task && ended && (
-        <FeedbackStep
-          flow={flow}
-          task={task}
-          session={ended}
-          sessions={sessions}
-          now={now}
-          participant={research.consent.granted ? research.participant : null}
-          coach={{ online: coachOnline, busy: aiBusy, note: aiNote, ask: (m) => void aiFeedback(task, m) }}
-          onRestart={restart}
-        />
-      )}
+      <div className="gs-stage" key={stage} data-way={turn.way || undefined} style={{ "--way": turn.way } as CSSProperties}>
+        {stage === "choose" && (
+          <ChooseStep
+            flow={flow}
+            setFlow={setFlow}
+            ranked={ranked}
+            entry={featuredId ? entry : undefined}
+            level={level.reasons}
+            recommendedId={recommendedId}
+            suggestionOpen={suggestionOpen}
+            scoreDate={scoreDate}
+            drafted={!scoreDate && weak.length > 0}
+            journal={journalSummary}
+            coach={{ online: coachOnline, busy: aiBusy, note: aiNote, ask: personalize }}
+            week={week}
+            started={since !== null}
+            supports={supports}
+            sessions={sessions}
+            now={now}
+            onChoose={choose}
+          />
+        )}
+        {stage === "prepare" && task && (
+          <PrepareStep
+            task={task}
+            flow={flow}
+            setFlow={setFlow}
+            supports={supports}
+            online={online}
+            blocked={Boolean(otherActive) || buddy.loading}
+            onStart={() => void start(task)}
+          />
+        )}
+        {stage === "evaluate" && task && ended && (
+          <EvaluateStep
+            flow={flow}
+            setFlow={setFlow}
+            task={task}
+            session={ended}
+            onSubmit={() => submitEvaluation(task, ended)}
+            onSkip={restart}
+          />
+        )}
+        {stage === "feedback" && task && ended && (
+          <FeedbackStep
+            flow={flow}
+            task={task}
+            session={ended}
+            sessions={sessions}
+            now={now}
+            participant={research.consent.granted ? research.participant : null}
+            coach={{ online: coachOnline, busy: aiBusy, note: aiNote, ask: (m) => void aiFeedback(task, m) }}
+            onRestart={restart}
+          />
+        )}
+      </div>
 
       <p className="gs-poster">
         <button type="button" className="ui-link" onClick={() => setPosterOpen(true)}>

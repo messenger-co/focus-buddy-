@@ -4,7 +4,7 @@ import { Check, Shuffle } from "lucide-react";
 import { motionAllowed } from "../foundation/motion";
 import { SPRING_LAYOUT } from "../foundation/motionTokens";
 import { TASK_BANK, TASK_TYPE_ORDER, TASK_TYPES, textOf, type FocusTask } from "../golden/taskBank";
-import { TaskCategoryIllustration } from "../golden/TaskVisual";
+import TaskArt from "../golden/TaskArt";
 import {
   filterMissions,
   lockCuratedMission,
@@ -204,11 +204,13 @@ export default function MissionSelector({
                 {shownId === task.id && (
                   <motion.span layoutId="ms-pick" className="ms-pick" transition={SPRING_LAYOUT} aria-hidden="true" />
                 )}
-                <TaskCategoryIllustration type={task.type} compact />
-                <strong>{textOf(task.title)}</strong>
-                <small>
-                  {textOf(TASK_TYPES[task.type])}, {LEVELS[task.difficulty]}
-                </small>
+                <TaskArt id={task.id} />
+                <span className="ms-words">
+                  <strong>{textOf(task.title)}</strong>
+                  <small>
+                    {textOf(TASK_TYPES[task.type])}, {LEVELS[task.difficulty]}
+                  </small>
+                </span>
                 <span className="ms-mark" aria-hidden="true">
                   <Check size={15} strokeWidth={3} />
                 </span>

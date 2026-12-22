@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { motion } from "motion/react";
 import { motionAllowed } from "../../foundation/motion";
 import { textOf, type FocusTask } from "../taskBank";
-import { TASK_IDENTITIES, TaskCategoryIllustration } from "../TaskVisual";
+import TaskArt from "../TaskArt";
+import { TASK_AIMS } from "../deviceGuides";
 
 /** How far a sheet is pulled sideways before the next one takes its place. */
 const PULL = 90;
@@ -10,8 +11,8 @@ const PULL = 90;
 function Front({ task }: { task: FocusTask }) {
   return (
     <div className="ts-front">
-      <TaskCategoryIllustration type={task.type} />
-      <span className="ts-kind">{TASK_IDENTITIES[task.type].tagVi}</span>
+      <TaskArt id={task.id} />
+      <span className="ts-kind">{TASK_AIMS[task.type]}</span>
     </div>
   );
 }

@@ -1,22 +1,7 @@
 /*
- * The pictures on the challenge cards (cc). Each has one movement, played while
- * its card is under the pointer or in focus, or inside something marked data-live.
+ * The movement in each picture on the challenge cards. It plays while the card is
+ * under the pointer or in focus, or inside something marked data-live.
  */
-.app .cc {
-  position: relative;
-  display: block;
-  overflow: hidden;
-}
-.app .cc svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.app .cc :is(g, path, circle) {
-  transform-box: view-box;
-}
 /* Only one lamp of a traffic light is lit at a time. */
 .app .cc-lamps > circle {
   opacity: 0.3;
@@ -24,7 +9,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
-    .cc :is(.cc-turn, .cc-sprout, .cc-water, .cc-apple, .cc-flame, .cc-spray circle, .cc-palm, .cc-way) {
+    :is(.cc-turn, .cc-sprout, .cc-water, .cc-apple, .cc-flame, .cc-spray circle, .cc-palm, .cc-way) {
       transition: transform 0.9s var(--ease), filter 0.9s var(--ease);
     }
     :is(.ch-front:hover, .ch-front:focus-visible, .ch-card:hover, [data-live]) {

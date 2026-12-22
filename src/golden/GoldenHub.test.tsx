@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import {
   addGolden,
@@ -48,8 +48,9 @@ const renderHub = (sessions: FocusSession[] = []) =>
       <GoldenHub sessions={sessions} now={NOW} />
     </MemoryRouter>,
   );
-/** Each part is one row: where the student stands on it, what it does inside. */
-const part = (title: string) => screen.getByText(title).closest("details")!.textContent;
+/** Each idea is one card: a scene to try, what it does, where the student stands. */
+const card = (title: string) => screen.getByRole("article", { name: title });
+const part = (title: string) => card(title).textContent;
 
 afterEach(() => {
   cleanup();
@@ -91,5 +92,34 @@ describe("the 5-step session on the countdown page", () => {
     expect(part("Giấu đồng hồ")).toContain("Lần gần nhất: em đoán 15 phút, đồng hồ đo 20 phút.");
     expect(part("Giấy và màn hình")).toContain("Hôm nay: 20 phút trên giấy, 0 phút trên màn hình.");
     expect(part("Nộp bằng mã QR")).toContain("Mã QR của em đã sẵn sàng.");
+  });
+
+  it("lets the student try every idea, and saves nothing", () => {
+    renderHub();
+    const tryIt = (title: string) => fireEvent.click(within(card(title)).getByRole("button"));
+
+    tryIt("Đếm cơn thèm");
+    tryIt("Đếm cơn thèm");
+    expect(part("Đếm cơn thèm")).toContain("2 vạch ở lề phiếu");
+    expect(card("Đếm cơn thèm").querySelectorAll(".idea-stroke")).toHaveLength(2);
+
+    tryIt("Buddy rút lui");
+    expect(part("Buddy rút lui")).toContain("Tuần 3: thôi nhắc chuẩn bị");
+    expect(card("Buddy rút lui").querySelectorAll(".idea-help[data-off]")).toHaveLength(1);
+
+    tryIt("Giấu đồng hồ");
+    expect(part("Giấu đồng hồ")).toContain("Đủ 20 phút rồi");
+
+    for (const words of ["Máy con hiện mã 4 số", "Bố mẹ nhập đúng mã", "Cả nhà cùng cất máy", "Bấm thử tạo mã"]) {
+      tryIt("Con canh giờ cho bố mẹ");
+      expect(part("Con canh giờ cho bố mẹ")).toContain(words);
+    }
+
+    tryIt("Giấy và màn hình");
+    expect(part("Giấy và màn hình")).toContain("7 ngày qua: 0 phút trên giấy, 0 phút trên màn hình.");
+
+    tryIt("Nộp bằng mã QR");
+    expect(part("Nộp bằng mã QR")).toContain("Kết quả hiện bằng lời");
+    expect(localStorage.getItem(RESEARCH_KEY)).toBeNull();
   });
 });
