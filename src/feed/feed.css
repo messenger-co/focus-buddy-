@@ -56,6 +56,7 @@
   padding: 24px;
   border-radius: var(--r-field);
   background: var(--tone-wash);
+  box-shadow: 0 0 0 1px var(--card-ring);
   scroll-snap-align: start;
   transition: opacity 0.35s var(--ease);
 }
@@ -76,7 +77,13 @@
   --tone-text: var(--family-text);
 }
 .app .ff-icon {
-  color: var(--tone-text);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--tone-text);
+  color: var(--tone-wash);
 }
 .app .ff-card h3 {
   margin: 0;
@@ -110,13 +117,78 @@
 }
 .app .ff-card .ff-figure {
   display: grid;
-  gap: 10px;
+  gap: 18px;
+  margin-top: 6px;
 }
 .app .ff-figure span {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
+}
+/* The same share as a length, out of a hundred. */
+.app .ff-figure i {
+  flex: 0 0 100%;
+  height: 12px;
+  border-radius: 12px;
+  background:
+    linear-gradient(var(--bar, #9db0dc), var(--bar, #9db0dc)) 0 / calc(var(--v) * 100%) 100% no-repeat,
+    color-mix(in srgb, var(--tone-text) 13%, transparent);
+  overflow: hidden;
+}
+.app .ff-figure span + span i {
+  --bar: var(--tone-text);
+}
+.app .ff-card.is-current .ff-figure i {
+  animation: ff-grow 0.9s 0.15s var(--ease) backwards;
+}
+@keyframes ff-grow {
+  from {
+    background-size:
+      0 100%,
+      auto;
+  }
+}
+/* Seven rings for seven days. */
+.app .ff-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 8px 0 6px;
+}
+.app .ff-days > span {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: var(--ink-3);
+  font-size: calc(13.5px * var(--fs));
+}
+.app .ff-days i {
+  display: grid;
+  place-items: center;
+  width: min(34px, 100%);
+  aspect-ratio: 1;
+  border: 2px dashed var(--hair);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: calc(14px * var(--fs));
+  font-style: normal;
+  font-weight: 640;
+}
+.app .ff-days [data-on] {
+  color: var(--ink);
+  font-weight: 560;
+}
+.app .ff-days [data-on] i {
+  border: 5px solid var(--gold);
+  animation: ff-ring 0.5s calc(var(--n) * 0.07s + 0.1s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes ff-ring {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
 }
 .app .ff-figure strong {
   color: var(--ink-3);

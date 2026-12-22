@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, House, PencilLine, Puzzle, type LucideIcon } from "lucide-react";
 import { textOf } from "../golden/taskBank";
 import { REPORTED_SAMPLE } from "../research/findings";
+import { weekdayShort } from "../research/labels";
 import type { ResearchData } from "../research/store";
 import { buildFeed, FEED_SEEN_KEY, FEED_SIZE, vnDay, type FeedCard } from "./feed";
 import { URGE_SOS_PATH } from "./paths";
@@ -33,6 +34,20 @@ const ICONS: Record<FeedCard["kind"], LucideIcon> = {
   rule: House,
 };
 
+/** The seven days as rings, closed on the days with a session. The text beside them says the total. */
+function Days({ days }: { days: readonly { date: string; sessions: number }[] }) {
+  return (
+    <span className="ff-days" aria-hidden="true">
+      {days.map((d, i) => (
+        <span key={d.date} data-on={d.sessions ? "" : undefined} style={{ "--n": i } as CSSProperties}>
+          <i>{d.sessions > 1 ? d.sessions : ""}</i>
+          {weekdayShort(d.date)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 function CardBody({ card }: { card: FeedCard }) {
   switch (card.kind) {
     case "week":
@@ -51,6 +66,7 @@ function CardBody({ card }: { card: FeedCard }) {
         return (
           <>
             <h3>7 ngày qua: chưa có phiên nào</h3>
+            <Days days={card.days} />
             <p>Một phiên chỉ cần 20 phút làm bài trên giấy, điện thoại úp xuống hoặc để xa.</p>
             <p className="ff-source">Từ hồ sơ nghiên cứu trên máy này</p>
             <Link className="ui-link ff-link" to="/tap-trung-vang">
@@ -63,6 +79,7 @@ function CardBody({ card }: { card: FeedCard }) {
           <h3>
             7 ngày qua: {card.sessions} phiên, {card.minutes} phút tập trung
           </h3>
+          <Days days={card.days} />
           <p>
             {card.urges === null
               ? "Em chưa đếm số lần muốn cầm điện thoại ở phiên nào."
@@ -81,9 +98,11 @@ function CardBody({ card }: { card: FeedCard }) {
           <p className="ff-figure">
             <span>
               Trước tác động <strong>{percent(card.before)}</strong>
+              <i aria-hidden="true" style={{ "--v": card.before / 100 } as CSSProperties} />
             </span>
             <span>
               Sau 7 tuần <strong>{percent(card.after)}</strong>
+              <i aria-hidden="true" style={{ "--v": card.after / 100 } as CSSProperties} />
             </span>
           </p>
           <p className="ff-source">{REPORTED_SAMPLE}</p>

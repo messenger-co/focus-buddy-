@@ -1,15 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ClipboardList, Images, Mail, MessageCircle, Waves } from "lucide-react";
+import { ArrowRight, ClipboardList, Smartphone } from "lucide-react";
 import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
+import { campaignImgProps } from "../foundation/campaignMedia";
 import { greeting, locale } from "../foundation/language";
+import { motionAllowed } from "../foundation/motion";
 import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
-import { SolutionArt, type Tone } from "../ui/SolutionArt";
 import SessionSteps from "../ui/SessionSteps";
-import GatherCanvas from "../ui/gather/GatherCanvas";
-import "../ui/gather/gather.css";
+import { SolutionScene, type Tone } from "../ui/scene/SolutionScene";
+import DeskScene, { dayTime } from "../ui/desk/DeskScene";
 import { readingStats } from "./analysis";
+import NeedArt from "./NeedArt";
 import { nextStep } from "./nextStep";
 import { detoxEnd, detoxStatus, journalDays, openDetox, type ResearchData } from "./store";
 import { useResearch } from "./useResearch";
@@ -17,7 +19,7 @@ import "./home.css";
 
 const FiniteFeed = lazy(() => import("../feed/FiniteFeed"));
 
-const time = (ms: number | string) =>
+const moment = (ms: number | string) =>
   new Date(ms).toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 function surveyStatus(data: ResearchData) {
@@ -30,8 +32,8 @@ function detoxLine(data: ResearchData, now: number) {
   const open = openDetox(data);
   if (open) {
     const status = detoxStatus(open, now);
-    if (status === "upcoming") return `Thử thách 24 giờ bắt đầu ${time(open.startAt)}`;
-    if (status === "active") return `Đang trong 24 giờ, kết thúc ${time(detoxEnd(open))}`;
+    if (status === "upcoming") return `Thử thách 24 giờ bắt đầu ${moment(open.startAt)}`;
+    if (status === "active") return `Đang trong 24 giờ, kết thúc ${moment(detoxEnd(open))}`;
     return "Đã đủ 24 giờ: hãy ghi kết quả";
   }
   const recorded = data.detox.filter((c) => c.outcome);
@@ -87,8 +89,9 @@ function tilesFor(data: ResearchData, now: number): Tile[] {
   ];
 }
 
-/** The kernels wait this long, scattered, before they gather into the ring. */
-const GATHER_AFTER_MS = 700;
+/** The phone lies face up this long, then it is turned over and the kernels gather. */
+const TURN_AFTER_MS = 1900;
+const HOUR = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Ho_Chi_Minh" });
 
 /**
  * The student's own page: one thing to start, one thing to do next, then the
@@ -113,12 +116,15 @@ export default function ResearchHome({
   // challenge started a moment ago on another page shows as running, not upcoming.
   const [arrivedAt] = useState(() => Date.now());
   const clock = Math.max(now, arrivedAt);
-  const [gathered, setGathered] = useState(false);
+  const [phoneDown, setPhoneDown] = useState(() => !motionAllowed());
+  const [touched, setTouched] = useState(false);
   useEffect(() => {
-    const timer = window.setTimeout(() => setGathered(true), GATHER_AFTER_MS);
+    if (touched) return;
+    const timer = window.setTimeout(() => setPhoneDown(true), TURN_AFTER_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [touched]);
   const joined = data.consent.granted;
+  const time = dayTime(Number(HOUR.format(new Date(clock))));
   const today = vietnamDay(clock);
   const doneToday = sessions.filter(
     (s) => s.status === "completed" && vietnamDay(Date.parse(s.completed_at ?? s.ends_at)) === today,
@@ -129,7 +135,13 @@ export default function ResearchHome({
 
   return (
     <div className="ui-page hm" data-no-reveal="">
-      <section className="hm-start" data-ground="night" data-panel="" aria-labelledby="hm-hello">
+      <section className="hm-start" data-ground="night" data-panel="" data-desk="" data-time={time} aria-labelledby="hm-hello">
+        <DeskScene down={phoneDown} time={time} className="hm-desk" writing>
+          <p className="hm-count">
+            <strong>20</strong>
+            phút
+          </p>
+        </DeskScene>
         <div className="hm-copy">
           <p className="hm-date">
             {new Intl.DateTimeFormat(locale, {
@@ -154,13 +166,17 @@ export default function ResearchHome({
             <ArrowRight size={20} className="ui-go" aria-hidden="true" />
           </Link>
         </div>
-        <div className="hm-dial" aria-hidden="true">
-          <GatherCanvas gathered={gathered} shape="ring" radius={0.37} count={40} seed={12} />
-          <p>
-            <strong>20</strong>
-            phút
-          </p>
-        </div>
+        <button
+          type="button"
+          className="hm-flip"
+          onClick={() => {
+            setTouched(true);
+            setPhoneDown(!phoneDown);
+          }}
+        >
+          <Smartphone size={17} aria-hidden="true" />
+          {phoneDown ? "Lật điện thoại lên" : "Úp điện thoại xuống"}
+        </button>
       </section>
 
       {showNext && (
@@ -202,7 +218,7 @@ export default function ResearchHome({
           {tilesFor(data, clock).map((tile) => (
             <li key={tile.tone} data-tone={tile.tone}>
               <Link className="hm-tile" to={tile.to}>
-                <SolutionArt tone={tile.tone} />
+                <SolutionScene tone={tile.tone} />
                 <strong>{tile.name}</strong>
                 <span>{joined ? tile.status : tile.about}</span>
               </Link>
@@ -231,40 +247,28 @@ export default function ResearchHome({
             Khi em cần
           </h2>
         </header>
-        <ul className="ui-rows">
-          <li>
-            <Link className="ui-row" to={URGE_SOS_PATH} data-tone="detox">
-              <span className="ui-row-icon">
-                <Waves size={22} aria-hidden="true" />
-              </span>
-              <span className="ui-row-text">
-                <strong>Đang muốn lướt điện thoại?</strong>
-                <small>Ở lại với cảm giác đó 90 giây rồi mới quyết định</small>
-              </span>
+        <ul className="hm-needs">
+          <li data-tone="detox">
+            <Link className="hm-need" to={URGE_SOS_PATH}>
+              <NeedArt need="urge" />
+              <strong>Đang muốn lướt điện thoại?</strong>
+              <span>Ở lại với cảm giác đó 90 giây rồi mới quyết định</span>
               <ArrowRight size={20} className="ui-go" aria-hidden="true" />
             </Link>
           </li>
-          <li>
-            <button type="button" className="ui-row" onClick={openChat} data-tone="golden">
-              <span className="ui-row-icon">
-                <MessageCircle size={22} aria-hidden="true" />
-              </span>
-              <span className="ui-row-text">
-                <strong>Bài khó, chưa biết bắt đầu từ đâu?</strong>
-                <small>Trợ lý “Cứu trợ tập trung” chia nhỏ việc học cùng em</small>
-              </span>
+          <li data-tone="golden">
+            <button type="button" className="hm-need" onClick={openChat}>
+              <NeedArt need="stuck" />
+              <strong>Bài khó, chưa biết bắt đầu từ đâu?</strong>
+              <span>Trợ lý “Cứu trợ tập trung” chia nhỏ việc học cùng em</span>
               <ArrowRight size={20} className="ui-go" aria-hidden="true" />
             </button>
           </li>
-          <li>
-            <Link className="ui-row" to={LETTER_PATH} data-tone="family">
-              <span className="ui-row-icon">
-                <Mail size={22} aria-hidden="true" />
-              </span>
-              <span className="ui-row-text">
-                <strong>Thư gửi em của 7 tuần sau</strong>
-                <small>Viết hôm nay, niêm phong trên máy này, mở sau 49 ngày</small>
-              </span>
+          <li data-tone="family">
+            <Link className="hm-need" to={LETTER_PATH}>
+              <NeedArt need="letter" />
+              <strong>Thư gửi em của 7 tuần sau</strong>
+              <span>Viết hôm nay, niêm phong trên máy này, mở sau 49 ngày</span>
               <ArrowRight size={20} className="ui-go" aria-hidden="true" />
             </Link>
           </li>
@@ -275,15 +279,15 @@ export default function ResearchHome({
         <FiniteFeed data={data} now={clock} />
       </Suspense>
 
-      <Link className="ui-row hm-project" to="/gioi-thieu-du-an#ket-qua" data-tone="ink">
-        <span className="ui-row-icon">
-          <Images size={22} aria-hidden="true" />
-        </span>
-        <span className="ui-row-text">
+      <Link className="hm-project" to="/gioi-thieu-du-an#ket-qua" data-ground="night">
+        <img {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1260px) 100vw, 1204px")} alt="" loading="lazy" decoding="async" />
+        <span>
           <strong>Kết quả nghiên cứu và hình ảnh ở trường</strong>
-          <small>Xem trên trang Giới thiệu dự án</small>
+          <small>
+            Xem trên trang Giới thiệu dự án
+            <ArrowRight size={18} className="ui-go" aria-hidden="true" />
+          </small>
         </span>
-        <ArrowRight size={20} className="ui-go" aria-hidden="true" />
       </Link>
     </div>
   );

@@ -79,6 +79,7 @@ describe("the feed that ends", () => {
       minutes: 38,
       urges: 1,
       urgeSessions: 1,
+      days: [15, 16, 17, 18, 19, 20, 21].map((d) => ({ date: `2026-12-${d}`, sessions: d === 15 || d === 21 ? 1 : 0 })),
     });
     const quiet = session(grantConsent(emptyResearch(), NOW, { guardianForm: true }), "2026-12-20", 20, null);
     expect(weekCard(quiet, "2026-12-21").urges).toBeNull();

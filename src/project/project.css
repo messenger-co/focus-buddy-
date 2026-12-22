@@ -251,7 +251,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
   gap: 10px;
-  height: 460px;
+  height: 624px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -351,11 +351,11 @@
 }
 .app .sp-in {
   width: min(540px, 48vw);
-  padding: 24px 30px 30px 24px;
+  padding: 24px 30px 32px 28px;
 }
 .app .sp-line {
   margin: 0;
-  font-size: calc(clamp(20px, 15px + 0.75vw, 26px) * var(--fs));
+  font-size: calc(clamp(19px, 14px + 0.6vw, 23px) * var(--fs));
   font-weight: 540;
   line-height: 1.32;
   letter-spacing: -0.022em;
@@ -374,34 +374,39 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .app .sp-big span {
-  max-width: 40ch;
+  max-width: 60ch;
   font-size: calc(15px * var(--fs));
   line-height: 1.45;
 }
-.app .sp-art {
+/* The picture stands still while its panel widens round it: a slat of it when closed, all of it when open. */
+.app svg.sp-art {
+  --at: 0.5;
   position: absolute;
-  top: 116px;
-  left: 50%;
-  width: 118px;
-  translate: -50% 0;
-  opacity: 0.5;
-  transition:
-    width 0.62s var(--ease),
-    left 0.62s var(--ease),
-    top 0.62s var(--ease);
+  top: 58px;
+  left: calc(50% - 400px * var(--at));
+  width: 400px;
+  height: 300px;
+  mask: linear-gradient(#000 76%, transparent);
+  transition: left 0.62s var(--ease);
 }
-.app .sp-panel[data-on="true"] .sp-art {
-  top: 122px;
-  left: calc(100% - 74px);
-  width: 226px;
-  opacity: 0.34;
+.app .sp-panel[data-tone="golden"] .sp-art {
+  --at: 0.3;
+}
+.app .sp-panel[data-on="true"] svg.sp-art {
+  left: calc(100% - 400px);
+  mask: linear-gradient(#000 76%, transparent), linear-gradient(90deg, transparent, #000 18%);
+  mask-composite: intersect;
 }
 @media (min-width: 861px) {
+  /* The picture says it already; on a phone the closed rows still need the sign. */
+  .app .sp-icon {
+    visibility: hidden;
+  }
   .app .sp-panel[data-on="true"] .sp-name {
     position: absolute;
     grid-row: auto;
-    top: 25px;
-    left: 94px;
+    top: 26px;
+    left: 28px;
   }
   .app .sp-panel[data-on="true"] .sp-tab {
     height: 104px;
@@ -414,18 +419,20 @@
     gap: 8px;
     height: auto;
   }
-  .app .sp-art,
-  .app .sp-panel[data-on="true"] .sp-art {
-    top: auto;
-    right: -24px;
-    bottom: -18px;
-    left: auto;
-    width: 172px;
-    translate: none;
+  .app svg.sp-art,
+  .app .sp-panel[data-on="true"] svg.sp-art {
+    top: 70px;
+    left: calc(50% - 150px);
+    width: 300px;
+    height: 225px;
+    mask: linear-gradient(#000 80%, transparent), linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+    mask-composite: intersect;
     opacity: 0;
+    transition: opacity 0.3s var(--ease);
   }
-  .app .sp-panel[data-on="true"] .sp-art {
-    opacity: 0.22;
+  .app .sp-panel[data-on="true"] svg.sp-art {
+    opacity: 1;
+    transition: opacity 0.5s 0.16s var(--ease);
   }
   .app .sp-panel {
     display: grid;
@@ -465,7 +472,7 @@
   }
   .app .sp-in {
     width: auto;
-    padding: 6px 20px 22px;
+    padding: 216px 20px 24px;
   }
 }
 .app .pj-sol {

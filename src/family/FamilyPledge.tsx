@@ -81,7 +81,7 @@ export default function FamilyPledge({ data }: { data: ResearchData }) {
         <h2 className="ui-h2">Cam kết học tập tập trung</h2>
         <p className="ui-lead">Làm chủ sự chú ý – Học hiệu quả hơn – Phát triển bản thân mỗi ngày!</p>
       </div>
-      <div className="fp" data-ground="deep">
+      <div className="fp" data-ground="wood">
         <section className="fp-paper" data-ground="paper" aria-labelledby="fp-lines">
           <h3 id="fp-lines" className="ui-h3">
             Em cam kết:

@@ -1,73 +1,104 @@
-/* Five small scenes of one session (SessionSteps.tsx). */
+/* Five small scenes of one session, on the desk seen from above (SessionSteps.tsx). */
+@property --run {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .app .ss {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  gap: 12px clamp(24px, 5vw, 64px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  gap: 12px clamp(20px, 3.6vw, 48px);
 }
 .app .ss-stage {
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 8px;
-  min-height: 390px;
-  padding: 26px clamp(20px, 3vw, 40px) 30px;
-  border-radius: var(--r-field);
-  background: var(--tone-wash);
-  text-align: center;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    0 34px 50px -38px rgb(120 70 0 / 0.75);
+}
+/* Wood under the lamp, which stands to the upper right. */
+.app .ss-desk {
+  display: grid;
+  place-items: center;
+  min-height: 316px;
+  padding: 20px;
+  background:
+    radial-gradient(62% 90% at 68% 26%, rgb(255 236 186 / 0.85), rgb(255 205 122 / 0.28) 56%, transparent),
+    repeating-linear-gradient(91.2deg, transparent 0 17px, rgb(110 58 14 / 0.1) 18px 19px, transparent 20px 41px, rgb(255 233 190 / 0.12) 42px 44px),
+    linear-gradient(200deg, #dc9d54, #b87434 62%, #96571f);
 }
 .app .ss-stage svg {
-  width: min(330px, 100%);
+  display: block;
+  width: min(480px, 100%);
   height: auto;
   overflow: visible;
 }
 .app .ss-stage p {
-  max-width: 34ch;
+  display: grid;
+  align-content: center;
+  min-height: 104px;
   margin: 0;
+  padding: 18px clamp(20px, 3vw, 36px);
   color: var(--ink);
   font-size: calc(18px * var(--fs));
   font-weight: 480;
   line-height: 1.45;
-  text-wrap: balance;
+  text-wrap: pretty;
   animation: ss-text 0.5s var(--ease) backwards;
 }
 .app .ss-tabs {
   display: grid;
+  gap: 4px;
 }
 .app .ss-tabs button {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 70px;
-  padding: 10px 6px;
+  gap: 18px;
+  min-height: 72px;
+  padding: 10px 18px;
   border: 0;
+  border-radius: 24px;
   background: none;
   color: var(--ink-3);
   font-family: var(--f);
   text-align: left;
   cursor: pointer;
-  transition: color 0.25s var(--ease);
+  transition:
+    color 0.25s var(--ease),
+    background-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
 }
-.app .ss-tabs button:hover,
-.app .ss-tabs button[aria-selected="true"] {
+.app .ss-tabs button:hover {
+  background: color-mix(in srgb, var(--card) 60%, transparent);
   color: var(--ink);
 }
+.app .ss-tabs button[aria-selected="true"] {
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    0 26px 36px -28px rgb(13 27 62 / 0.6);
+  color: var(--ink);
+}
+/* The number carries the time the step stays: a ring that fills round it. */
 .app .ss-no {
+  position: relative;
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: var(--field-2);
   color: var(--ink-2);
-  font-size: calc(16px * var(--fs));
-  font-weight: 600;
+  font-size: calc(17px * var(--fs));
+  font-weight: 620;
   transition:
     background-color 0.3s var(--ease),
-    color 0.3s var(--ease),
-    scale 0.3s var(--ease);
+    color 0.3s var(--ease);
 }
 .app .ss-tabs button[data-past] .ss-no {
   background: var(--tone-wash);
@@ -76,36 +107,27 @@
 .app .ss-tabs button[aria-selected="true"] .ss-no {
   background: var(--gold);
   color: var(--ink-fixed);
-  scale: 1.12;
+}
+.app .ss-no i {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) calc(var(--run) * 1turn), transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+}
+.app .ss-no i[data-run] {
+  --run: 1;
+  animation: ss-run 3.4s linear;
+}
+@keyframes ss-run {
+  from {
+    --run: 0;
+  }
 }
 .app .ss-name {
   font-size: calc(19px * var(--fs));
   font-weight: 560;
   letter-spacing: -0.016em;
-}
-.app .ss-run {
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: var(--hair);
-}
-.app .ss-run i {
-  position: absolute;
-  inset: 0;
-  background: var(--gold);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.app .ss-tabs button[aria-selected="true"] .ss-run i {
-  transform: scaleX(1);
-}
-.app .ss-tabs button[aria-selected="true"] .ss-run i[data-run] {
-  animation: ss-run 3.4s linear;
-}
-@keyframes ss-run {
-  from {
-    transform: scaleX(0);
-  }
 }
 @keyframes ss-text {
   from {
@@ -119,37 +141,29 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.app .ss-card :is(rect) {
-  fill: #fff;
-  stroke: #0d1b3e;
-  stroke-width: 3.5;
+.app .ss-shade {
+  fill: #4a2405;
+  opacity: 0.34;
+  filter: blur(5px);
 }
-.app .ss-card path,
-.app .ss-line {
+.app .ss-card {
+  transform-origin: 180px 210px;
+  rotate: var(--turn);
+  animation: ss-fan 0.8s 0.1s var(--ease) backwards;
+}
+.app .ss-card-main {
+  animation: ss-rise 0.75s 0.2s var(--ease) backwards;
+}
+.app .ss-stamp {
+  transform-origin: 212px 150px;
+  animation: ss-stamp 0.45s 0.95s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.app .ss-tick {
   fill: none;
-  stroke: #9fb0d3;
-  stroke-width: 5;
-}
-.app .ss-card .ss-tick {
   stroke: #0d1b3e;
   stroke-width: 4;
   stroke-dasharray: 1 1.3;
-  animation: ss-draw 0.4s 0.75s var(--ease) backwards;
-}
-.app .ss-card-a {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  rotate: -9deg;
-  animation: ss-fan 0.7s var(--ease) backwards;
-}
-.app .ss-card-b {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  rotate: 9deg;
-  animation: ss-fan 0.7s var(--ease) backwards;
-}
-.app .ss-card-main {
-  animation: ss-rise 0.75s 0.12s var(--ease) backwards;
+  animation: ss-draw 0.35s 1.2s var(--ease) backwards;
 }
 @keyframes ss-fan {
   from {
@@ -160,7 +174,13 @@
 @keyframes ss-rise {
   from {
     opacity: 0;
-    transform: translateY(46px);
+    transform: translateY(60px);
+  }
+}
+@keyframes ss-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.9);
   }
 }
 @keyframes ss-draw {
@@ -168,15 +188,24 @@
     stroke-dashoffset: 1.1;
   }
 }
-.app .ss-shade {
-  fill: rgb(13 27 62 / 0.14);
+.app .ss-blue {
+  fill: rgb(86 142 255 / 0.5);
+  filter: blur(26px);
+  opacity: 0;
+  animation: ss-glow 1.5s ease;
+}
+@keyframes ss-glow {
+  0%,
+  78% {
+    opacity: 1;
+  }
 }
 .app .ss-phone {
-  transform-origin: 130px 89px;
-  animation: ss-settle 0.5s 1.45s var(--ease) both;
+  transform-origin: 180px 103px;
+  animation: ss-settle 0.75s 1.15s var(--ease) both;
 }
 .app .ss-phone > g {
-  transform-origin: 130px 89px;
+  transform-origin: 180px 103px;
 }
 .app .ss-phone-front {
   animation: ss-front 0.28s 1.2s ease-in both;
@@ -213,170 +242,132 @@
   }
 }
 @keyframes ss-settle {
-  from {
-    translate: 0 -9px;
+  40% {
+    scale: 1.1;
   }
-}
-.app .ss-sheet,
-.app .ss-bubble {
-  fill: #fff;
-  stroke: #0d1b3e;
-  stroke-width: 3.5;
-}
-.app .ss-margin {
-  stroke: #e58a78;
-  stroke-width: 2;
 }
 .app .ss-write {
   fill: none;
-  stroke: #0d1b3e;
-  stroke-width: 5;
-  stroke-dasharray: 1 1.3;
-  animation: ss-draw 0.55s calc(0.2s + var(--n) * 0.5s) linear backwards;
+  stroke: #2b49a0;
+  stroke-width: 1.8;
+  animation: ss-line 0.52s calc(0.2s + var(--n) * 0.55s) linear backwards;
+}
+@keyframes ss-line {
+  from {
+    clip-path: inset(-40% 100% -40% -4%);
+  }
+  to {
+    clip-path: inset(-40% -4% -40% -4%);
+  }
 }
 .app .ss-tally {
   stroke: #c63d24;
-  stroke-width: 4;
+  stroke-width: 3.4;
   stroke-dasharray: 1 1.3;
-  animation: ss-draw 0.25s 1.1s var(--ease) backwards;
+  animation: ss-draw 0.25s 1.15s var(--ease) backwards;
 }
 .app .ss-tally + .ss-tally {
-  animation-delay: 1.75s;
+  animation-delay: 1.9s;
 }
 .app .ss-pencil {
-  stroke: #0d1b3e;
-  stroke-width: 3;
-  transform: translate(146px, 124px);
-  animation: ss-pencil 2.2s 0.2s linear backwards;
+  transform: translate(208px, 178px);
+  animation: ss-pencil 2.75s 0.2s linear backwards;
 }
 @keyframes ss-pencil {
   0% {
-    transform: translate(104px, 52px);
+    transform: translate(132px, 66px);
   }
-  24% {
-    transform: translate(176px, 52px);
+  19% {
+    transform: translate(262px, 66px);
   }
-  25% {
-    transform: translate(104px, 76px);
+  20% {
+    transform: translate(132px, 94px);
   }
-  48% {
-    transform: translate(168px, 76px);
+  39% {
+    transform: translate(249px, 94px);
   }
-  49% {
-    transform: translate(104px, 100px);
+  40% {
+    transform: translate(132px, 122px);
   }
-  72% {
-    transform: translate(176px, 100px);
+  59% {
+    transform: translate(236px, 122px);
   }
-  73% {
-    transform: translate(104px, 124px);
+  60% {
+    transform: translate(132px, 150px);
+  }
+  79% {
+    transform: translate(262px, 150px);
+  }
+  80% {
+    transform: translate(132px, 178px);
   }
 }
-.app .ss-rate {
-  fill: #fff;
-  stroke: #0d1b3e;
-  stroke-width: 3.5;
-}
-.app .ss-rate.is-on {
-  fill: #ffbf3c;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ss-rate 0.42s calc(0.25s + var(--n) * 0.22s) var(--ease) backwards;
+.app .ss-star {
+  fill: #ffb21f;
+  animation: ss-rate 0.42s calc(0.3s + var(--n) * 0.24s) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 @keyframes ss-rate {
   from {
-    fill: #fff;
-    transform: scale(0.8);
-  }
-  60% {
-    transform: scale(1.12);
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
   }
 }
-.app .ss-bubble {
-  transform-box: fill-box;
-  transform-origin: 30% 100%;
-  animation: ss-bubble 0.5s var(--ease) backwards;
+.app .ss-note {
+  transform-origin: 180px 20px;
+  rotate: -2.5deg;
+  animation: ss-note 0.7s var(--ease) backwards;
 }
-@keyframes ss-bubble {
+@keyframes ss-note {
   from {
     opacity: 0;
-    transform: scale(0.7);
+    transform: translateY(-34px) rotate(7deg);
   }
 }
-/* The step being shown is a card that has stepped out of the list. */
-.app .ss-stage {
-  background:
-    radial-gradient(80% 76% at 82% -6%, rgb(255 255 255 / 0.85), transparent 66%),
-    linear-gradient(160deg, var(--tone-wash), color-mix(in srgb, var(--gold) 34%, var(--tone-wash)));
-  box-shadow: 0 30px 44px -36px rgb(190 120 0 / 0.7);
+.app .ss-ok {
+  fill: none;
+  stroke: #0a7a5b;
+  stroke-width: 6;
+  stroke-dasharray: 1 1.3;
+  animation: ss-draw 0.4s 1.9s var(--ease) backwards;
 }
-.app[data-palette="dark"] .ss-stage {
-  background:
-    radial-gradient(80% 90% at 84% -8%, rgb(255 191 60 / 0.3), transparent 66%),
-    linear-gradient(160deg, #1c3059, #10203f);
-}
-.app .ss-tabs button {
-  padding-inline: 16px;
-  border-radius: 22px;
-  transition:
-    color 0.25s var(--ease),
-    background-color 0.3s var(--ease),
-    box-shadow 0.3s var(--ease),
-    translate 0.6s var(--spring);
-}
-.app .ss-tabs button[aria-selected="true"] {
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px var(--card-ring),
-    0 26px 36px -28px rgb(13 27 62 / 0.6);
-}
-.app .ss-run {
-  inset: auto 18px 0;
-  height: 3px;
-  border-radius: 3px;
-  background: none;
-  overflow: hidden;
-}
-@media (min-width: 861px) {
-  .app .ss-tabs button[aria-selected="true"] {
-    translate: 8px 0;
-  }
+.app[data-palette="dark"] .ss-desk {
+  filter: brightness(0.86);
 }
 @media (max-width: 860px) {
   .app .ss {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
-  .app .ss-stage {
-    min-height: 330px;
+  .app .ss-desk {
+    min-height: 244px;
+    padding: 14px;
   }
   .app .ss-stage p {
-    min-height: 4.4em;
+    min-height: 118px;
     font-size: calc(17px * var(--fs));
   }
   .app .ss-tabs {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px;
   }
   .app .ss-tabs button {
     flex-direction: column;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 11px;
     min-height: 0;
-    padding: 12px 2px 16px;
+    padding: 14px 2px 14px;
     border-radius: 18px;
     text-align: center;
+  }
+  .app .ss-no {
+    width: 40px;
+    height: 40px;
   }
   .app .ss-name {
     font-size: calc(13.5px * var(--fs));
     font-weight: 520;
     line-height: 1.25;
     letter-spacing: -0.005em;
-  }
-  .app .ss-run {
-    height: 3px;
-    border-radius: 3px;
-    overflow: hidden;
   }
 }
 @media (prefers-reduced-motion: reduce) {

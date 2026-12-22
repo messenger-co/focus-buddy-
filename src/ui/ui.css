@@ -303,6 +303,30 @@ html[data-font-scale="large"] .app {
   color: var(--ink);
 }
 
+/* The table at home in the evening: dark wood, lit where the paper lies (--pool, --pool-size). */
+.app [data-ground="wood"] {
+  --ink: #fff7ea;
+  --ink-2: #f8e2c8;
+  --ink-3: #ecd0b0;
+  --ground: #5a2e11;
+  --field: rgb(255 236 210 / 0.12);
+  --field-2: rgb(255 236 210 / 0.2);
+  --hair: rgb(255 236 210 / 0.24);
+  --press: #ffffff;
+  --press-text: #ffffff;
+  --bad: #ffd0c4;
+  --glow: #ffcf7d;
+  --card: rgb(255 240 218 / 0.12);
+  --card-ring: rgb(255 240 218 / 0.16);
+  --card-shade: 0 0 transparent;
+  background:
+    radial-gradient(var(--pool-size, 56% 84%) at var(--pool, 27% 36%), rgb(255 206 128 / 0.56), rgb(255 170 80 / 0.17) 50%, transparent 92%),
+    repeating-linear-gradient(91.2deg, transparent 0 21px, rgb(40 16 2 / 0.2) 22px 23px, transparent 24px 53px, rgb(255 226 180 / 0.05) 54px 56px),
+    linear-gradient(200deg, #85481c, #5f3012 56%, #3a1b08);
+  box-shadow: var(--edge), 0 46px 70px -52px #5a2e11;
+  color: var(--ink);
+}
+
 /* A sheet of paper lying on the night desk: ink on white in either theme. */
 .app [data-ground="paper"] {
   --ink: #0d1b3f;
@@ -516,7 +540,7 @@ html[data-font-scale="large"] .app {
 .app[data-palette="dark"] .ui-btn:not([data-kind]) {
   color: #fff;
 }
-.app :is([data-ground="night"], [data-ground="deep"], [data-ground="gold"]) .ui-btn:not([data-kind]) {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"], [data-ground="gold"]) .ui-btn:not([data-kind]) {
   color: var(--ground);
 }
 .app .ui-btn:hover:not(:disabled) {
@@ -651,7 +675,7 @@ html[data-font-scale="large"] .app {
   line-height: 1.3;
 }
 /* On a dark desk it is a lighter patch of the desk, not a pale piece of paper. */
-.app :is([data-ground="night"], [data-ground="deep"]) .ui-chip {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-chip {
   background: var(--field-2);
   color: var(--ink);
 }
@@ -739,7 +763,7 @@ html[data-font-scale="large"] .app {
   background: var(--press);
   color: #fff;
 }
-.app :is([data-ground="night"], [data-ground="deep"]) .ui-pills button:is([aria-pressed="true"], [aria-selected="true"]) {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-pills button:is([aria-pressed="true"], [aria-selected="true"]) {
   color: var(--ground);
 }
 
@@ -806,7 +830,7 @@ html[data-font-scale="large"] .app {
 }
 
 /* The ring round what the keyboard is on, seen on every ground. */
-.app :is([data-ground="night"], [data-ground="deep"]) {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) {
   --ring: var(--gold);
 }
 .app [data-ground="gold"] {
@@ -817,7 +841,7 @@ html[data-font-scale="large"] .app {
 }
 
 /* On a dark desk, what the student fills in is a slip of paper. */
-.app :is([data-ground="night"], [data-ground="deep"]) {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) {
   --slip: #ffffff;
   --slip-ink: var(--ink-fixed);
   --slip-edge: transparent;
@@ -1095,7 +1119,7 @@ html[data-font-scale="large"] .app {
 .app .ui-note p {
   margin: 0;
 }
-.app :is([data-ground="night"], [data-ground="deep"]) .ui-note {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-note {
   background: color-mix(in srgb, var(--gold) 15%, var(--ground));
   color: var(--ink);
 }
@@ -1140,11 +1164,11 @@ html[data-font-scale="large"] .app {
   background: var(--tone-wash, var(--golden-wash));
   box-shadow: 0 0 0 2px var(--mark);
 }
-.app :is([data-ground="night"], [data-ground="deep"]) .ui-pick {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-pick {
   --mark: var(--gold);
   --on-mark: var(--ink-fixed);
 }
-.app :is([data-ground="night"], [data-ground="deep"]) .ui-pick[data-on] {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-pick[data-on] {
   background: var(--field-2);
 }
 .app .ui-pick > label {
@@ -1664,40 +1688,6 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .gather-word {
   animation: none;
 }
 
-/* Line drawings of the four solutions; under [data-draw] each line draws itself in turn. */
-.app .art {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.app [data-draw] .art :is(path, circle) {
-  stroke-dasharray: 1 1.2;
-  animation: art-draw 0.9s var(--ease) backwards;
-  animation-delay: calc(var(--n) * 30ms);
-}
-@keyframes art-draw {
-  from {
-    stroke-dashoffset: 1.1;
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .app [data-draw] .art :is(path, circle) {
-    animation: none;
-  }
-}
-html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(path, circle) {
-  animation: none;
-}
 @media (max-width: 480px) {
   .app .ui-seg-item {
     padding: 8px 13px;
@@ -1723,7 +1713,7 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(
     scale: 1.08;
   }
 }
-.app :is([data-ground="night"], [data-ground="deep"]) .ui-fold {
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-fold {
   --mark-on: var(--gold);
   --mark-ink: var(--ink-fixed);
 }
@@ -1738,11 +1728,11 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(
 
 /* The light in a panel is alive: a second lamp comes up on the other side and
    goes down again. Only opacity changes, so it costs the page nothing. */
-:where(.app .ui-page :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="gold"])) {
+:where(.app .ui-page :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="wood"], [data-ground="gold"])) {
   position: relative;
   isolation: isolate;
 }
-.app .ui-page :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="gold"])::before {
+.app .ui-page :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="wood"], [data-ground="gold"])::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1756,7 +1746,7 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(
   html:not([data-motion="off"], [data-motion="minimal"])
     .app
     .ui-page
-    :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="gold"])::before {
+    :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="wood"], [data-ground="gold"])::before {
     animation: ui-lamp 9s ease-in-out infinite alternate;
   }
 }
@@ -1793,7 +1783,7 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(
     pointer-events: none;
     transition: opacity 0.35s var(--ease);
   }
-  .app :is(.hm-tile, .sp-panel, [data-ground="night"] .ui-fold, [data-ground="deep"] .ui-fold) {
+  .app :is(.hm-tile, .sp-panel, [data-ground="night"] .ui-fold, [data-ground="deep"] .ui-fold, [data-ground="wood"] .ui-fold) {
     --spot: #ffffff;
   }
   .app :is(.ui-fold, .ui-rows > li, .ui-pick, .hm-tile, .sp-panel).fx-spot::after {

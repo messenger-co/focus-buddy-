@@ -23,6 +23,8 @@ export type WeekCard = {
   /** Urges to pick up the phone, summed over sessions that counted them; null when none did. */
   urges: number | null;
   urgeSessions: number;
+  /** Sessions on each of the 7 days, the oldest first. */
+  days: readonly { date: string; sessions: number }[];
 };
 export type FindingCard = {
   kind: "finding";
@@ -64,6 +66,10 @@ export function weekCard(data: ResearchData, day: string): WeekCard {
     minutes: week.reduce((sum, g) => sum + g.focusedMinutes, 0),
     urges: counted.length ? counted.reduce((sum, g) => sum + (g.phoneUrges ?? 0), 0) : null,
     urgeSessions: counted.length,
+    days: Array.from({ length: 7 }, (_, i) => {
+      const date = shiftDay(from, i);
+      return { date, sessions: week.filter((g) => g.date === date).length };
+    }),
   };
 }
 

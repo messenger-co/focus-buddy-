@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   BedDouble,
   BookOpen,
@@ -19,6 +19,7 @@ import { useResearch } from "../research/useResearch";
 import JoinPrompt from "../research/JoinPrompt";
 import { Pick } from "../ui/Pick";
 import { Poster } from "../ui/Poster";
+import Evening from "./Evening";
 import { RULES_NO, RULES_YES } from "./familyText";
 import { FAMILY_PLEDGE } from "./pledgeText";
 
@@ -92,7 +93,15 @@ export default function FamilyRules({ data }: { data: ResearchData }) {
         </p>
       </div>
       <div className="fr">
-        <div className="fr-house" data-ground="deep" data-full={kept.length === RULES.length || undefined}>
+        <div
+          className="fr-house"
+          data-ground="deep"
+          data-full={kept.length === RULES.length || undefined}
+          style={{ "--k": kept.length / RULES.length } as CSSProperties}
+        >
+          <div className="fr-sky" aria-hidden="true">
+            <Evening />
+          </div>
           <div className="fr-build" aria-hidden="true">
             <i className="fr-roof" />
             <div className="fr-wall">

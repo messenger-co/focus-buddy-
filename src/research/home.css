@@ -5,15 +5,52 @@
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(44px, 6.4vw, 84px);
 }
+/* A room at the hour it is now: the desk stands on the right and fades into the wall behind the words. */
 .app .hm-start {
+  --wall-a: #1c3d79;
+  --wall-b: #0b1a37;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
   align-items: center;
-  min-height: 460px;
+  min-height: 520px;
   margin-top: -8px;
   overflow: hidden;
   border-radius: 36px;
+  isolation: isolate;
+}
+.app .hm-start[data-ground="night"][data-panel] {
+  background: radial-gradient(80% 130% at 82% 0%, var(--wall-a), transparent 78%), var(--wall-b);
+}
+.app .hm-start::before {
+  display: none;
+}
+.app .hm-start[data-time="dawn"] {
+  --wall-a: #33619f;
+  --wall-b: #10264d;
+}
+.app .hm-start[data-time="day"] {
+  --wall-a: #3a72b8;
+  --wall-b: #123060;
+}
+.app .hm-start[data-time="dusk"] {
+  --wall-a: #6d4338;
+  --wall-b: #0f1e40;
+}
+.app .hm-desk {
+  position: absolute;
+  z-index: -1;
+  right: -2%;
+  bottom: 0;
+  width: min(62%, 780px);
+}
+.app .hm-start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--wall-b) 27%, color-mix(in srgb, var(--wall-b) 62%, transparent) 42%, transparent 62%);
+  pointer-events: none;
 }
 .app .hm-copy {
   display: grid;
@@ -35,36 +72,52 @@
 .app .hm-copy .ui-btn {
   margin-top: 12px;
 }
-.app .hm-dial {
-  position: relative;
-  display: grid;
-  place-items: center;
-  align-self: stretch;
-  min-height: 300px;
-}
-.app .hm-dial p {
+.app .hm-count {
   display: grid;
   justify-items: center;
   margin: 0;
-  color: var(--on-night-2);
-  font-size: calc(19px * var(--fs));
+  color: #dbe5fa;
+  font-size: calc(17px * var(--fs));
   line-height: 1.2;
-  animation: hm-count 0.9s 0.75s var(--ease) backwards;
 }
-.app .hm-dial strong {
+.app .hm-count strong {
   color: #fff;
-  font-size: clamp(76px, 9vw, 124px);
+  font-size: 11cqw;
   font-weight: 640;
   line-height: 0.98;
   letter-spacing: -0.06em;
   font-variant-numeric: lining-nums tabular-nums;
 }
-@keyframes hm-count {
-  from {
-    opacity: 0;
-    transform: scale(0.82);
-    filter: blur(8px);
-  }
+.app .hm-count {
+  transition: opacity 0.8s 0.25s ease;
+}
+.app .hm-desk[data-phone="up"] .hm-count {
+  opacity: 0.42;
+}
+/* What the student can do to the picture: turn the phone over. */
+.app .hm-flip {
+  position: absolute;
+  left: 40.5%;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(6 14 30 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(200 216 255 / 0.28);
+  color: #fff;
+  font: 520 calc(14.5px * var(--fs)) / 1.2 var(--f);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), scale 0.4s var(--spring);
+}
+.app .hm-flip:hover {
+  background: rgb(6 14 30 / 0.92);
+}
+.app .hm-flip:active {
+  scale: 0.96;
 }
 .app .hm-next {
   display: flex;
@@ -104,7 +157,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  min-height: 306px;
+  min-height: 336px;
   padding: 22px;
   overflow: hidden;
   border-radius: var(--r-field);
@@ -129,19 +182,20 @@
 .app .hm-tile:focus-visible::before {
   clip-path: circle(150% at 78% 20%);
 }
-.app .hm-tile .art {
-  width: 118px;
-  margin: 2px 0 auto;
-  transition: scale 0.6s var(--ease), rotate 0.6s var(--ease);
+/* The picture fills the top of the tile and runs out into its colour. */
+.app .hm-tile .lsc {
+  width: calc(100% + 44px);
+  height: 196px;
+  margin: -22px -22px auto;
+  mask-image: linear-gradient(#000 76%, transparent);
+  transform-origin: 50% 90%;
+  transition: scale 0.8s var(--ease);
 }
-.app .hm-tile:hover .art {
-  scale: 1.09;
-}
-.app .hm-tile:hover .art:is([data-art="detox"], [data-art="golden"]) {
-  rotate: 15deg;
+.app .hm-tile:hover .lsc {
+  scale: 1.05;
 }
 .app .hm-tile strong {
-  margin-top: 26px;
+  margin-top: 14px;
   font-size: calc(20px * var(--fs));
   font-weight: 620;
   line-height: 1.22;
@@ -153,13 +207,166 @@
   font-size: calc(15px * var(--fs));
   line-height: 1.42;
 }
-.app .hm-project {
-  padding-inline: 20px;
-  border-radius: 24px;
-  background: var(--field);
+/* Three small helps, each with a picture that moves when it is reached for. */
+.app .hm-needs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.app .hm-project .ui-row-icon {
-  background: var(--field-2);
+.app .hm-need {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 0 62px 24px 24px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-field);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: translate 0.6s var(--spring), box-shadow 0.35s var(--ease);
+}
+.app .hm-art {
+  display: block;
+  width: calc(100% + 86px);
+  height: 178px;
+  margin: 0 0 16px -24px;
+  background: radial-gradient(90% 120% at 86% 0, color-mix(in srgb, var(--card) 88%, transparent), transparent 70%), var(--tone-wash);
+}
+.app .hm-need strong {
+  font-size: calc(19px * var(--fs));
+  font-weight: 620;
+  line-height: 1.28;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.app .hm-need > span {
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .hm-need .ui-go {
+  position: absolute;
+  right: 24px;
+  bottom: 27px;
+}
+.app .hm-wave {
+  animation: hm-drift calc(9s + var(--n) * -2s) linear infinite;
+}
+@keyframes hm-drift {
+  to {
+    transform: translateX(160px);
+  }
+}
+.app .hm-raft {
+  transform-origin: 161px 104px;
+  animation: hm-ride 3.8s ease-in-out infinite alternate;
+}
+@keyframes hm-ride {
+  from {
+    transform: translateY(6px) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-9px) rotate(5deg);
+  }
+}
+.app .hm-split {
+  fill: none;
+  stroke: #d99a1c;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+}
+.app .hm-piece rect {
+  filter: drop-shadow(0 6px 7px rgb(120 76 0 / 0.2));
+}
+.app .hm-need:is(:hover, :focus-visible) .hm-piece {
+  animation: hm-piece 0.6s calc(var(--n) * 0.12s + 0.12s) var(--ease) backwards;
+}
+.app .hm-need:is(:hover, :focus-visible) .hm-split {
+  animation: hm-split 0.5s ease-out backwards;
+}
+@keyframes hm-piece {
+  from {
+    opacity: 0;
+    transform: translateX(-74px) scale(0.72);
+  }
+}
+@keyframes hm-split {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+.app :is(.hm-sheet, .hm-seal) {
+  transition: transform 0.7s var(--ease);
+}
+.app .hm-need:is(:hover, :focus-visible) .hm-sheet {
+  transform: translateY(-17px);
+}
+.app .hm-seal {
+  transform-origin: 160px 119px;
+}
+.app .hm-need:is(:hover, :focus-visible) .hm-seal {
+  transform: scale(1.14) rotate(-10deg);
+}
+/* The project, on the dark side its own photo leaves free. */
+.app .hm-project {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 36px;
+  color: #fff;
+  text-decoration: none;
+}
+.app .hm-project img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: scale 1.2s var(--ease);
+  transform-origin: 70% 60%;
+}
+.app .hm-project:hover img {
+  scale: 1.03;
+}
+.app .hm-project::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(7 18 40 / 0.94) 8%, rgb(7 18 40 / 0.62) 30%, transparent 50%);
+  pointer-events: none;
+}
+.app .hm-project > span {
+  z-index: 1;
+  position: absolute;
+  inset: auto auto clamp(24px, 4vw, 52px) clamp(24px, 4.4vw, 58px);
+  display: grid;
+  gap: 14px;
+  max-width: 34%;
+}
+.app .hm-project strong {
+  font-size: calc(clamp(22px, 2.3vw, 32px) * var(--fs));
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.app .hm-project small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold-hot);
+  font-size: calc(16px * var(--fs));
+  font-weight: 540;
 }
 @media (max-width: 860px) {
   .app .hm-start {
@@ -168,17 +375,50 @@
     margin: -20px calc(var(--gut) * -1 + 10px) 0;
     border-radius: 32px;
   }
-  .app .hm-dial {
+  .app .hm-desk {
+    position: relative;
     order: -1;
-    min-height: 262px;
+    right: auto;
+    width: 100%;
+  }
+  /* The desk runs out into the dark where the words begin. */
+  .app .hm-start::after {
+    inset: calc((100vw - 20px) * 0.6) 0 0;
+    background: linear-gradient(transparent, var(--wall-b) calc((100vw - 20px) * 0.115));
+  }
+  .app .hm-flip {
+    top: calc((100vw - 20px) * 0.7 - 6px);
+    right: 14px;
+    bottom: auto;
+    left: auto;
+    padding: 0 14px;
   }
   .app .hm-copy {
     gap: 9px;
-    padding: 0 22px 24px;
+    padding: 16px 22px 24px;
   }
   .app .hm-copy .ui-btn {
     width: 100%;
     margin-top: 10px;
+  }
+  .app .hm-needs {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: -6px;
+  }
+  .app .hm-art {
+    height: 150px;
+  }
+  .app .hm-project {
+    margin-inline: -6px;
+    border-radius: 28px;
+  }
+  .app .hm-project::after {
+    display: none;
+  }
+  .app .hm-project > span {
+    position: static;
+    max-width: none;
+    padding: 18px 22px 24px;
   }
   .app .hm-next {
     flex-direction: column;
@@ -195,11 +435,13 @@
     padding: 18px;
     border-radius: 26px;
   }
-  .app .hm-tile .art {
-    width: 84px;
+  .app .hm-tile .lsc {
+    width: calc(100% + 36px);
+    height: 132px;
+    margin: -18px -18px auto;
   }
   .app .hm-tile strong {
-    margin-top: 18px;
+    margin-top: 12px;
     font-size: calc(17.5px * var(--fs));
   }
   .app .hm-tile span {
@@ -207,19 +449,29 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app .hm-dial p {
-    animation: none;
+  .app .hm-art *,
+  .app .hm-need,
+  .app .hm-project img {
+    animation: none !important;
+    transition: none;
   }
   .app .hm-tile::before,
-  .app .hm-tile .art {
+  .app .hm-tile .lsc {
     transition: none;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app .hm-dial p {
-  animation: none;
+
+html:is([data-motion="off"], [data-motion="minimal"]) .app .hm-art * {
+  animation: none !important;
 }
 
 @media (hover: hover) {
+  .app .hm-need:hover {
+    translate: 0 -5px;
+    box-shadow:
+      0 0 0 1px var(--card-ring),
+      0 34px 44px -30px rgb(13 27 62 / 0.5);
+  }
   .app .hm-tile:hover {
     translate: 0 -6px;
     box-shadow: var(--edge), 0 40px 50px -34px var(--tone);

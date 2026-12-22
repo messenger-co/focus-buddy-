@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { motionAllowed } from "../../foundation/motion";
 import {
   arrived,
+  flight,
   makeKernels,
   placeKernels,
   pointOn,
@@ -9,6 +10,7 @@ import {
   type Course,
   type Place,
   type Shape,
+  type Spot,
   type Zone,
 } from "./kernels";
 import { drawKernel } from "./sprite";
@@ -31,6 +33,8 @@ export default function GatherCanvas({
   places,
   line: lined = true,
   radius,
+  centre,
+  from,
   course,
   alive = false,
   rest = false,
@@ -52,6 +56,10 @@ export default function GatherCanvas({
   line?: boolean;
   /** Ring radius as a share of the smaller side. */
   radius?: number;
+  /** Middle of the ring, when it is not the middle of the field. */
+  centre?: Spot;
+  /** Where the kernels keep popping out of while they are scattered, such as a phone. */
+  from?: Spot;
   /** Where the thread runs, when it has to keep off what lies over the middle. */
   course?: Course;
   alive?: boolean;
@@ -76,7 +84,7 @@ export default function GatherCanvas({
     wake.current();
   }, [gathered, rest]);
 
-  const zoneKey = JSON.stringify([zone, narrow, course, places]);
+  const zoneKey = JSON.stringify([zone, narrow, course, places, centre, from]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || typeof ResizeObserver !== "function" || typeof IntersectionObserver !== "function") return;
@@ -99,6 +107,8 @@ export default function GatherCanvas({
     let told = -1;
     let frame = 0;
     let last = 0;
+    /** Seconds the popping has run; it stops while the kernels are held together. */
+    let flown = 0;
     let visible = !moving;
     let pointer: { x: number; y: number } | null = null;
 
@@ -115,7 +125,7 @@ export default function GatherCanvas({
       const path = () => {
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
-          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, radius, course);
+          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, radius, course, centre);
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
@@ -140,7 +150,7 @@ export default function GatherCanvas({
       }
       if (moving && alpha > 0.9) {
         // A spark that keeps running along what is being held together.
-        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, radius, course);
+        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, radius, course, centre);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, 15);
         glow.addColorStop(0, "rgba(255, 246, 220, 0.95)");
         glow.addColorStop(1, "rgba(255, 205, 100, 0)");
@@ -177,20 +187,31 @@ export default function GatherCanvas({
         }
         nudge.x *= 0.94;
         nudge.y *= 0.94;
-        const hx = homes[i].x + Math.sin(drift * k.speed + k.phase) * 16 + nudge.x;
-        const hy = homes[i].y + Math.cos(drift * k.speed * 0.83 + k.phase * 1.7) * 12 + nudge.y;
-        const [tx, ty] = pointOn(shape, k.t, w, h, radius, course);
+        let hx = homes[i].x + Math.sin(drift * k.speed + k.phase) * 16 + nudge.x;
+        let hy = homes[i].y + Math.cos(drift * k.speed * 0.83 + k.phase * 1.7) * 12 + nudge.y;
+        let grown = 1;
+        let shown = 1;
+        if (from && moving) {
+          const now = flight((flown * (0.07 + k.speed * 0.1) + k.phase / (Math.PI * 2)) % 1);
+          const fx = from[0] * w;
+          const fy = from[1] * h;
+          hx = fx + (hx - fx) * now.out;
+          hy = fy + (hy - fy) * now.out - Math.sin(now.out * Math.PI) * h * 0.05;
+          grown = now.size + (1 - now.size) * p;
+          shown = now.alpha + (1 - now.alpha) * p;
+        }
+        const [tx, ty] = pointOn(shape, k.t, w, h, radius, course, centre);
         // Not a straight line in: each one swings round a little on its way.
         const swing = Math.sin(p * Math.PI) * (k.spin * 90);
         const x = hx + (tx - hx) * p - ((ty - hy) / (h || 1)) * swing;
         const y = hy + (ty - hy) * p + ((tx - hx) / (w || 1)) * swing;
-        const size = k.r * 2.7 * (1 - p * 0.72);
+        const size = k.r * 2.7 * (1 - p * 0.72) * grown;
         const sprite = sprites[k.sprite];
         if (!sprite || size < 0.6) return;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(k.phase + drift * k.spin * (0.4 + free));
-        ctx.globalAlpha = (k.r < 7 ? 0.62 : 0.96) * (1 - p * 0.25);
+        ctx.globalAlpha = (k.r < 7 ? 0.62 : 0.96) * (1 - p * 0.25) * shown;
         ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
         ctx.restore();
       });
@@ -203,6 +224,7 @@ export default function GatherCanvas({
       const dt = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
       last = time;
       const goal = target.current ? 1 : 0;
+      if (!goal) flown += dt;
       g += (goal - g) * (1 - Math.exp(-dt * (goal ? 2.9 : 4.4)));
       if (Math.abs(goal - g) < 0.006) g = goal;
       tell();

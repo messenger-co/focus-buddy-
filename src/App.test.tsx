@@ -127,6 +127,13 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
       "/con-them-90-giay",
       "/gioi-thieu-du-an#ket-qua",
     ]);
+    // The phone on the desk can be picked up and laid down again.
+    const phone = page.getByRole("button", { name: /điện thoại (lên|xuống)$/ });
+    const before = phone.textContent;
+    fireEvent.click(phone);
+    expect(phone.textContent).not.toBe(before);
+    fireEvent.click(phone);
+    expect(phone.textContent).toBe(before);
     // The gamified home (points, mood check-in) is a beta feature.
     expect(screen.queryByRole("button", { name: /Rất vui/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Bắt đầu tập trung" })).toBeNull();

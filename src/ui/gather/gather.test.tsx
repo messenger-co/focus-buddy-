@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import HoldGather from "./HoldGather";
-import { arrived, makeKernels, MAX_LAG, ringPoint, threadPoint } from "./kernels";
+import { arrived, flight, makeKernels, MAX_LAG, ringPoint, threadPoint } from "./kernels";
 
 afterEach(() => {
   cleanup();
@@ -39,6 +39,21 @@ describe("kernels", () => {
     expect(x1).toBeCloseTo(x0);
     expect(y1).toBeCloseTo(y0);
     expect(y0).toBeLessThan(200); // twelve o'clock
+  });
+
+  it("draws the ring round another middle when asked", () => {
+    const [x, y] = ringPoint(0, 400, 300, 0.2, [0.25, 0.4]);
+    const [, bottom] = ringPoint(0.5, 400, 300, 0.2, [0.25, 0.4]);
+    expect(x).toBeCloseTo(100);
+    expect((y + bottom) / 2).toBeCloseTo(120);
+  });
+
+  it("lets a kernel fly out of its point: from nothing, outwards, and gone at the end", () => {
+    expect(flight(0).out).toBeCloseTo(0);
+    expect(flight(0).alpha).toBeCloseTo(0);
+    expect(flight(1).alpha).toBeCloseTo(0);
+    expect(flight(0.6).out).toBeGreaterThan(flight(0.2).out);
+    expect(flight(0.5).alpha).toBeGreaterThan(0.5);
   });
 });
 

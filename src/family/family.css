@@ -48,6 +48,8 @@
 .app .fh-scene {
   --gap: clamp(20px, 2.8vw, 34px);
   --name: 42px;
+  /* How tall the evening is, next to a computer's. */
+  --tall: 1;
   position: relative;
   margin-inline: calc(clamp(26px, 4.2vw, 54px) * -1);
   padding-inline: clamp(12px, 5vw, 80px);
@@ -55,6 +57,7 @@
 }
 /* The sky, down to just under the doorsteps, where the road runs. */
 .app .fh-scene > canvas {
+  z-index: 0;
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
@@ -121,27 +124,102 @@
   background: #fff;
   color: var(--ground);
 }
-.app .fh-wall {
-  fill: #6a2a1a;
+/* The evening sky stands on the doorsteps and reaches up behind the words. */
+.app .fh-street[data-ground="deep"] {
+  background: #5a1710;
 }
-.app .fh-front {
-  fill: #78321f;
+.app .fh-street::before {
+  display: none;
+}
+.app .fh-sky {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--gap) + var(--name) + 6px);
+  left: 0;
+  height: 1100px;
+  background: linear-gradient(
+    to top,
+    #ffbd80 0,
+    #f3915a calc(var(--tall) * 70px),
+    #cf5636 calc(var(--tall) * 170px),
+    #9a3220 calc(var(--tall) * 290px),
+    #6b1d13 calc(var(--tall) * 480px),
+    #4f130d calc(var(--tall) * 700px)
+  );
+}
+.app .fh-evening {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--tall) * 360px);
+}
+.app .fh-disc {
+  fill: #fff3d6;
+}
+.app .fh-birds {
+  fill: none;
+  stroke: #571509;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.app .fh-hill-b {
+  fill: #c9553a;
+}
+.app .fh-hill-a {
+  fill: #92311d;
+}
+.app .fh-ground {
+  position: absolute;
+  top: calc(100% - var(--gap) - var(--name) - 8px);
+  right: 0;
+  left: 0;
+  height: 900px;
+  background: linear-gradient(#5b1a0f, #3c0f08 120px);
+}
+.app :is(.fh-wall, .fh-side, .fh-roof, .fh-trim, .fh-leaf, .fh-flag) {
+  transition: fill 0.7s var(--ease);
+}
+.app .fh-wall {
+  fill: #7a2a1b;
+}
+.app .fh-side {
+  fill: #6a2115;
 }
 .app .fh-roof {
-  fill: #93432d;
-  stroke: #93432d;
-  stroke-width: 7;
-  stroke-linejoin: round;
+  fill: #4b130b;
 }
-.app :is(.fh-wall, .fh-front, .fh-roof, .fh-tree) {
-  transition: fill 0.6s var(--ease), stroke 0.6s var(--ease);
+.app .fh-trim {
+  fill: #8f3825;
 }
-.app .fh-tree {
-  fill: #8b3a26;
+.app .fh-leaf {
+  fill: #45120a;
+}
+.app .fh-tiles {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.12;
+  stroke-width: 2.5;
+}
+.app :is(.fh-stem, .fh-frond, .fh-rail, .fh-bar) {
+  fill: none;
+  stroke: #45120a;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke 0.7s var(--ease);
+}
+.app .fh-rail {
+  stroke: #8f3825;
+  stroke-width: 2.6;
+}
+.app .fh-bar {
+  stroke: #7a2a1b;
+  stroke-width: 2.4;
 }
 .app .fh-pole {
   fill: none;
-  stroke: #93432d;
+  stroke: #4b130b;
   stroke-width: 4;
   stroke-linecap: round;
 }
@@ -150,25 +228,31 @@
 }
 .app .fh-bike {
   fill: none;
-  stroke: #a9543c;
+  stroke: #45120a;
   stroke-width: 3.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.app .fh-glow {
+  fill: #ffbf5e;
+  opacity: 0;
+  filter: blur(7px);
+  transition: opacity 0.9s 0.3s var(--ease);
+}
 .app .fh-win {
-  fill: #4d190f;
+  fill: #3a0f08;
   transition: fill 0.24s var(--ease);
 }
 .app .fh-who {
-  fill: #5c1f0f;
-  stroke: #5c1f0f;
+  fill: #6f2513;
+  stroke: #6f2513;
   stroke-width: 0;
   stroke-linecap: round;
   opacity: 0;
   transition: opacity 0.5s var(--ease);
 }
 .app .fh-houses button:hover .fh-win:first-of-type {
-  fill: #b9741f;
+  fill: #d98a2b;
 }
 .app .fh-houses [data-lit] .fh-win,
 .app .fh-houses [data-lit]:hover .fh-win:first-of-type {
@@ -180,14 +264,34 @@
   transition-delay: 0.42s;
 }
 .app .fh-houses [data-lit] .fh-wall {
-  fill: #ffcda4;
+  fill: #fff0db;
 }
-.app .fh-houses [data-lit] .fh-front {
-  fill: #ffe3c6;
+.app .fh-houses [data-lit] .fh-side {
+  fill: #ffd3a8;
 }
 .app .fh-houses [data-lit] .fh-roof {
-  fill: #7c2414;
-  stroke: #7c2414;
+  fill: #a8371f;
+}
+.app .fh-houses [data-lit] .fh-trim {
+  fill: #c9563a;
+}
+.app .fh-houses [data-lit] .fh-leaf {
+  fill: #2c6a4e;
+}
+.app .fh-houses [data-lit] :is(.fh-stem, .fh-pole) {
+  stroke: #8a4a2c;
+}
+.app .fh-houses [data-lit] .fh-frond {
+  stroke: #2c6a4e;
+}
+.app .fh-houses [data-lit] .fh-rail {
+  stroke: #c9563a;
+}
+.app .fh-houses [data-lit] .fh-bar {
+  stroke: #b8651f;
+}
+.app .fh-houses [data-lit] .fh-glow {
+  opacity: 0.62;
 }
 .app .fh-role {
   position: relative;
@@ -229,11 +333,40 @@
   align-items: center;
   gap: 32px clamp(28px, 5vw, 76px);
 }
+/* The family's table under the lamp. */
 .app .fh-phones {
+  position: relative;
   display: grid;
   place-items: center;
   padding: clamp(14px, 2.2vw, 30px) 0;
+  overflow: hidden;
   border-radius: 36px;
+  background:
+    radial-gradient(58% 58% at 50% 46%, rgb(255 226 160 / 0.72), rgb(255 186 96 / 0.26) 58%, transparent),
+    repeating-linear-gradient(91.2deg, transparent 0 21px, rgb(74 32 6 / 0.16) 22px 23px, transparent 24px 53px, rgb(255 226 180 / 0.08) 54px 56px),
+    linear-gradient(200deg, #b87236, #854819 58%, #56290d);
+  box-shadow: 0 40px 56px -44px rgb(96 44 6 / 0.9);
+}
+.app :is(.fh-cup, .fh-pencils) {
+  position: absolute;
+  width: clamp(64px, 6.8vw, 92px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(-4px 9px 7px rgb(60 24 0 / 0.42));
+}
+.app .fh-cup {
+  top: 5%;
+  right: 4.5%;
+}
+.app .fh-pencils {
+  bottom: 5%;
+  left: 4%;
+}
+.app .fh-phones .tp > svg circle {
+  stroke: rgb(255 240 210 / 0.3);
+}
+.app .fh-phones .tp > svg path {
+  stroke: #ffe08a;
 }
 .app .fh-how {
   display: grid;
@@ -250,24 +383,28 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  width: calc(100% + 28px);
-  min-height: 72px;
-  margin-inline: -14px;
-  padding: 10px 14px;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 16px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 24px;
   background: none;
   color: var(--ink);
   font-family: var(--f);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.3s var(--ease);
+  transition:
+    background-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
 }
 .app .fh-how li button:hover {
-  background: var(--field);
+  background: color-mix(in srgb, var(--card) 60%, transparent);
 }
 .app .fh-how li button[aria-pressed="true"] {
-  background: var(--tone-wash);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    0 26px 36px -28px rgb(13 27 62 / 0.6);
 }
 .app .fh-how li b {
   flex: none;
@@ -331,9 +468,19 @@
 .app .fh-steps li {
   position: relative;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr) clamp(96px, 11vw, 148px);
   gap: 20px;
-  padding-bottom: 28px;
+  padding-bottom: 34px;
+}
+.app .fh-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+  background: radial-gradient(90% 90% at 80% 0, var(--card), transparent 76%), var(--tone-wash);
+}
+.app .fh-art .fh-lift {
+  filter: drop-shadow(0 5px 5px rgb(90 30 10 / 0.22));
 }
 .app .fh-steps li:not(:last-child)::before {
   content: "";
@@ -367,6 +514,48 @@
 .app .fh-steps li .ui-link {
   display: flex;
   width: fit-content;
+}
+/* The thread runs down as the page is read, and each number lights when it is reached. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"], [data-motion="minimal"]) .app .fh-steps li {
+      view-timeline: --fh-step block;
+    }
+    html:not([data-motion="off"], [data-motion="minimal"]) .app .fh-steps li:not(:last-child)::before {
+      transform-origin: 50% 0;
+      animation: fh-run linear both;
+      animation-timeline: --fh-step;
+      animation-range: cover 34% cover 74%;
+    }
+    html:not([data-motion="off"], [data-motion="minimal"]) .app .fh-steps li > b {
+      animation: fh-light linear both;
+      animation-timeline: --fh-step;
+      animation-range: cover 22% cover 36%;
+    }
+    html:not([data-motion="off"], [data-motion="minimal"]) .app .fh-art {
+      animation: fh-show linear both;
+      animation-timeline: --fh-step;
+      animation-range: entry 10% cover 34%;
+    }
+  }
+}
+@keyframes fh-run {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes fh-light {
+  from {
+    background: var(--field-2);
+    color: var(--ink-2);
+    scale: 0.82;
+  }
+}
+@keyframes fh-show {
+  from {
+    opacity: 0;
+    transform: translateX(26px) rotate(4deg) scale(0.92);
+  }
 }
 .app .fh-ask {
   display: grid;
@@ -427,8 +616,24 @@
   display: grid;
   justify-items: center;
   gap: 20px;
-  padding: 40px 24px 26px;
+  --tall: 0.86;
+  padding: 44px 24px 26px;
+  overflow: hidden;
   border-radius: 36px;
+}
+.app .fr-house[data-ground="deep"] {
+  background: linear-gradient(#5b1a0f, #3c0f08) 0 100% / 100% 84px no-repeat #6b1d13;
+}
+.app .fr-house::before {
+  display: none;
+}
+.app .fr-sky {
+  position: absolute;
+  inset: 0 0 80px;
+  background: linear-gradient(to top, #ffbd80, #f3915a 12%, #cf5636 32%, #9a3220 56%, #6b1d13);
+}
+.app :is(.fr-build, .fr-house > p) {
+  position: relative;
 }
 .app .fr-build {
   width: min(100%, 236px);
@@ -437,10 +642,11 @@
   display: block;
 }
 .app .fr-roof {
-  height: 46px;
+  height: 52px;
   margin-inline: -20px;
-  background: #b25539;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: color-mix(in oklab, #a8371f calc(var(--k) * 100%), #4b130b);
+  clip-path: polygon(50% 0, 100% 84%, 100% 100%, 0 100%, 0 84%);
+  transition: background-color 0.6s var(--ease);
 }
 .app .fr-wall {
   display: grid;
@@ -448,16 +654,19 @@
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 10px 14px;
-  padding: 16px 22px 20px;
-  background: #7d3422;
+  padding: 18px 22px 22px;
+  background: color-mix(in oklab, #fff0db calc(var(--k) * 100%), #7a2a1b);
+  box-shadow: inset -12px 0 0 rgb(120 40 10 / 0.16);
+  transition: background-color 0.6s var(--ease);
 }
 .app .fr-wall span {
   display: grid;
   place-items: center;
   height: clamp(48px, 7.4vh, 62px);
-  border-radius: 6px;
+  border-radius: 7px;
   background: #300e07;
-  color: #8f5242;
+  box-shadow: 0 5px 0 -1px rgb(70 18 8 / 0.42);
+  color: #b0745f;
   cursor: pointer;
   transition:
     background-color 0.35s var(--ease),
@@ -469,9 +678,11 @@
   color: #ffce74;
 }
 .app .fr-wall span[data-on] {
-  background: var(--gold);
+  background: linear-gradient(#ffe08f, var(--gold));
   color: #5c1f0f;
-  box-shadow: 0 0 26px rgb(255 191 60 / 0.42);
+  box-shadow:
+    0 5px 0 -1px rgb(170 70 26 / 0.5),
+    0 0 26px rgb(255 191 60 / 0.6);
 }
 .app .fr-wall span[data-on] svg {
   animation: fr-pop 0.5s var(--ease);
@@ -485,7 +696,7 @@
   height: 5px;
   margin-inline: -34px;
   border-radius: 3px;
-  background: var(--field-2);
+  background: #8f3825;
   transition: background-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
 }
 .app .fr-house[data-full] .fr-road {
@@ -546,6 +757,7 @@
   border-bottom: 0;
 }
 .app .fp-sign {
+  position: relative;
   display: grid;
   justify-items: start;
   gap: 20px;
@@ -729,11 +941,24 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   justify-items: center;
-  padding: 1.35em 0.4em 1em;
-  border: 0.32em solid #0a1230;
-  background: #f4f7ff;
+  padding: 1.75em 0.4em 1em;
+  border: 0.36em solid #0a1230;
+  background: linear-gradient(168deg, #ffffff, #e6edfd);
   color: #0d1b3f;
-  box-shadow: 0 0 0 0.16em rgb(255 255 255 / 0.28);
+  box-shadow:
+    0 0 0 0.14em rgb(255 255 255 / 0.3),
+    0.4em 1.3em 1.5em -0.4em rgb(20 8 0 / 0.55);
+}
+.app .tp-face::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 50%;
+  width: 2.6em;
+  height: 0.42em;
+  border-radius: 1em;
+  background: #0a1230;
+  translate: -50% 0;
 }
 .app .tp-face strong {
   font-size: max(14px, 1.5em);
@@ -778,8 +1003,10 @@
   color: #0a7a5b;
 }
 .app .tp-back {
-  background: #22335f;
-  box-shadow: inset 0 0 0 0.16em rgb(255 255 255 / 0.16);
+  background: linear-gradient(142deg, rgb(255 255 255 / 0.2) 0 21%, transparent 21.6%), linear-gradient(158deg, #34508f, #172750 72%);
+  box-shadow:
+    inset 0 0 0 0.16em rgb(255 255 255 / 0.16),
+    -0.4em 1em 1.2em -0.3em rgb(20 8 0 / 0.6);
   transform: rotateY(180deg);
 }
 .app .tp-back i {
@@ -805,6 +1032,15 @@
   margin-top: 10px;
   padding: clamp(22px, 3.6vw, 48px) clamp(26px, 5vw, 72px) clamp(22px, 3.6vw, 48px) clamp(20px, 3vw, 40px);
   border-radius: 36px;
+}
+.app .fg-room[data-ground="wood"] {
+  --pool: 21% 50%;
+}
+.app .fg-room .tp > svg circle {
+  stroke: rgb(255 240 210 / 0.26);
+}
+.app .fg-room .tp > svg path {
+  stroke: #ffe08a;
 }
 .app .fg-now {
   display: grid;
@@ -943,6 +1179,7 @@
   }
   .app .fh-scene {
     --name: 38px;
+    --tall: 0.52;
   }
   .app .fh-houses span {
     padding: 0 12px;
@@ -982,7 +1219,7 @@
   .app .fr-build {
     width: 100%;
   }
-  .app :is(.fr-roof, .fr-road) {
+  .app :is(.fr-roof, .fr-road, .fr-sky) {
     display: none !important;
   }
   .app .fr-wall {
@@ -1003,6 +1240,14 @@
   }
   .app .fr-house > p {
     font-size: calc(15px * var(--fs));
+  }
+  .app .fp[data-ground="wood"] {
+    --pool: 50% 20%;
+    --pool-size: 90% 42%;
+  }
+  .app .fg-room[data-ground="wood"] {
+    --pool: 50% 20%;
+    --pool-size: 90% 42%;
   }
   .app .fp-paper {
     rotate: none;

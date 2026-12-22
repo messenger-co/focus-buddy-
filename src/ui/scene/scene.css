@@ -1,0 +1,127 @@
+/* The four lit pictures of the solutions (SolutionScene.tsx). Each plays its one
+   movement while the card or panel it stands in is reached for or open. */
+.lsc {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Popcorn Brain Detox: the sun crosses the day */
+.lsc-hours circle {
+  fill: #eafff5;
+  opacity: 0.55;
+}
+.lsc-orbit {
+  transform-origin: 160px 214px;
+  transition: rotate 1.6s cubic-bezier(0.5, 0, 0.1, 1);
+}
+.lsc-boat {
+  animation: lsc-bob 5.5s ease-in-out infinite alternate;
+}
+@keyframes lsc-bob {
+  from {
+    transform: translate(-3px, 0) rotate(-0.6deg);
+  }
+  to {
+    transform: translate(4px, 1.5px) rotate(0.6deg);
+  }
+}
+:is(a:hover, a:focus-visible, [data-live]) .lsc-orbit {
+  rotate: 34deg;
+}
+
+/* Bộ chỉ số và Dấu chân số: one step after another */
+.lsc-steps g g {
+  fill: #2554d8;
+}
+.lsc-steps g g[data-last] {
+  fill: #f2a100;
+}
+.lsc-five path {
+  fill: #ffc247;
+}
+.lsc-five path:nth-child(n + 4) {
+  fill: #c9d6fb;
+}
+:is(a:hover, a:focus-visible, [data-live]) .lsc-steps g g {
+  animation: lsc-step 0.4s calc(var(--n) * 0.11s) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+@keyframes lsc-step {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* 20 phút tập trung vàng: the ring fills, the lamp comes up */
+.lsc-ring circle {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 7;
+}
+.lsc-ring .lsc-ring-fill {
+  stroke: #14264d;
+  stroke-linecap: round;
+  stroke-dasharray: 0.7 1;
+  transform: rotate(-90deg);
+  transform-origin: 96px 92px;
+  transition: stroke-dasharray 1.3s cubic-bezier(0.4, 0, 0.1, 1);
+}
+.lsc-ring text {
+  fill: #0d1b3e;
+  font: 660 34px var(--f);
+  letter-spacing: -0.05em;
+}
+.lsc-cone {
+  opacity: 0.72;
+  transition: opacity 0.6s ease;
+}
+.lsc-bulb {
+  fill: #fffbe2;
+}
+:is(a:hover, a:focus-visible, [data-live]) .lsc-ring-fill {
+  stroke-dasharray: 1 1;
+}
+:is(a:hover, a:focus-visible, [data-live]) .lsc-cone {
+  opacity: 1;
+}
+
+/* Ba nhà đồng hành: the lights go on along the road */
+.lsc-win > * {
+  fill: #ffb21f;
+}
+.lsc-road {
+  fill: none;
+  stroke: #ffcf66;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  filter: drop-shadow(0 0 5px rgb(255 190 80 / 0.9));
+}
+:is(a:hover, a:focus-visible, [data-live]) .lsc-win > * {
+  animation: lsc-light 0.5s calc(var(--n) * 0.07s) ease backwards;
+}
+:is(a:hover, a:focus-visible, [data-live]) .lsc-road {
+  animation: lsc-road 1.1s ease-in-out backwards;
+}
+@keyframes lsc-light {
+  from {
+    fill: #5c190b;
+  }
+}
+@keyframes lsc-road {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lsc * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .lsc * {
+  animation: none !important;
+  transition: none !important;
+}

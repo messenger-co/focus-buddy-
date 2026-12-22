@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus } from "lucide-react";
-import { SolutionArt } from "../ui/SolutionArt";
+import { SolutionScene } from "../ui/scene/SolutionScene";
 import { solutions } from "./report";
 
 /** How long a mouse rests on a closed panel before it opens by itself. */
@@ -26,8 +26,8 @@ export default function SolutionPanels() {
         const Icon = s.icon;
         const on = open === i;
         return (
-          <li key={s.no} className="sp-panel" data-tone={s.tone} data-on={on} data-draw={on ? "" : undefined}>
-            <SolutionArt tone={s.tone} className="sp-art" />
+          <li key={s.no} className="sp-panel" data-tone={s.tone} data-on={on} data-live={on ? "" : undefined}>
+            <SolutionScene tone={s.tone} className="sp-art" />
             <button
               type="button"
               className="sp-tab"

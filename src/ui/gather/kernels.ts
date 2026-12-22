@@ -88,15 +88,32 @@ export function threadPoint(t: number, w: number, h: number, course: Course = MI
   return [t * w, y * h];
 }
 
+/** A point of the field, as shares of its width and height. */
+export type Spot = readonly [x: number, y: number];
+const CENTRE: Spot = [0.5, 0.5];
+
 /** The ring of 20 minutes, starting at twelve o'clock. */
-export function ringPoint(t: number, w: number, h: number, radius = 0.36): [number, number] {
+export function ringPoint(t: number, w: number, h: number, radius = 0.36, centre: Spot = CENTRE): [number, number] {
   const angle = -Math.PI / 2 + t * Math.PI * 2;
   const r = Math.min(w, h) * radius;
-  return [w / 2 + Math.cos(angle) * r, h / 2 + Math.sin(angle) * r];
+  return [w * centre[0] + Math.cos(angle) * r, h * centre[1] + Math.sin(angle) * r];
 }
 
-export const pointOn = (shape: Shape, t: number, w: number, h: number, radius?: number, course?: Course) =>
-  shape === "ring" ? ringPoint(t, w, h, radius) : threadPoint(t, w, h, course);
+export const pointOn = (shape: Shape, t: number, w: number, h: number, radius?: number, course?: Course, centre?: Spot) =>
+  shape === "ring" ? ringPoint(t, w, h, radius, centre) : threadPoint(t, w, h, course);
+
+/**
+ * One kernel that keeps popping out of `from`: how far it has flown towards its
+ * place (0 to 1), its size and its opacity, at `life` (0 to 1) of one flight.
+ */
+export function flight(life: number): { out: number; size: number; alpha: number } {
+  const rise = Math.min(1, life / 0.6);
+  return {
+    out: 1 - (1 - rise) ** 3,
+    size: Math.min(1, 0.25 + life / 0.16),
+    alpha: Math.min(1, life / 0.05) * Math.min(1, (1 - life) / 0.2),
+  };
+}
 
 /** How far one kernel has come when the whole field is at `g`, eased at both ends. */
 export function arrived(g: number, lag: number): number {

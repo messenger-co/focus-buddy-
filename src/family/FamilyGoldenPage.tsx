@@ -253,7 +253,7 @@ export default function FamilyGoldenPage() {
       <header className="ui-top">
         <h1 className="ui-h1">Giờ vàng cùng con</h1>
       </header>
-      <section className="fg-room" data-ground="deep" aria-labelledby="fg-title">
+      <section className="fg-room" data-ground="wood" aria-labelledby="fg-title">
         <TwoPhones child={kid} parent={parent} working={child?.stage === "work" && self?.result !== "stopped"} />
         <div className="fg-now">
           {room.code && (

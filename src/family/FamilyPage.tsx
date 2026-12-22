@@ -6,6 +6,7 @@ import { SegmentedLinks } from "../ui/Segmented";
 import FamilyPledge from "./FamilyPledge";
 import FamilyRules from "./FamilyRules";
 import FamilyTools from "./FamilyTools";
+import StepArt from "./StepArt";
 import Street from "./Street";
 import Together from "./Together";
 import "./family.css";
@@ -73,6 +74,7 @@ function Overview({ openChat }: { openChat?: () => void }) {
                     </Link>
                   ))}
                 </div>
+                <StepArt step={i} />
               </li>
             ))}
           </ol>
