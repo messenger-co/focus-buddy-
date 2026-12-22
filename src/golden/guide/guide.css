@@ -1575,20 +1575,28 @@ html.gf-zen-open {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app :is(.gs, .gf-zen) :is(*, *::before, *::after),
+  .app :is(.gs, .gf-zen) *,
+  .app :is(.gs, .gf-zen) *::before,
+  .app :is(.gs, .gf-zen) *::after,
   .app .gf-zen {
     animation: none !important;
   }
-  .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) :is(*, *::before, *::after),
+  .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) *,
+  .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) *::before,
+  .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) *::after,
   .app .gs-thread::after {
     transition: none !important;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs, .gf-zen) :is(*, *::before, *::after),
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs, .gf-zen) *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs, .gf-zen) *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs, .gf-zen) *::after,
 html:is([data-motion="off"], [data-motion="minimal"]) .app .gf-zen {
   animation: none !important;
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) :is(*, *::before, *::after),
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) *::after,
 html:is([data-motion="off"], [data-motion="minimal"]) .app .gs-thread::after {
   transition: none !important;
 }

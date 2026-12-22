@@ -17,9 +17,9 @@ import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Fold } from "../ui/Fold";
 import Popcorn from "../ui/Popcorn";
 import Avatar from "./Avatar";
-import Lamp from "./Lamp";
 import Message, { type MessageActions } from "./Message";
 import NameForm from "./NameForm";
+import RoomWindow from "./RoomArt";
 import type { Room } from "./RoomList";
 import { HOUSE_RULES, STUDENT_STATUS_LABELS, type DiscordMessage, type StudentPresence } from "./discordTypes";
 import { MAX_DISCUSSION_MESSAGE_LENGTH, normalizeMessageText } from "./moderation";
@@ -266,7 +266,7 @@ export default function Talk({
         <button type="button" className="tl-tool tl-back" aria-label="Về danh sách phòng" onClick={onLeave}>
           <ArrowLeft size={22} aria-hidden="true" />
         </button>
-        <Lamp room={id} lit />
+        <RoomWindow key={id} id={id} lit />
         <div>
           <h2 id="tl-room-name" className="ui-h4" ref={title} tabIndex={-1}>
             {channel.name}
@@ -462,7 +462,7 @@ export default function Talk({
         >
           {!find && (
             <div className="tl-opening" data-alone={said.length === 0 || undefined}>
-              <Lamp room={id} lit />
+              <RoomWindow id={id} lit live={said.length === 0} />
               <h3 className="ui-h3">{channel.prompt}</h3>
               {id === RULES_ROOM ? (
                 <ol>

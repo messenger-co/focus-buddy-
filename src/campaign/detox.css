@@ -733,14 +733,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app .dx :is(*, *::before, *::after) {
+  .app .dx *,
+  .app .dx *::before,
+  .app .dx *::after {
     animation: none !important;
   }
   .app .dx :is(.dd-night, .dd-moon, .dd-hour, .rb-lying, .rb-page, .rs-shelf button) {
     transition: none !important;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app .dx :is(*, *::before, *::after) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app .dx *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .dx *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .dx *::after {
   animation: none !important;
 }
 html:is([data-motion="off"], [data-motion="minimal"]) .app .dx :is(.dd-night, .dd-moon, .dd-hour, .rb-lying, .rb-page, .rs-shelf button) {

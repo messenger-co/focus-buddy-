@@ -1078,14 +1078,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app .ch :is(*, *::before, *::after) {
+  .app .ch *,
+  .app .ch *::before,
+  .app .ch *::after {
     animation: none !important;
   }
   .app .ch :is(.ch-card, .ch-bar i, .ch-pips i, .ch-rate button) {
     transition: none !important;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app .ch :is(*, *::before, *::after) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app .ch *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .ch *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .ch *::after {
   animation: none !important;
 }
 html:is([data-motion="off"], [data-motion="minimal"]) .app .ch :is(.ch-card, .ch-bar i, .ch-pips i, .ch-rate button) {

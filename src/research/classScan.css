@@ -431,11 +431,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app .cs :is(*, *::before, *::after) {
+  .app .cs *,
+  .app .cs *::before,
+  .app .cs *::after {
     animation: none !important;
     transition: none;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app .cs :is(*, *::before, *::after) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app .cs *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .cs *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .cs *::after {
   animation: none !important;
 }

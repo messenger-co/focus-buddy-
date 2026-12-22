@@ -1262,7 +1262,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app :is(.fh, .fg) :is(*, *::before, *::after) {
+  .app :is(.fh, .fg) *,
+  .app :is(.fh, .fg) *::before,
+  .app :is(.fh, .fg) *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -1270,7 +1272,9 @@
     animation: none;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fh, .fg) :is(*, *::before, *::after) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fh, .fg) *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fh, .fg) *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fh, .fg) *::after {
   animation: none !important;
   transition: none !important;
 }

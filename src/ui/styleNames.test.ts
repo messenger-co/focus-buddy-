@@ -18,13 +18,23 @@ function roots(css: string) {
   return found;
 }
 
+const sheets = readdirSync(SRC, { recursive: true, encoding: "utf8" })
+  .map((file) => relative(SRC, join(SRC, file)).replaceAll("\\", "/"))
+  .filter((path) => path.endsWith(".css"));
+
 describe("page style sheets", () => {
+  it("never put a pseudo-element inside :is() or :where(), where browsers drop it without a word", () => {
+    const lost = sheets.flatMap((path) =>
+      [...readFileSync(join(SRC, path), "utf8").matchAll(/:(?:is|where)\([^(){}]*::[^(){}]*\)/g)].map(([selector]) => `${path}: ${selector}`),
+    );
+    expect(lost).toEqual([]);
+  });
+
   it("never share a class name, because every sheet stays loaded once its page was opened", () => {
     const owners = new Map<string, string[]>();
-    for (const file of readdirSync(SRC, { recursive: true, encoding: "utf8" })) {
-      const path = relative(SRC, join(SRC, file)).replaceAll("\\", "/");
-      if (!path.endsWith(".css") || SHARED.test(path)) continue;
-      for (const name of roots(readFileSync(join(SRC, file), "utf8"))) owners.set(name, [...(owners.get(name) ?? []), path]);
+    for (const path of sheets) {
+      if (SHARED.test(path)) continue;
+      for (const name of roots(readFileSync(join(SRC, path), "utf8"))) owners.set(name, [...(owners.get(name) ?? []), path]);
     }
     expect(owners.size).toBeGreaterThan(100);
     expect([...owners].filter(([, files]) => files.length > 1)).toEqual([]);

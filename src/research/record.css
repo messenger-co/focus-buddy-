@@ -1658,13 +1658,17 @@
 
 /* ---------- Less movement ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .app .rx :is(*, *::before, *::after) {
+  .app .rx *,
+  .app .rx *::before,
+  .app .rx *::after {
     animation: none !important;
   }
   .app .rx :is(.sv-choices button, .tr-step, .tr-card, .ix-level, .jn-ghost, .jn-compare i, .jn-purposes *) {
     transition: none;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app .rx :is(*, *::before, *::after) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app .rx *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .rx *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .rx *::after {
   animation: none !important;
 }

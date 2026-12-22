@@ -1153,7 +1153,9 @@
     transition: none;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app .pg :is(*, *::before, *::after) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app .pg *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .pg *::before,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .pg *::after {
   animation: none;
   transition: none;
 }

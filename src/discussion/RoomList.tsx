@@ -1,19 +1,17 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { SPRING_LAYOUT } from "../foundation/motionTokens";
 import Avatar from "./Avatar";
-import Lamp from "./Lamp";
 import NameForm from "./NameForm";
-import { CHANNEL_CATEGORIES, STUDENT_STATUS_LABELS, type DiscordMessage, type StudentPresence } from "./discordTypes";
+import RoomWindow from "./RoomArt";
+import { CHANNEL_CATEGORIES, STUDENT_STATUS_LABELS, type StudentPresence } from "./discordTypes";
 import { classLabel, isNews, whenShort } from "./threads";
 import type { useDiscordDiscussion } from "./useDiscordDiscussion";
 
 export type Room = ReturnType<typeof useDiscordDiscussion>;
 
-const says = (msg: DiscordMessage, own: boolean) => `${own ? "Em" : msg.alias}: ${msg.body}`;
-
-/** The rooms as a dark corridor: a window is lit while somebody is inside. */
+/** The school at night, one window a room: its light is on while somebody is inside. */
 export default function RoomList({
   room,
   others,
@@ -32,30 +30,30 @@ export default function RoomList({
   const [editing, setEditing] = useState(false);
   const me = room.profile;
   return (
-    <section className="tl-rooms" data-ground="night" data-panel="" aria-labelledby="tl-rooms-title">
+    <section className="tl-rooms" data-ground="night" aria-labelledby="tl-rooms-title">
       <div className="tl-rooms-top">
         <h2 id="tl-rooms-title" className="ui-h4">
           Chọn một phòng
         </h2>
         <p>
-          <Lamp lit /> Sáng đèn là có người trong phòng.
+          <span className="tl-lamp" aria-hidden="true" />
+          Sáng đèn là có người trong phòng.
         </p>
       </div>
       <nav aria-label="Các phòng thảo luận">
-        {CHANNEL_CATEGORIES.map((group) => (
-          <div key={group.id}>
-            <h3>{group.label}</h3>
-            <ul>
-              {room.channels
-                .filter((c) => c.category === group.id)
-                .map((c) => {
+        {CHANNEL_CATEGORIES.map((group) => {
+          const rooms = room.channels.filter((c) => c.category === group.id);
+          return (
+            <div key={group.id} style={{ "--floors": Math.ceil(rooms.length / 2) } as CSSProperties}>
+              <h3>{group.label}</h3>
+              <ul>
+                {rooms.map((c) => {
                   const here = others.filter((m) => m.channelId === c.id);
                   const last = room.latest[c.id];
-                  const own = !!last && room.isOwn(last);
                   const current = c.id === room.activeChannelId;
-                  const news = !own && !current && isNews(seen, c.id, last);
+                  const news = !!last && !room.isOwn(last) && !current && isNews(seen, c.id, last);
                   return (
-                    <li key={c.id}>
+                    <li key={c.id} style={{ "--i": room.channels.indexOf(c) } as CSSProperties}>
                       <Link
                         id={`tl-room-${c.id}`}
                         className="tl-row"
@@ -69,38 +67,36 @@ export default function RoomList({
                         {current && (
                           <motion.span layoutId="tl-here" className="tl-here" transition={SPRING_LAYOUT} aria-hidden="true" />
                         )}
-                        <Lamp room={c.id} lit={here.length > 0 || (current && "me")} />
-                        <span className="tl-row-text">
-                          <strong>{c.name}</strong>
-                          <small>{last ? says(last, own) : c.topic}</small>
-                        </span>
-                        <span className="tl-row-end">
-                          {news && (
-                            <span className="tl-news">
-                              <span className="ui-sr">Có tin mới</span>
-                            </span>
+                        <RoomWindow id={c.id} lit={here.length > 0 || (current && "me")}>
+                          {current && (
+                            <motion.span layoutId="tl-mine" className="tl-mine" transition={SPRING_LAYOUT}>
+                              <Avatar id={me.buddy} size={30} />
+                            </motion.span>
                           )}
-                          {here.length > 0 ? (
+                          {here.length > 0 && (
                             <span className="tl-inside">
                               {here.slice(0, 3).map((m) => (
-                                <Avatar key={m.clientId} id={m.buddy} size={24} />
+                                <Avatar key={m.clientId} id={m.buddy} size={30} />
                               ))}
-                              {here.length > 3 && <b aria-hidden="true">+{here.length - 3}</b>}
-                              <span className="ui-sr">{here.length} bạn đang ở đây</span>
+                              {here.length > 3 && <b>+{here.length - 3}</b>}
                             </span>
-                          ) : (
-                            last && <time dateTime={last.createdAt}>{whenShort(last.createdAt)}</time>
                           )}
-                        </span>
+                          {last && here.length === 0 && !current && <small className="tl-when">{whenShort(last.createdAt)}</small>}
+                          {news && <span className="tl-news" />}
+                        </RoomWindow>
+                        <strong>{c.name}</strong>
+                        {here.length > 0 && <span className="ui-sr">, {here.length} bạn đang ở đây</span>}
+                        {news && <span className="ui-sr">, có tin mới</span>}
                       </Link>
                     </li>
                   );
                 })}
-            </ul>
-          </div>
-        ))}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
-      <div className="tl-me">
+      <div className="tl-me" data-new={!room.profileConfigured || undefined}>
         {room.profileConfigured && <Avatar id={me.buddy} size={42} />}
         <p>
           <strong>{room.profileConfigured ? me.alias : "Em chưa đặt tên"}</strong>
