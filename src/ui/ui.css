@@ -1,0 +1,721 @@
+/*
+ * Focus Buddy UI kit.
+ *
+ * The look comes from the campaign's own key visual: scattered popcorn kernels
+ * that gather into one golden thread over a night-navy desk. So the site is
+ * white paper with navy ink, a night field where something is being focused
+ * on, lamp gold for the 20 minutes, and one colour for each solution. Colour
+ * always means a place; a pill can always be pressed.
+ *
+ * Every rule sits under .app with a ui- class, so nothing here depends on, or
+ * is changed by, the older page styles.
+ */
+@import "./fonts.css";
+
+:root {
+  --f: "Lexend Variable", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --night: #081425;
+  --night-2: #11233f;
+  --night-3: #1d3459;
+  --on-night: #eef3ff;
+  --on-night-2: #b7c4e0;
+  --gold: #ffbf3c;
+  --gold-hot: #ffcf66;
+  --ink-fixed: #0d1b3e;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+  --r-field: 28px;
+  --r-card: 20px;
+  --r-ctl: 14px;
+  interpolate-size: allow-keywords;
+}
+
+.app {
+  --fs: 1;
+  --ink: var(--text);
+  --ink-2: var(--subtext);
+  --ink-3: var(--quiet);
+  --ground: var(--study-paper);
+  --field: var(--raised);
+  --field-2: var(--study-mid);
+  --hair: var(--study-line);
+  --press: var(--study-accent);
+  --press-text: var(--study-accent-text);
+  --gut: clamp(18px, 4.4vw, 44px);
+
+  /* One colour per solution: the fill, its wash, and the shade that reads as text on both. */
+  --detox: #0a7a5b;
+  --detox-wash: #dff5ec;
+  --detox-text: #08694e;
+  --trace: #2554d8;
+  --trace-wash: #e6ecff;
+  --trace-text: #1f49bd;
+  --golden: #ffbf3c;
+  --golden-wash: #fff2cf;
+  --golden-text: #7d5200;
+  --family: #c63d24;
+  --family-wash: #ffe9e2;
+  --family-text: #a93119;
+  --ok: #0a7a5b;
+  --warn: #7d5200;
+  --bad: #b3261e;
+}
+.app[data-palette="dark"] {
+  --detox: #0c8563;
+  --detox-wash: #0f332f;
+  --detox-text: #7fe0bf;
+  --trace: #3a68e8;
+  --trace-wash: #18295a;
+  --trace-text: #b3c6ff;
+  --golden-wash: #33290f;
+  --golden-text: #ffd27a;
+  --family: #c94a31;
+  --family-wash: #43221f;
+  --family-text: #ffb4a2;
+  --ok: #7fe0bf;
+  --warn: #ffd27a;
+  --bad: #ffb4ab;
+}
+html[data-font-scale="compact"] .app {
+  --fs: 0.94;
+}
+html[data-font-scale="large"] .app {
+  --fs: 1.12;
+}
+
+/* A tone names the solution a block belongs to. */
+.app [data-tone="detox"] {
+  --tone: var(--detox);
+  --tone-wash: var(--detox-wash);
+  --tone-text: var(--detox-text);
+  --on-tone: #fff;
+}
+.app [data-tone="trace"] {
+  --tone: var(--trace);
+  --tone-wash: var(--trace-wash);
+  --tone-text: var(--trace-text);
+  --on-tone: #fff;
+}
+.app [data-tone="golden"] {
+  --tone: var(--golden);
+  --tone-wash: var(--golden-wash);
+  --tone-text: var(--golden-text);
+  --on-tone: var(--ink-fixed);
+}
+.app [data-tone="family"] {
+  --tone: var(--family);
+  --tone-wash: var(--family-wash);
+  --tone-text: var(--family-text);
+  --on-tone: #fff;
+}
+.app [data-tone="ink"] {
+  --tone: var(--press);
+  --tone-wash: var(--field);
+  --tone-text: var(--press-text);
+  --on-tone: #fff;
+}
+
+/* The night field: the same components, read on the dark desk. */
+.app [data-ground="night"] {
+  --ink: var(--on-night);
+  --ink-2: var(--on-night-2);
+  --ink-3: #9eadcc;
+  --ground: var(--night);
+  --field: var(--night-2);
+  --field-2: var(--night-3);
+  --hair: rgb(178 198 238 / 0.2);
+  --press: #ffffff;
+  --press-text: #ffffff;
+  background: var(--night);
+  color: var(--ink);
+}
+
+/* ---------- Page frame ---------- */
+.app .workspace.workspace-topnav {
+  background: var(--ground);
+  color: var(--ink);
+}
+.app .workspace.workspace-topnav::before {
+  display: none;
+}
+.app .workspace.workspace-topnav main.ui-main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  overflow-x: clip;
+}
+/* Pages that are not full-bleed sit in one centred column. */
+.app main.ui-main[data-frame="page"] > * {
+  width: min(100% - 2 * var(--gut), 1120px);
+  margin-inline: auto;
+}
+.app main.ui-main[data-frame="page"] > .route-view {
+  padding-block: clamp(20px, 3.4vw, 44px) clamp(56px, 8vw, 104px);
+}
+.app main.ui-main[data-frame="full"] > :not(.route-view) {
+  width: min(100% - 2 * var(--gut), 1120px);
+  margin-inline: auto;
+}
+.app .ui-page {
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.6;
+  color: var(--ink);
+}
+.app .ui-wrap {
+  width: min(100% - 2 * var(--gut), 1120px);
+  margin-inline: auto;
+}
+.app .ui-sec {
+  padding-block: clamp(56px, 8.4vw, 112px);
+}
+.app .ui-sec + .ui-sec:not([data-ground], [data-field]) {
+  padding-top: 0;
+}
+.app .ui-sec[data-field] {
+  background: var(--field);
+}
+.app .ui-head {
+  display: grid;
+  gap: 14px;
+  max-width: 720px;
+  margin-bottom: clamp(26px, 3.6vw, 44px);
+}
+
+/* ---------- Type ---------- */
+.app .ui-h1,
+.app .ui-h2,
+.app .ui-h3,
+.app .ui-h4 {
+  margin: 0;
+  font-family: var(--f);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.app .ui-h1 {
+  font-size: calc(clamp(32px, 21px + 3vw, 56px) * var(--fs));
+  font-weight: 640;
+  line-height: 1.1;
+  letter-spacing: -0.034em;
+}
+.app .ui-h2 {
+  font-size: calc(clamp(26px, 19px + 1.9vw, 40px) * var(--fs));
+  font-weight: 620;
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+}
+.app .ui-h3 {
+  font-size: calc(clamp(19px, 17px + 0.5vw, 23px) * var(--fs));
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.016em;
+}
+.app .ui-h4 {
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+}
+.app .ui-lead {
+  margin: 0;
+  max-width: 58ch;
+  font-size: calc(clamp(16.5px, 15.6px + 0.3vw, 19px) * var(--fs));
+  line-height: 1.6;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.app .ui-p {
+  margin: 0;
+  max-width: 66ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.app .ui-small {
+  margin: 0;
+  max-width: 70ch;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.app .ui-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .ui-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Pressable things ---------- */
+.app .ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--press);
+  color: var(--ground);
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  font-weight: 580;
+  line-height: 1.25;
+  letter-spacing: -0.006em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    scale 0.22s var(--ease);
+}
+.app[data-palette="dark"] .ui-btn:not([data-kind]) {
+  color: #fff;
+}
+.app [data-ground="night"] .ui-btn:not([data-kind]) {
+  color: var(--night);
+}
+.app .ui-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--press) 88%, var(--ground));
+}
+.app .ui-btn:active:not(:disabled) {
+  scale: 0.97;
+}
+.app .ui-btn:disabled {
+  background: var(--field-2);
+  color: var(--ink-3);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.app .ui-btn[data-size="lg"] {
+  min-height: 58px;
+  padding: 14px 30px;
+  font-size: calc(17.5px * var(--fs));
+}
+.app .ui-btn[data-size="sm"] {
+  min-height: 44px;
+  padding: 8px 18px;
+  font-size: calc(15px * var(--fs));
+}
+.app .ui-btn[data-kind="gold"] {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .ui-btn[data-kind="gold"]:hover:not(:disabled) {
+  background: var(--gold-hot);
+}
+.app .ui-btn[data-kind="line"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+  color: var(--ink);
+}
+.app .ui-btn[data-kind="line"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.app .ui-btn[data-kind="soft"] {
+  background: var(--field-2);
+  color: var(--ink);
+}
+.app .ui-btn[data-kind="soft"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--field-2) 80%, var(--ink) 9%);
+}
+.app .ui-btn[data-kind="tone"] {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+.app .ui-btn[data-kind="on-tone"] {
+  background: var(--on-tone);
+  color: var(--tone);
+}
+.app [data-tone="golden"] .ui-btn[data-kind="on-tone"] {
+  color: #fff;
+}
+.app .ui-btn svg {
+  flex: none;
+}
+/* An arrow inside a button leans the way it goes. */
+.app .ui-btn .ui-go,
+.app .ui-link .ui-go {
+  transition: translate 0.28s var(--ease);
+}
+.app :is(.ui-btn, .ui-link, .ui-row, .ui-tile):hover .ui-go {
+  translate: 4px 0;
+}
+.app .ui-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.app .ui-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--press-text);
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  font-weight: 560;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 34%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  cursor: pointer;
+  transition: text-decoration-color 0.2s var(--ease);
+}
+.app .ui-link:hover {
+  text-decoration-color: currentColor;
+}
+.app p .ui-link,
+.app li .ui-link.is-inline {
+  display: inline;
+  min-height: 0;
+  font-size: inherit;
+}
+.app :is(.ui-page, .sh-head, .sh-tabs, .sh-foot, .sh-menu) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--trace) 70%, var(--ground));
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.app [data-ground="night"] :is(a, button, input, summary, [tabindex]):focus-visible {
+  outline-color: var(--gold);
+}
+
+.app .ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--tone-wash, var(--field-2));
+  color: var(--tone-text, var(--ink-2));
+  font-size: calc(14px * var(--fs));
+  font-weight: 540;
+  line-height: 1.3;
+}
+
+/* A choice between a few things: the thumb slides to the one that is picked. */
+.app .ui-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--field-2);
+}
+.app .ui-seg-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 540;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+  transition: color 0.2s var(--ease);
+}
+.app .ui-seg-item:hover {
+  color: var(--ink);
+}
+.app .ui-seg-item[data-on="true"] {
+  color: var(--seg-on, var(--ink));
+}
+.app .ui-seg-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--seg-thumb, var(--ground));
+  box-shadow: 0 1px 3px rgb(8 20 37 / 0.16);
+}
+.app[data-palette="dark"] .ui-seg-thumb {
+  background: var(--seg-thumb, var(--study-accent));
+}
+
+/* Detail that waits until it is asked for. */
+.app .ui-folds {
+  border-bottom: 1px solid var(--hair);
+}
+.app .ui-fold {
+  border-top: 1px solid var(--hair);
+}
+.app .ui-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 14px 0;
+  list-style: none;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+  cursor: pointer;
+}
+.app .ui-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.app .ui-fold > summary > .ui-fold-text {
+  flex: 1;
+  min-width: 0;
+}
+.app .ui-fold > summary small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.app .ui-fold > summary > .ui-fold-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--field-2);
+  color: var(--ink);
+  transition:
+    rotate 0.36s var(--ease),
+    background-color 0.2s var(--ease);
+}
+.app .ui-fold > summary:hover > .ui-fold-mark {
+  background: color-mix(in srgb, var(--field-2) 76%, var(--ink) 12%);
+}
+.app .ui-fold[open] > summary > .ui-fold-mark {
+  rotate: 45deg;
+}
+.app .ui-fold > .ui-fold-body {
+  padding: 4px 0 28px;
+}
+.app .ui-fold::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size 0.42s var(--ease),
+    opacity 0.3s var(--ease),
+    content-visibility 0.42s allow-discrete;
+}
+.app .ui-fold[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+/* Rows that lead somewhere. */
+.app .ui-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.app .ui-rows > li {
+  border-bottom: 1px solid var(--hair);
+}
+.app .ui-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app .ui-row-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--tone-wash, var(--field-2));
+  color: var(--tone-text, var(--ink));
+}
+.app .ui-row-text {
+  flex: 1;
+  min-width: 0;
+}
+.app .ui-row-text strong {
+  display: block;
+  font-size: calc(16.5px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+}
+.app .ui-row-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.45;
+}
+
+/* ---------- Coming into view ----------
+ * Only under .motion-on (set by useReveal), so a page without scripts or with
+ * reduced motion is complete from the start. Three materials, picked by what
+ * the piece is: text rises, pictures open, the golden thread draws itself. */
+.motion-on [data-reveal="open"] {
+  transition: clip-path 0.95s var(--ease);
+}
+.motion-on [data-reveal="open"]:not(.is-in) {
+  opacity: 1;
+  translate: none;
+  filter: none;
+  clip-path: inset(14% 10% round 40px);
+}
+.motion-on [data-reveal="open"].is-in {
+  clip-path: inset(0 0 round 0px);
+}
+.app .ui-thread {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold) 12%, var(--gold) 88%, transparent);
+  transform-origin: left center;
+}
+.motion-on .ui-thread[data-reveal] {
+  transition: transform 1.1s var(--ease);
+}
+.motion-on .ui-thread[data-reveal]:not(.is-in) {
+  opacity: 1;
+  translate: none;
+  filter: none;
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-on [data-reveal="open"] {
+    clip-path: none !important;
+  }
+  .motion-on .ui-thread[data-reveal] {
+    transform: none !important;
+  }
+  .app .ui-fold::details-content,
+  .app .ui-btn,
+  .app .ui-fold > summary > .ui-fold-mark,
+  .app :is(.ui-btn, .ui-link, .ui-row, .ui-tile) .ui-go {
+    transition: none;
+  }
+  .app :is(.ui-btn, .ui-link, .ui-row, .ui-tile):hover .ui-go {
+    translate: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) {
+  .motion-on [data-reveal="open"] {
+    clip-path: none !important;
+  }
+  .motion-on .ui-thread[data-reveal] {
+    transform: none !important;
+  }
+  .app .ui-fold::details-content,
+  .app .ui-btn,
+  .app .ui-fold > summary > .ui-fold-mark {
+    transition: none;
+  }
+}
+@media print {
+  .motion-on [data-reveal="open"] {
+    clip-path: none !important;
+  }
+}
+
+/* A headline that gathers itself: the site's idea, said once per page at most. */
+.app .gather-word {
+  display: inline-block;
+  animation: gather-word 1.15s var(--ease) backwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+@keyframes gather-word {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(0.8);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .gather-word {
+    animation: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .gather-word {
+  animation: none;
+}
+
+/* Line drawings of the four solutions; under [data-draw] each line draws itself in turn. */
+.app .art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app [data-draw] .art :is(path, circle) {
+  stroke-dasharray: 1 1.2;
+  animation: art-draw 0.9s var(--ease) backwards;
+  animation-delay: calc(var(--n) * 30ms);
+}
+@keyframes art-draw {
+  from {
+    stroke-dashoffset: 1.1;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app [data-draw] .art :is(path, circle) {
+    animation: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(path, circle) {
+  animation: none;
+}
+@media (max-width: 480px) {
+  .app .ui-seg-item {
+    padding: 8px 13px;
+    font-size: calc(14.5px * var(--fs));
+  }
+}

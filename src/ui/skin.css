@@ -1,0 +1,53 @@
+/*
+ * The kit's look for shared pieces that older pages and dialogs still use
+ * (.button, .card, fields, dialogs), so nothing on the site speaks another
+ * language. Loaded last.
+ */
+html[data-font-style="editorial"],
+html[data-font-style="classic"] {
+  --font-body: var(--f);
+  --font-display: var(--f);
+  font-feature-settings: normal;
+}
+html[data-font-style="magazine"] {
+  --font-body: var(--f);
+}
+.app :is(.text-link, .inline-link) {
+  color: var(--press-text);
+}
+.app .button {
+  border-radius: 999px;
+  font-family: var(--f);
+  letter-spacing: -0.006em;
+}
+.app .button.primary {
+  background: var(--press);
+  background-image: none;
+  color: #fff;
+  border-color: transparent;
+  box-shadow: none;
+}
+.app .button.primary::after {
+  display: none;
+}
+.app .button.primary:hover:enabled,
+.app a.button.primary:hover {
+  background: color-mix(in srgb, var(--press) 86%, #fff);
+  box-shadow: none;
+  filter: none;
+}
+.app .button.secondary {
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  color: var(--ink);
+  box-shadow: none;
+}
+.app .button.secondary:hover:enabled,
+.app a.button.secondary:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 50%, transparent);
+}
+.app .card {
+  border-radius: var(--r-card);
+  box-shadow: none;
+}

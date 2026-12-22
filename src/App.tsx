@@ -27,24 +27,15 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
-  Coffee,
   Cloud,
   Droplets,
   Eye,
   RefreshCw,
   Flame,
-  FlaskConical,
-  Flower2,
-  Gamepad2,
-  Headphones,
-  Puzzle,
-  MessagesSquare,
   Heart,
-  Home,
   Keyboard,
   Leaf,
   LoaderCircle,
-  Menu,
   Minus,
   Moon,
   Play,
@@ -93,13 +84,7 @@ import {
   type Mood,
 } from "./data";
 import {
-  Palette,
-  Box as BoxIcon,
-  Megaphone,
-  Presentation,
-  ShieldCheck,
   Compass,
-  Users,
 } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
@@ -123,7 +108,12 @@ import CampaignShowcase, {
   TopCampaignBanner,
 } from "./foundation/CampaignShowcase";
 import RecommendationsSection from "./foundation/RecommendationsSection";
-import TopNav, { isNavGroup, type NavEntry, type NavItem } from "./foundation/TopNav";
+import SiteFooter from "./shell/SiteFooter";
+import SiteHeader from "./shell/SiteHeader";
+import SiteMenu from "./shell/SiteMenu";
+import TabBar from "./shell/TabBar";
+import { menuSections, navEntriesFor, pageTitle } from "./shell/nav";
+import "./shell/shell.css";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
@@ -135,7 +125,7 @@ import { GOLDEN_FLOW_EVENT, readFlow } from "./golden/flow";
 import type { StudyRecommendation } from "./foundation/recommendations";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "./cloudHealth";
 import "./cloudHealth.css";
-import { BETA_FEATURES, useBeta, type BetaFlags } from "./foundation/beta";
+import { useBeta, type BetaFlags } from "./foundation/beta";
 import { BetaGate, BetaSettings } from "./foundation/BetaControls";
 import ResearchHome from "./research/ResearchHome";
 // Kept out of the first download: the chat and the focus timer load on demand,
@@ -174,183 +164,10 @@ function voiceLabEnabled(): boolean {
   }
 }
 type Buddy = ReturnType<typeof useBuddy>;
-const navItems: NavItem[] = [
-  { to: "/", icon: Home, label: "Góc của bạn", hint: "Tổng quan hôm nay" },
-  {
-    to: "/tap-trung",
-    icon: Clock3,
-    label: "Giờ tập trung",
-    hint: "Đồng hồ tập trung và âm thanh nền",
-  },
-  {
-    to: "/tap-trung-vang",
-    icon: Sparkles,
-    label: "20 phút tập trung vàng",
-    hint: "Can thiệp chính của dự án",
-    featured: true,
-  },
-  {
-    to: "/tro-choi",
-    icon: Gamepad2,
-    label: "Trò chơi tập trung",
-    hint: "Trò chơi ngắn rèn chú ý",
-  },
-  {
-    to: "/am-nhac",
-    icon: Headphones,
-    label: "Góc âm nhạc",
-    hint: "Nhạc nền cho giờ học",
-  },
-  {
-    to: "/nhiem-vu",
-    icon: BookOpen,
-    label: "Nhiệm vụ học tập",
-    hint: "Nhiệm vụ và bài luyện mỗi ngày",
-  },
-  {
-    to: "/thu-thach",
-    icon: Puzzle,
-    label: "20 phút thử thách",
-    hint: "Tình huống của nhóm nghiên cứu",
-  },
-  {
-    to: "/popcorn-detox",
-    icon: Leaf,
-    label: "Popcorn Brain Detox",
-    hint: "Thử thách 24 giờ và nhật ký đọc sâu",
-  },
-  {
-    to: "/ba-nha-dong-hanh",
-    icon: Users,
-    label: "Ba nhà đồng hành",
-    hint: "Quy tắc gia đình số, cam kết, công cụ",
-  },
-  {
-    to: "/ban-dong-hanh",
-    icon: Heart,
-    label: "Bạn đồng hành",
-    hint: "Chăm sóc người bạn nhỏ của em",
-  },
-  {
-    to: "/thao-luan",
-    icon: MessagesSquare,
-    label: "Phòng thảo luận",
-    hint: "Trao đổi cùng bạn học, có kiểm duyệt",
-  },
-  {
-    to: "/hanh-trinh",
-    icon: TrendingUp,
-    label: "Tiến trình",
-    hint: "Số liệu của em và bước tiếp theo",
-  },
-  {
-    to: "/nghien-cuu",
-    icon: FlaskConical,
-    label: "Hồ sơ nghiên cứu",
-    hint: "Bộ chỉ số, nhật ký 7 ngày, xuất dữ liệu",
-  },
-  {
-    to: "/gioi-thieu-du-an",
-    icon: Presentation,
-    label: "Giới thiệu dự án",
-    hint: "Đề tài, mô hình can thiệp, bản mô phỏng",
-  },
-  {
-    to: "/the-gioi-3d",
-    icon: BoxIcon,
-    label: "Phòng học 3D",
-    hint: "Không gian học tập 3D",
-  },
-  {
-    to: "/giao-dien",
-    icon: Palette,
-    label: "Xưởng giao diện",
-    hint: "Màu sắc, hình nền và bố cục",
-  },
-];
-const navPage = (to: string) => navItems.find((item) => item.to === to)!;
-/** Tab titles for pages that are linked from other pages rather than from the navigation. */
-const OFF_NAV_TITLES: Record<string, string> = {
-  [URGE_SOS_PATH]: "90 giây với cơn muốn lướt",
-  [LETTER_PATH]: "Thư gửi em của 7 tuần sau",
-};
-/**
- * Primary navigation, built around the report's four solutions: two direct
- * links, the solution pages, the research pages, the student's progress and
- * the discussion room, and, only when a beta feature is switched on in
- * Settings, a "Beta" menu with its pages.
- */
-function navEntriesFor(beta: BetaFlags): NavEntry[] {
-  const betaPages = BETA_FEATURES.filter((f) => f.route && beta[f.id]).map((f) =>
-    navPage(f.route!),
-  );
-  return [
-    navPage("/gioi-thieu-du-an"),
-    navPage("/"),
-    navPage("/tap-trung-vang"),
-    {
-      id: "solutions",
-      icon: Megaphone,
-      label: "Giải pháp",
-      items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"].map(navPage),
-    },
-    navPage("/nghien-cuu"),
-    navPage("/hanh-trinh"),
-    navPage("/thao-luan"),
-    ...(betaPages.length
-      ? [{ id: "beta", icon: FlaskConical, label: "Tính năng beta", items: betaPages }]
-      : []),
-  ];
-}
-/** Footer link groups: every link is a page from the primary navigation. */
-const FOOTER_GROUPS: { title: string; pages: string[] }[] = [
-  { title: "Đề tài", pages: ["/gioi-thieu-du-an", "/nghien-cuu", "/hanh-trinh"] },
-  { title: "Giải pháp", pages: ["/tap-trung-vang", "/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"] },
-  { title: "Học cùng nhau", pages: ["/", "/thao-luan"] },
-];
-function SiteFooter() {
-  return (
-    <footer className="page-footer site-footer">
-      <div className="site-footer-top">
-        <div className="site-footer-brand">
-          <NavLink to="/" className="site-footer-mark" aria-label="Focus Buddy, về trang chính">
-            <span className="brand-mark" aria-hidden="true">
-              <Sprout size={18} />
-            </span>
-            <strong>Focus Buddy</strong>
-          </NavLink>
-          <p>
-            Ứng dụng của đề tài nghiên cứu Popcorn Brain ở học sinh THCS: bốn giải pháp của đề tài
-            trong một ứng dụng.
-          </p>
-        </div>
-        <nav className="site-footer-nav" aria-label="Liên kết cuối trang">
-          {FOOTER_GROUPS.map((group) => (
-            <div key={group.title} className="site-footer-group">
-              <p className="site-footer-title">{group.title}</p>
-              <ul>
-                {group.pages.map((to) => (
-                  <li key={to}>
-                    <NavLink to={to} end={to === "/"}>
-                      {navPage(to).label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
-      </div>
-      <div className="site-footer-base">
-        <span>
-          <ShieldCheck size={14} aria-hidden="true" />
-          Ghi chép nghiên cứu chỉ lưu trên thiết bị này.
-        </span>
-        <span>Không cần hoàn hảo. Chỉ cần tiến bộ hơn một chút mỗi ngày.</span>
-      </div>
-    </footer>
-  );
-}
+/** Pages that run edge to edge and set their own margins. */
+const FULL_PAGES = new Set(["/gioi-thieu-du-an"]);
+/** Pages that open on a night field, under the top bar. */
+const NIGHT_PAGES = new Set(["/gioi-thieu-du-an"]);
 const number = (n: number) => n.toLocaleString(locale);
 const today = () => vietnamDay();
 function useNow(ticking: boolean) {
@@ -493,7 +310,6 @@ function App() {
   const location = useLocation();
   const [menu, setMenu] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
-  const menuPanel = useRef<HTMLElement>(null);
   const lastPath = useRef(location.pathname);
   const routeView = useRef<HTMLDivElement>(null);
   // Games and the 3D world run their own animation loops, so their pages skip the scroll reveal.
@@ -631,43 +447,6 @@ function App() {
     setSettings(true);
   }
   useEffect(() => {
-    if (!menu) return;
-    const close =
-      menuPanel.current?.querySelector<HTMLButtonElement>(".drawer-close");
-    close?.focus({ preventScroll: true });
-    const layout = window.matchMedia("(min-width: 761px)");
-    const resize = () => {
-      if (layout.matches) setMenu(false);
-    };
-    const keys = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        dismissMenu();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const items = menuPanel.current?.querySelectorAll<HTMLElement>(
-        "a[href], button:not(:disabled)",
-      );
-      if (!items?.length) return;
-      const first = items[0],
-        last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    layout.addEventListener("change", resize);
-    document.addEventListener("keydown", keys);
-    return () => {
-      layout.removeEventListener("change", resize);
-      document.removeEventListener("keydown", keys);
-    };
-  }, [menu]);
-  useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(""), 6500);
     return () => clearTimeout(id);
@@ -731,26 +510,18 @@ function App() {
         ? "Cảm ơn bạn đã chia sẻ. Mình sẽ cùng bạn đi chậm lại."
         : "Đã lưu cảm xúc hôm nay. Thêm 10 điểm cho bạn!",
     );
-  const drawerLink = ({ to, icon: Icon, label }: NavItem) => (
-    <NavLink
-      key={to}
-      to={to}
-      onClick={() => setMenu(false)}
-      end={to === "/"}
-      className={({ isActive }) => `nav-item ${isActive ? "selected" : ""}`}
-    >
-      <Icon size={18} strokeWidth={1.8} />
-      <span>{label}</span>
-      {to === "/tap-trung" && active && <span className="live-dot" />}
-    </NavLink>
-  );
-  const page =
-    OFF_NAV_TITLES[location.pathname] ??
-    (navItems.find(
-      (item) =>
-        item.to === location.pathname ||
-        (item.to !== "/" && location.pathname.startsWith(item.to + "/")),
-    )?.label || "Góc của bạn");
+  const page = pageTitle(location.pathname);
+  const sections = useMemo(() => menuSections(beta), [beta]);
+  const toggleTheme = () =>
+    void act(() =>
+      buddy.savePreferences({
+        ...buddy.progress.profile,
+        theme: dark ? lastLightTheme.current : lastDarkTheme.current,
+      }),
+    );
+  // Share of the running countdown that has passed, for the ring on the phone's middle tab.
+  const activeTotal = active && active.mode !== "stopwatch" ? plannedMs(active) : 0;
+  const sessionDone = active ? (activeTotal ? 1 - Math.max(0, Math.min(1, remaining / activeTotal)) : 0.5) : null;
   useEffect(() => {
     document.title = tabTitleForFocus({
       page,
@@ -794,202 +565,54 @@ function App() {
           Bỏ qua điều hướng
         </a>
         {drawer && (
-          <>
-            <button
-              className="sidebar-scrim"
-              data-state={drawer}
-              aria-label="Đóng trình đơn"
-              tabIndex={-1}
-              aria-hidden="true"
-              onClick={dismissMenu}
-            />
-            <aside
-              ref={menuPanel}
-              id="main-sidebar"
-              className="sidebar mobile-drawer sidebar-open"
-              data-state={drawer}
-              // While it slides out, the closing copy takes no focus or input.
-              inert={drawer === "closing"}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Trình đơn học tập"
-            >
-              <button
-                className="drawer-close icon-button"
-                aria-label="Đóng trình đơn"
-                onClick={dismissMenu}
-              >
-                <X size={20} />
-              </button>
-              <NavLink to="/" className="brand" onClick={() => setMenu(false)}>
-                <span className="brand-mark">
-                  <Sprout size={23} />
-                </span>
-                <span>
-                  Bạn Đồng Hành<small>THCS Đồng Giao, Popcorn Brain Reset</small>
-                </span>
-              </NavLink>
-              <div className="sidebar-label">Không gian học tập</div>
-              <nav aria-label="Điều hướng di động">
-                {navEntries.map((entry) =>
-                  isNavGroup(entry) ? (
-                    <div
-                      key={entry.id}
-                      className="drawer-group"
-                      role="group"
-                      aria-labelledby={`drawer-group-${entry.id}`}
-                    >
-                      <p
-                        id={`drawer-group-${entry.id}`}
-                        className="sidebar-label drawer-group-label"
-                      >
-                        {entry.label}
-                      </p>
-                      {entry.items.map(drawerLink)}
-                    </div>
-                  ) : (
-                    drawerLink(entry)
-                  ),
-                )}
-              </nav>
-              <div className="sidebar-bottom">
-                <div className="gentle-note">
-                  <Flower2 size={22} />
-                  <p>Kiên trì từng phiên 20 phút.</p>
-                  <span>Tập trung đều đặn mỗi ngày.</span>
-                </div>
-                <button
-                  className="nav-item"
-                  onClick={() => {
-                    setMenu(false);
-                    setChat(true);
-                  }}
-                >
-                  <Sparkles size={18} />
-                  <span>Mở trợ lý AI</span>
-                </button>
-                <button className="nav-item" onClick={openSettings}>
-                  <Settings size={18} />
-                  <span>Tài khoản & cài đặt</span>
-                </button>
-              </div>
-            </aside>
-          </>
+          <SiteMenu
+            state={drawer}
+            sections={sections}
+            dark={dark}
+            onClose={dismissMenu}
+            onPick={() => setMenu(false)}
+            onChat={() => {
+              setMenu(false);
+              setChat(true);
+            }}
+            onTheme={toggleTheme}
+            onSettings={openSettings}
+          />
         )}
         <div className="workspace workspace-topnav" inert={menu}>
-          <header className="site-header">
-            <div className="masthead-bar">
-              <div className="masthead-inner">
-                <div className="masthead-left">
-                  <button
-                    className="icon-button mobile-menu"
-                    ref={menuTrigger}
-                    aria-expanded={menu}
-                    aria-controls="main-sidebar"
-                    aria-label="Mở trình đơn"
-                    onClick={() => setMenu(true)}
-                  >
-                    <Menu size={21} />
-                  </button>
-                  <NavLink to="/" className="masthead-brand">
-                    <span className="brand-mark">
-                      <Sprout size={22} />
-                    </span>
-                    <span className="masthead-brand-copy">
-                      <strong>Focus Buddy</strong>
-                      <small>Popcorn Brain Reset, THCS Đồng Giao</small>
-                    </span>
-                  </NavLink>
-                </div>
-                <div className="topbar-right masthead-tools">
-                  {sessionPage && location.pathname !== sessionPage && (
-                    <NavLink
-                      to={sessionPage}
-                      className="session-return"
-                      aria-label={active ? "Quay về phiên học" : "Quay về giờ nghỉ"}
-                    >
-                      {active ? <Clock3 size={15} /> : <Coffee size={15} />}
-                      <span>
-                        {active
-                          ? goldenActive
-                            ? "Giờ vàng"
-                            : clockText(remaining, active.mode === "stopwatch")
-                          : clockText(restLeft)}
-                      </span>
-                    </NavLink>
-                  )}
-                  <button
-                    type="button"
-                    className="masthead-ai-btn"
-                    aria-label="Trò chuyện cùng bạn"
-                    onClick={() => setChat(true)}
-                  >
-                    <Sparkles size={15} aria-hidden="true" />
-                    <span>Trợ lý AI</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="topbar-tool"
-                    aria-label={
-                      dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
-                    }
-                    title={
-                      dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"
-                    }
-                    onClick={() =>
-                      void act(() =>
-                        buddy.savePreferences({
-                          ...buddy.progress.profile,
-                          theme: dark
-                            ? lastLightTheme.current
-                            : lastDarkTheme.current,
-                        }),
-                      )
-                    }
-                  >
-                    {dark ? <Sun size={16} /> : <Moon size={16} />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={openSettings}
-                    className={`mode-tag ${buddy.mode === "online" ? "online" : ""}`}
-                    title={
-                      buddy.cloudConnected || buddy.mode === "online"
-                        ? "Đã kết nối máy chủ Supabase. Nhấn để xem chi tiết."
-                        : "Nhấn để kiểm tra kết nối máy chủ Supabase"
-                    }
-                  >
-                    <span aria-hidden="true" />
-                    {buddy.cloudConnected || buddy.mode === "online"
-                      ? "Supabase trực tuyến"
-                      : "Lưu trên thiết bị"}
-                  </button>
-                  <button
-                    type="button"
-                    className="masthead-account-btn"
-                    onClick={openSettings}
-                    aria-label="Cài đặt & tài khoản"
-                    title="Cài đặt & tài khoản"
-                  >
-                    <span className="avatar small">
-                      <Leaf size={15} />
-                    </span>
-                    <span className="masthead-account-meta">
-                      <strong>{displayName(buddy.progress.profile.display_name)}</strong>
-                      <small>
-                        {beta.gamifiedHome
-                          ? `Cấp ${buddy.progress.profile.level}`
-                          : "Cài đặt"}
-                      </small>
-                    </span>
-                    <Settings size={14} className="masthead-account-gear" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </div>
-            <TopNav items={navEntries} live={!!active} label="Điều hướng chính" />
-          </header>
-          <main id="main-content" tabIndex={-1}>
+          <SiteHeader
+            entries={navEntries}
+            live={Boolean(active)}
+            tone={NIGHT_PAGES.has(location.pathname) ? "night" : undefined}
+            dark={dark}
+            name={displayName(buddy.progress.profile.display_name)}
+            session={
+              sessionPage && location.pathname !== sessionPage
+                ? {
+                    to: sessionPage,
+                    resting: !active,
+                    // The golden session hides its time on purpose, so the bar does too.
+                    text: active
+                      ? goldenActive
+                        ? "Giờ vàng"
+                        : clockText(remaining, active.mode === "stopwatch")
+                      : clockText(restLeft),
+                  }
+                : null
+            }
+            menuOpen={menu}
+            menuButton={menuTrigger}
+            onMenu={() => setMenu(true)}
+            onChat={() => setChat(true)}
+            onTheme={toggleTheme}
+            onSettings={openSettings}
+          />
+          <main
+            id="main-content"
+            className="ui-main"
+            tabIndex={-1}
+            data-frame={FULL_PAGES.has(location.pathname) ? "full" : "page"}
+          >
             {buddy.loading && (
               <div className="inline-notice">
                 <LoaderCircle size={16} className="spin" /> Đang tải góc học tập
@@ -1314,9 +937,14 @@ function App() {
               </Routes>
               </div>
             </Boundary>
-            <SiteFooter />
           </main>
+          <SiteFooter
+            sections={sections}
+            online={buddy.cloudConnected || buddy.mode === "online"}
+            onStorage={openSettings}
+          />
         </div>
+        <TabBar done={sessionDone} />
         <AnimatePresence>
         {toast && (
           <motion.div

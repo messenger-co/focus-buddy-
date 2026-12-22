@@ -69,21 +69,31 @@
 /* "Bấm vào tôi nếu bạn cần sự giúp đỡ": a small label above Buddy while the bubble is closed. */
 .b2-help-hint {
   position: absolute;
-  bottom: calc(100% + 4px);
   right: 0;
+  bottom: calc(100% + 6px);
   width: max-content;
-  max-width: 170px;
-  padding: 6px 10px;
-  border-radius: 12px 12px 4px 12px;
+  max-width: 176px;
+  padding: 9px 13px;
+  border-radius: 18px 18px 5px 18px;
   background: var(--panel, #ffffff);
-  color: var(--text, #17261d);
-  border: 1px solid var(--line, rgba(15, 38, 26, 0.14));
-  box-shadow: 0 6px 16px rgba(15, 38, 26, 0.14);
-  font-size: 12.5px;
-  font-weight: 600;
+  box-shadow:
+    0 0 0 1px var(--line, rgb(8 20 37 / 0.14)),
+    0 12px 26px -12px rgb(8 20 37 / 0.4);
+  color: var(--text, #0d1b3e);
+  font-size: 13.5px;
+  font-weight: 540;
   line-height: 1.35;
-  text-align: center;
+  text-align: left;
   pointer-events: none;
+}
+/* On phones the hint sits beside Buddy, low on the screen, instead of over the page. */
+@media (max-width: 760px) {
+  .b2-help-hint {
+    right: calc(100% + 4px);
+    bottom: 12px;
+    max-width: 158px;
+    border-radius: 18px 18px 5px 18px;
+  }
 }
 
 .b2-unread-indicator {

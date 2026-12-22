@@ -5,11 +5,11 @@ import { prefersLessMotion } from "../foundation/useHashTarget";
 /** The page's chapters, in order: section id and its short label. */
 export const CHAPTERS = [
   { id: "van-de", vi: "Vấn đề" },
-  { id: "thiet-ke", vi: "Thiết kế nghiên cứu" },
-  { id: "giai-phap", vi: "Bốn giải pháp" },
+  { id: "giai-phap", vi: "Giải pháp" },
   { id: "ket-qua", vi: "Kết quả" },
-  { id: "giai-doan", vi: "Cách tiến hành" },
-  { id: "rieng-tu", vi: "Quyền riêng tư" },
+  { id: "thiet-ke", vi: "Cách nghiên cứu" },
+  { id: "o-truong", vi: "Ở trường" },
+  { id: "rieng-tu", vi: "Riêng tư, hạn chế" },
   { id: "ky-thuat", vi: "Kỹ thuật" },
 ] as const;
 const IDS = CHAPTERS.map((c) => c.id);
@@ -69,10 +69,10 @@ function useCurrentChapter() {
 }
 
 /**
- * "On this page": a sticky chapter rail beside the text on wide screens and a
- * scrolling row of links above it on smaller ones. Links scroll within the
- * page (the router would otherwise reset the scroll position) and move focus
- * to the chapter, so keyboard and screen-reader users continue from there.
+ * "On this page": one row of chapters that stays under the top bar. Links
+ * scroll within the page (the router would otherwise reset the scroll
+ * position) and move focus to the chapter, so keyboard and screen-reader users
+ * continue from there.
  */
 export default function ChapterRail() {
   const current = useCurrentChapter();
@@ -89,8 +89,12 @@ export default function ChapterRail() {
       return;
     }
     bar.style.opacity = "1";
-    bar.style.transform = `translateY(${link.offsetTop}px)`;
-    bar.style.height = `${link.offsetHeight}px`;
+    bar.style.transform = `translateX(${link.offsetLeft}px)`;
+    bar.style.width = `${link.offsetWidth}px`;
+    // On a phone the row scrolls sideways: keep the current chapter in it.
+    const row = list.current;
+    if (row && row.scrollWidth > row.clientWidth)
+      row.scrollTo?.({ left: link.offsetLeft - 24, behavior: prefersLessMotion() ? "auto" : "smooth" });
   }, [current]);
 
   const go = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -105,10 +109,7 @@ export default function ChapterRail() {
   };
 
   return (
-    <nav className="pj-rail" aria-labelledby="pj-rail-title">
-      <h2 id="pj-rail-title" className="pj-rail-title">
-        Trong trang này
-      </h2>
+    <nav className="pj-rail" aria-label="Trong trang này">
       <ol ref={list}>
         {CHAPTERS.map((c) => (
           <li key={c.id}>
@@ -122,8 +123,10 @@ export default function ChapterRail() {
             </Link>
           </li>
         ))}
+        <li className="pj-rail-marker" aria-hidden="true">
+          <span ref={marker} />
+        </li>
       </ol>
-      <span className="pj-rail-marker" ref={marker} aria-hidden="true" />
     </nav>
   );
 }

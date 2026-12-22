@@ -140,7 +140,7 @@ describe("FloatingBuddy 2.0 component", () => {
   });
 
   it("rises clear of controls marked data-buddy-avoid and settles back once they go", async () => {
-    // jsdom's viewport is 1024 x 768, so Buddy (104 px on desktop) rests at y = 768 - 104 - 24 = 640.
+    // jsdom's viewport is 1024 x 768, so Buddy (84 px on laptops) rests at y = 768 - 84 - 24 = 660.
     const zone = (top: number, height: number) => {
       const el = document.createElement("div");
       el.setAttribute("data-buddy-avoid", "");
@@ -153,16 +153,16 @@ describe("FloatingBuddy 2.0 component", () => {
     try {
       renderBuddy();
       const root = screen.getByTestId("buddy2-root");
-      // Clear of the composer by an 8 px gap: 700 - 8 - 104 = 588.
-      await waitFor(() => expect(root.style.transform).toContain("translateY(588px)"));
+      // Clear of the composer by an 8 px gap: 700 - 8 - 84 = 608.
+      await waitFor(() => expect(root.style.transform).toContain("translateY(608px)"));
 
-      // A notice stacked on the composer: Buddy rises above both (520 - 8 - 104 = 408).
-      const notice = zone(520, 80);
-      await waitFor(() => expect(root.style.transform).toContain("translateY(408px)"));
+      // A notice stacked on the composer: Buddy rises above both (520 - 8 - 84 = 428).
+      const notice = zone(520, 100);
+      await waitFor(() => expect(root.style.transform).toContain("translateY(428px)"));
 
       notice.remove();
       composer.remove();
-      await waitFor(() => expect(root.style.transform).toContain("translateY(640px)"));
+      await waitFor(() => expect(root.style.transform).toContain("translateY(660px)"));
     } finally {
       document.querySelectorAll("[data-buddy-avoid]").forEach((el) => el.remove());
     }

@@ -91,7 +91,7 @@ describe("top navigation groups", () => {
     const toggle = nav().getByRole("button", { name: "Tập trung" });
     expect(toggle.className).toContain("active");
     expect(toggle.querySelector(".live-dot")).toBeTruthy();
-    expect(container.querySelector(".topnav-link.featured")?.textContent).toBe("Vàng");
+    expect(container.querySelector(".sn-link.featured")?.textContent).toBe("Vàng");
   });
 });
 

@@ -14,7 +14,7 @@ import { useEffect } from "react";
 
 const SPOT = ".card, .rec-card, .f3-mission-card, .campaign-story-card, .golden-card";
 const TILT = ".f3-mission-card, .rec-card, .game-card, .campaign-story-card, .golden-card";
-const MAGNET = ".button.primary, .masthead-ai-btn";
+const MAGNET = ".button.primary, .ui-btn[data-kind='gold']";
 /** Largest tilt in degrees and magnetic pull in pixels. */
 const TILT_MAX = 3.5;
 const PULL_MAX = 6;

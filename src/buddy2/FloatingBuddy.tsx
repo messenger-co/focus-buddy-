@@ -134,6 +134,10 @@ interface SpeakOptions {
 const VOICE_UNAVAILABLE = "Giọng nói AI tạm thời không khả dụng";
 
 const AVATAR_SIZE_DESKTOP = 104;
+// Laptops: the page column comes close to the window's edge, so Buddy is smaller and
+// stands nearer to it, beside the text rather than on it.
+const AVATAR_SIZE_LAPTOP = 84;
+const LAPTOP_MAX_WIDTH = 1440;
 const AVATAR_SIZE_MOBILE = 74;
 // Phones: how much of a tucked Buddy stays on screen, and how far the page must scroll
 // before Buddy tucks away (a small nudge is not reading yet).
@@ -155,7 +159,7 @@ function clampPosition(
   vw: number,
   vh: number,
 ): { x: number; y: number } {
-  const padX = vw <= 480 ? 8 : 14;
+  const padX = vw <= 480 ? 8 : vw < LAPTOP_MAX_WIDTH ? 10 : 14;
   const topMin = vw <= 760 ? 96 : 112;
   const bottomPad = vw <= 480 ? 14 : 20;
   return {
@@ -193,7 +197,8 @@ export default function FloatingBuddy({
   const [viewport, setViewport] = useState(getViewportSize);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
   const isMobile = viewport.width <= 760;
-  const avatarSize = isMobile ? AVATAR_SIZE_MOBILE : AVATAR_SIZE_DESKTOP;
+  const isLaptop = !isMobile && viewport.width < LAPTOP_MAX_WIDTH;
+  const avatarSize = isMobile ? AVATAR_SIZE_MOBILE : isLaptop ? AVATAR_SIZE_LAPTOP : AVATAR_SIZE_DESKTOP;
 
   const [machine, setMachine] = useState<BuddyMachineSnapshot>(() => ({
     ...INITIAL_SNAPSHOT,
@@ -413,7 +418,7 @@ export default function FloatingBuddy({
 
   // Compute clamped home position (default bottom-right corner)
   const position = useMemo(() => {
-    const fallbackX = viewport.width - avatarSize - (isMobile ? 10 : 22);
+    const fallbackX = viewport.width - avatarSize - (isMobile || isLaptop ? 10 : 22);
     const fallbackY = viewport.height - avatarSize - (isMobile ? 16 : 24);
     const rawX = prefs.position?.x ?? fallbackX;
     const rawY = prefs.position?.y ?? fallbackY;

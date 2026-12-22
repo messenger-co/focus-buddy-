@@ -144,8 +144,10 @@ export default function PopcornDemo() {
   return (
     <div className="pd" data-reveal="">
       <div className="pd-head">
-        <h3 id="pd-title">Thử cảm nhận trong 20 giây</h3>
-        <p>
+        <h2 id="pd-title" className="ui-h2">
+          Thử cảm nhận trong 20 giây
+        </h2>
+        <p className="ui-lead">
           Đọc đoạn văn ngắn trong lúc các thông báo giả lần lượt hiện lên. Hết giờ sẽ có một câu hỏi về đoạn văn.
         </p>
       </div>
@@ -156,8 +158,8 @@ export default function PopcornDemo() {
             <p className="pd-preview" aria-hidden="true">
               {PASSAGE}
             </p>
-            <button ref={startRef} type="button" className="button primary pd-start" onClick={start}>
-              <Timer size={16} aria-hidden="true" />
+            <button ref={startRef} type="button" className="ui-btn pd-start" data-size="lg" onClick={start}>
+              <Timer size={20} aria-hidden="true" />
               Bắt đầu 20 giây
             </button>
             <small>Chỉ là trải nghiệm minh họa, không phải bài kiểm tra hay chẩn đoán. Kết quả không được lưu.</small>
@@ -195,7 +197,7 @@ export default function PopcornDemo() {
               <span className="pd-progress" aria-hidden="true">
                 <span />
               </span>
-              <button ref={stopRef} type="button" className="text-link" onClick={stop}>
+              <button ref={stopRef} type="button" className="ui-link" onClick={stop}>
                 Dừng
               </button>
             </div>
@@ -209,7 +211,7 @@ export default function PopcornDemo() {
             </p>
             <div className="pd-options">
               {OPTIONS.map((option) => (
-                <button key={option} type="button" className="pd-option" onClick={() => choose(option)}>
+                <button key={option} type="button" className="ui-btn" data-kind="soft" onClick={() => choose(option)}>
                   {option} chú chim sẻ
                 </button>
               ))}
@@ -232,11 +234,11 @@ export default function PopcornDemo() {
               và giữ chú ý vào một việc.
             </p>
             <div className="pd-actions">
-              <Link className="button primary" to="/tap-trung-vang">
+              <Link className="ui-btn" data-kind="gold" to="/tap-trung-vang">
                 Thử 20 phút tập trung vàng
               </Link>
-              <button type="button" className="button secondary" onClick={start}>
-                <RotateCcw size={15} aria-hidden="true" />
+              <button type="button" className="ui-btn" data-kind="line" onClick={start}>
+                <RotateCcw size={18} aria-hidden="true" />
                 Thử lại
               </button>
             </div>
@@ -244,7 +246,7 @@ export default function PopcornDemo() {
         )}
       </div>
 
-      <p className="pj-sr" role="status">
+      <p className="ui-sr" role="status">
         {phase === "running" ? "Đã bắt đầu. Đọc đoạn văn trong 20 giây." : phase === "question" ? "Hết giờ." : ""}
       </p>
     </div>

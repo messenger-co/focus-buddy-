@@ -30,6 +30,9 @@ import Boundary from "./foundation/Boundary";
 import { installCompat } from "./foundation/compat";
 import { landingHash, takeFirstVisit } from "./foundation/firstVisit";
 import App from "./App";
+// Last, so the new kit and skin settle over the older sheets.
+import "./ui/ui.css";
+import "./ui/skin.css";
 
 installCompat();
 
