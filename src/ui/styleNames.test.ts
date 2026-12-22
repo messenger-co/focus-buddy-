@@ -30,6 +30,15 @@ describe("page style sheets", () => {
     expect(lost).toEqual([]);
   });
 
+  it("paint a hovered button by its kind: one rule for all of them would outrank the gold one", () => {
+    const loose = sheets.flatMap((path) =>
+      [...readFileSync(join(SRC, path), "utf8").matchAll(/([^{}]*\.ui-btn[^{}]*:hover[^{}]*)\{([^{}]*)\}/g)]
+        .filter(([, selector, body]) => /background(-color)?:/.test(body) && !/\[data-kind|\.ui-erase/.test(selector))
+        .map(([, selector]) => `${path}: ${selector.trim()}`),
+    );
+    expect(loose).toEqual([]);
+  });
+
   it("never share a class name, because every sheet stays loaded once its page was opened", () => {
     const owners = new Map<string, string[]>();
     for (const path of sheets) {

@@ -543,8 +543,15 @@ html[data-font-scale="large"] .app {
 .app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"], [data-ground="gold"]) .ui-btn:not([data-kind]) {
   color: var(--ground);
 }
-.app .ui-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--press) 88%, var(--ground));
+/* Only the plain button changes its paint here. Every kind below has its own, or this rule would outrank it. */
+.app .ui-btn:not([data-kind]):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--press) 72%, var(--trace));
+  translate: 0 -2px;
+}
+/* On a dark desk the lamp warms it. */
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-btn:not([data-kind]):hover:not(:disabled),
+.app[data-palette="dark"] [data-ground="gold"] .ui-btn:not([data-kind]):hover:not(:disabled) {
+  background: color-mix(in srgb, #fff 78%, var(--gold));
 }
 .app .ui-btn:active:not(:disabled) {
   translate: 0 0;
@@ -591,9 +598,17 @@ html[data-font-scale="large"] .app {
   background: var(--tone);
   color: var(--on-tone);
 }
+.app .ui-btn[data-kind="tone"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 86%, var(--ink-fixed));
+  translate: 0 -2px;
+}
 .app .ui-btn[data-kind="on-tone"] {
   background: var(--on-tone);
   color: var(--tone);
+}
+.app .ui-btn[data-kind="on-tone"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--on-tone) 88%, var(--tone));
+  translate: 0 -2px;
 }
 .app [data-tone="golden"] .ui-btn[data-kind="on-tone"] {
   color: #fff;

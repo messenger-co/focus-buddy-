@@ -134,7 +134,7 @@ export default function ClassScanPage() {
   );
   return (
     <div className="ui-page cs" data-tone="trace" data-no-reveal="">
-      <header className="rx-head">
+      <header className="ui-head cs-head">
         <h1 className="ui-h1">Gộp mã QR của lớp</h1>
         <p className="ui-lead">
           Dành cho thầy cô. Quét mã trên máy của từng em, trang này viết kết quả thành lời và cộng vào số liệu cả lớp.
