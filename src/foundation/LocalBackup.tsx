@@ -1,8 +1,14 @@
 import { useRef, useState } from "react";
 import {
-  AlertTriangle, Check, Download, FileCheck2, HardDriveDownload,
-  ShieldCheck, Upload, X,
+  AlertTriangle,
+  Check,
+  Download,
+  FileCheck2,
+  HardDriveDownload,
+  Upload,
+  X,
 } from "lucide-react";
+import { Fold } from "../ui/Fold";
 import {
   BACKUP_CATEGORIES, backupOverwriteCount, exportLocalBackup,
   MAX_BACKUP_BYTES, parseLocalBackup, restoreLocalBackup,
@@ -114,87 +120,80 @@ export default function LocalBackup() {
   }
 
   return (
-    <section className="settings-section local-backup" aria-label="Sao lưu và khôi phục dữ liệu">
-      <div className="local-backup-heading">
-        <span className="local-backup-icon"><HardDriveDownload size={22}/></span>
-        <div>
-          <h3>Sao lưu & chuyển thiết bị</h3>
-          <p className="muted">
-            Lưu tiến trình học, điểm trò chơi, phòng học 3D, chủ đề, nhạc và nhật ký
-            thành tệp JSON. Dữ liệu chỉ được xử lý trên thiết bị của bạn.
-          </p>
-        </div>
-      </div>
-      <div className="local-backup-privacy">
-        <ShieldCheck size={17}/>
-        <span>Không xuất khóa đăng nhập, phiên Supabase hay dữ liệu của trang khác.
-          Lịch sử AI chỉ được xuất hoặc khôi phục khi bạn tự chọn.</span>
-      </div>
-      <label className="local-backup-chat-toggle">
-        <input type="checkbox" checked={includeChat}
-          onChange={event=>changeChat(event.target.checked)}/>
-        Kèm lịch sử trò chuyện AI đã lưu (tùy chọn)
-      </label>
-      <p className="local-backup-warning">
-        Bản sao lưu có thể chứa tên hiển thị, lịch sử học và ghi chú riêng tư.
-        Không đăng tệp lên mạng hoặc chia sẻ cho người lạ.
-        Dữ liệu thuộc tài khoản trực tuyến không nằm trong bản sao lưu này.
-      </p>
-      <div className="local-backup-actions">
-        <button className="button secondary" type="button" onClick={download} disabled={busy}>
-          <Download size={17}/> Tải bản sao lưu
-        </button>
-        <button className="button secondary" type="button" disabled={busy}
-          onClick={()=>fileInput.current?.click()}>
-          <Upload size={17}/> Chọn tệp để khôi phục
-        </button>
-        <input ref={fileInput} className="local-backup-file" type="file"
-          accept=".json,application/json" aria-label="Tệp sao lưu JSON"
-          onChange={event=>{void pickFile(event.target.files?.[0]);}}/>
-      </div>
-      {busy&&<p className="muted" role="status">Đang xử lý dữ liệu trên thiết bị…</p>}
+      <Fold title="Sao lưu và chuyển máy" icon={<HardDriveDownload size={21}/>}>
+        <section className="st-part" aria-label="Sao lưu và khôi phục dữ liệu">
+          <p>Tải dữ liệu của em thành một tệp, rồi khôi phục trên máy khác.</p>
+          <div className="ui-actions">
+            <button className="ui-btn" data-kind="line" type="button" onClick={download} disabled={busy}>
+              <Download size={17}/> Tải bản sao lưu
+            </button>
+            <button className="ui-btn" data-kind="line" type="button" disabled={busy}
+              onClick={()=>fileInput.current?.click()}>
+              <Upload size={17}/> Chọn tệp để khôi phục
+            </button>
+            <input ref={fileInput} className="st-file" type="file" hidden
+              accept=".json,application/json" aria-label="Tệp sao lưu JSON"
+              onChange={event=>{void pickFile(event.target.files?.[0]);}}/>
+          </div>
+          <label className="st-tick">
+            <input type="checkbox" className="ui-tick" checked={includeChat}
+              onChange={event=>changeChat(event.target.checked)}/>
+            Kèm hội thoại với trợ lý đã lưu
+          </label>
+          <div className="st-fine">
+            <p>
+              Tệp gồm tiến trình học, điểm trò chơi, phòng học 3D, chủ đề, nhạc và nhật ký trên máy này.
+              Dữ liệu trên mạng không nằm trong tệp.
+            </p>
+            <p>
+              Trong tệp có thể có tên hiển thị và ghi chú riêng của em, nhưng không có khóa đăng nhập.
+              Đừng đăng tệp lên mạng hay gửi cho người lạ.
+            </p>
+          </div>
+          <div className="st-live">
+      {busy&&<p role="status">Đang xử lý dữ liệu trên thiết bị…</p>}
       {preview&&(
-        <div className="local-backup-preview" role="group" aria-label="Xem trước bản sao lưu">
-          <div className="local-backup-preview-head">
+        <div className="st-preview" role="group" aria-label="Xem trước bản sao lưu">
+          <div className="st-preview-head">
             <FileCheck2 size={20}/>
             <div>
               <strong>{preview.itemCount} mục có thể khôi phục</strong>
               <small>Ngày tạo: {new Date(preview.createdAt).toLocaleString(locale)}</small>
             </div>
           </div>
-          <div className="local-backup-category-grid">
+          <div className="st-grid">
             {(Object.keys(BACKUP_CATEGORIES) as BackupCategory[]).map(category=>{
               const count=preview.categories.find(group=>group.category===category)?.count||0;
               return (
                 <span key={category} className={count?"has-data":"no-data"}>
                   {count?<Check size={13}/>:<X size={13}/>}
-                  {BACKUP_CATEGORIES[category]} · {count}
+                  {BACKUP_CATEGORIES[category]}: {count}
                 </span>
               );
             })}
           </div>
-          <p className="local-backup-warning">
+          <p>
             {overwrite} mục sẽ thay thế dữ liệu đang có trong trình duyệt; các mục
             khác được giữ nguyên. {preview.containsChat&&!includeChat
               ?"Lịch sử AI trong tệp đang được bỏ qua.":""}
           </p>
           {!confirming?(
-            <button className="button primary" type="button"
+            <button className="ui-btn" type="button"
               disabled={busy} onClick={()=>setConfirming(true)}>
               Xem xác nhận khôi phục
             </button>
           ):(
-            <div className="local-backup-confirm" role="group"
+            <div className="st-confirm" role="group"
               aria-label="Xác nhận ghi đè dữ liệu">
               <AlertTriangle size={19}/>
               <p>
                 Khôi phục {preview.itemCount} mục và ghi đè {overwrite} mục đang có?
                 Hãy sao lưu dữ liệu hiện tại trước khi tiếp tục.
               </p>
-              <div className="local-backup-confirm-actions">
-                <button className="button secondary" type="button"
+              <div className="ui-actions">
+                <button className="ui-btn" data-kind="line" type="button"
                   onClick={()=>setConfirming(false)} disabled={busy}>Hủy</button>
-                <button className="button primary" type="button"
+                <button className="ui-btn" type="button"
                   onClick={restore} disabled={busy}>Xác nhận khôi phục</button>
               </div>
             </div>
@@ -202,7 +201,9 @@ export default function LocalBackup() {
         </div>
       )}
       {message&&<p role={failed?"alert":"status"}
-        className={failed?"form-error":"form-success"}>{message}</p>}
-    </section>
+        className="st-msg" data-bad={failed||undefined}>{message}</p>}
+    </div>
+        </section>
+      </Fold>
   );
 }

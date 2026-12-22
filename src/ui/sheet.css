@@ -1,0 +1,303 @@
+/* A sheet over the page: from the right on a computer, from below on a phone. */
+.app .sheet-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  justify-content: flex-end;
+  background: rgb(8 20 37 / 0.5);
+  animation: sheet-veil 0.3s var(--ease) backwards;
+}
+@keyframes sheet-veil {
+  from {
+    background: transparent;
+  }
+}
+.app .sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(540px, 100%);
+  height: 100%;
+  overflow: hidden;
+  outline: none;
+  border-radius: 30px 0 0 30px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f);
+  animation: sheet-in 0.5s var(--ease) backwards;
+}
+.app[data-palette="dark"] .sheet {
+  box-shadow: 0 0 0 1px var(--hair);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 90px 0;
+  }
+}
+.app .sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 8px 28px;
+}
+.app .sheet-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(25px * var(--fs));
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: -0.024em;
+}
+.app .sheet-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--ink);
+  cursor: pointer;
+  transition: rotate 0.35s var(--ease), background 0.2s var(--ease);
+}
+.app .sheet-x:hover {
+  rotate: 90deg;
+  background: var(--field-2);
+}
+.app .sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 28px 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.app .sheet[data-talk] .sheet-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+@media (max-width: 699px) {
+  .app .sheet-veil {
+    align-items: flex-end;
+  }
+  .app .sheet {
+    width: 100%;
+    height: calc(100dvh - 34px);
+    border-radius: 30px 30px 0 0;
+    animation-name: sheet-up;
+  }
+  @keyframes sheet-up {
+    from {
+      translate: 0 40%;
+    }
+  }
+  .app .sheet-head {
+    padding: 14px 12px 6px 22px;
+  }
+  .app .sheet-body {
+    padding: 8px 22px calc(28px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- Settings ---------- */
+.app .st-name {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.app .st-name label,
+.app .st-mail label {
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+}
+.app .st-name > div {
+  display: flex;
+  gap: 10px;
+}
+.app .st-name .ui-input {
+  flex: 1;
+  min-width: 0;
+}
+.app .st-name .ui-btn {
+  flex: none;
+}
+.app :is(.st-name, .st-mail, .st-part) p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.55;
+}
+.app .st-name p,
+.app .st-fine p,
+.app .st-mail p {
+  color: var(--ink-3);
+  font-size: calc(15px * var(--fs));
+}
+.app .st-part,
+.app .st-mail,
+.app .st-fine,
+.app .st-live {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.app .st-fine {
+  gap: 8px;
+}
+.app .st-live:empty {
+  display: none;
+}
+.app .st-mail .ui-input {
+  width: 100%;
+}
+.app .st-result {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--field);
+  animation: sheet-note 0.4s var(--ease) backwards;
+}
+.app .st-result strong {
+  color: var(--warn);
+  font-weight: 580;
+}
+.app .st-result[data-ok] strong {
+  color: var(--ok);
+}
+@keyframes sheet-note {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.app .st-tick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  font-size: calc(16px * var(--fs));
+  line-height: 1.4;
+  cursor: pointer;
+}
+.app .st-tick > span {
+  display: grid;
+  gap: 2px;
+}
+.app .st-tick strong {
+  font-weight: 560;
+}
+.app .st-tick small {
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .ui-tick {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--ink-3);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.app .ui-tick:checked {
+  border-color: var(--press);
+  background: var(--press) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 18px no-repeat;
+  animation: ui-tick 0.3s var(--ease);
+}
+.app .ui-tick:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+@keyframes ui-tick {
+  from {
+    scale: 0.7;
+  }
+}
+.app .st-beta,
+.app .st-keys {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .st-keys li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+}
+.app .st-keys kbd {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--field-2);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 560;
+}
+.app .st-preview {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--field);
+}
+.app .st-preview-head {
+  display: flex;
+  gap: 12px;
+}
+.app .st-preview-head div {
+  display: grid;
+}
+.app .st-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  font-size: calc(15px * var(--fs));
+}
+.app .st-grid span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app .st-grid .no-data {
+  color: var(--ink-3);
+}
+.app .st-confirm {
+  display: grid;
+  gap: 12px;
+}
+.app .st-msg {
+  position: sticky;
+  bottom: 0;
+  margin: 18px 0 0;
+  padding: 13px 20px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+  animation: sheet-note 0.4s var(--ease) backwards;
+}
+.app .st-msg[data-bad] {
+  background: #a42219;
+  color: #fff;
+}
+@media (max-width: 420px) {
+  .app .st-name > div {
+    flex-direction: column;
+  }
+}

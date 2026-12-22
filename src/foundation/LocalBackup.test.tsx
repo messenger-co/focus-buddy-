@@ -14,7 +14,7 @@ afterEach(()=>{cleanup();vi.restoreAllMocks();});
 describe("local backup transfer UI",()=>{
   it("shows privacy consent and a download button without auto-exporting chat",()=>{
     render(<LocalBackup/>);
-    expect(screen.getByText(/Không xuất khóa đăng nhập/)).toBeTruthy();
+    expect(screen.getByText(/không có khóa đăng nhập/)).toBeTruthy();
     expect(screen.getByRole("checkbox")).toBeTruthy();
     expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
     expect(screen.getByRole("button",{name:/Tải bản sao lưu/})).toBeTruthy();
@@ -28,7 +28,7 @@ describe("local backup transfer UI",()=>{
     fireEvent.change(input,{target:{files:[fileFrom(JSON.stringify(backup))]}});
     await waitFor(()=>expect(screen.getByText(/1 mục có thể khôi phục/)).toBeTruthy());
     expect(screen.getByText(/1 mục sẽ thay thế/)).toBeTruthy();
-    expect(screen.getByText(/Trò chơi và sáng tạo · 1/)).toBeTruthy();
+    expect(screen.getByText(/Trò chơi và sáng tạo: 1/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"Xem xác nhận khôi phục"}));
     expect(screen.getByRole("group",{name:"Xác nhận ghi đè dữ liệu"})).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"Hủy"}));
@@ -44,10 +44,10 @@ describe("local backup transfer UI",()=>{
       target:{files:[fileFrom(source)]},
     });
     await waitFor(()=>expect(screen.getByText(/1 mục có thể khôi phục/)).toBeTruthy());
-    expect(screen.getByText(/Lịch sử AI \(tùy chọn\) · 0/)).toBeTruthy();
+    expect(screen.getByText(/Lịch sử AI \(tùy chọn\): 0/)).toBeTruthy();
     fireEvent.click(screen.getByRole("checkbox"));
     await waitFor(()=>expect(screen.getByText(/2 mục có thể khôi phục/)).toBeTruthy());
-    expect(screen.getByText(/Lịch sử AI \(tùy chọn\) · 1/)).toBeTruthy();
+    expect(screen.getByText(/Lịch sử AI \(tùy chọn\): 1/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"Xem xác nhận khôi phục"}));
     fireEvent.click(screen.getByRole("checkbox"));
     expect(screen.queryByRole("group",{name:"Xác nhận ghi đè dữ liệu"})).toBeNull();

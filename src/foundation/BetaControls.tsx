@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { FlaskConical, Home, Settings } from "lucide-react";
+import { Fold } from "../ui/Fold";
 import { BETA_FEATURES, noBeta, setBeta, useBeta, writeBeta, type BetaId } from "./beta";
 import "./beta.css";
 
@@ -11,19 +12,19 @@ export function BetaSettings() {
   const flags = useBeta();
   const enabled = BETA_FEATURES.filter((f) => flags[f.id]).length;
   return (
-    <section className="settings-section beta-settings" aria-labelledby="beta-settings-title">
-      <h3 id="beta-settings-title">
-        <FlaskConical size={16} aria-hidden="true" /> {BETA_TITLE}
-      </h3>
-      <p className="muted">
-        Tính năng thử nghiệm, không dùng khi triển khai. Các phần này không thuộc yêu cầu của đề tài Popcorn Brain nên được tắt sẵn. Bật chỉ để thử; lựa chọn lưu trên thiết bị này và dữ liệu cũ vẫn được giữ.
-      </p>
-      <ul className="beta-list">
+    <Fold title={BETA_TITLE} icon={<FlaskConical size={21} />}>
+      <section className="st-part" aria-label={BETA_TITLE}>
+        <p>
+          Các phần dưới đây không thuộc yêu cầu của đề tài Popcorn Brain nên tắt sẵn. Bật chỉ để thử. Lựa chọn lưu trên
+          máy này, dữ liệu cũ vẫn còn.
+        </p>
+      <ul className="st-beta">
         {BETA_FEATURES.map((f) => (
           <li key={f.id}>
-            <label className="beta-toggle">
+            <label className="st-tick">
               <input
                 type="checkbox"
+                className="ui-tick"
                 role="switch"
                 checked={flags[f.id]}
                 aria-describedby={`beta-hint-${f.id}`}
@@ -37,15 +38,16 @@ export function BetaSettings() {
           </li>
         ))}
       </ul>
-      <p className="muted beta-count" aria-live="polite">
+      <p className="st-count" aria-live="polite">
         {`Đang bật ${enabled}/${BETA_FEATURES.length} tính năng thử nghiệm.`}
       </p>
       {enabled > 0 && (
-        <button type="button" className="button secondary" onClick={() => writeBeta(noBeta())}>
+        <button type="button" className="ui-btn" data-kind="line" onClick={() => writeBeta(noBeta())}>
           Tắt tất cả tính năng thử nghiệm
         </button>
       )}
     </section>
+    </Fold>
   );
 }
 

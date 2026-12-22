@@ -10,8 +10,6 @@ import {
   ArrowRight,
   ArrowUp,
   BookOpen,
-  ChevronDown,
-  Compass,
   FileText,
   Library,
   LoaderCircle,
@@ -21,7 +19,14 @@ import {
   Volume2,
   VolumeX,
   X,
+  Timer,
+  ClipboardCheck,
+  ScanSearch,
+  SlidersHorizontal,
+  type LucideIcon,
 } from "lucide-react";
+import BrandMark from "../shell/BrandMark";
+import "./assistant-sheet.css";
 import { streamChat, getChatReadiness, ChatRateLimitError } from "../chat";
 import type { Profile } from "../state";
 import {
@@ -62,6 +67,17 @@ function readSoundEnabled(): boolean {
 }
 
 const Companion = lazy(() => import("../components/Companion"));
+
+/** Said to screen readers only: the answer itself is on screen. */
+const ANSWERED = "Đã trả lời xong.";
+
+/** Four ways to begin. The report puts a form in the message box; the others are sent as they are. */
+const STARTERS: readonly { icon: LucideIcon; text: string; report?: boolean }[] = [
+  { icon: Timer, text: "Giao cho mình một nhiệm vụ 20 phút" },
+  { icon: ClipboardCheck, text: "Báo cáo kết quả sau 20 phút", report: true },
+  { icon: BookOpen, text: "Làm sao tập trung khi học Ngữ văn?" },
+  { icon: ScanSearch, text: "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung" },
+];
 
 /**
  * The report a student brings back to the chatbot after the 20 minutes: the
@@ -109,6 +125,7 @@ export default function Assistant({
     [cooldown, setCooldown] = useState(0);
   const [soundOn, setSoundOn] = useState<boolean>(readSoundEnabled);
   const [bankOpen, setBankOpen] = useState<boolean>(false);
+  const [more, setMore] = useState(false);
   const [bankTab, setBankTab] = useState<QuestionCategory>("subjects");
   const [readiness, setReadiness] = useState<Awaited<
     ReturnType<typeof getChatReadiness>
@@ -282,7 +299,7 @@ export default function Assistant({
         revealTimer.current = null;
         setBusy(false);
         saveHistory(rows);
-        setNotice("Đã trả lời xong.");
+        setNotice(ANSWERED);
         return;
       }
       const tail = slice.slice(-1);
@@ -424,7 +441,7 @@ export default function Assistant({
           ? "AI chỉ nhận một đoạn trích từ tài liệu. Muốn hỏi phần khác, hãy đính kèm lại tệp."
           : submittedFiles.length
             ? "Đã trả lời theo đoạn trích đính kèm. Hãy đính kèm lại khi hỏi tiếp về tệp."
-            : "Đã trả lời xong.");
+            : ANSWERED);
       }
     } catch (cause) {
       if (controller.current !== req || req.signal.aborted) return;
@@ -469,131 +486,121 @@ export default function Assistant({
     setSave(checked);
     if (checked) saveHistory(latest.current);
   }
-  const recent = displayed.at(-1);
+  const writeReport = () => {
+    const report = sessionReportTemplate();
+    setInput(report);
+    requestAnimationFrame(() => {
+      const box = inputEl.current;
+      if (!box) return;
+      // Cursor after "Nhiệm vụ: " so the student starts typing there.
+      const at = report.indexOf(": ") + 2;
+      box.focus();
+      box.setSelectionRange(at, at);
+    });
+  };
   return (
-    <section className="ai-desk">
-      <header className="ai-buddy-line">
-        <div className="ai-live-art">
-          <Suspense fallback={<BookOpen size={28} />}>
-            <Companion
-              kind={profile.companion}
-              color={profile.color}
-              accessory={profile.accessory}
-              size={76}
-              reaction={
-                busy ? "wave" : recent?.role === "assistant" ? "happy" : "idle"
-              }
-            />
-          </Suspense>
-        </div>
-        <div>
-          <strong>
-            {profile.buddy_name || "Bạn đồng hành học tập"}
-          </strong>
-          <p>
-            {live
-              ? "Groq · GPT-OSS 120B"
-              : blocked
-                ? readiness
-                  ? "AI chưa sẵn sàng"
-                  : "Đang kiểm tra kết nối…"
-                : "Gợi ý ngoại tuyến · Câu trả lời được soạn sẵn"}
-          </p>
-        </div>
-        <div className="ai-header-actions">
-          <button
-            type="button"
-            className={`ai-bank-toggle${bankOpen ? " is-active" : ""}`}
-            aria-expanded={bankOpen}
-            aria-label="Ngân hàng câu hỏi"
-            title="Ngân hàng câu hỏi & lối tắt"
-            onClick={() => setBankOpen((v) => !v)}
-          >
-            <Library size={15} aria-hidden="true" />
-            <span>Ngân hàng câu hỏi</span>
-          </button>
-          <button
-            type="button"
-            className={`ai-sound-toggle${soundOn ? " is-on" : ""}`}
-            aria-pressed={soundOn}
-            aria-label={
-              soundOn
-                ? "Tắt âm thanh nói của trợ lý"
-                : "Bật âm thanh nói của trợ lý"
-            }
-            title={
-              soundOn
-                ? "Âm thanh đồng bộ theo chữ đang bật"
-                : "Âm thanh đang tắt"
-            }
-            onClick={toggleSound}
-          >
-            {soundOn ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
-          </button>
-        </div>
-      </header>
+    <section className="as" data-tone="trace">
+      <div className="as-bar">
+        <p className="as-state" data-on={live || undefined}>
+          {live
+            ? "AI trực tuyến"
+            : blocked
+              ? readiness
+                ? "AI chưa sẵn sàng"
+                : "Đang kết nối…"
+              : "Không dùng AI"}
+        </p>
+        <button
+          type="button"
+          className="as-tool"
+          aria-expanded={bankOpen}
+          onClick={() => {
+            setBankOpen((v) => !v);
+            setMore(false);
+          }}
+        >
+          <Library size={19} aria-hidden="true" />
+          Câu hỏi mẫu
+        </button>
+        <button
+          type="button"
+          className="as-tool"
+          aria-pressed={soundOn}
+          aria-label={soundOn ? "Tắt âm thanh của trợ lý" : "Bật âm thanh của trợ lý"}
+          title={soundOn ? "Đang bật âm thanh theo chữ" : "Đang tắt âm thanh"}
+          onClick={toggleSound}
+        >
+          {soundOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
+        </button>
+        <button
+          type="button"
+          className="as-tool"
+          aria-expanded={more}
+          aria-label="Tuỳ chọn"
+          title="Tuỳ chọn"
+          onClick={() => {
+            setMore((v) => !v);
+            setBankOpen(false);
+          }}
+        >
+          <SlidersHorizontal size={20} aria-hidden="true" />
+        </button>
+      </div>
+
       {bankOpen && (
-        <div className="ai-question-bank" role="region" aria-label="Ngân hàng câu hỏi và lối tắt">
-          <div className="ai-bank-tabs" role="tablist">
+        <div className="as-drop" role="region" aria-label="Câu hỏi mẫu">
+          <div className="ui-pills" role="group" aria-label="Chủ đề">
             {(
               [
-                ["subjects", "Theo môn học"],
-                ["focus", "Tập trung & Popcorn"],
-                ["challenges", "11 Thử thách 20p"],
-                ["navigate", "Mở nhanh trang"],
+                ["subjects", "Môn học"],
+                ["focus", "Tập trung"],
+                ["challenges", "Thử thách 20 phút"],
+                ["navigate", "Mở trang"],
               ] as const
             ).map(([cat, label]) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={bankTab === cat}
-                className={`ai-bank-tab${bankTab === cat ? " is-active" : ""}`}
-                onClick={() => setBankTab(cat)}
-              >
+              <button key={cat} type="button" aria-pressed={bankTab === cat} onClick={() => setBankTab(cat)}>
                 {label}
               </button>
             ))}
           </div>
-          <div className="ai-bank-list">
+          <div className="as-bank" key={bankTab}>
             {CURATED_QUESTION_BANK_CHIPS.filter(
-              (chip) =>
-                chip.category === bankTab &&
-                (!chip.route || isRouteAvailable(chip.route)),
+              (chip) => chip.category === bankTab && (!chip.route || isRouteAvailable(chip.route)),
             ).map((chip) => (
               <button
                 key={chip.id}
                 type="button"
-                className={`ai-bank-chip${chip.route ? " is-nav" : ""}`}
+                className="as-ask"
                 disabled={busy}
                 onClick={() => {
                   if (chip.route && onNavigate) {
                     onNavigate(chip.route);
                     return;
                   }
-                  const text = chip.promptVi;
-                  void send(undefined, text);
+                  setBankOpen(false);
+                  void send(undefined, chip.promptVi);
                 }}
               >
-                {chip.route && <Compass size={13} aria-hidden="true" />}
                 <span>{chip.labelVi}</span>
-                {chip.route && <ArrowRight size={13} aria-hidden="true" />}
+                <ArrowRight size={18} aria-hidden="true" />
               </button>
             ))}
           </div>
         </div>
       )}
-      <div className="ai-options">
-        {plannerOnly ? (
-          <p className="ai-mode ai-mode-fixed">
-            Chế độ học
-            <strong>{modes.planner.vi}</strong>
-          </p>
-        ) : (
-          <label className="ai-mode">
-            Chế độ học
-            <span>
+
+      {more && (
+        <div className="as-drop" role="region" aria-label="Tuỳ chọn">
+          {plannerOnly ? (
+            <p className="as-line">
+              <span>Trợ lý giúp em</span>
+              <strong>{modes.planner.vi}</strong>
+            </p>
+          ) : (
+            <label className="as-line">
+              <span>Trợ lý giúp em</span>
               <select
+                className="ui-select"
                 value={mode}
                 disabled={busy}
                 onChange={(e) => {
@@ -607,320 +614,327 @@ export default function Assistant({
                   </option>
                 ))}
               </select>
-              <ChevronDown size={15} />
-            </span>
+            </label>
+          )}
+          <label className="as-line">
+            <span>Lưu hội thoại trên máy này</span>
+            <input
+              type="checkbox"
+              className="ui-tick"
+              checked={save}
+              onChange={(e) => switchHistory(e.target.checked)}
+            />
           </label>
-        )}
-        <label className="ai-history">
-          <input
-            type="checkbox"
-            checked={save}
-            onChange={(e) => switchHistory(e.target.checked)}
-          />
-          Lưu lịch sử trên máy này
-        </label>
-      </div>
-      {blocked && (
-        <div className="ai-status-panel" role="status">
-          <p>
-            {readiness
-              ? readiness.message
-              : "Mình đang kiểm tra dịch vụ trả lời."}
+          {offline && configured && (
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              data-size="sm"
+              onClick={() => {
+                setReadiness(null);
+                setOffline(false);
+                setError("");
+                setNotice("");
+                setMore(false);
+              }}
+            >
+              Kết nối lại AI
+            </button>
+          )}
+          {!!turns.length && !clear && (
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              data-size="sm"
+              disabled={busy}
+              onClick={() => setClear(true)}
+            >
+              <Trash2 size={16} />
+              Xóa hội thoại
+            </button>
+          )}
+          {clear && (
+            <div className="as-sure" role="group" aria-label="Xác nhận xóa hội thoại">
+              <p>Xóa cả hội thoại đã lưu?</p>
+              <button
+                type="button"
+                className="ui-btn ui-erase"
+                data-size="sm"
+                onClick={() => {
+                  clearHistory();
+                  update([]);
+                  setClear(false);
+                  setMore(false);
+                  setNotice("Đã xóa hội thoại.");
+                }}
+              >
+                Xóa
+              </button>
+              <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={() => setClear(false)}>
+                Giữ lại
+              </button>
+            </div>
+          )}
+          <p className="as-fine">
+            {live && "AI trả lời bằng mô hình GPT-OSS 120B, chạy trên Groq. "}
+            Gửi kèm được 3 tệp, mỗi tệp 2 MB: TXT, DOCX, MD, CSV, JSON hoặc mã nguồn. Chưa đọc được PDF và ảnh. Chỉ đoạn
+            trích được gửi đi, tệp không lưu trên mạng.
           </p>
+        </div>
+      )}
+
+      {blocked && (
+        <div className="as-blocked" role="status">
+          <p>{readiness ? readiness.message : "Trợ lý đang kết nối, em đợi một chút nhé."}</p>
           {readiness && (
-            <div>
-              <button type="button" onClick={() => setAttempt((v) => v + 1)}>
-                Kiểm tra lại
+            <div className="ui-actions">
+              <button type="button" className="ui-btn" data-size="sm" onClick={() => setAttempt((v) => v + 1)}>
+                Thử lại
               </button>
               <button
                 type="button"
+                className="ui-btn"
+                data-kind="line"
+                data-size="sm"
                 onClick={() => {
                   setOffline(true);
                   setError("");
                   setNotice("");
                 }}
               >
-                Dùng gợi ý ngoại tuyến
+                Dùng câu trả lời soạn sẵn
               </button>
             </div>
           )}
         </div>
       )}
-      {offline && configured && (
-        <button
-          type="button"
-          className="ai-text-button"
-          onClick={() => {
-            setReadiness(null);
-            setOffline(false);
-            setError("");
-            setNotice("");
-          }}
-        >
-          Kết nối lại AI
-        </button>
-      )}
+
       <div
-        className="ai-conversation"
+        className="as-log"
         ref={log}
         aria-label="Hội thoại"
         role="region"
         tabIndex={0}
         onScroll={() => {
           const box = log.current;
-          if (box)
-            nearBottom.current =
-              box.scrollHeight - box.scrollTop - box.clientHeight < 70;
+          if (box) nearBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 70;
         }}
       >
         {!displayed.length && (
-          <div className="ai-start">
-            <BookOpen size={22} />
+          <div className="as-start">
+            <Suspense fallback={<span className="as-fox" />}>
+              <span className="as-fox">
+                <Companion
+                  kind={profile.companion}
+                  color={profile.color}
+                  accessory={profile.accessory}
+                  size={104}
+                  reaction={busy ? "wave" : "happy"}
+                />
+              </span>
+            </Suspense>
+            <h3>{plannerOnly ? "Em cần chia nhỏ việc gì?" : "Em muốn làm gì hôm nay?"}</h3>
             <p>
-              Bạn muốn học gì cùng mình hôm nay?
+              {plannerOnly
+                ? "Cứu trợ tập trung: trợ lý giúp em lập kế hoạch và chia nhỏ nhiệm vụ."
+                : "Chạm một dòng bên dưới, hoặc viết câu hỏi của em."}
             </p>
-            <div className="ai-starter-grid">
-              {/* "Ngắt nhiễu trước – AI kích hoạt – Tự tập trung": the chatbot
-                  gives the task before the 20 minutes and takes the report after. */}
+            {/* "Ngắt nhiễu trước – AI kích hoạt – Tự tập trung": the chatbot
+                gives the task before the 20 minutes and takes the report after. */}
+            {STARTERS.map(({ icon: Icon, text, report }) => (
               <button
+                key={text}
                 type="button"
-                className="ai-starter-chip"
+                className="as-ask"
                 onClick={() => {
-                  void send(
-                    undefined,
-                    "Giao cho mình một nhiệm vụ 20 phút",
-                  );
+                  if (report) writeReport();
+                  else void send(undefined, text);
                 }}
               >
-                Giao cho mình một nhiệm vụ 20 phút
+                <Icon size={21} aria-hidden="true" />
+                <span>{text}</span>
               </button>
-              <button
-                type="button"
-                className="ai-starter-chip"
-                onClick={() => {
-                  const report = sessionReportTemplate();
-                  setInput(report);
-                  requestAnimationFrame(() => {
-                    const box = inputEl.current;
-                    if (!box) return;
-                    // Cursor after "Nhiệm vụ: " so the student starts typing there.
-                    const at = report.indexOf(": ") + 2;
-                    box.focus();
-                    box.setSelectionRange(at, at);
-                  });
-                }}
-              >
-                Báo cáo kết quả sau 20 phút
-              </button>
-              {[
-                "Làm sao tập trung khi học Ngữ văn?",
-                "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung",
-              ].map((promptText) => (
-                <button
-                  key={promptText}
-                  type="button"
-                  className="ai-starter-chip"
-                  onClick={() => {
-                    void send(undefined, promptText);
-                  }}
-                >
-                  {promptText}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
         )}
         {displayed.map((row, i) => {
           const prevUser = i > 0 && displayed[i - 1]?.role === "user" ? displayed[i - 1].content : "";
           const cleanContent = row.role === "assistant" ? stripNavMarkers(row.content) : row.content;
+          const settled = !busy || i < displayed.length - 1;
           const navActions =
-            row.role === "assistant" && cleanContent && onNavigate && (!busy || i < displayed.length - 1)
+            row.role === "assistant" && cleanContent && onNavigate && settled
               ? extractSafeNavActions(prevUser, row.content, currentPath)
               : [];
           return (
             <article
               key={i}
-              className={`ai-turn ai-${row.role}`}
-              aria-label={
-                row.role === "user"
-                  ? "Bạn"
-                  : "Bạn đồng hành"
-              }
+              className="as-turn"
+              data-who={row.role}
+              aria-label={row.role === "user" ? "Bạn" : "Bạn đồng hành"}
             >
-              <small>
-                {row.role === "user"
-                  ? "Bạn"
-                  : row.curated
-                    ? "Ngân hàng Focus Buddy"
-                    : live
-                      ? "Buddy · Groq"
-                      : "Trợ lý học tập ngoại tuyến"}
-              </small>
               {row.role === "user" ? (
-                <p className="ai-question">{row.content}</p>
-              ) : cleanContent ? (
-                <Answer text={cleanContent} />
+                <p className="as-said">{row.content}</p>
               ) : (
-                <span>Đang suy nghĩ…</span>
+                <>
+                  <small className="as-by">
+                    <BrandMark size={26} />
+                    {live && !row.curated ? "Trợ lý AI" : "Câu trả lời soạn sẵn"}
+                  </small>
+                  {cleanContent ? (
+                    <Answer text={cleanContent} />
+                  ) : (
+                    <p className="as-wait">
+                      <i />
+                      <i />
+                      <i />
+                      <span className="ui-sr">Đang suy nghĩ…</span>
+                    </p>
+                  )}
+                </>
               )}
               {navActions.length > 0 && (
-                <div className="ai-nav-actions" role="group" aria-label="Chuyển nhanh tới trang liên quan">
+                <div className="as-go" role="group" aria-label="Mở trang liên quan">
                   {navActions.map((dest) => (
                     <button
                       key={dest.route}
                       type="button"
-                      className="ai-nav-action"
+                      className="ui-btn"
+                      data-kind="soft"
+                      data-size="sm"
                       onClick={() => onNavigate?.(dest.route)}
                     >
-                      <Compass size={14} aria-hidden="true" />
-                      <span>{dest.labelVi}</span>
-                      <ArrowRight size={14} aria-hidden="true" />
+                      {dest.labelVi}
+                      <ArrowRight size={16} aria-hidden="true" />
                     </button>
                   ))}
                 </div>
               )}
-              {row.role === "assistant" &&
-                cleanContent &&
-                (!busy || i < displayed.length - 1) && (
-                  <div className="ai-turn-tools">
-                    {row.incomplete && (
-                      <span>Trả lời dở</span>
-                    )}
-                    <CopyButton text={cleanContent} />
-                  </div>
-                )}
+              {row.role === "assistant" && cleanContent && settled && (
+                <div className="as-after">
+                  {row.incomplete && <span>Trả lời dở</span>}
+                  <CopyButton text={cleanContent} />
+                </div>
+              )}
             </article>
           );
         })}
       </div>
-      <div role="status" className="ai-notice">
+
+      <div role="status" className={notice === ANSWERED ? "ui-sr" : "as-notice"}>
         {notice}
       </div>
       {error && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="as-error">
           {error}
         </p>
       )}
       {!!attachments.length && (
-        <div className="ai-attachments" aria-label="Tệp đã chọn">
+        <div className="as-files" aria-label="Tệp đã chọn">
           {attachments.map((file) => (
-            <div className="ai-attachment-chip" key={file.id}>
-              <FileText size={16} />
-              <span><strong>{file.name}</strong>
-                <small>{file.totalCharacters > file.excerpt.length
-                  ? "Tài liệu dài · chỉ gửi đoạn trích"
-                  : "Văn bản đã đọc"}</small>
+            <div key={file.id}>
+              <FileText size={18} />
+              <span>
+                <strong>{file.name}</strong>
+                <small>
+                  {file.totalCharacters > file.excerpt.length ? "Tệp dài, chỉ gửi đoạn trích" : "Đã đọc xong"}
+                </small>
               </span>
-              <button type="button" disabled={busy || readingAttachment}
+              <button
+                type="button"
+                disabled={busy || readingAttachment}
                 aria-label={"Bỏ tệp " + file.name}
-                onClick={() => setAttachments((current) => current.filter((entry) => entry.id !== file.id))}>
-                <X size={15}/>
+                onClick={() => setAttachments((current) => current.filter((entry) => entry.id !== file.id))}
+              >
+                <X size={18} />
               </button>
             </div>
           ))}
         </div>
       )}
-      {readingAttachment && <p className="ai-file-status" role="status"><LoaderCircle size={15} className="ai-spin"/> Đang đọc tệp trên thiết bị…</p>}
-      <form onSubmit={send} className="ai-composer"
-        onDragOver={(event) => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); }}
+      {readingAttachment && (
+        <p className="as-reading" role="status">
+          <LoaderCircle size={17} className="ai-spin" /> Đang đọc tệp trên máy…
+        </p>
+      )}
+      <form
+        onSubmit={send}
+        className="as-form"
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+        }}
         onDrop={(event) => {
           if (!event.dataTransfer.files.length) return;
           event.preventDefault();
           void chooseFiles(event.dataTransfer.files);
-        }}>
-        <input ref={fileInput} type="file" className="ai-file-input"
-          tabIndex={-1} accept={ACCEPTED_ATTACHMENTS} multiple
+        }}
+      >
+        <input
+          ref={fileInput}
+          type="file"
+          hidden
+          tabIndex={-1}
+          accept={ACCEPTED_ATTACHMENTS}
+          multiple
           aria-label="Chọn tệp tài liệu"
           disabled={!live || busy || readingAttachment || attachments.length >= MAX_ATTACHMENTS}
-          onChange={(event) => { if (event.target.files) void chooseFiles(event.target.files); }}/>
-        <button type="button" className="ai-attach-button"
-          disabled={!live || busy || readingAttachment || attachments.length >= MAX_ATTACHMENTS}
-          title="Đính kèm TXT, DOCX, MD, CSV, JSON hoặc mã nguồn"
-          aria-label="Đính kèm tài liệu"
-          onClick={() => fileInput.current?.click()}>
-          <Paperclip size={19}/>
-        </button>
+          onChange={(event) => {
+            if (event.target.files) void chooseFiles(event.target.files);
+          }}
+        />
+        {live && (
+          <button
+            type="button"
+            className="as-round"
+            disabled={busy || readingAttachment || attachments.length >= MAX_ATTACHMENTS}
+            title="Gửi kèm tệp TXT, DOCX, MD, CSV, JSON hoặc mã nguồn"
+            aria-label="Đính kèm tài liệu"
+            onClick={() => fileInput.current?.click()}
+          >
+            <Paperclip size={21} />
+          </button>
+        )}
         <textarea
+          className="ui-bare"
           aria-label="Tin nhắn cho bạn đồng hành"
           ref={inputEl}
           value={input}
           disabled={blocked}
-          rows={Math.min(6, Math.max(2, input.split("\n").length))}
+          rows={Math.min(6, input.split("\n").length)}
           maxLength={4000}
-          placeholder="Viết câu hỏi của bạn…"
+          placeholder="Viết câu hỏi của em…"
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (
-              e.key === "Enter" &&
-              !e.shiftKey &&
-              !e.nativeEvent.isComposing
-            ) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               void send();
             }
           }}
         />
         {busy ? (
-          <button
-            type="button"
-            onClick={stop}
-            aria-label="Dừng trả lời"
-            title="Dừng trả lời"
-          >
+          <button type="button" className="as-round" data-send="" onClick={stop} aria-label="Dừng trả lời" title="Dừng trả lời">
             <Square fill="currentColor" size={16} />
           </button>
         ) : (
           <button
             type="submit"
+            className="as-round"
+            data-send=""
             disabled={
               (!input.trim() && !attachments.length) || blocked || readingAttachment || (live && cooldown > Date.now())
             }
             aria-label="Gửi tin nhắn"
           >
-            <ArrowUp size={19} />
+            <ArrowUp size={22} />
           </button>
         )}
       </form>
-      <p className="ai-attachment-help">📎 Tối đa 3 tệp, 2 MB/tệp: TXT, DOCX, MD, CSV, JSON, mã nguồn. PDF và ảnh chưa hỗ trợ; hãy chuyển thành văn bản. Chỉ trích đoạn được gửi tới Groq, không lưu tệp lên cloud.</p>
-      <div className="ai-footer">
-        <small>
-          {live
-            ? "Không nhập họ tên, số điện thoại, địa chỉ hay thông tin riêng tư. Phản hồi AI có thể chưa đúng: hãy đối chiếu những kiến thức quan trọng."
-            : "Gợi ý mẫu hoạt động ngay trên thiết bị."}
-        </small>
-        {!!turns.length && !clear && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setClear(true)}
-            className="ai-text-button"
-          >
-            <Trash2 size={13} />
-            Xóa hội thoại
-          </button>
-        )}
-        {clear && (
-          <div className="ai-confirm">
-            <span>
-              Xóa cả lịch sử đã lưu?
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                clearHistory();
-                update([]);
-                setClear(false);
-                setNotice("Đã xóa hội thoại.");
-              }}
-            >
-              Xóa
-            </button>
-            <button type="button" onClick={() => setClear(false)}>
-              Giữ lại
-            </button>
-          </div>
-        )}
-      </div>
+      <p className="as-fine as-foot">
+        {live
+          ? "AI có thể trả lời sai, em kiểm tra lại điều quan trọng. Đừng viết họ tên, số điện thoại hay địa chỉ."
+          : "Các câu trả lời này soạn sẵn trên máy, không phải AI viết."}
+      </p>
     </section>
   );
 }

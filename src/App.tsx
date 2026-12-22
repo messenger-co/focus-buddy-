@@ -49,7 +49,10 @@ import {
   TrendingUp,
   Wind,
   X,
+  ShieldCheck,
 } from "lucide-react";
+import { Fold } from "./ui/Fold";
+import "./ui/sheet.css";
 import {
   readFocusSettings,
   selectedPlan,
@@ -264,30 +267,32 @@ function Modal({
   }, []);
   return (
     <div
-      className="modal-backdrop"
+      className="sheet-veil"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div
-        className={`modal ${wide ? "modal-wide" : ""}`}
+        className="sheet"
+        data-talk={wide || undefined}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
         ref={ref}
       >
-        <header className="modal-head">
+        <header className="sheet-head">
           <h2>{title}</h2>
-          <button className="icon-button" aria-label="Đóng" onClick={close}>
-            <X size={20} />
+          <button type="button" className="sheet-x" aria-label="Đóng" onClick={close}>
+            <X size={22} />
           </button>
         </header>
-        {children}
+        <div className="sheet-body">{children}</div>
       </div>
     </div>
   );
 }
+
 function App() {
   const buddy = useBuddy();
   const beta = useBeta();
@@ -2379,111 +2384,143 @@ function SettingsModal({
     }
   };
   return (
-    <Modal title="Hồ sơ & Cài đặt" close={close}>
-      <section className="settings-section">
-        <label htmlFor="nickname">Biệt danh của bạn</label>
-        <p className="muted">
-          Nhập tên hiển thị hoặc biệt danh học tập (không bắt buộc dùng tên thật).
-        </p>
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(
-              () =>
-                buddy.savePreferences({
-                  ...buddy.progress.profile,
-                  display_name: name.trim(),
-                }),
-              "Đã lưu biệt danh.",
-            );
-          }}
-        >
+    <Modal title="Cài đặt" close={close}>
+      <form
+        noValidate
+        className="st-name"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(
+            () =>
+              buddy.savePreferences({
+                ...buddy.progress.profile,
+                display_name: name.trim(),
+              }),
+            "Đã lưu biệt danh.",
+          );
+        }}
+      >
+        <label htmlFor="nickname">Biệt danh của em</label>
+        <div>
           <input
             id="nickname"
+            className="ui-input"
             value={name}
             onChange={(e) => setName(e.target.value)}
             minLength={3}
             maxLength={24}
             required
+            aria-describedby="nickname-hint"
             placeholder="Ví dụ: Minh Anh 8A"
           />
-          <button
-            className="button secondary"
-            disabled={busy || name.trim().length < 3}
-          >
+          <button className="ui-btn" disabled={busy || name.trim().length < 3}>
             Lưu biệt danh
           </button>
-        </form>
-      </section>
-      <section className="settings-section">
-        <h3>Kết nối trợ lý AI</h3>
-        <p className="muted">
-          {buddy.apiConfigured
-            ? "Bạn có thể trò chuyện với AI mà không cần email hay đăng nhập. Ứng dụng tự tạo phiên khách khi gửi câu hỏi đầu tiên."
-            : "AI trực tuyến chưa được cấu hình. Các gợi ý ngoại tuyến vẫn dùng được mà không cần tài khoản."}
-        </p>
-      </section>
-      <section className="settings-section cloud-connection">
-        <div className="cloud-connection-heading">
-          <Cloud size={22} />
-          <div>
-            <h3>Kết nối máy chủ Supabase</h3>
-            <p className="muted">
-              Kiểm tra máy chủ thật, khôi phục phiên đăng nhập nếu có thể và biết khi nào cần đăng nhập lại. Điểm trò chơi trên máy vẫn được giữ nguyên.
+        </div>
+        <p id="nickname-hint">Từ 3 đến 24 ký tự. Em không cần dùng tên thật.</p>
+      </form>
+
+      <div className="ui-folds">
+        <Fold title="Trợ lý và kết nối mạng" icon={<Cloud size={21} />}>
+          <div className="st-part">
+            <p>
+              {buddy.apiConfigured
+                ? "Em hỏi trợ lý được ngay, không cần email hay đăng nhập."
+                : "Trợ lý AI trên mạng chưa bật. Em vẫn dùng được các câu trả lời soạn sẵn."}
+            </p>
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              disabled={busy || checkingCloud}
+              onClick={() => {
+                void reconnectCloud();
+              }}
+            >
+              <RefreshCw size={17} className={checkingCloud ? "cloud-check-spinning" : undefined} />
+              {checkingCloud ? "Đang kiểm tra…" : "Kiểm tra kết nối"}
+            </button>
+            {connection && (
+              <div className="st-result" data-ok={connection.serverReachable || undefined} role="status">
+                <strong>{connection.serverReachable ? "Đã kết nối" : "Chưa kết nối được"}</strong>
+                <p>{cloudCheckText(connection)}</p>
+              </div>
+            )}
+          </div>
+        </Fold>
+        <LocalBackup />
+        <Fold title="Cập nhật ứng dụng" icon={<RefreshCw size={21} />}>
+          <div className="st-part">
+            <p>Mở một lần khi có mạng, sau đó em dùng được cả khi mất mạng. Cập nhật không làm mất dữ liệu đã lưu.</p>
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              disabled={busy}
+              onClick={() => {
+                void run(async () => {
+                  if (!("serviceWorker" in navigator))
+                    throw new Error("Trình duyệt này chưa hỗ trợ dùng khi mất mạng.");
+                  const registration = await navigator.serviceWorker.getRegistration();
+                  if (!registration)
+                    throw new Error("Trang chưa được lưu trên máy. Em tải lại trang khi có mạng nhé.");
+                  await registration.update();
+                }, "Đã kiểm tra. Nếu có bản mới, trang sẽ hỏi em trước khi tải lại.");
+              }}
+            >
+              Kiểm tra cập nhật
+            </button>
+          </div>
+        </Fold>
+        <Fold title="Phím tắt và chuyển động" icon={<Keyboard size={21} />}>
+          <div className="st-part">
+            <ul className="st-keys">
+              {beta.focusTimer && (
+                <>
+                  <li>
+                    <kbd>Space</kbd> <span>Bắt đầu hoặc tạm dừng đồng hồ tập trung</span>
+                  </li>
+                  <li>
+                    <kbd>F</kbd> <span>Mở hoặc thoát chế độ toàn màn hình</span>
+                  </li>
+                </>
+              )}
+              <li>
+                <kbd>Esc</kbd> <span>Đóng hộp thoại hoặc trình đơn</span>
+              </li>
+            </ul>
+            <p>
+              Muốn ít chuyển động hơn, em bật “Giảm chuyển động” trong cài đặt của máy. Trang tự làm theo.
             </p>
           </div>
-        </div>
-        <button type="button" className="button secondary" disabled={busy || checkingCloud}
-          onClick={() => { void reconnectCloud(); }}>
-          <RefreshCw size={16} className={checkingCloud ? "cloud-check-spinning" : undefined}/>
-          {checkingCloud ? ("Đang kiểm tra…")
-            : ("Kết nối lại Supabase")}
-        </button>
-        {connection && (
-          <div className={"cloud-connection-result " +
-            (connection.serverReachable ? "connected" : "disconnected")}
-            role="status">
-            <strong>{connection.serverReachable
-              ? ("Máy chủ đã kết nối")
-              : ("Cần kiểm tra kết nối")}</strong>
-            <p>{cloudCheckText(connection)}</p>
-          </div>
-        )}
-        {!buddy.cloudConfigured && (
-          <p className="cloud-config-hint">
-            Trong GitHub: Settings → Secrets and variables → Actions → Variables, đặt VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại Pages. Không đưa khóa service_role vào mã giao diện.
-          </p>
-        )}
-      </section>
-      {buddy.cloudConfigured && (
-        <section className="settings-section room-account">
-          <h3>Phòng thảo luận & điều hành</h3>
-          <p className="muted">
-            Khách có thể vào Phòng thảo luận trực tiếp mà không cần đăng nhập hay
-            xác minh email. Email chỉ cần cho người điều hành (và Supabase gói miễn
-            phí giới hạn 2 email/giờ nếu chưa cấu hình SMTP riêng).
-          </p>
-          {buddy.userEmail ? (
-            <>
+        </Fold>
+        <Fold title="Dành cho người điều hành" icon={<ShieldCheck size={21} />}>
+          <div className="st-part">
+            <p>Học sinh không cần phần này: em vào phòng thảo luận được ngay, không phải đăng nhập.</p>
+            {!buddy.cloudConfigured ? (
               <p>
-                <strong>{buddy.userEmail}</strong>
+                Trang chưa nối máy chủ. Trong GitHub: Settings → Secrets and variables → Actions → Variables, đặt
+                VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại Pages. Không đưa khóa service_role
+                vào mã giao diện.
               </p>
-              <button
-                type="button"
-                className="button secondary"
-                disabled={busy}
-                onClick={() =>
-                  void run(buddy.signOut, "Đã đăng xuất trên thiết bị này.")
-                }
-              >
-                Đăng xuất trên thiết bị này
-              </button>
-            </>
-          ) : (
-            <details className="room-mod-login">
-              <summary>Đăng nhập bằng email (chỉ dành cho người điều hành)</summary>
+            ) : buddy.userEmail ? (
+              <>
+                <p>
+                  Đang đăng nhập: <strong>{buddy.userEmail}</strong>
+                </p>
+                <button
+                  type="button"
+                  className="ui-btn"
+                  data-kind="line"
+                  disabled={busy}
+                  onClick={() => void run(buddy.signOut, "Đã đăng xuất trên thiết bị này.")}
+                >
+                  Đăng xuất trên thiết bị này
+                </button>
+              </>
+            ) : (
               <form
+                className="st-mail"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!email.trim() || busy) return;
@@ -2494,11 +2531,9 @@ function SettingsModal({
                 }}
               >
                 <label htmlFor="room-email">Email người điều hành</label>
-                <p id="room-email-info" className="muted">
-                  Học sinh và khách không cần điền mục này để vào trò chuyện.
-                </p>
                 <input
                   id="room-email"
+                  className="ui-input"
                   type="email"
                   autoComplete="email"
                   required
@@ -2508,75 +2543,25 @@ function SettingsModal({
                   placeholder="ban@example.com"
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <button
-                  type="submit"
-                  className="button secondary"
-                  disabled={busy || !email.trim()}
-                >
+                <p id="room-email-info">Máy chủ chỉ gửi được vài thư mỗi giờ. Chưa thấy thư thì đợi một lát rồi thử lại.</p>
+                <button type="submit" className="ui-btn" data-kind="line" disabled={busy || !email.trim()}>
                   Gửi liên kết đăng nhập
                 </button>
               </form>
-            </details>
-          )}
-        </section>
-      )}
-      <section className="settings-section">
-        <h3>Phiên bản và cập nhật</h3>
-        <p className="muted">
-          Ứng dụng có thể dùng ngoại tuyến sau khi đã tải. Bạn có thể kiểm tra
-          phiên bản mới mà không làm mất dữ liệu đã lưu.
-        </p>
-        <button type="button" className="button secondary" disabled={busy}
-          onClick={() => {
-            void run(async () => {
-              if (!("serviceWorker" in navigator))
-                throw new Error("Trình duyệt này chưa hỗ trợ cập nhật ngoại tuyến.");
-              const registration = await navigator.serviceWorker.getRegistration();
-              if (!registration)
-                throw new Error("Chưa cài đặt bộ nhớ ngoại tuyến. Hãy tải lại khi có mạng.");
-              await registration.update();
-            }, "Đã kiểm tra cập nhật. Nếu có phiên bản mới, ứng dụng sẽ hiện lựa chọn tải lại.");
-          }}>
-          Kiểm tra cập nhật
-        </button>
-      </section>
-      <LocalBackup/>
-      <BetaSettings />
-      <section className="settings-section shortcuts-section">
-        <h3>
-          <Keyboard size={16} /> Phím tắt hữu ích
-        </h3>
-        <ul className="shortcuts-list">
-          {beta.focusTimer && (
-            <>
-              <li>
-                <kbd>Space</kbd> <span>Bắt đầu hoặc tạm dừng đồng hồ tập trung</span>
-              </li>
-              <li>
-                <kbd>F</kbd> <span>Mở hoặc thoát chế độ toàn màn hình</span>
-              </li>
-            </>
-          )}
-          <li>
-            <kbd>Esc</kbd> <span>Đóng hộp thoại hoặc trình đơn</span>
-          </li>
-        </ul>
-      </section>
-      <section className="settings-section">
-        <h3>Nhẹ nhàng với bạn</h3>
-        <p className="muted">
-          Ứng dụng tự giảm chuyển động khi bạn bật tùy chọn này trên thiết bị.
-          Khi tập trung, hoạt ảnh trang trí sẽ tạm dừng.
-        </p>
-      </section>
+            )}
+          </div>
+        </Fold>
+        <BetaSettings />
+      </div>
       {message && (
-        <p className={failed ? "form-error" : "form-success"} role="status">
+        <p className="st-msg" data-bad={failed || undefined} role="status">
           {message}
         </p>
       )}
     </Modal>
   );
 }
+
 function ChatModal({
   buddy,
   plannerOnly,
@@ -2591,11 +2576,7 @@ function ChatModal({
   const location = useLocation();
   return (
     <Modal
-      title={
-        plannerOnly
-          ? "Cứu trợ tập trung: lập kế hoạch, chia nhỏ nhiệm vụ"
-          : "Mình cùng gỡ rối nhé"
-      }
+      title="Hỏi trợ lý"
       close={close}
       wide
     >

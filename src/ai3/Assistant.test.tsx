@@ -26,7 +26,7 @@ describe("Chatbot before and after the 20 minutes", () => {
   it("gives the disconnect-first routine when a task is requested without the AI", async () => {
     render(<Assistant configured={false} profile={profile} />);
     fireEvent.click(screen.getByRole("button", { name: "Giao cho mình một nhiệm vụ 20 phút" }));
-    expect(await screen.findByText("Trợ lý học tập ngoại tuyến", {}, { timeout: 4000 })).toBeTruthy();
+    expect(await screen.findByText("Câu trả lời soạn sẵn", {}, { timeout: 4000 })).toBeTruthy();
     expect(await screen.findByText(/đặt điện thoại ngoài tầm nhìn/, {}, { timeout: 4000 })).toBeTruthy();
   });
 });

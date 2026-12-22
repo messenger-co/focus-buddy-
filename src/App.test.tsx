@@ -140,7 +140,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mở cài đặt" }));
     const dialog = screen.getByRole("dialog");
     expect(
-      within(dialog).getByRole("heading", { name: "BETA FEATURES, NOT FOR DEPLOYMENT" }),
+      within(dialog).getByRole("region", { name: "BETA FEATURES, NOT FOR DEPLOYMENT" }),
     ).toBeTruthy();
     const games = within(dialog).getByRole("switch", { name: /Trò chơi tập trung/ });
     expect((games as HTMLInputElement).checked).toBe(false);
@@ -156,9 +156,9 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
   it("chỉ giữ việc lập kế hoạch trong Chatbot khi chế độ gia sư đang tắt", async () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Trò chuyện cùng bạn" }));
-    const dialog = screen.getByRole("dialog", { name: /Cứu trợ tập trung/ });
+    const dialog = screen.getByRole("dialog", { name: "Hỏi trợ lý" });
     // The chat code loads on demand, so wait for it before checking its controls.
-    expect(await within(dialog).findByText("Lập kế hoạch học")).toBeTruthy();
+    expect(await within(dialog).findByText(/Cứu trợ tập trung: trợ lý giúp em lập kế hoạch/)).toBeTruthy();
     expect(within(dialog).queryByRole("combobox")).toBeNull();
     fireEvent.change(
       within(dialog).getByRole("textbox", { name: "Tin nhắn cho bạn đồng hành" }),
@@ -347,7 +347,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Trò chuyện cùng bạn" }),
     );
-    expect(screen.getByText(/Câu trả lời được soạn sẵn/)).toBeTruthy();
+    expect(screen.getByText(/soạn sẵn trên máy, không phải AI viết/)).toBeTruthy();
     fireEvent.change(
       screen.getByRole("textbox", { name: "Tin nhắn cho bạn đồng hành" }),
       { target: { value: "Mình hơi mệt" } },
@@ -473,7 +473,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Cài đặt & tài khoản" }),
     );
-    const input = screen.getByRole("textbox", { name: "Biệt danh của bạn" });
+    const input = screen.getByRole("textbox", { name: "Biệt danh của em" });
     input.focus();
     fireEvent.change(input, { target: { value: "Mây Nhỏ" } });
     await new Promise((resolve) => setTimeout(resolve, 1100));
