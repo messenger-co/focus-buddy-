@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Bot, ListChecks, RotateCcw, TrendingUp } from "lucide-react";
 import { Answer } from "../../ai3/Answer";
-import { COMPLETIONS } from "../../research/Journal7";
+import { COMPLETIONS } from "../../research/labels";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
 import { ruleFeedback, type Line, type Measured } from "../feedback";
@@ -165,15 +165,15 @@ export default function FeedbackStep({
             {participant === null ? (
               <>
                 Phiên này không được lưu vào hồ sơ nghiên cứu vì em chưa tham gia.{" "}
-                <Link className="ui-link" to="/nghien-cuu">
+                <Link className="ui-link" to="/nghien-cuu#tham-gia">
                   Tìm hiểu
                 </Link>
               </>
             ) : flow.recordId ? (
               <>
                 Đã lưu vào hồ sơ nghiên cứu với mã <strong>{participant}</strong>.{" "}
-                <Link className="ui-link" to="/nghien-cuu">
-                  Xem hồ sơ
+                <Link className="ui-link" to="/nghien-cuu#cac-phien">
+                  Xem các phiên đã lưu
                 </Link>
               </>
             ) : (

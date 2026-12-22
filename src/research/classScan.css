@@ -1,227 +1,441 @@
-/* Teacher's page: scan the students' summary QR codes and add them up. */
-.class-scan-head {
+/* The teacher's class page: a desk to scan on, then the class in words. */
+.app .cs {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(48px, 6.4vw, 88px);
 }
-.class-scan-head h1 {
-  margin: 0;
+.app .cs .rx-head {
+  margin-bottom: calc(clamp(48px, 6.4vw, 88px) * -1 + clamp(24px, 3vw, 36px));
 }
-.class-scan-head p {
-  margin: 0;
-  max-width: 68ch;
+.app .cs-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 32px clamp(28px, 5.4vw, 76px);
+  padding: clamp(22px, 4.2vw, 54px);
+  border-radius: 36px;
 }
 
-.class-scan .research-section > p {
-  max-width: 75ch;
-}
-
-.class-scan-reader {
+/* ---------- The frame ---------- */
+.app .cs-reader {
   display: grid;
-  justify-items: start;
-  gap: 10px;
+  justify-items: center;
+  gap: 24px;
 }
-.class-scan-frame {
+.app .cs-frame {
   position: relative;
-  width: min(100%, 420px);
-  aspect-ratio: 4 / 3;
+  width: min(100% - 28px, 380px);
+  margin-top: 14px;
+}
+.app .cs-view {
+  position: relative;
+  display: grid;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 14px;
-  background: #000;
+  border-radius: 24px;
+  background: var(--field);
 }
-.class-scan-frame[hidden] {
-  display: none;
-}
-/* Where to hold the code; the whole frame is still read. */
-.class-scan-frame::after {
-  content: "";
-  position: absolute;
-  inset: 14% 22%;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 12px;
-  pointer-events: none;
-}
-.class-scan-video {
-  display: block;
+.app .cs-view > :is(video, .cs-held) {
+  grid-area: 1 / 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.class-scan-photo {
-  cursor: pointer;
+/* The corners of a viewfinder: put the code between them. */
+.app .cs-frame::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border: 4px solid var(--gold);
+  border-radius: 38px;
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 60px 60px no-repeat,
+    linear-gradient(#000 0 0) 100% 0 / 60px 60px no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 60px 60px no-repeat,
+    linear-gradient(#000 0 0) 100% 100% / 60px 60px no-repeat;
 }
-.class-scan-photo:focus-within {
-  outline: 2px solid var(--study-accent);
-  outline-offset: 2px;
+.app .cs-held-phone {
+  animation: cs-held 6s var(--ease) infinite;
 }
-.class-scan-note {
-  margin: 0;
-  max-width: 60ch;
-  font-size: 14px;
+.app .cs-held rect {
+  fill: var(--ink-fixed);
 }
-.class-scan-status {
-  min-height: 1.4em;
-  margin: 10px 0 0;
-  font-weight: 650;
-  color: var(--study-accent-text, var(--study-accent));
+.app .cs-held .cs-held-screen {
+  fill: #fff;
 }
-.class-scan-status.warn {
-  color: #a5543a;
+.app .cs-held .cs-held-body {
+  fill: #050d2b;
 }
-
-.class-scan-stats {
+.app .cs-held .cs-held-ring {
+  fill: none;
+  stroke: var(--ink-fixed);
+  stroke-width: 4;
+}
+@keyframes cs-held {
+  0% {
+    opacity: 0;
+    translate: 0 70px;
+    rotate: 5deg;
+  }
+  16%,
+  88% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+.app .cs-beam {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34%;
+  border-bottom: 3px solid var(--gold);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--gold) 26%, transparent));
+  animation: cs-beam 6s var(--ease-in-out) infinite;
+}
+.app .cs-frame[data-live] .cs-beam {
+  animation: cs-live 2.4s var(--ease-in-out) infinite alternate;
+}
+@keyframes cs-beam {
+  0%,
+  22% {
+    opacity: 0;
+    translate: 0 -100%;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    translate: 0 194%;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    translate: 0 194%;
+  }
+}
+@keyframes cs-live {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 194%;
+  }
+}
+.app .cs-hit {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  place-items: center;
+  background: #fff;
+  opacity: 0;
+  animation: cs-hit 1.7s var(--ease);
+}
+.app .cs-hit .ui-done {
+  --ok: #08694e;
+  width: 46%;
+}
+@keyframes cs-hit {
+  0%,
+  72% {
+    opacity: 1;
+  }
+}
+.app .cs-buttons {
+  display: grid;
   gap: 10px;
-  margin: 10px 0 0;
+  width: min(100%, 380px);
+  margin-top: 8px;
 }
-.class-scan-stats > div {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
+.app .cs-buttons .ui-btn {
+  width: 100%;
 }
-.class-scan-stats dt {
-  font-size: 13px;
-  color: var(--subtext);
-}
-.class-scan-stats dd {
-  margin: 0;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-.class-scan-stats dd.muted {
-  font-size: 13px;
-  font-weight: 450;
-}
-
-.class-scan-table-wrap {
-  margin: 10px 0;
-  overflow-x: auto;
-}
-.class-scan-table {
-  min-width: min(100%, 36rem);
-  border-collapse: collapse;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.class-scan-table caption {
-  padding-bottom: 6px;
-  text-align: left;
-  font-weight: 650;
-}
-.class-scan-table th,
-.class-scan-table td {
-  padding: 7px 10px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-.class-scan-table thead th {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--subtext);
-}
-.class-scan-table tbody th {
-  font-weight: 550;
-}
-.class-scan-table.numbers td,
-.class-scan-table.numbers thead th:not(:first-child) {
-  text-align: right;
-}
-
-.class-scan-question {
-  margin-top: 16px;
-}
-.class-scan-question .class-scan-table caption {
-  font-size: 15px;
-}
-.class-scan-formula {
-  max-width: 68ch;
-  margin: 12px 0 0;
-  font-size: 14px;
-}
-.class-scan-formula summary {
+.app .cs-photo {
+  position: relative;
   cursor: pointer;
-  font-weight: 600;
 }
-.class-scan-foot {
-  max-width: 68ch;
+.app .cs-photo:has(input:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.app .cs-note {
   margin: 0;
-  font-size: 13px;
-}
-/* Figures and column titles stay on one line; on a phone the table scrolls inside its card. */
-.class-scan-table td,
-.class-scan-table thead th {
-  white-space: nowrap;
+  color: var(--ink-2);
+  text-align: center;
 }
 
-.class-scan-students {
+/* ---------- Beside it: three steps, then the student just read ---------- */
+.app .cs-side {
   display: grid;
-  margin: 10px 0;
+  gap: 22px;
+  min-width: 0;
+}
+.app .cs-steps {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.app .cs-steps li {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  color: var(--ink-2);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.5;
+  counter-increment: step;
+}
+.app .cs-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--field-2);
+  color: var(--ink);
+  font-weight: 640;
+}
+.app .cs-steps a {
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.app .cs-status {
+  margin: 0;
+  color: var(--glow);
+  font-weight: 560;
+}
+.app .cs-status[data-tone="ok"] {
+  color: #7fe7bf;
+}
+.app .cs-status[data-tone="warn"] {
+  color: var(--gold);
+}
+.app .cs-status:empty {
+  display: none;
+}
+.app .cs-got {
+  animation: cs-out 0.7s var(--ease) backwards;
+}
+@keyframes cs-out {
+  from {
+    opacity: 0;
+    translate: -70px 0;
+    rotate: -2deg;
+  }
+}
+.app .cs .qr-sheet {
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 26px;
+}
+.app .cs .qr-sheet li {
+  font-size: calc(16px * var(--fs));
+}
+
+/* ---------- The class ---------- */
+.app .cs-none {
+  text-align: center;
+  margin-inline: auto;
+}
+.app .cs-class {
+  display: grid;
+  gap: clamp(24px, 3vw, 36px);
+}
+.app .cs-words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(28px, 5vw, 64px);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.class-scan-students > li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--line);
+.app .cs-words li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 18px;
 }
-.class-scan-students .research-code {
-  font-weight: 650;
-  white-space: nowrap;
+.app .cs-words p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(17.5px * var(--fs));
+  line-height: 1.6;
 }
-.class-scan-students .muted {
-  font-size: 13.5px;
+.app .cs-words strong {
+  color: var(--ink);
+  font-weight: 620;
+  font-variant-numeric: lining-nums;
 }
-.class-scan-students .text-link {
-  margin-left: auto;
+.app .cs .ui-fold-body > * + * {
+  margin-top: 24px;
 }
-.class-scan .research-section > p a {
-  color: var(--study-accent-text, var(--study-accent));
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.app .cs-bars {
+  table-layout: fixed;
+}
+.app .cs-bars :is(th, td):not(:first-child) {
+  width: 26%;
+}
+.app .cs-bars :is(th, td) {
+  text-align: left;
+}
+.app .cs-bars tbody :is(th, td) {
+  padding-block: 10px;
+  vertical-align: top;
+}
+.app .cs-bars td i {
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--tone);
+  transform-origin: 0 50%;
+  animation: rx-across 0.7s var(--ease) backwards;
+}
+.app .cs-bars td:nth-child(2) i {
+  background: color-mix(in srgb, var(--ink) 38%, var(--ground));
+}
+.app .cs-each {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 28px clamp(28px, 5vw, 64px);
+}
+.app .cs-each:has(.cs-open) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.app .cs-each .ui-p {
+  margin-top: 8px;
+}
+.app .cs-students {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .cs-students button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .cs-students button:hover {
+  background: var(--field-2);
+}
+.app .cs-students button:active {
+  scale: 0.98;
+}
+.app .cs-students button[aria-pressed="true"] {
+  border-color: var(--tone);
+  background: var(--tone-wash);
+}
+.app .cs-students strong {
+  font-size: calc(17px * var(--fs));
+  font-weight: 620;
+  letter-spacing: 0.01em;
+}
+.app .cs-students small {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+.app .cs-open {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  animation: cs-out 0.5s var(--ease) backwards;
+}
+.app .cs-open .qr-sheet {
+  width: 100%;
+  border: 1px solid var(--hair);
+  box-shadow: 0 18px 44px -22px rgb(13 27 63 / 0.35);
+}
+.app .cs-keep {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px clamp(28px, 6vw, 80px);
+}
+.app .cs-keep > div {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.app .cs-clear {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bad) 9%, var(--ground));
+}
+.app .cs-know {
+  border-block: 1px solid var(--hair);
+}
+.app .cs-foot {
+  margin-top: calc(clamp(48px, 6.4vw, 88px) * -1 + 20px);
 }
 
-/* A student's summary in plain sentences: after a scan, and on demand in the list. */
-.class-scan-latest {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--study-pale, transparent);
+@media (max-width: 899px) {
+  .app .cs :is(.cs-desk, .cs-words, .cs-each, .cs-keep) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Arriving from a phone camera, the student's result comes before the scanner. */
+  .app .cs-desk[data-link] .cs-side {
+    order: -1;
+  }
+  .app .cs-each:has(.cs-open) > div:first-child {
+    display: contents;
+  }
+  .app .cs-each .cs-students {
+    order: 1;
+    margin-top: 0;
+  }
+  .app .cs-each > div:first-child > .ui-p {
+    margin-top: -20px;
+  }
+  .app .cs-open {
+    position: static;
+    scroll-margin: 90px 0;
+  }
 }
-.class-scan-latest h3 {
-  margin: 0;
-  font-size: 16px;
+@media (max-width: 599px) {
+  .app .cs-desk {
+    margin-inline: calc(var(--gut) * -1 + 8px);
+    border-radius: 30px;
+  }
+  .app .cs-bars :is(th, td):not(:first-child) {
+    width: 23%;
+    padding-left: 12px;
+  }
 }
-.class-scan-latest ul,
-.class-scan-plain ul {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-left: 1.2em;
-  font-size: 14.5px;
-  line-height: 1.5;
-  max-width: 75ch;
+
+@media (prefers-reduced-motion: reduce) {
+  .app .cs :is(*, *::before, *::after) {
+    animation: none !important;
+    transition: none;
+  }
 }
-.class-scan-plain {
-  order: 1;
-  flex-basis: 100%;
-}
-.class-scan-plain summary {
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--study-accent-text, var(--study-accent));
-}
-.class-scan-plain ul {
-  margin-top: 6px;
+html:is([data-motion="off"], [data-motion="minimal"]) .app .cs :is(*, *::before, *::after) {
+  animation: none !important;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indexTrend, nextStep } from "./nextStep";
+import { indexTrend, nextStep, surveyRoundNow } from "./nextStep";
 import {
   addAssessment,
   addGolden,
@@ -95,7 +95,7 @@ describe("next step on the progress page", () => {
 
   it("moves to deep reading after today's session, then rests", () => {
     const done = addGolden(settled(), session({ date: TODAY, startedAt: "2026-11-20T03:00:00Z" }));
-    expect(nextStep(done, NOW)).toMatchObject({ id: "reading", to: "/popcorn-detox" });
+    expect(nextStep(done, NOW)).toMatchObject({ id: "reading", to: "/popcorn-detox#doc-sau" });
     const read: ResearchData = {
       ...done,
       reading: [
@@ -115,6 +115,24 @@ describe("next step on the progress page", () => {
       ],
     };
     expect(nextStep(read, NOW).id).toBe("rest");
+  });
+});
+
+describe("the second round, seven weeks after the first survey", () => {
+  // The first survey was on 1 November 2026, so day 49 is 20 December.
+  const before = Date.parse("2026-12-19T08:00:00Z");
+  const after = Date.parse("2026-12-20T08:00:00Z");
+
+  it("asks for the survey again, then for the criteria again, and not a day early", () => {
+    let data = settled();
+    expect(nextStep(data, before).id).toBe("golden");
+    expect(surveyRoundNow(data, before)).toBe("pre");
+    expect(nextStep(data, after)).toMatchObject({ id: "survey-again", to: "/nghien-cuu#khao-sat" });
+    expect(surveyRoundNow(data, after)).toBe("post");
+    data = { ...data, surveys: [...data.surveys, { ...data.surveys[0], id: "s2", round: "post", date: "2026-12-20" }] };
+    expect(nextStep(data, after)).toMatchObject({ id: "assess-again", to: "/nghien-cuu#bo-chi-so" });
+    data = addAssessment(data, scores, after);
+    expect(nextStep(data, after).id).toBe("golden");
   });
 });
 

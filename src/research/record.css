@@ -1,0 +1,1469 @@
+/*
+ * The student's research record: the frame every screen shares (rx), the walk
+ * of footprints (tr), the survey (sv), the five criteria (ix), the 7-day
+ * journal (jn), the saved sessions (ss), the student's data (dv) and the
+ * hand-in for the teacher (qr).
+ */
+.app .rx {
+  --gap: clamp(40px, 5.4vw, 72px);
+  /* What the device was used for. One set for the page, a lighter one on the dark desk. */
+  --study: #2554d8;
+  --contact: #12a594;
+  --fun: #d9740b;
+}
+.app[data-palette="dark"] .rx {
+  --study: #5b7ff5;
+  --contact: #1fa98f;
+  --fun: #d9821a;
+}
+.app .rx [data-ground="deep"] {
+  --study: #8fabff;
+  --contact: #43d6b8;
+  --fun: #ffab5c;
+}
+.app .rx [data-ground="paper"] {
+  --study: #2554d8;
+  --contact: #0d8f80;
+  --fun: #c26305;
+}
+.app .rx [data-purpose="study"] {
+  --p: var(--study);
+}
+.app .rx [data-purpose="contact"] {
+  --p: var(--contact);
+}
+.app .rx [data-purpose="entertainment"] {
+  --p: var(--fun);
+}
+
+.app .rx-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  animation: rx-in 0.5s var(--ease) backwards;
+}
+@keyframes rx-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.app .rx-view > :is(.ui-top, .ui-note) {
+  margin-bottom: calc(var(--gap) * -1 + 24px);
+}
+.app .rx-head {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-bottom: calc(var(--gap) * -1 + clamp(24px, 3vw, 36px));
+}
+.app .rx-head .ui-h1 {
+  font-size: calc(clamp(27px, 20px + 1.9vw, 42px) * var(--fs));
+}
+/* What replaces a form scrolls into view below the bar and above the tabs. */
+.app .rx :is(#sv-question, #sv-saved, #ix-saved) {
+  scroll-margin: 170px 0 220px;
+}
+.app .rx-view > .ui-small {
+  margin-top: calc(var(--gap) * -1 + 20px);
+}
+
+/* ---------- The hero ---------- */
+.app .rx-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  align-items: center;
+  gap: 24px clamp(20px, 4vw, 56px);
+  padding: clamp(26px, 4.2vw, 54px);
+  overflow: hidden;
+  border-radius: 36px;
+}
+.app .rx-hero-copy {
+  display: grid;
+  gap: 18px;
+}
+.app .rx-hero-copy .ui-actions {
+  margin-top: 8px;
+}
+.app .rx-hero-art p {
+  min-height: 3.3em;
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+.app .rx-hero-art strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+}
+.app .rx-welcome {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.app .rx-welcome p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.app .rx-code {
+  display: flex;
+  gap: clamp(4px, 1.2vw, 6px);
+  width: min(100%, 424px);
+  margin: 0;
+}
+.app .rx-code b {
+  flex: 1 1 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 0.8;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink-fixed);
+  font-size: clamp(19px, 5.2vw, 27px);
+  font-weight: 640;
+  line-height: 1;
+  animation: rx-tile 0.6s var(--ease) backwards;
+}
+.app .rx-code i {
+  flex: none;
+  align-self: center;
+  width: 12px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--ink-3);
+}
+@keyframes rx-tile {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+    rotate: -8deg;
+  }
+}
+
+/* ---------- The walk ---------- */
+.app .tr-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.app .tr-print path {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition:
+    fill 0.4s var(--ease),
+    stroke 0.4s var(--ease);
+}
+.app .tr-step {
+  color: color-mix(in srgb, var(--deep-ink-3) 62%, var(--deep));
+  transition: scale 0.3s var(--ease);
+  animation: tr-land 0.5s calc(0.15s + var(--i) * 0.13s) var(--ease) backwards;
+}
+.app .tr-step[data-state="done"] {
+  color: var(--glow);
+}
+.app .tr-step[data-state="done"] path,
+.app .tr-step[data-state="part"] .tr-heel {
+  fill: currentColor;
+}
+.app .tr-step[data-state="part"] {
+  color: var(--glow);
+}
+.app .tr-step[data-next] {
+  color: var(--gold);
+}
+.app .tr-step[data-hot] {
+  scale: 1.24;
+}
+.app .tr-reach {
+  fill: transparent;
+}
+.app .tr-ring {
+  fill: color-mix(in srgb, var(--gold) 14%, transparent);
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  animation: tr-ring 2.6s 1.6s var(--ease-in-out) infinite;
+}
+@keyframes tr-land {
+  from {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+@keyframes tr-ring {
+  50% {
+    r: 49;
+    opacity: 0.35;
+  }
+}
+.app .tr-list {
+  display: grid;
+  gap: 34px;
+}
+.app .tr-list h3 {
+  margin-bottom: 6px;
+}
+.app .tr-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .tr-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 78px;
+  margin-inline: -14px;
+  padding: 8px 14px;
+  border-radius: 20px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease);
+}
+.app .tr-row:hover {
+  background: var(--field);
+}
+.app .tr-row > svg:first-child {
+  width: 28px;
+  height: 50px;
+  overflow: visible;
+  color: color-mix(in srgb, var(--ink) 34%, var(--ground));
+  translate: 32px 0;
+  rotate: 6deg;
+}
+.app .tr-row[data-left] > svg:first-child {
+  translate: 0;
+  rotate: -6deg;
+}
+.app .tr-row:is([data-state="done"], [data-state="part"]) > svg:first-child {
+  color: var(--tone);
+}
+.app .tr-row[data-state="done"] > svg:first-child path,
+.app .tr-row[data-state="part"] > svg:first-child .tr-heel {
+  fill: currentColor;
+}
+.app .tr-row:hover > svg:first-child {
+  scale: 1.1;
+}
+.app .tr-row > svg:first-child {
+  transition: scale 0.3s var(--ease);
+}
+.app .tr-text strong {
+  display: block;
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+  letter-spacing: -0.008em;
+}
+.app .tr-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .tr-word {
+  color: var(--tone-text);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 560;
+  white-space: nowrap;
+}
+.app .tr-row .ui-go {
+  color: var(--ink-3);
+  transition: translate 0.28s var(--ease);
+}
+.app .tr-row:hover .ui-go {
+  translate: 4px 0;
+}
+.app .tr-send {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline: 7px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+}
+
+/* ---------- Under the hero ---------- */
+.app .rx-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  align-items: start;
+  gap: 40px clamp(28px, 6vw, 88px);
+}
+.app .rx-walk {
+  display: grid;
+  gap: 26px;
+}
+.app .rx-side {
+  display: grid;
+  gap: 28px;
+}
+.app .rx-join {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(28px, 6vw, 80px);
+  scroll-margin-top: 96px;
+}
+.app .rx-promises {
+  display: grid;
+  gap: 18px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .rx-promises li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.app .rx-join form {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.app .rx-join .ui-picks {
+  width: 100%;
+}
+.app .rx-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  padding: clamp(22px, 3vw, 32px) clamp(22px, 3.4vw, 38px);
+  border-radius: 28px;
+  background: var(--tone-wash);
+}
+.app .rx-next > div {
+  flex: 1 1 320px;
+  display: grid;
+  gap: 4px;
+}
+
+/* ---------- The survey ---------- */
+.app .sv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 22px;
+}
+.app .sv > :not(.ui-seg) {
+  width: 100%;
+}
+.app .sv-ask {
+  display: grid;
+  gap: clamp(22px, 3vw, 34px);
+  padding: clamp(24px, 4.2vw, 54px);
+  overflow: hidden;
+  border-radius: 36px;
+}
+.app .sv-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.app .sv-steps p {
+  margin: 12px 0 0 10px;
+  color: var(--ink-2);
+}
+.app .sv-steps svg {
+  width: 22px;
+  height: 40px;
+  overflow: visible;
+  color: color-mix(in srgb, var(--deep-ink-3) 62%, var(--deep));
+  transition: translate 0.4s var(--ease);
+}
+.app .sv-steps svg:nth-child(even) {
+  translate: 0 12px;
+}
+.app .sv-steps svg[data-state="done"] {
+  color: var(--glow);
+}
+.app .sv-steps svg[data-state="done"] path {
+  fill: currentColor;
+}
+.app .sv-steps svg[data-state="now"] {
+  color: var(--gold);
+}
+.app .sv-steps svg[data-state="now"] path {
+  fill: color-mix(in srgb, var(--gold) 30%, transparent);
+}
+.app .sv-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 8px clamp(28px, 5vw, 72px);
+  min-height: 330px;
+  animation: sv-next 0.5s var(--ease) backwards;
+}
+.app .sv-card[data-back] {
+  animation-name: sv-back;
+}
+@keyframes sv-next {
+  from {
+    opacity: 0;
+    translate: 60px 0;
+  }
+}
+@keyframes sv-back {
+  from {
+    opacity: 0;
+    translate: -60px 0;
+  }
+}
+.app .sv-card > .ui-h2 {
+  font-size: calc(clamp(23px, 18px + 1.4vw, 33px) * var(--fs));
+  line-height: 1.24;
+}
+.app .sv-choices {
+  display: grid;
+  gap: 10px;
+}
+.app .sv-choices button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 20px 12px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(17px * var(--fs));
+  font-weight: 520;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    translate 0.3s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .sv-choices button:hover {
+  background: var(--field-2);
+  translate: 6px 0;
+}
+.app .sv-choices button:active {
+  scale: 0.985;
+}
+.app .sv-choices b {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--field-2);
+  font-weight: 620;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.app .sv-choices button:hover b {
+  background: var(--deep);
+}
+.app .sv-choices button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .sv-choices button[aria-pressed="true"] b {
+  background: var(--ink-fixed);
+  color: #fff;
+}
+.app .sv-score {
+  display: grid;
+  gap: 18px;
+}
+.app .sv-score-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: calc(20px * var(--fs));
+}
+.app .sv-score .ui-input {
+  width: 148px;
+  min-height: 84px;
+  font-size: 38px;
+  font-weight: 620;
+  text-align: center;
+}
+.app .sv-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.app .sv-nav > :last-child {
+  margin-left: auto;
+}
+.app .sv-saved {
+  display: grid;
+  gap: 26px;
+}
+.app .sv-saved > header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.app .sv-saved > header > div {
+  display: grid;
+  gap: 4px;
+}
+.app .sv-saved > .ui-link {
+  justify-self: start;
+}
+.app .sv-answers-given {
+  margin: 0;
+  border-top: 1px solid var(--hair);
+}
+.app .sv-answers-given > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 4px 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.app .sv-answers-given[data-compare] > div {
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+}
+.app .sv-answers-given dt {
+  color: var(--ink-2);
+}
+.app .sv-answers-given dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+.app .sv-answers-given dd[data-now] {
+  grid-column: -2;
+  color: var(--ink);
+  font-weight: 580;
+}
+.app .sv-answers-given small {
+  display: block;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+  font-weight: 400;
+}
+
+/* ---------- The five criteria ---------- */
+.app .ix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 48px);
+}
+.app .ix-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  align-items: center;
+  gap: 28px clamp(28px, 6vw, 80px);
+}
+.app .ix-form ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ix-form li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 18px;
+  min-height: 92px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.app .ix-form li:last-child {
+  border-bottom: 0;
+}
+.app .ix-form li strong {
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+}
+.app .ix-side {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+.app .ix-average {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.app .ix-average svg {
+  width: min(78%, 230px);
+  overflow: visible;
+}
+.app .ix-star-back {
+  fill: var(--field-2);
+}
+.app .ix-level {
+  transition: translate 0.9s var(--ease);
+}
+.app .ix-level path {
+  fill: var(--gold);
+  animation: ix-wave 3.6s linear infinite;
+}
+@keyframes ix-wave {
+  to {
+    transform: translateX(-120px);
+  }
+}
+.app .ix-average p {
+  margin: 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+.app .ix-average p strong {
+  display: block;
+  color: var(--ink);
+  font-size: calc(44px * var(--fs));
+  font-weight: 640;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+.app .ix-saved {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 32px);
+}
+.app .ix-saved > div {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.app .ix-saved .ui-btn {
+  margin-top: 10px;
+}
+
+/* ---------- The journal ---------- */
+.app .jn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 36px);
+}
+.app .jn-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 12px);
+}
+.app .jn-days button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 0 16px;
+  border: 2px solid transparent;
+  border-radius: 22px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--f);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.app .jn-days small {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.3;
+}
+.app .jn-days strong {
+  font-size: calc(clamp(19px, 15px + 1.1vw, 26px) * var(--fs));
+  font-weight: 620;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .jn-days svg {
+  width: 20px;
+  height: 36px;
+  margin-top: 6px;
+  overflow: visible;
+  color: color-mix(in srgb, var(--ink) 30%, var(--ground));
+  animation: tr-land 0.5s calc(var(--i) * 0.07s) var(--ease) backwards;
+}
+.app .jn-days button[data-state="done"] svg {
+  color: var(--tone);
+}
+.app .jn-days button[data-state="done"] svg path {
+  fill: currentColor;
+}
+.app .jn-days button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+}
+.app .jn-days button[aria-pressed="true"] {
+  border-color: var(--tone);
+  background: var(--tone-wash);
+}
+.app .jn-days button:disabled {
+  background: none;
+  cursor: default;
+}
+.app .jn-days button:disabled :is(strong, small) {
+  color: var(--ink-3);
+  font-weight: 420;
+}
+.app .jn-range {
+  margin-top: 8px;
+}
+.app .jn-start {
+  max-width: 260px;
+  margin-top: 16px;
+}
+.app .jn-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "head form" "list form";
+  grid-template-rows: auto 1fr;
+  gap: 30px clamp(24px, 4vw, 54px);
+  padding: clamp(22px, 3.6vw, 44px);
+  border-radius: 36px;
+  animation: rx-in 0.45s var(--ease) backwards;
+}
+.app .jn-head {
+  grid-area: head;
+  min-width: 0;
+}
+.app .jn-head .ui-lead {
+  margin-top: 6px;
+}
+.app .jn-strip {
+  margin-top: 26px;
+}
+.app .jn-track {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), var(--hair) 0 calc(50% + 0.5px), transparent 0),
+    linear-gradient(90deg, transparent calc(25% - 0.5px), var(--hair) 0 calc(25% + 0.5px), transparent 0),
+    linear-gradient(90deg, transparent calc(75% - 0.5px), var(--hair) 0 calc(75% + 0.5px), transparent 0),
+    linear-gradient(90deg, #0a1647, #0a1647 16%, var(--deep-3) 32%, var(--deep-3) 68%, #0a1647 88%);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.app .jn-track:active {
+  cursor: grabbing;
+}
+.app .jn-block {
+  --h: calc((92px - 16px - (var(--lanes) - 1) * 4px) / var(--lanes));
+  position: absolute;
+  top: calc(8px + var(--lane) * (var(--h) + 4px));
+  height: var(--h);
+  min-width: 5px;
+  border-radius: 6px;
+  background: var(--p);
+  transform-origin: 50% 100%;
+  transition: filter 0.2s var(--ease);
+  animation: jn-grow 0.6s var(--ease) backwards;
+}
+.app .jn-block[data-hot] {
+  filter: brightness(1.18);
+  outline: 2.5px solid #fff;
+}
+@keyframes jn-grow {
+  from {
+    scale: 1 0;
+  }
+}
+.app .jn-ghost {
+  position: absolute;
+  inset-block: 4px;
+  min-width: 8px;
+  border: 2.5px solid var(--gold);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  transition:
+    left 0.25s var(--ease),
+    width 0.25s var(--ease);
+}
+.app .jn-track:active .jn-ghost {
+  transition: none;
+}
+.app .jn-strip > p {
+  position: relative;
+  height: 24px;
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: calc(14px * var(--fs));
+}
+.app .jn-strip > p span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.app .jn-strip > p span:first-child {
+  translate: 0;
+}
+.app .jn-strip > p span:last-child {
+  translate: -100% 0;
+}
+.app .jn-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 14px 0 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  list-style: none;
+}
+.app .jn-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app .jn-key li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+  background: var(--p);
+}
+.app .jn-form {
+  grid-area: form;
+  align-self: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(20px, 2.6vw, 30px);
+  border-radius: 26px;
+}
+.app .jn-form .ui-field {
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+}
+.app .jn-form .ui-pills {
+  margin-top: 12px;
+}
+.app .jn-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 14px;
+}
+.app .jn-times output {
+  grid-column: 1 / -1;
+  color: var(--tone-text);
+  font-weight: 560;
+}
+.app .jn-ask {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+}
+.app .jn-purposes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.app .jn-purposes button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 92px;
+  padding: 10px 6px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .jn-purposes svg {
+  color: var(--p);
+  transition: scale 0.35s var(--ease);
+}
+.app .jn-purposes button:hover {
+  background: color-mix(in srgb, var(--p) 10%, var(--ground));
+}
+.app .jn-purposes button:active {
+  scale: 0.97;
+}
+.app .jn-purposes button[aria-pressed="true"] {
+  border-color: var(--p);
+  background: color-mix(in srgb, var(--p) 14%, var(--ground));
+}
+.app .jn-purposes button[aria-pressed="true"] svg {
+  scale: 1.2;
+}
+.app .jn-more {
+  display: grid;
+  gap: 18px;
+}
+.app .jn-more .ui-field {
+  font-size: calc(15.5px * var(--fs));
+}
+.app .jn-form > .ui-btn {
+  width: 100%;
+}
+.app .jn-form .ui-fold {
+  border-bottom: 1px solid var(--hair);
+}
+.app .jn-saved {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 560;
+  text-align: center;
+}
+.app[data-palette="dark"] .jn-saved {
+  color: #08694e;
+}
+.app .jn-saved:empty {
+  display: none;
+}
+.app .jn-list {
+  grid-area: list;
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .jn-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 4px 14px;
+  align-items: start;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+  animation: rx-in 0.45s var(--ease) backwards;
+}
+.app .jn-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--p) 20%, var(--deep));
+  color: var(--p);
+}
+.app .jn-list strong {
+  color: var(--ink);
+  font-weight: 580;
+  overflow-wrap: anywhere;
+}
+.app .jn-list p {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app .jn-list .ui-actions {
+  margin-top: 12px;
+}
+.app .jn-remove {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.app .jn-remove:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+.app .jn-end {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(28px, 6vw, 80px);
+}
+.app .jn-end > div {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+}
+.app .jn-end .ui-stars {
+  margin-left: -6px;
+}
+.app .jn-tool {
+  display: grid;
+  gap: 16px;
+}
+.app .jn-tool > .ui-field {
+  font-size: calc(clamp(19px, 17px + 0.5vw, 23px) * var(--fs));
+  font-weight: 600;
+  letter-spacing: -0.016em;
+}
+.app .jn-tool .ui-field > small {
+  max-width: 46ch;
+  font-size: calc(15px * var(--fs));
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.app .jn-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  font-weight: 460;
+  letter-spacing: 0;
+}
+.app .jn-tool-row .ui-input {
+  width: 120px;
+}
+.app .jn-compare {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.app .jn-compare > div {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.app .jn-compare dt {
+  color: var(--ink-2);
+}
+.app .jn-compare dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-right: 118px;
+  font-weight: 580;
+  white-space: nowrap;
+}
+.app .jn-compare i {
+  flex: none;
+  height: 20px;
+  min-width: 4px;
+  border-radius: 4px 8px 8px 4px;
+  background: var(--tone);
+  transform-origin: 0 50%;
+  transition: width 0.6s var(--ease);
+  animation: rx-across 0.7s var(--ease) backwards;
+}
+.app .jn-compare > div:last-child i {
+  background: color-mix(in srgb, var(--ink) 42%, var(--ground));
+}
+@keyframes rx-across {
+  from {
+    scale: 0 1;
+  }
+}
+
+/* ---------- The saved sessions ---------- */
+.app .ss {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(30px, 4vw, 48px);
+}
+.app .ss-card,
+.app .ss-empty {
+  display: grid;
+  gap: 28px clamp(28px, 5vw, 72px);
+  padding: clamp(26px, 4.2vw, 54px);
+  border-radius: 36px;
+}
+.app .ss-card {
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  align-items: center;
+  scroll-margin-top: 90px;
+}
+.app .ss-empty {
+  justify-items: start;
+  gap: 16px;
+}
+.app .ss-ring {
+  position: relative;
+  width: min(100%, 300px);
+  margin-inline: auto;
+}
+.app .ss :is(.ss-ring, .ss-rings) svg {
+  display: block;
+  width: 100%;
+  rotate: -90deg;
+}
+.app .ss :is(.ss-ring, .ss-rings) circle {
+  fill: none;
+  stroke: var(--field-2);
+  stroke-width: 7;
+}
+.app .ss :is(.ss-ring, .ss-rings) circle + circle {
+  stroke: var(--gold);
+  stroke-linecap: round;
+}
+.app .ss-ring circle + circle {
+  animation: ss-draw 1s var(--ease) backwards;
+}
+@keyframes ss-draw {
+  from {
+    stroke-dasharray: 0 var(--turn);
+  }
+}
+.app .ss-ring p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+.app .ss-ring p strong {
+  color: #fff;
+  font-size: clamp(56px, 7vw, 78px);
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+}
+.app .ss-facts {
+  display: grid;
+  gap: 8px;
+  animation: rx-in 0.45s var(--ease) backwards;
+}
+.app .ss-facts dl {
+  margin-top: 14px;
+}
+.app .ss-facts dl > div:first-child {
+  border-top: 1px solid var(--hair);
+}
+.app .ss-rings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+  margin: 18px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.app .ss-rings li {
+  animation: rx-in 0.45s calc(var(--i) * 0.03s) var(--ease) backwards;
+}
+.app .ss-rings button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 10px 10px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(14.5px * var(--fs));
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+.app .ss-rings circle {
+  stroke-width: 11;
+}
+.app .ss-rings button:hover {
+  background: var(--field);
+}
+.app .ss-rings button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--golden-wash);
+  color: var(--golden-text);
+  font-weight: 580;
+}
+.app .ss-more {
+  border-block: 1px solid var(--hair);
+}
+
+/* ---------- The student's data ---------- */
+.app .dv-code {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding: clamp(26px, 4.2vw, 54px);
+  border-radius: 36px;
+}
+.app .dv-code ul {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--ink-2);
+  list-style: none;
+}
+.app .dv-code li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+}
+.app .dv-code li svg {
+  margin-top: 3px;
+  color: var(--glow);
+}
+.app .dv-half {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px clamp(28px, 6vw, 80px);
+}
+.app .dv-files {
+  display: grid;
+  gap: 14px;
+}
+.app .dv-notice {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 560;
+}
+.app .dv-notice:empty {
+  display: none;
+}
+.app .dv-leave {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.app .dv-leave [role="group"] {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--bad) 9%, var(--ground));
+}
+/* ---------- Handing in ---------- */
+.app .qr-missing .ui-link {
+  color: inherit;
+}
+.app .qr-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  grid-template-areas: "copy phone" "code phone";
+  grid-template-rows: auto 1fr;
+  gap: 30px clamp(28px, 6vw, 84px);
+  padding: clamp(24px, 4.2vw, 54px);
+  border-radius: 36px;
+}
+.app .qr-copy {
+  grid-area: copy;
+  display: grid;
+  gap: 12px;
+}
+.app .qr-code-card {
+  grid-area: code;
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: min(100% - 28px, 400px);
+  margin-block: 14px;
+  padding: 4px;
+  border-radius: 20px;
+  background: #fff;
+}
+.app .qr-code-card .qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+/* The corners of a viewfinder: hold the camera here. */
+.app .qr-code-card::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border: 4px solid var(--gold);
+  border-radius: 34px;
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 58px 58px no-repeat,
+    linear-gradient(#000 0 0) 100% 0 / 58px 58px no-repeat,
+    linear-gradient(#000 0 0) 0 100% / 58px 58px no-repeat,
+    linear-gradient(#000 0 0) 100% 100% / 58px 58px no-repeat;
+  animation: qr-hold 2.8s var(--ease-in-out) infinite;
+}
+@keyframes qr-hold {
+  50% {
+    scale: 0.965;
+  }
+}
+.app .qr-phone {
+  grid-area: phone;
+  align-self: center;
+}
+.app .qr-phone > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--ink-2);
+}
+.app .qr-phone > p svg {
+  rotate: 90deg;
+}
+.app .qr-sheet {
+  padding: 24px 22px 26px;
+  border-radius: 24px;
+}
+.app .qr-phone .qr-sheet {
+  max-width: 360px;
+  margin-inline: auto;
+  border: 9px solid #050d2b;
+  border-radius: 40px;
+}
+.app .qr-sheet ul {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .qr-sheet li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.45;
+  animation: rx-in 0.45s var(--ease) backwards;
+}
+.app .qr-sheet li svg {
+  margin-top: 2px;
+  color: var(--tone);
+}
+.app .qr-contents {
+  display: grid;
+  gap: 0;
+  margin: 0 0 16px;
+}
+.app .qr-contents > div {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 2px 28px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.app .qr-contents dt {
+  font-weight: 560;
+}
+.app .qr-contents dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 899px) {
+  .app .rx :is(.rx-hero, .rx-join, .rx-body, .ix-form, .jn-end, .ss-card, .dv-half, .qr-stage) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .rx-hero-art {
+    max-width: 420px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  .app .sv-card {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-height: 0;
+  }
+  .app .sv-card > :is(.sv-choices, .sv-score) {
+    margin-top: 14px;
+  }
+  .app .jn-day {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "form" "list";
+    grid-template-rows: none;
+  }
+  .app .qr-stage {
+    grid-template-areas: "copy" "code" "phone";
+    grid-template-rows: none;
+  }
+  .app .rx-side {
+    max-width: 480px;
+  }
+}
+@media (max-width: 599px) {
+  .app .rx :is(.rx-hero, .sv-ask, .jn-day, .ss-card, .ss-empty, .dv-code, .qr-stage) {
+    margin-inline: calc(var(--gut) * -1 + 8px);
+    border-radius: 30px;
+  }
+  .app .jn-form {
+    margin-inline: calc(clamp(22px, 3.6vw, 44px) * -1 + 10px);
+    padding: 20px 16px;
+  }
+  .app .tr-row {
+    grid-template-columns: 58px minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .app .tr-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .app .ix-form li {
+    grid-template-columns: 48px minmax(0, 1fr);
+    padding: 16px 0;
+  }
+  .app .ix-form li .ui-stars {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .app .sv-answers-given > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .sv-answers-given[data-compare] > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+  }
+  .app .sv-answers-given dt {
+    grid-column: 1 / -1;
+  }
+  .app .qr-contents > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .rx-hero-copy .ui-actions .ui-btn {
+    width: 100%;
+  }
+  .app .jn-days {
+    margin-inline: calc(var(--gut) * -1 + 10px);
+  }
+  .app .jn-days button {
+    border-radius: 16px;
+  }
+}
+
+/* ---------- Less movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .app .rx :is(*, *::before, *::after) {
+    animation: none !important;
+  }
+  .app .rx :is(.sv-choices button, .tr-step, .tr-row svg, .ix-level, .jn-ghost, .jn-compare i, .jn-purposes *) {
+    transition: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .rx :is(*, *::before, *::after) {
+  animation: none !important;
+}

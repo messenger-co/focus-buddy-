@@ -40,12 +40,12 @@ const STEPS = [
   {
     title: "Theo dõi, đồng hành",
     text: "Học sinh ghi nhật ký “Dấu chân số”.",
-    links: [["/nghien-cuu", "Nhật ký Dấu chân số"]],
+    links: [["/nghien-cuu#nhat-ky", "Nhật ký Dấu chân số"]],
   },
   {
     title: "Đánh giá, duy trì",
     text: "Đối chiếu nhật ký, thời gian dùng thiết bị và nhận xét để xem học sinh tiến bộ đến đâu, cần điều chỉnh gì.",
-    links: [["/nghien-cuu", "So sánh nhật ký với công cụ"]],
+    links: [["/nghien-cuu#nhat-ky", "So sánh nhật ký với công cụ"]],
   },
 ] as const;
 

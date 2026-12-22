@@ -74,7 +74,7 @@ export default function FamilyTools({ data }: { data: ResearchData }) {
         <p className="ui-lead">
           Mỗi ngày trong Nhật ký Dấu chân số, em ghi số phút công cụ hiển thị để so với thời gian em tự nhớ.
         </p>
-        <Link className="ui-btn" to="/nghien-cuu">
+        <Link className="ui-btn" to="/nghien-cuu#nhat-ky">
           Mở nhật ký
           <ArrowRight size={19} className="ui-go" aria-hidden="true" />
         </Link>

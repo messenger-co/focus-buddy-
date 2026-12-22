@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { Minus, Plus } from "lucide-react";
 import { decimal } from "../../foundation/language";
-import { COMPLETIONS } from "../../research/Journal7";
+import { COMPLETIONS } from "../../research/labels";
 import type { Completion } from "../../research/store";
 import type { FocusSession } from "../../state";
 import GatherCanvas from "../../ui/gather/GatherCanvas";

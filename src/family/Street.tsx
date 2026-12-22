@@ -118,7 +118,7 @@ const HOUSES: readonly { id: House; name: string; role: string; next: ReactNode 
           Cam kết học tập tập trung
           <ArrowRight size={19} className="ui-go" aria-hidden="true" />
         </Link>
-        <Link className="ui-btn" data-kind="line" to="/nghien-cuu">
+        <Link className="ui-btn" data-kind="line" to="/nghien-cuu#nhat-ky">
           Nhật ký Dấu chân số
         </Link>
       </>

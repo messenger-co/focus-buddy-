@@ -65,7 +65,7 @@ Ngân hàng có 20 nhiệm vụ: 5 thử thách tình huống của nhóm nghiê
 
 ## Biểu đồ tiến bộ
 
-Trang “Hồ sơ nghiên cứu” vẽ chỉ số qua các lần đánh giá, so sánh từng tiêu chí giữa lần đầu và lần gần nhất, số phút theo mục đích trong 7 ngày và tổng hợp các phiên 20 phút. Công thức hiện ngay dưới mỗi số:
+Trang “Tiến trình” (`#/hanh-trinh`) vẽ chỉ số qua các lần đánh giá, so sánh từng tiêu chí giữa lần đầu và lần gần nhất, số phút theo mục đích trong 7 ngày và tổng hợp các phiên 20 phút. Công thức hiện ngay dưới mỗi số:
 
 - Tỷ lệ hoàn thành = số phiên “hoàn thành” ÷ tổng số phiên, làm tròn đến %.
 - Phút làm việc, số lần xao nhãng, mức tập trung trung bình = tổng ÷ số phiên, làm tròn 1 chữ số thập phân.
@@ -82,7 +82,7 @@ Biểu đồ giúp học sinh tự theo dõi. Biểu đồ không chứng minh h
 
 ## Xuất dữ liệu
 
-Trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, học sinh bấm nút “CSV” hoặc “JSON” rồi tự gửi tệp cho thầy cô phụ trách.
+Trong “Hồ sơ nghiên cứu”, mục “Dữ liệu của em” (`#/nghien-cuu#du-lieu`), học sinh chọn “Tệp bảng tính (CSV)” hoặc “Tệp đầy đủ (JSON)” rồi tự gửi tệp cho thầy cô phụ trách. Hai tệp này cũng có trong mục “Nộp cho thầy cô”.
 
 - Tệp chỉ có mã tham gia, không có tên. Số điện thoại và email trong các ô ghi chú được thay bằng `[đã ẩn]`.
 - CSV có một dòng cho mỗi bản ghi, cột `record_type` cho biết loại: `assessment`, `usage`, `day_rating`, `golden_session`. Cột `version` ghi phiên bản công cụ. Tệp có BOM để Excel đọc đúng tiếng Việt. Các ô bắt đầu bằng `=`, `+`, `-`, `@` được thêm dấu `'` để bảng tính không chạy công thức.
@@ -97,8 +97,8 @@ Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằn
 
 - Mã QR chứa một đường link tới trang Gộp mã QR, với bản tóm tắt nằm trong tham số `m`. Thầy cô có thể quét bằng camera điện thoại hoặc Zalo: trang mở ra, cộng em đó vào lớp, rồi hiện kết quả bằng câu chữ dễ hiểu (`src/research/plainSummary.ts`). Lần mở trang đầu tiên cần mạng; sau đó trang chạy được khi không có mạng. Trình quét trong trang vẫn đọc được cả link lẫn mã `FBS1` cũ.
 
-- Học sinh: trong mục xuất dữ liệu của “Hồ sơ nghiên cứu”, bấm “Hiện mã QR cho thầy cô”. Nút chỉ có khi học sinh đã đồng ý tham gia và đã xác nhận Phiếu IVd. Mục “Mã này chứa gì?” liệt kê bằng lời mọi thứ trong mã.
-- Thầy cô: mở `/#/nghien-cuu/gop-ma-qr` trên máy của thầy cô, bấm “Bật camera để quét”, hoặc chụp, chọn ảnh mã QR. Mỗi học sinh trong danh sách có mục “Xem kết quả” viết bằng lời. Mỗi mã được cộng ngay vào số liệu của lớp và lưu trong trình duyệt của máy đó (khóa `focus-buddy-class-summaries-v1`). Camera chỉ dùng để đọc mã; khung hình không được lưu hay gửi đi. Quét lại cùng mã tham gia sẽ thay bản cũ, không cộng hai lần. Nút “Tải CSV của lớp” tạo một dòng cho mỗi học sinh.
+- Học sinh: trong “Hồ sơ nghiên cứu”, mở mục “Nộp cho thầy cô” (`#/nghien-cuu#nop-ma-qr`). Mã hiện ngay, nhưng chỉ khi học sinh đã đồng ý tham gia và đã xác nhận Phiếu IVd. Bên cạnh mã là đúng những câu thầy cô sẽ đọc. Mục “Mã này chứa gì?” liệt kê bằng lời mọi thứ trong mã.
+- Thầy cô: mở `/#/nghien-cuu/gop-ma-qr` trên máy của thầy cô, bấm “Bật camera để quét”, hoặc chụp, chọn ảnh mã QR. Chạm vào mã của một học sinh trong mục “Kết quả từng em” để đọc kết quả viết bằng lời. Mỗi mã được cộng ngay vào số liệu của lớp và lưu trong trình duyệt của máy đó (khóa `focus-buddy-class-summaries-v1`). Camera chỉ dùng để đọc mã; khung hình không được lưu hay gửi đi. Quét lại cùng mã tham gia sẽ thay bản cũ, không cộng hai lần. Nút “Tải CSV của lớp” tạo một dòng cho mỗi học sinh.
 - Mã (định dạng `FBS1`) chứa: mã tham gia; phiên bản can thiệp; số lần đánh giá và điểm 5 tiêu chí của lần đầu và lần gần nhất; đáp án A–D và điểm bài kiểm tra của hai lần khảo sát, câu trả lời về chatbot; tổng của các phiên 20 phút (số phiên, phiên trọn vẹn, phiên tự báo hoàn thành, phiên dừng sớm, phút tập trung, lần sao nhãng, điểm tự đánh giá, số phiên có đếm và lần muốn cầm điện thoại, phiên gia đình được tính) và các tổng đó theo từng tuần; số ngày ghi nhật ký và số phút theo mục đích; số thử thách 24 giờ đã ghi và đã hoàn thành; số phiếu đọc sâu và số phút đọc; bản cam kết và nội quy đã ký hay chưa; số công cụ quản lý thời gian. Mã không có tên, ghi chú, nội dung sách, ngày giờ của từng phiên hay từng lần ghi.
 - Mã gửi tổng chứ không gửi trung bình, nên trung bình của lớp tính đúng: số “mỗi phiên” = tổng của lớp ÷ số phiên của lớp. Bộ chỉ số so lần đầu với lần gần nhất của những em có ít nhất 2 lần đánh giá. Tuần 1 của mỗi em bắt đầu từ ngày phiên đầu tiên của em.
 - Máy thầy cô từ chối mọi mã sai định dạng hoặc tự mâu thuẫn (ví dụ tổng theo tuần khác tổng chung). Khi đổi bộ chỉ số, phiếu khảo sát hoặc các trường trong mã, cần tăng `SUMMARY_FORMAT` trong `src/research/classSummary.ts`.
@@ -139,7 +139,7 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 6. Xuất CSV, mở bằng Excel hoặc Google Trang tính, kiểm tra tiếng Việt và mã tham gia.
 7. Bấm “Rút khỏi nghiên cứu”. Toàn bộ hồ sơ phải bị xóa.
 8. Mở `/#/gioi-thieu-du-an`, thử ba hồ sơ mô phỏng khi tắt mạng.
-9. Trên máy học sinh đã xác nhận Phiếu IVd, bấm “Hiện mã QR cho thầy cô”. Trên máy khác, mở `/#/nghien-cuu/gop-ma-qr`, tắt mạng rồi quét mã: lớp phải có 1 em. Quét lại phải báo “số liệu không đổi”.
+9. Trên máy học sinh đã xác nhận Phiếu IVd, mở mục “Nộp cho thầy cô”. Trên máy khác, mở `/#/nghien-cuu/gop-ma-qr`, tắt mạng rồi quét mã: lớp phải có 1 em. Quét lại phải báo “số liệu không đổi”.
 
 ## Triển khai và quay lui
 

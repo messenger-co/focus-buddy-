@@ -1,12 +1,14 @@
 import { indexSeries } from "./analysis";
-import { journalDays, type ResearchData } from "./store";
+import { journalDays, type ResearchData, type SurveyRound } from "./store";
 
 /**
  * The one next step shown on the progress page. It is picked from what the
  * student has (or has not) recorded, in the order the study runs: join, answer
  * the first survey, set an index baseline, keep the 7-day journal, then a
- * Golden 20 session today, then a deep-reading entry. Tips only restate the
- * intervention's own instructions; nothing here is a finding or a threshold.
+ * Golden 20 session today, then a deep-reading entry. Seven weeks after the
+ * first survey it asks for the second one and a second self-rating. Tips only
+ * restate the intervention's own instructions; nothing here is a finding or a
+ * threshold.
  */
 export type NextStep = {
   id:
@@ -15,6 +17,8 @@ export type NextStep = {
     | "assess"
     | "journal-start"
     | "journal-today"
+    | "survey-again"
+    | "assess-again"
     | "golden"
     | "reading"
     | "rest";
@@ -24,6 +28,9 @@ export type NextStep = {
   action: string;
 };
 
+/** The study lasts seven weeks from the first survey. */
+const STUDY_DAYS = 49;
+
 const vnDay = (ms: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(
     new Date(ms),
@@ -32,6 +39,14 @@ const daysBetween = (a: string, b: string) =>
   Math.round(
     (Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86_400_000,
   );
+
+/** The survey round to open: the second one once it is saved, or once seven weeks have passed since the first. */
+export function surveyRoundNow(data: ResearchData, now: number): SurveyRound {
+  const pre = data.surveys.find((s) => s.round === "pre");
+  if (!pre) return "pre";
+  const again = data.surveys.some((s) => s.round === "post") || daysBetween(pre.date, vnDay(now)) >= STUDY_DAYS;
+  return again ? "post" : "pre";
+}
 
 export function nextStep(data: ResearchData, now: number): NextStep {
   const today = vnDay(now);
@@ -44,11 +59,12 @@ export function nextStep(data: ResearchData, now: number): NextStep {
       action: "Tìm hiểu và tham gia",
     };
   }
-  if (!data.surveys.some((s) => s.round === "pre")) {
+  const pre = data.surveys.find((s) => s.round === "pre");
+  if (!pre) {
     return {
       id: "survey",
       title: "Làm phiếu khảo sát lần 1",
-      why: "Lần 1 là mốc trước tác động, để cuối đợt em so sánh với lần 2.",
+      why: "Bốn câu hỏi ngắn. Cuối đợt em trả lời lại để thấy mình đã thay đổi ra sao.",
       to: "/nghien-cuu#khao-sat",
       action: "Mở phiếu khảo sát",
     };
@@ -56,17 +72,17 @@ export function nextStep(data: ResearchData, now: number): NextStep {
   if (!data.assessments.length) {
     return {
       id: "assess",
-      title: "Tự đánh giá Bộ chỉ số lần đầu",
-      why: "Năm tiêu chí, mỗi tiêu chí 1–5 điểm. Lần đầu là mốc để em theo dõi tiến bộ của chính mình.",
+      title: "Tự chấm 5 tiêu chí lần đầu",
+      why: "Mỗi tiêu chí từ 1 đến 5 sao. Lần đầu là mốc để sau này em so với chính mình.",
       to: "/nghien-cuu#bo-chi-so",
-      action: "Tự đánh giá",
+      action: "Bắt đầu chấm",
     };
   }
   if (!data.journalStart) {
     return {
       id: "journal-start",
-      title: "Bắt đầu Nhật ký Dấu chân số 7 ngày",
-      why: "Mỗi ngày ghi thời gian dùng thiết bị theo mục đích: học tập, liên lạc, giải trí.",
+      title: "Ghi nhật ký Dấu chân số 7 ngày",
+      why: "Mỗi lần dùng máy, em ghi một dòng: dùng gì, bao lâu, để làm gì.",
       to: "/nghien-cuu#nhat-ky",
       action: "Mở nhật ký",
     };
@@ -83,6 +99,26 @@ export function nextStep(data: ResearchData, now: number): NextStep {
       to: "/nghien-cuu#nhat-ky",
       action: "Ghi hôm nay",
     };
+  }
+  if (daysBetween(pre.date, today) >= STUDY_DAYS) {
+    if (!data.surveys.some((s) => s.round === "post")) {
+      return {
+        id: "survey-again",
+        title: "Làm phiếu khảo sát lần 2",
+        why: "Đã 7 tuần kể từ lần 1. Vẫn bốn câu hỏi ấy, để em so với chính mình.",
+        to: "/nghien-cuu#khao-sat",
+        action: "Mở phiếu khảo sát",
+      };
+    }
+    if (daysBetween(pre.date, data.assessments.at(-1)!.date) < STUDY_DAYS) {
+      return {
+        id: "assess-again",
+        title: "Tự chấm 5 tiêu chí lần nữa",
+        why: "Đã 7 tuần rồi. Em chấm lại để so với lần đầu.",
+        to: "/nghien-cuu#bo-chi-so",
+        action: "Bắt đầu chấm",
+      };
+    }
   }
   const sessions = [...data.golden].sort(
     (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt),
@@ -112,9 +148,9 @@ export function nextStep(data: ResearchData, now: number): NextStep {
     return {
       id: "reading",
       title: "Ghi một buổi đọc sâu",
-      why: "Hôm nay em đã có phiên 20 phút. Tuần này em chưa ghi Deep Reading Journal nào.",
-      to: "/popcorn-detox",
-      action: "Mở Deep Reading Journal",
+      why: "Hôm nay em đã có phiên 20 phút. Tuần này em chưa ghi buổi đọc sâu nào.",
+      to: "/popcorn-detox#doc-sau",
+      action: "Ghi buổi đọc",
     };
   }
   return {

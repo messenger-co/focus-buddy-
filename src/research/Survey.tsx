@@ -1,33 +1,25 @@
-import { useState, type FormEvent } from "react";
-import { ClipboardList, Save } from "lucide-react";
-import { locale } from "../foundation/language";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLocation } from "react-router-dom";
+import { ArrowLeft, ArrowRight, PencilLine } from "lucide-react";
+import { decimal } from "../foundation/language";
+import { prefersLessMotion, present } from "../foundation/useHashTarget";
+import { DoneMark } from "../ui/DoneMark";
+import { Segmented } from "../ui/Segmented";
+import { answerText, dmy, errorText, HELPFUL, ROUNDS } from "./labels";
+import { surveyRoundNow } from "./nextStep";
 import {
   saveSurvey,
   SURVEY_ANSWERS,
   SURVEY_ITEMS,
   type ChatbotHelpful,
+  type ResearchData,
   type SurveyAnswer,
   type SurveyItemId,
   type SurveyRecord,
   type SurveyRound,
 } from "./store";
+import { Print } from "./Trail";
 import { useResearch } from "./useResearch";
-
-export const ROUNDS: Record<SurveyRound, string> = {
-  pre: "Lần 1: trước tác động",
-  post: "Lần 2: sau tác động",
-};
-export const HELPFUL: Record<ChatbotHelpful, string> = {
-  yes: "Có, Chatbot giúp em chia nhỏ nhiệm vụ",
-  no: "Chưa thấy hữu ích",
-  unused: "Em chưa dùng Chatbot",
-};
-
-/** Text of one answer, e.g. "B. Đã nghe nhưng chưa hiểu rõ". */
-export function answerText(item: SurveyItemId, answer: SurveyAnswer) {
-  const q = SURVEY_ITEMS.find((x) => x.id === item)!;
-  return `${answer}. ${q.options[SURVEY_ANSWERS.indexOf(answer)]}`;
-}
 
 type Draft = {
   answers: Partial<Record<SurveyItemId, SurveyAnswer>>;
@@ -36,31 +28,97 @@ type Draft = {
 };
 const draftOf = (record: SurveyRecord | undefined): Draft => ({
   answers: record ? { ...record.answers } : {},
-  quiz: record?.quizScore === null || record?.quizScore === undefined ? "" : String(record.quizScore),
+  quiz: record?.quizScore == null ? "" : decimal(record.quizScore, Number.isInteger(record.quizScore) ? 0 : 2),
   helpful: record?.chatbotHelpful ?? null,
 });
 
+const HELPFUL_QUESTION = "Chatbot AI “Cứu trợ tập trung” có hữu ích với em trong việc chia nhỏ nhiệm vụ không?";
+const score = (q: number | null) => (q === null ? "Chưa làm" : `${decimal(q, Number.isInteger(q) ? 0 : 2)} trên 10`);
+
+/** What was answered; once both rounds are in, the first answer stands beside the second. */
+function Answers({ record, before }: { record: SurveyRecord; before?: SurveyRecord }) {
+  const rows: [string, string, string | null][] = SURVEY_ITEMS.map((q) => [
+    q.vi,
+    answerText(q.id, record.answers[q.id]),
+    before ? answerText(q.id, before.answers[q.id]) : null,
+  ]);
+  rows.push(["Điểm bài kiểm tra nhận thức", score(record.quizScore), before ? score(before.quizScore) : null]);
+  if (record.round === "post" && record.chatbotHelpful) rows.push([HELPFUL_QUESTION, HELPFUL[record.chatbotHelpful], null]);
+  return (
+    <dl className="sv-answers-given" data-compare={before ? "" : undefined}>
+      {rows.map(([question, now, then]) => (
+        <div key={question}>
+          <dt>{question}</dt>
+          {then !== null && (
+            <dd>
+              <small>Lần 1</small>
+              {then}
+            </dd>
+          )}
+          <dd data-now="">
+            {before && <small>Lần 2</small>}
+            {now}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /**
- * The report's four-item survey, answered before (Lần 1) and after (Lần 2)
- * the intervention, plus the school's awareness-test score and, after the
- * intervention, whether the chatbot helped to break tasks down.
+ * The report's four-item survey, answered before (Lần 1) and after (Lần 2) the
+ * seven weeks, one question at a time; then, in the second round, whether the
+ * chatbot helped to break tasks down, and the school's awareness-test score.
  */
-export default function Survey() {
-  const [data, update] = useResearch();
-  const saved = (round: SurveyRound) => data.surveys.find((s) => s.round === round);
-  const [round, setRound] = useState<SurveyRound>(saved("pre") ? "post" : "pre");
-  const [draft, setDraft] = useState<Draft>(() => draftOf(saved(round)));
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const current = saved(round);
+export default function Survey({ data }: { data: ResearchData }) {
+  const [, update] = useResearch();
+  const saved = (r: SurveyRound) => data.surveys.find((s) => s.round === r);
+  const asked = (useLocation().state as { round?: SurveyRound } | null)?.round;
+  const [round, setRound] = useState<SurveyRound>(() => asked ?? surveyRoundNow(data, Date.now()));
+  const record = saved(round);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<Draft>(() => draftOf(record));
+  const [at, setAt] = useState(0);
+  const [back, setBack] = useState(false);
+  const [problem, setProblem] = useState("");
+  const question = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  const timer = useRef(0);
 
-  if (!data.consent.granted) return null;
+  const last = SURVEY_ITEMS.length + (round === "post" ? 1 : 0);
+  const item = SURVEY_ITEMS[at];
+  const helpfulStep = !item && at < last;
+  const asking = !record || editing;
 
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // A new question is read out and is where the keyboard goes on from.
+  useEffect(() => {
+    if (moved.current) present(question.current);
+    moved.current = false;
+  }, [at, asking]);
+
+  function go(to: number) {
+    window.clearTimeout(timer.current);
+    moved.current = true;
+    setBack(to < at);
+    setAt(to);
+    setProblem("");
+  }
+  /** Shows the chosen answer for a moment, then turns to the next question. */
+  function choose(change: (old: Draft) => Draft) {
+    setDraft(change);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => go(at + 1), prefersLessMotion() ? 0 : 420);
+  }
   function pick(next: SurveyRound) {
+    window.clearTimeout(timer.current);
     setRound(next);
     setDraft(draftOf(saved(next)));
-    setMessage(null);
+    setEditing(false);
+    setAt(0);
+    setBack(false);
+    setProblem("");
   }
-
   function submit(e: FormEvent) {
     e.preventDefault();
     const quiz = draft.quiz.trim() === "" ? null : Number(draft.quiz.replace(",", "."));
@@ -73,157 +131,147 @@ export default function Survey() {
           chatbotHelpful: round === "post" ? draft.helpful : null,
         }),
       );
-      setMessage({ ok: true, text: `Đã lưu ${ROUNDS[round]}.` });
+      moved.current = true;
+      setEditing(false);
+      setProblem("");
     } catch (reason) {
-      setMessage({ ok: false, text: reason instanceof Error ? reason.message : String(reason) });
+      setProblem(errorText(reason));
     }
   }
 
-  const pre = saved("pre");
-  const post = saved("post");
+  const answered = (i: number) =>
+    SURVEY_ITEMS[i] ? Boolean(draft.answers[SURVEY_ITEMS[i].id]) : i < last ? draft.helpful !== null : draft.quiz.trim() !== "";
+  const choices = item
+    ? SURVEY_ANSWERS.map((letter, i) => ({
+        key: letter,
+        mark: letter as string,
+        text: item.options[i] as string,
+        on: draft.answers[item.id] === letter,
+        set: (old: Draft): Draft => ({ ...old, answers: { ...old.answers, [item.id]: letter } }),
+      }))
+    : (Object.keys(HELPFUL) as ChatbotHelpful[]).map((h, i) => ({
+        key: h,
+        mark: SURVEY_ANSWERS[i] as string,
+        text: HELPFUL[h],
+        on: draft.helpful === h,
+        set: (old: Draft): Draft => ({ ...old, helpful: h }),
+      }));
+
   return (
-    <div className="pb-survey">
-      <div className="pb-survey-tabs" role="tablist" aria-label="Lần khảo sát">
-        {(Object.keys(ROUNDS) as SurveyRound[]).map((r) => (
-          <button
-            key={r}
-            type="button"
-            role="tab"
-            id={`survey-tab-${r}`}
-            aria-selected={r === round}
-            aria-controls="survey-panel"
-            className={`dcs-day${r === round ? " active" : ""}${saved(r) ? " has-data" : ""}`}
-            onClick={() => pick(r)}
-          >
-            <strong>{ROUNDS[r]}</strong>
-            <small>
-              {saved(r)
-                ? `Đã lưu ${saved(r)!.date}`
-                : "Chưa làm"}
-            </small>
-          </button>
-        ))}
-      </div>
-
-      <form
-        id="survey-panel"
-        role="tabpanel"
-        aria-labelledby={`survey-tab-${round}`}
-        className="dcs-form pb-survey-form"
-        onSubmit={submit}
-      >
-        {SURVEY_ITEMS.map((q, qi) => (
-          <fieldset key={q.id} className="pb-question">
-            <legend>
-              {qi + 1}. {q.vi}
-            </legend>
-            <div className="pb-options">
-              {q.options.map((option, oi) => {
-                const value = SURVEY_ANSWERS[oi];
-                return (
-                  <label key={value} className="pb-option">
-                    <input
-                      type="radio"
-                      name={`survey-${round}-${q.id}`}
-                      value={value}
-                      checked={draft.answers[q.id] === value}
-                      onChange={() =>
-                        setDraft((old) => ({ ...old, answers: { ...old.answers, [q.id]: value } }))
-                      }
-                    />
-                    <span>
-                      <b>{value}.</b> {option}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))}
-
-        <label className="pb-quiz">
-          <span>
-            Điểm bài kiểm tra nhận thức về Popcorn Brain do nhà trường tổ chức (thang 0–10). Để trống nếu em chưa làm.
-          </span>
-          {/* A text field, not type="number": a number field silently empties a
-              decimal comma such as "4,5" in some browsers, which would lose the score. */}
-          <input
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            maxLength={5}
-            value={draft.quiz}
-            onChange={(e) => setDraft((old) => ({ ...old, quiz: e.target.value }))}
-          />
-        </label>
-
-        {round === "post" && (
-          <fieldset className="pb-question">
-            <legend>
-              5. Chatbot AI “Cứu trợ tập trung” có hữu ích với em trong việc chia nhỏ nhiệm vụ không?
-            </legend>
-            <div className="pb-options">
-              {(Object.keys(HELPFUL) as ChatbotHelpful[]).map((h) => (
-                <label key={h} className="pb-option">
+    <div className="sv">
+      <Segmented
+        label="Lần khảo sát"
+        value={round}
+        options={[
+          { id: "pre", label: ROUNDS.pre },
+          { id: "post", label: ROUNDS.post },
+        ]}
+        onChange={pick}
+      />
+      {asking ? (
+        <form className="sv-ask" data-ground="deep" onSubmit={submit}>
+          <div className="sv-steps">
+            {Array.from({ length: last + 1 }, (_, i) => (
+              <svg key={i} viewBox="-14 -25 28 50" aria-hidden="true" data-state={i === at ? "now" : answered(i) ? "done" : "todo"}>
+                <Print left={i % 2 === 0} />
+              </svg>
+            ))}
+            <p>
+              Câu {at + 1} trong {last + 1}
+            </p>
+          </div>
+          <div className="sv-card" key={`${round}-${at}`} data-back={back || undefined}>
+            <h2 className="ui-h2" ref={question} tabIndex={-1} id="sv-question">
+              {item ? item.vi : helpfulStep ? HELPFUL_QUESTION : "Điểm bài kiểm tra nhận thức về Popcorn Brain"}
+            </h2>
+            {at < last ? (
+              <div className="sv-choices" role="group" aria-labelledby="sv-question">
+                {choices.map((c) => (
+                  <button key={c.key} type="button" aria-pressed={c.on} onClick={() => choose(c.set)}>
+                    <b>{c.mark}</b>
+                    <span>{c.text}</span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <label className="sv-score">
+                <span className="ui-p">
+                  Bài do nhà trường tổ chức, thang điểm 0 đến 10. Để trống nếu em chưa làm.
+                </span>
+                {/* A text field, not type="number": a number field silently empties a
+                    decimal comma such as "4,5" in some browsers, which would lose the score. */}
+                <span className="sv-score-field">
                   <input
-                    type="radio"
-                    name="survey-post-helpful"
-                    value={h}
-                    checked={draft.helpful === h}
-                    onChange={() => setDraft((old) => ({ ...old, helpful: h }))}
+                    type="text"
+                    className="ui-input"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    maxLength={5}
+                    placeholder="–"
+                    aria-label="Điểm bài kiểm tra nhận thức, từ 0 đến 10"
+                    value={draft.quiz}
+                    onChange={(e) => setDraft((old) => ({ ...old, quiz: e.target.value }))}
                   />
-                  <span>{HELPFUL[h]}</span>
-                </label>
-              ))}
+                  trên 10
+                </span>
+              </label>
+            )}
+          </div>
+          {problem && (
+            <p className="ui-alert" role="alert">
+              {problem}
+            </p>
+          )}
+          <div className="sv-nav">
+            {at > 0 && (
+              <button type="button" className="ui-btn" data-kind="line" onClick={() => go(at - 1)}>
+                <ArrowLeft size={19} aria-hidden="true" />
+                Câu trước
+              </button>
+            )}
+            {at < last ? (
+              (answered(at) || helpfulStep) && (
+                <button type="button" className="ui-btn" data-kind="line" onClick={() => go(at + 1)}>
+                  {answered(at) ? "Câu tiếp" : "Bỏ qua câu này"}
+                  <ArrowRight size={19} className="ui-go" aria-hidden="true" />
+                </button>
+              )
+            ) : (
+              <button type="submit" className="ui-btn" data-size="lg">
+                Lưu phiếu khảo sát
+              </button>
+            )}
+          </div>
+        </form>
+      ) : (
+        <section className="sv-saved" aria-labelledby="sv-saved">
+          <header>
+            <DoneMark />
+            <div>
+              <h2 id="sv-saved" className="ui-h2" ref={question} tabIndex={-1}>
+                Đã lưu khảo sát {ROUNDS[round].toLowerCase()}
+              </h2>
+              <p className="ui-p">
+                Ngày {dmy(record.date)}. {round === "pre" && !saved("post") && "Lần 2 em làm khi đợt nghiên cứu kết thúc."}
+              </p>
             </div>
-          </fieldset>
-        )}
-
-        {message && (
-          <p className={message.ok ? "form-success" : "form-error"} role={message.ok ? "status" : "alert"}>
-            {message.text}
-          </p>
-        )}
-        <button className="button primary" type="submit">
-          <Save size={15} aria-hidden="true" />{" "}
-          {current ? "Cập nhật câu trả lời" : "Lưu phiếu khảo sát"}
-        </button>
-        {current && (
-          <p className="muted pb-survey-note">
-            {`Đã lưu lúc ${new Date(current.createdAt).toLocaleString(locale)}. Lưu lại sẽ thay câu trả lời cũ của lần này.`}
-          </p>
-        )}
-      </form>
-
-      {pre && post && (
-        <div className="dcs-table-wrap" tabIndex={0}>
-          <table className="dcs-table">
-            <caption className="sr-only">So sánh hai lần khảo sát</caption>
-            <thead>
-              <tr>
-                <th scope="col">
-                  <ClipboardList size={13} aria-hidden="true" /> Câu hỏi
-                </th>
-                <th scope="col">{ROUNDS.pre}</th>
-                <th scope="col">{ROUNDS.post}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SURVEY_ITEMS.map((q) => (
-                <tr key={q.id}>
-                  <td>{q.vi}</td>
-                  <td>{answerText(q.id, pre.answers[q.id])}</td>
-                  <td>{answerText(q.id, post.answers[q.id])}</td>
-                </tr>
-              ))}
-              <tr>
-                <td>Điểm bài kiểm tra nhận thức (0–10)</td>
-                <td>{pre.quizScore ?? "—"}</td>
-                <td>{post.quizScore ?? "—"}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          </header>
+          <Answers record={record} before={round === "post" ? saved("pre") : undefined} />
+          <button
+            type="button"
+            className="ui-link"
+            onClick={() => {
+              setDraft(draftOf(record));
+              moved.current = true;
+              setAt(0);
+              setBack(false);
+              setEditing(true);
+            }}
+          >
+            <PencilLine size={18} aria-hidden="true" />
+            Sửa câu trả lời
+          </button>
+        </section>
       )}
     </div>
   );

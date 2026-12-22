@@ -24,3 +24,14 @@ export function useHashTarget() {
     return () => window.clearTimeout(timer);
   }, [hash]);
 }
+
+/**
+ * Moves the reader to something that just replaced what they were looking at:
+ * the keyboard and screen reader go on from it, and it scrolls into view only
+ * when it is out of sight.
+ */
+export function present(node: HTMLElement | null) {
+  if (!node) return;
+  node.focus({ preventScroll: true });
+  node.scrollIntoView?.({ block: "nearest", behavior: prefersLessMotion() ? "auto" : "smooth" });
+}

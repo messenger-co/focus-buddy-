@@ -17,7 +17,7 @@ export function plainSummary(s: StudentSummary): string[] {
       `Đã làm ${g.sessions} phiên 20 phút tập trung, ${g.full} phiên trọn vẹn, tổng ${one(g.focusedMinutes)} phút.`,
     );
     out.push(
-      `Trung bình mỗi phiên: sao nhãng ${one(g.distractions / g.sessions)} lần, tự chấm mức tập trung ${one(g.ratingSum / g.sessions)} trên 5.`,
+      `Trung bình mỗi phiên: xao nhãng ${one(g.distractions / g.sessions)} lần, tự chấm mức tập trung ${one(g.ratingSum / g.sessions)} trên 5.`,
     );
     if (g.urgeSessions > 0)
       out.push(`Muốn cầm điện thoại trung bình ${one(g.urges / g.urgeSessions)} lần mỗi phiên (em tự đếm).`);

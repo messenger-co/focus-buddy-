@@ -16,7 +16,7 @@ import {
   type ToolDay,
 } from "./analysis";
 import { Dumbbell, LineChart, StackedColumns, StatTile } from "./charts";
-import { PURPOSES } from "./Journal7";
+import { PURPOSES } from "./labels";
 import { CRITERIA, type ResearchData } from "./store";
 import { URGE_CURVE_ID } from "./paths";
 

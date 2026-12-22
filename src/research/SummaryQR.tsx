@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { QrCode as QrIcon } from "lucide-react";
+import { ArrowRight, Check, Minus } from "lucide-react";
 import { decimal } from "../foundation/language";
-import QrCode from "./QrCode";
+import { Fold } from "../ui/Fold";
 import {
   encodeSummary,
   MAX_SUMMARY_CHARS,
@@ -11,8 +11,13 @@ import {
   type Answers,
   type StudentSummary,
 } from "./classSummary";
-import { CLASS_SCAN_PATH, SUMMARY_QR_ID } from "./paths";
-import { CRITERION_IDS, SURVEY_ITEM_IDS, type ResearchData, type Scores } from "./store";
+import { Files } from "./DataView";
+import { CLASS_SCAN_PATH } from "./paths";
+import { plainSummary } from "./plainSummary";
+import QrCode from "./QrCode";
+import { confirmGuardianForm, CRITERION_IDS, SURVEY_ITEM_IDS, type ResearchData, type Scores } from "./store";
+import { trailPhases } from "./Trail";
+import { useResearch } from "./useResearch";
 
 const scoreList = (s: Scores | null) => (s ? CRITERION_IDS.map((id) => s[id]).join(" ") : "");
 const answerList = (a: Answers | null) => (a ? SURVEY_ITEM_IDS.map((id) => a[id]).join(" ") : "chưa làm");
@@ -39,7 +44,7 @@ export function describeSummary(s: StudentSummary): [string, string][] {
     ],
     [
       "Phiên 20 phút",
-      `${g.sessions} phiên, ${g.full} phiên trọn vẹn, ${g.completed} phiên tự báo hoàn thành, ${g.endedEarly} phiên dừng sớm, tổng ${decimal(g.focusedMinutes, Number.isInteger(g.focusedMinutes) ? 0 : 1)} phút, ${g.distractions} lần sao nhãng, ${g.urges} lần muốn cầm điện thoại, ${g.familyBothDone} phiên gia đình được tính`,
+      `${g.sessions} phiên, ${g.full} phiên trọn vẹn, ${g.completed} phiên tự báo hoàn thành, ${g.endedEarly} phiên dừng sớm, tổng ${decimal(g.focusedMinutes, Number.isInteger(g.focusedMinutes) ? 0 : 1)} phút, ${g.distractions} lần xao nhãng, ${g.urges} lần muốn cầm điện thoại, ${g.familyBothDone} phiên gia đình được tính`,
     ],
     ["Theo tuần", s.weeks.length ? `số liệu trên cho từng tuần trong ${s.weeks.length} tuần` : "chưa có phiên"],
     [
@@ -53,65 +58,101 @@ export function describeSummary(s: StudentSummary): [string, string][] {
   ];
 }
 
+/** One student's results the way a teacher reads them: a sheet of plain sentences under the code. */
+export function ResultSheet({ summary, level: Heading = "h3" }: { summary: StudentSummary; level?: "h2" | "h3" }) {
+  return (
+    <div className="qr-sheet" data-ground="paper">
+      <Heading className="ui-h3">Kết quả của {summary.participant}</Heading>
+      <ul>
+        {plainSummary(summary).map((line, i) => (
+          <li key={line} style={{ animationDelay: `${0.25 + i * 0.09}s` }}>
+            {line.startsWith("Chưa") ? <Minus size={18} aria-hidden="true" /> : <Check size={18} strokeWidth={2.8} aria-hidden="true" />}
+            {line}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** End-of-period hand-in: the anonymous summary as a QR code for the teacher's device. */
 export default function SummaryQR({ data }: { data: ResearchData }) {
-  const [shown, setShown] = useState(false);
+  const [, update] = useResearch();
   const summary = useMemo(() => summarize(data), [data]);
-  // The code holds a link to the teacher page, so any camera app opens the results.
-  const text = summary
-    ? summaryLink(encodeSummary(summary), window.location.origin + window.location.pathname)
-    : "";
+  if (!summary)
+    return (
+      <div className="ui-note" role="group" aria-label="Phiếu đồng ý của cha mẹ">
+        <p>
+          Mã QR mở khi em đã xác nhận Phiếu đồng ý của cha mẹ (Phiếu IVd): cha mẹ hoặc người giám hộ đã ký và em đã nộp phiếu
+          cho thầy cô.
+        </p>
+        <button type="button" className="ui-btn" data-size="sm" onClick={() => update((old) => confirmGuardianForm(old))}>
+          Cha mẹ em đã ký Phiếu IVd
+        </button>
+      </div>
+    );
 
+  // The code holds a link to the teacher page, so any camera app opens the results.
+  const text = summaryLink(encodeSummary(summary), window.location.origin + window.location.pathname);
+  const fits = text.length <= MAX_SUMMARY_CHARS;
+  const missing = trailPhases(data)
+    .flatMap((p) => p.steps)
+    .filter((s) => s.state === "todo" && ["pre", "index", "post", "index-again"].includes(s.id));
   return (
-    <div className="research-qr" id={SUMMARY_QR_ID} role="group" aria-labelledby="research-qr-title">
-      <h3 id="research-qr-title">
-        <QrIcon size={17} aria-hidden="true" /> Nộp bằng mã QR
-      </h3>
-      {!summary ? (
-        <p className="muted">
-          Nộp bằng mã QR mở khi em đã xác nhận Phiếu đồng ý của cha mẹ (Phiếu IVd) ở đầu trang.
-        </p>
-      ) : text.length > MAX_SUMMARY_CHARS ? (
-        <p className="muted">
-          Hồ sơ của em có quá nhiều số liệu để vừa một mã QR dễ quét. Hãy nộp tệp CSV ở trên.
-        </p>
-      ) : !shown ? (
-        <>
-          <p className="muted">
-            Cuối đợt, em có thể cho thầy cô quét mã QR thay vì gửi tệp. Thầy cô quét bằng camera điện thoại hoặc Zalo là thấy kết quả của em bằng lời, và kết quả được cộng vào số liệu cả lớp trên máy thầy cô. Mã chỉ chứa mã tham gia và các con số tổng hợp, không có tên hay ghi chú.
+    <>
+      {missing.length > 0 && (
+        <div className="ui-note qr-missing">
+          <p>Nếu nộp cho cuối đợt, em còn việc chưa làm:</p>
+          {missing.map((s) => (
+            <Link key={s.id} className="ui-link" to={s.to} state={s.round ? { round: s.round } : undefined}>
+              {s.title}
+            </Link>
+          ))}
+        </div>
+      )}
+      <section className="qr-stage" data-ground="deep" aria-labelledby="qr-stage">
+        <div className="qr-copy">
+          <h2 id="qr-stage" className="ui-h2">
+            {fits ? "Đưa mã này cho thầy cô quét" : "Hồ sơ của em dài hơn một mã QR"}
+          </h2>
+          <p className="ui-lead">
+            {fits
+              ? "Em bật sáng màn hình và giữ máy yên. Thầy cô quét bằng camera điện thoại hoặc Zalo, lần đầu cần có mạng."
+              : "Mã sẽ quá dày để camera đọc được. Em gửi tệp ở dưới cho thầy cô nhé."}
           </p>
-          <button type="button" className="button secondary" onClick={() => setShown(true)}>
-            <QrIcon size={15} aria-hidden="true" /> Hiện mã QR cho thầy cô
-          </button>
-        </>
-      ) : (
-        <>
-          <div className="research-qr-code">
+        </div>
+        {fits && (
+          <div className="qr-code-card">
             <QrCode text={text} label={`Mã QR tóm tắt ẩn danh của ${summary.participant}`} />
           </div>
-          <p className="muted research-qr-tip">
-            Tăng độ sáng màn hình và giữ máy yên. Thầy cô quét bằng camera điện thoại hoặc Zalo; trang{" "}
-            <Link to={CLASS_SCAN_PATH}>Gộp mã QR của lớp</Link> sẽ mở ra (lần mở đầu tiên cần mạng).
+        )}
+        <div className="qr-phone">
+          <p>
+            Thầy cô sẽ thấy
+            <ArrowRight size={18} aria-hidden="true" />
           </p>
-          <details className="research-qr-contents">
-            <summary>Mã này chứa gì?</summary>
-            <dl>
-              {describeSummary(summary).map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="muted">
-              Không có: tên, ghi chú, nội dung sách, ngày giờ của từng phiên hay từng lần ghi.
-            </p>
-          </details>
-          <button type="button" className="button secondary" onClick={() => setShown(false)}>
-            Ẩn mã QR
-          </button>
-        </>
-      )}
-    </div>
+          <ResultSheet summary={summary} />
+        </div>
+      </section>
+      <div className="ui-folds">
+        <Fold title="Mã này chứa gì?" note="Mã tham gia và các con số tổng hợp, không có tên">
+          <dl className="qr-contents">
+            {describeSummary(summary).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="ui-p">Không có: tên, ghi chú, nội dung sách, ngày giờ của từng phiên hay từng lần ghi.</p>
+        </Fold>
+        <Fold title="Nộp bằng tệp" note="Khi thầy cô cần bảng số liệu, hoặc không quét được mã">
+          <Files data={data} />
+        </Fold>
+      </div>
+      <p className="ui-small">
+        Thầy cô đang giữ máy này? Mở trang <Link to={CLASS_SCAN_PATH}>Gộp mã QR của lớp</Link> trên máy của thầy cô.
+      </p>
+    </>
   );
 }

@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import DetoxPage from "./DetoxPage";
 import FamilyPage from "../family/FamilyPage";
-import Survey from "../research/Survey";
+import ResearchPage from "../research/ResearchPage";
 import {
   emptyResearch,
   grantConsent,
@@ -14,7 +14,6 @@ import {
 
 const HOUR = 3_600_000;
 const join = () => writeResearch(grantConsent(emptyResearch(), Date.now(), { guardianForm: true }));
-const inRouter = (node: React.ReactNode) => render(<MemoryRouter>{node}</MemoryRouter>);
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -33,7 +32,7 @@ describe("Popcorn Brain Detox page", () => {
   it("asks the student to join before anything is saved, on both activities", () => {
     open();
     expect(screen.getByRole("heading", { level: 1, name: "Popcorn Brain Detox" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Tham gia nghiên cứu" }).getAttribute("href")).toBe("/nghien-cuu");
+    expect(screen.getByRole("link", { name: "Tham gia nghiên cứu" }).getAttribute("href")).toBe("/nghien-cuu#tham-gia");
     expect(screen.queryByRole("button", { name: /Đăng ký 24 giờ/ })).toBeNull();
     fireEvent.click(screen.getByRole("link", { name: "Đọc sâu" }));
     expect(screen.getByRole("heading", { level: 2, name: "Nhật ký đọc sâu" })).toBeTruthy();
@@ -208,17 +207,30 @@ describe("Ba nhà đồng hành page", () => {
 });
 
 describe("survey form", () => {
-  it("saves both rounds and compares them", () => {
+  it("asks one question at a time, saves both rounds and compares them", async () => {
     join();
-    inRouter(<Survey />);
-    const choose = (pattern: RegExp) => fireEvent.click(screen.getByRole("radio", { name: pattern }));
-    fireEvent.click(screen.getByRole("button", { name: "Lưu phiếu khảo sát" }));
-    expect(screen.getByRole("alert").textContent).toMatch(/4 câu/);
-    choose(/Đã nghe nhưng chưa hiểu rõ/);
-    choose(/Từ 2 đến dưới 3 giờ/);
-    choose(/^C\. Bình thường/);
-    choose(/Chưa thực hiện biện pháp nào/);
-    const score = screen.getByRole("textbox", { name: /Điểm bài kiểm tra/ });
+    render(
+      <MemoryRouter initialEntries={["/nghien-cuu#khao-sat"]}>
+        <ResearchPage />
+      </MemoryRouter>,
+    );
+    /** Pick an answer, then wait for the next question to slide in. */
+    const choose = async (answer: string, next: RegExp) => {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(`${answer}$`) }));
+      expect(await screen.findByRole("heading", { name: next })).toBeTruthy();
+    };
+    expect(screen.getByRole("heading", { name: /Mức độ nhận biết/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Lưu phiếu khảo sát" })).toBeNull();
+    await choose("Đã nghe nhưng chưa hiểu rõ", /Thời gian em sử dụng thiết bị số/);
+    // Nothing is stored until the sheet is saved, and an answer can be changed.
+    expect(readResearch().surveys).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Câu trước" }));
+    expect(screen.getByRole("button", { name: /Đã nghe nhưng chưa hiểu rõ/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Câu tiếp" }));
+    await choose("Từ 2 đến dưới 3 giờ", /khả năng tập trung/);
+    await choose("Bình thường", /chủ động thực hiện các biện pháp/);
+    await choose("Chưa thực hiện biện pháp nào", /bài kiểm tra/);
+    const score = screen.getByRole("textbox", { name: /Điểm/ });
     fireEvent.change(score, { target: { value: "abc" } });
     fireEvent.click(screen.getByRole("button", { name: "Lưu phiếu khảo sát" }));
     expect(screen.getByRole("alert").textContent).toMatch(/cần là một số/);
@@ -230,15 +242,18 @@ describe("survey form", () => {
       answers: { awareness: "B", entertainment: "C", focus: "C", measures: "D" },
       quizScore: 4.5,
     });
-    fireEvent.click(screen.getByRole("tab", { name: /Lần 2/ }));
-    choose(/Đã tìm hiểu và hiểu khá rõ/);
-    choose(/Dưới 1 giờ/);
-    choose(/^B\. Tốt/);
-    choose(/Đã thực hiện thường xuyên/);
-    choose(/Chatbot giúp em chia nhỏ nhiệm vụ/);
+    expect(screen.getByRole("heading", { name: "Đã lưu khảo sát lần 1" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Lần 2" }));
+    await choose("Đã tìm hiểu và hiểu khá rõ", /Thời gian em sử dụng thiết bị số/);
+    await choose("Dưới 1 giờ", /khả năng tập trung/);
+    await choose("Tốt", /chủ động thực hiện các biện pháp/);
+    await choose("Đã thực hiện thường xuyên", /Chatbot AI/);
+    await choose("Có, Chatbot giúp em chia nhỏ nhiệm vụ", /bài kiểm tra/);
     fireEvent.click(screen.getByRole("button", { name: "Lưu phiếu khảo sát" }));
     expect(readResearch().surveys[1]).toMatchObject({ round: "post", chatbotHelpful: "yes", quizScore: null });
-    const table = screen.getByRole("table", { name: "So sánh hai lần khảo sát" });
-    expect(within(table).getByText("A. Dưới 1 giờ")).toBeTruthy();
+    // Both answers stand side by side.
+    const time = screen.getByText(/Thời gian em sử dụng thiết bị số/).closest("div")!;
+    expect(time.textContent).toMatch(/Lần 1Từ 2 đến dưới 3 giờ.*Lần 2Dưới 1 giờ/);
   });
 });

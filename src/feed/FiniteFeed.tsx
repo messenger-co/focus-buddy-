@@ -42,7 +42,7 @@ function CardBody({ card }: { card: FeedCard }) {
             <h3>7 ngày qua của em</h3>
             <p>Số phiên và số phút của em sẽ hiện ở đây khi em tham gia nghiên cứu. Mọi số liệu chỉ lưu trên máy này.</p>
             <p className="ff-source">Từ hồ sơ nghiên cứu trên máy này</p>
-            <Link className="ui-link ff-link" to="/nghien-cuu">
+            <Link className="ui-link ff-link" to="/nghien-cuu#tham-gia">
               Tìm hiểu và tham gia
             </Link>
           </>

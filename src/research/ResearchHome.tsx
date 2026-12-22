@@ -194,7 +194,7 @@ export default function ResearchHome({
           </h2>
           {!joined && (
             <p className="ui-p">
-              Khi em <Link className="ui-link" to="/nghien-cuu">tham gia nghiên cứu</Link>, tiến độ của em hiện ngay trên từng ô. Việc này là tự nguyện.
+              Khi em <Link className="ui-link" to="/nghien-cuu#tham-gia">tham gia nghiên cứu</Link>, tiến độ của em hiện ngay trên từng ô. Việc này là tự nguyện.
             </p>
           )}
         </header>
