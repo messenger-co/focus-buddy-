@@ -62,6 +62,49 @@
   --warn: #7d5200;
   --bad: #b3261e;
 }
+
+/* What light does here: cards stand on the page, panels are lit from one corner,
+   and the page itself takes a little of its colour from where the student is. */
+@property --wash {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+.app {
+  --card: #ffffff;
+  --card-ring: rgb(13 27 62 / 0.09);
+  --card-shade: 0 20px 34px -28px rgb(13 27 62 / 0.55);
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --wash: rgb(37 84 216 / 0.13);
+  --wash-gold: rgb(255 191 60 / 0.22);
+  --spring: linear(
+    0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%,
+    1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001
+  );
+  transition: --wash 1s ease;
+}
+.app.app .workspace {
+  background: none;
+}
+.app.app {
+  background-image: radial-gradient(58% 560px at 8% -40px, var(--wash), transparent),
+    radial-gradient(46% 480px at 96% -20px, var(--wash-gold), transparent);
+  background-repeat: no-repeat;
+}
+.app:has(.ui-page[data-tone="detox"]) {
+  --wash: rgb(16 168 124 / 0.2);
+}
+.app:has(.ui-page[data-tone="family"]) {
+  --wash: rgb(240 92 60 / 0.18);
+}
+.app:has(.ui-page[data-tone="golden"]) {
+  --wash: rgb(255 176 32 / 0.2);
+}
+@media (min-width: 1200px) {
+  .app {
+    --fs: 1.06;
+  }
+}
 .app[data-palette="dark"] {
   --night-panel: #102444;
   --detox: #0c8563;
@@ -70,7 +113,7 @@
   --trace: #3a68e8;
   --trace-wash: #18295a;
   --trace-text: #b3c6ff;
-  --golden-wash: #33290f;
+  --golden-wash: #2a3452;
   --golden-text: #ffd27a;
   --family: #c94a31;
   --family-wash: #43221f;
@@ -78,6 +121,10 @@
   --ok: #7fe0bf;
   --warn: #ffd27a;
   --bad: #ffb4ab;
+  --card: #10203f;
+  --card-ring: rgb(178 198 238 / 0.13);
+  --card-shade: 0 0 transparent;
+  --wash-gold: rgb(255 191 60 / 0.1);
 }
 html[data-font-scale="compact"] .app {
   --fs: 0.94;
@@ -127,15 +174,25 @@ html[data-font-scale="large"] .app {
   --deep-ink-2: #bfe3d6;
   --deep-ink-3: #aed8ca;
   --glow: #4fe0b0;
+  --lit-2: radial-gradient(62% 92% at 10% -10%, rgb(124 240 184 / 0.26), transparent 62%),
+    radial-gradient(60% 82% at 104% 112%, rgb(255 214 110 / 0.24), transparent 64%);
+  --lit: radial-gradient(70% 110% at 92% -12%, rgb(44 190 145 / 0.42), transparent 64%),
+  radial-gradient(62% 80% at -4% 112%, rgb(255 191 60 / 0.17), transparent 66%),
+  linear-gradient(158deg, #0a5645, #042a22 78%);
 }
 .app [data-tone="family"] {
-  --deep: #53180f;
-  --deep-2: #6c2316;
-  --deep-3: #893322;
+  --deep: #6b1d12;
+  --deep-2: #872a1b;
+  --deep-3: #a53c28;
   --deep-ink: #fff3ef;
-  --deep-ink-2: #f6cfc4;
-  --deep-ink-3: #e8baac;
+  --deep-ink-2: #fbdcd3;
+  --deep-ink-3: #f3cabd;
   --glow: #ff9b80;
+  --lit-2: radial-gradient(62% 92% at 14% -8%, rgb(255 170 96 / 0.26), transparent 62%),
+    radial-gradient(60% 82% at 100% 112%, rgb(255 104 84 / 0.36), transparent 64%);
+  --lit: radial-gradient(76% 104% at 86% -10%, rgb(255 154 84 / 0.4), transparent 64%),
+  radial-gradient(70% 78% at 6% 112%, rgb(255 191 60 / 0.3), transparent 66%),
+  linear-gradient(158deg, #a03822, #5a180f 80%);
 }
 .app [data-tone="trace"] {
   --deep: #0f1f5c;
@@ -145,6 +202,11 @@ html[data-font-scale="large"] .app {
   --deep-ink-2: #c6d2ff;
   --deep-ink-3: #b2c1f5;
   --glow: #8fabff;
+  --lit-2: radial-gradient(62% 92% at 12% -10%, rgb(110 200 255 / 0.32), transparent 62%),
+    radial-gradient(60% 82% at 104% 110%, rgb(255 191 60 / 0.2), transparent 64%);
+  --lit: radial-gradient(72% 110% at 92% -12%, rgb(92 132 255 / 0.5), transparent 64%),
+  radial-gradient(62% 80% at -4% 112%, rgb(96 206 255 / 0.18), transparent 66%),
+  linear-gradient(158deg, #1b3696, #0a1546 78%);
 }
 
 /* The night field: the same components, read on the dark desk. */
@@ -158,16 +220,28 @@ html[data-font-scale="large"] .app {
   --hair: rgb(178 198 238 / 0.2);
   --press: #ffffff;
   --press-text: #ffffff;
-  background: var(--night);
+  --lit-2: radial-gradient(62% 92% at 12% -10%, rgb(112 152 255 / 0.32), transparent 62%),
+    radial-gradient(60% 82% at 104% 110%, rgb(255 191 60 / 0.24), transparent 64%);
+  --lit: radial-gradient(72% 110% at 92% -12%, rgb(74 116 226 / 0.4), transparent 64%),
+    radial-gradient(58% 76% at -4% 114%, rgb(255 191 60 / 0.2), transparent 66%),
+    linear-gradient(162deg, #0e2145, #071122 76%);
+  --card: rgb(255 255 255 / 0.07);
+  --card-ring: rgb(255 255 255 / 0.1);
+  --card-shade: 0 0 transparent;
+  background: var(--lit), var(--night);
   color: var(--ink);
 }
 .app [data-ground="night"][data-panel] {
   --ground: var(--night-panel);
-  background: var(--night-panel);
+  background: var(--lit), var(--night-panel);
+  box-shadow: var(--edge), 0 46px 70px -52px rgb(8 20 37 / 0.75);
 }
 .app[data-palette="dark"] [data-ground="night"][data-panel] {
   --field: #193358;
   --field-2: #28497c;
+  --lit: radial-gradient(72% 110% at 92% -12%, rgb(92 134 244 / 0.42), transparent 64%),
+  radial-gradient(58% 76% at -4% 114%, rgb(255 191 60 / 0.2), transparent 66%),
+  linear-gradient(162deg, #16305f, #0c1c3a 80%);
 }
 /* Lamp gold at full strength, for the one page that is all about the 20 minutes. */
 .app [data-ground="gold"] {
@@ -180,20 +254,35 @@ html[data-font-scale="large"] .app {
   --hair: rgb(13 27 62 / 0.2);
   --press: var(--ink-fixed);
   --press-text: var(--ink-fixed);
-  background: var(--gold);
+  --card: rgb(255 255 255 / 0.5);
+  --card-ring: rgb(120 72 0 / 0.14);
+  --card-shade: 0 0 transparent;
+  --lit-2: radial-gradient(62% 92% at 10% -12%, rgb(255 255 236 / 0.75), transparent 62%),
+    radial-gradient(60% 82% at 104% 112%, rgb(255 132 24 / 0.4), transparent 64%);
+  --lit: radial-gradient(70% 110% at 92% -14%, rgb(255 246 214 / 0.92), transparent 64%),
+    linear-gradient(158deg, #ffce5c, #ffb224 84%);
+  box-shadow: var(--edge), 0 46px 70px -52px rgb(190 120 0 / 0.8);
+  background: var(--lit), var(--gold);
   color: var(--ink);
 }
 .app[data-palette="dark"] [data-ground="gold"] {
   --ink: #fff4d8;
-  --ink-2: #f0dcae;
-  --ink-3: #e2cc99;
-  --ground: #3d2d07;
-  --field: #513d0f;
-  --field-2: #6a5118;
+  --ink-2: #e6dcc4;
+  --ink-3: #cfc4a8;
+  --ground: #1b2a4b;
+  --field: #2b3a5c;
+  --field-2: #3f4d70;
   --hair: rgb(255 226 158 / 0.24);
   --press: #ffffff;
   --press-text: #ffffff;
-  background: var(--ground);
+  --card: rgb(255 255 255 / 0.07);
+  --card-ring: rgb(255 226 158 / 0.16);
+  --lit-2: radial-gradient(62% 92% at 12% -10%, rgb(112 152 255 / 0.3), transparent 62%),
+    radial-gradient(60% 82% at 104% 110%, rgb(255 191 60 / 0.3), transparent 64%);
+  --lit: radial-gradient(74% 120% at 88% -6%, rgb(255 191 60 / 0.42), transparent 66%),
+    linear-gradient(162deg, #1c3059, #0f1f3e 80%);
+  box-shadow: var(--edge);
+  background: var(--lit), var(--ground);
 }
 .app [data-ground="deep"] {
   --ink: var(--deep-ink);
@@ -206,7 +295,11 @@ html[data-font-scale="large"] .app {
   --press: #ffffff;
   --press-text: #ffffff;
   --bad: #ffc4bb;
-  background: var(--deep);
+  --card: rgb(255 255 255 / 0.08);
+  --card-ring: rgb(255 255 255 / 0.12);
+  --card-shade: 0 0 transparent;
+  box-shadow: var(--edge), 0 46px 70px -52px var(--deep);
+  background: var(--lit, none), var(--deep);
   color: var(--ink);
 }
 
@@ -224,6 +317,8 @@ html[data-font-scale="large"] .app {
   background: var(--ground);
   color: var(--ink);
   color-scheme: light;
+  --card: #ffffff;
+  --card-ring: rgb(13 27 62 / 0.1);
 }
 /* Paper stays light, so the washes and tone texts on it do too. */
 .app [data-tone="detox"] [data-ground="paper"] {
@@ -292,7 +387,7 @@ html[data-font-scale="large"] .app {
 .app .ui-sec {
   padding-block: clamp(56px, 8.4vw, 112px);
 }
-.app .ui-sec + .ui-sec:not([data-ground], [data-field]) {
+.app .ui-sec:not([data-ground], [data-field]) + .ui-sec:not([data-ground], [data-field]) {
   padding-top: 0;
 }
 .app .ui-sec[data-field] {
@@ -314,7 +409,7 @@ html[data-font-scale="large"] .app {
   gap: 14px 28px;
 }
 .app .ui-top .ui-h1 {
-  font-size: calc(clamp(27px, 20px + 1.9vw, 42px) * var(--fs));
+  font-size: calc(clamp(27px, 14px + 3.4vw, 54px) * var(--fs));
 }
 @media (max-width: 899px) {
   .app .ui-top .ui-seg {
@@ -339,15 +434,15 @@ html[data-font-scale="large"] .app {
 }
 .app .ui-h1 {
   font-size: calc(clamp(32px, 21px + 3vw, 56px) * var(--fs));
-  font-weight: 640;
+  font-weight: 680;
   line-height: 1.1;
-  letter-spacing: -0.034em;
+  letter-spacing: -0.04em;
 }
 .app .ui-h2 {
-  font-size: calc(clamp(26px, 19px + 1.9vw, 40px) * var(--fs));
-  font-weight: 620;
+  font-size: calc(clamp(26px, 17px + 2.3vw, 46px) * var(--fs));
+  font-weight: 660;
   line-height: 1.16;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.034em;
 }
 .app .ui-h3 {
   font-size: calc(clamp(19px, 17px + 0.5vw, 23px) * var(--fs));
@@ -416,11 +511,7 @@ html[data-font-scale="large"] .app {
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    color 0.2s var(--ease),
-    scale 0.22s var(--ease);
+  transition: background-color 0.2s var(--ease), background-position 0.75s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.3s var(--ease), translate 0.45s var(--spring), scale 0.45s var(--spring);
 }
 .app[data-palette="dark"] .ui-btn:not([data-kind]) {
   color: #fff;
@@ -432,7 +523,8 @@ html[data-font-scale="large"] .app {
   background: color-mix(in srgb, var(--press) 88%, var(--ground));
 }
 .app .ui-btn:active:not(:disabled) {
-  scale: 0.97;
+  translate: 0 0;
+  scale: 0.96;
 }
 .app .ui-btn[data-size="lg"] {
   min-height: 58px;
@@ -445,11 +537,15 @@ html[data-font-scale="large"] .app {
   font-size: calc(15px * var(--fs));
 }
 .app .ui-btn[data-kind="gold"] {
-  background: var(--gold);
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.75) 50%, transparent 62%) 130% 0 / 260% 100% no-repeat,
+  linear-gradient(180deg, #ffd272, #ffb42a);
   color: var(--ink-fixed);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 16px 28px -16px rgb(214 136 0 / 0.95);
 }
 .app .ui-btn[data-kind="gold"]:hover:not(:disabled) {
-  background: var(--gold-hot);
+  background-position: -40% 0, 0 0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 22px 36px -16px rgb(214 136 0 / 1);
+  translate: 0 -2px;
 }
 .app .ui-btn[data-kind="line"] {
   background: transparent;
@@ -481,6 +577,7 @@ html[data-font-scale="large"] .app {
 /* Outranks every kind: a button that cannot be pressed yet must not look as if it could. */
 .app .ui-btn:disabled:disabled {
   background: var(--field-2);
+  box-shadow: none;
   color: var(--ink-3);
   opacity: 1;
   cursor: not-allowed;
@@ -623,7 +720,7 @@ html[data-font-scale="large"] .app {
   padding: 8px 16px;
   border: 1.5px solid var(--hair);
   border-radius: 999px;
-  background: none;
+  background: var(--card);
   color: var(--ink-2);
   font-family: var(--f);
   font-size: calc(15px * var(--fs));
@@ -631,10 +728,7 @@ html[data-font-scale="large"] .app {
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    color 0.2s var(--ease);
+  transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), scale 0.45s var(--spring);
 }
 .app .ui-pills button:hover {
   border-color: color-mix(in srgb, var(--ink) 45%, transparent);
@@ -819,17 +913,22 @@ html[data-font-scale="large"] .app {
 
 /* Detail that waits until it is asked for. */
 .app .ui-folds {
-  border-bottom: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 }
 .app .ui-fold {
-  border-top: 1px solid var(--hair);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  transition: box-shadow 0.3s var(--ease), translate 0.5s var(--spring);
 }
 .app .ui-fold > summary {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 68px;
-  padding: 14px 0;
+  min-height: 72px;
+  padding: 14px 16px 14px 20px;
   list-style: none;
   color: var(--ink);
   font-family: var(--f);
@@ -838,6 +937,7 @@ html[data-font-scale="large"] .app {
   line-height: 1.35;
   letter-spacing: -0.008em;
   cursor: pointer;
+  border-radius: inherit;
 }
 .app .ui-fold > summary::-webkit-details-marker {
   display: none;
@@ -858,23 +958,24 @@ html[data-font-scale="large"] .app {
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: var(--field-2);
   color: var(--ink);
-  transition:
-    rotate 0.36s var(--ease),
-    background-color 0.2s var(--ease);
+  transition: rotate 0.6s var(--spring), background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
 .app .ui-fold > summary:hover > .ui-fold-mark {
-  background: color-mix(in srgb, var(--field-2) 76%, var(--ink) 12%);
+  background: var(--mark-on, var(--tone, var(--press)));
+  color: var(--mark-ink, var(--on-tone, #fff));
 }
 .app .ui-fold[open] > summary > .ui-fold-mark {
   rotate: 45deg;
+  background: var(--mark-on, var(--tone, var(--press)));
+  color: var(--mark-ink, var(--on-tone, #fff));
 }
 .app .ui-fold > .ui-fold-body {
-  padding: 4px 0 28px;
+  padding: 4px 20px 26px;
 }
 .app .ui-fold::details-content {
   block-size: 0;
@@ -1027,15 +1128,17 @@ html[data-font-scale="large"] .app {
 .app .ui-pick {
   --mark: var(--tone, var(--gold));
   --on-mark: var(--on-tone, var(--ink-fixed));
-  border-radius: 20px;
-  background: var(--field);
-  transition: background-color 0.3s var(--ease);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease), translate 0.5s var(--spring);
 }
 .app .ui-pick:hover {
-  background: color-mix(in srgb, var(--field) 82%, var(--ink) 7%);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--mark) 60%, transparent), var(--card-shade);
 }
 .app .ui-pick[data-on] {
   background: var(--tone-wash, var(--golden-wash));
+  box-shadow: 0 0 0 2px var(--mark);
 }
 .app :is([data-ground="night"], [data-ground="deep"]) .ui-pick {
   --mark: var(--gold);
@@ -1347,8 +1450,9 @@ html[data-font-scale="large"] .app {
 .app .ui-poster button > span:first-child {
   display: block;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--field);
+  box-shadow: 0 34px 50px -36px rgb(13 27 62 / 0.65);
 }
 .app .ui-poster img {
   display: block;
@@ -1393,21 +1497,29 @@ html[data-font-scale="large"] .app {
 
 /* Rows that lead somewhere. */
 .app .ui-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--hair);
 }
 .app .ui-rows > li {
-  border-bottom: 1px solid var(--hair);
+  padding-inline: 18px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  transition: box-shadow 0.3s var(--ease), translate 0.5s var(--spring);
 }
 .app .ui-row {
   display: flex;
   align-items: center;
   gap: 16px;
-  width: 100%;
-  min-height: 76px;
-  padding: 14px 0;
+  width: calc(100% + 36px);
+  min-height: 80px;
+  margin-inline: -18px;
+  padding: 14px 18px;
+  border-radius: inherit;
   border: 0;
   background: none;
   color: var(--ink);
@@ -1420,11 +1532,12 @@ html[data-font-scale="large"] .app {
   flex: none;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 17px;
   background: var(--tone-wash, var(--field-2));
   color: var(--tone-text, var(--ink));
+  transition: rotate 0.6s var(--spring), scale 0.6s var(--spring);
 }
 .app .ui-row-text {
   flex: 1;
@@ -1589,5 +1702,101 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app [data-draw] .art :is(
   .app .ui-seg-item {
     padding: 8px 13px;
     font-size: calc(14.5px * var(--fs));
+  }
+}
+.app .ui-poster.fx-tilt button {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.app .ui-poster button {
+  transition: transform 0.35s var(--ease);
+}
+
+/* ---------- Under the pointer ---------- */
+@media (hover: hover) {
+  .app .ui-fold:not([open]):hover,
+  .app .ui-rows > li:has(> .ui-row:hover) {
+    translate: 0 -3px;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tone, var(--trace)) 50%, transparent), 0 26px 38px -28px rgb(13 27 62 / 0.6);
+  }
+  .app .ui-row:hover .ui-row-icon {
+    rotate: -6deg;
+    scale: 1.08;
+  }
+}
+.app :is([data-ground="night"], [data-ground="deep"]) .ui-fold {
+  --mark-on: var(--gold);
+  --mark-ink: var(--ink-fixed);
+}
+@media (max-width: 560px) {
+  .app .ui-fold > summary {
+    padding-inline: 16px 12px;
+  }
+  .app .ui-fold > .ui-fold-body {
+    padding-inline: 16px;
+  }
+}
+
+/* The light in a panel is alive: a second lamp comes up on the other side and
+   goes down again. Only opacity changes, so it costs the page nothing. */
+:where(.app .ui-page :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="gold"])) {
+  position: relative;
+  isolation: isolate;
+}
+.app .ui-page :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="gold"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--lit-2);
+  opacity: 0.35;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"])
+    .app
+    .ui-page
+    :is([data-ground="night"][data-panel], [data-ground="deep"], [data-ground="gold"])::before {
+    animation: ui-lamp 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes ui-lamp {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* A block of plain colour catches the light in its top corner. */
+.app {
+  --sheen: radial-gradient(92% 76% at 88% -8%, rgb(255 255 255 / 0.34), transparent 62%),
+    linear-gradient(180deg, transparent 42%, rgb(0 0 0 / 0.15));
+}
+
+/* A soft light follows the pointer over a card (the position comes from pointerFx.ts). */
+@media (hover: hover) {
+  :where(.app :is(.ui-fold, .ui-rows > li, .ui-pick, .hm-tile, .sp-panel)) {
+    position: relative;
+  }
+  .app :is(.ui-fold, .ui-rows > li, .ui-pick, .hm-tile, .sp-panel)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--spot, var(--tone, var(--trace))) 15%, transparent),
+      transparent 64%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s var(--ease);
+  }
+  .app :is(.hm-tile, .sp-panel, [data-ground="night"] .ui-fold, [data-ground="deep"] .ui-fold) {
+    --spot: #ffffff;
+  }
+  .app :is(.ui-fold, .ui-rows > li, .ui-pick, .hm-tile, .sp-panel).fx-spot::after {
+    opacity: 1;
   }
 }

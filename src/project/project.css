@@ -1009,7 +1009,8 @@
   min-height: 360px;
   overflow: hidden;
   border-radius: var(--r-field);
-  background: var(--panel);
+  background: var(--ground);
+  box-shadow: 0 0 0 1px var(--card-ring);
   color: var(--text);
 }
 .app .pd-passage,
@@ -1496,4 +1497,30 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app {
   :is(.sp, .sp-panel, .sp-body, .sp-plus, .c100-class use, .c100-track i, .pj-rail-marker span) {
     transition: none !important;
   }
+}
+
+/* The share behind each number, as a bar that fills when it comes into view. */
+.app .pj-base dd > i {
+  display: block;
+  height: 12px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--gold), #ff9d2e) 0 / calc(var(--v) * 100%) 100% no-repeat,
+    var(--field-2);
+  transition: background-size 1.4s 0.25s var(--ease);
+}
+.motion-on .pj-base:not(.is-in) dd > i {
+  background-size:
+    0 100%,
+    auto;
+}
+@media (max-width: 720px) {
+  .app .pj-base dd > i {
+    margin-top: 8px;
+  }
+}
+.app .sp-panel {
+  background-image: var(--sheen);
+  box-shadow: var(--edge), 0 32px 46px -36px var(--tone);
 }

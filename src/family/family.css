@@ -137,7 +137,7 @@
   transition: fill 0.6s var(--ease), stroke 0.6s var(--ease);
 }
 .app .fh-tree {
-  fill: #5b2415;
+  fill: #8b3a26;
 }
 .app .fh-pole {
   fill: none;
@@ -156,7 +156,7 @@
   stroke-linejoin: round;
 }
 .app .fh-win {
-  fill: #300e07;
+  fill: #4d190f;
   transition: fill 0.24s var(--ease);
 }
 .app .fh-who {
@@ -180,14 +180,14 @@
   transition-delay: 0.42s;
 }
 .app .fh-houses [data-lit] .fh-wall {
-  fill: #7d3422;
+  fill: #ffcda4;
 }
 .app .fh-houses [data-lit] .fh-front {
-  fill: #8d3f2a;
+  fill: #ffe3c6;
 }
 .app .fh-houses [data-lit] .fh-roof {
-  fill: #b25539;
-  stroke: #b25539;
+  fill: #7c2414;
+  stroke: #7c2414;
 }
 .app .fh-role {
   position: relative;

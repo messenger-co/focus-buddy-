@@ -70,7 +70,7 @@ export function SessionColumns({ sessions }: { sessions: SessionMark[] }) {
   const places = Math.max(FEW, shown.length);
   const say = (s: SessionMark) => `Phiên ${s.n}, ngày ${dm(s.date)}: ngồi ${num(s.minutes)} phút, ${lost(s.distractions)}`;
   return (
-    <figure className="ch">
+    <figure className="pgc">
       <ul className="ch-key">
         <li>
           <i className="ch-gold" />
@@ -140,7 +140,7 @@ export function Curve({
   const y = (p: CurvePoint) => (1 - (p.value - floor) / (top - floor || 1)) * 100;
   const line = points.map((p, i) => `${i ? "L" : "M"}${x(p).toFixed(2)},${y(p).toFixed(2)}`).join("");
   return (
-    <figure className="ch">
+    <figure className="pgc">
       <div className="cv" {...slide} role="group" aria-label={label} data-many={points.length > 8 || undefined}>
         <div className="cv-plot">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -187,7 +187,7 @@ export function StarRows({
   const kind = (n: number, from: number, to: number) =>
     n <= Math.min(from, to) ? "kept" : n <= to ? "up" : n <= from ? "down" : "none";
   return (
-    <figure className="ch">
+    <figure className="pgc">
       {(moved || fell) && (
         <ul className="ch-key">
           <li>
@@ -258,7 +258,7 @@ export function PurposeDays({ days }: { days: DayUsage[] }) {
     return `${weekday(d.day)} ${dm(d.day)}: ${d.total ? `${spellMinutes(d.total)}, gồm ${parts.join(", ")}` : "chưa ghi"}`;
   };
   return (
-    <figure className="ch">
+    <figure className="pgc">
       <div className="pm" {...slide} role="group" aria-label="Thời gian dùng máy từng ngày, theo mục đích">
         <span className="pm-lines" aria-hidden="true">
           {Array.from({ length: top / step }, (_, i) => (
@@ -287,7 +287,7 @@ export function PurposeDays({ days }: { days: DayUsage[] }) {
 export function MeasuredRows({ days }: { days: { day: string; logged: number; tool: number }[] }) {
   const top = Math.max(...days.flatMap((d) => [d.logged, d.tool]), 1);
   return (
-    <figure className="ch">
+    <figure className="pgc">
       <ul className="ch-key">
         <li>
           <i className="mr-logged" />

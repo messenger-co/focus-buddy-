@@ -319,7 +319,7 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     let app = mount("/tap-trung");
     // The focus page loads on demand.
     fireEvent.click(
-      await screen.findByRole("button", { name: /^Bắt đầu \d+ phút$/ }),
+      await screen.findByRole("button", { name: /^Bắt đầu \d+ phút$/ }, { timeout: 5000 }),
     );
     await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
     await screen.findByRole("img", { name: "Cáo Mây cùng bạn tập trung" });

@@ -380,13 +380,13 @@
 }
 
 /* ---------- What every picture shares ---------- */
-.app .ch {
+.app .pgc {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 0;
 }
-.app .ch button {
+.app .pgc button {
   font-family: var(--f);
   cursor: pointer;
 }

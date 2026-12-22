@@ -391,13 +391,13 @@ html.gf-zen-open {
 }
 
 /* What the app still helps with, week by week. */
-.app .sp {
+.app .gsp {
   display: grid;
   justify-items: start;
   gap: 10px;
   max-width: 720px;
 }
-.app .sp ul {
+.app .gsp ul {
   display: grid;
   gap: 12px;
   width: 100%;

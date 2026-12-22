@@ -227,6 +227,7 @@ export default function UrgeSOS() {
         <section
           ref={stage}
           className="us-stage"
+        data-still=""
           data-tone="detox"
           data-ground="deep"
           data-panel=""

@@ -53,6 +53,7 @@ import {
 } from "lucide-react";
 import { Fold } from "./ui/Fold";
 import "./ui/sheet.css";
+import { flipPalette, usePageTurn, usePops, useStage } from "./ui/stage";
 import {
   readFocusSettings,
   selectedPlan,
@@ -158,6 +159,17 @@ const UrgeSOS = lazy(() => import("./feed/UrgeSOS"));
 const LetterPage = lazy(() => import("./feed/LetterPage"));
 // Hidden developer voice lab: dev builds, or after localStorage "focus-buddy-dev" = "1".
 const VoiceLab = lazy(() => import("./buddy2/VoiceLab"));
+/** The pages in the menu, fetched while the browser rests so that a page turn has something to turn to. */
+const MENU_PAGES = [
+  () => import("./golden/GoldenHub"),
+  () => import("./project/ProjectPage"),
+  () => import("./campaign/DetoxPage"),
+  () => import("./research/ResearchPage"),
+  () => import("./challenges/Challenges"),
+  () => import("./family/FamilyPage"),
+  () => import("./research/ProgressReflection"),
+  () => import("./discussion/Discussion"),
+];
 function voiceLabEnabled(): boolean {
   if (import.meta.env.DEV) return true;
   try {
@@ -312,11 +324,11 @@ function App() {
     document.documentElement.dataset.fontStyle = appearance.fontStyle;
   }, [appearance.motion, appearance.fontScale, appearance.fontStyle, dark]);
   const navigate = useNavigate();
-  const location = useLocation();
+  const routeView = useRef<HTMLDivElement>(null);
+  const location = usePageTurn(useLocation(), routeView);
   const [menu, setMenu] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const lastPath = useRef(location.pathname);
-  const routeView = useRef<HTMLDivElement>(null);
   // Games and the 3D world run their own animation loops, so their pages skip the scroll reveal.
   const playRoute = /^\/(?:tro-choi\/[^/]+|the-gioi-3d|voice-lab)/.test(location.pathname);
   useAutoReveal(
@@ -324,6 +336,24 @@ function App() {
     location.pathname,
     !playRoute && appearance.motion !== "off" && appearance.motion !== "minimal",
   );
+  useStage(routeView, location.pathname);
+  useEffect(() => {
+    if (typeof window.requestIdleCallback !== "function") return;
+    let waiting = 0;
+    const fetchNext = (at: number) => {
+      if (at < MENU_PAGES.length)
+        waiting = window.requestIdleCallback(() => {
+          // A page that cannot be fetched now is fetched again when it is opened.
+          void MENU_PAGES[at]().then(() => fetchNext(at + 1), () => undefined);
+        });
+    };
+    const start = window.setTimeout(() => fetchNext(0), 2500);
+    return () => {
+      window.clearTimeout(start);
+      window.cancelIdleCallback(waiting);
+    };
+  }, []);
+  usePops();
   usePointerFx(!playRoute && appearance.motion !== "off" && appearance.motion !== "minimal");
   const [settings, setSettings] = useState(false);
   const [chat, setChat] = useState(false);
@@ -518,12 +548,14 @@ function App() {
   const page = pageTitle(location.pathname);
   const sections = useMemo(() => menuSections(beta), [beta]);
   const toggleTheme = () =>
-    void act(() =>
+    flipPalette(() => {
+      void act(() =>
       buddy.savePreferences({
         ...buddy.progress.profile,
         theme: dark ? lastLightTheme.current : lastDarkTheme.current,
       }),
     );
+    });
   // Share of the running countdown that has passed, for the ring on the phone's middle tab.
   const activeTotal = active && active.mode !== "stopwatch" ? plannedMs(active) : 0;
   const sessionDone = active ? (activeTotal ? 1 - Math.max(0, Math.min(1, remaining / activeTotal)) : 0.5) : null;
@@ -632,7 +664,7 @@ function App() {
             <BedtimeNudge now={now} hidden={Boolean(active)} />
             <Boundary key={location.pathname}>
               <div className="route-view" ref={routeView}>
-              <Routes>
+              <Routes location={location}>
                 <Route
                   path="/"
                   element={

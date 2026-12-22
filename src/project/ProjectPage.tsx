@@ -149,18 +149,21 @@ export default function ProjectPage() {
             <div>
               <dd>
                 <CountUp value={70.9} digits={1} suffix="%" />
+                <i style={{ "--v": 0.709 } as CSSProperties} />
               </dd>
               <dt>chưa hiểu rõ hiện tượng Popcorn Brain</dt>
             </div>
             <div>
               <dd>
                 <CountUp value={39.5} digits={1} suffix="%" />
+                <i style={{ "--v": 0.395 } as CSSProperties} />
               </dd>
               <dt>tự thấy khả năng tập trung tốt hoặc rất tốt</dt>
             </div>
             <div>
               <dd>
                 <CountUp value={13.5} digits={1} suffix="%" />
+                <i style={{ "--v": 0.135 } as CSSProperties} />
               </dd>
               <dt>giải trí trên thiết bị số từ 2 giờ mỗi ngày trở lên</dt>
             </div>

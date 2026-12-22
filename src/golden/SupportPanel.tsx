@@ -48,7 +48,7 @@ export default function SupportPanel({
             : `app còn giúp: ${onNames.join(", ")}.`
       }`}
     >
-      <div className="sp">
+      <div className="gsp">
         <p className="ui-p">
           Cứ hai tuần app bớt một việc giúp em. Đến tuần thứ {WEEKS}, em tự làm trọn 20 phút và app chỉ còn là sổ ghi.
           {started ? "" : " Tuần đầu tính từ ngày em làm phiên đầu tiên."} Em bật lại hoặc tắt sớm việc nào cũng được.

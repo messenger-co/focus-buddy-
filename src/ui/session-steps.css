@@ -303,6 +303,45 @@
     transform: scale(0.7);
   }
 }
+/* The step being shown is a card that has stepped out of the list. */
+.app .ss-stage {
+  background:
+    radial-gradient(80% 76% at 82% -6%, rgb(255 255 255 / 0.85), transparent 66%),
+    linear-gradient(160deg, var(--tone-wash), color-mix(in srgb, var(--gold) 34%, var(--tone-wash)));
+  box-shadow: 0 30px 44px -36px rgb(190 120 0 / 0.7);
+}
+.app[data-palette="dark"] .ss-stage {
+  background:
+    radial-gradient(80% 90% at 84% -8%, rgb(255 191 60 / 0.3), transparent 66%),
+    linear-gradient(160deg, #1c3059, #10203f);
+}
+.app .ss-tabs button {
+  padding-inline: 16px;
+  border-radius: 22px;
+  transition:
+    color 0.25s var(--ease),
+    background-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
+    translate 0.6s var(--spring);
+}
+.app .ss-tabs button[aria-selected="true"] {
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    0 26px 36px -28px rgb(13 27 62 / 0.6);
+}
+.app .ss-run {
+  inset: auto 18px 0;
+  height: 3px;
+  border-radius: 3px;
+  background: none;
+  overflow: hidden;
+}
+@media (min-width: 861px) {
+  .app .ss-tabs button[aria-selected="true"] {
+    translate: 8px 0;
+  }
+}
 @media (max-width: 860px) {
   .app .ss {
     grid-template-columns: 1fr;
@@ -324,11 +363,12 @@
     justify-content: flex-start;
     gap: 8px;
     min-height: 0;
-    padding: 6px 0 14px;
+    padding: 12px 2px 16px;
+    border-radius: 18px;
     text-align: center;
   }
   .app .ss-name {
-    font-size: calc(13px * var(--fs));
+    font-size: calc(13.5px * var(--fs));
     font-weight: 520;
     line-height: 1.25;
     letter-spacing: -0.005em;

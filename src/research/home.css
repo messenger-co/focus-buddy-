@@ -108,7 +108,9 @@
   padding: 22px;
   overflow: hidden;
   border-radius: var(--r-field);
-  background: var(--tone);
+  background: var(--sheen), var(--tone);
+  box-shadow: var(--edge), 0 30px 44px -34px var(--tone);
+  transition: translate 0.6s var(--spring), box-shadow 0.35s var(--ease);
   color: var(--on-tone);
   text-decoration: none;
   isolation: isolate;
@@ -215,4 +217,11 @@
 }
 html:is([data-motion="off"], [data-motion="minimal"]) .app .hm-dial p {
   animation: none;
+}
+
+@media (hover: hover) {
+  .app .hm-tile:hover {
+    translate: 0 -6px;
+    box-shadow: var(--edge), 0 40px 50px -34px var(--tone);
+  }
 }

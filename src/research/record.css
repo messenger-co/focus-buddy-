@@ -1077,37 +1077,37 @@
 }
 
 /* ---------- The saved sessions ---------- */
-.app .ss {
+.app .ses {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(30px, 4vw, 48px);
 }
-.app .ss-card,
-.app .ss-empty {
+.app .ses-card,
+.app .ses-empty {
   display: grid;
   gap: 28px clamp(28px, 5vw, 72px);
   padding: clamp(26px, 4.2vw, 54px);
   border-radius: 36px;
 }
-.app .ss-card {
+.app .ses-card {
   grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
   align-items: center;
   scroll-margin-top: 90px;
 }
-.app .ss-empty {
+.app .ses-empty {
   justify-items: start;
   gap: 16px;
 }
-.app .ss-ring {
+.app .ses-ring {
   --ring-w: 7;
   position: relative;
   width: min(100%, 300px);
   margin-inline: auto;
 }
-.app .ss-ring circle + circle {
+.app .ses-ring circle + circle {
   animation: ring-draw 1s var(--ease) backwards;
 }
-.app .ss-ring p {
+.app .ses-ring p {
   position: absolute;
   inset: 0;
   display: grid;
@@ -1116,7 +1116,7 @@
   color: var(--ink-2);
   text-align: center;
 }
-.app .ss-ring p strong {
+.app .ses-ring p strong {
   color: #fff;
   font-size: clamp(56px, 7vw, 78px);
   font-weight: 640;
@@ -1124,18 +1124,18 @@
   letter-spacing: -0.05em;
   font-variant-numeric: lining-nums;
 }
-.app .ss-facts {
+.app .ses-facts {
   display: grid;
   gap: 8px;
   animation: rx-in 0.45s var(--ease) backwards;
 }
-.app .ss-facts dl {
+.app .ses-facts dl {
   margin-top: 14px;
 }
-.app .ss-facts dl > div:first-child {
+.app .ses-facts dl > div:first-child {
   border-top: 1px solid var(--hair);
 }
-.app .ss-rings {
+.app .ses-rings {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 8px;
@@ -1143,10 +1143,10 @@
   padding: 0;
   list-style: none;
 }
-.app .ss-rings li {
+.app .ses-rings li {
   animation: rx-in 0.45s calc(var(--i) * 0.03s) var(--ease) backwards;
 }
-.app .ss-rings button {
+.app .ses-rings button {
   display: grid;
   gap: 8px;
   width: 100%;
@@ -1164,16 +1164,16 @@
     background-color 0.2s var(--ease),
     border-color 0.2s var(--ease);
 }
-.app .ss-rings button:hover {
+.app .ses-rings button:hover {
   background: var(--field);
 }
-.app .ss-rings button[aria-pressed="true"] {
+.app .ses-rings button[aria-pressed="true"] {
   border-color: var(--gold);
   background: var(--golden-wash);
   color: var(--golden-text);
   font-weight: 580;
 }
-.app .ss-more {
+.app .ses-more {
   border-block: 1px solid var(--hair);
 }
 
@@ -1353,7 +1353,7 @@
 
 /* ---------- Narrower screens ---------- */
 @media (max-width: 899px) {
-  .app .rx :is(.rx-hero, .rx-join, .rx-body, .ix-form, .jn-end, .ss-card, .dv-half, .qr-stage) {
+  .app .rx :is(.rx-hero, .rx-join, .rx-body, .ix-form, .jn-end, .ses-card, .dv-half, .qr-stage) {
     grid-template-columns: minmax(0, 1fr);
   }
   .app .rx-hero-art {
@@ -1383,7 +1383,7 @@
   }
 }
 @media (max-width: 599px) {
-  .app .rx :is(.rx-hero, .sv-ask, .jn-day, .ss-card, .ss-empty, .dv-code, .qr-stage) {
+  .app .rx :is(.rx-hero, .sv-ask, .jn-day, .ses-card, .ses-empty, .dv-code, .qr-stage) {
     margin-inline: calc(var(--gut) * -1 + 8px);
     border-radius: 30px;
   }

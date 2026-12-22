@@ -52,7 +52,7 @@ export default function SchoolWall() {
   };
 
   return (
-    <div className="wall">
+    <div className="wall" data-still="">
       <div className="ui-wrap wall-bar">
         <Segmented label="Lọc ảnh" value={filter} options={FILTERS} onChange={setFilter} />
         <div className="wall-nav">

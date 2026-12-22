@@ -8,20 +8,24 @@ Tokens live in `src/ui/ui.css`. Colour always means a place, never decoration.
 
 | Token | Use |
 | --- | --- |
-| `--ground` white, `--ink` navy | pages and text |
+| `--ground` pale blue `#eef2fc`, `--card` white, `--ink` navy | the page, the cards that stand on it, and text |
 | night `#081425` | a place where something is being focused on |
 | `--gold` `#ffbf3c` | the 20 minutes, and the one main action on a dark panel |
 | detox `#0a7a5b`, trace `#2554d8`, golden `#ffbf3c`, family `#c63d24` | the four solutions |
 
 `data-tone` picks a solution; `data-ground="deep" / "night" / "gold" / "paper"` paints a panel with it. Give a night panel with edges `data-panel` so that it stays visible in the dark theme. No purple.
 
+Panels are lit, never flat: `--lit` is the light that is always on and `--lit-2` a second lamp that comes and goes. The page takes a wash of the colour of the place (`--wash`). Check text on a panel against the pixels behind it, with both lamps on.
+
 ## Type and shape
 
-Lexend only, sized with `calc(Npx * var(--fs))`, nothing under 13.5px. Panels are 36px round (30px on phones), cards 20px, controls 14px, and a pill can always be pressed. Touch targets are at least 44px.
+Lexend only, sized with `calc(Npx * var(--fs))`, nothing under 13.5px. Panels are 36px round (30px on phones), cards 22px, controls 14px, and a pill can always be pressed. Touch targets are at least 44px.
 
 ## Parts
 
-Use the kit before writing new CSS: `ui-btn` (`data-kind`, `data-size`), `ui-pills`, `ui-folds` with `Fold`, `ui-rows`, `ui-field`, `ui-input`, `ui-tick`, `Segmented`, `Switch`, `Poster`, `StepThread`. Dialogs are sheets (`src/ui/sheet.css`): from the right on a computer, from below on a phone. Inputs need a `ui-*` class, or older global rules style them.
+Use the kit before writing new CSS: `ui-btn` (`data-kind`, `data-size`), `ui-pills`, `ui-folds` with `Fold`, `ui-rows`, `ui-field`, `ui-input`, `ui-tick`, `Segmented`, `Switch`, `Poster`, `StepThread`. Dialogs are sheets (`src/ui/sheet.css`): from the right on a computer, from below on a phone. Inputs need a `ui-*` class, or older global rules style them. Lists are white cards with a gap, not lines.
+
+Every page has its own class prefix. A page's style sheet stays loaded after the page is left, so two pages must never share a class name (`src/ui/styleNames.test.ts` checks it).
 
 ## Page pattern
 
@@ -29,7 +33,9 @@ Use the kit before writing new CSS: `ui-btn` (`data-kind`, `data-size`), `ui-pil
 
 ## Motion
 
-Motion shows what changed: kernels gather, a wave carries the student for 90 seconds, a letter folds into its envelope. Ease with `--ease`; entrances take about 0.5s and move at most 16px. Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`.
+Motion shows what changed: kernels gather, a wave carries the student for 90 seconds, a letter folds into its envelope. Ease with `--ease`, or `--spring` for something the student moves or that lands; entrances take about 1s at most. Pieces of a kit page arrive by kind (`src/ui/stage.ts`): headings rise from behind an edge, panels open, posters unroll, and list items land one after another. Between pages the big panel of the old page grows into the big panel of the new one, and the palette changes as a circle of light. Put `data-still` on a scene that runs its own motion. A golden thread under the header shows how far down the page the reader is.
+
+Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`.
 
 ## Words
 

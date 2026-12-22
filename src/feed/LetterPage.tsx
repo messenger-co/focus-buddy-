@@ -207,6 +207,7 @@ export default function LetterPage() {
         key={view}
         ref={stage}
         className="lt-stage"
+        data-still=""
         data-ground="night"
         data-panel=""
         data-view={sealed ? "sealed" : reading ? "read" : "write"}

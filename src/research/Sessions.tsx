@@ -26,7 +26,7 @@ export default function Sessions({ data }: { data: ResearchData }) {
   const session = list.find((g) => g.id === picked) ?? list[0];
   if (!session)
     return (
-      <section className="ss-empty" data-ground="night" data-panel="">
+      <section className="ses-empty" data-ground="night" data-panel="">
         <h2 className="ui-h2">Chưa có phiên nào</h2>
         <p className="ui-lead">Phiên đầu tiên chỉ cần một việc vừa sức trên giấy và 20 phút không điện thoại.</p>
         <Link className="ui-btn" data-kind="gold" data-size="lg" to="/tap-trung-vang/nhiem-vu">
@@ -43,16 +43,16 @@ export default function Sessions({ data }: { data: ResearchData }) {
     ["Em tự chấm mức tập trung", `${session.focusRating} trên 5`],
   ];
   return (
-    <div className="ss">
-      <article className="ss-card" data-ground="night" data-panel="" ref={card} aria-live="polite">
-        <div className="ss-ring" key={session.id}>
+    <div className="ses">
+      <article className="ses-card" data-ground="night" data-panel="" ref={card} aria-live="polite">
+        <div className="ses-ring" key={session.id}>
           <Ring minutes={session.focusedMinutes} planned={session.plannedMinutes} />
           <p>
             <strong>{decimal(session.focusedMinutes, Number.isInteger(session.focusedMinutes) ? 0 : 1)}</strong>
             phút theo đồng hồ
           </p>
         </div>
-        <div className="ss-facts" key={`f-${session.id}`}>
+        <div className="ses-facts" key={`f-${session.id}`}>
           <h2 className="ui-h2">{taskTitle(session.taskId)}</h2>
           <p className="ui-p">
             {`${weekday(session.date)}, ${dmy(session.date)}. ${session.endedEarly ? "Em dừng sớm phiên này." : isFullSession(session) ? "Trọn vẹn, không lần xao nhãng nào." : "Em ngồi đủ thời gian."}`}
@@ -71,7 +71,7 @@ export default function Sessions({ data }: { data: ResearchData }) {
         <h2 id="ss-all" className="ui-h3">
           {list.length} phiên đã lưu
         </h2>
-        <ul className="ss-rings">
+        <ul className="ses-rings">
           {list.slice(0, shown).map((g, i) => (
             <li key={g.id} style={{ "--i": Math.min(i, 24) } as CSSProperties}>
               <button
@@ -95,7 +95,7 @@ export default function Sessions({ data }: { data: ResearchData }) {
           </button>
         )}
       </section>
-      <Link className="ui-row ss-more" to="/hanh-trinh">
+      <Link className="ui-row ses-more" to="/hanh-trinh">
         <span className="ui-row-text">
           <strong>Em có tập trung tốt hơn không?</strong>
           <small>Trang Tiến trình so các phiên này theo từng tuần.</small>
