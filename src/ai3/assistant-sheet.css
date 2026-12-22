@@ -138,29 +138,50 @@
   padding: 14px 28px 22px;
   overflow: auto;
   overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 18px), transparent);
 }
 .app .as-start {
   display: grid;
   margin-block: auto;
 }
-.app .as-fox {
-  display: block;
-  width: 104px;
-  height: 104px;
-  margin: 0 0 14px -8px;
+/* The assistant's desk by lamplight: what it is for, in words and in one picture. */
+.app .as-desk {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 -12px 14px;
+  padding: 24px 24px 146px;
+  border-radius: 28px;
+  background: radial-gradient(86% 120% at 80% 48%, #44619f, #203a80 46%, #0e1d49);
+  color: var(--on-night);
 }
-.app .as-start h3 {
+.app .as-desk h3 {
   margin: 0;
-  color: var(--ink);
-  font-size: calc(28px * var(--fs));
+  color: var(--on-night);
+  font-size: calc(27px * var(--fs));
   font-weight: 640;
   line-height: 1.2;
   letter-spacing: -0.028em;
 }
-.app .as-start > p {
-  margin: 8px 0 16px;
-  color: var(--ink-2);
-  font-size: calc(16px * var(--fs));
+.app .as-desk > p {
+  max-width: 40ch;
+  margin: 7px 0 0;
+  color: #d3def5;
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .as-fox {
+  position: absolute;
+  right: calc(50% - 208px);
+  bottom: 27px;
+  width: 126px;
+  height: 126px;
+  filter: drop-shadow(-10px 8px 9px rgb(20 8 0 / 0.4));
+}
+.app .as-fox svg {
+  width: 100%;
+  height: 100%;
 }
 .app .as-ask {
   display: flex;
@@ -197,16 +218,20 @@
 .app .as-bank .as-ask:first-child {
   border-top: 0;
 }
-.app .as-ask > span {
+.app .as-ask > span:not(.ast) {
   flex: 1;
+  text-wrap: balance;
 }
-.app .as-ask svg {
+.app .as-ask > svg {
   flex: none;
   color: var(--tone-text);
+  transition: translate 0.35s var(--ease);
 }
 .app .as-ask:hover:not(:disabled) {
-  padding-inline: 12px;
   color: var(--tone-text);
+}
+.app .as-ask:hover:not(:disabled) > svg {
+  translate: 5px;
 }
 .app .as-ask:disabled {
   opacity: 0.5;
@@ -360,7 +385,7 @@
   transition: box-shadow 0.2s var(--ease);
 }
 .app .as-form:focus-within {
-  box-shadow: inset 0 0 0 2.5px var(--ring);
+  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--trace) 70%, var(--ground));
 }
 .app .as-form textarea {
   flex: 1;
@@ -378,6 +403,10 @@
   font-family: var(--f);
   font-size: max(16px, calc(16px * var(--fs)));
   line-height: 24px;
+}
+.app .sheet .as-form textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 .app .as-form textarea::placeholder {
   color: var(--ink-3);
@@ -422,13 +451,26 @@
     display: none;
   }
   .app .as-log {
-    padding-inline: 22px;
+    padding: 10px 22px 14px;
   }
   .app .as-foot {
     padding-inline: 22px;
   }
   .app .as-form {
     margin-inline: 12px;
+  }
+  .app .as-desk {
+    margin-bottom: 11px;
+    padding: 18px 20px 118px;
+  }
+  .app .as-desk h3 {
+    font-size: calc(25px * var(--fs));
+  }
+  .app .as-fox {
+    right: calc(50% - 176px);
+    bottom: 23px;
+    width: 108px;
+    height: 108px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -440,20 +482,164 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.sheet-veil, .she
   animation: none !important;
 }
 
-/* Before the first question, each starter is a card to press. */
+/* Before the first question, each starter is a card to press: a picture beside its words. */
 .app .as-start .as-ask {
-  margin-bottom: 10px;
-  padding: 9px 16px;
+  gap: 16px;
+  margin-bottom: 9px;
+  padding: 7px 16px 7px 7px;
   border-top: 0;
-  border-radius: 20px;
+  border-radius: 21px;
   background: var(--card);
   box-shadow:
     0 0 0 1px var(--card-ring),
     var(--card-shade);
 }
+.app .as-start .as-ask:last-child {
+  margin-bottom: 0;
+}
+.app .as-start .ast {
+  flex: none;
+  width: 92px;
+  aspect-ratio: 1.4;
+  border-radius: 15px;
+}
+.app .as-start .ast svg {
+  transition: scale 0.6s var(--spring);
+}
+.app .as-start .as-ask:hover .ast svg {
+  scale: 1.09;
+}
 .app .as-start .as-ask:hover:not(:disabled) {
-  padding-inline: 22px 10px;
   box-shadow:
     0 0 0 1.5px color-mix(in srgb, var(--trace) 55%, transparent),
     var(--card-shade);
+}
+.app .as-start .as-ask:active {
+  scale: 0.985;
+}
+/* A page the answer leads to. */
+.app .as-page {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 16px 6px 6px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    var(--card-shade);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  font-weight: 540;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--ease), color 0.2s var(--ease);
+}
+.app .as-page .pa {
+  flex: none;
+  width: 74px;
+  height: 54px;
+  border-radius: 13px;
+}
+.app .as-page > span:not(.pa) {
+  flex: 1;
+}
+/* The kinds of questions share one row. */
+.app .as-drop > .ui-pills {
+  gap: 6px;
+  width: 100%;
+}
+.app .as-drop > .ui-pills button {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding-inline: 8px;
+}
+.app .as-page > svg {
+  flex: none;
+  color: var(--tone-text);
+  transition: translate 0.35s var(--ease);
+}
+.app .as-page:hover {
+  color: var(--tone-text);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--trace) 55%, transparent),
+    var(--card-shade);
+}
+.app .as-page:hover > svg {
+  translate: 5px;
+}
+
+/* An answer reads like a page of the site: room between the lines, and numbered steps one can follow. */
+.app .as-turn .ai-markdown {
+  color: var(--ink);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.6;
+}
+.app .as-turn .ai-markdown h3 {
+  margin: 2px 0 8px;
+  color: var(--ink);
+  font-size: calc(18.5px * var(--fs));
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -0.014em;
+}
+.app .as-turn .ai-markdown p {
+  margin: 8px 0;
+}
+.app .as-turn .ai-markdown ol {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.app .as-turn .ai-markdown ol li {
+  position: relative;
+  padding: 11px 16px 12px 56px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring);
+  animation: as-in 0.45s var(--ease) backwards;
+}
+.app .as-turn .ai-markdown ol li::before {
+  content: counter(list-item);
+  position: absolute;
+  top: 10px;
+  left: 13px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tone-wash);
+  color: var(--tone-text);
+  font-size: calc(15px * var(--fs));
+  font-weight: 620;
+  line-height: 1;
+}
+.app .as-turn .ai-markdown ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+@media (max-width: 699px) {
+  .app .as-start .as-ask {
+    gap: 13px;
+    min-height: 0;
+    margin-bottom: 8px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 19px;
+  }
+  .app .as-start .ast {
+    width: 78px;
+    border-radius: 14px;
+  }
+  .app .as-drop > .ui-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }

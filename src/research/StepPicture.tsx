@@ -47,7 +47,7 @@ const Round = ({ x, y, children }: { x: number; y: number; children: string }) =
 );
 
 /** A form on a clipboard: three questions, so many of them ticked. */
-function Form({ u, x, y, r, ticks }: { u: Url; x: number; y: number; r: number; ticks: number }) {
+export function Form({ u, x, y, r, ticks }: { u: Url; x: number; y: number; r: number; ticks: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
       <rect x="-51" y="-58" width="102" height="130" rx="12" fill={INK} fillOpacity="0.2" />

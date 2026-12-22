@@ -110,12 +110,50 @@
   gap: 10px;
   margin-bottom: 26px;
 }
+/* How the site looks, each choice in reach without opening anything. */
+.app .st-look {
+  display: grid;
+  margin-bottom: 26px;
+  padding: 6px 14px 6px 20px;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    var(--card-shade);
+}
+.app .st-look > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+  min-height: 66px;
+  padding-block: 7px;
+  font-size: calc(17px * var(--fs));
+  font-weight: 540;
+}
+.app .st-look > div + div {
+  border-top: 1px solid var(--hair);
+}
+.app .st-look > div > svg {
+  flex: none;
+  color: var(--trace-text);
+}
+.app .st-look > div > span {
+  flex: 1;
+  white-space: nowrap;
+}
+.app .st-look .ui-seg {
+  flex: none;
+}
+.app .st-look .ui-seg-item {
+  min-width: 62px;
+}
 .app .st-name label,
 .app .st-mail label {
   font-size: calc(17px * var(--fs));
   font-weight: 580;
 }
-.app .st-name > div {
+.app .st-name > div:not(.nlb) {
   display: flex;
   gap: 10px;
 }
@@ -297,7 +335,14 @@
   color: #fff;
 }
 @media (max-width: 420px) {
-  .app .st-name > div {
+  .app .st-name > div:not(.nlb) {
     flex-direction: column;
+  }
+  .app .st-look {
+    padding-inline: 16px 10px;
+  }
+  .app .st-look .ui-seg-item {
+    min-width: 0;
+    padding-inline: 14px;
   }
 }

@@ -1,0 +1,147 @@
+/* The student's notebook on the desk, with its label (nlb): at the top of the settings. */
+.app .nlb {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  height: 190px;
+  margin: 0 -12px 20px;
+  border-radius: 28px;
+  background: radial-gradient(70% 120% at 78% 0%, #d79a5c, #96582b 52%, #5a2e11);
+  box-shadow: 0 16px 24px -20px rgb(60 30 8 / 0.6);
+}
+.app .nlb-book {
+  position: relative;
+  width: min(366px, 82%);
+  height: 232px;
+  margin-top: 26px;
+  padding: 26px 18px 0 40px;
+  border-radius: 8px 16px 0 0;
+  background: linear-gradient(200deg, #4c7bf3, #1c3f9e 72%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.28),
+    inset 17px 0 0 rgb(6 17 58 / 0.34),
+    -16px 20px 30px -8px rgb(28 11 0 / 0.62);
+  rotate: -3deg;
+}
+.app .nlb-tag {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  height: 112px;
+  padding: 0 16px 6px;
+  border-radius: 13px;
+  outline: 1.5px solid #8fabff;
+  outline-offset: -7px;
+  background: linear-gradient(200deg, #ffffff 40%, #e3eafb);
+  box-shadow: 0 6px 14px -6px rgb(6 17 58 / 0.55);
+  color: #14264d;
+}
+.app .nlb-tag > span {
+  color: #4a5b85;
+  font-size: 14.5px;
+}
+.app .nlb-tag strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(15px, calc(430px / var(--len)), 28px);
+  font-weight: 640;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.app .nlb-tag strong[data-empty] {
+  color: #5d6c92;
+  font-size: 22px;
+  font-weight: 440;
+}
+.app .nlb-tag i {
+  width: 82%;
+  border-bottom: 2px dotted #9fb0d2;
+}
+.app .nlb-tag b {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  display: grid;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 5px 12px -4px rgb(6 17 58 / 0.6);
+}
+.app .nlb-tag .ui-done {
+  width: 34px;
+  height: 34px;
+}
+.app .nlb-pencil {
+  position: absolute;
+  right: max(4px, calc(50% - 240px));
+  bottom: 6px;
+  width: 116px;
+  filter: drop-shadow(-9px 9px 6px rgb(28 11 0 / 0.5));
+  transform-origin: 14% 86%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .nlb-book {
+      animation: nlb-in 0.8s 0.12s var(--ease) backwards;
+    }
+    .nlb-pencil {
+      animation: nlb-in 0.8s 0.26s var(--ease) backwards;
+    }
+    .nlb-pencil[data-beat="1"] {
+      animation: nlb-one 0.34s var(--ease);
+    }
+    .nlb-pencil[data-beat="2"] {
+      animation: nlb-two 0.34s var(--ease);
+    }
+    .nlb-tag b {
+      animation: nlb-stamp 0.5s var(--spring);
+    }
+  }
+}
+@keyframes nlb-in {
+  from {
+    opacity: 0;
+    translate: 26px 90px;
+    rotate: 7deg;
+  }
+}
+@keyframes nlb-one {
+  40% {
+    translate: -7px 2px;
+    rotate: -6deg;
+  }
+}
+@keyframes nlb-two {
+  40% {
+    translate: 5px -5px;
+    rotate: 5deg;
+  }
+}
+@keyframes nlb-stamp {
+  from {
+    opacity: 0;
+    scale: 2;
+  }
+}
+@media (max-width: 699px) {
+  .app .nlb {
+    justify-items: start;
+    height: 176px;
+    padding-left: 18px;
+  }
+  .app .nlb-book {
+    width: 80%;
+    margin-top: 22px;
+    padding-top: 22px;
+  }
+  .app .nlb-pencil {
+    right: -8px;
+    bottom: 2px;
+    width: 98px;
+  }
+}

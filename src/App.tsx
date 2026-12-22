@@ -34,6 +34,9 @@ import {
   Flame,
   Heart,
   Keyboard,
+  ALargeSmall,
+  SunMoon,
+  Waves,
   Leaf,
   LoaderCircle,
   Minus,
@@ -52,6 +55,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Fold } from "./ui/Fold";
+import { Segmented } from "./ui/Segmented";
+import NameLabel from "./shell/NameLabel";
 import "./ui/sheet.css";
 import PageLoading from "./ui/PageLoading";
 import { flipPalette, usePageTurn, usePops, useStage } from "./ui/stage";
@@ -91,7 +96,7 @@ import {
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
-import { useAppearance } from "./foundation/appearance";
+import { updateAppearance, useAppearance } from "./foundation/appearance";
 import { useAutoReveal } from "./foundation/autoReveal";
 import { usePointerFx } from "./foundation/pointerFx";
 import {
@@ -1000,7 +1005,7 @@ function App() {
           />
         </Suspense>
         {settings && (
-          <SettingsModal buddy={buddy} beta={beta} close={() => setSettings(false)} />
+          <SettingsModal buddy={buddy} beta={beta} dark={dark} onTheme={toggleTheme} close={() => setSettings(false)} />
         )}
         {chat && (
           <ChatModal
@@ -2347,17 +2352,29 @@ function ProgressPage({
 function SettingsModal({
   buddy,
   beta,
+  dark,
+  onTheme,
   close,
 }: {
   buddy: Buddy;
   beta: BetaFlags;
+  dark: boolean;
+  onTheme: () => void;
   close: () => void;
 }) {
+  const appearance = useAppearance();
   const [name, setName] = useState(buddy.progress.profile.display_name);
+  const [savedName, setSavedName] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
+  // Good news steps aside after a moment; a problem stays until something else is tried.
+  useEffect(() => {
+    if (!message || failed) return;
+    const timer = window.setTimeout(() => setMessage(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [message, failed]);
   const [connection, setConnection] = useState<CloudCheck | null>(null);
   const [checkingCloud, setCheckingCloud] = useState(false);
   const connectionInProgress = useRef(false);
@@ -2398,16 +2415,14 @@ function SettingsModal({
         className="st-name"
         onSubmit={(e) => {
           e.preventDefault();
-          void run(
-            () =>
-              buddy.savePreferences({
-                ...buddy.progress.profile,
-                display_name: name.trim(),
-              }),
-            "Đã lưu biệt danh.",
-          );
+          void run(async () => {
+            const wanted = name.trim();
+            await buddy.savePreferences({ ...buddy.progress.profile, display_name: wanted });
+            setSavedName(wanted);
+          }, "Đã lưu biệt danh.");
         }}
       >
+        <NameLabel name={name} saved={savedName !== null && savedName === name.trim()} />
         <label htmlFor="nickname">Biệt danh của em</label>
         <div>
           <input
@@ -2427,6 +2442,51 @@ function SettingsModal({
         </div>
         <p id="nickname-hint">Từ 3 đến 24 ký tự. Em không cần dùng tên thật.</p>
       </form>
+
+      <div className="st-look">
+        <div>
+          <SunMoon size={21} aria-hidden="true" />
+          <span>Nền trang</span>
+          <Segmented
+            label="Nền trang"
+            value={dark ? "dark" : "light"}
+            options={[
+              { id: "light", label: "Sáng" },
+              { id: "dark", label: "Tối" },
+            ]}
+            onChange={(next) => {
+              if ((next === "dark") !== dark) onTheme();
+            }}
+          />
+        </div>
+        <div>
+          <ALargeSmall size={22} aria-hidden="true" />
+          <span>Cỡ chữ</span>
+          <Segmented
+            label="Cỡ chữ"
+            value={appearance.fontScale}
+            options={[
+              { id: "compact", label: "Nhỏ" },
+              { id: "normal", label: "Vừa" },
+              { id: "large", label: "Lớn" },
+            ]}
+            onChange={(fontScale) => updateAppearance({ fontScale })}
+          />
+        </div>
+        <div>
+          <Waves size={21} aria-hidden="true" />
+          <span>Chuyển động</span>
+          <Segmented
+            label="Chuyển động"
+            value={appearance.motion === "off" || appearance.motion === "minimal" ? "less" : "full"}
+            options={[
+              { id: "full", label: "Đủ" },
+              { id: "less", label: "Ít" },
+            ]}
+            onChange={(next) => updateAppearance({ motion: next === "less" ? "minimal" : "normal" })}
+          />
+        </div>
+      </div>
 
       <div className="ui-folds">
         <Fold title="Trợ lý và kết nối mạng" icon={<Cloud size={21} />}>
@@ -2480,7 +2540,7 @@ function SettingsModal({
             </button>
           </div>
         </Fold>
-        <Fold title="Phím tắt và chuyển động" icon={<Keyboard size={21} />}>
+        <Fold title="Phím tắt" icon={<Keyboard size={21} />}>
           <div className="st-part">
             <ul className="st-keys">
               {beta.focusTimer && (
@@ -2497,9 +2557,6 @@ function SettingsModal({
                 <kbd>Esc</kbd> <span>Đóng hộp thoại hoặc trình đơn</span>
               </li>
             </ul>
-            <p>
-              Muốn ít chuyển động hơn, em bật “Giảm chuyển động” trong cài đặt của máy. Trang tự làm theo.
-            </p>
           </div>
         </Fold>
         <Fold title="Dành cho người điều hành" icon={<ShieldCheck size={21} />}>

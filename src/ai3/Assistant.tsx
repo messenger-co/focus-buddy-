@@ -9,7 +9,6 @@ import {
 import {
   ArrowRight,
   ArrowUp,
-  BookOpen,
   FileText,
   Library,
   LoaderCircle,
@@ -19,13 +18,11 @@ import {
   Volume2,
   VolumeX,
   X,
-  Timer,
-  ClipboardCheck,
-  ScanSearch,
   SlidersHorizontal,
-  type LucideIcon,
 } from "lucide-react";
 import BrandMark from "../shell/BrandMark";
+import PageArt, { hasPageArt } from "../shell/PageArt";
+import { SplitTask, StarterArt, type StarterId } from "./StartScene";
 import "./assistant-sheet.css";
 import { streamChat, getChatReadiness, ChatRateLimitError } from "../chat";
 import type { Profile } from "../state";
@@ -72,11 +69,15 @@ const Companion = lazy(() => import("../components/Companion"));
 const ANSWERED = "Đã trả lời xong.";
 
 /** Four ways to begin. The report puts a form in the message box; the others are sent as they are. */
-const STARTERS: readonly { icon: LucideIcon; text: string; report?: boolean }[] = [
-  { icon: Timer, text: "Giao cho mình một nhiệm vụ 20 phút" },
-  { icon: ClipboardCheck, text: "Báo cáo kết quả sau 20 phút", report: true },
-  { icon: BookOpen, text: "Làm sao tập trung khi học Ngữ văn?" },
-  { icon: ScanSearch, text: "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung" },
+const STARTERS: readonly { art: StarterId; text: string; label?: string }[] = [
+  { art: "task", text: "Giao cho mình một nhiệm vụ 20 phút" },
+  { art: "report", text: "Báo cáo kết quả sau 20 phút" },
+  { art: "read", text: "Làm sao tập trung khi học Ngữ văn?" },
+  {
+    art: "corn",
+    text: "Cho mình làm Thử thách 12: Não bỏng ngô – Lấy lại sự tập trung",
+    label: "Làm thử thách Não bỏng ngô",
+  },
 ];
 
 /**
@@ -195,7 +196,8 @@ export default function Assistant({
   );
   useEffect(() => {
     const area = log.current;
-    if (area && nearBottom.current) area.scrollTop = area.scrollHeight;
+    // Before the first question the page starts at its top.
+    if (area && nearBottom.current && turns.length) area.scrollTop = area.scrollHeight;
   }, [turns, busy]);
   useEffect(() => {
     if (!cooldown) return;
@@ -554,7 +556,7 @@ export default function Assistant({
               [
                 ["subjects", "Môn học"],
                 ["focus", "Tập trung"],
-                ["challenges", "Thử thách 20 phút"],
+                ["challenges", "Thử thách"],
                 ["navigate", "Mở trang"],
               ] as const
             ).map(([cat, label]) => (
@@ -724,37 +726,42 @@ export default function Assistant({
       >
         {!displayed.length && (
           <div className="as-start">
-            <Suspense fallback={<span className="as-fox" />}>
-              <span className="as-fox">
-                <Companion
-                  kind={profile.companion}
-                  color={profile.color}
-                  accessory={profile.accessory}
-                  size={104}
-                  reaction={busy ? "wave" : "happy"}
-                />
-              </span>
-            </Suspense>
-            <h3>{plannerOnly ? "Em cần chia nhỏ việc gì?" : "Em muốn làm gì hôm nay?"}</h3>
-            <p>
-              {plannerOnly
-                ? "Cứu trợ tập trung: trợ lý giúp em lập kế hoạch và chia nhỏ nhiệm vụ."
-                : "Chạm một dòng bên dưới, hoặc viết câu hỏi của em."}
-            </p>
+            <div className="as-desk" data-ground="night">
+              <h3>{plannerOnly ? "Em cần chia nhỏ việc gì?" : "Em muốn làm gì hôm nay?"}</h3>
+              <p>
+                {plannerOnly
+                  ? "Cứu trợ tập trung: trợ lý giúp em lập kế hoạch và chia nhỏ nhiệm vụ."
+                  : "Chạm một dòng bên dưới, hoặc viết câu hỏi của em."}
+              </p>
+              <SplitTask />
+              <Suspense fallback={null}>
+                <span className="as-fox">
+                  <Companion
+                    kind={profile.companion}
+                    color={profile.color}
+                    accessory={profile.accessory}
+                    size={126}
+                    sprite
+                    reaction={busy ? "wave" : "happy"}
+                  />
+                </span>
+              </Suspense>
+            </div>
             {/* "Ngắt nhiễu trước – AI kích hoạt – Tự tập trung": the chatbot
                 gives the task before the 20 minutes and takes the report after. */}
-            {STARTERS.map(({ icon: Icon, text, report }) => (
+            {STARTERS.map(({ art, text, label }) => (
               <button
-                key={text}
+                key={art}
                 type="button"
                 className="as-ask"
                 onClick={() => {
-                  if (report) writeReport();
+                  if (art === "report") writeReport();
                   else void send(undefined, text);
                 }}
               >
-                <Icon size={21} aria-hidden="true" />
-                <span>{text}</span>
+                <StarterArt id={art} />
+                <span>{label ?? text}</span>
+                <ArrowRight size={19} aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -797,16 +804,10 @@ export default function Assistant({
               {navActions.length > 0 && (
                 <div className="as-go" role="group" aria-label="Mở trang liên quan">
                   {navActions.map((dest) => (
-                    <button
-                      key={dest.route}
-                      type="button"
-                      className="ui-btn"
-                      data-kind="soft"
-                      data-size="sm"
-                      onClick={() => onNavigate?.(dest.route)}
-                    >
-                      {dest.labelVi}
-                      <ArrowRight size={16} aria-hidden="true" />
+                    <button key={dest.route} type="button" className="as-page" onClick={() => onNavigate?.(dest.route)}>
+                      {hasPageArt(dest.route) && <PageArt to={dest.route} />}
+                      <span>{dest.labelVi}</span>
+                      <ArrowRight size={18} aria-hidden="true" />
                     </button>
                   ))}
                 </div>

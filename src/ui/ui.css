@@ -130,7 +130,12 @@ html[data-font-scale="compact"] .app {
   --fs: 0.94;
 }
 html[data-font-scale="large"] .app {
-  --fs: 1.12;
+  --fs: 1.14;
+}
+@media (min-width: 1200px) {
+  html[data-font-scale="large"] .app {
+    --fs: 1.2;
+  }
 }
 
 /* A tone names the solution a block belongs to. */
@@ -671,7 +676,7 @@ html[data-font-scale="large"] .app {
 .app .ui-page [tabindex="-1"]:focus {
   outline: none;
 }
-.app :is(.ui-page, .sh-head, .sh-tabs, .sh-foot, .sh-menu) :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+.app :is(.ui-page, .sh-head, .sh-tabs, .sh-foot, .sh-menu, .sheet) :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
   outline: 3px solid var(--ring, color-mix(in srgb, var(--trace) 70%, var(--ground)));
   outline-offset: 3px;
   box-shadow: none;

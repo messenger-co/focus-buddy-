@@ -1,0 +1,128 @@
+/* The assistant's desk (spl): a big task and the three small ones it becomes. The loop ticks them off one by one. */
+.app .spl {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 140px;
+}
+.app .spl :is(g, path, circle, rect) {
+  transform-box: view-box;
+}
+.app .spl-now {
+  opacity: 0;
+}
+.app .spl-done {
+  opacity: 0;
+}
+/* Standing still: the first is done, the second is on. */
+.app .spl-step[data-n="1"] .spl-done,
+.app .spl-step[data-n="2"] .spl-now {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .spl-big {
+      animation: spl-big 0.7s 0.15s var(--ease) backwards;
+    }
+    .spl-step {
+      --wait: calc(0.55s + var(--k) * 0.16s);
+      animation: spl-out 0.75s var(--wait) var(--spring) backwards;
+    }
+    .spl-step[data-n="1"] {
+      --k: 0;
+    }
+    .spl-step[data-n="2"] {
+      --k: 1;
+    }
+    .spl-step[data-n="3"] {
+      --k: 2;
+    }
+    .spl-now {
+      animation: spl-now 9s calc(1.6s + var(--k) * 2.2s) linear infinite backwards;
+    }
+    .spl-done {
+      transform-origin: 0 -10px;
+      animation: spl-done 9s calc(1.6s + var(--k) * 2.2s) var(--ease) infinite backwards;
+    }
+    .ast-hand {
+      transform-origin: 100px 86px;
+      animation: ast-hand 6s var(--ease-in-out) infinite;
+    }
+    .ast-corn {
+      transform-origin: 92px 80px;
+      animation: ast-corn 6s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes spl-big {
+  from {
+    opacity: 0;
+    translate: 0 -26px;
+  }
+}
+@keyframes spl-out {
+  from {
+    opacity: 0;
+    translate: calc(-64px - var(--k) * 30px) -10px;
+    rotate: -8deg;
+  }
+}
+@keyframes spl-now {
+  0%,
+  2% {
+    opacity: 0;
+  }
+  5%,
+  20% {
+    opacity: 1;
+  }
+  24%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes spl-done {
+  0%,
+  19% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  23% {
+    opacity: 1;
+    scale: 1.18;
+  }
+  26%,
+  92% {
+    opacity: 1;
+    scale: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+    scale: 1;
+  }
+}
+@keyframes ast-hand {
+  0%,
+  12% {
+    transform: rotate(0deg);
+  }
+  70%,
+  100% {
+    transform: rotate(120deg);
+  }
+}
+@keyframes ast-corn {
+  from {
+    transform: scale(1.12) rotate(-8deg);
+  }
+  to {
+    transform: scale(0.94) rotate(6deg);
+  }
+}
+@media (max-width: 699px) {
+  .app .spl {
+    height: 120px;
+  }
+}

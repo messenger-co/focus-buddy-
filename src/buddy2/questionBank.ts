@@ -1047,7 +1047,7 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
       "### Cách giữ tập trung khi học Ngữ văn",
       "Văn bản dài dễ làm mắt đọc lướt nếu chỉ nhìn thụ động. Hãy chuyển sang **đọc chủ động trên giấy**:",
       "1. **Cầm bút chì khi đọc:** Hết mỗi đoạn, gạch dưới 1 hình ảnh/chi tiết nổi bật và viết 3–5 từ tóm tắt ra lề.",
-      "2. **Lập dàn ý 3 ý trước khi viết:** Ghi nhanh *Luận điểm chính → 1 dẫn chứng → Cảm nhận của em* để đầu óc có đích rõ ràng.",
+      "2. **Lập dàn ý 3 ý trước khi viết:** Ghi nhanh *luận điểm chính, 1 dẫn chứng, rồi cảm nhận của em* để đầu óc có đích rõ ràng.",
       "3. **Đọc to câu mở bài hoặc câu thơ khó:** Tai nghe giọng mình giúp ngắt cơn buồn ngủ và tránh đọc trôi chữ.",
       "4. **Cắt xao nhãng trong 20 phút:** Bật Không làm phiền, để điện thoại xa tầm tay và đặt mục tiêu xong đúng 1 văn bản hoặc 1 đoạn nghị luận.",
       "",
@@ -1150,7 +1150,7 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
       "Với mỗi bài KHTN, tóm tắt thành 3 dòng trên giấy: Hiện tượng – Nguyên nhân – 1 ví dụ đời thường rồi gấp sách tự nói lại nhé.",
     detailedVi: [
       "### Cách học tập trung môn Khoa học tự nhiên (Lý – Hóa – Sinh)",
-      "1. **Khung 3 dòng cho mỗi khái niệm:** Ghi ra giấy: *Hiện tượng là gì? → Vì sao xảy ra? → 1 ví dụ ngoài đời*.",
+      "1. **Khung 3 dòng cho mỗi khái niệm:** Ghi ra giấy: *Hiện tượng là gì? Vì sao xảy ra? Một ví dụ ngoài đời?*.",
       "2. **Vẽ sơ đồ nhỏ thay vì chép dài:** Mũi tên nhân quả hoặc hình vẽ đơn giản giúp mắt và tay cùng tham gia.",
       "3. **Tự giảng lại không nhìn sách:** Đóng vở và giải thích lại bằng lời của em trong 60 giây — chỗ nào ngập ngừng là chỗ cần xem lại.",
       "4. **Kiểm tra đơn vị ngay khi làm bài tập:** Ghi rõ đơn vị (m/s, N, mol, °C) để không mất điểm oan.",
@@ -1180,10 +1180,10 @@ export const STUDY_QUESTION_BANK: readonly StudyQuestionEntry[] = [
     category: "subjects",
     promptVi: "Cách học Lịch sử, Địa lí đỡ chán và không học vẹt?",
     shortVi:
-      "Vẽ trục thời gian 3–5 mốc theo chuỗi Nguyên nhân → Diễn biến → Kết quả trên giấy, rồi tự che mốc thử nhớ lại nhé.",
+      "Vẽ trục thời gian 3–5 mốc theo thứ tự nguyên nhân, diễn biến, kết quả trên giấy, rồi tự che mốc thử nhớ lại nhé.",
     detailedVi: [
       "### Cách tập trung học Lịch sử & Địa lí không nhàm chán",
-      "1. **Biến bài học thành câu chuyện 3 bước:** *Vì sao xảy ra? → Chuyện gì diễn ra? → Kết quả để lại gì?*",
+      "1. **Biến bài học thành câu chuyện 3 bước:** *Vì sao xảy ra? Chuyện gì diễn ra? Kết quả để lại gì?*",
       "2. **Vẽ trục thời gian hoặc sơ đồ vùng trên 1 mặt giấy:** Tối đa 5 mốc/ý chính để não dễ quét lại.",
       "3. **Gắn bản đồ & biểu đồ (với Địa lí):** Tự đặt 1 câu hỏi 'Tại sao vùng này có đặc điểm đó?' thay vì đọc thuộc lòng.",
       "4. **Tự kiểm tra 3 phút cuối:** Gấp sách và kể lại 3 mốc quan trọng nhất bằng lời của em.",
