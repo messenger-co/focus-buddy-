@@ -7,8 +7,12 @@ export interface DiscordChannel {
   slug: string;
   name: string;
   category: ChannelCategoryId;
+  /** One line under the room's name. */
   topic: string;
+  /** The question that opens the room. */
   prompt: string;
+  /** Beginnings of a first message, for a student who does not know how to start. */
+  openers: readonly string[];
   readOnly?: boolean;
 }
 
@@ -67,93 +71,111 @@ export interface ModerationStatusInfo {
 }
 
 export const CHANNEL_CATEGORIES: { id: ChannelCategoryId; label: string }[] = [
-  { id: "general", label: "Chung & tự học" },
-  { id: "subjects", label: "Môn học & gỡ bài" },
-  { id: "lounge", label: "Giờ nghỉ & cộng đồng" },
+  { id: "general", label: "Học cùng nhau" },
+  { id: "subjects", label: "Theo môn" },
+  { id: "lounge", label: "Giờ nghỉ và nội quy" },
 ];
 
 export const DISCORD_CHANNELS: DiscordChannel[] = [
-  {
-    id: "noi-quy",
-    slug: "nội-quy-nhóm",
-    name: "Nội quy nhóm",
-    category: "general",
-    topic: "Quy tắc ứng xử học đường & cơ chế kiểm duyệt tự động bằng Groq AI.",
-    prompt: "Đọc nhanh 4 nguyên tắc an toàn trước khi trao đổi cùng các bạn.",
-  },
   {
     id: "tu-hoc",
     slug: "bàn-tự-học",
     name: "Bàn tự học",
     category: "general",
-    topic: "Đặt mục tiêu phiên Pomodoro hôm nay và cập nhật tiến độ cùng nhau.",
-    prompt: "Viết một mục tiêu có thể hoàn thành trong 25 phút tới.",
+    topic: "Nói việc em sẽ làm, rồi cùng ngồi học.",
+    prompt: "20 phút tới em sẽ làm xong việc gì?",
+    openers: ["20 phút tới mình sẽ ", "Mình vừa làm xong ", "Ai ngồi học cùng mình không?"],
+  },
+  {
+    id: "go-bai",
+    slug: "cùng-gỡ-bài",
+    name: "Cùng gỡ bài",
+    category: "general",
+    topic: "Kẹt ở đâu, hỏi ở đó.",
+    prompt: "Em đang kẹt ở bước nào?",
+    openers: ["Đề bài cho biết ", "Mình đã thử ", "Mình kẹt ở chỗ "],
   },
   {
     id: "meo-hoc",
     slug: "mẹo-học-tập",
     name: "Mẹo học tập",
     category: "general",
-    topic: "Chia sẻ cách ghi chép Cornell, sơ đồ tư duy và phương pháp giữ tập trung.",
-    prompt: "Chia sẻ một cách ôn bài giúp bạn nhớ lâu hơn.",
+    topic: "Cách ghi chép, ghi nhớ và giữ tập trung.",
+    prompt: "Cách nào giúp em nhớ bài lâu hơn?",
+    openers: ["Mình nhớ bài nhờ ", "Mình giữ tập trung bằng cách ", "Có bạn nào đã thử "],
+  },
+  {
+    id: "on-thi",
+    slug: "ôn-thi",
+    name: "Ôn thi",
+    category: "general",
+    topic: "Lịch ôn, cách ôn và nhắc nhau nghỉ.",
+    prompt: "Tuần này em ôn những phần nào?",
+    openers: ["Tuần này mình ôn ", "Phần mình hay quên là ", "Mình chia lịch ôn thế này: "],
   },
   {
     id: "toan",
     slug: "toán-học",
     name: "Toán học",
     category: "subjects",
-    topic: "Thảo luận đại số, hình học, cách chứng minh và kiểm tra bước giải.",
-    prompt: "Nêu đề bài và bước bạn đã thử để các bạn cùng góp ý.",
+    topic: "Hỏi bài và góp ý từng bước giải.",
+    prompt: "Bài toán nào đang làm khó em?",
+    openers: ["Đề bài là ", "Mình làm được đến bước ", "Mình chưa hiểu vì sao "],
   },
   {
     id: "khoa-hoc",
     slug: "khoa-học",
     name: "Khoa học",
     category: "subjects",
-    topic: "Vật lý, Hóa học, Sinh học — giải thích hiện tượng và ôn công thức.",
-    prompt: "Đặt câu hỏi về một hiện tượng hoặc bài tập Khoa học tự nhiên.",
+    topic: "Vật lý, Hóa học và Sinh học.",
+    prompt: "Hiện tượng nào em muốn hiểu rõ hơn?",
+    openers: ["Vì sao ", "Mình nghĩ là do ", "Công thức này dùng khi nào: "],
   },
   {
     id: "tieng-anh",
     slug: "tiếng-anh",
     name: "Tiếng Anh",
     category: "subjects",
-    topic: "Luyện từ vựng, ngữ pháp, viết đoạn văn và sửa lỗi diễn đạt.",
-    prompt: "Thử viết 2–3 câu tiếng Anh về chủ đề đang học để cả nhóm góp ý.",
+    topic: "Từ mới, ngữ pháp và cách viết câu.",
+    prompt: "Hôm nay của em thế nào? Kể bằng hai câu tiếng Anh.",
+    openers: ["Today I ", "Câu này viết đúng chưa: ", "Từ này nghĩa là gì: "],
   },
   {
     id: "doc-sach",
     slug: "góc-văn-học",
     name: "Góc văn học",
     category: "subjects",
-    topic: "Cảm nhận tác phẩm, lập dàn ý nghị luận và chia sẻ sách hay.",
-    prompt: "Giới thiệu một cuốn sách hoặc đoạn văn khiến bạn ấn tượng.",
-  },
-  {
-    id: "go-bai",
-    slug: "cùng-gỡ-bài",
-    name: "Cùng gỡ bài",
-    category: "subjects",
-    topic: "Hỏi bài tập khó theo từng bước — gợi ý hướng đi, không chép hộ.",
-    prompt: "Tách bài thành: dữ kiện đã cho, điều cần tìm và chỗ bạn đang vướng.",
-  },
-  {
-    id: "on-thi",
-    slug: "ôn-thi",
-    name: "Ôn thi",
-    category: "subjects",
-    topic: "Lập lịch ôn thi giữa kỳ, cuối kỳ và nhắc nhau nghỉ giải lao hợp lý.",
-    prompt: "Chia sẻ lịch ôn thi tuần này để cùng giữ kỷ luật.",
+    topic: "Cảm nhận tác phẩm, dàn ý và sách hay.",
+    prompt: "Cuốn sách nào làm em nhớ mãi?",
+    openers: ["Mình vừa đọc ", "Đoạn mình thích nhất là ", "Dàn ý của mình là "],
   },
   {
     id: "so-thich",
     slug: "sở-thích-giờ-nghỉ",
     name: "Sở thích giờ nghỉ",
     category: "lounge",
-    topic: "Thư giãn 5 phút sau phiên học: âm nhạc, thể thao, vẽ, cờ vua, câu lạc bộ.",
-    prompt: "Giờ nghỉ giữa các phiên học bạn thường làm gì để đỡ mỏi mắt?",
+    topic: "Âm nhạc, thể thao, vẽ, cờ và câu lạc bộ.",
+    prompt: "Giờ nghỉ em làm gì cho đỡ mỏi mắt?",
+    openers: ["Giờ nghỉ mình hay ", "Mình đang tập ", "Có bạn nào cũng thích "],
+  },
+  {
+    id: "noi-quy",
+    slug: "nội-quy-nhóm",
+    name: "Nội quy",
+    category: "lounge",
+    topic: "Bốn điều giữ phòng an toàn cho mọi người.",
+    prompt: "Bốn điều cần giữ khi vào phòng",
+    openers: ["Cho mình hỏi về nội quy: "],
   },
 ];
+
+/** The four rules, shown as a list in the rules room. */
+export const HOUSE_RULES = [
+  "Tôn trọng bạn học. Không nói tục, không miệt thị, không đe dọa.",
+  "Không gửi số điện thoại, địa chỉ, mật khẩu hay đường liên kết.",
+  "Không nói về chất kích thích hay nội dung 18+.",
+  "Gợi ý cách giải từng bước, không chép hộ đáp án.",
+] as const;
 
 export const REACTION_EMOJIS = ["👍", "💡", "🎯", "🔥", "❤️"] as const;
 
@@ -191,7 +213,7 @@ export function createInitialMessages(): Record<string, DiscordMessage[]> {
       className: "THCS Đồng Giao",
       buddy: "owl",
       roleLabel: "Nội quy",
-      body: "4 nguyên tắc phòng thảo luận: (1) Tôn trọng bạn học, không nói tục, không miệt thị hay đe dọa. (2) Không chia sẻ số điện thoại, địa chỉ, mật khẩu hay liên kết ngoài. (3) Không bàn luận về chất kích thích hay nội dung 18+. (4) Gợi ý cách giải từng bước thay vì chép đáp án.",
+      body: HOUSE_RULES.join(" "),
       createdAt: new Date(Date.now() - 60 * 60_000).toISOString(),
       pinned: true,
       replyTo: null,

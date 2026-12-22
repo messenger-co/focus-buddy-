@@ -6,6 +6,7 @@
  * Colours for the three purposes come from progress-page.css (validated set).
  */
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import Popcorn from "../ui/Popcorn";
 import { Star } from "../ui/Stars";
 import { PURPOSE_ORDER, type DayUsage } from "./analysis";
 import { num } from "./answers";
@@ -52,19 +53,7 @@ function Told({ children, hint }: { children: ReactNode; hint: string }) {
   return <p className="ch-told">{children || hint}</p>;
 }
 
-/** One popped kernel, the campaign's own sign for attention that has scattered. */
-const Popcorn = () => (
-  <svg className="ch-pop" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12.500" r="5.600" />
-    <circle cx="7.300" cy="9" r="4.700" />
-    <circle cx="14.200" cy="6.700" r="4.500" />
-    <circle cx="18.200" cy="12.300" r="4" />
-    <circle cx="14.300" cy="17.500" r="4.200" />
-    <circle cx="7.500" cy="16.200" r="3.900" />
-  </svg>
-);
-
-export type SessionMark = { id: string; n: number; date: string; minutes: number; planned: number; distractions: number };
+export type SessionMark = { id: string; n: number; date: string; minutes: number; distractions: number };
 const FULL = 20;
 /** As many as stay readable on a phone. */
 const MOST_SESSIONS = 30;

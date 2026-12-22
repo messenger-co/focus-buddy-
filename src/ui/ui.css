@@ -1258,6 +1258,10 @@ html[data-font-scale="large"] .app {
   color: var(--tone);
 }
 
+.app .ui-pop {
+  fill: #fff1d2;
+}
+
 /* The one button that cannot be undone. */
 .app .ui-btn.ui-erase,
 .app .ui-btn.ui-erase:hover:not(:disabled) {

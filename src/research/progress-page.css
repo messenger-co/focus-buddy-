@@ -417,9 +417,6 @@
 .app .ch-gold {
   background: var(--gold);
 }
-.app .ch-pop {
-  fill: #fff1d2;
-}
 .app .ch-told {
   min-height: 2.9em;
   margin: 0;
@@ -498,7 +495,7 @@
   padding: 8px 0 6px;
   border-top: 1px solid var(--hair);
 }
-.app .sc-pops .ch-pop {
+.app .sc-pops .ui-pop {
   width: min(17px, 92%);
   animation: sc-pop 0.4s calc(0.35s + var(--i) * 0.035s) var(--ease) backwards;
 }

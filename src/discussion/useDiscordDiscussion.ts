@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { apiBaseUrl, apiConfigured, cloudConfigured, supabase } from "../cloud";
 import {
@@ -25,12 +25,14 @@ import {
   sanitizePeerMessage,
   saveMutedAuthors,
 } from "./peerSafety";
-import { deleteCloudMessage, loadCloudHistory, saveCloudMessage } from "./cloudHistory";
+import { deleteCloudMessage, loadCloudHistory, saveCloudMessage, savedMessageIds } from "./cloudHistory";
 
 const PROFILE_STORAGE_KEY = "focus-buddy-discord-profile-v1";
 const FALLBACK_STORAGE_KEY = "focus-buddy-discord-messages-v1";
 const FALLBACK_BC_NAME = "focus-buddy-discord-live-v1";
 const SUPABASE_REALTIME_ROOM = "focus-buddy-discord-hub-v1";
+const OWN_STORAGE_KEY = "focus-buddy-discussion-own-v1";
+const MAX_OWN_IDS = 300;
 const MAX_LOCAL_MESSAGES_PER_CHANNEL = 120;
 
 export interface StudentProfile {
@@ -172,6 +174,29 @@ function readFallbackMessages(): Record<string, DiscordMessage[]> {
 function saveFallbackMessages(map: Record<string, DiscordMessage[]>): void {
   try {
     localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(map));
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Messages written on this device. The client id is new on every visit, so
+ * this list is what keeps a student's own words theirs after a refresh.
+ */
+function readOwnIds(): Set<string> {
+  const saved = savedMessageIds();
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(OWN_STORAGE_KEY) || "[]");
+    if (Array.isArray(parsed)) saved.push(...parsed.filter((id): id is string => typeof id === "string"));
+  } catch {
+    /* ignore */
+  }
+  return new Set(saved);
+}
+
+function saveOwnIds(ids: Set<string>): void {
+  try {
+    localStorage.setItem(OWN_STORAGE_KEY, JSON.stringify([...ids].slice(-MAX_OWN_IDS)));
   } catch {
     /* ignore */
   }
@@ -352,10 +377,10 @@ export function useDiscordDiscussion() {
   // Authors this student hid via "report"; kept only on this device.
   const mutedRef = useRef<Set<string>>(readMutedAuthors());
   const [mutedCount, setMutedCount] = useState(() => mutedRef.current.size);
+  const [ownIds] = useState(readOwnIds);
   const [lastHidden, setLastHidden] = useState<{
     authorId: string;
-    channelId: string;
-    message: DiscordMessage;
+    messages: DiscordMessage[];
   } | null>(null);
   // At most 6 broadcast messages per sender every 10 seconds; our own limit
   // is one lower so nothing we send is ever dropped by other devices.
@@ -445,6 +470,10 @@ export function useDiscordDiscussion() {
       if (mutedRef.current.has(msg.authorId)) return;
       const prevList = storeRef.current[channelId] || [];
       if (prevList.some((item) => item.id === msg.id)) return;
+      if (msg.authorId === clientIdRef.current) {
+        ownIds.add(msg.id);
+        saveOwnIds(ownIds);
+      }
       const nextList = [...prevList, msg].slice(-MAX_LOCAL_MESSAGES_PER_CHANNEL);
       storeRef.current = { ...storeRef.current, [channelId]: nextList };
       if (persistLocal) saveFallbackMessages(storeRef.current);
@@ -453,7 +482,7 @@ export function useDiscordDiscussion() {
         setMessages(nextList);
       }
     },
-    [],
+    [ownIds],
   );
 
   const applyMessageUpdated = useCallback(
@@ -1371,7 +1400,7 @@ export function useDiscordDiscussion() {
       if (duplicate) {
         return {
           ok: false,
-          error: `Tên "${check.cleaned}" đang có bạn khác dùng trong phòng. Hãy thêm tên lớp hoặc biệt danh khác nhé!`,
+          error: `Đang có bạn tên “${check.cleaned}” trong phòng. Em thêm tên lớp vào để các bạn không nhầm nhé.`,
         };
       }
 
@@ -1412,8 +1441,8 @@ export function useDiscordDiscussion() {
       }
       setNotice(
         wasConfigured
-          ? "Đã cập nhật hồ sơ thành viên."
-          : `Chào mừng ${cleaned.alias} vào nhóm thảo luận!`,
+          ? "Đã lưu tên và hình của em."
+          : `Chào ${cleaned.alias}! Em nhắn được rồi.`,
       );
       return { ok: true };
     },
@@ -1469,11 +1498,19 @@ export function useDiscordDiscussion() {
       setRejection(null);
       setNotice("");
       if (!allowOwnMessage(clientIdRef.current)) {
-        setNotice("Bạn gửi hơi nhanh. Đợi vài giây rồi gửi tiếp nhé.");
+        setNotice("Em gửi hơi nhanh. Đợi vài giây rồi gửi tiếp nhé.");
         return false;
       }
 
       const channelId = activeChannelRef.current;
+
+      // A message written while the room still connects waits for it, so it is
+      // delivered and saved for everyone instead of staying on this device.
+      if (transportRef.current === "connecting") {
+        setSending(true);
+        for (let i = 0; i < 80 && transportRef.current === "connecting"; i++)
+          await new Promise((done) => setTimeout(done, 100));
+      }
 
       // Express WebSocket direct mode
       const ws = wsRef.current;
@@ -1797,7 +1834,9 @@ export function useDiscordDiscussion() {
 
       const list = storeRef.current[channelId] || [];
       const target = list.find(
-        (m) => m.id === messageId && m.authorId === clientIdRef.current,
+        (m) =>
+          m.id === messageId &&
+          (m.authorId === clientIdRef.current || ownIds.has(m.id)),
       );
       if (!target) return;
 
@@ -1808,14 +1847,14 @@ export function useDiscordDiscussion() {
         void rtChannelRef.current.send({
           type: "broadcast",
           event: "message:deleted",
-          payload: { channelId, messageId, authorId: clientIdRef.current },
+          payload: { channelId, messageId, authorId: target.authorId },
         });
         void deleteCloudMessage(messageId);
       } else if (isLocal) {
         bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
       }
     },
-    [applyMessageDeleted],
+    [applyMessageDeleted, ownIds],
   );
 
   /** Hide a message and everything else from its author on this device. */
@@ -1824,12 +1863,18 @@ export function useDiscordDiscussion() {
       const target = (storeRef.current[channelId] || []).find(
         (m) => m.id === messageId,
       );
-      if (!target || target.authorId === clientIdRef.current) return false;
+      if (!target || target.authorId === clientIdRef.current || ownIds.has(target.id))
+        return false;
       if (target.authorId.startsWith("system-")) return false;
       mutedRef.current.add(target.authorId);
       saveMutedAuthors(mutedRef.current);
       setMutedCount(mutedRef.current.size);
-      setLastHidden({ authorId: target.authorId, channelId, message: target });
+      setLastHidden({
+        authorId: target.authorId,
+        messages: Object.values(storeRef.current).flatMap((list) =>
+          list.filter((m) => m.authorId === target.authorId),
+        ),
+      });
       const next: Record<string, DiscordMessage[]> = {};
       for (const [id, list] of Object.entries(storeRef.current))
         next[id] = list.filter((m) => m.authorId !== target.authorId);
@@ -1839,15 +1884,15 @@ export function useDiscordDiscussion() {
       setMessages(next[activeChannelRef.current] || []);
       return true;
     },
-    [],
+    [ownIds],
   );
 
   const reportMessage = useCallback((messageId: string) => {
     const channelId = activeChannelRef.current;
     const hidden = hideAuthorLocally(channelId, messageId);
     const localNotice = hidden
-      ? "Đã ẩn tin nhắn và các tin khác của bạn này trên thiết bị của bạn. Hãy báo thầy cô nếu bạn thấy không an toàn."
-      : "Đã ghi nhận báo cáo.";
+      ? "Đã ẩn mọi tin của bạn này trên máy em. Nếu em thấy không an toàn, hãy báo thầy cô."
+      : "Đã ghi lại báo cáo của em.";
     const ws = wsRef.current;
     if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
@@ -1888,16 +1933,25 @@ export function useDiscordDiscussion() {
     saveMutedAuthors(mutedRef.current);
     setMutedCount(mutedRef.current.size);
     setLastHidden(null);
-    applyMessageCreated(last.channelId, last.message, transportRef.current === "local");
-    setNotice("Đã hiện lại tin nhắn của bạn này.");
-  }, [lastHidden, applyMessageCreated]);
+    // Everything that was hidden goes back to the place it had.
+    const next = { ...storeRef.current };
+    for (const msg of last.messages) {
+      const list = next[msg.channelId] || [];
+      if (list.some((m) => m.id === msg.id)) continue;
+      next[msg.channelId] = [...list, msg].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    }
+    storeRef.current = next;
+    setChannelCounts(computeCounts(next));
+    setMessages(next[activeChannelRef.current] || []);
+    setNotice("Đã hiện lại tin của bạn này.");
+  }, [lastHidden]);
 
   const unmuteAll = useCallback(() => {
     mutedRef.current.clear();
     saveMutedAuthors(mutedRef.current);
     setMutedCount(0);
     setLastHidden(null);
-    setNotice("Đã bỏ ẩn mọi bạn. Tin nhắn mới của các bạn sẽ hiện lại.");
+    setNotice("Đã bỏ ẩn. Tin mới của các bạn sẽ hiện lại.");
   }, []);
 
   const clearRejection = useCallback(() => setRejection(null), []);
@@ -1906,12 +1960,38 @@ export function useDiscordDiscussion() {
   const activeChannel =
     channels.find((c) => c.id === activeChannelId) || channels[0];
 
+  /** The last thing said in every room, for the list of rooms. */
+  const latest = useMemo(() => {
+    const byRoom: Record<string, DiscordMessage | undefined> = {};
+    for (const ch of DISCORD_CHANNELS)
+      byRoom[ch.id] = (storeRef.current[ch.id] || [])
+        .filter((m) => !m.authorId.startsWith("system-"))
+        .at(-1);
+    return byRoom;
+    // Every store update also sets the messages or the counts.
+  }, [messages, channelCounts]);
+
+  const isOwn = useCallback(
+    (msg: DiscordMessage) => msg.authorId === clientId || ownIds.has(msg.id),
+    [clientId, ownIds],
+  );
+  /** A discussion server only lets the visit that wrote a message delete it. */
+  const canDelete = useCallback(
+    (msg: DiscordMessage) =>
+      msg.authorId === clientId ||
+      (ownIds.has(msg.id) && transport !== "ws" && transport !== "sse"),
+    [clientId, ownIds, transport],
+  );
+
   return {
     channels,
     activeChannel,
     activeChannelId,
     messages,
     channelCounts,
+    latest,
+    isOwn,
+    canDelete,
     profile,
     profileConfigured,
     clientId,

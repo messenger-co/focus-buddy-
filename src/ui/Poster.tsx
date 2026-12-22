@@ -5,17 +5,27 @@ import { campaignSize, getCampaignAsset } from "../foundation/campaignMedia";
 
 /**
  * A campaign poster or paper form, shown whole with its name under it; pressing
- * it opens it full size. Nothing is laid over the picture.
+ * it opens it full size. Nothing is laid over the picture. A poster that
+ * belongs to a set can be paged through once it is open.
  */
-export function Poster({ id, sizes, name }: { id: string; sizes: string; name?: string }) {
+export function Poster({ id, sizes, name, among }: { id: string; sizes: string; name?: string; among?: string[] }) {
   const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(0);
   const close = useCallback(() => setOpen(false), []);
+  const set = among?.length ? among : [id];
   const asset = getCampaignAsset(id);
   const size = campaignSize(asset.file);
   const title = name ?? asset.titleVi;
   return (
     <div className="ui-poster">
-      <button type="button" aria-label={`Xem lớn: ${title}`} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        aria-label={`Xem lớn: ${title}`}
+        onClick={() => {
+          setAt(Math.max(0, set.indexOf(id)));
+          setOpen(true);
+        }}
+      >
         <span style={size ? { aspectRatio: `${size.width} / ${size.height}` } : undefined}>
           <CampaignImage asset={asset} sizes={sizes} />
         </span>
@@ -24,7 +34,7 @@ export function Poster({ id, sizes, name }: { id: string; sizes: string; name?: 
           {title}
         </span>
       </button>
-      {open && <CampaignLightbox items={[asset]} index={0} onClose={close} onIndex={() => {}} />}
+      {open && <CampaignLightbox items={set.map(getCampaignAsset)} index={at} onClose={close} onIndex={setAt} />}
     </div>
   );
 }

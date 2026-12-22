@@ -27,6 +27,11 @@ function readTokens(): [string, string][] {
   }
 }
 
+/** Ids of the messages this device has saved, newest last. */
+export function savedMessageIds(): string[] {
+  return readTokens().map(([id]) => id);
+}
+
 function writeTokens(tokens: [string, string][]): void {
   try {
     localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens.slice(-MAX_TOKENS)));

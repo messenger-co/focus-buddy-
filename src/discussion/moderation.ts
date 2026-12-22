@@ -693,7 +693,7 @@ export function parseGroqModerationResponse(
     return {
       decision: "allow",
       category: "safe",
-      reason: "Đã qua kiểm duyệt Groq AI.",
+      reason: "AI đã đọc và cho gửi.",
       engine: "groq",
       model,
     };
@@ -707,7 +707,7 @@ export function parseGroqModerationResponse(
     return {
       decision: "block",
       category,
-      reason: "Groq AI AutoMod đánh giá nội dung chưa phù hợp với môi trường học đường.",
+      reason: "Nội dung chưa phù hợp với môi trường học đường.",
       engine: "groq",
       model,
     };
@@ -737,7 +737,7 @@ export function parseGroqModerationResponse(
       ? parsed.reason.trim().slice(0, 200)
       : decision === "block"
         ? "Tin nhắn chưa phù hợp với quy tắc cộng đồng học tập."
-        : "Đã qua kiểm duyệt Groq AI.";
+        : "AI đã đọc và cho gửi.";
   return {
     decision,
     category,
