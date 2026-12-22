@@ -1,17 +1,18 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight, EyeOff, GraduationCap, HardDrive, ListChecks, TrendingUp, Undo2, UserRound } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowDown, ArrowRight, GraduationCap, ListChecks, TrendingUp, UserRound } from "lucide-react";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Pick } from "../ui/Pick";
 import { Poster } from "../ui/Poster";
 import { nextStep, type NextStep } from "./nextStep";
 import { CLASS_SCAN_PATH, SUMMARY_QR_ID } from "./paths";
+import StepPicture, { type StepPictureId } from "./StepPicture";
 import { confirmGuardianForm, grantConsent, type ResearchData } from "./store";
 import { TrailArt, TrailList, trailPhases } from "./Trail";
 import { useResearch } from "./useResearch";
 
 /** The task on the trail that the suggested next step belongs to. */
-const ON_TRAIL: Partial<Record<NextStep["id"], string>> = {
+export const ON_TRAIL: Partial<Record<NextStep["id"], StepPictureId>> = {
   survey: "pre",
   assess: "index",
   "journal-start": "journal",
@@ -44,10 +45,10 @@ export function CodeTiles({ code }: { code: string }) {
 }
 
 const PROMISES = [
-  { icon: HardDrive, text: "Chỉ lưu khi em đồng ý, và chỉ trên thiết bị này. Không gửi lên máy chủ." },
-  { icon: EyeOff, text: "Không cần tên thật: ứng dụng tạo một mã ẩn danh ngẫu nhiên." },
-  { icon: Undo2, text: "Em có thể dừng và xóa toàn bộ dữ liệu bất cứ lúc nào." },
-];
+  { picture: "here", text: "Chỉ lưu khi em đồng ý, và chỉ trên thiết bị này. Không gửi lên máy chủ." },
+  { picture: "badge", text: "Không cần tên thật: ứng dụng tạo một mã ẩn danh ngẫu nhiên." },
+  { picture: "erase", text: "Em có thể dừng và xóa toàn bộ dữ liệu bất cứ lúc nào." },
+] as const;
 
 /** What joining means, and the two things that have to be true before it. */
 function Join({ onJoined }: { onJoined: () => void }) {
@@ -61,11 +62,9 @@ function Join({ onJoined }: { onJoined: () => void }) {
           Trước khi tham gia
         </h2>
         <ul className="rx-promises">
-          {PROMISES.map(({ icon: Icon, text }) => (
+          {PROMISES.map(({ picture, text }) => (
             <li key={text}>
-              <span className="ui-row-icon" aria-hidden="true">
-                <Icon size={23} />
-              </span>
+              <StepPicture id={picture} />
               {text}
             </li>
           ))}
@@ -110,23 +109,17 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
   const [, update] = useResearch();
   const [hot, setHot] = useState<string | null>(null);
   const [fresh, setFresh] = useState(false);
+  const navigate = useNavigate();
   const top = useRef<HTMLHeadingElement>(null);
   const joined = data.consent.granted;
   const phases = trailPhases(data);
   const steps = phases.flatMap((p) => p.steps);
   const done = steps.filter((s) => s.state === "done").length;
   const next = nextStep(data, now);
+  const waiting = joined ? ON_TRAIL[next.id] : "pre";
   const told = steps.find((s) => s.id === hot);
   // Both rounds are in: the one thing left is to hand them in.
   const finished = steps.every((s) => s.state === "done" || !["pre", "index", "post", "index-again"].includes(s.id));
-  const list = (
-    <section className="rx-walk" aria-labelledby="rx-walk">
-      <h2 id="rx-walk" className="ui-h2">
-        {joined ? "Các việc trong 7 tuần" : "Em sẽ làm gì?"}
-      </h2>
-      <TrailList phases={phases} joined={joined} onHot={setHot} />
-    </section>
-  );
   return (
     <>
       <header className="ui-top">
@@ -194,7 +187,13 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
           )}
         </div>
         <div className="rx-hero-art">
-          <TrailArt steps={steps} next={joined ? ON_TRAIL[next.id] : "pre"} hot={hot} onHot={setHot} />
+          <TrailArt
+            steps={steps}
+            next={waiting}
+            hot={hot}
+            onHot={setHot}
+            onOpen={(step) => navigate(step.to, { state: step.round ? { round: step.round } : undefined })}
+          />
           <p aria-hidden={told ? true : undefined}>
             {told ? (
               <>
@@ -230,6 +229,13 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
         </div>
       )}
 
+      <section className="rx-walk" aria-labelledby="rx-walk">
+        <h2 id="rx-walk" className="ui-h2">
+          {joined ? "Các việc trong 7 tuần" : "Em sẽ làm gì?"}
+        </h2>
+        <TrailList phases={phases} joined={joined} next={joined ? waiting : undefined} onHot={setHot} />
+      </section>
+
       {!joined && (
         <Join
           onJoined={() => {
@@ -242,10 +248,12 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
         />
       )}
 
-      <div className="rx-body">
-        {list}
-        <aside className="rx-side">
-          <Poster id="poster-digital-footprint" sizes="(max-width: 899px) 88vw, 380px" />
+      <section className="rx-side" aria-labelledby="rx-side">
+        <Poster id="poster-digital-footprint" sizes="(max-width: 899px) 88vw, 340px" />
+        <div>
+          <h2 id="rx-side" className="ui-h2">
+            Xem lại và quản lý
+          </h2>
           <ul className="ui-rows">
             {joined && (
               <>
@@ -300,8 +308,8 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
               </Link>
             </li>
           </ul>
-        </aside>
-      </div>
+        </div>
+      </section>
     </>
   );
 }

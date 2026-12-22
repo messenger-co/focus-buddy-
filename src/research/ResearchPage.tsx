@@ -1,14 +1,15 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import DataView from "./DataView";
-import Hub, { roundOf } from "./Hub";
+import Hub, { ON_TRAIL, roundOf } from "./Hub";
 import IndexCard from "./IndexCard";
 import Journal7 from "./Journal7";
 import JoinPrompt from "./JoinPrompt";
 import { nextStep } from "./nextStep";
 import { SUMMARY_QR_ID } from "./paths";
 import Sessions from "./Sessions";
+import StepPicture, { type StepPictureId } from "./StepPicture";
 import type { ResearchData } from "./store";
 import SummaryQR from "./SummaryQR";
 import Survey from "./Survey";
@@ -19,6 +20,8 @@ const PATH = "/nghien-cuu";
 
 type View = {
   title: string;
+  /** The picture the task had on its card in the hub. */
+  picture: StepPictureId;
   lead: string;
   /** Said in "Để lưu …, em cần tham gia" before the student has joined; without it the page is open to everyone. */
   needs?: string;
@@ -31,6 +34,7 @@ type View = {
 const VIEWS: Record<string, View> = {
   "khao-sat": {
     title: "Phiếu khảo sát",
+    picture: "form",
     lead: "Bốn câu hỏi ngắn về Popcorn Brain. Em làm lần 1 khi bắt đầu và lần 2 khi kết thúc đợt nghiên cứu.",
     needs: "phiếu khảo sát",
     leadsOn: true,
@@ -38,12 +42,14 @@ const VIEWS: Record<string, View> = {
   },
   "bo-chi-so": {
     title: "Tự chấm 5 tiêu chí",
+    picture: "index",
     lead: "Đây là Bộ chỉ số Popcorn Brain. Em chấm trung thực: 1 sao là thấp nhất, 5 sao là cao nhất.",
     leadsOn: true,
     body: (data) => <IndexCard data={data} />,
   },
   "nhat-ky": {
     title: "Nhật ký Dấu chân số",
+    picture: "journal",
     lead: "Trong 7 ngày liên tiếp, em ghi lại mỗi lần dùng thiết bị số, kể cả để giải trí. Ghi trung thực, không cần hoàn hảo.",
     needs: "nhật ký",
     leadsOn: true,
@@ -51,18 +57,21 @@ const VIEWS: Record<string, View> = {
   },
   "cac-phien": {
     title: "Các phiên 20 phút",
+    picture: "golden",
     lead: "Mỗi vòng là một phiên em đã làm. Vòng kín là đủ 20 phút.",
     needs: "các phiên",
     body: (data) => <Sessions data={data} />,
   },
   [SUMMARY_QR_ID]: {
     title: "Nộp cho thầy cô",
+    picture: "send",
     lead: "Cuối đợt, thầy cô quét một mã QR trên máy của em là xong. Không cần gửi tệp, không cần tài khoản.",
     needs: "và nộp kết quả",
     body: (data) => <SummaryQR data={data} />,
   },
   "du-lieu": {
     title: "Dữ liệu của em",
+    picture: "here",
     lead: "Mọi thứ em ghi chỉ nằm trên thiết bị này. Em xem, tải về hoặc xóa lúc nào cũng được.",
     needs: "dữ liệu",
     body: (data, leave) => <DataView data={data} onDeleted={leave} />,
@@ -73,8 +82,10 @@ const VIEWS: Record<string, View> = {
 function NextUp({ data, here }: { data: ResearchData; here: string }) {
   const next = nextStep(data, Date.now());
   if (next.to === here || next.id === "join") return null;
+  const picture = ON_TRAIL[next.id];
   return (
     <section className="rx-next" aria-labelledby="rx-next">
+      {picture && <StepPicture id={picture} />}
       <div>
         <h2 id="rx-next" className="ui-h3">
           {next.id === "rest" ? next.title : `Việc tiếp theo: ${next.title.charAt(0).toLowerCase()}${next.title.slice(1)}`}
@@ -86,6 +97,30 @@ function NextUp({ data, here }: { data: ResearchData; here: string }) {
         <ArrowRight size={19} className="ui-go" aria-hidden="true" />
       </Link>
     </section>
+  );
+}
+
+/** The top of a task's screen. Its picture moves once as the screen opens, then rests. */
+function Head({ view }: { view: View }) {
+  const [live, setLive] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLive(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <header className="rx-head">
+      <Link className="ui-link" to={PATH}>
+        <ArrowLeft size={19} aria-hidden="true" />
+        Hồ sơ của em
+      </Link>
+      <div>
+        <h1 className="ui-h1">{view.title}</h1>
+        <p className="ui-lead">{view.lead}</p>
+      </div>
+      <span className="rx-picture" data-live={live || undefined}>
+        <StepPicture id={view.picture} />
+      </span>
+    </header>
   );
 }
 
@@ -111,14 +146,7 @@ export default function ResearchPage() {
   return (
     <div className="ui-page rx" data-tone="trace" data-no-reveal="" id={id}>
       <div className="rx-view" key={id} data-at={id}>
-        <header className="rx-head">
-          <Link className="ui-link" to={PATH}>
-            <ArrowLeft size={19} aria-hidden="true" />
-            Hồ sơ của em
-          </Link>
-          <h1 className="ui-h1">{view.title}</h1>
-          <p className="ui-lead">{view.lead}</p>
-        </header>
+        <Head view={view} />
         {view.needs && !data.consent.granted ? (
           <JoinPrompt what={view.needs} />
         ) : (

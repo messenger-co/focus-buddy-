@@ -2,10 +2,8 @@ import { type ReactNode } from "react";
 import CardArt from "../challenges/CardArt";
 import { handwriting } from "../ui/desk/handwriting";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
+import { Book, INK, Lens, Letter, lines, Pencil, RULE, Rules, Sheet } from "../ui/scene/parts";
 import "./task-art.css";
-
-const INK = "#14264d";
-const RULE = "#c3cfe8";
 
 /** What each kind of task lies on: one colour of light for a kind. */
 const BEHIND = {
@@ -14,69 +12,6 @@ const BEHIND = {
   keep: "linear-gradient(170deg, #fff1cb, #ffc956)",
   think: "linear-gradient(170deg, #ffece3, #f5b19a)",
 } as const;
-
-/** A sheet of paper, its middle at x, y. */
-function Sheet({ u, x, y, w, h, r = 0, fill, children }: { u: Url; x: number; y: number; w: number; h: number; r?: number; fill?: string; children?: ReactNode }) {
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <rect x={-w / 2 - 1} y={-h / 2 + 5} width={w + 2} height={h} rx="6" fill={INK} fillOpacity="0.2" />
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="5" fill={fill ?? u("page")} />
-      {children}
-    </g>
-  );
-}
-
-const lines = (x: number, y: number, widths: readonly number[], gap = 10) => widths.map((w, i) => `M${x} ${y + i * gap}h${w}`).join("");
-const Rules = ({ d, color = RULE, width = 4 }: { d: string; color?: string; width?: number }) => (
-  <path d={d} stroke={color} strokeWidth={width} strokeLinecap="round" fill="none" />
-);
-
-/** A pencil with its point at x, y. */
-function Pencil({ x, y, r = 38, len = 74, color = "#ffbf3c" }: { x: number; y: number; r?: number; len?: number; color?: string }) {
-  return (
-    <g className="tk-pencil" style={{ transformOrigin: `${x}px ${y}px` }}>
-      <g transform={`translate(${x} ${y}) rotate(${r})`}>
-        <path d="M0 0-6-15H6Z" fill="#f6d9ad" />
-        <path d="M0 0-2.3-5.7H2.3Z" fill={INK} />
-        <path d={`M-6-15h12v${15 - len}H-6Z`} fill={color} />
-        <path d={`M1.5-15H6v${15 - len}H1.5Z`} fill={INK} fillOpacity="0.16" />
-        <path d={`M-6 ${-len}h12v-7H-6Z`} fill="#c2cde6" />
-        <path d={`M-6 ${-len - 7}h12v-6a4 4 0 0 0-4-4h-4a4 4 0 0 0-4 4Z`} fill="#ff8a6f" />
-      </g>
-    </g>
-  );
-}
-
-function Lens({ u, x, y, r = 30 }: { u: Url; x: number; y: number; r?: number }) {
-  return (
-    <g className="tk-lens">
-      <path d={`M${x + r * 0.74} ${y + r * 0.74}l${r * 0.86} ${r * 0.86}`} stroke="#8a4f24" strokeWidth="11" strokeLinecap="round" />
-      <path d={`M${x + r * 0.74} ${y + r * 0.74}l6 6`} stroke={INK} strokeWidth="11" />
-      <circle cx={x} cy={y} r={r} fill={u("glass")} stroke={INK} strokeWidth="6.5" />
-      <path d={`M${x + r * 0.2} ${y - r * 0.66}a${r * 0.72} ${r * 0.72} 0 0 1 ${r * 0.48} ${r * 0.48}`} fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" />
-    </g>
-  );
-}
-
-/** An open book, its spine at x. */
-function Book({ u, x, y, children }: { u: Url; x: number; y: number; children?: ReactNode }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d="M0 74c-20-9-50-10-74-3V8C-50 0-20 2 0 11 20 2 50 0 74 8v63c-24-7-54-6-74 3Z" fill={INK} fillOpacity="0.2" transform="translate(0 5)" />
-      <path d="M0 74c-20-9-50-10-76-2V6h152v66c-26-8-56-7-76 2Z" fill={u("cover")} />
-      <path d="M0 8C-18-3-46-5-70 2v63c24-7 52-5 70 5Z" fill={u("page")} />
-      <path d="M0 8C18-3 46-5 70 2v63C46 58 18 60 0 70Z" fill={u("page")} />
-      <path d="M0 8c-8-5-18-8-28-9v63c10 1 20 4 28 8Z" fill={INK} fillOpacity="0.07" />
-      {children}
-    </g>
-  );
-}
-
-const Letter = ({ x, y, size, color = INK, children }: { x: number; y: number; size: number; color?: string; children: string }) => (
-  <text x={x} y={y} textAnchor="middle" fill={color} style={{ font: `640 ${size}px var(--f)`, letterSpacing: "-0.03em" }}>
-    {children}
-  </text>
-);
 
 const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNode]> = {
   "doc-y-chinh": [
@@ -109,7 +44,7 @@ const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNod
           <Rules d={lines(-43, -44, [14, 0, 12, 0, 15], 12.5)} color="#3f6de6" width={4.4} />
           <Rules d="M-42 47h66" color={INK} width={3.6} />
         </Sheet>
-        <Pencil x={132} y={92} />
+        <Pencil className="tk-pencil" x={132} y={92} />
       </>
     ),
   ],
@@ -168,7 +103,7 @@ const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNod
           <path d="M-66 8C-52-34 4-52 66-16 40 44-26 52-66 8Z" fill={u("leaf")} />
           <path d="M-84 16-66 8C-24-4 22-14 58-14M-38 1c4-12 10-20 20-26M-10-6c6-12 14-20 26-24M-26-2c8 10 16 16 28 20M4-9c8 10 16 14 28 16" fill="none" stroke="#d9f7e5" strokeOpacity="0.8" strokeWidth="3" strokeLinecap="round" />
         </g>
-        <Lens u={u} x={118} y={62} r={33} />
+        <Lens className="tk-lens" u={u} x={118} y={62} r={33} />
         <g className="tk-bug">
           <circle cx="116" cy="66" r="9" fill="#e24a30" />
           <path d="M116 57v18M110.5 63h.1M121.5 63h.1M111.5 70h.1M120.5 70h.1" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
@@ -273,7 +208,7 @@ const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNod
         <Sheet u={u} x={136} y={70} w={86} h={104} r={5}>
           <path className="tk-write" d={[-30, -12, 6].map((y, i) => handwriting(7 + i * 9, -32, y, 30 - i * 8, 1.5)).join("")} fill="none" stroke="#2b49a0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
         </Sheet>
-        <Pencil x={146} y={90} r={42} len={62} />
+        <Pencil className="tk-pencil" x={146} y={90} r={42} len={62} />
       </>
     ),
   ],
@@ -319,7 +254,7 @@ const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNod
           </Letter>
           <ellipse className="tk-circle" cx="35" cy="2" rx="21" ry="15.5" fill="none" stroke="#e24a30" strokeWidth="4.5" pathLength={1} />
         </Sheet>
-        <Pencil x={146} y={80} r={36} len={66} color="#e8553b" />
+        <Pencil className="tk-pencil" x={146} y={80} r={36} len={66} color="#e8553b" />
       </>
     ),
   ],
@@ -335,7 +270,7 @@ const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNod
             </Letter>
           </g>
         </Sheet>
-        <Pencil x={124} y={92} r={40} />
+        <Pencil className="tk-pencil" x={124} y={92} r={40} />
       </>
     ),
   ],

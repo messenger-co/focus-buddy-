@@ -173,7 +173,7 @@ export default function IndexCard({ data }: { data: ResearchData }) {
           </div>
         </section>
       ) : (
-        <section className="ix-form" aria-label="Chấm 5 tiêu chí">
+        <section className="ix-form" data-ground="deep" aria-label="Chấm 5 tiêu chí">
           <ul>
             {CRITERIA.map((c) => {
               const Icon = ICONS[c.id];
