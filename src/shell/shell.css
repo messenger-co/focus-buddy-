@@ -525,7 +525,7 @@ html {
 }
 .app .sh-foot nav {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 26px;
 }
 .app .sh-foot nav p {

@@ -18,19 +18,6 @@
   padding: 26px 28px 56px;
 }
 
-/* Two-Tier Site Header */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  box-shadow: 0 2px 14px rgba(15, 34, 24, 0.06);
-}
-
-.masthead-bar {
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-}
-
 .masthead-inner {
   max-width: 1260px;
   margin: 0 auto;
@@ -40,140 +27,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-
-.masthead-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.masthead-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  text-decoration: none;
-  color: var(--text);
-  flex-shrink: 0;
-}
-
-.masthead-brand .brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #1b6b45, #2a8559);
-  color: #ffffff;
-  transform: none;
-  box-shadow: 0 3px 10px rgba(27, 107, 69, 0.22);
-}
-
-.masthead-brand-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-}
-
-.masthead-brand-copy strong {
-  font-family: var(--font-display);
-  font-size: 16.5px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: var(--study-ink);
-  white-space: nowrap;
-}
-
-.masthead-brand-copy small {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--subtext);
-  margin-top: 2px;
-  white-space: nowrap;
-}
-
-.masthead-tools {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex-shrink: 0;
-}
-
-.masthead-ai-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #196842, #247e53);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(25, 104, 66, 0.2);
-  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.16s ease, filter 0.16s ease;
-}
-
-.masthead-ai-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(25, 104, 66, 0.3);
-  filter: brightness(1.05);
-}
-
-.masthead-account-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px 4px 5px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--raised);
-  color: var(--text);
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.masthead-account-btn:hover {
-  border-color: var(--study-accent);
-  background: var(--study-pale);
-}
-
-.masthead-account-meta {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  line-height: 1.15;
-}
-
-.masthead-account-meta strong {
-  font-size: 12px;
-  font-weight: 650;
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.masthead-account-meta small {
-  font-size: 11.5px;
-  color: var(--subtext);
-}
-
-.masthead-account-gear {
-  color: var(--subtext);
-}
-
-/* Primary horizontal navigation strip (below the brand row) */
-.topnav-strip {
-  position: relative;
-  background: linear-gradient(92deg, #155838 0%, #1d7048 50%, #227c50 100%);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.app[data-palette="dark"] .topnav-strip {
-  background: linear-gradient(92deg, #112a1f 0%, #163628 55%, #122d22 100%);
-  border-bottom-color: rgba(167, 243, 208, 0.12);
 }
 
 .topnav-inner {
@@ -196,7 +49,6 @@
 
 /* Subtle institutional category separators (Dong Giao horizontal nav rhythm) */
 @media (min-width: 960px) {
-  .topnav-inner > .topnav-group::before,
   .topnav-inner > a + a::before {
     content: "";
     align-self: center;
@@ -206,230 +58,11 @@
     background: rgba(255, 255, 255, 0.2);
   }
 }
-
-/* Edge fades only appear when there is more to scroll in that direction. */
-.topnav-strip[data-fade-start] .topnav-inner {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px);
-  mask-image: linear-gradient(to right, transparent 0, #000 44px);
-}
-.topnav-strip[data-fade-end] .topnav-inner {
-  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 44px);
-  mask-image: linear-gradient(to left, transparent 0, #000 44px);
-}
-.topnav-strip[data-fade-start][data-fade-end] .topnav-inner {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
-}
-
-.topnav-scroll {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(14, 58, 38, 0.82);
-  color: #ffffff;
-  transform: translateY(-50%);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-  transition: background-color 0.16s ease, transform 0.16s ease;
-}
-.topnav-scroll.prev { left: 6px; }
-.topnav-scroll.next { right: 6px; }
-.topnav-scroll:hover { background: rgba(14, 58, 38, 0.95); }
-.topnav-scroll[hidden] { display: none; }
-@media (hover: none), (pointer: coarse) {
-  .topnav-scroll { display: none; }
-}
-
-.topnav-link {
-  position: relative;
-  z-index: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 8px 11px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  flex-shrink: 0;
-  border-radius: 9px;
-  transition: color 0.16s ease, background-color 0.16s ease;
-}
-
-.topnav-link svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
-.topnav-link:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-
-.topnav-link.active {
-  color: #ffffff;
-}
-
-.topnav-link:focus-visible {
-  outline: 2px solid #fde047;
-  outline-offset: 2px;
-}
-
-/* Sliding highlight for the current page (motion layoutId). */
-.topnav-active-pill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.17);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-.topnav-active-pill::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: -5px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: #fde047;
-}
-
-.topnav-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fde047;
-  margin-left: 2px;
-}
-
-/* Featured top-level link: the golden 20-minute focus. */
-.topnav-link.featured svg {
-  color: #fde047;
-}
-.topnav-link.featured:not(.active) {
-  box-shadow: inset 0 0 0 1px rgba(253, 224, 71, 0.38);
-}
-
-/* Grouped menus. The wrapper is not positioned, so each menu is placed
-   against .topnav-strip and the scrolling row never clips it. */
-.topnav-group {
-  display: flex;
-  flex-shrink: 0;
-}
-.topnav-toggle .topnav-caret {
-  width: 13px;
-  height: 13px;
-  margin-left: -2px;
-  opacity: 0.8;
-  transition: transform 0.18s ease;
-}
-.topnav-toggle[aria-expanded="true"] {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-.topnav-toggle[aria-expanded="true"] .topnav-caret {
-  transform: rotate(180deg);
-}
-/* The edge fade is a mask on the row; drop it while a menu is open so the
-   menu (a descendant) is not masked out. */
-.topnav-strip[data-open] .topnav-inner {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-.topnav-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  z-index: 45;
-  width: min(300px, calc(100% - 16px));
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--panel);
-  box-shadow: 0 18px 44px rgba(15, 34, 24, 0.2);
-  animation: topnav-menu-in 0.16s ease-out both;
-}
-.topnav-panel[hidden] {
-  display: none;
-}
 @keyframes topnav-menu-in {
   from {
     opacity: 0;
     transform: translateY(-4px);
   }
-}
-[data-motion="off"] .topnav-panel,
-[data-motion="minimal"] .topnav-panel {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .topnav-panel {
-    animation: none;
-  }
-}
-.topnav-panel ul {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.topnav-menu-link {
-  display: flex;
-  gap: 11px;
-  align-items: flex-start;
-  padding: 9px 10px;
-  border-radius: 10px;
-  color: var(--text);
-}
-.topnav-menu-link svg {
-  margin-top: 2px;
-  color: var(--highlight, #2f6b47);
-}
-.topnav-menu-link strong {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 650;
-}
-.topnav-menu-link small {
-  display: block;
-  margin-top: 1px;
-  color: var(--subtext);
-  font-size: 12px;
-  line-height: 1.35;
-}
-.topnav-menu-link:hover,
-.topnav-menu-link.active {
-  background: var(--study-pale);
-}
-.topnav-menu-link.active strong {
-  color: var(--study-accent-text);
-}
-.topnav-menu-link:focus-visible {
-  outline: 2px solid var(--study-accent);
-  outline-offset: -2px;
-  background: var(--study-pale);
-}
-.topnav-menu-link .live-dot {
-  margin-left: auto;
-  align-self: center;
-}
-
-/* Mobile drawer: the same groups, every page listed. */
-.app .sidebar .drawer-group {
-  display: grid;
-  gap: 2px;
-}
-.app .sidebar .drawer-group-label {
-  margin: 12px 12px 4px;
 }
 
 /* Gentle page entrance; skipped when motion is reduced. Fill "backwards"
@@ -458,35 +91,6 @@
   }
 }
 
-.app .mobile-menu {
-  display: none;
-}
-
-/* Mobile Slide-Out Drawer (only mounted when open) */
-.app .sidebar.mobile-drawer {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: min(300px, 86vw);
-  background: var(--panel);
-  border-right: 1px solid var(--line);
-  padding: 20px 16px 20px;
-  overflow-y: auto;
-  z-index: 60;
-  transform: translateX(0);
-  box-shadow: 12px 0 36px rgba(10, 24, 18, 0.2);
-}
-
-.app .sidebar.mobile-drawer .drawer-close {
-  display: grid;
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-
-.app .sidebar.mobile-drawer .brand {
-  margin: 0 0 22px;
-}
-
 /* Subtle Hover & Motion Elevation across Cards */
 .app .card {
   transition: border-color 0.18s ease, box-shadow 0.2s ease;
@@ -494,7 +98,6 @@
 
 .app .mission-row:hover,
 .app .exercise-card:hover,
-.app .topic-card:hover,
 .app .golden-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(16, 40, 28, 0.08);
@@ -533,72 +136,6 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-}
-
-/* Schoolyard Hero Banner */
-.campaign-banner-hero {
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--panel);
-}
-
-.campaign-banner-media {
-  position: relative;
-  display: block;
-  width: 100%;
-  padding: 0;
-  aspect-ratio: 16 / 7;
-  min-height: 240px;
-  max-height: 360px;
-  overflow: hidden;
-  text-align: left;
-}
-
-.campaign-banner-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 12%;
-  display: block;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.campaign-banner-media:hover .campaign-banner-img {
-  transform: scale(1.025);
-}
-
-.campaign-banner-scrim {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 20px 26px;
-  background: linear-gradient(
-    to top,
-    rgba(8, 26, 18, 0.86) 0%,
-    rgba(8, 26, 18, 0.34) 42%,
-    rgba(8, 26, 18, 0) 70%
-  );
-  color: #ffffff;
-}
-
-.campaign-banner-scrim span {
-  font-size: 12px;
-  font-weight: 600;
-  color: #fde68a;
-  letter-spacing: 0.01em;
-}
-
-.campaign-banner-scrim strong {
-  font-family: var(--font-display);
-  font-size: clamp(17px, 2vw, 22px);
-  font-weight: 700;
-  line-height: 1.3;
-  max-width: 760px;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
 }
 
 /* 3-Column Tuoi Tre-inspired Editorial Grid */
@@ -937,21 +474,6 @@
   cursor: zoom-in;
 }
 
-/* Beats the poster rules on .research-hero img, which show a poster whole. */
-.research-hero img.campaign-hero-photo-img,
-.app .research-hero img.campaign-hero-photo-img {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: cover;
-  object-position: var(--campaign-focus, 50% 50%);
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  transition: transform 0.3s ease;
-}
-
 .campaign-hero-photo-media:hover .campaign-hero-photo-img {
   transform: scale(1.02);
 }
@@ -965,23 +487,6 @@
   align-items: center;
   gap: 6px;
   text-align: left;
-}
-
-.research-hero.no-media,
-.family-page .research-hero.no-media {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* A wide photo beside a page title: image on top, caption below. */
-.golden-hero-split .campaign-figure-card.is-wide {
-  grid-template-columns: 1fr;
-  align-content: start;
-}
-
-.golden-hero-split .campaign-figure-card.is-wide .campaign-figure-trigger {
-  aspect-ratio: 16 / 10;
-  height: auto;
-  max-height: none;
 }
 
 .campaign-figure-trigger:hover .campaign-figure-img {
@@ -1362,264 +867,6 @@
 }
 
 /* ==========================================================================
-   20-Minute Challenges Split Hero (/thu-thach)
-   ========================================================================== */
-
-.golden-hero-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.95fr);
-  gap: 18px;
-  align-items: stretch;
-  margin-bottom: 20px;
-}
-
-.golden-hero-copy {
-  display: grid;
-  gap: 14px;
-  align-content: start;
-}
-
-/* Beside a page title the poster fills the card's height, so it reads at a useful size. */
-.golden-hero-split .campaign-figure-card {
-  grid-template-columns: minmax(130px, 0.9fr) minmax(0, 1fr);
-  align-items: stretch;
-}
-
-.golden-hero-split .campaign-figure-trigger {
-  aspect-ratio: 3 / 4;
-  height: 100%;
-  max-height: 320px;
-}
-
-.golden-hero-split .campaign-figure-card figcaption {
-  align-self: center;
-}
-
-/* ==========================================================================
-   Digital Footprint Interactive Rubric (/hanh-trinh)
-   ========================================================================== */
-
-.footprint-rubric-card {
-  margin-top: 22px;
-  padding: 22px;
-}
-
-.footprint-grid {
-  display: grid;
-  grid-template-columns: minmax(250px, 0.88fr) minmax(0, 1.35fr);
-  gap: 22px;
-  align-items: start;
-}
-
-.footprint-poster-col .campaign-figure-card {
-  grid-template-columns: 1fr;
-}
-
-.footprint-poster-col .campaign-figure-trigger {
-  aspect-ratio: 3 / 4;
-  max-height: 360px;
-}
-
-.footprint-score-readout {
-  font-size: 13px;
-  color: var(--subtext);
-  font-variant-numeric: tabular-nums;
-}
-
-.footprint-score-readout strong {
-  font-size: 19px;
-  color: #d97706;
-}
-
-.footprint-list {
-  display: grid;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.footprint-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 13px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--raised);
-}
-
-.footprint-row strong {
-  display: block;
-  font-size: 13.5px;
-  color: var(--text);
-}
-
-.footprint-row small {
-  display: block;
-  font-size: 12px;
-  color: var(--subtext);
-  margin-top: 2px;
-}
-
-.footprint-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.footprint-star {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  color: var(--subtext);
-  border: 1px solid transparent;
-  transition: color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
-}
-
-.footprint-star:hover {
-  background: rgba(245, 158, 11, 0.14);
-  color: #d97706;
-  transform: scale(1.08);
-}
-
-.footprint-star.active {
-  color: #d97706;
-  background: rgba(245, 158, 11, 0.14);
-}
-
-.footprint-summary {
-  margin-top: 14px;
-  padding: 11px 14px;
-  border-radius: 11px;
-  background: var(--study-pale);
-  color: var(--study-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* ==========================================================================
-   Discussion Community Hub Upgrade (/thao-luan)
-   ========================================================================== */
-
-.discussion-community-showcase {
-  margin-top: 24px;
-  padding: 20px 22px;
-  display: grid;
-  gap: 14px;
-}
-
-.discussion-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.discussion-photo-tile {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  background: var(--panel);
-}
-
-/* The whole photo shows in a 4:3 frame, over a blurred copy of itself; the caption sits below it. */
-.discussion-photo-frame {
-  position: relative;
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--study-pale);
-}
-
-.discussion-photo-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(18px) saturate(1.1);
-  transform: scale(1.2);
-  opacity: 0.5;
-}
-
-.discussion-photo-img {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.discussion-photo-tile:hover .discussion-photo-img {
-  transform: scale(1.02);
-}
-
-.discussion-photo-caption {
-  display: grid;
-  gap: 2px;
-  padding: 10px 12px 12px;
-  color: var(--text);
-}
-
-.discussion-photo-caption strong {
-  display: block;
-  font-size: 12.5px;
-  line-height: 1.3;
-}
-
-.discussion-photo-caption span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 12px;
-  color: var(--subtext);
-}
-
-/* ==========================================================================
-   AI Assistant & Buddy Studio Visual Polish
-   ========================================================================== */
-
-.ai-starter-grid {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  max-width: 480px;
-  margin-top: 6px;
-}
-
-.ai-start .ai-starter-chip {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: left;
-  padding: 10px 14px;
-  margin: 0;
-  border-radius: 11px;
-  border: 1px solid var(--ai-line);
-  background: var(--panel);
-  color: var(--ai-ink);
-  font-size: 12.8px;
-  font-weight: 500;
-  line-height: 1.4;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
-}
-
-.ai-start .ai-starter-chip:hover {
-  border-color: var(--study-accent);
-  background: var(--study-pale);
-  transform: translateY(-1px);
-  text-decoration: none;
-}
-
-/* ==========================================================================
    Top-of-Page School Campaign Banner
    ========================================================================== */
 
@@ -1943,27 +1190,13 @@
   .campaign-feed-item + .campaign-feed-item {
     border-top: 0;
   }
-  .footprint-grid,
-  .golden-hero-split {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 920px) {
-  .app .mobile-menu {
-    display: inline-grid;
-  }
-  .topnav-strip {
-    display: block;
-  }
   .topnav-inner {
     padding: 4px 10px;
     gap: 2px;
     -webkit-overflow-scrolling: touch;
-  }
-  .topnav-link {
-    padding: 8px 10px;
-    font-size: 12px;
   }
   .masthead-inner {
     height: 48px;
@@ -1973,19 +1206,6 @@
     padding: 10px 14px;
     grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
     gap: 14px;
-  }
-  .masthead-brand-copy small,
-  .masthead-account-meta,
-  .masthead-account-gear,
-  .masthead-tools .mode-tag {
-    display: none;
-  }
-  .masthead-account-btn {
-    padding: 3px;
-  }
-  .masthead-ai-btn {
-    padding: 7px 11px;
-    font-size: 12.5px;
   }
   .app .workspace.workspace-topnav main {
     padding: 18px 16px 44px;
@@ -2009,28 +1229,15 @@
   }
   .campaign-editorial-grid,
   .campaign-pair-grid,
-  .game-hub-featured,
-  .discussion-photo-grid {
+  .game-hub-featured {
     grid-template-columns: 1fr;
   }
   .campaign-feed-list {
     grid-template-columns: 1fr;
   }
   .campaign-figure-card,
-  .campaign-figure-card.compact,
-  .golden-hero-split .campaign-figure-card {
+  .campaign-figure-card.compact {
     grid-template-columns: 1fr;
-  }
-  .campaign-banner-media {
-    aspect-ratio: 16 / 9;
-    min-height: 190px;
-  }
-  .campaign-banner-scrim {
-    padding: 16px;
-  }
-  .footprint-row {
-    flex-direction: column;
-    align-items: flex-start;
   }
   .campaign-lightbox-stage {
     padding: 10px 14px;
@@ -2048,37 +1255,6 @@
     padding: 0 10px;
     gap: 6px;
   }
-  .masthead-left {
-    gap: 6px;
-  }
-  .masthead-brand {
-    gap: 6px;
-  }
-  .masthead-brand .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-  }
-  .masthead-brand-copy strong {
-    font-size: 13.5px;
-  }
-  .masthead-tools {
-    gap: 5px;
-  }
-  .masthead-ai-btn {
-    padding: 6px 9px;
-    gap: 4px;
-    font-size: 12px;
-  }
-  .masthead-tools .topbar-tool {
-    min-width: 32px;
-    height: 32px;
-    padding: 0 7px;
-  }
-  .app .mobile-menu {
-    width: 32px;
-    height: 32px;
-  }
   .campaign-subguides {
     grid-template-columns: 1fr;
   }
@@ -2088,14 +1264,6 @@
   .music-eq i {
     animation: none;
   }
-}
-
-/* Mobile drawer slides in instead of popping. */
-.app .sidebar.mobile-drawer {
-  animation: drawer-in 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.app .sidebar-scrim {
-  animation: scrim-in 0.2s ease both;
 }
 @keyframes drawer-in {
   from {
@@ -2111,17 +1279,5 @@
   }
   to {
     opacity: 1;
-  }
-}
-[data-motion="off"] .sidebar.mobile-drawer,
-[data-motion="off"] .sidebar-scrim,
-[data-motion="minimal"] .sidebar.mobile-drawer,
-[data-motion="minimal"] .sidebar-scrim {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .app .sidebar.mobile-drawer,
-  .app .sidebar-scrim {
-    animation: none;
   }
 }

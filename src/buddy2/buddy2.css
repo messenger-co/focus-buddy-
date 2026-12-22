@@ -227,11 +227,6 @@
   white-space: nowrap;
 }
 
-.b2-bubble-role {
-  font-weight: 500;
-  font-size: 12px;
-  color: var(--subtext, #66776f);
-}
 
 .b2-bubble-tools {
   display: flex;

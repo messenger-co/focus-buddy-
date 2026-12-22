@@ -272,7 +272,7 @@ export default function FocusPage({
           <MissionSelector selected={chosen} onSelect={pickMission} highlight={prompted} deckRef={deck} />
         )}
 
-        <section ref={stage} className="fc-stage" data-ground="night" aria-label="Đồng hồ tập trung">
+        <section ref={stage} className="fc-stage" data-ground="night" data-panel="" aria-label="Đồng hồ tập trung">
           <div className="fc-clock">
             {phase === "ready" && !requireMission && <DurationPicker settings={settings} write={write} />}
             <ClockDial

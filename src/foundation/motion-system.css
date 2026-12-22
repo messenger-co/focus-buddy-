@@ -213,54 +213,18 @@
     transform: none !important;
   }
 }
-
 /* ---------- Primary navigation ---------- */
-.app .topnav-link {
-  transition:
-    color var(--motion-hover) var(--ease-out),
-    background-color var(--motion-hover) var(--ease-out),
-    border-color var(--motion-hover) var(--ease-out);
-}
-.app .topnav-link:active {
-  transition-duration: var(--motion-instant);
-  background-color: color-mix(in srgb, currentColor 8%, transparent);
-}
-.app .topnav-toggle .topnav-caret {
-  transition: transform var(--motion-nav) var(--ease-out);
-}
-.app .topnav-panel {
-  transform-origin: top left;
-  animation: fb-pop-in var(--motion-nav) var(--ease-out) both;
-}
-.app .topnav-menu-link {
-  transition:
-    color var(--motion-hover) var(--ease-out),
-    background-color var(--motion-hover) var(--ease-out);
-}
+
 @keyframes fb-pop-in {
   from {
     opacity: 0;
     transform: translate3d(0, -4px, 0) scale(0.985);
   }
 }
-
 /* ---------- Mobile drawer and its backdrop ----------
    They open and close together; the closing copy ignores input so a tap goes
    straight to the page underneath. */
-.app .sidebar.mobile-drawer {
-  animation: fb-drawer-in var(--motion-panel) var(--ease-out) both;
-}
-.app .sidebar-scrim {
-  animation: fb-fade-in var(--motion-panel) var(--ease-out) both;
-}
-.app .sidebar.mobile-drawer[data-state="closing"] {
-  animation: fb-drawer-out var(--motion-nav) var(--ease-in) both;
-  pointer-events: none;
-}
-.app .sidebar-scrim[data-state="closing"] {
-  animation: fb-fade-out var(--motion-nav) var(--ease-out) both;
-  pointer-events: none;
-}
+
 @keyframes fb-drawer-in {
   from {
     transform: translate3d(-100%, 0, 0);
@@ -294,10 +258,6 @@
 }
 .app .modal-backdrop > .modal {
   animation: fb-dialog-in var(--motion-panel) var(--ease-out) both;
-}
-.app .dc-profile-popover {
-  transform-origin: top center;
-  animation: fb-pop-in var(--motion-nav) var(--ease-out) both;
 }
 @keyframes fb-dialog-in {
   from {

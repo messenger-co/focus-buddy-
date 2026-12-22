@@ -129,7 +129,7 @@ export default function ResearchHome({
 
   return (
     <div className="ui-page hm" data-no-reveal="">
-      <section className="hm-start" data-ground="night" aria-labelledby="hm-hello">
+      <section className="hm-start" data-ground="night" data-panel="" aria-labelledby="hm-hello">
         <div className="hm-copy">
           <p className="hm-date">
             {new Intl.DateTimeFormat(locale, {

@@ -33,6 +33,8 @@ export default function SiteStatus() {
   );
   const [update,setUpdate]=useState<UpdateState>("idle");
   const [dismissed,setDismissed]=useState(false);
+  // The offline notice was closed; losing the network again brings it back.
+  const [quiet,setQuiet]=useState(false);
   const [attempt,setAttempt]=useState(0);
   const controlled=useRef<ServiceWorker|null>(
     typeof navigator!=="undefined"&&"serviceWorker" in navigator
@@ -41,7 +43,7 @@ export default function SiteStatus() {
 
   useEffect(()=>{
     const onOnline=()=>setOnline(true);
-    const onOffline=()=>setOnline(false);
+    const onOffline=()=>{setOnline(false);setQuiet(false);};
     window.addEventListener("online",onOnline);
     window.addEventListener("offline",onOffline);
     return ()=>{
@@ -95,18 +97,19 @@ export default function SiteStatus() {
     };
   },[attempt]);
 
-  if(!online)return(
+  if(!online)return quiet?null:(
     <div className="site-status-banner offline" role="status">
       <CloudOff size={19}/>
-      <span><strong>Thiết bị đang ngoại tuyến.</strong> Bạn vẫn có thể dùng nội dung
-        đã tải và dữ liệu trên máy; AI và phòng học chung cần internet.</span>
+      <span><strong>Thiết bị đang ngoại tuyến.</strong> Em vẫn học được trên trang này. Trợ lý AI và phòng thảo luận cần có mạng.</span>
+      <button className="site-status-close" type="button" aria-label="Đóng thông báo"
+        onClick={()=>setQuiet(true)}><X size={17}/></button>
     </div>
   );
   if(dismissed||update==="idle")return null;
   if(update==="error")return(
     <div className="site-status-banner warning" role="status">
       <AlertCircle size={19}/>
-      <span><strong>Chưa kiểm tra được bản cập nhật.</strong> Bạn vẫn có thể học bình thường.</span>
+      <span><strong>Chưa kiểm tra được bản cập nhật.</strong> Em vẫn học bình thường.</span>
       <button className="site-status-refresh" type="button" onClick={()=>{
         setUpdate("idle");setAttempt(value=>value+1);
       }}>Thử lại</button>
@@ -117,8 +120,7 @@ export default function SiteStatus() {
   return(
     <div className="site-status-banner update" role="status">
       <RefreshCw size={19}/>
-      <span><strong>Focus Buddy có bản mới.</strong> Lưu công việc đang làm
-        trước khi tải lại để nhận phiên bản vừa cập nhật.</span>
+      <span><strong>Focus Buddy có bản mới.</strong> Em lưu việc đang làm rồi tải lại nhé.</span>
       <button className="site-status-refresh" type="button"
         onClick={()=>window.location.reload()}>Tải phiên bản mới</button>
       <button className="site-status-close" type="button"

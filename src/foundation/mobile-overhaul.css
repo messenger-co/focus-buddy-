@@ -27,23 +27,6 @@ body {
    Tablet & Phone Shared Responsive Rules (<= 768px)
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
-  /* Keep sticky header strictly compact (<= 15% height even on 320x568):
-     masthead sticks cleanly at top (~52px); category strip sits directly below
-     at the top of the page and scrolls away naturally while the drawer remains
-     one tap away. */
-  .site-header {
-    position: static;
-    box-shadow: none;
-  }
-
-  .masthead-bar {
-    position: sticky;
-    top: 0;
-    z-index: 44;
-    padding-top: env(safe-area-inset-top, 0px);
-    background: var(--panel);
-    box-shadow: 0 2px 12px rgba(15, 34, 24, 0.08);
-  }
 
   .masthead-inner {
     height: 52px;
@@ -52,114 +35,10 @@ body {
     gap: 8px;
   }
 
-  /* Touch-friendly >= 44x44px controls in header */
-  .app .mobile-menu {
-    display: inline-grid;
-    place-items: center;
-    min-width: 44px;
-    min-height: 44px;
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
-    flex-shrink: 0;
-  }
-
-  .masthead-brand {
-    min-height: 44px;
-    min-width: 0;
-    flex: 1 1 auto;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .masthead-brand-copy {
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  .masthead-brand-copy strong {
-    display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .masthead-tools {
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
-  .masthead-tools .topbar-tool {
-    min-width: 44px;
-    min-height: 44px;
-    height: 44px;
-    padding: 0 10px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .masthead-ai-btn {
-    min-height: 44px;
-    padding: 0 12px;
-    font-size: 13px;
-    border-radius: 11px;
-  }
-
-  .masthead-account-btn {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 4px;
-    justify-content: center;
-  }
-
-  .masthead-account-btn .avatar.small {
-    width: 34px;
-    height: 34px;
-  }
-
-  /* Horizontal category strip: touch-friendly pills, hide mouse overlay arrows
-     that otherwise cover tab labels on touch/mobile viewports */
-  .topnav-scroll {
-    display: none !important;
-  }
-
   .topnav-inner {
     padding: 6px max(12px, env(safe-area-inset-left, 0px));
     gap: 6px;
     scroll-snap-type: x proximity;
-  }
-
-  .topnav-link {
-    min-height: 44px;
-    padding: 10px 13px;
-    font-size: 13px;
-    scroll-snap-align: start;
-  }
-
-  .topnav-menu-link {
-    min-height: 48px;
-    padding: 11px 12px;
-  }
-
-  /* Mobile drawer: safe-area padded, comfortable tap targets */
-  .app .sidebar.mobile-drawer {
-    width: min(320px, 88vw);
-    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px
-      calc(24px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .app .sidebar.mobile-drawer .drawer-close {
-    min-width: 44px;
-    min-height: 44px;
-    top: calc(12px + env(safe-area-inset-top, 0px));
-    right: 12px;
-  }
-
-  .app .sidebar.mobile-drawer .nav-item {
-    min-height: 44px;
-    padding: 10px 12px;
-    font-size: 14px;
   }
 
   /* Main content padding with safe-area & bottom breathing room for floating Buddy */
@@ -191,7 +70,6 @@ body {
   .app .button,
   .app button.primary,
   .app button.secondary,
-  .app button.ghost,
   .app .icon-button,
   .app .rec-filter-btn,
   .app .rec-action-btn,
@@ -252,13 +130,7 @@ body {
   }
 
   /* Dashboard two-column cards stack smoothly */
-  .dashboard-grid,
-  .two-column,
-  .split-grid,
-  .grid-2,
-  .focus-grid,
-  .buddy-layout,
-  .studio-grid {
+  .dashboard-grid {
     grid-template-columns: 1fr !important;
   }
 
@@ -268,8 +140,7 @@ body {
     align-items: flex-end;
   }
 
-  .modal,
-  .modal.modal-wide {
+  .modal {
     width: 100%;
     max-width: 100%;
     max-height: 94dvh;
@@ -278,38 +149,12 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  .modal-head {
-    padding: 14px 16px;
-  }
-
-  /* Main AI chat composer & mode bar on mobile */
-  .ai-shell,
-  .ai-modal {
-    max-height: calc(94dvh - 60px);
-  }
-
-  .ai-modes,
-  .ai-mode-bar {
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
-  }
-
-  .ai-modes::-webkit-scrollbar,
-  .ai-mode-bar::-webkit-scrollbar {
-    display: none;
-  }
-
   /* Games, Music, Discussion, Research: prevent overflow on tables, charts, audio mixers */
-  .research-table-wrap,
-  .rs-table-wrap,
   table {
     max-width: 100%;
   }
 
   .rs-card,
-  .rs-panel,
-  .music-card,
   .game-card,
   .card {
     max-width: 100%;
@@ -324,11 +169,6 @@ body {
 
   .music-preset-btn {
     min-height: 48px;
-  }
-
-  .footprint-star {
-    width: 40px;
-    height: 40px;
   }
 
   /* Toast positioned cleanly above safe area */
@@ -348,35 +188,6 @@ body {
     padding: 0 8px;
     gap: 4px;
   }
-
-  .masthead-brand {
-    gap: 6px;
-  }
-
-  .masthead-brand .brand-mark {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-  }
-
-  .masthead-brand-copy strong {
-    font-size: 14px;
-  }
-
-  /* AI CTA becomes compact icon+short label or clean icon button to prevent crowding */
-  .masthead-ai-btn {
-    padding: 0 10px;
-    min-width: 44px;
-    font-size: 12.5px;
-  }
-
-  .masthead-ai-btn span {
-    display: none;
-  }
-
-  .masthead-tools {
-    gap: 4px;
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -386,20 +197,6 @@ body {
   .masthead-inner {
     padding: 0 6px;
     gap: 4px;
-  }
-
-  .masthead-brand {
-    gap: 5px;
-  }
-
-  .masthead-brand .brand-mark {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-  }
-
-  .masthead-brand-copy strong {
-    font-size: 12.5px;
   }
 
   .stats-row,
@@ -429,8 +226,7 @@ body {
     height: 44px;
   }
 
-  .modal,
-  .modal.modal-wide {
+  .modal {
     max-height: 98dvh;
     border-radius: 12px 12px 0 0;
   }
@@ -438,25 +234,6 @@ body {
   .b2-bubble {
     max-height: 68dvh;
     overflow-y: auto;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Touch targets: small controls get a larger hit area on phones and touch
-   screens without changing how they look.
-   -------------------------------------------------------------------------- */
-@media (max-width: 640px), (pointer: coarse) {
-  .f3-swatch {
-    position: relative;
-  }
-  .f3-swatch::after {
-    content: "";
-    position: absolute;
-    inset: -7px;
-    border-radius: 50%;
-  }
-  .dc-category-toggle {
-    min-height: 40px;
   }
 }
 

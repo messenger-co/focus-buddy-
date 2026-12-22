@@ -133,7 +133,7 @@ export default function FeedbackStep({
   const whole = !m.endedEarly && m.focusedMinutes >= m.plannedMinutes - 0.5;
   return (
     <section className="gs-feedback" id={GOLDEN_CURRENT_STEP_ID} aria-labelledby="gf-feedback">
-      <div className="gs-desk" data-ground="night">
+      <div className="gs-desk" data-ground="night" data-panel="">
         <SessionRing gathered={whole} share={m.focusedMinutes / Math.max(1, m.plannedMinutes)} state="over">
           <span>
             <strong>{mins(m.focusedMinutes)}</strong>

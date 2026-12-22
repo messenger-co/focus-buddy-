@@ -103,17 +103,6 @@ body {
   letter-spacing: -0.005em;
   color: var(--text);
 }
-/* A stage or category label rides after its heading, smaller and quieter,
-   so the heading leads and the label still reads as part of its name. */
-.app .heading-meta {
-  display: inline-block;
-  margin-left: 0.45em;
-  font-size: max(13px, 0.6em);
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--subtext);
-  white-space: nowrap;
-}
 .app .page-heading {
   align-items: flex-end;
   margin-bottom: var(--sp-6);
@@ -142,213 +131,18 @@ body {
 .app :is(h1, h2) {
   text-wrap: balance;
 }
-
 /* ---------- Shell: masthead and navigation ---------- */
-.app .site-header {
-  box-shadow: none;
-}
-.app .masthead-bar {
-  background: var(--chrome);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: var(--chrome-text);
-}
+
 .app .masthead-inner {
   height: 64px;
 }
-.app .masthead-brand {
-  color: var(--chrome-text);
-  gap: 12px;
-}
-.app .masthead-brand .brand-mark {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: transparent;
-  border: 1px solid rgba(238, 240, 247, 0.35);
-  color: var(--gold);
-  box-shadow: none;
-}
-.app .masthead-brand-copy strong {
-  font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--chrome-text);
-}
-.app .masthead-brand-copy small {
-  font-size: 12.5px;
-  color: var(--chrome-muted);
-}
-.app .masthead-tools {
-  gap: 8px;
-}
-.app :is(.topbar-tool, .mode-tag, .masthead-account-btn, .session-return) {
-  border: 1px solid rgba(238, 240, 247, 0.18);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--chrome-text);
-  box-shadow: none;
-}
-.app :is(.topbar-tool, .mode-tag, .masthead-account-btn):hover {
-  border-color: rgba(238, 240, 247, 0.45);
-  background: rgba(238, 240, 247, 0.06);
-}
-.app .mode-tag {
-  font-size: 12px;
-}
-.app .mode-tag > span {
-  background: var(--chrome-muted);
-}
-.app .mode-tag.online {
-  color: var(--chrome-text);
-}
-.app .mode-tag.online > span {
-  background: #6fcf97;
-}
-.app .masthead-account-meta strong {
-  color: var(--chrome-text);
-}
-.app .masthead-account-meta small,
-.app .masthead-account-gear {
-  color: var(--chrome-muted);
-}
-.app .masthead-account-btn .avatar {
-  background: rgba(238, 240, 247, 0.1);
-  color: var(--chrome-text);
-}
-.app .masthead-ai-btn {
-  border: 1px solid var(--gold);
-  border-radius: var(--radius-pill);
-  background: var(--gold);
-  color: #1b1607;
-  font-weight: 650;
-  box-shadow: none;
-}
-.app .masthead-ai-btn:hover {
-  background: #efbd5e;
-  border-color: #efbd5e;
-}
-.app .session-return {
-  color: var(--gold);
-  border-color: rgba(230, 170, 60, 0.6);
-}
-.app .mobile-menu {
-  color: var(--chrome-text);
-  background: transparent;
-  border-color: rgba(238, 240, 247, 0.18);
-}
-
-.app .topnav-strip,
-.app[data-palette="dark"] .topnav-strip {
-  background: var(--chrome-2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: none;
-}
-.app .topnav-link {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--chrome-muted);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0;
-  box-shadow: none;
-}
-.app .topnav-link:hover {
-  color: var(--chrome-text);
-  background: transparent;
-}
-.app .topnav-link.active,
-.app .topnav-toggle[aria-expanded="true"] {
-  color: var(--chrome-text);
-  background: transparent;
-}
-.app .topnav-link.featured:not(.active) {
-  border: 0;
-  background: transparent;
-  color: var(--chrome-text);
-  box-shadow: none;
-}
-.app .topnav-link.featured svg,
-.app .topnav-link svg {
-  color: currentColor;
-}
-.app .topnav-link.featured svg {
-  color: var(--gold);
-}
-.app .topnav-active-pill {
-  inset: auto 14px 6px;
-  height: 2px;
-  border-radius: 0;
-  background: var(--gold);
-  box-shadow: none;
-}
-.app .topnav-active-pill::after {
-  display: none;
-}
-.app .topnav-group + .topnav-group,
 .app .topnav-inner > * + * {
   border-left: 0;
-}
-.app .topnav-panel {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--shadow-2);
-}
-.app .topnav-menu-link {
-  border-radius: var(--radius-sm);
-}
-.app .topnav-menu-link strong {
-  font-weight: 650;
-  color: var(--text);
-}
-.app .topnav-menu-link small {
-  color: var(--subtext);
-}
-.app .topnav-menu-link:hover,
-.app .topnav-menu-link.active {
-  background: var(--study-pale);
-}
-.app .topnav-menu-link svg {
-  color: var(--study-accent-text);
-}
-
-/* Mobile drawer */
-.app .sidebar.mobile-drawer {
-  background: var(--panel);
-  border-right: 1px solid var(--line);
-}
-.app .sidebar .nav-item {
-  border-radius: var(--radius-sm);
-  font-size: 14.5px;
-}
-.app .sidebar .nav-item:is(.active, .selected) {
-  box-shadow: none;
-  background: var(--study-pale);
-  color: var(--study-accent-text);
-  font-weight: 600;
-}
-.app .sidebar .drawer-group-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--quiet);
 }
 
 /* ---------- Page frame ---------- */
 .app main {
   padding-top: var(--sp-6);
-}
-.app .page-footer {
-  margin-top: var(--sp-8);
-  padding: var(--sp-5) 0 var(--sp-6);
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.02em;
-  color: var(--quiet);
-}
-.app .page-footer svg {
-  color: var(--study-accent-text);
 }
 
 /* ---------- Buttons and links ---------- */
@@ -402,11 +196,6 @@ body {
 }
 .app :is(.masthead-bar, .topnav-strip, .gh-hero) :is(a, button, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline-color: var(--gold);
-}
-.app .inline-link {
-  color: var(--study-accent-text);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
 }
 .app .text-link {
   font-size: 14px;
@@ -484,23 +273,6 @@ body {
   box-shadow: none;
   padding: var(--sp-3) 0 var(--sp-6);
 }
-.app .research-hero h1 {
-  font-size: var(--fs-h1);
-  letter-spacing: -0.01em;
-  margin: var(--sp-3) 0 var(--sp-3);
-}
-.app .research-hero p {
-  font-size: var(--fs-lead);
-  line-height: 1.6;
-}
-.app .research-hero img {
-  border-radius: var(--radius);
-  box-shadow: none;
-}
-.app .golden-hero-split {
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-}
 /* Photo banners keep their image but lose the rounded "card" look. */
 .app .music-hero {
   border-radius: var(--radius-lg);
@@ -521,11 +293,6 @@ body {
 .app .card > header h2 {
   font-size: var(--fs-h3);
 }
-.app .research-section > h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(21px, 2vw, 26px);
-}
 
 /* Small print floor: nothing in reading content below 12 px. */
 .app main :is(small, .hint, .muted, .field-hint) {
@@ -542,14 +309,6 @@ body {
 .app .workspace {
   background: var(--study-paper);
 }
-.app .sidebar,
-.app .sidebar.mobile-drawer {
-  background: var(--panel);
-}
-.app .brand-mark {
-  background: transparent;
-  box-shadow: none;
-}
 
 /* Decorative sparkle glyphs and "toy" depth read as childish: remove them. */
 .app :is(.golden-header, .achievement.earned)::after,
@@ -563,29 +322,8 @@ body {
   font-weight: 600;
   letter-spacing: 0;
 }
-
 /* ---------- 20-minute challenges (/thu-thach) ---------- */
-.app .golden-header {
-  padding: var(--sp-3) 0 var(--sp-5);
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
-}
 
-.app .golden-header h1 {
-  font-size: var(--fs-h1);
-  letter-spacing: -0.01em;
-}
-.app .golden-header p {
-  font-size: var(--fs-lead);
-  color: var(--subtext);
-}
-.app .golden-intro {
-  border-radius: var(--radius);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
-  background: color-mix(in srgb, var(--gold) 7%, var(--panel));
-}
 .app :is(.golden-card, .golden-question, .golden-scenario, .golden-reflection) {
   border-radius: var(--radius-lg);
   border-color: var(--line);
@@ -595,18 +333,6 @@ body {
   transform: none;
   box-shadow: none;
   border-color: color-mix(in srgb, var(--text) 30%, transparent);
-}
-.app .golden-index {
-  width: auto;
-  height: auto;
-  place-items: start;
-  border-radius: 0;
-  background: transparent;
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--gold-text);
 }
 .app .golden-card small {
   font-size: 13px;
@@ -713,11 +439,6 @@ body {
   font-weight: 600;
   color: var(--text);
 }
-.app .b2-bubble-role {
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--quiet);
-}
 .app .b2-tool-btn {
   border-radius: var(--radius-sm);
 }
@@ -797,24 +518,6 @@ body {
   --notebook-margin: #e0786c;
 }
 
-/* The study journal: lines scroll with the text, which sits on them. */
-.app .journal-card textarea {
-  min-height: calc(var(--notebook-step) * 6 + 16px);
-  padding: 8px 16px 8px 52px;
-  border-radius: var(--radius);
-  line-height: var(--notebook-step);
-  background-color: var(--study-card);
-  background-image:
-    linear-gradient(90deg, transparent 39px, var(--notebook-margin) 39px 40px, transparent 40px),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 calc(var(--notebook-step) - 1px),
-      var(--notebook-rule) calc(var(--notebook-step) - 1px) var(--notebook-step)
-    );
-  background-position: 0 0, 0 8px;
-  background-attachment: local;
-}
-
 /* ---------- Phones ---------- */
 @media (max-width: 768px) {
   .app {
@@ -822,15 +525,6 @@ body {
   }
   .app .masthead-inner {
     height: 56px;
-  }
-  .app .masthead-brand-copy small {
-    display: none;
-  }
-  .app .masthead-brand-copy strong {
-    font-size: 18px;
-  }
-  .app .topnav-link {
-    font-size: 12px;
   }
   .app main {
     padding-top: var(--sp-5);
@@ -845,31 +539,6 @@ body {
   /* 16 px stops iOS zooming into a field on focus. */
   .app :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):where(:not([class*="ui-"])) {
     font-size: 16px;
-  }
-}
-/* The rules above outrank the phone sizes in mobile-overhaul.css, so the brand
-   name shrinks here too; at 19px it was cut to "Focus Bu…" on 320-390px screens. */
-@media (max-width: 430px) {
-  .app .masthead-brand {
-    gap: 8px;
-  }
-  .app .masthead-brand .brand-mark {
-    width: 32px;
-    height: 32px;
-  }
-  .app .masthead-brand-copy strong {
-    font-size: 16px;
-  }
-}
-@media (max-width: 360px) {
-  .app .masthead-brand-copy strong {
-    font-size: 15px;
-  }
-}
-/* 320px phones: the name alone still needs the room the round mark takes. */
-@media (max-width: 340px) {
-  .app .masthead-brand .brand-mark {
-    display: none;
   }
 }
 

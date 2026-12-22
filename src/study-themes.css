@@ -71,18 +71,7 @@
     radial-gradient(ellipse at 88% 1%, var(--study-pale), transparent 52%),
     var(--study-paper);
 }
-.app .sidebar {
-  background: linear-gradient(180deg, #fffefa 65%, var(--study-pale));
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.app .brand-mark,
-.app .nav-item.selected {
-  background: linear-gradient(110deg, var(--study-mid), var(--study-pale));
-  color: var(--study-ink);
-}
-.app .button.primary,
-.app .chat-launch {
+.app .button.primary {
   background-color: var(--study-accent);
   color: white;
 }
@@ -93,21 +82,6 @@
 .app .focus-hero h2,
 .app .page-heading h1 {
   color: var(--study-ink);
-}
-.app .sidebar-bottom {
-  padding-top: 16px;
-}
-.focus-games-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  font-size: 13px;
-  color: var(--study-accent-text, var(--study-accent));
-  font-weight: 600;
-  margin-top: 12px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .theme-choices {
   display: grid;

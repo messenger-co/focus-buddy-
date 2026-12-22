@@ -121,7 +121,7 @@ export default function PrepareStep({
         </h2>
         <p className="ui-lead">Đọc tờ bài, rồi tích đủ bốn việc. Xong là bắt đầu được.</p>
       </div>
-      <div className="gs-desk" data-ground="night">
+      <div className="gs-desk" data-ground="night" data-panel="">
         <div className="gs-paper">
           <PrintSheet task={task} />
           <div className="ui-actions">

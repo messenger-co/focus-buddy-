@@ -1500,7 +1500,7 @@ export default function FloatingBuddy({
         );
       } else if (!dialogue) {
         speakDialogue(
-          "Chào bạn! Cần gợi ý chống sao nhãng hay mở ngay 20 phút tập trung vàng nào?",
+          "Chào bạn! Cần gợi ý chống xao nhãng hay mở ngay 20 phút tập trung vàng nào?",
           "happy",
           {
             action: {
@@ -1509,7 +1509,7 @@ export default function FloatingBuddy({
               kind: "start-golden",
             },
             speech:
-              "Chào bạn! Cần gợi ý chống sao nhãng hay mở ngay 20 phút tập trung vàng nào?",
+              "Chào bạn! Cần gợi ý chống xao nhãng hay mở ngay 20 phút tập trung vàng nào?",
             shareable: true,
           },
         );
@@ -1672,9 +1672,6 @@ export default function FloatingBuddy({
           <header className="b2-bubble-head">
             <strong className="b2-bubble-name">
               {buddyName || "Buddy"}
-              <span className="b2-bubble-role">
-                {" · Đồng hành tập trung"}
-              </span>
             </strong>
             <div className="b2-bubble-tools">
               <button

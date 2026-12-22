@@ -41,7 +41,7 @@ export default function Together() {
   }, []);
   return (
     <section className="fh-together" aria-labelledby="fh-together">
-      <div className="fh-phones" ref={box} data-ground="night">
+      <div className="fh-phones" ref={box} data-ground="night" data-panel="">
         <TwoPhones
           child={{ screen: { digits: CODE }, down: step === 2, lit: step === 2 }}
           parent={{ screen: { digits: step ? CODE : "" }, down: step === 2, lit: step === 2 }}

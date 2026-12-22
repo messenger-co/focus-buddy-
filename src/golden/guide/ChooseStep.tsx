@@ -344,7 +344,7 @@ export default function ChooseStep({
           </p>
         </div>
 
-        <div className="gs-desk" data-ground="night" ref={desk}>
+        <div className="gs-desk" data-ground="night" data-panel="" ref={desk}>
           <GatherCanvas gathered={near} count={30} seed={51} alive />
           {entry ? (
             <TaskSheet

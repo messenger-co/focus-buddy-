@@ -51,10 +51,6 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--study-accent) 16%, transparent);
 }
-.app .site-header :is(a, button):focus-visible {
-  outline-color: var(--gold);
-  box-shadow: 0 0 0 5px rgba(230, 170, 60, 0.22);
-}
 .app :is(table, .tabular, .num) {
   font-variant-numeric: tabular-nums;
 }
@@ -83,89 +79,10 @@
   0% { background-position: 0% 0%, 100% 0%, 50% 0%; }
   100% { background-position: 18% 8%, 78% 10%, 50% 0%; }
 }
-
 /* ---------- Masthead: glass that content scrolls under ---------- */
-.app .site-header {
-  background: rgba(20, 28, 51, 0.94);
-  -webkit-backdrop-filter: saturate(160%) blur(16px);
-  backdrop-filter: saturate(160%) blur(16px);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px -18px rgba(8, 12, 26, 0.6);
-}
-.app .site-header :is(.masthead-bar, .topnav-strip),
-.app[data-palette="dark"] .site-header .topnav-strip {
-  background: transparent;
-}
-.app .site-header .masthead-bar {
-  border-bottom-color: rgba(255, 255, 255, 0.07);
-}
-.app .masthead-brand .brand-mark {
-  background: radial-gradient(circle at 30% 25%, rgba(230, 170, 60, 0.28), transparent 70%);
-  border-color: rgba(230, 170, 60, 0.45);
-  transition: transform 400ms var(--ease-out-quint), box-shadow 300ms var(--ease-out-quint);
-}
-.app .masthead-brand:hover .brand-mark {
-  transform: rotate(-8deg) scale(1.06);
-  box-shadow: 0 0 0 4px rgba(230, 170, 60, 0.12);
-}
-.app :is(.topbar-tool, .mode-tag, .masthead-account-btn) {
-  transition: background-color 180ms var(--ease-out-quint), border-color 180ms var(--ease-out-quint), transform 180ms var(--ease-out-quint);
-}
-.app :is(.topbar-tool, .masthead-account-btn):active {
-  transform: scale(0.96);
-}
-.app .masthead-ai-btn {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(180deg, #f0bd57, var(--gold));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -8px rgba(230, 170, 60, 0.7);
-  transition: transform 200ms var(--ease-out-quint), box-shadow 200ms var(--ease-out-quint);
-}
-.app .masthead-ai-btn:hover {
-  background: linear-gradient(180deg, #f5c96d, #ebb349);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 24px -8px rgba(230, 170, 60, 0.8);
-}
 
-/* Navigation: quiet links, a lit pill under the current page */
-.app .topnav-link {
-  border-radius: var(--radius-pill);
-  transition: color 160ms var(--ease-out-quint), background-color 160ms var(--ease-out-quint);
-}
-.app .topnav-link:hover {
-  background: rgba(238, 240, 247, 0.06);
-}
-.app .topnav-group + .topnav-group,
 .app .topnav-inner > * + * {
   border-left: 0;
-}
-.app .topnav-inner > :is(.topnav-link, .topnav-group)::before {
-  content: none;
-}
-.app .topnav-active-pill {
-  inset: 7px 4px;
-  height: auto;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, rgba(238, 240, 247, 0.13), rgba(238, 240, 247, 0.07));
-  box-shadow: inset 0 0 0 1px rgba(238, 240, 247, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-.app .topnav-active-pill::after {
-  content: "";
-  display: block;
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 18px;
-  height: 2px;
-  margin-left: -9px;
-  border-radius: 2px;
-  background: var(--gold);
-  box-shadow: 0 0 10px rgba(230, 170, 60, 0.7);
-}
-.app .topnav-panel {
-  border: 1px solid rgba(var(--ink-shadow), 0.08);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
-  transform-origin: top left;
-  animation: fx-pop-in 220ms var(--ease-out-quint);
 }
 @keyframes fx-pop-in {
   from {
@@ -366,101 +283,13 @@
     translate: none;
   }
 }
-
 /* ---------- Footer: brand, real page links, the data promise ---------- */
-.app .page-footer.site-footer {
-  display: grid;
-  gap: 28px;
-  margin-top: 72px;
-  padding: 36px 0 8px;
-  border-top: 0;
-  font-size: var(--fs-sm);
-  color: var(--subtext);
-}
-.app .site-footer-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr);
-  gap: 40px;
-}
-.app .site-footer-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  text-decoration: none;
-}
-.app .site-footer-mark .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  background: radial-gradient(circle at 30% 25%, rgba(230, 170, 60, 0.22), transparent 70%);
-  color: var(--gold-text);
-}
-.app .site-footer-mark strong {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.app .site-footer-brand p {
-  max-width: 38ch;
-  margin: 10px 0 0;
-  line-height: 1.6;
-}
-.app .site-footer-nav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
+
 .app .site-footer-title {
   margin: 0 0 10px;
   font-size: var(--fs-sm);
   font-weight: 650;
   color: var(--text);
-}
-.app .site-footer-group ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.app .site-footer-group a {
-  color: var(--subtext);
-  text-decoration: none;
-  transition: color 160ms var(--ease-out-quint);
-}
-.app .site-footer-group a:hover,
-.app .site-footer-group a.active {
-  color: var(--study-accent);
-}
-.app .site-footer-base {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--study-line);
-  font-size: var(--fs-xs);
-}
-.app .site-footer-base span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.app .site-footer-base svg {
-  color: var(--study-accent);
-}
-@media (max-width: 760px) {
-  .app .site-footer-top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-  .app .site-footer-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 /* ---------- Empty, gated and missing pages hold the screen ---------- */
@@ -513,9 +342,6 @@
   font-size: 12.5px;
   font-weight: 500;
   color: var(--subtext);
-}
-.app .golden-best-badge {
-  align-self: flex-start;
 }
 .app .golden-card .button {
   margin-top: 4px;
@@ -640,12 +466,5 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .button.primary::afte
   }
   .app :is(.campaign-poster-link, .campaign-figure-actions .text-link, .rh-link, .site-footer-mark) {
     align-items: center;
-  }
-  .app :is(.f3-icon, .f3-fs-btn, .dc-icon-btn, .dc-tool-btn, .footprint-star) {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .app .f3-swatch::after {
-    inset: -8px;
   }
 }

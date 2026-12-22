@@ -203,7 +203,7 @@ export default function EvaluateStep({
         </h2>
         <p className="ui-lead">Bài em vừa làm: {textOf(task.title)}.</p>
       </div>
-      <div className="gs-desk" data-ground="night">
+      <div className="gs-desk" data-ground="night" data-panel="">
         <GatherCanvas gathered={ev.timeRevealed} count={30} seed={77} narrow={ABOVE} course={OVERHEAD} alive />
         {ev.timeRevealed ? (
           <GuessAndClock felt={ev.feltMinutes} m={m} />

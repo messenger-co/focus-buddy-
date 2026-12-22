@@ -132,7 +132,7 @@ export default function Writing({
         )}
       </header>
 
-      <section className="ch-desk" data-ground="night" aria-label="Bài làm 20 phút">
+      <section className="ch-desk" data-ground="night" data-panel="" aria-label="Bài làm 20 phút">
         <div className="ch-time">
           <div className="ch-clock ui-num" role="timer" aria-label={`Thời gian còn lại ${timerText(left)}`}>
             {timerText(left)}
