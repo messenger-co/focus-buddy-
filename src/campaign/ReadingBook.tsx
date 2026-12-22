@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, BookHeart, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Star, Trash2 } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { readingStats } from "../research/analysis";
@@ -9,6 +9,8 @@ import { useResearch } from "../research/useResearch";
 import { vietnamDay } from "../state";
 import { Pick } from "../ui/Pick";
 import { clock } from "./detoxTime";
+import { ClosedBook, ShelfThings } from "./ReadingArt";
+import "./reading.css";
 
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
 const LENGTHS = [20, 25, 30] as const;
@@ -43,7 +45,7 @@ const PARTS = [
 ] as const;
 
 /** Spines differ in height, as on any shelf; the same book always looks the same. */
-const heightOf = (entry: ReadingEntry) => 214 + (([...entry.book].reduce((n, c) => n + c.charCodeAt(0), 0) * 7) % 5) * 12;
+const heightOf = (entry: ReadingEntry) => 230 + (([...entry.book].reduce((n, c) => n + c.charCodeAt(0), 0) * 7) % 5) * 12;
 /** The longer the reading, the thicker the book. */
 const thickness = (minutes: number) => Math.min(60, Math.max(10, minutes || 0));
 
@@ -58,31 +60,43 @@ function Shelf({ data, fresh }: { data: ResearchData; fresh: string | null }) {
       <h2 id="rs-title" className="ui-h3">
         Kệ sách của em
       </h2>
-      {data.reading.length ? (
-        <ul className="rs-shelf">
-          {data.reading.map((r, i) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                className="rs-spine"
-                aria-expanded={open === r.id}
-                aria-label={`Phiên đọc “${r.book}”, ${r.minutes} phút`}
-                data-shade={i % 4}
-                data-fresh={fresh === r.id || undefined}
-                style={{ "--w": thickness(r.minutes), "--h": `${heightOf(r)}px` } as CSSProperties}
-                onClick={() => {
-                  setSure(false);
-                  setOpen(open === r.id ? null : r.id);
-                }}
-              >
-                <span>{r.book}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rs-shelf rs-empty">Cuốn đầu tiên của em sẽ đứng ở đây.</p>
-      )}
+      <div className="rs-case" data-empty={!data.reading.length || undefined}>
+        <div className="rs-wall">
+          {data.reading.length ? (
+            <ul className="rs-shelf">
+              {data.reading.map((r, i) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    className="rs-spine"
+                    aria-expanded={open === r.id}
+                    aria-label={`Phiên đọc “${r.book}”, ${r.minutes} phút`}
+                    data-shade={i % 4}
+                    data-fresh={fresh === r.id || undefined}
+                    style={{ "--w": thickness(r.minutes), "--h": `${heightOf(r)}px` } as CSSProperties}
+                    onClick={() => {
+                      setSure(false);
+                      setOpen(open === r.id ? null : r.id);
+                    }}
+                  >
+                    <span>{r.book}</span>
+                    {r.shared && <Star size={15} fill="currentColor" strokeWidth={0} aria-hidden="true" />}
+                  </button>
+                </li>
+              ))}
+              <li className="rs-next" aria-hidden="true">
+                <span>Cuốn tới</span>
+              </li>
+            </ul>
+          ) : (
+            <div className="rs-shelf">
+              <span className="rs-next" aria-hidden="true" />
+              <p>Cuốn đầu tiên của em sẽ đứng ở đây.</p>
+            </div>
+          )}
+          <ShelfThings />
+        </div>
+      </div>
       {entry && (
         <article className="rs-card" key={entry.id}>
           <div className="rs-card-head">
@@ -143,7 +157,7 @@ function Shelf({ data, fresh }: { data: ResearchData; fresh: string | null }) {
             <strong>{decimal(stats.avgMinutes, Number.isInteger(stats.avgMinutes) ? 0 : 1)} phút</strong> mỗi phiên.{" "}
             {`${stats.inTarget} phiên đạt 20–30 phút, ${stats.shared} phiên em đã kể cho bạn bè.`}
           </p>
-          <p className="ui-small">{`Trung bình là tổng số phút (${stats.totalMinutes}) chia cho số phiên (${stats.sessions}). Gáy sách càng dày, em đọc càng lâu.`}</p>
+          <p className="ui-small">{`Trung bình là tổng số phút (${stats.totalMinutes}) chia cho số phiên (${stats.sessions}). Gáy sách càng dày, em đọc càng lâu.${stats.shared ? " Gáy có ngôi sao là cuốn em đã kể cho bạn bè." : ""}`}</p>
         </div>
       )}
     </section>
@@ -162,6 +176,8 @@ export default function ReadingBook({ data }: { data: ResearchData }) {
   const [page, setPage] = useState<1 | 2>(1);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [fresh, setFresh] = useState<string | null>(null);
+  /** How many pages have been filled since the page was opened; each one turns over. */
+  const [filled, setFilled] = useState(0);
   const book = useRef<HTMLInputElement>(null);
   const shelf = useRef<HTMLDivElement>(null);
   const minutes = durationMinutes(form.start, form.end);
@@ -195,6 +211,7 @@ export default function ReadingBook({ data }: { data: ResearchData }) {
       setForm((old) => ({ ...emptyReading(), date: old.date }));
       setCustom(false);
       setPage(1);
+      setFilled((n) => n + 1);
       window.requestAnimationFrame(() =>
         shelf.current?.scrollIntoView?.({ block: "nearest", behavior: prefersLessMotion() ? "auto" : "smooth" }),
       );
@@ -215,112 +232,114 @@ export default function ReadingBook({ data }: { data: ResearchData }) {
           </p>
         </div>
         {!joined ? (
-          <div className="rb-closed" data-ground="deep">
-            <BookHeart size={54} strokeWidth={1.4} aria-hidden="true" />
+          <div className="rb-closed" data-ground="wood">
+            <ClosedBook />
             <JoinPrompt what="nhật ký đọc sâu" />
           </div>
         ) : (
-          <div className="rb-desk" data-ground="deep">
-          <form className="rb" data-page={page} data-ground="paper" onSubmit={submit} noValidate>
-            <div className="rb-page rb-left">
-              <label className="ui-field rb-title">
-                Tên sách
-                <input ref={book} className="ui-input" required maxLength={120} autoComplete="off" {...text("book")} />
-              </label>
-              <div className="rb-when">
-                <label className="ui-field">
-                  Ngày đọc
-                  <input className="ui-input" type="date" required max={vietnamDay()} {...text("date")} />
+          <div className="rb-desk" data-ground="wood">
+            <form className="rb" data-page={page} data-ground="paper" onSubmit={submit} noValidate>
+              <span className="rb-ribbon" aria-hidden="true" />
+              {filled > 0 && <span className="rb-leaf" key={filled} aria-hidden="true" />}
+              <div className="rb-page rb-left">
+                <label className="ui-field rb-title">
+                  Tên sách
+                  <input ref={book} className="ui-input" required maxLength={120} autoComplete="off" {...text("book")} />
                 </label>
-                <label className="ui-field">
-                  Bắt đầu lúc
-                  <input
-                    className="ui-input"
-                    type="time"
-                    required
-                    value={form.start}
-                    onChange={(e) => {
-                      const start = e.target.value;
-                      setForm((old) => ({
-                        ...old,
-                        start,
-                        end: custom ? old.end : addMinutes(start, durationMinutes(old.start, old.end)),
-                      }));
-                    }}
-                  />
-                </label>
-              </div>
-              <div className="rb-length">
-                <p id="rb-length">Em đọc bao lâu?</p>
-                <div className="ui-pills" role="group" aria-labelledby="rb-length">
-                  {LENGTHS.map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      aria-pressed={!custom && minutes === n}
-                      onClick={() => {
-                        setCustom(false);
-                        setForm((old) => ({ ...old, end: addMinutes(old.start, n) }));
+                <div className="rb-when">
+                  <label className="ui-field">
+                    Ngày đọc
+                    <input className="ui-input" type="date" required max={vietnamDay()} {...text("date")} />
+                  </label>
+                  <label className="ui-field">
+                    Bắt đầu lúc
+                    <input
+                      className="ui-input"
+                      type="time"
+                      required
+                      value={form.start}
+                      onChange={(e) => {
+                        const start = e.target.value;
+                        setForm((old) => ({
+                          ...old,
+                          start,
+                          end: custom ? old.end : addMinutes(start, durationMinutes(old.start, old.end)),
+                        }));
                       }}
-                    >
-                      {n} phút
+                    />
+                  </label>
+                </div>
+                <div className="rb-length">
+                  <p id="rb-length">Em đọc bao lâu?</p>
+                  <div className="ui-pills" role="group" aria-labelledby="rb-length">
+                    {LENGTHS.map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-pressed={!custom && minutes === n}
+                        onClick={() => {
+                          setCustom(false);
+                          setForm((old) => ({ ...old, end: addMinutes(old.start, n) }));
+                        }}
+                      >
+                        {n} phút
+                      </button>
+                    ))}
+                    <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>
+                      Khác
                     </button>
-                  ))}
-                  <button type="button" aria-pressed={custom} onClick={() => setCustom(true)}>
-                    Khác
+                  </div>
+                  {custom && (
+                    <label className="ui-field dx-in">
+                      Đọc xong lúc
+                      <input className="ui-input" type="time" required {...text("end")} />
+                    </label>
+                  )}
+                  {minutes > 0 && (minutes < 20 || minutes > 30) && (
+                    <p className="ui-small">
+                      {`Phiên này dài ${minutes} phút. Hoạt động gợi ý 20–30 phút, em vẫn lưu được.`}
+                    </p>
+                  )}
+                </div>
+                <div
+                  key={data.reading.length}
+                  className="rb-lying rs-spine"
+                  data-shade={data.reading.length % 4}
+                  data-blank={!form.book.trim() || undefined}
+                  style={{ "--w": thickness(minutes) } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  <span>{form.book.trim() || "Cuốn sách của em"}</span>
+                </div>
+                <button type="button" className="ui-btn rb-turn" onClick={() => setPage(2)}>
+                  Sang trang ghi chép
+                  <ArrowRight size={19} className="ui-go" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="rb-page rb-right">
+                {PARTS.map((p) => (
+                  <label key={p.key} className="ui-field">
+                    {p.title}
+                    <textarea className="ui-lines" rows={2} maxLength={500} {...text(p.key)} />
+                  </label>
+                ))}
+                <Pick
+                  title="Em đã kể cuốn này cho bạn bè"
+                  on={form.shared}
+                  onChange={(shared) => setForm((old) => ({ ...old, shared }))}
+                />
+                <div className="ui-actions">
+                  <button className="ui-btn" data-size="lg" type="submit">
+                    Cất vào kệ sách
+                  </button>
+                  <button type="button" className="ui-btn rb-turn" data-kind="line" onClick={() => setPage(1)}>
+                    <ArrowLeft size={18} aria-hidden="true" />
+                    Trang trước
                   </button>
                 </div>
-                {custom && (
-                  <label className="ui-field dx-in">
-                    Đọc xong lúc
-                    <input className="ui-input" type="time" required {...text("end")} />
-                  </label>
-                )}
-                {minutes > 0 && (minutes < 20 || minutes > 30) && (
-                  <p className="ui-small">
-                    {`Phiên này dài ${minutes} phút. Hoạt động gợi ý 20–30 phút, em vẫn lưu được.`}
-                  </p>
-                )}
               </div>
-              <div
-                key={data.reading.length}
-                className="rb-lying rs-spine"
-                data-shade={data.reading.length % 4}
-                data-blank={!form.book.trim() || undefined}
-                style={{ "--w": thickness(minutes) } as CSSProperties}
-                aria-hidden="true"
-              >
-                <span>{form.book.trim() || "Cuốn sách của em"}</span>
-              </div>
-              <button type="button" className="ui-btn rb-turn" onClick={() => setPage(2)}>
-                Sang trang ghi chép
-                <ArrowRight size={19} className="ui-go" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="rb-page rb-right">
-              {PARTS.map((p) => (
-                <label key={p.key} className="ui-field">
-                  {p.title}
-                  <textarea className="ui-lines" rows={2} maxLength={500} {...text(p.key)} />
-                </label>
-              ))}
-              <Pick
-                title="Em đã kể cuốn này cho bạn bè"
-                on={form.shared}
-                onChange={(shared) => setForm((old) => ({ ...old, shared }))}
-              />
-              <div className="ui-actions">
-                <button className="ui-btn" data-size="lg" type="submit">
-                  Cất vào kệ sách
-                </button>
-                <button type="button" className="ui-btn rb-turn" data-kind="line" onClick={() => setPage(1)}>
-                  <ArrowLeft size={18} aria-hidden="true" />
-                  Trang trước
-                </button>
-              </div>
-            </div>
-          </form>
+            </form>
           </div>
         )}
         {message && (

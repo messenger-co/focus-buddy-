@@ -79,7 +79,7 @@ export default function ProjectPage() {
 
   return (
     <div className="ui-page pj" ref={page} data-no-reveal="" data-ends="night">
-      <header className="pj-hero" data-ground="night">
+      <header className="pj-hero" data-ground="night" data-bleed="">
         <img
           className="pj-hero-photo"
           {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 900px) 190vw, 90vw")}
@@ -90,7 +90,7 @@ export default function ProjectPage() {
         <GatherCanvas gathered={called} count={34} seed={41} zone={HERO_ZONE} narrow={HERO_NARROW} alive className="pj-hero-field" />
         <div className="ui-wrap">
           <div className="pj-hero-copy" data-gather-clear="">
-            <h1 className="ui-h1">
+            <h1 className="ui-h1" data-still="">
               <GatherText text="Gom sự chú ý về một việc" />
             </h1>
             <p className="ui-lead">

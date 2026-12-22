@@ -1,0 +1,120 @@
+/* The window of the day (DaySky.tsx): three lights over one landscape. */
+.app .skw {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  isolation: isolate;
+}
+.app .skw > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The rim throws its shadow inwards, as a window in a thick wall does. */
+.app .skw::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 2.5px rgb(255 255 255 / 0.2),
+    inset 0 14px 26px -8px rgb(2 22 18 / 0.6),
+    inset 0 -30px 40px -18px rgb(2 22 18 / 0.42);
+}
+.app .skw-day {
+  opacity: var(--day, 1);
+}
+.app .skw-low {
+  opacity: var(--low, 0);
+}
+/* The glow of the evening sinks behind the hills; it does not fade where it stands. */
+.app .skw-low[data-sky] {
+  opacity: calc(var(--low, 0) * 1.7);
+  transform: translateY(calc((1 - var(--low, 0)) * 82px));
+}
+.app .skw-warm {
+  opacity: var(--warm, 0);
+}
+/* The night side of a hill goes once the day covers it, or it would show as a dark edge. */
+.app .skw-under {
+  opacity: calc((1 - var(--day, 1)) * 9);
+}
+.app .skw-dark {
+  opacity: var(--dark, 0);
+}
+.app .skw-shadow {
+  opacity: calc(var(--dark, 0) * 0.84);
+}
+.app .skw-home {
+  opacity: max(var(--dark, 0), var(--warm, 0) * 0.85);
+}
+.app .skw-orbit {
+  transform: rotate(var(--sun, 0deg));
+  transform-origin: 120px 146px;
+}
+.app .skw-orbit[data-moon] {
+  transform: rotate(calc(var(--sun, 0deg) + 180deg));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .skw-star {
+      animation: skw-twinkle 3.4s calc(var(--n) * -0.7s) ease-in-out infinite;
+    }
+    .skw-cloud {
+      animation: skw-drift 30s ease-in-out infinite alternate;
+    }
+    .skw-cloud[data-slow] {
+      animation-duration: 44s;
+      animation-direction: alternate-reverse;
+    }
+    .skw-birds path {
+      animation: skw-drift 24s linear infinite alternate;
+    }
+    .skw-kite {
+      transform-origin: 163px 140px;
+      animation: skw-sway 5.2s ease-in-out infinite alternate;
+    }
+    .skw-glints {
+      stroke-dasharray: 26 8;
+      animation: skw-glint 7s linear infinite;
+    }
+    .skw-boat {
+      animation: skw-float 6.4s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes skw-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes skw-drift {
+  from {
+    transform: translateX(-12px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+@keyframes skw-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes skw-glint {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+@keyframes skw-float {
+  from {
+    transform: translate(0, 0.6px);
+  }
+  to {
+    transform: translate(-14px, -0.6px);
+  }
+}

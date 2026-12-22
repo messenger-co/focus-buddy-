@@ -1225,6 +1225,24 @@ html[data-font-scale="large"] .app {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.35s 0.06s var(--ease);
 }
+/* The same answer as a card with a picture on top. */
+.app .ui-pick[data-picture] {
+  border-radius: var(--r-field);
+  overflow: hidden;
+}
+.app .ui-pick[data-picture] > label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 16px 14px;
+  height: 100%;
+  padding: 0 20px 20px;
+}
+.app .ui-pick[data-picture] > label > :first-child:not(i) {
+  grid-column: 1 / -1;
+  margin-inline: -20px;
+}
 .app .ui-pick strong {
   display: block;
   color: var(--ink);

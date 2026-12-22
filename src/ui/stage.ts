@@ -60,6 +60,8 @@ export function useStage(root: RefObject<HTMLElement | null>, routeKey: string) 
             if (node.closest(LEAVE)) continue;
             // A small coloured chip is not a panel, and a panel in a panel opens with it.
             if (kind === "panel" && (node.offsetHeight < 140 || node.parentElement?.closest("[data-sg='panel']"))) continue;
+            // A first screen that fills the window is the page itself: it is there at once, and what stands on it arrives.
+            if (node.hasAttribute("data-bleed")) continue;
             if (kind === "item" && node.parentElement?.closest("[data-sg='item'], [data-sg='poster']")) continue;
             node.dataset.sg = kind;
             if (carried.has(node)) continue;

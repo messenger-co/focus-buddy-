@@ -21,6 +21,7 @@ import { useResearch } from "../research/useResearch";
 import { Fold } from "../ui/Fold";
 import { Pick } from "../ui/Pick";
 import DayDial, { DayMark } from "./DayDial";
+import ReadyArt, { type ReadyId } from "./ReadyArt";
 import {
   clock,
   clockDay,
@@ -31,7 +32,6 @@ import {
   nextHour,
   quickStarts,
   spanText,
-  split,
 } from "./detoxTime";
 
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
@@ -199,11 +199,20 @@ function NoteForm({ challenge, over = false }: { challenge: DetoxChallenge; over
   );
 }
 
-function NoteList({ challenge, onPoint }: { challenge: DetoxChallenge; onPoint?: (id: string | null) => void }) {
+function NoteList({
+  challenge,
+  lit,
+  onPoint,
+}: {
+  challenge: DetoxChallenge;
+  /** The line whose hour is being pointed at on the ring. */
+  lit?: string | null;
+  onPoint?: (id: string | null) => void;
+}) {
   return (
     <ol className="dx-notes" aria-label="Nhật ký của em" onPointerLeave={() => onPoint?.(null)}>
       {[...challenge.notes].reverse().map((n) => (
-        <li key={n.id} onPointerEnter={() => onPoint?.(n.id)}>
+        <li key={n.id} data-lit={n.id === lit || undefined} onPointerEnter={() => onPoint?.(n.id)}>
           <time dateTime={n.at}>{clock(n.at)}</time>
           <span>{n.text}</span>
         </li>
@@ -308,10 +317,11 @@ function Outcome({
 
 /** The report's two most common reasons for missing the 24 hours, turned into two things to do first. */
 function BeforeStart() {
-  const [ready, setReady] = useState<number[]>([]);
-  const lines = [
-    { title: "Tắt thông báo ứng dụng giải trí và mạng xã hội", note: "Nhiều bạn lỡ vì quên việc này." },
+  const [ready, setReady] = useState<ReadyId[]>([]);
+  const lines: { id: ReadyId; title: string; note: string }[] = [
+    { id: "quiet", title: "Tắt thông báo ứng dụng giải trí và mạng xã hội", note: "Nhiều bạn lỡ vì quên việc này." },
     {
+      id: "paper",
       title: "Để sẵn sách, vở, tài liệu giấy cho bài buổi tối",
       note: "Hoặc hỏi thầy cô, bạn bè từ trước, để tối không phải mở điện thoại tra cứu.",
     },
@@ -319,19 +329,20 @@ function BeforeStart() {
   return (
     <section className="dx-before" aria-labelledby="dx-before">
       <div>
-        <h2 id="dx-before" className="ui-h3">
+        <h2 id="dx-before" className="ui-h2">
           Hai việc nên làm trước
         </h2>
         <p className="ui-p">Theo báo cáo, các bạn chưa làm trọn 24 giờ thường vì hai chuyện này.</p>
       </div>
       <div className="ui-picks">
-        {lines.map((line, i) => (
+        {lines.map(({ id, title, note }) => (
           <Pick
-            key={line.title}
-            title={line.title}
-            note={line.note}
-            on={ready.includes(i)}
-            onChange={(on) => setReady((old) => (on ? [...old, i] : old.filter((x) => x !== i)))}
+            key={id}
+            title={title}
+            note={note}
+            picture={<ReadyArt id={id} />}
+            on={ready.includes(id)}
+            onChange={(on) => setReady((old) => (on ? [...old, id] : old.filter((x) => x !== id)))}
           />
         ))}
       </div>
@@ -469,7 +480,7 @@ export default function DetoxDay({ data }: { data: ResearchData }) {
                 Kết thúc lúc <strong>{clockDay(end)}</strong>.
               </p>
               <NoteForm challenge={current} />
-              {current.notes.length > 0 && <NoteList challenge={current} onPoint={setLit} />}
+              {current.notes.length > 0 && <NoteList challenge={current} lit={lit} onPoint={setLit} />}
               <div className="ui-actions dx-ways">
                 <Link className="ui-link" to={URGE_SOS_PATH}>
                   <Waves size={19} aria-hidden="true" />
@@ -501,7 +512,7 @@ export default function DetoxDay({ data }: { data: ResearchData }) {
               {current.notes.length > 0 && (
                 <details className="ui-why">
                   <summary>Xem lại nhật ký, {current.notes.length} dòng</summary>
-                  <NoteList challenge={current} onPoint={setLit} />
+                  <NoteList challenge={current} lit={lit} onPoint={setLit} />
                   <NoteForm challenge={current} over />
                 </details>
               )}
@@ -515,13 +526,16 @@ export default function DetoxDay({ data }: { data: ResearchData }) {
                 Giáo viên chủ nhiệm phát động vào 15 phút đầu giờ. Em làm theo hướng dẫn và phiếu đăng ký của lớp. Hết 24
                 giờ, em ghi kết quả rồi chia sẻ cảm nhận với lớp.
               </p>
-              <p>Mỗi vạch trên vòng tròn là một giờ. Cung có mặt trăng là giờ ngủ, nên 24 giờ ngắn hơn em nghĩ.</p>
+              <p>
+                Mỗi vạch quanh ô cửa sổ là một giờ. Đưa chuột hoặc ngón tay vòng quanh để xem trời đổi từ sáng đến khuya.
+                Cung có mặt trăng là giờ ngủ, nên 24 giờ ngắn hơn em nghĩ.
+              </p>
             </details>
           )}
         </div>
 
         <div className="dx-dial" data-view={view === "idle" || view === "join" ? "sign-up" : undefined}>
-          <DayDial startAt={start} passed={passed} state={status} notes={current?.notes} lit={lit}>
+          <DayDial startAt={start} passed={passed} state={status} notes={current?.notes} lit={lit} onPoint={setLit}>
             {status === "active" ? (
               <div
                 role="progressbar"
@@ -531,21 +545,18 @@ export default function DetoxDay({ data }: { data: ResearchData }) {
                 aria-valuenow={Math.round(passed * 60)}
                 aria-valuetext={`Còn ${spanText(end - now)}`}
               >
-                <small>Còn</small>
-                <strong>{split(end - now).hours} giờ</strong>
-                <small>{split(end - now).minutes} phút</small>
+                <strong>{spanText(end - now)}</strong>
+                <small>còn lại</small>
               </div>
             ) : status === "upcoming" ? (
               <div>
-                <small>Còn</small>
-                <strong>{split(start - now).hours} giờ</strong>
-                <small>{split(start - now).minutes} phút</small>
+                <strong>{spanText(start - now)}</strong>
+                <small>nữa là bắt đầu</small>
               </div>
             ) : (
               <div>
-                {status === "ended" && <small>Đủ</small>}
-                <strong className="dx-24">24</strong>
-                <small>giờ</small>
+                <strong className="dx-24">24 giờ</strong>
+                {status === "ended" && <small>đã đủ</small>}
               </div>
             )}
           </DayDial>

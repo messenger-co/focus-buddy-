@@ -869,7 +869,7 @@ function App() {
                 <Route
                   path="/gioi-thieu-du-an"
                   element={
-                    <Suspense fallback={<PageLoading>Đang mở trang giới thiệu dự án…</PageLoading>}>
+                    <Suspense fallback={<PageLoading night>Đang mở trang giới thiệu dự án…</PageLoading>}>
                       <ProjectPage />
                     </Suspense>
                   }

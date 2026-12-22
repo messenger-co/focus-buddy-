@@ -3,13 +3,15 @@ import { Check } from "lucide-react";
 
 /**
  * One line to tick (checkbox) or one answer out of a few (radio). Its name for
- * screen readers is the title; the note under it is the description.
+ * screen readers is the title; the note under it is the description. With a
+ * picture it stands as a card, and the picture is pressed with it.
  */
 export function Pick({
   type = "checkbox",
   name,
   title,
   note,
+  picture,
   on,
   onChange,
   children,
@@ -19,6 +21,8 @@ export function Pick({
   name?: string;
   title: ReactNode;
   note?: ReactNode;
+  /** Shown above the line, edge to edge. */
+  picture?: ReactNode;
   on: boolean;
   onChange: (on: boolean) => void;
   /** Anything that belongs to this line but is not pressed with it. */
@@ -26,8 +30,9 @@ export function Pick({
 }) {
   const id = useId();
   return (
-    <div className="ui-pick" data-on={on || undefined}>
+    <div className="ui-pick" data-on={on || undefined} data-picture={picture ? "" : undefined}>
       <label>
+        {picture}
         <input
           type={type}
           name={name}

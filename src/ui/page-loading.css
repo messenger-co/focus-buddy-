@@ -61,15 +61,27 @@
   fill: var(--gold);
   animation: pl-gather 2.8s calc(var(--n) * 0.05s) var(--ease-in-out) infinite;
 }
+.app .route-loading[data-ground="night"] {
+  align-content: center;
+  min-height: 100dvh;
+  margin-top: calc(var(--head, 72px) * -1);
+  animation: none;
+}
+.app .route-loading[data-ground="night"] .ui-pop {
+  fill: #fff1d2;
+}
+.app .route-loading[data-ground="night"] .pl-panel > * {
+  animation-delay: 0.16s;
+}
 .app .route-loading[data-small] {
   min-height: 0;
 }
-.app .route-loading[data-small] .pl-panel {
+.app .route-loading:is([data-small], [data-ground="night"]) .pl-panel {
   height: 280px;
   background: none;
   box-shadow: none;
 }
-.app .route-loading[data-small] .pl-panel::before {
+.app .route-loading:is([data-small], [data-ground="night"]) .pl-panel::before {
   display: none;
 }
 @keyframes pl-in {

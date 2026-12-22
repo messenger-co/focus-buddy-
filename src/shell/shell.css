@@ -565,11 +565,18 @@ html {
 }
 .app .sh-dusk {
   --tall: clamp(176px, 21vw, 262px);
+  /* The light of the sun reaches a little way up and is gone before the last card of the page. */
+  --lap: clamp(40px, 5vw, 72px);
   position: relative;
-  height: var(--tall);
-  overflow-x: clip;
-  background: linear-gradient(transparent 8%, rgb(255 205 140 / 0.42) 62%, rgb(255 178 104 / 0.7));
+  height: calc(var(--tall) + var(--lap));
+  margin-top: calc(var(--lap) * -1);
+  overflow: clip;
+  background: linear-gradient(transparent 26%, rgb(255 205 140 / 0.42) 70%, rgb(255 178 104 / 0.7));
+  mask-image: linear-gradient(transparent, #000 var(--lap));
   pointer-events: none;
+}
+.app:has(.route-loading:not([data-small])) .sh-dusk {
+  visibility: hidden;
 }
 /* As tall on every screen, and wide enough for the widest. */
 .app .sh-dusk svg {
@@ -629,10 +636,10 @@ html {
   --sun-ray: #a9c1ff;
 }
 .app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk {
-  background: linear-gradient(transparent 8%, rgb(74 110 210 / 0.26));
+  background: linear-gradient(transparent 26%, rgb(74 110 210 / 0.26));
 }
 .app:has([data-ends="night"]) .sh-dusk {
-  background: linear-gradient(#071122 6%, #17295a);
+  background: linear-gradient(#071122 26%, #17295a);
 }
 .app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk stop {
   &.sh-far-1 {
@@ -795,7 +802,7 @@ html {
 }
 @keyframes sh-sunset {
   from {
-    transform: translate(-46px, -92px);
+    transform: translate(-46px, -74px);
   }
 }
 @keyframes sh-rise {

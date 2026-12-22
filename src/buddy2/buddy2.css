@@ -90,8 +90,10 @@
 @media (max-width: 760px) {
   .b2-help-hint {
     right: calc(100% + 4px);
-    bottom: 12px;
-    max-width: 158px;
+    bottom: 6px;
+    max-width: 116px;
+    padding: 8px 12px;
+    text-wrap: balance;
     border-radius: 18px 18px 5px 18px;
   }
 }
