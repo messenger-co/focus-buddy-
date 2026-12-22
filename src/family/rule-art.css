@@ -1,0 +1,176 @@
+/* The ten small rooms of the family rules (RuleArt.tsx). They come to life inside anything marked `data-lit`. */
+.app .ru {
+  width: 100%;
+  height: 100%;
+}
+.app .ru .ru-hand {
+  transform-origin: 168px 54px;
+}
+.app .ru .ru-kite {
+  transform-origin: 146px 96px;
+}
+.app .ru .ru-ball {
+  transform-origin: 150px 104px;
+}
+.app .ru .ru-guard {
+  transform-origin: 142px 72px;
+}
+.app .ru .ru-note {
+  transform-origin: 170px 56px;
+}
+.app .ru .ru-type {
+  stroke-dasharray: 1 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app [data-lit] .ru {
+    .ru-beam {
+      animation: ru-on 0.7s 0.1s var(--ease) backwards;
+    }
+    .ru-stow {
+      animation: ru-stow 0.8s 0.25s var(--ease) backwards;
+    }
+    .ru-steam {
+      animation: ru-steam 3.4s calc(var(--n) * 1.1s) ease-in-out infinite;
+    }
+    .ru-sand {
+      animation: ru-sand 0.7s linear infinite;
+    }
+    .ru-next {
+      animation: ru-next 0.7s 0.3s var(--ease) backwards;
+    }
+    .ru-stars {
+      animation: ru-blink 2.8s ease-in-out infinite;
+    }
+    .ru-breathe {
+      animation: ru-breathe 3.8s ease-in-out infinite;
+    }
+    .ru-guard {
+      animation: ru-guard 0.75s 0.15s var(--spring) backwards;
+    }
+    .ru-block {
+      animation: ru-block 0.45s calc(var(--n) * 0.045s + 0.1s) var(--ease) backwards;
+    }
+    .ru-hand {
+      animation: ru-hand 1.4s 0.1s var(--ease-in-out) backwards;
+    }
+    .ru-type {
+      animation: ru-type 1s 0.35s var(--ease-in-out) backwards;
+    }
+    .ru-note {
+      animation: ru-sway 1.1s 0.1s var(--ease) backwards;
+    }
+    .ru-kite {
+      animation: ru-kite 4.6s ease-in-out infinite;
+    }
+    .ru-ball {
+      animation: ru-ball 1.1s 0.1s var(--ease) backwards;
+    }
+    .ru-say {
+      animation: ru-say 0.6s calc(var(--n) * 0.5s + 0.15s) var(--spring) backwards;
+    }
+    .ru-last {
+      animation: ru-last 0.8s 0.3s var(--ease) backwards;
+    }
+  }
+}
+@keyframes ru-on {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ru-stow {
+  from {
+    translate: 0 -16px;
+    opacity: 0;
+  }
+}
+@keyframes ru-steam {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@keyframes ru-sand {
+  to {
+    stroke-dashoffset: -7;
+  }
+}
+@keyframes ru-next {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes ru-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes ru-breathe {
+  50% {
+    translate: 0 -2.5px;
+  }
+}
+@keyframes ru-guard {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: 22px 0;
+  }
+}
+@keyframes ru-block {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes ru-hand {
+  from {
+    rotate: -300deg;
+  }
+}
+@keyframes ru-type {
+  from {
+    stroke-dashoffset: 1.15;
+  }
+}
+@keyframes ru-sway {
+  30% {
+    rotate: -9deg;
+  }
+  65% {
+    rotate: 5deg;
+  }
+}
+@keyframes ru-kite {
+  50% {
+    rotate: 7deg;
+    translate: 6px -4px;
+  }
+}
+@keyframes ru-ball {
+  from {
+    translate: 54px 0;
+    rotate: 200deg;
+  }
+}
+@keyframes ru-say {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes ru-last {
+  from {
+    translate: 0 -46px;
+    opacity: 0;
+  }
+}

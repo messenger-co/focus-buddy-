@@ -603,126 +603,6 @@
   text-wrap: balance;
 }
 
-/* ---------- Ten rules, ten windows ---------- */
-.app .fr {
-  display: grid;
-  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 28px clamp(24px, 4vw, 60px);
-}
-.app .fr-house {
-  position: sticky;
-  top: calc(var(--head, 72px) + 20px);
-  display: grid;
-  justify-items: center;
-  gap: 20px;
-  --tall: 0.86;
-  padding: 44px 24px 26px;
-  overflow: hidden;
-  border-radius: 36px;
-}
-.app .fr-house[data-ground="deep"] {
-  background: linear-gradient(#5b1a0f, #3c0f08) 0 100% / 100% 84px no-repeat #6b1d13;
-}
-.app .fr-house::before {
-  display: none;
-}
-.app .fr-sky {
-  position: absolute;
-  inset: 0 0 80px;
-  background: linear-gradient(to top, #ffbd80, #f3915a 12%, #cf5636 32%, #9a3220 56%, #6b1d13);
-}
-.app :is(.fr-build, .fr-house > p) {
-  position: relative;
-}
-.app .fr-build {
-  width: min(100%, 236px);
-}
-.app .fr-build > i {
-  display: block;
-}
-.app .fr-roof {
-  height: 52px;
-  margin-inline: -20px;
-  background: color-mix(in oklab, #a8371f calc(var(--k) * 100%), #4b130b);
-  clip-path: polygon(50% 0, 100% 84%, 100% 100%, 0 100%, 0 84%);
-  transition: background-color 0.6s var(--ease);
-}
-.app .fr-wall {
-  display: grid;
-  grid-template-rows: repeat(5, minmax(0, 1fr));
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 10px 14px;
-  padding: 18px 22px 22px;
-  background: color-mix(in oklab, #fff0db calc(var(--k) * 100%), #7a2a1b);
-  box-shadow: inset -12px 0 0 rgb(120 40 10 / 0.16);
-  transition: background-color 0.6s var(--ease);
-}
-.app .fr-wall span {
-  display: grid;
-  place-items: center;
-  height: clamp(48px, 7.4vh, 62px);
-  border-radius: 7px;
-  background: #300e07;
-  box-shadow: 0 5px 0 -1px rgb(70 18 8 / 0.42);
-  color: #b0745f;
-  cursor: pointer;
-  transition:
-    background-color 0.35s var(--ease),
-    color 0.35s var(--ease),
-    box-shadow 0.35s var(--ease);
-}
-.app .fr-wall span[data-near] {
-  background: #54200f;
-  color: #ffce74;
-}
-.app .fr-wall span[data-on] {
-  background: linear-gradient(#ffe08f, var(--gold));
-  color: #5c1f0f;
-  box-shadow:
-    0 5px 0 -1px rgb(170 70 26 / 0.5),
-    0 0 26px rgb(255 191 60 / 0.6);
-}
-.app .fr-wall span[data-on] svg {
-  animation: fr-pop 0.5s var(--ease);
-}
-@keyframes fr-pop {
-  40% {
-    scale: 1.3;
-  }
-}
-.app .fr-road {
-  height: 5px;
-  margin-inline: -34px;
-  border-radius: 3px;
-  background: #8f3825;
-  transition: background-color 0.6s var(--ease), box-shadow 0.6s var(--ease);
-}
-.app .fr-house[data-full] .fr-road {
-  background: var(--gold);
-  box-shadow: 0 0 22px rgb(255 191 60 / 0.6);
-}
-.app .fr-house > p {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: calc(17px * var(--fs));
-}
-.app .fr-house > p strong {
-  color: var(--ink);
-  font-weight: 620;
-}
-.app .fr-lists {
-  display: grid;
-  gap: 32px;
-}
-.app .fr-lists .ui-picks > legend {
-  font-size: calc(clamp(20px, 17px + 0.6vw, 24px) * var(--fs));
-}
-.app .fr-lists .ui-pick strong {
-  font-weight: 480;
-}
-
 /* ---------- The pledge ---------- */
 .app .fp {
   display: grid;
@@ -1143,7 +1023,7 @@
 }
 
 @media (max-width: 899px) {
-  .app :is(.fh-together, .fh-steps, .fh-form, .fh-form[data-turned], .fh-ask, .fr, .fp, .ft) {
+  .app :is(.fh-together, .fh-steps, .fh-form, .fh-form[data-turned], .fh-ask, .fp, .ft) {
     grid-template-columns: minmax(0, 1fr);
   }
   .app .fg-room {
@@ -1165,7 +1045,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
   }
-  .app :is(.fh-street, .fh-phones, .fp, .fr-house, .fg-room) {
+  .app :is(.fh-street, .fh-phones, .fp, .fg-room) {
     margin-inline: calc(var(--gut) * -1 + 10px);
     border-radius: 32px;
   }
@@ -1202,44 +1082,6 @@
   }
   .app .fh-steps > .ui-poster {
     order: 1;
-  }
-  /* The house becomes a strip that stays in sight while the family ticks. */
-  .app .fr {
-    --page: var(--ground);
-  }
-  .app .fr-house {
-    top: calc(var(--head, 62px) + 6px);
-    z-index: 3;
-    /* Page colour above it, so no line of text shows between it and the top bar. */
-    box-shadow: 0 -22px 0 8px var(--page);
-    gap: 10px;
-    padding: 14px 16px 12px;
-    border-radius: 24px;
-  }
-  .app .fr-build {
-    width: 100%;
-  }
-  .app :is(.fr-roof, .fr-road, .fr-sky) {
-    display: none !important;
-  }
-  .app .fr-wall {
-    grid-template-rows: none;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-auto-flow: row;
-    gap: 6px;
-    padding: 0;
-    background: none;
-  }
-  .app .fr-wall span {
-    height: 36px;
-    border-radius: 8px;
-  }
-  .app .fr-wall svg {
-    width: 20px;
-    height: 20px;
-  }
-  .app .fr-house > p {
-    font-size: calc(15px * var(--fs));
   }
   .app .fp[data-ground="wood"] {
     --pool: 50% 20%;
