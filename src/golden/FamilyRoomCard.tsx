@@ -86,7 +86,7 @@ export default function FamilyRoomCard({ online }: { online: boolean }) {
           </div>
         </>
       )}
-      <details className="gs-why">
+      <details className="ui-why">
         <summary>Hai máy chia sẻ những gì?</summary>
         <p>{FAMILY_PRIVACY}</p>
       </details>

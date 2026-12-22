@@ -1090,9 +1090,9 @@ html[data-palette="dark"] {
     .sidebar-profile,
     .game-instructions,
     .settings-form input,
-    input,
-    textarea,
-    select
+    input:where(:not([class*="ui-"])),
+    textarea:where(:not([class*="ui-"])),
+    select:where(:not([class*="ui-"]))
   ) {
   background: var(--raised);
   background-color: var(--raised);

@@ -89,7 +89,7 @@ export default function PaperScreen({ sessions, now }: { sessions: readonly Focu
         <p className="ui-p">
           7 ngày qua: {week.paper} phút trên giấy, {week.screen} phút trên màn hình.
         </p>
-        <details className="gs-why">
+        <details className="ui-why">
           <summary>Đo thế nào?</summary>
           <p>{PAPER_SCREEN_METHOD}</p>
         </details>

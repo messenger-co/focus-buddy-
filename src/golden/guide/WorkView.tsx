@@ -97,7 +97,7 @@ export default function WorkView({
           </div>
         )}
         {task && (
-          <details className="gs-why gf-zen-steps">
+          <details className="ui-why gf-zen-steps">
             <summary>Xem lại các bước</summary>
             <ol>
               {task.steps.map((s, i) => (

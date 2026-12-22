@@ -241,6 +241,7 @@ describe("FloatingBuddy 2.0 component", () => {
     });
 
     it("stays in its corner on a desktop while the page scrolls", async () => {
+      setWindow("innerWidth", 1440);
       renderBuddy();
       const root = screen.getByTestId("buddy2-root");
       scrollPage(600);

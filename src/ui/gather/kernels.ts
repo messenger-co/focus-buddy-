@@ -71,6 +71,13 @@ export function makeKernels(count: number, seed = 7, zone: Zone = WHOLE): Kernel
   });
 }
 
+/** One kernel put somewhere on purpose: its place as shares of the field, and its radius in pixels. */
+export type Place = readonly [x: number, y: number, r: number];
+
+/** Kernels set by hand, for a field that has to keep off what is drawn in it. */
+export const placeKernels = (places: readonly Place[], seed = 7): Kernel[] =>
+  makeKernels(places.length, seed).map((k, i) => ({ ...k, x: places[i][0], y: places[i][1], r: places[i][2] }));
+
 /** Where the thread runs: its height in the field and how far it swells, as shares of the field. */
 export type Course = { y: number; swell: number };
 const MIDDLE: Course = { y: 0.52, swell: 0.17 };

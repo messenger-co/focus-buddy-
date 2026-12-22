@@ -448,12 +448,12 @@ body {
 }
 
 /* Forms */
-.app :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea) {
+.app :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea):where(:not([class*="ui-"])) {
   border-radius: var(--radius);
   border-color: color-mix(in srgb, var(--text) 22%, transparent);
   font-size: var(--fs-base);
 }
-.app :is(input, select, textarea):focus {
+.app :is(input, select, textarea):where(:not([class*="ui-"])):focus {
   border-color: var(--study-accent);
 }
 .app :is(input[type="checkbox"], input[type="radio"]) {
@@ -843,7 +843,7 @@ body {
     font-size: var(--fs-base);
   }
   /* 16 px stops iOS zooming into a field on focus. */
-  .app :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  .app :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):where(:not([class*="ui-"])) {
     font-size: 16px;
   }
 }

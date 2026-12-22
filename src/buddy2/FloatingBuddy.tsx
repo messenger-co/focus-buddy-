@@ -140,6 +140,8 @@ const AVATAR_SIZE_DESKTOP = 104;
 const AVATAR_SIZE_LAPTOP = 84;
 const LAPTOP_MAX_WIDTH = 1440;
 const AVATAR_SIZE_MOBILE = 74;
+// From this width the page column (1120 px) leaves a margin that Buddy can stand in.
+const ROOMY_WIDTH = 1270;
 // Phones: how much of a tucked Buddy stays on screen, and how far the page must scroll
 // before Buddy tucks away (a small nudge is not reading yet).
 const TUCK_VISIBLE_PX = 28;
@@ -438,11 +440,12 @@ export default function FloatingBuddy({
     machine.state === "dragging_nav" ||
     machine.state === "returning_from_nav";
 
-  // Phones: once the student scrolls, they are reading, so Buddy tucks into the screen edge
+  // Phones, and any window too narrow to have a margin beside the page: once the student
+  // scrolls, they are reading, so Buddy tucks into the screen edge
   // (narrower than the minimized peek, and not saved) and stays there until tapped. Dragging
   // Buddy also brings it back; the next scroll tucks it again.
   const [tucked, setTucked] = useState(false);
-  const canTuck = isMobile && prefs.enabled && !prefs.minimized && !suppressed;
+  const canTuck = viewport.width < ROOMY_WIDTH && prefs.enabled && !prefs.minimized && !suppressed;
   const isTucked = tucked && canTuck && !bubbleOpen && !dragging && !isNavEggActive;
   const tuckedRef = useRef(isTucked);
   tuckedRef.current = isTucked;
@@ -527,15 +530,34 @@ export default function FloatingBuddy({
     };
   }, [targetHomeX, restingHomeY, displaySize, location.pathname]);
 
+  // Some pages change what they show without a new address (the next question, the result). Each
+  // change is a new arrival for Buddy; a ticking clock only rewrites its own text and is not one.
+  const [pageTurn, setPageTurn] = useState(0);
+  useEffect(() => {
+    const page = document.querySelector("main");
+    if (!canTuck || !page) return;
+    let timer = 0;
+    const observer = new MutationObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setPageTurn((n) => n + 1), 250);
+    });
+    observer.observe(page, { childList: true, subtree: true });
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [canTuck, location.pathname]);
+
   // On arrival, before any scroll, Buddy may stand on a line of the page: it then steps into the
-  // edge at once. Looked at once per page, after the "tap me" hint has had its turn, so a Buddy
+  // edge at once. Looked at once per arrival, after the "tap me" hint has had its turn, so a Buddy
   // the student has called back or dragged somewhere stays there.
   const lookedAt = useRef("");
   useEffect(() => {
     if (!canTuck || tucked || bubbleOpen || dragging || !hintGone || machine.state !== "idle") return;
-    if (lookedAt.current === location.pathname) return;
+    const arrival = `${location.pathname} ${pageTurn}`;
+    if (lookedAt.current === arrival) return;
     const timer = window.setTimeout(() => {
-      lookedAt.current = location.pathname;
+      lookedAt.current = arrival;
       const top = restingHomeY - avoidLift;
       // The drawing leaves a little air round Buddy, so a line that only touches the frame is fine.
       const air = 6;
@@ -543,7 +565,7 @@ export default function FloatingBuddy({
         setTucked(true);
     }, 600);
     return () => window.clearTimeout(timer);
-  }, [canTuck, tucked, bubbleOpen, dragging, hintGone, machine.state, location.pathname, restingHomeY, avoidLift, position.x, avatarSize]);
+  }, [canTuck, tucked, bubbleOpen, dragging, hintGone, machine.state, location.pathname, pageTurn, restingHomeY, avoidLift, position.x, avatarSize]);
 
   // Entrance landing settle: flying_in -> waving -> idle
   useEffect(() => {

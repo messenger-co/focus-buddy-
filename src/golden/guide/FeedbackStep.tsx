@@ -218,7 +218,7 @@ export default function FeedbackStep({
               </>
             )}
             {coach.note && (
-              <p className="gs-alert" role="status">
+              <p className="ui-alert" role="status">
                 {coach.note}
               </p>
             )}

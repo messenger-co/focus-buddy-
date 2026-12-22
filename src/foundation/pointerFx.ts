@@ -14,10 +14,21 @@ import { useEffect } from "react";
 
 const SPOT = ".card, .rec-card, .ms-card, .campaign-story-card, .golden-card";
 const TILT = ".ms-card, .rec-card, .game-card, .campaign-story-card, .golden-card";
-const MAGNET = ".button.primary, .ui-btn[data-kind='gold']";
+const MAGNET = ".button.primary, .ui-btn[data-kind='gold'], .ui-btn[data-size='lg']";
+const PRESSABLE = "a, button, input, label, select, summary, textarea";
 /** Largest tilt in degrees and magnetic pull in pixels. */
 const TILT_MAX = 3.5;
 const PULL_MAX = 6;
+
+/**
+ * The lamp lights the dark fields. It stays off coloured ground and off whatever
+ * can be pressed or written in, because it would wash out their colour.
+ */
+function lampOn(el: Element | null): boolean {
+  if (!el || el.closest(PRESSABLE)) return false;
+  const ground = el.closest<HTMLElement>("[data-ground]")?.dataset.ground;
+  return !ground || ground === "night" || ground === "deep";
+}
 
 function finePointer(): boolean {
   return window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches ?? false;
@@ -50,7 +61,7 @@ export function usePointerFx(enabled: boolean) {
     const paint = () => {
       frame = 0;
       glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      glow.classList.toggle("is-on", target !== null);
+      glow.classList.toggle("is-on", lampOn(target));
 
       const nextSpot = (target?.closest(SPOT) as HTMLElement | null) ?? null;
       if (nextSpot !== spot) {

@@ -1,72 +1,830 @@
-.golden-challenge{max-width:1120px;margin:0 auto;color:var(--study-ink);padding-bottom:36px}
-.golden-header{position:relative;overflow:hidden;padding:34px clamp(20px,4vw,44px);border:1px solid var(--study-line);border-radius:28px;background:linear-gradient(120deg,var(--study-mid),var(--study-pale));margin-bottom:22px}
-.golden-header:after{content:"✦";position:absolute;font-size:140px;right:28px;top:-42px;color:#ffffff40;pointer-events:none}
+/*
+ * 20 phút thử thách: a deck of eleven scenarios on a gold table (ch-deck), the
+ * 20 minutes of work on the night desk (ch-desk), and the student's own marks.
+ */
+.app .ch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(22px, 2.8vw, 34px);
+}
+.app .ch :is(h1, h2):focus {
+  outline: none;
+}
 
-.golden-header h1{font-size:clamp(27px,4vw,44px);line-height:1.2;letter-spacing:-1px;margin-bottom:10px;position:relative;z-index:1}
-.golden-header p{font-size:14px;position:relative;z-index:1;max-width:720px}
-.golden-intro{display:flex;align-items:flex-start;gap:13px;border-radius:17px;padding:18px;background:var(--panel);border:1px solid var(--study-line);margin-bottom:20px;line-height:1.7;font-size:14px}
-.golden-intro svg{color:var(--highlight);flex:none}
-.golden-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
-.golden-card,.golden-question,.golden-scenario,.golden-reflection{background:var(--panel);border:1px solid var(--study-line);border-radius:20px;padding:24px;box-shadow:0 8px 26px #19382009}
-.golden-card{display:flex;flex-direction:column;gap:12px;min-height:265px;transition:transform .22s,box-shadow .22s}
-.golden-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #19382013}
-.golden-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.golden-index{display:grid;place-items:center;width:45px;height:45px;border-radius:15px;background:var(--study-pale);color:var(--highlight);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
-.golden-best-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;background:var(--study-pale);border:1px solid var(--study-line);color:var(--highlight);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
-.golden-card small{font-size:12px;color:var(--highlight);font-weight:600}
-.golden-card h2{font-size:19px}
-.golden-card p{font-size:13px;line-height:1.7;flex-grow:1}
-.golden-card .button{align-self:start}
-.golden-clock-bar{position:relative;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
-.golden-clock{display:inline-flex;align-items:center;gap:10px;font-size:20px;font-weight:700;background:var(--panel);border:1px solid var(--study-line);color:var(--text);padding:9px 16px;border-radius:14px;font-variant-numeric:tabular-nums}
-.golden-progress-meta{font-size:13px;font-weight:600;color:var(--subtext);font-variant-numeric:tabular-nums}
-.golden-back{display:inline-flex;align-items:center;gap:8px;padding:10px 0;margin-bottom:12px;color:var(--highlight);font-weight:700}
-.golden-scenario{margin:0 0 18px;background:var(--study-paper)}
-.golden-scenario h2{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:8px}
-.golden-scenario p{font-size:14px;line-height:1.7}
-.golden-question-list{display:grid;gap:16px}
-.golden-question-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;color:var(--highlight);font-weight:700;margin-bottom:12px}
-.golden-question-heading span{background:var(--study-pale);border-radius:10px;padding:5px 12px;font-size:13px}
-.golden-question-heading small{color:var(--subtext);font-weight:500;font-size:12px;font-variant-numeric:tabular-nums}
-.golden-question h3{font-size:16px;margin-bottom:14px;line-height:1.7}
-.golden-answer-label{display:block;margin-bottom:8px;font-size:12.5px;font-weight:650;color:var(--subtext)}
-.golden-question textarea{width:100%;border-radius:12px;border:1px solid var(--study-line);padding:13px;background:var(--raised);color:var(--text);line-height:1.65;font:inherit;resize:vertical}
-.golden-question textarea:focus-visible{outline:2px solid var(--highlight);outline-offset:2px}
-.golden-question textarea[readonly]{background:var(--study-paper)}
-.golden-rubric{margin-top:16px;padding:14px;border-radius:14px;background:var(--study-pale)}
-.golden-rubric p{display:block;font-size:13.5px;line-height:1.65}
-.golden-rubric p svg{display:inline;vertical-align:middle;color:var(--highlight);margin-right:5px}
-.golden-marks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.golden-marks button{border:1px solid var(--study-line);border-radius:10px;background:var(--raised);color:var(--text);padding:8px 14px;font-weight:600;font-size:12.5px;cursor:pointer}
-.golden-marks button[aria-pressed=true]{background:var(--study-accent);border-color:var(--study-accent);color:#fff}
-.golden-actions,.golden-reflection{margin-top:20px;display:grid;gap:13px;justify-items:start}
-.golden-actions p,.golden-reflection p{font-size:13.5px}
-.golden-reflection-actions{display:flex;flex-wrap:wrap;gap:10px}
-.golden-result{display:flex;gap:14px;align-items:flex-start;background:var(--study-pale);border:1px solid var(--study-mid);border-radius:19px;padding:18px 22px;margin-bottom:20px}
-.golden-result svg{color:var(--highlight);flex:none}
-.golden-result h2{font-size:20px;margin-bottom:6px}
-.golden-result p{font-size:13px}
-.golden-small{font-size:12.5px;line-height:1.7;margin-top:16px;color:var(--subtext)}
-@media(max-width:650px){.golden-card,.golden-question,.golden-scenario,.golden-reflection{padding:17px}.golden-header{padding:26px 20px}.golden-header:after{right:-10px;font-size:110px}.golden-result{padding:14px}}
-@media(prefers-reduced-motion:reduce){.golden-card{transition:none}.golden-card:hover{transform:none}}
-/* Time plan from the source document: the part the clock is in now is highlighted. */
-.golden-plan{list-style:none;margin:0 0 18px;padding:0;display:flex;gap:6px}
-.golden-plan li{flex-basis:0;min-width:0;display:grid;gap:2px;padding:9px 10px;border-radius:12px;border:1px solid var(--study-line);background:var(--panel);color:var(--subtext);font-size:12.5px;line-height:1.3;transition:background .3s,border-color .3s,color .3s}
-.golden-plan li span{font-weight:700;color:var(--text);overflow-wrap:anywhere}
-.golden-plan li small{font-variant-numeric:tabular-nums}
-.golden-plan li.is-done{background:var(--study-pale);opacity:.75}
-.golden-plan li.is-now{background:var(--study-accent);border-color:var(--study-accent);color:#fff}
-.golden-plan li.is-now span{color:#fff}
-.golden-scenario.is-now,.golden-question.is-now{border-color:var(--study-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--study-accent) 22%,transparent)}
-.golden-question-heading span{display:inline-flex;align-items:center;gap:6px}
-.golden-safety{display:flex!important;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--study-pale);font-size:13px!important;line-height:1.6}
-.golden-safety svg{flex:none;margin-top:3px;color:var(--highlight)}
-.golden-followup{margin-top:16px}
-.golden-principles{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--study-pale);font-size:13.5px;line-height:1.65}
-.golden-principles summary{cursor:pointer;font-weight:700;color:var(--highlight)}
-.golden-principles ol{margin:10px 0 0;padding-left:20px;display:grid;gap:4px}
-.golden-motto{margin:16px 0 0;padding:16px 20px;border-radius:16px;border:1px dashed var(--study-accent);background:var(--panel);font-size:15px;font-weight:700;line-height:1.55;color:var(--study-ink)}
-.golden-motto span{display:block;margin-bottom:4px;font-size:11.5px;color:var(--highlight)}
-.golden-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-@media(max-width:650px){.golden-plan{flex-wrap:wrap}.golden-plan li{flex:1 1 30%!important}}
-@media(prefers-reduced-motion:reduce){.golden-plan li{transition:none}}
+/* ---------- The deck ---------- */
+.app .ch-table {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  align-items: center;
+  gap: 24px clamp(20px, 3vw, 48px);
+  min-height: 468px;
+  padding: clamp(28px, 4.6vw, 60px);
+  overflow: hidden;
+  border-radius: 36px;
+}
+.app .ch-say {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 26px;
+}
+.app .ch-said {
+  display: grid;
+  gap: 14px;
+  animation: ch-rise 0.5s var(--ease) backwards;
+}
+.app .ch-table .ui-lead {
+  color: var(--ink);
+}
+.app .ch-table .ui-btn:disabled:disabled {
+  background: var(--press);
+  color: var(--ground);
+  opacity: 0.72;
+}
+@keyframes ch-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.app .ch-deck {
+  position: relative;
+  height: 27em;
+  font-size: clamp(7.4px, 0.86vw, 10.8px);
+}
+.app .ch-card {
+  --far: 24.3em;
+  position: absolute;
+  bottom: 6.4em;
+  left: calc(50% - 6.6em);
+  width: 13.2em;
+  height: 18.6em;
+  border-radius: 1.7em;
+  background: #fff;
+  color: var(--ink-fixed);
+  box-shadow: 0 0.9em 2.4em rgb(92 52 0 / 0.26);
+  transform: translate(0, var(--far)) rotate(calc(var(--k) * 7deg)) translate(0, calc(var(--far) * -1)) scale(1);
+  transition: transform 0.62s var(--ease);
+  cursor: pointer;
+}
+.app .ch-card[data-face="1"] {
+  background: #0d1b3e;
+  color: var(--gold);
+}
+.app .ch-card[data-face="2"] {
+  background: #fff0c9;
+}
+.app .ch-card-corner {
+  position: absolute;
+  top: 1.1em;
+  left: 1.1em;
+  width: 2.7em;
+  height: 2.7em;
+}
+.app .ch-card-art {
+  position: absolute;
+  right: 0;
+  bottom: 3.3em;
+  left: 0;
+  width: 7.4em;
+  height: 7.4em;
+  margin-inline: auto;
+}
+.app .ch-deck[data-state="fan"] .ch-card:hover {
+  transform: translate(0, var(--far)) rotate(calc(var(--k) * 7deg)) translate(0, calc(var(--far) * -1 - 2.4em)) scale(1.05);
+  transition-duration: 0.28s;
+}
+/* Gathered: a neat pile. Cut: every other card to the other side. */
+.app .ch-deck:is([data-state="pile"], [data-state="split"]) .ch-card {
+  transform: translate(0, 0) rotate(calc(var(--k) * 1.1deg)) translate(0, 0) scale(0.96);
+  transition-duration: 0.42s;
+}
+.app .ch-deck[data-state="split"] .ch-card {
+  transform: translate(-6.4em, 0) rotate(calc(-9deg + var(--k) * 0.8deg)) translate(0, 0) scale(0.96);
+  transition-duration: 0.22s;
+}
+.app .ch-deck[data-state="split"] .ch-card[data-half="1"] {
+  transform: translate(6.4em, 0) rotate(calc(9deg + var(--k) * 0.8deg)) translate(0, 0) scale(0.96);
+}
+/* Drawn: one card comes forward, the rest stay behind it as a pile. */
+.app .ch-deck:has([data-drawn]) .ch-card {
+  transform: translate(8.4em, 0.4em) rotate(calc(13deg + var(--k) * 1.1deg)) translate(0, 0) scale(0.92);
+}
+.app .ch-deck .ch-card[data-drawn] {
+  z-index: 3;
+  transform: translate(-4.4em, 0) rotate(-5deg) translate(0, 0) scale(1.3);
+  transition-duration: 0.7s;
+}
+
+/* ---------- The list ---------- */
+.app .ch-list {
+  display: grid;
+  gap: 20px;
+  margin-top: clamp(18px, 3vw, 44px);
+  scroll-margin-top: calc(var(--head, 72px) + 20px);
+}
+.app .ch-list .ui-top p {
+  margin: 0;
+}
+.app .ch-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 clamp(28px, 4.6vw, 64px);
+}
+.app .ch-columns .ui-fold-body {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-left: 62px;
+}
+.app .ch-columns .ui-chip {
+  flex: none;
+}
+.app .ch-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px clamp(28px, 5vw, 72px);
+  margin-top: clamp(18px, 3vw, 44px);
+}
+.app .ch-about > div:first-child {
+  display: grid;
+  gap: 12px;
+}
+.app .ch-private {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.5;
+}
+.app .ch-private svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--golden-text);
+}
+
+/* ---------- The 20 minutes ---------- */
+.app .ch-leave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.app .ch-leave p {
+  margin: 0 6px 0 0;
+  font-weight: 560;
+}
+.app .ch-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: clamp(18px, 2.4vw, 28px);
+  min-height: 540px;
+  padding: clamp(18px, 2.9vw, 38px);
+  overflow: clip;
+  border-radius: 36px;
+}
+.app .ch-time {
+  display: flex;
+  align-items: center;
+  gap: 14px clamp(14px, 1.8vw, 24px);
+}
+.app .ch-clock {
+  flex: none;
+  min-width: 3.1em;
+  color: #fff;
+  font-size: clamp(32px, 3.4vw, 44px);
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.app .ch-pause {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .ch-pause:hover {
+  background: color-mix(in srgb, var(--field-2) 80%, #fff);
+}
+.app .ch-pause:active {
+  scale: 0.93;
+}
+.app .ch-pause[data-paused] {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .ch-bar {
+  display: block;
+  flex: 1;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--field-2);
+}
+.app .ch-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: 0 50%;
+  transition: scale 1s linear;
+}
+.app .ch-plan {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+}
+.app .ch-plan li {
+  flex-basis: 0;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.3;
+  text-align: center;
+  transition: color 0.4s var(--ease);
+}
+.app .ch-plan li > :is(.ch-plan-name, .ch-plan-short) {
+  display: block;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+.app .ch-plan-short {
+  display: none !important;
+}
+.app .ch-plan li[aria-current] {
+  color: var(--gold);
+  font-weight: 600;
+}
+.app .ch-over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--field-2);
+  animation: ch-rise 0.5s var(--ease) backwards;
+}
+.app .ch-over p {
+  margin: 0;
+}
+.app .ch-paused {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 400px;
+  text-align: center;
+}
+.app .ch-paused > div {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 10px;
+}
+.app .ch-read {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 22px;
+  min-height: 380px;
+  padding-inline: clamp(0px, 4vw, 56px);
+  animation: ch-rise 0.55s var(--ease) backwards;
+}
+.app .ch-scenario {
+  display: grid;
+  gap: 18px;
+  max-width: 47em;
+}
+.app .ch-scenario p {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(clamp(18px, 14px + 0.7vw, 22px) * var(--fs));
+  font-weight: 420;
+  line-height: 1.6;
+}
+.app .ch-desk .ch-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--field-2);
+  color: var(--ink);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.5;
+}
+.app .ch-safety svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--gold);
+}
+.app .ch-work {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px clamp(20px, 3vw, 44px);
+}
+.app .ch-side {
+  position: sticky;
+  top: calc(var(--head, 72px) + 24px);
+  display: grid;
+  gap: 14px;
+  padding-top: 24px;
+}
+.app .ch-side p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.app .ch-again {
+  display: none;
+}
+.app .ch-sheet {
+  display: grid;
+  gap: 16px;
+  padding: clamp(18px, 2.4vw, 32px);
+  border-radius: 24px;
+}
+.app :is(.ch-sheet, .ch-mark)[data-turn="next"] {
+  animation: ch-next 0.5s var(--ease) backwards;
+}
+.app :is(.ch-sheet, .ch-mark)[data-turn="back"] {
+  animation: ch-back 0.5s var(--ease) backwards;
+}
+@keyframes ch-next {
+  from {
+    opacity: 0;
+    translate: 54px 10px;
+    rotate: 1.4deg;
+  }
+}
+@keyframes ch-back {
+  from {
+    opacity: 0;
+    translate: -54px 10px;
+    rotate: -1.4deg;
+  }
+}
+.app .ch-nums {
+  display: flex;
+  gap: 8px;
+}
+.app .ch-nums button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field-2);
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(16px * var(--fs));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .ch-nums button:hover {
+  scale: 1.07;
+}
+.app .ch-nums button[data-done] {
+  background: #ffe2a0;
+  color: var(--ink-fixed);
+}
+.app .ch-nums button[aria-current] {
+  background: var(--ink-fixed);
+  color: #fff;
+}
+.app .ch-prompt {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(clamp(19px, 16px + 0.6vw, 23px) * var(--fs));
+  font-weight: 580;
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.app .ch-sheet .ui-lines {
+  min-height: 144px;
+}
+.app .ch-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app .ch-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+}
+.app .ch-foot p {
+  flex: none;
+  max-width: 100%;
+  margin: 0;
+}
+.app .ch-foot p .ui-link {
+  display: inline-flex;
+  min-height: 44px;
+}
+.app .ch-foot > .ui-link {
+  margin-left: auto;
+  color: var(--ink-2);
+}
+
+/* ---------- The student's own marks ---------- */
+.app .ch-head {
+  display: grid;
+  gap: 10px;
+}
+.app .ch-marking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 28px);
+  padding: clamp(18px, 3.4vw, 44px);
+  overflow: clip;
+  border-radius: 36px;
+  background: var(--tone-wash);
+}
+.app .ch-score {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.app .ch-score button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 62px;
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ground) 58%, transparent);
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(15px * var(--fs));
+  font-weight: 560;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease);
+}
+.app .ch-score button:hover {
+  background: color-mix(in srgb, var(--ground) 84%, transparent);
+}
+.app .ch-score button[aria-current] {
+  background: var(--ground);
+  color: var(--ink);
+}
+.app .ch-pips {
+  display: inline-flex;
+  gap: 5px;
+}
+.app .ch-pips i {
+  width: 13px;
+  height: 13px;
+  border: 2px solid color-mix(in srgb, currentColor 60%, transparent);
+  border-radius: 50%;
+  transition:
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    scale 0.45s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.app .ch-pips i[data-on] {
+  scale: 1.12;
+  border-color: var(--pip-edge, #c98500);
+  background: var(--gold);
+}
+.app .ch-mark {
+  display: grid;
+  gap: 20px;
+}
+.app .ch-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.app .ch-compare > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px 20px 20px;
+  border-radius: 20px;
+  background: var(--ground);
+}
+.app .ch-compare p {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.app .ch-compare p[data-empty] {
+  color: var(--ink-3);
+}
+.app .ch-marks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.app .ch-marks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px;
+  border: 2px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 999px;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .ch-marks button:hover {
+  border-color: var(--ink);
+}
+.app .ch-marks button:active {
+  scale: 0.97;
+}
+.app .ch-marks button[aria-pressed="true"] {
+  border-color: var(--press);
+  background: var(--press);
+  color: var(--ground);
+}
+.app .ch-result {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px clamp(28px, 5vw, 76px);
+  padding: clamp(28px, 4.6vw, 60px);
+  border-radius: 36px;
+}
+.app .ch-result > div {
+  display: grid;
+  gap: 16px;
+}
+.app .ch-result .ui-lead {
+  color: var(--ink);
+}
+.app .ch-result .ch-score {
+  --pip-edge: currentColor;
+  margin-top: 4px;
+}
+.app .ch-result .ch-score button {
+  background: var(--field);
+  color: var(--ink);
+}
+.app .ch-result .ch-score button:hover {
+  background: var(--field-2);
+}
+.app .ch-result .ch-pips i[data-on] {
+  background: currentColor;
+}
+.app .ch-total {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 660;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: lining-nums tabular-nums;
+  animation: ch-land 0.8s var(--ease) backwards;
+}
+.app .ch-total strong {
+  font-size: clamp(112px, 15vw, 196px);
+  font-weight: inherit;
+}
+.app .ch-total span {
+  font-size: clamp(34px, 4vw, 52px);
+  letter-spacing: -0.03em;
+}
+@keyframes ch-land {
+  from {
+    opacity: 0;
+    scale: 0.7;
+    rotate: -8deg;
+  }
+}
+.app .ch-back {
+  display: grid;
+  gap: 24px;
+  margin-top: clamp(10px, 2vw, 28px);
+}
+.app .ch-asks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(28px, 5vw, 72px);
+}
+.app .ch-asks > div {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.app .ch-rate {
+  display: flex;
+  gap: 10px;
+}
+.app .ch-rate button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    scale 0.35s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.app .ch-rate button:hover {
+  border-color: var(--ink);
+}
+.app .ch-rate button[data-on] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .ch-rate button[aria-pressed="true"] {
+  scale: 1.12;
+}
+.app .ch-motto {
+  margin: clamp(4px, 1vw, 14px) 0;
+  padding: clamp(26px, 4vw, 48px);
+  border-radius: var(--r-field);
+  background: var(--tone-wash);
+  color: var(--tone-text);
+  font-size: calc(clamp(20px, 15px + 1.1vw, 29px) * var(--fs));
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.app .ch-more {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.app .ch-end {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 1099px) {
+  .app .ch-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .ch-columns .ui-folds:first-child {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 899px) {
+  .app :is(.ch-table, .ch-about, .ch-work, .ch-result, .ch-asks) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app :is(.ch-table, .ch-desk, .ch-marking, .ch-result) {
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    border-radius: 32px;
+  }
+  .app .ch-table {
+    min-height: 0;
+    padding: 20px 22px 28px;
+  }
+  .app .ch-deck {
+    order: -1;
+    height: 25.6em;
+    font-size: 7px;
+  }
+  .app .ch-deck .ch-card[data-drawn] {
+    transform: translate(-4.4em, 0.6em) rotate(-5deg) translate(0, 0) scale(1.16);
+  }
+  .app .ch-table .ui-actions .ui-btn {
+    flex: 1 1 100%;
+  }
+  .app .ch-columns .ui-fold-body {
+    padding-left: 0;
+  }
+  .app .ch-desk {
+    min-height: 0;
+    padding: 0 14px 16px;
+  }
+  .app .ch-time {
+    position: sticky;
+    z-index: 3;
+    top: var(--head, 62px);
+    margin-inline: -14px;
+    padding: 16px 20px 12px;
+    background: var(--ground);
+  }
+  .app .ch-clock {
+    min-width: 2.9em;
+    font-size: 28px;
+  }
+  .app .ch-pause {
+    width: 44px;
+    height: 44px;
+  }
+  .app .ch-plan-name {
+    display: none !important;
+  }
+  .app .ch-plan-short {
+    display: block !important;
+  }
+  .app .ch-plan {
+    gap: 4px;
+  }
+  .app .ch-read {
+    min-height: 0;
+    padding: 12px 8px 16px;
+  }
+  .app .ch-read .ui-btn {
+    justify-self: stretch;
+  }
+  .app .ch-side {
+    display: none;
+  }
+  .app .ch-again {
+    display: block;
+    padding-inline: 8px;
+  }
+  .app .ch-sheet {
+    padding: 18px 18px 20px;
+  }
+  .app .ch-foot {
+    padding-inline: 8px;
+  }
+  .app .ch-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .ch-marks button {
+    flex-direction: column;
+    gap: 8px;
+    min-height: 76px;
+    border-radius: 20px;
+    font-size: calc(16px * var(--fs));
+  }
+  .app .ch-score {
+    gap: 5px;
+  }
+  .app .ch-score button {
+    padding-inline: 2px;
+    font-size: calc(14px * var(--fs));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .ch :is(*, *::before, *::after) {
+    animation: none !important;
+  }
+  .app .ch :is(.ch-card, .ch-bar i, .ch-pips i, .ch-rate button) {
+    transition: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .ch :is(*, *::before, *::after) {
+  animation: none !important;
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .ch :is(.ch-card, .ch-bar i, .ch-pips i, .ch-rate button) {
+  transition: none !important;
+}

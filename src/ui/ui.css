@@ -115,6 +115,35 @@ html[data-font-scale="large"] .app {
   --on-tone: #fff;
 }
 
+/* The same dark desk as the night field, in the colour of the solution it belongs to. */
+.app [data-tone="detox"] {
+  --deep: #06382d;
+  --deep-2: #0b4b3c;
+  --deep-3: #13634f;
+  --deep-ink: #eefaf5;
+  --deep-ink-2: #bfe3d6;
+  --deep-ink-3: #aed8ca;
+  --glow: #4fe0b0;
+}
+.app [data-tone="family"] {
+  --deep: #4b1a10;
+  --deep-2: #632617;
+  --deep-3: #7d3524;
+  --deep-ink: #fff3ef;
+  --deep-ink-2: #f6cfc4;
+  --deep-ink-3: #e8baac;
+  --glow: #ff9b80;
+}
+.app [data-tone="trace"] {
+  --deep: #0f1f5c;
+  --deep-2: #182c78;
+  --deep-3: #243d99;
+  --deep-ink: #eef2ff;
+  --deep-ink-2: #c6d2ff;
+  --deep-ink-3: #b2c1f5;
+  --glow: #8fabff;
+}
+
 /* The night field: the same components, read on the dark desk. */
 .app [data-ground="night"] {
   --ink: var(--on-night);
@@ -127,6 +156,46 @@ html[data-font-scale="large"] .app {
   --press: #ffffff;
   --press-text: #ffffff;
   background: var(--night);
+  color: var(--ink);
+}
+/* Lamp gold at full strength, for the one page that is all about the 20 minutes. */
+.app [data-ground="gold"] {
+  --ink: var(--ink-fixed);
+  --ink-2: #29325a;
+  --ink-3: #343e66;
+  --ground: var(--gold);
+  --field: #ffcf69;
+  --field-2: #ffdd93;
+  --hair: rgb(13 27 62 / 0.2);
+  --press: var(--ink-fixed);
+  --press-text: var(--ink-fixed);
+  background: var(--gold);
+  color: var(--ink);
+}
+.app[data-palette="dark"] [data-ground="gold"] {
+  --ink: #fff4d8;
+  --ink-2: #f0dcae;
+  --ink-3: #e2cc99;
+  --ground: #3d2d07;
+  --field: #513d0f;
+  --field-2: #6a5118;
+  --hair: rgb(255 226 158 / 0.24);
+  --press: #ffffff;
+  --press-text: #ffffff;
+  background: var(--ground);
+}
+.app [data-ground="deep"] {
+  --ink: var(--deep-ink);
+  --ink-2: var(--deep-ink-2);
+  --ink-3: var(--deep-ink-3);
+  --ground: var(--deep);
+  --field: var(--deep-2);
+  --field-2: var(--deep-3);
+  --hair: color-mix(in srgb, var(--deep-ink-3) 26%, transparent);
+  --press: #ffffff;
+  --press-text: #ffffff;
+  --bad: #ffc4bb;
+  background: var(--deep);
   color: var(--ink);
 }
 
@@ -145,6 +214,26 @@ html[data-font-scale="large"] .app {
   color: var(--ink);
   color-scheme: light;
 }
+/* Paper stays light, so the washes and tone texts on it do too. */
+.app [data-tone="detox"] [data-ground="paper"] {
+  --tone: #0a7a5b;
+  --tone-wash: #dff5ec;
+  --tone-text: #08694e;
+}
+.app [data-tone="trace"] [data-ground="paper"] {
+  --tone: #2554d8;
+  --tone-wash: #e6ecff;
+  --tone-text: #1f49bd;
+}
+.app [data-tone="golden"] [data-ground="paper"] {
+  --tone-wash: #fff2cf;
+  --tone-text: #7d5200;
+}
+.app [data-tone="family"] [data-ground="paper"] {
+  --tone: #c63d24;
+  --tone-wash: #ffe9e2;
+  --tone-text: #a93119;
+}
 .app[data-palette="dark"] [data-ground="paper"] {
   --ground: #eaeffa;
   --field: #dce4f4;
@@ -152,10 +241,6 @@ html[data-font-scale="large"] .app {
   --hair: #bccae4;
   --ink-3: #4a5778;
 }
-.app [data-ground="paper"] :is(a, button, input, summary, [tabindex="0"]):focus-visible {
-  outline-color: var(--trace);
-}
-
 /* ---------- Page frame ---------- */
 .app .workspace.workspace-topnav {
   background: var(--ground);
@@ -327,8 +412,8 @@ html[data-font-scale="large"] .app {
 .app[data-palette="dark"] .ui-btn:not([data-kind]) {
   color: #fff;
 }
-.app [data-ground="night"] .ui-btn:not([data-kind]) {
-  color: var(--night);
+.app :is([data-ground="night"], [data-ground="deep"], [data-ground="gold"]) .ui-btn:not([data-kind]) {
+  color: var(--ground);
 }
 .app .ui-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--press) 88%, var(--ground));
@@ -438,14 +523,10 @@ html[data-font-scale="large"] .app {
   outline: none;
 }
 .app :is(.ui-page, .sh-head, .sh-tabs, .sh-foot, .sh-menu) :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--trace) 70%, var(--ground));
+  outline: 3px solid var(--ring, color-mix(in srgb, var(--trace) 70%, var(--ground)));
   outline-offset: 3px;
   box-shadow: none;
 }
-.app [data-ground="night"] :is(a, button, input, summary, [tabindex="0"]):focus-visible {
-  outline-color: var(--gold);
-}
-
 .app .ui-chip {
   display: inline-flex;
   align-items: center;
@@ -546,6 +627,9 @@ html[data-font-scale="large"] .app {
   background: var(--press);
   color: #fff;
 }
+.app :is([data-ground="night"], [data-ground="deep"]) .ui-pills button:is([aria-pressed="true"], [aria-selected="true"]) {
+  color: var(--ground);
+}
 
 /* ---------- Fields ---------- */
 .app .ui-field {
@@ -569,16 +653,69 @@ html[data-font-scale="large"] .app {
   min-height: 50px;
   margin: 0;
   padding: 11px 16px;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border: 1.5px solid var(--slip-edge, color-mix(in srgb, var(--ink) 26%, transparent));
   border-radius: var(--r-ctl);
-  background: var(--ground);
-  color: var(--ink);
+  background: var(--slip, var(--ground));
+  color: var(--slip-ink, var(--ink));
   font-family: var(--f);
-  font-size: calc(16px * var(--fs));
+  font-size: max(16px, 16px * var(--fs));
   font-weight: 420;
   line-height: 1.45;
   box-shadow: none;
   transition: border-color 0.2s var(--ease);
+}
+/* Ruled paper to write on; it grows with the text. */
+.app .ui-lines {
+  --rule: color-mix(in srgb, var(--ink) 24%, transparent);
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 34.5px, var(--rule) 34.5px 36px) local;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: max(16px, 16.5px * var(--fs));
+  font-weight: 420;
+  line-height: 36px;
+  field-sizing: content;
+  resize: none;
+}
+.app .ui-lines::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.app .ui-lines:focus-visible {
+  outline: 3px solid var(--ring, color-mix(in srgb, var(--trace) 70%, var(--ground)));
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+/* The ring round what the keyboard is on, seen on every ground. */
+.app :is([data-ground="night"], [data-ground="deep"]) {
+  --ring: var(--gold);
+}
+.app [data-ground="gold"] {
+  --ring: var(--ink);
+}
+.app [data-ground="paper"] {
+  --ring: var(--trace);
+}
+
+/* On a dark desk, what the student fills in is a slip of paper. */
+.app :is([data-ground="night"], [data-ground="deep"]) {
+  --slip: #ffffff;
+  --slip-ink: var(--ink-fixed);
+  --slip-edge: transparent;
+  --slip-hint: #5a6787;
+}
+.app [data-ground="paper"] {
+  --slip: var(--ground);
+  --slip-ink: var(--ink);
+  --slip-edge: color-mix(in srgb, var(--ink) 26%, transparent);
+  --slip-hint: var(--ink-3);
 }
 .app :is(.ui-input, .ui-select, .ui-textarea):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--ink) 52%, transparent);
@@ -589,7 +726,7 @@ html[data-font-scale="large"] .app {
   opacity: 1;
 }
 .app :is(.ui-input, .ui-textarea)::placeholder {
-  color: var(--ink-3);
+  color: var(--slip-hint, var(--ink-3));
   opacity: 1;
 }
 .app .ui-textarea {
@@ -735,6 +872,295 @@ html[data-font-scale="large"] .app {
   opacity: 1;
 }
 
+/* A small explanation that opens under its question. */
+.app .ui-why > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(15px * var(--fs));
+  font-weight: 540;
+  cursor: pointer;
+}
+.app .ui-why > summary::-webkit-details-marker {
+  display: none;
+}
+.app .ui-why > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition:
+    rotate 0.3s var(--ease),
+    margin 0.3s var(--ease);
+}
+.app .ui-why[open] > summary::after {
+  margin-top: 4px;
+  rotate: 225deg;
+}
+.app .ui-why > summary:hover {
+  color: var(--ink);
+}
+.app .ui-why::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  opacity: 0;
+  transition:
+    block-size 0.38s var(--ease),
+    opacity 0.28s var(--ease),
+    content-visibility 0.38s allow-discrete;
+}
+.app .ui-why[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+.app .ui-why :is(p, ul, ol) {
+  margin: 0 0 12px;
+  max-width: 66ch;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.55;
+}
+.app .ui-why ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.app .ui-why li {
+  position: relative;
+}
+.app .ui-why ul li:has(b) {
+  padding-left: 40px;
+}
+.app .ui-why li b {
+  position: absolute;
+  left: 0;
+  color: var(--ok-paper, #08694e);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.app .ui-why li b[data-minus] {
+  color: #a93119;
+}
+.app .ui-why ol {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.app .ui-why li::marker {
+  color: var(--ink-3);
+}
+
+/* Something to know, or something that went wrong. */
+.app .ui-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--golden-wash);
+  color: var(--golden-text);
+  line-height: 1.5;
+}
+.app .ui-note p {
+  margin: 0;
+}
+.app :is([data-ground="night"], [data-ground="deep"]) .ui-note {
+  background: color-mix(in srgb, var(--gold) 15%, var(--ground));
+  color: var(--ink);
+}
+.app .ui-alert {
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bad) 11%, var(--ground));
+  color: var(--bad);
+  line-height: 1.5;
+}
+
+/* A line to tick, or one answer out of a few: the whole row can be pressed. */
+.app .ui-picks {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.app .ui-picks > legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: var(--ink);
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.4;
+}
+.app .ui-pick {
+  --mark: var(--tone, var(--gold));
+  --on-mark: var(--on-tone, var(--ink-fixed));
+  border-radius: 20px;
+  background: var(--field);
+  transition: background-color 0.3s var(--ease);
+}
+.app .ui-pick:hover {
+  background: color-mix(in srgb, var(--field) 82%, var(--ink) 7%);
+}
+.app .ui-pick[data-on] {
+  background: var(--tone-wash, var(--golden-wash));
+}
+.app :is([data-ground="night"], [data-ground="deep"]) .ui-pick {
+  --mark: var(--gold);
+  --on-mark: var(--ink-fixed);
+}
+.app :is([data-ground="night"], [data-ground="deep"]) .ui-pick[data-on] {
+  background: var(--field-2);
+}
+.app .ui-pick > label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+.app .ui-pick > label > input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.app .ui-pick:has(> label > input:focus-visible) {
+  outline: 3px solid var(--ring, color-mix(in srgb, var(--trace) 70%, var(--ground)));
+  outline-offset: 3px;
+}
+.app .ui-pick > label > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid color-mix(in srgb, var(--ink) 52%, var(--field));
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color 0.22s var(--ease),
+    border-color 0.22s var(--ease),
+    scale 0.35s var(--ease);
+}
+.app .ui-pick > label:active > i {
+  scale: 0.86;
+}
+.app .ui-pick > label > i path {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+.app .ui-pick[data-on] > label > i {
+  border-color: var(--mark);
+  background: var(--mark);
+  color: var(--on-mark);
+}
+.app .ui-pick[data-on] > label > i path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s 0.06s var(--ease);
+}
+.app .ui-pick strong {
+  display: block;
+  color: var(--ink);
+  font-size: calc(16px * var(--fs));
+  font-weight: 560;
+  line-height: 1.35;
+}
+.app .ui-pick small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.42;
+}
+
+/* A poster or paper form, always whole and never covered: pressing it opens it full size. */
+.app .ui-poster {
+  margin: 0;
+}
+.app .ui-poster button {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 460;
+  line-height: 1.4;
+  text-align: left;
+  cursor: zoom-in;
+}
+.app .ui-poster button > span:first-child {
+  display: block;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--field);
+}
+.app .ui-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: scale 0.7s var(--ease);
+}
+.app .ui-poster button:hover img {
+  scale: 1.02;
+}
+.app .ui-poster button > span:last-child {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.app .ui-poster button > span:last-child svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--press-text);
+  transition: scale 0.3s var(--ease);
+}
+.app .ui-poster button:hover > span:last-child {
+  color: var(--ink);
+}
+.app .ui-poster button:hover > span:last-child svg {
+  scale: 1.18;
+}
+
+/* In place of a research tool until the student has joined. */
+.app .ui-join {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.app .ui-join p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.55;
+}
+
 /* Rows that lead somewhere. */
 .app .ui-rows {
   margin: 0;
@@ -828,8 +1254,10 @@ html[data-font-scale="large"] .app {
   .motion-on .ui-thread[data-reveal] {
     transform: none !important;
   }
-  .app .ui-fold::details-content,
+  .app :is(.ui-fold, .ui-why)::details-content,
   .app .ui-btn,
+  .app .ui-pick :is(i, path),
+  .app .ui-poster img,
   .app .ui-fold > summary > .ui-fold-mark,
   .app :is(.ui-btn, .ui-link, .ui-row, .ui-tile) .ui-go {
     transition: none;
@@ -845,8 +1273,10 @@ html:is([data-motion="off"], [data-motion="minimal"]) {
   .motion-on .ui-thread[data-reveal] {
     transform: none !important;
   }
-  .app .ui-fold::details-content,
+  .app :is(.ui-fold, .ui-why)::details-content,
   .app .ui-btn,
+  .app .ui-pick :is(i, path),
+  .app .ui-poster img,
   .app .ui-fold > summary > .ui-fold-mark {
     transition: none;
   }

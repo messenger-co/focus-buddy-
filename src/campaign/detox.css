@@ -1,0 +1,748 @@
+/*
+ * Solution 1, Popcorn Brain Detox: one day as a ring of 24 strokes (dd), the
+ * challenge around it (dx), and the weekly reading as an open book (rb) that is
+ * put on a shelf (rs).
+ */
+.app .dx {
+  --gap: clamp(48px, 6.4vw, 88px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+.app .dx-tab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(36px, 5vw, 64px);
+  margin-top: calc(var(--gap) * -1 + clamp(22px, 2.6vw, 32px));
+  animation: dx-from-right 0.6s var(--ease) backwards;
+}
+.app .dx-tab[data-from="left"] {
+  animation-name: dx-from-left;
+}
+@keyframes dx-from-right {
+  from {
+    opacity: 0;
+    translate: 36px 0;
+  }
+}
+@keyframes dx-from-left {
+  from {
+    opacity: 0;
+    translate: -36px 0;
+  }
+}
+.app .dx-in {
+  animation: dx-drop 0.45s var(--ease) backwards;
+}
+@keyframes dx-drop {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+/* ---------- The ring of the day ---------- */
+.app .dd {
+  position: relative;
+  width: min(100%, var(--dial, 430px));
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+.app .dd > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.app .dd > .dd-kernels {
+  inset: -12% -20%;
+  width: 140%;
+  height: 124%;
+}
+/* The kernels that have come in are the hours now. */
+.app .dd:is([data-state="active"], [data-state="ended"]) > .dd-kernels {
+  opacity: 0;
+  transition: opacity 0.7s 1.2s var(--ease);
+}
+.app .dd-hour {
+  fill: var(--deep);
+  stroke: var(--deep-3);
+  transform-origin: 180px 180px;
+  animation: dd-grow 0.55s calc(var(--n) * 22ms) var(--ease) backwards;
+  transition:
+    stroke 0.5s calc(var(--n) * 26ms) var(--ease),
+    transform 0.35s var(--ease);
+}
+.app .dd-hour path {
+  fill: none;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.app .dd-hour circle {
+  stroke: none;
+  animation: dx-fade 0.4s var(--ease) backwards;
+}
+.app .dd-hour[data-hour="past"] {
+  stroke: var(--glow);
+}
+.app .dd-hour[data-hour="now"] {
+  stroke: var(--gold);
+  animation:
+    dd-grow 0.55s calc(var(--n) * 22ms) var(--ease) backwards,
+    dd-pulse 2.4s 1.2s var(--ease-in-out) infinite;
+}
+.app .dd[data-state="ended"] .dd-hour {
+  stroke: var(--gold);
+}
+.app .dd-hour[data-lit] {
+  transform: scale(1.13);
+}
+@keyframes dd-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+}
+@keyframes dd-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+.app .dd-night {
+  rotate: var(--turn);
+  transform-origin: 180px 180px;
+  transition: rotate 0.95s var(--ease-in-out);
+}
+.app .dd-night > circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--deep-ink-3) 46%, var(--deep));
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.app .dd-moon-gap {
+  fill: var(--deep);
+}
+.app .dd-moon {
+  fill: #ffe3a3;
+  rotate: var(--turn);
+  transition: rotate 0.95s var(--ease-in-out);
+}
+.app .dd-at {
+  position: absolute;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  animation: dx-fade 0.6s var(--ease) backwards;
+}
+.app .dd-at:is([data-after="0"], [data-after="12"]) {
+  left: 50%;
+  translate: -50% 0;
+}
+.app .dd-at:is([data-after="6"], [data-after="18"]) {
+  top: 50%;
+  translate: 0 -50%;
+}
+.app .dd-at[data-after="0"] {
+  bottom: calc(84.6% + 9px);
+}
+.app .dd-at[data-after="12"] {
+  top: calc(84.6% + 9px);
+}
+.app .dd-at[data-after="6"] {
+  left: calc(84.6% + 9px);
+}
+.app .dd-at[data-after="18"] {
+  right: calc(84.6% + 9px);
+}
+@keyframes dx-fade {
+  from {
+    opacity: 0;
+  }
+}
+.app .dd-face {
+  position: absolute;
+  inset: 30%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+.app .dd-face :is(small, strong) {
+  display: block;
+}
+.app .dd-face small {
+  color: var(--ink-2);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.3;
+}
+.app .dd-face strong {
+  color: #fff;
+  font-size: clamp(32px, 3.3vw, 42px);
+  font-weight: 640;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .dd-face .dx-24 {
+  font-size: clamp(64px, 7vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+.app .dd-mark {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+.app .dd-mark path {
+  fill: none;
+  stroke: var(--field-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.app .dd-mark path[data-on] {
+  stroke: var(--tone);
+}
+
+/* ---------- The challenge ---------- */
+.app .dx-day {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: 28px clamp(24px, 5vw, 72px);
+  min-height: 560px;
+  padding: clamp(28px, 4.6vw, 60px);
+  overflow: hidden;
+  border-radius: 36px;
+}
+.app .dx-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 18px;
+  animation: dx-drop 0.55s 0.06s var(--ease) backwards;
+}
+.app .dx-day :is(.ui-lead, .ui-p) strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.app .dx-form {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+}
+.app .dx-form > .ui-btn {
+  justify-self: start;
+}
+.app .dx-when {
+  display: grid;
+  gap: 14px;
+}
+.app .dx-when .ui-field {
+  max-width: 320px;
+}
+.app .dx-copy .ui-why {
+  margin-top: 2px;
+}
+.app .dx-note {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 0;
+}
+.app .dx-note-row {
+  display: flex;
+  gap: 10px;
+}
+.app .dx-note-row .ui-btn {
+  flex: none;
+}
+.app .dx-notes {
+  display: grid;
+  max-height: 232px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.app .ui-why .dx-notes {
+  margin: 0 0 18px;
+  padding: 0;
+}
+.app .dx-notes li {
+  display: flex;
+  gap: 16px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--hair);
+  line-height: 1.5;
+  animation: dx-drop 0.45s var(--ease) backwards;
+}
+.app .dx-notes time {
+  flex: none;
+  color: var(--ink-2);
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+.app .dx-notes span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .dx-ways {
+  justify-content: space-between;
+  gap: 4px 28px;
+}
+.app .dx-ways button {
+  color: var(--ink-2);
+}
+
+.app :is(.dx-before, .dx-past) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 20px clamp(28px, 5vw, 72px);
+}
+.app :is(.dx-before, .dx-past) > div:first-child {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.app .dx-past .ui-fold > summary {
+  min-height: 76px;
+}
+.app .dx-past-body {
+  display: grid;
+  gap: 12px;
+  padding-left: 62px;
+}
+.app .dx-past-body p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* ---------- The open book ---------- */
+.app .rb-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.app .rb-sec .ui-head {
+  margin-bottom: 6px;
+}
+.app .rb-closed {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+  padding: clamp(28px, 4.6vw, 60px);
+  border-radius: 36px;
+}
+.app .rb-closed > svg {
+  flex: none;
+  color: var(--glow);
+}
+.app .rb-desk {
+  padding: clamp(14px, 3.4vw, 44px);
+  border-radius: 36px;
+}
+.app .rb {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-radius: 14px;
+  background: none;
+  perspective: 1800px;
+}
+.app .rb-page {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  padding: clamp(20px, 3vw, 38px);
+  background: var(--ground);
+}
+.app .rb-left {
+  border-radius: 14px 0 0 14px;
+  background-image: linear-gradient(270deg, rgb(13 27 63 / 0.13), transparent 34px);
+}
+.app .rb-right {
+  border-radius: 0 14px 14px 0;
+  background-image: linear-gradient(90deg, rgb(13 27 63 / 0.13), transparent 34px);
+}
+/* The rest of the pages, under the two that are open. */
+.app .rb::before,
+.app .rb::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7px -7px -7px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ground) 72%, var(--deep, #06382d));
+}
+.app .rb::after {
+  z-index: -2;
+  inset: 13px -13px -13px;
+  background: color-mix(in srgb, var(--ground) 46%, var(--deep, #06382d));
+}
+.app .rb-desk {
+  isolation: isolate;
+}
+.app .rb .rb-title .ui-input {
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2.5px solid var(--tone);
+  border-radius: 0;
+  background: none;
+  font-size: calc(24px * var(--fs));
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+.app .rb-when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.app .rb-length {
+  display: grid;
+  gap: 12px;
+}
+.app .rb-length > p:first-child {
+  margin: 0;
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 540;
+}
+/* The book being written about, lying on the page: its name, and thicker the longer it was read. */
+.app .rb-left {
+  display: flex;
+  flex-direction: column;
+}
+.app .rb-lying {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 340px);
+  height: calc(30px + var(--w) * 1.1px);
+  margin: auto auto 0;
+  padding-inline: 34px;
+  border-radius: 7px 3px 3px 7px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.34) 0 0) 15px 0 / 3px 100% no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.34) 0 0) calc(100% - 15px) 0 / 3px 100% no-repeat,
+    var(--spine);
+  color: var(--spine-text);
+  font-size: calc(16px * var(--fs));
+  font-weight: 580;
+  transition: height 0.55s var(--ease);
+  animation: rb-laid 0.7s 0.1s var(--ease) backwards;
+}
+@keyframes rb-laid {
+  from {
+    opacity: 0;
+    translate: -46px -18px;
+    rotate: -5deg;
+  }
+}
+.app .rb-lying span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app .rb-lying[data-blank] span {
+  opacity: 0.86;
+  font-weight: 460;
+}
+.app .rb .rb-turn {
+  display: none;
+}
+
+/* ---------- The shelf ---------- */
+.app .rs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.app .rs-hold {
+  scroll-margin-block: calc(var(--head, 72px) + 20px) 110px;
+}
+.app .rs-shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  min-height: 304px;
+  margin: 0;
+  padding: 26px 22px 12px;
+  overflow-x: auto;
+  list-style: none;
+  background: linear-gradient(var(--field-2) 0 0) bottom / 100% 12px no-repeat;
+  border-radius: 6px;
+}
+.app .rs-shelf li {
+  flex: none;
+}
+.app .rs-shelf button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(46px, calc(28px + var(--w) * 0.9px));
+  height: var(--h);
+  padding: 26px 0 18px;
+  border: 0;
+  border-radius: 7px 7px 2px 2px;
+  background: linear-gradient(rgb(255 255 255 / 0.34) 0 0) 0 13px / 100% 3px no-repeat var(--spine);
+  color: var(--spine-text);
+  font-family: var(--f);
+  font-size: calc(15px * var(--fs));
+  font-weight: 560;
+  cursor: pointer;
+  transition: translate 0.35s var(--ease);
+}
+.app .rs-shelf button span {
+  display: block;
+  max-height: 100%;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app .rs-spine[data-shade="0"] {
+  --spine: #0a7a5b;
+  --spine-text: #fff;
+}
+.app .rs-spine[data-shade="1"] {
+  --spine: #bfe9d9;
+  --spine-text: #06382d;
+}
+.app .rs-spine[data-shade="2"] {
+  --spine: #0b4b3c;
+  --spine-text: #fff;
+}
+.app .rs-spine[data-shade="3"] {
+  --spine: #ffd67c;
+  --spine-text: #0d1b3e;
+}
+.app .rs-shelf button:hover {
+  translate: 0 -8px;
+}
+.app .rs-shelf button[aria-expanded="true"] {
+  translate: 0 -18px;
+}
+.app .rs-shelf button[data-fresh] {
+  animation: rs-drop 0.95s 0.15s backwards;
+}
+@keyframes rs-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-190px) rotate(9deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  55% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  72% {
+    transform: translateY(-13px) rotate(-1.500deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5);
+  }
+  100% {
+    transform: none;
+  }
+}
+.app .rs-empty {
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  text-align: center;
+}
+.app .rs-card {
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--r-field);
+  background: var(--tone-wash);
+  animation: dx-drop 0.5s var(--ease) backwards;
+}
+.app .rs-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.app .rs-card .ui-small {
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+.app .rs-card .ui-btn[data-kind="soft"] {
+  background: color-mix(in srgb, var(--ground) 76%, transparent);
+}
+.app .rs-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 18px 32px;
+  margin: 0;
+}
+.app .rs-card dt {
+  color: var(--tone-text);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 560;
+}
+.app .rs-card dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.app .rs-stats {
+  display: grid;
+  gap: 4px;
+}
+.app .rs-stats p {
+  margin: 0;
+}
+.app .rs-stats p:first-child {
+  color: var(--ink-2);
+}
+.app .rs-stats strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- The rest of the campaign ---------- */
+.app .dx-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: 32px clamp(28px, 5vw, 72px);
+}
+.app .dx-more-list {
+  display: grid;
+  gap: 18px;
+}
+.app .dx-more-list .ui-link {
+  justify-self: start;
+}
+.app .dx-posters {
+  display: grid;
+  grid-template-columns: minmax(0, 0.79fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+}
+
+@media (max-width: 899px) {
+  .app :is(.dx-day, .dx-more, .dx-before, .dx-past) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .dx-day {
+    min-height: 0;
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    padding: 22px 22px 26px;
+    border-radius: 32px;
+  }
+  .app .dx-dial {
+    --dial: 236px;
+    order: -1;
+  }
+  .app .dx-dial[data-view="sign-up"] {
+    --dial: 180px;
+  }
+  .app .dd > .dd-kernels {
+    inset-inline: -46%;
+    width: 192%;
+  }
+  .app .dd-face strong {
+    font-size: 28px;
+  }
+  .app .dd-face small {
+    font-size: calc(15px * var(--fs));
+  }
+  .app .dd-face .dx-24 {
+    font-size: 50px;
+  }
+  .app .dx-form > .ui-btn {
+    justify-self: stretch;
+  }
+  /* One row of quick answers that slides, so the button below stays in reach. */
+  .app .dx-day .ui-pills {
+    flex-wrap: nowrap;
+    margin-inline: -22px;
+    padding: 2px 22px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .app .dx-past-body {
+    padding-left: 0;
+  }
+  .app .rb-closed {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    border-radius: 32px;
+  }
+  .app .rb-desk {
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    padding: 16px 20px 26px 14px;
+    border-radius: 32px;
+  }
+  /* One page at a time, turned like a page. */
+  .app .rb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .rb-page {
+    grid-area: 1 / 1;
+    border-radius: 6px 14px 14px 6px;
+    background-image: linear-gradient(90deg, rgb(13 27 63 / 0.13), transparent 26px);
+  }
+  .app .rb-left {
+    z-index: 1;
+    transform-origin: left center;
+    transition:
+      transform 0.8s var(--ease-in-out),
+      visibility 0s;
+  }
+  .app .rb[data-page="2"] .rb-left {
+    transform: rotateY(-108deg);
+    visibility: hidden;
+    transition:
+      transform 0.8s var(--ease-in-out),
+      visibility 0s 0.8s;
+  }
+  .app .rb[data-page="1"] .rb-right {
+    visibility: hidden;
+    transition: visibility 0s 0.8s;
+  }
+  .app .rb .rb-turn {
+    display: inline-flex;
+  }
+  .app .rb-when {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .app .rb-when .ui-input {
+    padding-inline: 11px;
+  }
+  .app .rs-empty {
+    min-height: 200px;
+  }
+  .app .rb .ui-actions .ui-btn {
+    flex: 1 1 100%;
+  }
+  .app .rs-shelf {
+    margin-inline: calc(var(--gut) * -1);
+    padding-inline: var(--gut);
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .dx :is(*, *::before, *::after) {
+    animation: none !important;
+  }
+  .app .dx :is(.dd-night, .dd-moon, .dd-hour, .rb-lying, .rb-page, .rs-shelf button) {
+    transition: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .dx :is(*, *::before, *::after) {
+  animation: none !important;
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .dx :is(.dd-night, .dd-moon, .dd-hour, .rb-lying, .rb-page, .rs-shelf button) {
+  transition: none !important;
+}

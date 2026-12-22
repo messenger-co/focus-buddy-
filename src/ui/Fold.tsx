@@ -6,6 +6,7 @@ export function Fold({
   title,
   note,
   icon,
+  aside,
   open = false,
   id,
   className = "",
@@ -15,6 +16,8 @@ export function Fold({
   /** One short line under the title: what is inside, or where the student stands. */
   note?: ReactNode;
   icon?: ReactNode;
+  /** A short mark at the end of the line, such as a result. */
+  aside?: ReactNode;
   open?: boolean;
   id?: string;
   className?: string;
@@ -28,6 +31,7 @@ export function Fold({
           {title}
           {note && <small>{note}</small>}
         </span>
+        {aside}
         <span className="ui-fold-mark" aria-hidden="true">
           <Plus size={18} strokeWidth={2.2} />
         </span>

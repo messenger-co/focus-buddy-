@@ -311,93 +311,6 @@ html.gf-zen-open {
   margin-top: 8px;
 }
 
-/* A small explanation that opens under its question. */
-.app .gs-why > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  list-style: none;
-  color: var(--ink-2);
-  font-family: var(--f);
-  font-size: calc(15px * var(--fs));
-  font-weight: 540;
-  cursor: pointer;
-}
-.app .gs-why > summary::-webkit-details-marker {
-  display: none;
-}
-.app .gs-why > summary::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-  transition:
-    rotate 0.3s var(--ease),
-    margin 0.3s var(--ease);
-}
-.app .gs-why[open] > summary::after {
-  margin-top: 4px;
-  rotate: 225deg;
-}
-.app .gs-why > summary:hover {
-  color: var(--ink);
-}
-.app .gs-why::details-content {
-  block-size: 0;
-  overflow-y: clip;
-  opacity: 0;
-  transition:
-    block-size 0.38s var(--ease),
-    opacity 0.28s var(--ease),
-    content-visibility 0.38s allow-discrete;
-}
-.app .gs-why[open]::details-content {
-  block-size: auto;
-  opacity: 1;
-}
-.app .gs-why :is(p, ul, ol) {
-  margin: 0 0 12px;
-  max-width: 66ch;
-  color: var(--ink-2);
-  font-size: calc(15px * var(--fs));
-  line-height: 1.55;
-}
-.app .gs-why ul {
-  display: grid;
-  gap: 8px;
-  padding: 0;
-  list-style: none;
-}
-.app .gs-why li {
-  position: relative;
-}
-.app .gs-why ul li:has(b) {
-  padding-left: 40px;
-}
-.app .gs-why li b {
-  position: absolute;
-  left: 0;
-  color: var(--ok-paper, #08694e);
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-}
-.app .gs-why li b[data-minus] {
-  color: #a93119;
-}
-.app .gs-why ol {
-  display: grid;
-  gap: 8px;
-  padding-left: 1.4em;
-  list-style: decimal;
-}
-.app .gs-why li::marker {
-  color: var(--ink-3);
-}
-
 .app .gs-more {
   margin-top: clamp(8px, 2vw, 24px);
   scroll-margin-top: calc(var(--head, 72px) + 16px);
@@ -1483,35 +1396,6 @@ html.gf-zen-open {
   line-height: 1.4;
 }
 
-/* ---------- Notices ---------- */
-.app .gs-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  width: 100%;
-  margin: 0;
-  padding: 12px 18px;
-  border-radius: 18px;
-  background: var(--golden-wash);
-  color: var(--golden-text);
-  line-height: 1.5;
-}
-.app .gs-note p {
-  margin: 0;
-}
-.app [data-ground="night"] .gs-note {
-  background: color-mix(in srgb, var(--gold) 15%, var(--night));
-  color: var(--ink);
-}
-.app .gs-alert {
-  margin: 0;
-  padding: 12px 18px;
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--bad) 11%, var(--ground));
-  color: var(--bad);
-  line-height: 1.5;
-}
 .app .gs-poster {
   margin: 0;
 }
@@ -1648,8 +1532,7 @@ html.gf-zen-open {
     animation: none !important;
   }
   .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) :is(*, *::before, *::after),
-  .app .gs-thread::after,
-  .app .gs-why::details-content {
+  .app .gs-thread::after {
     transition: none !important;
   }
 }
@@ -1658,7 +1541,6 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .gf-zen {
   animation: none !important;
 }
 html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.gs-thread, .gs-checks, .sr, .ev-rate, .ev-done) :is(*, *::before, *::after),
-html:is([data-motion="off"], [data-motion="minimal"]) .app .gs-thread::after,
-html:is([data-motion="off"], [data-motion="minimal"]) .app .gs-why::details-content {
+html:is([data-motion="off"], [data-motion="minimal"]) .app .gs-thread::after {
   transition: none !important;
 }

@@ -1,6 +1,17 @@
 import { useEffect, useRef } from "react";
 import { motionAllowed } from "../../foundation/motion";
-import { arrived, makeKernels, pointOn, seeded, SPRITES, type Course, type Shape, type Zone } from "./kernels";
+import {
+  arrived,
+  makeKernels,
+  placeKernels,
+  pointOn,
+  seeded,
+  SPRITES,
+  type Course,
+  type Place,
+  type Shape,
+  type Zone,
+} from "./kernels";
 
 /** One popped kernel, drawn once per variant and then stamped: soft lobes, no outlines. */
 function drawSprite(variant: number, size: number): HTMLCanvasElement | null {
@@ -66,6 +77,8 @@ export default function GatherCanvas({
   seed = 7,
   zone,
   narrow,
+  places,
+  line: lined = true,
   radius,
   course,
   alive = false,
@@ -82,6 +95,10 @@ export default function GatherCanvas({
   zone?: Zone;
   /** Fewer kernels in another part of the field when it is narrower than 700 px. */
   narrow?: { count: number; zone: Zone };
+  /** Every kernel set by hand, instead of `count` of them spread over `zone`. */
+  places?: readonly Place[];
+  /** Draw the thread or ring the kernels gather on; false when the page draws it. */
+  line?: boolean;
   /** Ring radius as a share of the smaller side. */
   radius?: number;
   /** Where the thread runs, when it has to keep off what lies over the middle. */
@@ -108,7 +125,7 @@ export default function GatherCanvas({
     wake.current();
   }, [gathered, rest]);
 
-  const zoneKey = JSON.stringify([zone, narrow, course]);
+  const zoneKey = JSON.stringify([zone, narrow, course, places]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || typeof ResizeObserver !== "function" || typeof IntersectionObserver !== "function") return;
@@ -116,7 +133,11 @@ export default function GatherCanvas({
     if (!ctx) return;
     const moving = motionAllowed();
     const small = Boolean(narrow) && canvas.getBoundingClientRect().width < 700;
-    const kernels = small ? makeKernels(narrow!.count, seed, narrow!.zone) : makeKernels(count, seed, zone);
+    const kernels = places
+      ? placeKernels(places, seed)
+      : small
+        ? makeKernels(narrow!.count, seed, narrow!.zone)
+        : makeKernels(count, seed, zone);
     const push = kernels.map(() => ({ x: 0, y: 0 }));
     /** Where each one really drifts, in pixels, once it has been moved off the text. */
     let homes = kernels.map(() => ({ x: 0, y: 0 }));
@@ -185,7 +206,7 @@ export default function GatherCanvas({
       ctx.clearRect(0, 0, w, h);
       if (!w || !h) return;
       const thread = Math.max(0, (g - 0.35) / 0.65);
-      if (thread > 0.01) line(thread * thread * (3 - 2 * thread), time);
+      if (lined && thread > 0.01) line(thread * thread * (3 - 2 * thread), time);
       const drift = moving ? time * 0.001 : 0;
       kernels.forEach((k, i) => {
         const p = arrived(g, k.lag);
@@ -318,7 +339,7 @@ export default function GatherCanvas({
     };
     // The zones and the course are compared by value: callers write them inline.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, count, seed, zoneKey, radius, alive, color]);
+  }, [shape, count, seed, zoneKey, lined, radius, alive, color]);
 
   return <canvas ref={canvasRef} className={`ui-gather ${className}`.trim()} aria-hidden="true" />;
 }

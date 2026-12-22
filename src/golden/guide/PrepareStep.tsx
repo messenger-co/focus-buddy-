@@ -66,7 +66,7 @@ function QuietGuide({ open }: { open: boolean }) {
   const [device, setDevice] = useState<DevicePlatform>(here);
   const guide = DEVICE_DND_GUIDES.find((d) => d.id === device) ?? DEVICE_DND_GUIDES[0];
   return (
-    <details className="gs-why gs-quiet" open={open || undefined}>
+    <details className="ui-why gs-quiet" open={open || undefined}>
       <summary>Cách bật Không làm phiền</summary>
       <Segmented
         label="Thiết bị của em"
@@ -171,7 +171,7 @@ export default function PrepareStep({
           </fieldset>
           <FamilyRoomCard online={online} />
           {!supports.clock && (
-            <p className="gs-note" role="note">
+            <p className="ui-note" role="note">
               Tuần này em tự canh giờ: xem đồng hồ thật lúc bắt đầu, làm đủ 20 phút rồi bấm “Em đã xong”. App không báo
               hết giờ.
             </p>

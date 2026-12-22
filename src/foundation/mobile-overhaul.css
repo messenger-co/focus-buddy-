@@ -204,9 +204,9 @@ body {
   }
 
   /* Prevent iOS Safari zoom on input focus */
-  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  .app textarea,
-  .app select {
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):where(:not([class*="ui-"])),
+  .app textarea:where(:not([class*="ui-"])),
+  .app select:where(:not([class*="ui-"])) {
     font-size: 16px;
     min-height: 44px;
   }

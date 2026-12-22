@@ -23,60 +23,97 @@ afterEach(() => {
 });
 
 describe("Popcorn Brain Detox page", () => {
-  it("asks the student to join before anything is saved", () => {
-    inRouter(<DetoxPage />);
-    expect(screen.getByRole("heading", { name: "Chiến dịch Popcorn Brain Detox" })).toBeTruthy();
-    expect(screen.getAllByRole("link", { name: "Tham gia nghiên cứu" })).toHaveLength(2);
+  const open = (tab: "day" | "read" = "day") =>
+    render(
+      <MemoryRouter initialEntries={[tab === "read" ? "/popcorn-detox#doc-sau" : "/popcorn-detox"]}>
+        <DetoxPage />
+      </MemoryRouter>,
+    );
+
+  it("asks the student to join before anything is saved, on both activities", () => {
+    open();
+    expect(screen.getByRole("heading", { level: 1, name: "Popcorn Brain Detox" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Tham gia nghiên cứu" }).getAttribute("href")).toBe("/nghien-cuu");
     expect(screen.queryByRole("button", { name: /Đăng ký 24 giờ/ })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Đọc sâu" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Nhật ký đọc sâu" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Tham gia nghiên cứu" })).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(readResearch().consent.granted).toBe(false);
   });
 
   it("runs a 24-hour challenge with journal lines and an early stop", () => {
     join();
-    inRouter(<DetoxPage />);
+    open();
     fireEvent.click(screen.getByRole("button", { name: /Đăng ký 24 giờ/ }));
     expect(readResearch().detox).toHaveLength(1);
     // Starting now shows the countdown at once, not "upcoming" until the next clock tick.
-    expect(screen.getByRole("progressbar", { name: "Tiến độ 24 giờ" })).toBeTruthy();
-    expect(screen.getByText("24 giờ 0 phút")).toBeTruthy();
+    const progress = screen.getByRole("progressbar", { name: "Tiến độ 24 giờ" });
+    expect(progress.getAttribute("aria-valuetext")).toBe("Còn 24 giờ 0 phút");
     expect(screen.queryByRole("button", { name: "Hủy đăng ký" })).toBeNull();
-    fireEvent.change(screen.getByRole("textbox", { name: /Nhật ký trải nghiệm/ }), {
-      target: { value: "Đọc sách cùng bố" },
-    });
+    const note = screen.getByRole("textbox", { name: /đang làm gì thay cho lướt/ });
+    fireEvent.change(note, { target: { value: "Đọc sách cùng bố" } });
+    fireEvent.click(screen.getByRole("button", { name: "Phụ bố mẹ" }));
     fireEvent.click(screen.getByRole("button", { name: "Ghi" }));
-    expect(readResearch().detox[0].notes.map((n) => n.text)).toEqual(["Đọc sách cùng bố"]);
+    expect(readResearch().detox[0].notes.map((n) => n.text)).toEqual(["Đọc sách cùng bố, phụ bố mẹ"]);
+    expect(within(screen.getByRole("list", { name: "Nhật ký của em" })).getByText("Đọc sách cùng bố, phụ bố mẹ")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Em dừng thử thách sớm" }));
     // Stopping early can only be recorded as not completed.
-    expect(screen.queryByRole("radio", { name: /hoàn thành trọn vẹn/ })).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Quên tắt thông báo ứng dụng" }));
     fireEvent.click(screen.getByRole("button", { name: "Lưu kết quả" }));
     expect(readResearch().detox[0].outcome).toMatchObject({ result: "not", reasons: ["notifications"] });
-    expect(screen.getByRole("table", { name: /hoàn thành trọn vẹn: 0/ })).toBeTruthy();
+    expect(screen.getByText(/^Đã lưu kết quả\. Lần sau, tắt thông báo trước khi bắt đầu/)).toBeTruthy();
+    expect(screen.getByText("Em đã tham gia 1 lần, 0 lần làm trọn 24 giờ.")).toBeTruthy();
+    expect(screen.getByText("Dừng sau 0 giờ")).toBeTruthy();
     // A new challenge can be registered once the result is saved.
     expect(screen.getByRole("button", { name: /Đăng ký 24 giờ/ })).toBeTruthy();
   });
 
-  it("records a full completion after the 24 hours", () => {
-    const start = Date.now() - 25 * HOUR;
-    writeResearch(registerDetox(grantConsent(emptyResearch(), start - HOUR), start, start));
-    inRouter(<DetoxPage />);
-    expect(screen.getByText(/Đã đủ 24 giờ/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Lưu kết quả" }));
-    expect(readResearch().detox[0].outcome?.result).toBe("done");
+  it("can be put off to a later time and cancelled", () => {
+    join();
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Sáng mai, 6:00" }));
+    fireEvent.click(screen.getByRole("button", { name: /Đăng ký 24 giờ/ }));
+    const start = new Date(readResearch().detox[0].startAt);
+    expect([start.getHours(), start.getMinutes()]).toEqual([6, 0]);
+    expect(start.getTime()).toBeGreaterThan(Date.now());
+    fireEvent.click(screen.getByRole("button", { name: "Hủy đăng ký" }));
+    expect(readResearch().detox).toHaveLength(0);
   });
 
-  it("saves a deep-reading session and flags lengths outside 20–30 minutes", () => {
+  it("records a full completion after the 24 hours, only once an answer is chosen", () => {
+    const start = Date.now() - 25 * HOUR;
+    writeResearch(registerDetox(grantConsent(emptyResearch(), start - HOUR), start, start));
+    open();
+    expect(screen.getByRole("heading", { name: "Đã đủ 24 giờ" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Lưu kết quả" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/chọn một kết quả/);
+    expect(readResearch().detox[0].outcome).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Em đã làm trọn 24 giờ" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lưu kết quả" }));
+    expect(readResearch().detox[0].outcome?.result).toBe("done");
+    expect(screen.getByText("Em đã tham gia 1 lần, 1 lần làm trọn 24 giờ.")).toBeTruthy();
+  });
+
+  it("saves a deep-reading session, flags lengths outside 20–30 minutes and asks before deleting", () => {
     join();
-    inRouter(<DetoxPage />);
-    const reading = screen.getByRole("heading", { name: /Deep Reading Journal/ }).closest("section")!;
-    const form = within(reading);
-    fireEvent.change(form.getByRole("textbox", { name: "Tên sách" }), { target: { value: "Hoàng tử bé" } });
-    fireEvent.change(form.getByLabelText("Kết thúc"), { target: { value: "15:45" } });
-    expect(form.getByText(/phiên này dài 45 phút/)).toBeTruthy();
-    fireEvent.click(form.getByRole("checkbox", { name: /kể lại cảm nhận/ }));
-    fireEvent.click(form.getByRole("button", { name: /Lưu vào Deep Reading Journal/ }));
+    open("read");
+    fireEvent.click(screen.getByRole("button", { name: "Cất vào kệ sách" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/tên cuốn sách/);
+    fireEvent.change(screen.getByRole("textbox", { name: "Tên sách" }), { target: { value: "Hoàng tử bé" } });
+    fireEvent.change(screen.getByLabelText("Bắt đầu lúc"), { target: { value: "15:00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Khác" }));
+    fireEvent.change(screen.getByLabelText("Đọc xong lúc"), { target: { value: "15:45" } });
+    expect(screen.getByText(/Phiên này dài 45 phút/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Em đã kể cuốn này cho bạn bè" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cất vào kệ sách" }));
     expect(readResearch().reading[0]).toMatchObject({ book: "Hoàng tử bé", minutes: 45, shared: true });
-    expect(form.getByText("Đạt 20–30 phút")).toBeTruthy();
-    fireEvent.click(form.getByRole("button", { name: "Xóa phiên đọc “Hoàng tử bé”" }));
+    expect(screen.getByText(/0 phiên đạt 20–30 phút, 1 phiên em đã kể cho bạn bè/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Phiên đọc “Hoàng tử bé”, 45 phút" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xóa phiên đọc “Hoàng tử bé”" }));
+    expect(readResearch().reading).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Xóa hẳn" }));
     expect(readResearch().reading).toHaveLength(0);
   });
 });

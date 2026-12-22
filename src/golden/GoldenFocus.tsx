@@ -348,7 +348,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       <StepThread stage={stage} />
 
       {otherActive && (
-        <div className="gs-note" role="status">
+        <div className="ui-note" role="status">
           <p>Em đang có một phiên tập trung khác.</p>
           {freeTimer ? (
             <Link className="ui-link" to="/tap-trung">
@@ -372,7 +372,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         </div>
       )}
       {notice && (
-        <p className="gs-alert" role="alert">
+        <p className="ui-alert" role="alert">
           {notice}
         </p>
       )}

@@ -64,7 +64,7 @@ function Why({
 }) {
   const score = entry.score.toLocaleString("vi-VN");
   return (
-    <details className="gs-why">
+    <details className="ui-why">
       <summary>{title}</summary>
       <p>App chấm điểm theo quy tắc có sẵn, không dùng AI. Bài hợp với em hôm nay được cộng điểm, bài kém hợp bị trừ.</p>
       <ul>
@@ -135,11 +135,11 @@ function AskAi({ flow, setFlow, coach, onPicked }: { flow: Flow; setFlow: SetFlo
           {coach.busy ? "AI đang chọn…" : "Nhờ AI chọn bài"}
         </button>
         {coach.note && (
-          <p className="gs-alert" role="status">
+          <p className="ui-alert" role="status">
             {coach.note}
           </p>
         )}
-        <details className="gs-why">
+        <details className="ui-why">
           <summary>AI nhận những gì?</summary>
           <p>
             Chỉ lớp, mức năng lượng, tên hai tiêu chí Popcorn Brain thấp nhất, thống kê ẩn danh từ Nhật ký 7 ngày (nếu đã
