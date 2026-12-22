@@ -65,8 +65,9 @@ Ngân hàng có 20 nhiệm vụ: 5 thử thách tình huống của nhóm nghiê
 
 ## Biểu đồ tiến bộ
 
-Trang “Tiến trình” (`#/hanh-trinh`) vẽ chỉ số qua các lần đánh giá, so sánh từng tiêu chí giữa lần đầu và lần gần nhất, số phút theo mục đích trong 7 ngày và tổng hợp các phiên 20 phút. Công thức hiện ngay dưới mỗi số:
+Trang “Tiến trình” (`#/hanh-trinh`) mở bằng bảy ngày gần nhất: mỗi phiên 20 phút là một vòng, chạm vào một ngày để đọc ngày đó, lùi lại được từng tuần. Bên dưới là năm câu hỏi, mỗi câu trả lời bằng một dòng tính từ số liệu em đã ghi: xao nhãng (trung bình các phiên đầu so với các phiên gần nhất), muốn cầm điện thoại theo tuần, năm tiêu chí tự chấm lần đầu so với lần gần nhất, số phút theo mục đích trong 7 ngày, và nhật ký so với số máy đo được. Câu nào chưa có số liệu thì chỉ ra việc cần làm trước. Công thức và bảng số nằm trong phần “Cách tính và bảng số liệu” của từng câu. Đây là số liệu tự ghi của một học sinh nên trang không kết luận về hiệu quả của Focus Buddy. Các công thức:
 
+- So xao nhãng = trung bình số lần xao nhãng của các phiên đầu so với các phiên gần nhất, mỗi bên ba phiên khi đã có từ sáu phiên trở lên, ít hơn thì chia đôi. Trang không so khi mới có một phiên.
 - Tỷ lệ hoàn thành = số phiên “hoàn thành” ÷ tổng số phiên, làm tròn đến %.
 - Phút làm việc, số lần xao nhãng, mức tập trung trung bình = tổng ÷ số phiên, làm tròn 1 chữ số thập phân.
 - Lề đếm vạch (từ `fb-golden-1.1`): phiếu nhiệm vụ có hai dòng "Muốn cầm điện thoại" và "Nghĩ sang việc khác". Trong phiên, học sinh gạch một vạch mỗi lần thấy muốn. Khi tự đánh giá, số lần xao nhãng là tổng vạch của hai dòng; số lần muốn cầm điện thoại là số vạch của dòng đầu và không vượt quá số lần xao nhãng.
@@ -135,7 +136,7 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 2. Mở `/#/tap-trung-vang`. Đổi lớp, năng lượng và kiểm tra danh sách lý do cộng, trừ điểm.
 3. Bấm “Nhờ AI chọn bài” khi có mạng (cần Edge Function `chat` đã triển khai). Tắt mạng rồi thử lại: ứng dụng phải giữ gợi ý theo quy tắc.
 4. Đánh dấu đủ 4 mục chuẩn bị, bắt đầu 20 phút, chuyển sang thẻ khác vài phút rồi quay lại. Đồng hồ phải tính đúng thời gian đã trôi.
-5. Kết thúc sớm, tự đánh giá, xem phản hồi. Mở lại “Hồ sơ nghiên cứu” và kiểm tra phiên mới trong biểu đồ.
+5. Kết thúc sớm, tự đánh giá, xem phản hồi. Mở lại “Hồ sơ nghiên cứu” và kiểm tra phiên mới trong “Các phiên 20 phút đã lưu” và ở trang “Tiến trình”.
 6. Xuất CSV, mở bằng Excel hoặc Google Trang tính, kiểm tra tiếng Việt và mã tham gia.
 7. Bấm “Rút khỏi nghiên cứu”. Toàn bộ hồ sơ phải bị xóa.
 8. Mở `/#/gioi-thieu-du-an`, thử ba hồ sơ mô phỏng khi tắt mạng.

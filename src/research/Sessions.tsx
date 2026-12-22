@@ -6,7 +6,8 @@ import { prefersLessMotion } from "../foundation/useHashTarget";
 import { findTask, textOf } from "../golden/taskBank";
 import { isFullSession } from "./analysis";
 import { COMPLETIONS, dm, dmy, weekday } from "./labels";
-import type { GoldenRecord, ResearchData } from "./store";
+import { Ring } from "./Ring";
+import type { ResearchData } from "./store";
 
 /** The task's title in the current language; ids from older task banks stay as saved. */
 const taskTitle = (id: string) => {
@@ -15,18 +16,6 @@ const taskTitle = (id: string) => {
 };
 const minutes = (n: number) => `${decimal(n, Number.isInteger(n) ? 0 : 1)} phút`;
 const PAGE = 24;
-const TURN = 2 * Math.PI * 44;
-
-/** The part of a whole session that was done, as a golden arc. */
-function Ring({ session }: { session: GoldenRecord }) {
-  const part = Math.min(1, session.focusedMinutes / (session.plannedMinutes || 20));
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="44" />
-      <circle cx="50" cy="50" r="44" strokeDasharray={`${(part * TURN).toFixed(1)} ${TURN.toFixed(1)}`} style={{ "--turn": TURN.toFixed(1) } as CSSProperties} />
-    </svg>
-  );
-}
 
 /** Every saved 20-minute session as a ring; the one that is picked tells the rest. */
 export default function Sessions({ data }: { data: ResearchData }) {
@@ -37,7 +26,7 @@ export default function Sessions({ data }: { data: ResearchData }) {
   const session = list.find((g) => g.id === picked) ?? list[0];
   if (!session)
     return (
-      <section className="ss-empty" data-ground="night">
+      <section className="ss-empty" data-ground="night" data-panel="">
         <h2 className="ui-h2">Chưa có phiên nào</h2>
         <p className="ui-lead">Phiên đầu tiên chỉ cần một việc vừa sức trên giấy và 20 phút không điện thoại.</p>
         <Link className="ui-btn" data-kind="gold" data-size="lg" to="/tap-trung-vang/nhiem-vu">
@@ -55,9 +44,9 @@ export default function Sessions({ data }: { data: ResearchData }) {
   ];
   return (
     <div className="ss">
-      <article className="ss-card" data-ground="night" ref={card} aria-live="polite">
+      <article className="ss-card" data-ground="night" data-panel="" ref={card} aria-live="polite">
         <div className="ss-ring" key={session.id}>
-          <Ring session={session} />
+          <Ring minutes={session.focusedMinutes} planned={session.plannedMinutes} />
           <p>
             <strong>{decimal(session.focusedMinutes, Number.isInteger(session.focusedMinutes) ? 0 : 1)}</strong>
             phút theo đồng hồ
@@ -94,7 +83,7 @@ export default function Sessions({ data }: { data: ResearchData }) {
                   card.current?.scrollIntoView?.({ behavior: prefersLessMotion() ? "auto" : "smooth", block: "nearest" });
                 }}
               >
-                <Ring session={g} />
+                <Ring minutes={g.focusedMinutes} planned={g.plannedMinutes} />
                 {dm(g.date)}
               </button>
             </li>

@@ -1,0 +1,19 @@
+.app .s-ring {
+  display: block;
+  width: 100%;
+  rotate: -90deg;
+}
+.app .s-ring circle {
+  fill: none;
+  stroke: var(--field-2);
+  stroke-width: var(--ring-w, 11);
+}
+.app .s-ring circle + circle {
+  stroke: var(--gold);
+  stroke-linecap: round;
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 var(--turn);
+  }
+}

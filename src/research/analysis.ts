@@ -114,7 +114,21 @@ export function goldenSeries(data: ResearchData) {
       distractions: g.distractions,
       phoneUrges: g.phoneUrges,
       focusedMinutes: g.focusedMinutes,
+      plannedMinutes: g.plannedMinutes,
     }));
+}
+
+const mean = (values: number[]) => round(values.reduce((s, v) => s + v, 0) / values.length, 1);
+/**
+ * Distractions per session at the start against now: the average of the first
+ * sessions and of the latest ones, three on each side when there are enough
+ * so that one good or bad day decides less. null before the second session.
+ */
+export function distractionChange(data: ResearchData): { each: number; from: number; to: number } | null {
+  const counts = goldenSeries(data).map((s) => s.distractions);
+  if (counts.length < 2) return null;
+  const each = Math.min(3, Math.floor(counts.length / 2));
+  return { each, from: mean(counts.slice(0, each)), to: mean(counts.slice(-each)) };
 }
 
 const dayNumber = (day: string) => Math.floor(Date.parse(day + "T00:00:00Z") / 86_400_000);

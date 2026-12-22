@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indexTrend, nextStep, surveyRoundNow } from "./nextStep";
+import { nextStep, surveyRoundNow } from "./nextStep";
 import {
   addAssessment,
   addGolden,
@@ -133,14 +133,5 @@ describe("the second round, seven weeks after the first survey", () => {
     expect(nextStep(data, after)).toMatchObject({ id: "assess-again", to: "/nghien-cuu#bo-chi-so" });
     data = addAssessment(data, scores, after);
     expect(nextStep(data, after).id).toBe("golden");
-  });
-});
-
-describe("index trend", () => {
-  it("reports the first and latest self-rated index", () => {
-    expect(indexTrend(emptyResearch())).toBeNull();
-    let data = addAssessment(grantConsent(emptyResearch(), NOW), scores, NOW - 7 * 86_400_000);
-    data = addAssessment(data, { attention: 4, distraction: 4, reading: 4, persistence: 4, device: 4 }, NOW);
-    expect(indexTrend(data)).toEqual({ first: 2.6, latest: 4, count: 2 });
   });
 });

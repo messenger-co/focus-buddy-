@@ -1099,31 +1099,13 @@
   gap: 16px;
 }
 .app .ss-ring {
+  --ring-w: 7;
   position: relative;
   width: min(100%, 300px);
   margin-inline: auto;
 }
-.app .ss :is(.ss-ring, .ss-rings) svg {
-  display: block;
-  width: 100%;
-  rotate: -90deg;
-}
-.app .ss :is(.ss-ring, .ss-rings) circle {
-  fill: none;
-  stroke: var(--field-2);
-  stroke-width: 7;
-}
-.app .ss :is(.ss-ring, .ss-rings) circle + circle {
-  stroke: var(--gold);
-  stroke-linecap: round;
-}
 .app .ss-ring circle + circle {
-  animation: ss-draw 1s var(--ease) backwards;
-}
-@keyframes ss-draw {
-  from {
-    stroke-dasharray: 0 var(--turn);
-  }
+  animation: ring-draw 1s var(--ease) backwards;
 }
 .app .ss-ring p {
   position: absolute;
@@ -1181,9 +1163,6 @@
   transition:
     background-color 0.2s var(--ease),
     border-color 0.2s var(--ease);
-}
-.app .ss-rings circle {
-  stroke-width: 11;
 }
 .app .ss-rings button:hover {
   background: var(--field);

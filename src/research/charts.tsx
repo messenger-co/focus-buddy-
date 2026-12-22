@@ -1,319 +1,330 @@
 /**
- * Small, dependency-free SVG charts for the research record.
- * Thin marks, hairline grid, one y-axis, a legend for 2+ series, hover AND
- * keyboard tooltips, and every value is also in a table next to the chart.
- * Colors come from CSS custom properties in research.css (validated palette).
+ * The pictures behind the progress answers. Marks are plain elements sized in
+ * CSS, so they follow the panel at any width. Pointing at, tapping or walking
+ * to a mark with the arrow keys writes that mark out in words underneath, and
+ * every number is also in the table folded under the picture.
+ * Colours for the three purposes come from progress-page.css (validated set).
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { Star } from "../ui/Stars";
+import { PURPOSE_ORDER, type DayUsage } from "./analysis";
+import { num } from "./answers";
+import { dm, PURPOSES, spellMinutes, weekday, weekdayShort } from "./labels";
+import type { Purpose } from "./store";
 
-function useWidth(fallback = 640) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(fallback);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const measure = () => setWidth(Math.max(260, Math.round(el.clientWidth)));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return [ref, width] as const;
+const vars = (values: Record<string, string | number>) => values as CSSProperties;
+
+/** One tab stop for a whole chart; the arrow keys walk its marks and a finger may slide along them. */
+function useMarks(count: number) {
+  const [at, setAt] = useState<number | null>(null);
+  const marks = useRef<(HTMLButtonElement | null)[]>([]);
+  const stop = at ?? count - 1;
+  const slide = {
+    onPointerMove: (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return;
+      const under = document.elementFromPoint(event.clientX, event.clientY)?.closest("button");
+      const i = marks.current.indexOf(under ?? null);
+      if (under && i >= 0) setAt(i);
+    },
+  };
+  const mark = (i: number) => ({
+    type: "button" as const,
+    ref: (node: HTMLButtonElement | null) => {
+      marks.current[i] = node;
+    },
+    tabIndex: i === stop ? 0 : -1,
+    "data-at": at === i || undefined,
+    onPointerEnter: () => setAt(i),
+    onFocus: () => setAt(i),
+    onClick: () => setAt(i),
+    onKeyDown: (event: KeyboardEvent) => {
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: count - 1 }[event.key];
+      if (to === undefined || to < 0 || to >= count) return;
+      event.preventDefault();
+      marks.current[to]?.focus();
+    },
+  });
+  return [at, mark, slide] as const;
 }
 
-type Tip = { x: number; y: number; value: string; label: string } | null;
+/** The mark that is picked, in words; before that, how to read the picture. */
+function Told({ children, hint }: { children: ReactNode; hint: string }) {
+  return <p className="ch-told">{children || hint}</p>;
+}
 
-function Tooltip({ tip }: { tip: Tip }) {
-  if (!tip) return null;
+/** One popped kernel, the campaign's own sign for attention that has scattered. */
+const Popcorn = () => (
+  <svg className="ch-pop" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12.500" r="5.600" />
+    <circle cx="7.300" cy="9" r="4.700" />
+    <circle cx="14.200" cy="6.700" r="4.500" />
+    <circle cx="18.200" cy="12.300" r="4" />
+    <circle cx="14.300" cy="17.500" r="4.200" />
+    <circle cx="7.500" cy="16.200" r="3.900" />
+  </svg>
+);
+
+export type SessionMark = { id: string; n: number; date: string; minutes: number; planned: number; distractions: number };
+const FULL = 20;
+/** As many as stay readable on a phone. */
+const MOST_SESSIONS = 30;
+const MOST_POPS = 6;
+/** Until there are this many, the sessions still to come are sketched in. */
+const FEW = 6;
+const lost = (n: number) => (n ? `${n} lần xao nhãng` : "không xao nhãng lần nào");
+
+/** Every session side by side: how long it ran above the line, its distractions as popcorn below. */
+export function SessionColumns({ sessions }: { sessions: SessionMark[] }) {
+  const shown = sessions.slice(-MOST_SESSIONS);
+  const [at, mark, slide] = useMarks(shown.length);
+  const top = Math.max(FULL, ...shown.map((s) => s.minutes));
+  const places = Math.max(FEW, shown.length);
+  const say = (s: SessionMark) => `Phiên ${s.n}, ngày ${dm(s.date)}: ngồi ${num(s.minutes)} phút, ${lost(s.distractions)}`;
   return (
-    <div className="pb-tip" style={{ left: tip.x, top: tip.y }} role="presentation">
-      <strong>{tip.value}</strong>
-      <span>{tip.label}</span>
+    <figure className="ch">
+      <ul className="ch-key">
+        <li>
+          <i className="ch-gold" />
+          Số phút em ngồi
+        </li>
+        <li>
+          <Popcorn />
+          Một lần xao nhãng
+        </li>
+      </ul>
+      <div
+        className="sc"
+        {...slide}
+        role="group"
+        aria-label={`${sessions.length} phiên 20 phút: số phút và số lần xao nhãng của từng phiên`}
+        style={vars({ "--n": places, "--line": FULL / top })}
+      >
+        <span className="sc-line" aria-hidden="true">
+          20 phút
+        </span>
+        {shown.map((s, i) => (
+          <button key={s.id} {...mark(i)} aria-label={say(s)} style={vars({ "--h": s.minutes / top, "--i": i })}>
+            <i className="ch-gold" />
+            <span className="sc-pops">
+              {Array.from({ length: Math.min(MOST_POPS, s.distractions) }, (_, k) => (
+                <Popcorn key={k} />
+              ))}
+              {s.distractions > MOST_POPS && <small>+{s.distractions - MOST_POPS}</small>}
+            </span>
+          </button>
+        ))}
+        {Array.from({ length: places - shown.length }, (_, i) => (
+          <i key={i} className="sc-next" style={vars({ "--h": FULL / top })} />
+        ))}
+      </div>
+      <p className="ch-ends" aria-hidden="true" style={vars({ "--n": shown.length })}>
+        <span>{shown.length < sessions.length ? `Phiên ${shown[0].n}` : "Phiên đầu"}</span>
+        {shown.length > 1 && <span>Gần nhất</span>}
+      </p>
+      <Told hint="Chạm vào một cột để đọc phiên đó.">{at !== null && `${say(shown[at])}.`}</Told>
+    </figure>
+  );
+}
+
+export type CurvePoint = { key: string; at: number; value: number; tick: string; detail: string };
+/** A line through a few numbers, each written on its point so no scale has to be read. */
+export function Curve({
+  points,
+  floor = 0,
+  top,
+  show,
+  label,
+  hint,
+}: {
+  /** `at` places a point along the line, so a week without a number leaves a gap in its place. */
+  points: CurvePoint[];
+  floor?: number;
+  top: number;
+  show: (value: number) => string;
+  label: string;
+  hint: string;
+}) {
+  const [at, mark, slide] = useMarks(points.length);
+  const first = points[0].at;
+  const span = points[points.length - 1].at - first || 1;
+  const x = (p: CurvePoint) => ((p.at - first) / span) * 100;
+  const y = (p: CurvePoint) => (1 - (p.value - floor) / (top - floor || 1)) * 100;
+  const line = points.map((p, i) => `${i ? "L" : "M"}${x(p).toFixed(2)},${y(p).toFixed(2)}`).join("");
+  return (
+    <figure className="ch">
+      <div className="cv" {...slide} role="group" aria-label={label} data-many={points.length > 8 || undefined}>
+        <div className="cv-plot">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path className="cv-under" d={`${line}L100,100L0,100Z`} />
+            <path className="cv-line" d={line} vectorEffect="non-scaling-stroke" />
+          </svg>
+          {points.map((p, i) => (
+            <button
+              key={p.key}
+              {...mark(i)}
+              aria-label={`${p.detail}: ${show(p.value)}`}
+              style={vars({ left: `${x(p)}%`, top: `${y(p)}%`, "--i": i })}
+            >
+              <span>{show(p.value)}</span>
+            </button>
+          ))}
+        </div>
+        <p className="cv-ticks" aria-hidden="true">
+          {points.map((p) => (
+            <span key={p.key} style={{ left: `${x(p)}%` }}>
+              {p.tick}
+            </span>
+          ))}
+        </p>
+      </div>
+      <Told hint={hint}>{at !== null && `${points[at].detail}: ${show(points[at].value)}.`}</Told>
+    </figure>
+  );
+}
+
+const stars = (from: number, to: number) =>
+  from === to ? `Vẫn ${to} sao` : `${from} ${to > from ? "lên" : "xuống"} ${to} sao`;
+/** The first score against the latest, star by star: gold is what was gained since. */
+export function StarRows({
+  rows,
+  once = false,
+}: {
+  rows: { key: string; name: string; from: number; to: number }[];
+  /** Only one score exists yet, so there is nothing to compare. */
+  once?: boolean;
+}) {
+  const moved = rows.some((r) => r.to > r.from);
+  const fell = rows.some((r) => r.to < r.from);
+  const kind = (n: number, from: number, to: number) =>
+    n <= Math.min(from, to) ? "kept" : n <= to ? "up" : n <= from ? "down" : "none";
+  return (
+    <figure className="ch">
+      {(moved || fell) && (
+        <ul className="ch-key">
+          <li>
+            <Star kind="kept" />
+            Có từ lần đầu
+          </li>
+          {moved && (
+            <li>
+              <Star kind="up" />
+              Tăng thêm
+            </li>
+          )}
+          {fell && (
+            <li>
+              <Star kind="down" />
+              Giảm đi
+            </li>
+          )}
+        </ul>
+      )}
+      <ul className="sco">
+        {rows.map((r, row) => (
+          <li key={r.key}>
+            <span>{r.name}</span>
+            <span className="sco-stars" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star key={n} kind={kind(n, r.from, r.to)} style={vars({ "--i": row + n })} />
+              ))}
+            </span>
+            <strong>{once ? `${r.to} sao` : stars(r.from, r.to)}</strong>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
+/** Where all the logged minutes went: one bar, and each part written out. */
+export function PurposeShare({ minutes, share }: { minutes: Record<Purpose, number>; share: Record<Purpose, number> }) {
+  return (
+    <div className="ps">
+      <div className="ps-bar" aria-hidden="true">
+        {PURPOSE_ORDER.map((p) => minutes[p] > 0 && <i key={p} data-purpose={p} style={{ flexGrow: minutes[p] }} />)}
+      </div>
+      <dl>
+        {PURPOSE_ORDER.map((p) => (
+          <div key={p} data-purpose={p}>
+            <dt>{PURPOSES[p]}</dt>
+            <dd>
+              <strong>{share[p]}%</strong> {spellMinutes(minutes[p])}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
-const PAD = { top: 18, right: 46, bottom: 30, left: 34 };
-
-/** Single-series line with dots; y-domain fixed by the caller. */
-export function LineChart({
-  points,
-  min,
-  max,
-  ticks,
-  height = 200,
-  label,
-  format = (v) => String(v),
-}: {
-  points: { key: string; x: string; value: number; detail: string }[];
-  min: number;
-  max: number;
-  ticks: number[];
-  height?: number;
-  label: string;
-  format?: (v: number) => string;
-}) {
-  const [ref, width] = useWidth();
-  const [tip, setTip] = useState<Tip>(null);
-  const plotW = width - PAD.left - PAD.right;
-  const plotH = height - PAD.top - PAD.bottom;
-  const x = (i: number) => PAD.left + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
-  const y = (v: number) => PAD.top + (1 - (v - min) / (max - min)) * plotH;
-  const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join("");
-  const every = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor(plotW / 70))));
-  const show = (i: number) => {
-    const p = points[i];
-    setTip({ x: x(i), y: y(p.value) - 10, value: format(p.value), label: p.detail });
+/** The seven journal days, each a column in the same three colours. */
+export function PurposeDays({ days }: { days: DayUsage[] }) {
+  const [at, mark, slide] = useMarks(days.length);
+  const most = Math.max(...days.map((d) => d.total), 1);
+  // A line for every hour, or every few hours once there are many.
+  const step = [60, 120, 180, 240, 360].find((s) => most / s <= 4) ?? 480;
+  const top = Math.ceil(most / step) * step;
+  const say = (d: DayUsage) => {
+    const parts = PURPOSE_ORDER.filter((p) => d.minutes[p]).map((p) => `${PURPOSES[p].toLowerCase()} ${spellMinutes(d.minutes[p])}`);
+    return `${weekday(d.day)} ${dm(d.day)}: ${d.total ? `${spellMinutes(d.total)}, gồm ${parts.join(", ")}` : "chưa ghi"}`;
   };
   return (
-    <div className="pb-chart" ref={ref}>
-      <svg width={width} height={height} role="img" aria-label={label}>
-        {ticks.map((t) => (
-          <g key={t}>
-            <line className="pb-grid" x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} />
-            <text className="pb-axis" x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end">
-              {t}
-            </text>
-          </g>
-        ))}
-        {points.map((p, i) =>
-          i % every === 0 || i === points.length - 1 ? (
-            <text key={p.key} className="pb-axis" x={x(i)} y={height - 8} textAnchor="middle">
-              {p.x}
-            </text>
-          ) : null,
-        )}
-        <path className="pb-line" d={path} />
-        {points.map((p, i) => (
-          <g key={p.key}>
-            <circle className="pb-dot" cx={x(i)} cy={y(p.value)} r={4} />
-            {/* Direct labels on the endpoints only: first above its dot, last to the right. */}
-            {i === points.length - 1 ? (
-              <text className="pb-value" x={x(i) + 9} y={y(p.value)} dy="0.32em">
-                {format(p.value)}
-              </text>
-            ) : i === 0 ? (
-              <text className="pb-value" x={x(i) + 2} y={y(p.value) - 11}>
-                {format(p.value)}
-              </text>
-            ) : null}
-            <rect
-              className="pb-hit"
-              x={x(i) - 14}
-              y={y(p.value) - 14}
-              width={28}
-              height={28}
-              tabIndex={0}
-              aria-label={`${p.detail}: ${format(p.value)}`}
-              onPointerEnter={() => show(i)}
-              onPointerLeave={() => setTip(null)}
-              onFocus={() => show(i)}
-              onBlur={() => setTip(null)}
-            />
-          </g>
-        ))}
-      </svg>
-      <Tooltip tip={tip} />
-    </div>
-  );
-}
-
-/** Before → after per row (two shades of one hue), on a shared x-scale. */
-export function Dumbbell({
-  rows,
-  min,
-  max,
-  label,
-  fromName,
-  toName,
-}: {
-  rows: { key: string; name: string; from: number; to: number; change: string }[];
-  min: number;
-  max: number;
-  label: string;
-  fromName: string;
-  toName: string;
-}) {
-  const [ref, width] = useWidth();
-  const [tip, setTip] = useState<Tip>(null);
-  const nameW = Math.min(190, Math.round(width * 0.36));
-  const right = 52;
-  const rowH = 34;
-  const top = 8;
-  const height = top + rows.length * rowH + 26;
-  const x = (v: number) => nameW + ((v - min) / (max - min)) * (width - nameW - right);
-  const ticks = Array.from({ length: max - min + 1 }, (_, i) => min + i);
-  return (
-    <div className="pb-chart" ref={ref}>
-      <Legend items={[{ name: fromName, className: "from" }, { name: toName, className: "to" }]} kind="dot" />
-      <svg width={width} height={height} role="img" aria-label={label}>
-        {ticks.map((t) => (
-          <g key={t}>
-            <line className="pb-grid" x1={x(t)} x2={x(t)} y1={top} y2={top + rows.length * rowH} />
-            <text className="pb-axis" x={x(t)} y={height - 8} textAnchor="middle">
-              {t}
-            </text>
-          </g>
-        ))}
-        {rows.map((r, i) => {
-          const cy = top + i * rowH + rowH / 2;
-          const show = () =>
-            setTip({ x: x(r.to), y: cy - 12, value: `${r.from} → ${r.to} (${r.change})`, label: r.name });
-          return (
-            <g key={r.key}>
-              <foreignObject x={0} y={cy - rowH / 2} width={nameW - 10} height={rowH}>
-                <div className="pb-row-name">{r.name}</div>
-              </foreignObject>
-              <line className="pb-connector" x1={x(r.from)} x2={x(r.to)} y1={cy} y2={cy} />
-              <circle className="pb-dot from" cx={x(r.from)} cy={cy} r={5} />
-              <circle className="pb-dot to" cx={x(r.to)} cy={cy} r={5} />
-              <text className="pb-value" x={width - 6} y={cy} dy="0.32em" textAnchor="end">
-                {r.change}
-              </text>
-              <rect
-                className="pb-hit"
-                x={nameW}
-                y={cy - rowH / 2}
-                width={width - nameW - right}
-                height={rowH}
-                tabIndex={0}
-                aria-label={`${r.name}: ${fromName} ${r.from}, ${toName} ${r.to}, ${r.change}`}
-                onPointerEnter={show}
-                onPointerLeave={() => setTip(null)}
-                onFocus={show}
-                onBlur={() => setTip(null)}
-              />
-            </g>
-          );
-        })}
-      </svg>
-      <Tooltip tip={tip} />
-    </div>
-  );
-}
-
-/** Stacked columns (one per day) with a legend and totals on the caps. */
-export function StackedColumns({
-  rows,
-  series,
-  label,
-  unit,
-}: {
-  rows: { key: string; name: string; detail: string; values: number[] }[];
-  series: { name: string; className: string }[];
-  label: string;
-  unit: string;
-}) {
-  const [ref, width] = useWidth();
-  const [tip, setTip] = useState<Tip>(null);
-  const height = 220;
-  const pad = { top: 22, right: 10, bottom: 30, left: 40 };
-  const plotW = width - pad.left - pad.right;
-  const plotH = height - pad.top - pad.bottom;
-  const totals = rows.map((r) => r.values.reduce((s, v) => s + v, 0));
-  const step = niceStep(Math.max(30, ...totals));
-  const max = Math.max(step, Math.ceil(Math.max(...totals, 1) / step) * step);
-  const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
-  const band = plotW / rows.length;
-  const barW = Math.min(24, band * 0.6);
-  const y = (v: number) => pad.top + (1 - v / max) * plotH;
-  const GAP = 2;
-  return (
-    <div className="pb-chart" ref={ref}>
-      <Legend items={series} kind="rect" />
-      <svg width={width} height={height} role="img" aria-label={label}>
-        {ticks.map((t) => (
-          <g key={t}>
-            <line className={t === 0 ? "pb-base" : "pb-grid"} x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} />
-            <text className="pb-axis" x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end">
-              {t}
-            </text>
-          </g>
-        ))}
-        {rows.map((r, i) => {
-          const cx = pad.left + band * i + band / 2;
-          let acc = 0;
-          const parts = r.values.map((v, s) => {
-            if (v <= 0) return null;
-            const y0 = y(acc);
-            acc += v;
-            const y1 = y(acc);
-            const isTop = r.values.slice(s + 1).every((n) => n <= 0);
-            const h = Math.max(0, y0 - y1 - (acc - v > 0 ? GAP : 0));
-            const show = () =>
-              setTip({ x: cx, y: y1 - 6, value: `${v} ${unit}`, label: `${series[s].name} · ${r.detail}` });
-            return (
-              <g key={s}>
-                <path className={`pb-seg ${series[s].className}`} d={column(cx - barW / 2, y1, barW, h, isTop ? 4 : 0)} />
-                <rect
-                  className="pb-hit"
-                  x={cx - Math.max(barW, 24) / 2}
-                  y={y1}
-                  width={Math.max(barW, 24)}
-                  height={Math.max(h, 8)}
-                  tabIndex={0}
-                  aria-label={`${r.detail}, ${series[s].name}: ${v} ${unit}`}
-                  onPointerEnter={show}
-                  onPointerLeave={() => setTip(null)}
-                  onFocus={show}
-                  onBlur={() => setTip(null)}
-                />
-              </g>
-            );
-          });
-          return (
-            <g key={r.key}>
-              {parts}
-              {totals[i] > 0 && (
-                <text className="pb-value" x={cx} y={y(totals[i]) - 6} textAnchor="middle">
-                  {totals[i]}
-                </text>
+    <figure className="ch">
+      <div className="pm" {...slide} role="group" aria-label="Thời gian dùng máy từng ngày, theo mục đích">
+        <span className="pm-lines" aria-hidden="true">
+          {Array.from({ length: top / step }, (_, i) => (
+            <span key={i} style={{ bottom: `${((i + 1) / (top / step)) * 100}%` }}>
+              {((i + 1) * step) / 60} giờ
+            </span>
+          ))}
+        </span>
+        {days.map((d, i) => (
+          <button key={d.day} {...mark(i)} aria-label={say(d)} style={vars({ "--i": i })}>
+            <span className="pm-stack">
+              {PURPOSE_ORDER.map(
+                (p) => d.minutes[p] > 0 && <i key={p} data-purpose={p} style={{ height: `${(d.minutes[p] / top) * 100}%` }} />,
               )}
-              <text className="pb-axis" x={cx} y={height - 8} textAnchor="middle">
-                {r.name}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <Tooltip tip={tip} />
-    </div>
+            </span>
+            <span className="pm-day">{weekdayShort(d.day)}</span>
+          </button>
+        ))}
+      </div>
+      <Told hint="Chạm vào một ngày để đọc ngày đó.">{at !== null && `${say(days[at])}.`}</Told>
+    </figure>
   );
 }
 
-/** Column path: square at the baseline, 4px rounded data end. */
-function column(x: number, y: number, w: number, h: number, r: number) {
-  if (h <= 0) return "";
-  const rr = Math.min(r, h, w / 2);
-  return `M${x},${y + h}V${y + rr}Q${x},${y} ${x + rr},${y}H${x + w - rr}Q${x + w},${y} ${x + w},${y + rr}V${y + h}Z`;
-}
-
-function niceStep(max: number) {
-  const raw = max / 4;
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const n = raw / pow;
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
-}
-
-export function Legend({ items, kind }: { items: { name: string; className: string }[]; kind: "rect" | "dot" | "line" }) {
+/** What the student wrote down, filling the box of what the phone measured. */
+export function MeasuredRows({ days }: { days: { day: string; logged: number; tool: number }[] }) {
+  const top = Math.max(...days.flatMap((d) => [d.logged, d.tool]), 1);
   return (
-    <ul className="pb-legend">
-      {items.map((item) => (
-        <li key={item.name}>
-          <span className={`pb-key ${kind} ${item.className}`} aria-hidden="true" />
-          {item.name}
+    <figure className="ch">
+      <ul className="ch-key">
+        <li>
+          <i className="mr-logged" />
+          Em ghi trong nhật ký
         </li>
-      ))}
-    </ul>
-  );
-}
-
-export function StatTile({ label, value, formula }: { label: string; value: ReactNode; formula: string }) {
-  return (
-    <div className="pb-tile">
-      <span className="pb-tile-label">{label}</span>
-      <strong className="pb-tile-value">{value}</strong>
-      <small className="pb-tile-formula">{formula}</small>
-    </div>
+        <li>
+          <i className="mr-tool" />
+          Máy đo được
+        </li>
+      </ul>
+      <ul className="mr">
+        {days.map((d, i) => (
+          <li key={d.day} style={vars({ "--logged": d.logged / top, "--tool": d.tool / top, "--i": i })}>
+            <span>
+              {weekdayShort(d.day)} <small>{dm(d.day)}</small>
+            </span>
+            <span className="mr-bar" aria-hidden="true">
+              <i className="mr-tool" />
+              <i className="mr-logged" />
+            </span>
+            <span>
+              Ghi {d.logged}, máy đo {d.tool} phút
+            </span>
+          </li>
+        ))}
+      </ul>
+    </figure>
   );
 }

@@ -136,7 +136,6 @@ const FocusPage = lazy(() => import("./focus3/FocusPage"));
 const FloatingBuddy = lazy(() => import("./buddy2/FloatingBuddy"));
 const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
-const Journal = lazy(() => import("./foundation/Journal"));
 const ProgressReflection = lazy(() => import("./research/ProgressReflection"));
 const GoldenHub = lazy(() => import("./golden/GoldenHub"));
 const Games = lazy(() => import("./games/Games"));
@@ -2300,9 +2299,6 @@ function ProgressPage({
           </div>
         </section>
       )}
-      <Suspense fallback={null}>
-        <Journal />
-      </Suspense>
       {gamified && (
         <>
           <div className="section-heading standalone">

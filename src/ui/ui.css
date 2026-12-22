@@ -17,6 +17,8 @@
   --night: #081425;
   --night-2: #11233f;
   --night-3: #1d3459;
+  /* A night field with edges. The dark theme lifts it off the page, which is as dark as the night. */
+  --night-panel: var(--night);
   --on-night: #eef3ff;
   --on-night-2: #b7c4e0;
   --gold: #ffbf3c;
@@ -61,6 +63,7 @@
   --bad: #b3261e;
 }
 .app[data-palette="dark"] {
+  --night-panel: #102444;
   --detox: #0c8563;
   --detox-wash: #0f332f;
   --detox-text: #7fe0bf;
@@ -157,6 +160,14 @@ html[data-font-scale="large"] .app {
   --press-text: #ffffff;
   background: var(--night);
   color: var(--ink);
+}
+.app [data-ground="night"][data-panel] {
+  --ground: var(--night-panel);
+  background: var(--night-panel);
+}
+.app[data-palette="dark"] [data-ground="night"][data-panel] {
+  --field: #193358;
+  --field-2: #28497c;
 }
 /* Lamp gold at full strength, for the one page that is all about the 20 minutes. */
 .app [data-ground="gold"] {
@@ -1392,7 +1403,7 @@ html[data-font-scale="large"] .app {
   gap: 16px;
   width: 100%;
   min-height: 76px;
-  padding: 14px 4px;
+  padding: 14px 0;
   border: 0;
   background: none;
   color: var(--ink);

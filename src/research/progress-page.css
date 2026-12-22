@@ -1,179 +1,958 @@
 /*
- * "Tiến trình": a reflection page. Head, one next step, a hairline summary
- * strip, then the charts. Same editorial rules as the homepage findings:
- * hairlines and columns, no card stacks.
+ * "Tiến trình": seven days of rings (wk), the five questions (pg) and the
+ * pictures behind their answers: sessions (sc), curves (cv), stars (sco),
+ * purposes (ps, pm) and what the phone measured (mr).
  */
-.pr-page {
+.app .pg {
+  --gap: clamp(56px, 7.6vw, 104px);
   display: grid;
-  gap: var(--sp-7, 48px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+.app .pg-top {
+  margin-bottom: calc(var(--gap) * -1 + clamp(24px, 3vw, 36px));
+}
+@keyframes pg-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
 }
 
-.pr-head {
-  max-width: 760px;
-}
-.pr-head h1 {
-  margin: 10px 0 12px;
-}
-.pr-head p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--subtext);
-}
-
-/* ---------- Next step ---------- */
-.pr-next {
+/* ---------- Seven days of rings ---------- */
+.app .wk {
+  --ring: 54px;
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
   align-items: center;
-  gap: 8px 28px;
-  padding: 24px 0;
-  border-top: 2px solid var(--text);
-  border-bottom: 1px solid var(--line);
+  gap: clamp(28px, 4.8vw, 68px);
+  padding: clamp(26px, 4.2vw, 54px);
+  border-radius: 36px;
+  animation: pg-in 0.55s var(--ease) backwards;
 }
-.pr-next-label {
-  align-self: start;
-  padding-top: 6px;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--gold-text);
+.app .wk-copy {
+  display: grid;
+  gap: 14px;
 }
-.pr-next-body h2 {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 600;
-  line-height: 1.25;
+.app .wk-next {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: clamp(10px, 1.6vw, 22px);
 }
-.pr-next-body p {
-  max-width: 620px;
+.app .wk-next p {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--subtext);
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.5;
 }
-.app .pr-next-action {
+.app .wk-next strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.app .wk-turn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.app .wk-turn p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .wk-turn button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    scale 0.2s var(--ease);
+}
+.app .wk-turn button:hover:not(:disabled) {
+  background: var(--field-2);
+}
+.app .wk-turn button:active:not(:disabled) {
+  scale: 0.94;
+}
+.app .wk-turn button:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+.app .wk-days ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .wk-days li {
+  animation: pg-in 0.45s calc(var(--i) * 0.05s) var(--ease) backwards;
+}
+.app .wk-days li button {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px 3px 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+.app .wk-days li button:hover {
+  background: var(--field);
+}
+.app .wk-days li button[aria-pressed="true"] {
+  background: var(--field-2);
+  color: var(--ink);
+}
+.app .wk-rings {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: min(100%, var(--ring));
+  min-height: calc(var(--rows) * (var(--ring) + 6px) - 6px);
+  margin-bottom: 12px;
+}
+.app .wk-rings .s-ring circle + circle {
+  animation: ring-draw 0.9s calc(0.2s + var(--i) * 0.08s) var(--ease) backwards;
+}
+.app .wk-rings > i {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px dashed var(--field-2);
+  border-radius: 50%;
+}
+.app .wk-days li button:is([aria-pressed="true"], [data-today]) .wk-rings > i {
+  border-color: color-mix(in srgb, var(--ink-3) 70%, transparent);
+}
+.app .wk-rings small {
+  color: var(--ink);
+  font-size: calc(14px * var(--fs));
+  font-weight: 580;
+}
+.app .wk-name {
+  font-size: calc(14px * var(--fs));
+}
+.app .wk-date {
+  color: var(--ink);
+  font-size: calc(17px * var(--fs));
+  font-weight: 620;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .wk-day {
+  min-height: 104px;
+  margin-top: 12px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--field);
+}
+.app .wk-day h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  line-height: 1.35;
+}
+.app .wk-day p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+}
+.app .wk-day ul {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .wk-day li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 11px;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.45;
+  animation: pg-in 0.36s calc(var(--i) * 0.05s) var(--ease) backwards;
+}
+.app .wk-day svg {
+  margin-top: 3px;
+  color: var(--gold);
+}
+
+/* ---------- Five questions, the open one lit in the colour of its picture ---------- */
+.app .pg-change {
+  display: grid;
+  gap: clamp(24px, 3vw, 36px);
+}
+.app .pg-questions {
+  --lit: var(--deep);
+  display: grid;
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto) 1fr;
+  overflow-anchor: none;
+}
+.app .pg-questions[data-lit="night"] {
+  --lit: var(--night-panel);
+}
+.app .pg-question {
+  display: contents;
+}
+.app .pg-question h3 {
+  grid-column: 1;
+  margin: 0;
+  scroll-margin-top: 236px;
+}
+.app .pg-question h3 button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  width: 100%;
+  min-height: 92px;
+  padding: 18px 24px 18px 22px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+.app .pg-question h3 button::before {
+  content: "";
+  position: absolute;
+  inset: 0 22px auto;
+  height: 1px;
+  background: var(--hair);
+  transition: opacity 0.25s var(--ease);
+}
+.app .pg-question:first-child h3 button::before,
+.app .pg-question:has([aria-expanded="true"]) h3 button::before,
+.app .pg-question:has([aria-expanded="true"]) + .pg-question h3 button::before {
+  opacity: 0;
+}
+.app .pg-ask {
+  font-size: calc(17.5px * var(--fs));
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+}
+.app .pg-said {
+  grid-column: 1;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 400;
+  line-height: 1.45;
+  transition: color 0.25s var(--ease);
+}
+.app .pg-question h3 button > svg {
+  grid-area: 1 / 2 / span 2;
+  color: var(--ink-3);
+  transition:
+    translate 0.25s var(--ease),
+    opacity 0.25s var(--ease);
+}
+.app .pg-question h3 button:hover > svg {
+  translate: 4px 0;
+}
+.app .pg-question h3 button[aria-expanded="true"] {
+  --ring: var(--gold);
+  color: #fff;
+  cursor: default;
+}
+.app .pg-question h3 button[aria-expanded="true"] .pg-said {
+  color: #dfe7ff;
+}
+.app .pg-question h3 button[aria-expanded="true"] > svg {
+  opacity: 0;
+}
+.app .pg-lit {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px 0 0 24px;
+  background: var(--lit);
+}
+/* The two inner corners where the lit question runs into its picture. */
+.app .pg-lit::before,
+.app .pg-lit::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 24px;
+  height: 24px;
+}
+.app .pg-lit::before {
+  bottom: 100%;
+  background: radial-gradient(circle at 0 0, transparent 23.5px, var(--lit) 24px);
+}
+.app .pg-lit::after {
+  top: 100%;
+  background: radial-gradient(circle at 0 100%, transparent 23.5px, var(--lit) 24px);
+}
+.app .pg-question:first-child .pg-lit::before {
+  display: none;
+}
+.app .pg-picture {
+  grid-area: 1 / 2 / -1;
+  min-width: 0;
+  padding: clamp(26px, 3.6vw, 46px);
+  border-radius: 32px;
+}
+.app .pg-question:first-child .pg-picture {
+  border-top-left-radius: 0;
+}
+.app .pg-picture > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  animation: pg-in 0.45s var(--ease) backwards;
+}
+.app .pg-full {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(clamp(19px, 15px + 0.7vw, 23px) * var(--fs));
+  font-weight: 560;
+  line-height: 1.38;
+  letter-spacing: -0.014em;
+}
+.app .pg-full > span {
+  display: block;
+  text-wrap: pretty;
+}
+.app .pg-working {
+  border-bottom: 1px solid var(--hair);
+}
+.app .pg-working > .ui-fold-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
+}
+.app .pg-sub {
+  display: grid;
+  gap: 8px;
+}
+.app .pg-sub > :is(.ui-h4, .ui-small) {
+  margin: 0;
+}
+.app .pg-working .ui-table small {
+  display: block;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+/* Under the questions, so the picture beside them never leaves an empty corner. */
+.app .pg-rest {
+  display: grid;
+  align-content: space-between;
+  gap: 28px;
+}
+.app .pg-questions .pg-rest {
+  grid-area: 6 / 1;
+  padding: 26px 40px 4px 22px;
+}
+.app .pg-waiting {
+  display: grid;
+  gap: 12px;
+}
+.app .pg-caveat {
+  max-width: 74ch;
+  margin: 0;
+}
+
+/* ---------- What every picture shares ---------- */
+.app .ch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+}
+.app .ch button {
+  font-family: var(--f);
+  cursor: pointer;
+}
+.app .ch-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  list-style: none;
+}
+.app .ch-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.app .ch-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.app .ch-key svg {
+  width: 18px;
+  height: 18px;
+}
+.app .ch-gold {
+  background: var(--gold);
+}
+.app .ch-pop {
+  fill: #fff1d2;
+}
+.app .ch-told {
+  min-height: 2.9em;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+}
+
+/* ---------- Every session: minutes above the line, popcorn below ---------- */
+.app .sc {
+  --high: clamp(128px, 14vw, 172px);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 54px));
+  padding-top: 28px;
+  touch-action: pan-y;
+}
+.app .sc-line {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(28px + (1 - var(--line)) * var(--high));
+  padding-bottom: 5px;
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--ink-3) 62%, transparent);
+  color: var(--ink-2);
+  font-size: calc(14px * var(--fs));
+  line-height: 1.2;
+  text-align: right;
+  translate: 0 -100%;
+  pointer-events: none;
+}
+.app .sc button {
+  display: grid;
+  grid-template-rows: var(--high) minmax(26px, auto);
+  justify-items: center;
+  align-content: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  transition: background-color 0.18s var(--ease);
+}
+.app .sc-next {
+  align-self: start;
+  justify-self: center;
+  width: min(22px, 66%);
+  height: calc(var(--h) * var(--high));
+  margin-top: calc((1 - var(--h)) * var(--high));
+  border: 1.5px dashed color-mix(in srgb, var(--ink-3) 46%, transparent);
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+.app .sc button[data-at] {
+  background: linear-gradient(color-mix(in srgb, #fff 9%, transparent) 0 0);
+}
+.app .sc button > i {
+  align-self: end;
+  width: min(22px, 66%);
+  height: calc(var(--h) * 100%);
+  min-height: 4px;
+  border-radius: 5px 5px 1px 1px;
+  transform-origin: bottom;
+  animation: sc-grow 0.6s calc(var(--i) * 0.035s) var(--ease) backwards;
+}
+@keyframes sc-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.app .sc-pops {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  width: 100%;
+  padding: 8px 0 6px;
+  border-top: 1px solid var(--hair);
+}
+.app .sc-pops .ch-pop {
+  width: min(17px, 92%);
+  animation: sc-pop 0.4s calc(0.35s + var(--i) * 0.035s) var(--ease) backwards;
+}
+@keyframes sc-pop {
+  from {
+    scale: 0;
+  }
+}
+.app .sc-pops small {
+  color: var(--ink-2);
+  font-size: calc(14px * var(--fs));
+}
+.app .ch-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, calc(var(--n) * 54px));
+  min-width: min-content;
+  margin: -8px 0 0;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
   white-space: nowrap;
 }
 
-/* ---------- Summary strip ---------- */
-.pr-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+/* ---------- A line through a few numbers ---------- */
+.app .cv {
+  padding: 36px 24px 0;
+  touch-action: pan-y;
+}
+.app .cv-plot {
+  position: relative;
+  height: clamp(132px, 14vw, 176px);
+  border-bottom: 1px solid var(--hair);
+}
+.app .cv-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: cv-draw 0.9s var(--ease-in-out) backwards;
+}
+@keyframes cv-draw {
+  from {
+    clip-path: inset(-20% 100% -20% -4%);
+  }
+  to {
+    clip-path: inset(-20% -4% -20% -4%);
+  }
+}
+.app .cv-line {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app .cv-under {
+  fill: color-mix(in srgb, var(--gold) 13%, transparent);
+}
+.app .cv-plot button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  animation: sc-pop 0.4s calc(0.2s + var(--i) * 0.09s) var(--ease) backwards;
+}
+.app .cv-plot button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 13px;
+  height: 13px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px var(--ground);
+  transition: scale 0.2s var(--ease);
+}
+.app .cv-plot button[data-at]::before {
+  scale: 1.35;
+}
+.app .cv-plot button span {
+  position: absolute;
+  bottom: 35px;
+  left: 50%;
+  font-size: calc(16px * var(--fs));
+  font-weight: 620;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.app .cv-ticks {
+  position: relative;
+  height: 24px;
+  margin: 10px 0 0;
+  color: var(--ink-2);
+  font-size: calc(14px * var(--fs));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .cv-ticks span {
+  position: absolute;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+.app .cv[data-many] button:not(:first-of-type, :last-of-type, [data-at]) span,
+.app .cv[data-many] .cv-ticks span:not(:first-child, :last-child) {
+  opacity: 0;
+}
+
+/* ---------- Stars, first time against now ---------- */
+.app .pg .ui-star {
+  width: 26px;
+  height: 26px;
+}
+.app .pg .ui-star[data-kind="kept"] {
+  fill: #c6d2ff;
+}
+.app .pg .ui-star[data-kind="up"] {
+  fill: var(--gold);
+}
+.app .pg .ui-star[data-kind="down"] {
+  fill: none;
+  stroke: #ffb4a2;
+  stroke-width: 1.7;
+  stroke-dasharray: 2.6 2.2;
+}
+.app .pg .ui-star[data-kind="none"] {
+  fill: var(--field-2);
+}
+.app .sco {
   margin: 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0;
+  list-style: none;
 }
-.pr-strip > div {
+.app .sco li {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 8px;
-  padding: 4px 20px 20px;
+  grid-template-columns: minmax(0, 1fr) auto 7.2em;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 13px 0;
+  border-top: 1px solid var(--hair);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.35;
 }
-.pr-strip > div:first-child {
-  padding-left: 0;
+.app .sco li:first-child {
+  border-top: 0;
 }
-.pr-strip > div + div {
-  border-left: 1px solid var(--line);
+.app .sco strong {
+  font-weight: 580;
+  text-align: right;
 }
-.pr-strip dt {
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--subtext);
+.app .sco-stars {
+  display: flex;
+  gap: 4px;
 }
-.pr-strip dd {
+.app .sco-stars .ui-star[data-kind="up"] {
+  animation: sco-up 0.55s calc(0.3s + var(--i) * 0.07s) var(--ease) backwards;
+}
+@keyframes sco-up {
+  from {
+    fill: var(--field-2);
+    scale: 0.4;
+  }
+  60% {
+    scale: 1.2;
+  }
+}
+
+/* ---------- What the device was used for ---------- */
+.app .pg [data-purpose="study"] {
+  --p: #8fabff;
+}
+.app .pg [data-purpose="contact"] {
+  --p: #43d6b8;
+}
+.app .pg [data-purpose="entertainment"] {
+  --p: #ffab5c;
+}
+.app .ps {
+  display: grid;
+  gap: 18px;
+}
+.app .ps-bar {
+  display: flex;
+  gap: 2px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 7px;
+  transform-origin: left;
+  animation: ps-fill 0.7s var(--ease) backwards;
+}
+@keyframes ps-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.app .ps-bar i {
+  flex: 1 1 0;
+  min-width: 5px;
+  background: var(--p);
+}
+.app .ps dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
   margin: 0;
 }
-.pr-value {
+.app .ps dt {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 3vw, 38px);
-  font-weight: 600;
-  line-height: 1.05;
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--text);
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
 }
-.pr-value svg {
+.app .ps dt::before {
+  content: "";
   flex: none;
-  color: var(--quiet);
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--p);
 }
-.pr-from {
-  font-size: 0.68em;
-  color: var(--quiet);
+.app .ps dd {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
 }
-.pr-meta {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--quiet);
+.app .ps dd strong {
+  display: block;
+  color: var(--ink);
+  font-size: calc(clamp(25px, 2.5vw, 32px) * var(--fs));
+  font-weight: 640;
+  font-variant-numeric: lining-nums;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.app .pm {
+  --foot: 34px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: clamp(184px, 18vw, 224px);
+  padding: 22px 0 0 50px;
+  touch-action: pan-y;
+}
+.app .pm-lines {
+  position: absolute;
+  inset: 22px 0 var(--foot);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink-3) 46%, transparent);
+  pointer-events: none;
+}
+.app .pm-lines span {
+  position: absolute;
+  inset-inline: 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+  line-height: 1;
+  translate: 0 1px;
+}
+.app .pm button {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--foot);
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  transition: background-color 0.18s var(--ease);
+}
+.app .pm button[data-at] {
+  background: color-mix(in srgb, #fff 8%, transparent);
+  color: var(--ink);
+}
+.app .pm-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: min(24px, 62%);
+  height: 100%;
+  transform-origin: bottom;
+  animation: sc-grow 0.6s calc(0.15s + var(--i) * 0.05s) var(--ease) backwards;
+}
+.app .pm-stack i {
+  flex: none;
+  min-height: 3px;
+  background: var(--p);
+}
+.app .pm-stack i:last-child {
+  border-radius: 5px 5px 0 0;
+}
+.app .pm-day {
+  align-self: center;
 }
 
-/* ---------- Charts ---------- */
-.pr-charts > h2 {
-  margin: 8px 0 var(--sp-5, 24px);
-  font-size: var(--fs-h2);
+/* ---------- The journal inside what the phone measured ---------- */
+.app .mr {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .mr li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 14px;
+  font-size: calc(16px * var(--fs));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.app .mr small {
+  color: var(--ink-2);
+  font-size: calc(14px * var(--fs));
+}
+.app .mr li > span:last-child {
+  grid-column: 2;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+}
+.app .mr-bar {
+  position: relative;
+  height: 28px;
+}
+.app .mr-bar i {
+  position: absolute;
+  border-radius: 8px;
+  transform-origin: left;
+}
+.app .mr-tool {
+  border: 2px solid #c6d2ff;
+}
+.app .mr-logged {
+  background: var(--gold);
+}
+.app .mr-bar .mr-tool {
+  inset-block: 0;
+  left: 0;
+  width: calc(var(--tool) * 100%);
+}
+.app .mr-bar .mr-logged {
+  inset-block: 6px;
+  left: 6px;
+  width: max(4px, calc(var(--logged) * 100% - 12px));
+  border-radius: 4px;
+  animation: ps-fill 0.6s calc(0.15s + var(--i) * 0.07s) var(--ease) backwards;
 }
 
-/* Three over two: six tracks, the first row's items take two, the second's three. */
-@media (max-width: 1024px) {
-  .pr-strip {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .pr-strip > div {
-    grid-column: span 2;
-  }
-  .pr-strip > div:nth-child(n + 4) {
-    grid-column: span 3;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-  }
-  .pr-strip > div:nth-child(4) {
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-
-@media (max-width: 760px) {
-  .pr-next {
+/* ---------- Narrow screens: the picture opens under its question ---------- */
+@media (max-width: 899px) {
+  .app .wk {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
-  .pr-next-label {
-    padding-top: 0;
+  .app .pg-questions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    margin-inline: calc(var(--gut) * -1 + 8px);
   }
-  .app .pr-next-action {
-    justify-self: stretch;
-    justify-content: center;
-    white-space: normal;
+  .app .pg-question {
+    display: block;
+  }
+  .app .pg-question h3 {
+    scroll-margin-top: 76px;
+  }
+  .app .pg-question h3 button {
+    min-height: 84px;
+    padding: 16px calc(var(--gut) - 8px);
+  }
+  .app .pg-question h3 button::before {
+    inset-inline: calc(var(--gut) - 8px);
+  }
+  .app .pg-question h3 button > svg {
+    rotate: 90deg;
+  }
+  .app .pg-question h3 button:hover > svg {
+    translate: 0 3px;
+  }
+  .app .pg-question h3 button[aria-expanded="true"] {
+    padding-top: 22px;
+  }
+  .app .pg-lit {
+    border-radius: 30px 30px 0 0;
+  }
+  .app .pg-lit::before,
+  .app .pg-lit::after {
+    display: none;
+  }
+  .app .pg-picture,
+  .app .pg-question:first-child .pg-picture {
+    margin-bottom: 8px;
+    padding: 8px calc(var(--gut) - 8px) 20px;
+    border-radius: 0 0 30px 30px;
+  }
+  .app .pg-questions .pg-rest {
+    padding: 26px calc(var(--gut) - 8px) 0;
   }
 }
-
 @media (max-width: 640px) {
-  .pr-page {
-    gap: var(--sp-6, 32px);
+  .app .wk {
+    --ring: 34px;
+    margin-inline: calc(var(--gut) * -1 + 8px);
+    padding: 26px calc(var(--gut) - 8px + 4px) 20px;
+    border-radius: 30px;
   }
-  .pr-head p {
-    font-size: 15px;
+  .app .wk-days {
+    margin-inline: -6px;
   }
-  .pr-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .app .wk-days ol {
+    gap: 2px;
   }
-  /* Same specificity as the rules above, so these win by order. */
-  .pr-strip > div:nth-child(n) {
-    grid-column: auto;
-    padding: 16px 12px 16px 0;
-    border-top: 0;
-    border-left: 0;
+  .app .wk-next .ui-btn {
+    width: 100%;
   }
-  .pr-strip > div:nth-child(2n) {
-    padding-left: 12px;
-    border-left: 1px solid var(--line);
+  .app .wk-next {
+    justify-items: stretch;
   }
-  .pr-strip > div:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
+  .app .cv {
+    padding-inline: 20px;
   }
-  .pr-strip > div:last-child:nth-child(odd) {
+  .app .pm {
+    padding-left: 44px;
+  }
+  .app .sco li {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px 14px;
+  }
+  .app .sco li > span:first-child {
     grid-column: 1 / -1;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .pg *,
+  .app .pg *::before,
+  .app .pg *::after {
+    animation: none;
+    transition: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .pg :is(*, *::before, *::after) {
+  animation: none;
+  transition: none;
 }

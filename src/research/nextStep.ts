@@ -1,4 +1,3 @@
-import { indexSeries } from "./analysis";
 import { journalDays, type ResearchData, type SurveyRound } from "./store";
 
 /**
@@ -35,7 +34,7 @@ const vnDay = (ms: number) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(
     new Date(ms),
   );
-const daysBetween = (a: string, b: string) =>
+export const daysBetween = (a: string, b: string) =>
   Math.round(
     (Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86_400_000,
   );
@@ -159,19 +158,6 @@ export function nextStep(data: ResearchData, now: number): NextStep {
     why: "Em đã có phiên 20 phút hôm nay và đã ghi đọc sâu trong tuần. Hẹn em ngày mai.",
     to: "/tap-trung-vang/nhiem-vu",
     action: "Xem lại phản hồi",
-  };
-}
-
-/** First and latest self-rated index, or null before any assessment. */
-export function indexTrend(
-  data: ResearchData,
-): { first: number; latest: number; count: number } | null {
-  const points = indexSeries(data);
-  if (!points.length) return null;
-  return {
-    first: points[0].index,
-    latest: points[points.length - 1].index,
-    count: points.length,
   };
 }
 
