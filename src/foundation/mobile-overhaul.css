@@ -170,14 +170,6 @@ body {
   .music-preset-btn {
     min-height: 48px;
   }
-
-  /* Toast positioned cleanly above safe area */
-  .toast {
-    left: 12px;
-    right: 12px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    max-width: none;
-  }
 }
 
 /* --------------------------------------------------------------------------

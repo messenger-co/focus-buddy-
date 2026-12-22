@@ -231,9 +231,6 @@
     transparent 65%
   );
 }
-.toast {
-  animation: toast-rise 0.3s ease both;
-}
 .modal {
   animation: modal-arrive 0.2s ease both;
 }
@@ -260,10 +257,6 @@
     transform: rotate(7deg);
   }
 }
-/* A new toast's icon bobs twice so the eye finds it, then rests. */
-.toast > svg {
-  animation: badge-bob 1.2s ease 2;
-}
 @keyframes badge-bob {
   0%,
   100% {
@@ -271,16 +264,6 @@
   }
   50% {
     transform: translateY(-4px);
-  }
-}
-@keyframes toast-rise {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
   }
 }
 @keyframes modal-arrive {

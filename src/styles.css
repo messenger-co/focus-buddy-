@@ -697,31 +697,6 @@ h1 {
   margin-left: auto;
   color: #a3b28e;
 }
-.toast {
-  position: fixed;
-  bottom: 25px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #354d3e;
-  color: #fff;
-  border: 1px solid #6a8370;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px #1d38292b;
-  padding: 15px 17px;
-  max-width: calc(100vw - 30px);
-  font-size: 12px;
-  line-height: 1.6;
-}
-.toast > svg {
-  color: #b0cfb4;
-}
-.toast .icon-button {
-  color: #cad8c8;
-}
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -965,21 +940,6 @@ h1 {
   background: #eaf2e1;
   color: #7d9a60;
 }
-.empty-state {
-  text-align: center;
-  padding: 70px 20px;
-  color: #95a487;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 25px;
-}
-.empty-state h1 {
-  font-size: 26px;
-}
-.empty-state p {
-  font-size: 12px;
-}
 .settings-note {
   display: flex;
   gap: 13px;
@@ -1008,21 +968,6 @@ h1 {
 .form-error {
   background: #fbefea;
   color: #a96753;
-}
-.inline-notice {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  background: #edf3e7;
-  color: #859d76;
-  font-size: 12px;
-  padding: 13px 16px;
-  border-radius: 8px;
-  margin-bottom: 22px;
-}
-.inline-notice.error {
-  background: #fbefea;
-  color: #ab7964;
 }
 .typing {
   color: #a4b092;

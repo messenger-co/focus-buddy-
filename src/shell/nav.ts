@@ -44,7 +44,7 @@ const PAGES: Page[] = [
     to: "/popcorn-detox",
     icon: Leaf,
     label: "Popcorn Brain Detox",
-    hint: "24 giờ không lướt vô thức và nhật ký đọc sâu",
+    hint: "24 giờ không lướt vô thức, đọc sâu mỗi tuần",
     tone: "detox",
   },
   {
@@ -130,6 +130,7 @@ export function navEntriesFor(beta: BetaFlags): NavEntry[] {
       id: "solutions",
       icon: Layers,
       label: "Giải pháp",
+      pictures: true,
       items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"].map(page),
     },
     bar("/nghien-cuu"),

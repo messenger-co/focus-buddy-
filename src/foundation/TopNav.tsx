@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { ChevronDown } from "lucide-react";
+import PageArt from "../shell/PageArt";
 import { SPRING_NAV } from "./motionTokens";
 
 type Icon = ComponentType<{
@@ -27,6 +28,8 @@ export type NavGroup = {
   label: string;
   icon: Icon;
   items: readonly NavItem[];
+  /** Its pages stand side by side, each with its picture. */
+  pictures?: boolean;
 };
 
 export type NavEntry = NavItem | NavGroup;
@@ -109,9 +112,9 @@ export default function TopNav({
       event.preventDefault();
       setOpen(null);
       toggles.current.get(id)?.focus();
-    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    } else if (/^Arrow(Down|Up|Left|Right)$/.test(event.key)) {
       event.preventDefault();
-      const down = event.key === "ArrowDown";
+      const down = event.key === "ArrowDown" || event.key === "ArrowRight";
       const next = index < 0 ? (down ? 0 : links.length - 1) : (index + (down ? 1 : -1) + links.length) % links.length;
       links[next]?.focus();
     } else if (event.key === "Home" || event.key === "End") {
@@ -156,7 +159,7 @@ export default function TopNav({
               </NavLink>
             );
           }
-          const { id, label: text, items: pages } = entry;
+          const { id, label: text, items: pages, pictures } = entry;
           const active = pages.some((page) => matchesPath(page.to, pathname));
           const expanded = open === id;
           return (
@@ -178,21 +181,33 @@ export default function TopNav({
                 {live && pages.some((page) => LIVE_PATHS.has(page.to)) && <LiveDot />}
                 <ChevronDown size={15} className="sn-caret" aria-hidden="true" />
               </button>
-              <div id={panelId(id)} className="sn-panel" hidden={!expanded} onKeyDown={(event) => menuKeys(event, id)}>
+              <div
+                id={panelId(id)}
+                className="sn-panel"
+                data-pictures={pictures || undefined}
+                hidden={!expanded}
+                onKeyDown={(event) => menuKeys(event, id)}
+              >
                 <ul>
-                  {pages.map(({ to, icon: PageIcon, label: page, hint, tone }) => (
-                    <li key={to}>
+                  {pages.map(({ to, icon: PageIcon, label: page, hint, tone }, n) => (
+                    <li key={to} style={{ "--i": n } as CSSProperties}>
                       <NavLink
                         to={to}
                         end={to === "/"}
                         aria-label={page}
                         data-tone={tone}
-                        className={({ isActive }) => `sn-item${isActive ? " active" : ""}`}
+                        className={({ isActive }) => `sn-item${pictures ? " sn-place" : ""}${isActive ? " active" : ""}`}
                         onClick={() => setOpen(null)}
                       >
-                        <span className="sn-item-icon">
-                          <PageIcon size={20} strokeWidth={2} aria-hidden="true" />
-                        </span>
+                        {pictures ? (
+                          <span className="sn-pic">
+                            <PageArt to={to} />
+                          </span>
+                        ) : (
+                          <span className="sn-item-icon">
+                            <PageIcon size={20} strokeWidth={2} aria-hidden="true" />
+                          </span>
+                        )}
                         <span>
                           <strong>{page}</strong>
                           {hint && <small>{hint}</small>}

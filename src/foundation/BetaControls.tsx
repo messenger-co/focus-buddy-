@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
-import { NavLink } from "react-router-dom";
-import { FlaskConical, Home, Settings } from "lucide-react";
+import { FlaskConical } from "lucide-react";
+import { BetaOff } from "../shell/LostPage";
 import { Fold } from "../ui/Fold";
-import { BETA_FEATURES, noBeta, setBeta, useBeta, writeBeta, type BetaId } from "./beta";
-import "./beta.css";
-
-export const BETA_TITLE = "BETA FEATURES, NOT FOR DEPLOYMENT";
+import { BETA_FEATURES, BETA_TITLE, noBeta, setBeta, useBeta, writeBeta, type BetaId } from "./beta";
 
 /** Settings section: one switch per feature that the research does not need. */
 export function BetaSettings() {
@@ -63,22 +60,5 @@ export function BetaGate({
 }) {
   const flags = useBeta();
   if (flags[id]) return <>{children}</>;
-  const feature = BETA_FEATURES.find((f) => f.id === id)!;
-  return (
-    <div className="empty-state beta-gate">
-      <FlaskConical size={40} aria-hidden="true" />
-      <h1>{`“${feature.vi}” là tính năng thử nghiệm`}</h1>
-      <p>
-        {`Tính năng này không thuộc yêu cầu của đề tài nghiên cứu nên đang tắt. Có thể bật lại trong Cài đặt, mục “${BETA_TITLE}”.`}
-      </p>
-      <div className="beta-gate-actions">
-        <button type="button" className="button primary" onClick={openSettings}>
-          <Settings size={16} aria-hidden="true" /> Mở cài đặt
-        </button>
-        <NavLink className="button secondary" to="/">
-          <Home size={16} aria-hidden="true" /> Về trang chính
-        </NavLink>
-      </div>
-    </div>
-  );
+  return <BetaOff name={BETA_FEATURES.find((f) => f.id === id)!.vi} openSettings={openSettings} />;
 }

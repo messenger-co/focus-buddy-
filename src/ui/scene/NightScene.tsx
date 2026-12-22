@@ -1,4 +1,5 @@
 import { type CSSProperties } from "react";
+import { HILLS, WINDOWS } from "./land";
 import "./night.css";
 
 /** Stars by place in the sky and size. The first ones twinkle. */
@@ -23,17 +24,6 @@ const STARS = [
   [1132, 196, 1.4],
   [60, 70, 1.8],
   [440, 226, 1.2],
-] as const;
-/** Lit windows of the village at the foot of the hills. */
-const WINDOWS = [
-  [414, 470],
-  [428, 470],
-  [470, 476],
-  [522, 468],
-  [724, 470],
-  [738, 470],
-  [776, 476],
-  [842, 468],
 ] as const;
 
 /**
@@ -76,17 +66,10 @@ export default function NightScene({ share, className = "" }: { share?: number; 
             <stop offset="1" stopColor="#0b1632" />
           </linearGradient>
         </defs>
-        <path
-          fill="url(#nt-far)"
-          fillOpacity="0.55"
-          d="M-20 190c40-8 52-74 92-82 34-6 44 40 74 48 26-24 40-92 88-94 42-2 50 66 88 82 26-12 34-44 66-48 32-2 40 36 68 42 30-22 42-84 88-86 40 0 52 62 90 76 26-10 40-46 76-50 34-2 46 44 80 52 28-20 42-78 84-80 40 0 50 60 84 72 26-10 36-34 64-36 30 0 42 34 70 42 20-8 34-20 58-18 34 2 50 26 90 30v178H-20Z"
-        />
-        <path
-          fill="url(#nt-mid)"
-          d="M-20 214c50-6 74-62 116-66 40-2 54 36 96 42 34-22 56-72 104-72 40 0 56 46 98 56 40-6 58-22 96-20 40 2 60 22 104 22 46 0 66-30 104-34 36-2 50 24 84 30 34-20 54-66 98-66 42 0 58 48 96 58 36-10 56-40 96-38 42 2 66 40 154 46v140H-20Z"
-        />
-        <path fill="url(#nt-near)" d="M-20 236c70-14 120-34 190-30 70 4 110 24 180 22 60-2 90-14 150-12 70 2 130 16 210 12 80-4 120-26 200-24 90 2 160 26 310 24v80H-20Z" />
-        <g transform="translate(0 -240)" className="nt-windows">
+        <path fill="url(#nt-far)" fillOpacity="0.55" d={HILLS.far} />
+        <path fill="url(#nt-mid)" d={HILLS.mid} />
+        <path fill="url(#nt-near)" d={HILLS.near} />
+        <g className="nt-windows">
           {WINDOWS.map(([x, y], i) => (
             <rect key={x} x={x} y={y} width="6" height="7" rx="1.5" style={{ "--n": i } as CSSProperties} />
           ))}

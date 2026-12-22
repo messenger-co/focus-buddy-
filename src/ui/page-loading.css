@@ -1,0 +1,115 @@
+/* The outline of a page whose code is on its way (PageLoading.tsx). */
+.app .route-loading {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  min-height: calc(100dvh - var(--head, 72px));
+  color: var(--ink-2);
+  font-family: var(--f);
+  animation: pl-in 0.4s 0.16s ease backwards;
+}
+.app .pl-title {
+  width: min(62%, 420px);
+  height: clamp(36px, 5vw, 58px);
+  border-radius: 18px;
+  background: var(--field-2);
+  opacity: 0.8;
+}
+.app .pl-panel {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  height: clamp(320px, 52vh, 480px);
+  overflow: hidden;
+  border-radius: 36px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .pl-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 32%, color-mix(in srgb, var(--field-2) 62%, transparent) 50%, transparent 68%);
+  translate: -100%;
+  animation: pl-sheen 1.9s ease-in-out infinite;
+}
+.app .pl-panel p {
+  position: relative;
+  margin: 0;
+  font-size: calc(16px * var(--fs));
+}
+.app .pl-ring {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  animation: pl-turn 2.8s linear infinite;
+}
+.app .pl-ring i {
+  position: absolute;
+  inset: 0;
+  rotate: calc(var(--n) * 45deg);
+}
+.app .pl-ring .ui-pop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 21px;
+  height: 21px;
+  margin-left: -10.5px;
+  fill: var(--gold);
+  animation: pl-gather 2.8s calc(var(--n) * 0.05s) var(--ease-in-out) infinite;
+}
+.app .route-loading[data-small] {
+  min-height: 0;
+}
+.app .route-loading[data-small] .pl-panel {
+  height: 280px;
+  background: none;
+  box-shadow: none;
+}
+.app .route-loading[data-small] .pl-panel::before {
+  display: none;
+}
+@keyframes pl-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pl-sheen {
+  60%,
+  to {
+    translate: 100%;
+  }
+}
+@keyframes pl-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+/* Scattered, then one ring. */
+@keyframes pl-gather {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateY(calc(-14px - 9px * sin(var(--n) * 113deg))) scale(0.62);
+  }
+  45%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .route-loading,
+  .app .route-loading *,
+  .app .route-loading *::before {
+    animation: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .route-loading,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .route-loading *,
+html:is([data-motion="off"], [data-motion="minimal"]) .app .route-loading *::before {
+  animation: none !important;
+}

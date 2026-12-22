@@ -78,7 +78,7 @@ export default function ProjectPage() {
   const call = { onPointerEnter: () => setCalled(true), onPointerLeave: () => setCalled(false), onFocus: () => setCalled(true), onBlur: () => setCalled(false) };
 
   return (
-    <div className="ui-page pj" ref={page} data-no-reveal="">
+    <div className="ui-page pj" ref={page} data-no-reveal="" data-ends="night">
       <header className="pj-hero" data-ground="night">
         <img
           className="pj-hero-photo"

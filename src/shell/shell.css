@@ -216,10 +216,32 @@ html {
   left: auto;
   transform-origin: 80% 0;
 }
+/* The solutions as three pictures side by side. */
+.app .sn-panel[data-pictures] {
+  left: 50%;
+  width: 724px;
+  padding: 12px;
+  border-radius: 30px;
+  translate: -50%;
+  transform-origin: 50% 0;
+}
+.app .sn-panel[data-pictures] ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.app .sn-panel[data-pictures] li {
+  animation: sn-item 0.5s calc(40ms + var(--i) * 60ms) var(--ease) backwards;
+}
 @keyframes sn-open {
   from {
     opacity: 0;
     transform: translateY(-8px) scale(0.98);
+  }
+}
+@keyframes sn-item {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 .app .sn-panel ul {
@@ -240,6 +262,33 @@ html {
 .app .sn-item:hover,
 .app .sn-item.active {
   background: var(--raised);
+}
+.app .sn-item.sn-place {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+  height: 100%;
+  padding: 8px 8px 14px;
+  border-radius: 22px;
+}
+.app .sn-place > :last-child {
+  padding-inline: 6px;
+}
+.app :is(.sn-pic, .sh-menu-pic) {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: 15px;
+}
+.app .sn-pic {
+  height: 134px;
+}
+.app .sh-menu-pic {
+  width: 84px;
+  height: 62px;
+}
+.app :is(.sn-item, .sh-menu-link) small {
+  text-wrap: balance;
 }
 .app .sn-item-icon,
 .app .sh-menu-icon {
@@ -283,6 +332,15 @@ html {
 @media (max-width: 1240px) {
   .app .sn-link {
     padding: 0 11px;
+  }
+}
+@media (max-width: 1190px) {
+  .app .sn-row {
+    gap: 0;
+  }
+  .app .sn-link {
+    gap: 5px;
+    padding: 0 9px;
   }
 }
 @media (max-width: 420px) {
@@ -464,13 +522,14 @@ html {
   align-items: center;
   gap: 14px;
   min-height: 64px;
-  padding: 9px 10px;
-  border-radius: 18px;
+  padding: 7px 10px 7px 7px;
+  border-radius: 21px;
   color: var(--text);
   text-decoration: none;
 }
 .app .sh-menu-link.active {
   background: var(--raised);
+  box-shadow: 0 0 0 2px var(--gold);
 }
 .app .sh-menu-tools {
   display: grid;
@@ -495,14 +554,118 @@ html {
   cursor: pointer;
 }
 
-/* ---------- Footer ---------- */
+/* ---------- The end of the page: evening, then the footer ---------- */
 .app .sh-foot {
-  padding: clamp(40px, 6vw, 72px) 0 28px;
-  background: var(--raised);
-  color: var(--text);
+  --sun: #ffd166;
+  --sun-ray: #ffbe62;
+  view-timeline: --sh-end block;
   font-family: var(--f);
   font-size: 15px;
   line-height: 1.55;
+}
+.app .sh-dusk {
+  --tall: clamp(176px, 21vw, 262px);
+  position: relative;
+  height: var(--tall);
+  overflow-x: clip;
+  background: linear-gradient(transparent 8%, rgb(255 205 140 / 0.42) 62%, rgb(255 178 104 / 0.7));
+  pointer-events: none;
+}
+/* As tall on every screen, and wide enough for the widest. */
+.app .sh-dusk svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--tall) * 12);
+  height: var(--tall);
+  overflow: visible;
+  translate: -50%;
+}
+.app .sh-dusk stop {
+  &.sh-ray {
+    stop-color: var(--sun-ray);
+  }
+  &.sh-far-1 {
+    stop-color: #a4baf0;
+  }
+  &.sh-far-2 {
+    stop-color: #f2bf98;
+  }
+  &.sh-mid-1 {
+    stop-color: #5777c6;
+  }
+  &.sh-mid-2 {
+    stop-color: #3d5aa8;
+  }
+  &.sh-near-1 {
+    stop-color: #203a7e;
+  }
+  &.sh-near-2 {
+    stop-color: #13265a;
+  }
+  &.sh-water-1 {
+    stop-color: #2c4a93;
+  }
+  &.sh-water-2 {
+    stop-color: #0c1a3d;
+  }
+}
+.app .sh-disc {
+  fill: var(--sun);
+}
+.app .sh-lights rect {
+  fill: #ffd27a;
+}
+.app .sh-glints {
+  fill: none;
+  stroke: #ffd27a;
+  stroke-opacity: 0.62;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+/* In the dark theme, and after a page that ends on a night field, it is the moon that goes down. */
+.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-foot {
+  --sun: #ffeebb;
+  --sun-ray: #a9c1ff;
+}
+.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk {
+  background: linear-gradient(transparent 8%, rgb(74 110 210 / 0.26));
+}
+.app:has([data-ends="night"]) .sh-dusk {
+  background: linear-gradient(#071122 6%, #17295a);
+}
+.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk stop {
+  &.sh-far-1 {
+    stop-color: #2b447f;
+  }
+  &.sh-far-2 {
+    stop-color: #1b2f60;
+  }
+  &.sh-mid-1 {
+    stop-color: #1f3569;
+  }
+  &.sh-mid-2 {
+    stop-color: #14254d;
+  }
+  &.sh-near-1 {
+    stop-color: #14254f;
+  }
+  &.sh-near-2 {
+    stop-color: #0b1836;
+  }
+  &.sh-water-1 {
+    stop-color: #1d3466;
+  }
+}
+.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-glints {
+  stroke: #a9c1ff;
+}
+.app .sh-foot .sh-foot-ground {
+  --ground: #0c1a3d;
+  position: relative;
+  z-index: 1;
+  padding: 24px 0 28px;
+  background: linear-gradient(#0c1a3d, #081128);
 }
 .app .sh-foot-row,
 .app .sh-foot-note {
@@ -511,7 +674,7 @@ html {
 }
 .app .sh-foot-row {
   display: grid;
-  grid-template-columns: minmax(220px, 300px) 1fr;
+  grid-template-columns: minmax(220px, 290px) 1fr;
   gap: 36px clamp(32px, 6vw, 88px);
 }
 .app .sh-foot-about {
@@ -521,16 +684,28 @@ html {
 }
 .app .sh-foot-about p {
   margin: 0;
-  color: var(--subtext);
+  color: var(--ink-2);
+}
+.app .sh-foot-about .sh-foot-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.app .sh-foot-name strong {
+  font-weight: 640;
 }
 .app .sh-foot nav {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-  gap: 26px;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: space-between;
+  gap: 26px 20px;
 }
 .app .sh-foot nav p {
   margin: 0 0 4px;
-  color: var(--quiet);
+  color: var(--ink-3);
   font-size: 14px;
 }
 .app .sh-foot nav ul {
@@ -542,14 +717,17 @@ html {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
-  color: var(--text);
+  color: var(--ink);
   font-weight: 500;
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 0 78% / 0 1.5px no-repeat;
-  transition: background-size 0.3s var(--ease);
+  background: linear-gradient(var(--gold), var(--gold)) 0 78% / 0 1.5px no-repeat;
+  transition:
+    background-size 0.3s var(--ease),
+    color 0.2s var(--ease);
 }
 .app .sh-foot nav a:hover {
   background-size: 100% 1.5px;
+  color: #fff;
 }
 .app .sh-foot-note {
   display: flex;
@@ -558,30 +736,92 @@ html {
   gap: 4px 10px;
   margin-top: 30px;
   padding-top: 18px;
-  border-top: 1px solid var(--study-line);
-  color: var(--subtext);
+  border-top: 1px solid var(--hair);
+  color: var(--ink-2);
   font-size: 14px;
 }
 .app .sh-foot-note .ui-link {
   font-size: 14px;
 }
-@media (max-width: 760px) {
+@media (max-width: 1040px) {
   .app .sh-foot-row {
     grid-template-columns: 1fr;
   }
+}
+/* The boat goes its way, and as the footer comes into view the sun goes down. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .sh-boat {
+      animation: sh-drift 34s ease-in-out infinite alternate;
+    }
+    .sh-glints {
+      stroke-dasharray: 58 14;
+      animation: sh-glint 8s linear infinite;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-motion="off"], [data-motion="minimal"]) .app {
+      .sh-sun {
+        animation: sh-sunset linear both;
+        animation-timeline: --sh-end;
+        animation-range: entry;
+      }
+      .sh-row-far,
+      .sh-row-mid {
+        animation: sh-rise linear both;
+        animation-timeline: --sh-end;
+        animation-range: entry;
+      }
+      .sh-row-mid {
+        --from: 26px;
+      }
+      .sh-lights rect {
+        animation: sh-light linear both;
+        animation-timeline: --sh-end;
+        animation-range: entry calc(44% + var(--n) * 5%) entry calc(52% + var(--n) * 5%);
+      }
+    }
+  }
+}
+@keyframes sh-drift {
+  to {
+    transform: translate(-240px);
+  }
+}
+@keyframes sh-glint {
+  to {
+    stroke-dashoffset: -144;
+  }
+}
+@keyframes sh-sunset {
+  from {
+    transform: translate(-46px, -92px);
+  }
+}
+@keyframes sh-rise {
+  from {
+    transform: translateY(var(--from, 48px));
+  }
+}
+@keyframes sh-light {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
   .app .sh-foot nav {
-    grid-template-columns: 1fr 1fr;
-    gap: 22px 16px;
+    grid-template-columns: auto auto;
+    gap: 22px 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app :is(.sh-scrim, .sh-menu, .sh-menu li, .sn-panel) {
+  .app :is(.sh-scrim, .sh-menu, .sh-menu li, .sn-panel, .sn-panel li) {
     animation: none;
   }
   .app :is(.sh-mark, .sh-head, .sh-tab-icon) {
     transition: none;
   }
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.sh-scrim, .sh-menu, .sh-menu li, .sn-panel) {
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.sh-scrim, .sh-menu, .sh-menu li, .sn-panel, .sn-panel li) {
   animation: none;
 }

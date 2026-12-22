@@ -223,10 +223,6 @@ body {
 .app :is(.mission-row, .exercise-card, .topic-card, .golden-card):hover {
   transform: none;
 }
-.app .empty-state {
-  border-radius: var(--radius-lg);
-  color: var(--subtext);
-}
 .app :is(.tiny-tag, .date-chip, .pj-data-tag) {
   border-radius: var(--radius-sm);
 }
@@ -252,14 +248,6 @@ body {
 /* Dialogs */
 .app :is(.modal, .settings-modal, .chat-modal, .dialog) {
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-2);
-}
-
-/* Toast */
-.app .toast {
-  border-radius: var(--radius);
-  background: var(--chrome);
-  color: var(--chrome-text);
   box-shadow: var(--shadow-2);
 }
 

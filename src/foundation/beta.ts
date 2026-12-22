@@ -157,3 +157,6 @@ function subscribe(notify: () => void) {
 export function useBeta(): BetaFlags {
   return useSyncExternalStore(subscribe, snapshot, () => serverFlags);
 }
+
+/** The name of the section in Settings, and what the pages behind it are called. */
+export const BETA_TITLE = "BETA FEATURES, NOT FOR DEPLOYMENT";

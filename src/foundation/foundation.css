@@ -661,9 +661,6 @@ html[data-font-style="classic"] {
   height: 18px;
   accent-color: var(--study-accent);
 }
-.crash-card {
-  padding: 2rem;
-}
 .skip-link {
   position: fixed;
   top: 8px;

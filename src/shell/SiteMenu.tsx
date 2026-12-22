@@ -2,9 +2,10 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { NavLink } from "react-router-dom";
 import { MessageCircle, Moon, Settings, Sun, X } from "lucide-react";
 import type { Page } from "./nav";
+import PageArt, { hasPageArt } from "./PageArt";
 
 /**
- * Every page on one sheet, each with a line that says what it is for. Used on
+ * Every page on one sheet, each with its picture and a line that says what it is for. Used on
  * phones and tablets; it closes at the width where the top bar takes over.
  */
 export default function SiteMenu({
@@ -107,9 +108,15 @@ export default function SiteMenu({
                 {section.pages.map(({ to, icon: Icon, label, hint, tone }) => (
                   <li key={to} style={{ "--i": order++ } as CSSProperties}>
                     <NavLink to={to} end={to === "/"} className="sh-menu-link" data-tone={tone} onClick={onPick}>
-                      <span className="sh-menu-icon">
-                        <Icon size={20} aria-hidden="true" />
-                      </span>
+                      {hasPageArt(to) ? (
+                        <span className="sh-menu-pic">
+                          <PageArt to={to} />
+                        </span>
+                      ) : (
+                        <span className="sh-menu-icon">
+                          <Icon size={20} aria-hidden="true" />
+                        </span>
+                      )}
                       <span>
                         <strong>{label}</strong>
                         {hint && <small>{hint}</small>}

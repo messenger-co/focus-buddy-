@@ -53,6 +53,7 @@ import {
 } from "lucide-react";
 import { Fold } from "./ui/Fold";
 import "./ui/sheet.css";
+import PageLoading from "./ui/PageLoading";
 import { flipPalette, usePageTurn, usePops, useStage } from "./ui/stage";
 import {
   readFocusSettings,
@@ -87,9 +88,6 @@ import {
   type HabitIcon,
   type Mood,
 } from "./data";
-import {
-  Compass,
-} from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
@@ -116,6 +114,7 @@ import SiteFooter from "./shell/SiteFooter";
 import SiteHeader from "./shell/SiteHeader";
 import SiteMenu from "./shell/SiteMenu";
 import TabBar from "./shell/TabBar";
+import { NotFound } from "./shell/LostPage";
 import { menuSections, navEntriesFor, pageTitle } from "./shell/nav";
 import "./shell/shell.css";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
@@ -685,7 +684,7 @@ function App() {
                   path="/tap-trung"
                   element={
                     <BetaGate id="focusTimer" openSettings={openSettings}>
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở đồng hồ tập trung…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở đồng hồ tập trung…</PageLoading>}>
                     <FocusPage
                       buddy={buddy}
                       now={now}
@@ -720,13 +719,7 @@ function App() {
                   path="/ban-dong-hanh"
                   element={
                     <BetaGate id="companion" openSettings={openSettings}>
-                    <Suspense
-                      fallback={
-                        <div className="inline-notice">
-                          Đang mở không gian bạn đồng hành…
-                        </div>
-                      }
-                    >
+                    <Suspense fallback={<PageLoading>Đang mở không gian bạn đồng hành…</PageLoading>}>
                       <BuddyStudio
                         profile={buddy.progress.profile}
                         paused={!!active}
@@ -745,7 +738,7 @@ function App() {
                   path="/tro-choi/:slug?"
                   element={
                     <BetaGate id="games" openSettings={openSettings}>
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở trò chơi…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở trò chơi…</PageLoading>}>
                       <>
                         {rest && beta.focusTimer && (
                           <NavLink className="f3-break-banner" to="/tap-trung">
@@ -775,7 +768,7 @@ function App() {
                 <Route
                   path="/thu-thach"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở thử thách…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở thử thách…</PageLoading>}>
                       <Challenges openChat={() => setChat(true)} />
                     </Suspense>
                   }
@@ -784,7 +777,7 @@ function App() {
                   path="/am-nhac"
                   element={
                     <BetaGate id="music" openSettings={openSettings}>
-                      <Suspense fallback={<p className="route-loading" role="status">Đang mở góc âm nhạc…</p>}>
+                      <Suspense fallback={<PageLoading>Đang mở góc âm nhạc…</PageLoading>}>
                         <Music />
                       </Suspense>
                     </BetaGate>
@@ -793,7 +786,7 @@ function App() {
                 <Route
                   path="/thao-luan"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở phòng thảo luận…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở phòng thảo luận…</PageLoading>}>
                       <Discussion openAccount={() => setSettings(true)} />
                     </Suspense>
                   }
@@ -802,7 +795,7 @@ function App() {
                   path="/tap-trung-vang"
                   element={
                     // "20 phút tập trung vàng": mission-first full-screen countdown timer, set to 20 minutes.
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở 20 phút tập trung vàng…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở 20 phút tập trung vàng…</PageLoading>}>
                     <FocusPage
                       title="20 phút tập trung vàng"
                       autoFullscreen
@@ -836,7 +829,7 @@ function App() {
                 <Route
                   path={GOLDEN_TASK_PATH}
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở nhiệm vụ 20 phút…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở nhiệm vụ 20 phút…</PageLoading>}>
                       <GoldenFocus buddy={buddy} now={now} />
                     </Suspense>
                   }
@@ -844,7 +837,7 @@ function App() {
                 <Route
                   path="/nghien-cuu"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở hồ sơ nghiên cứu…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở hồ sơ nghiên cứu…</PageLoading>}>
                       <ResearchPage />
                     </Suspense>
                   }
@@ -852,7 +845,7 @@ function App() {
                 <Route
                   path={CLASS_SCAN_PATH}
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở trang gộp mã QR của lớp…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở trang gộp mã QR của lớp…</PageLoading>}>
                       <ClassScanPage />
                     </Suspense>
                   }
@@ -860,7 +853,7 @@ function App() {
                 <Route
                   path={URGE_SOS_PATH}
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở 90 giây với cơn muốn lướt…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở 90 giây với cơn muốn lướt…</PageLoading>}>
                       <UrgeSOS />
                     </Suspense>
                   }
@@ -868,7 +861,7 @@ function App() {
                 <Route
                   path={LETTER_PATH}
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở thư gửi 7 tuần sau…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở thư gửi 7 tuần sau…</PageLoading>}>
                       <LetterPage />
                     </Suspense>
                   }
@@ -876,7 +869,7 @@ function App() {
                 <Route
                   path="/gioi-thieu-du-an"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở trang giới thiệu dự án…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở trang giới thiệu dự án…</PageLoading>}>
                       <ProjectPage />
                     </Suspense>
                   }
@@ -884,7 +877,7 @@ function App() {
                 <Route
                   path="/popcorn-detox"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở chiến dịch Popcorn Brain Detox…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở chiến dịch Popcorn Brain Detox…</PageLoading>}>
                       <DetoxPage />
                     </Suspense>
                   }
@@ -892,7 +885,7 @@ function App() {
                 <Route
                   path="/ba-nha-dong-hanh"
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở mô hình Ba nhà đồng hành…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở mô hình Ba nhà đồng hành…</PageLoading>}>
                       <FamilyPage openChat={() => setChat(true)} />
                     </Suspense>
                   }
@@ -900,7 +893,7 @@ function App() {
                 <Route
                   path={FAMILY_GOLDEN_PATH}
                   element={
-                    <Suspense fallback={<p className="route-loading" role="status">Đang mở Giờ vàng cùng con…</p>}>
+                    <Suspense fallback={<PageLoading>Đang mở Giờ vàng cùng con…</PageLoading>}>
                       <FamilyGoldenPage />
                     </Suspense>
                   }
@@ -915,7 +908,7 @@ function App() {
                   path="/giao-dien"
                   element={
                     <BetaGate id="themeStudio" openSettings={openSettings}>
-                    <Suspense fallback={<p className="route-loading" role="status">Đang tải giao diện…</p>}>
+                    <Suspense fallback={<PageLoading>Đang tải giao diện…</PageLoading>}>
                       <ThemeStudio
                         theme={buddy.progress.profile.theme}
                         onTheme={(theme) =>
@@ -935,7 +928,7 @@ function App() {
                   path="/the-gioi-3d/*"
                   element={
                     <BetaGate id="world3d" openSettings={openSettings}>
-                      <Suspense fallback={<p className="route-loading" role="status">Đang mở phòng học…</p>}>
+                      <Suspense fallback={<PageLoading>Đang mở phòng học…</PageLoading>}>
                         <World profile={buddy.progress.profile} />
                       </Suspense>
                     </BetaGate>
@@ -953,24 +946,7 @@ function App() {
                 )}
                 <Route
                   path="*"
-                  element={
-                    <div className="empty-state not-found">
-                      <Compass size={36} aria-hidden="true" />
-                      <h1>Không tìm thấy trang này</h1>
-                      <p>
-                        Đường dẫn có thể đã đổi hoặc bị gõ nhầm. Chọn một trang trên thanh
-                        điều hướng, hoặc quay về trang chính.
-                      </p>
-                      <div className="button-row">
-                        <NavLink className="button primary" to="/">
-                          Về trang chính
-                        </NavLink>
-                        <NavLink className="button secondary" to="/gioi-thieu-du-an">
-                          Giới thiệu dự án
-                        </NavLink>
-                      </div>
-                    </div>
-                  }
+                  element={<NotFound />}
                 />
               </Routes>
               </div>
@@ -2205,7 +2181,7 @@ function ProgressPage({
   const gamified = beta.gamifiedHome;
   return (
     <>
-      <Suspense fallback={<p className="route-loading" role="status">Đang mở tiến trình…</p>}>
+      <Suspense fallback={<PageLoading>Đang mở tiến trình…</PageLoading>}>
         <ProgressReflection now={now} />
       </Suspense>
       {gamified && (
@@ -2612,7 +2588,7 @@ function ChatModal({
       close={close}
       wide
     >
-      <Suspense fallback={<p className="route-loading" role="status">Đang mở trò chuyện…</p>}>
+      <Suspense fallback={<PageLoading small>Đang mở trò chuyện…</PageLoading>}>
         <Assistant
           configured={buddy.apiConfigured}
           profile={buddy.progress.profile}

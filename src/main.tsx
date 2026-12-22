@@ -49,7 +49,7 @@ history.scrollRestoration = "manual";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <HashRouter>
-      <Boundary>
+      <Boundary root>
         <App />
       </Boundary>
     </HashRouter>

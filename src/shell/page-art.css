@@ -1,0 +1,117 @@
+/* The small picture of each page (PageArt.tsx). Its movement plays while the link is reached for. */
+.app .pa {
+  width: 100%;
+  height: 100%;
+}
+.app .pa :is(.pa-moon, .pa-cone, .pa-arc, .pa-sun, .pa-boat, .pa-star, .pa-left, .pa-right, .pa-front, .pa-float, .pa-board, .pa-kernel, .pa-off) {
+  transition:
+    translate 0.7s var(--ease),
+    rotate 0.7s var(--ease),
+    scale 0.7s var(--spring),
+    opacity 0.5s var(--ease),
+    stroke-dasharray 1s var(--ease-in-out);
+}
+.app .pa .pa-cone {
+  opacity: 0.7;
+}
+.app .pa .pa-arc {
+  rotate: -90deg;
+  transform-origin: 60px 45px;
+  stroke-dasharray: 0.68 1;
+}
+.app .pa .pa-off {
+  opacity: 0;
+}
+.app .pa .pa-star {
+  transform-origin: 92px 24px;
+}
+.app .pa :is(.pa-left, .pa-right, .pa-front) {
+  transform-origin: 60px 104px;
+}
+.app .pa .pa-kernel {
+  transform-origin: 61px 26px;
+}
+.app .pa .pa-board {
+  transform-origin: 60px 80px;
+}
+
+.app a:is(:hover, :focus-visible) .pa {
+  .pa-moon {
+    translate: -14px -3px;
+  }
+  .pa-cone {
+    opacity: 1;
+  }
+  .pa-arc {
+    stroke-dasharray: 1 1;
+  }
+  .pa-sun {
+    translate: -20px -8px;
+  }
+  .pa-boat {
+    translate: 18px 0;
+  }
+  .pa-ticks path {
+    animation: pa-draw 0.4s calc(var(--n) * 0.16s) var(--ease) backwards;
+  }
+  .pa-star {
+    rotate: 20deg;
+    scale: 1.14;
+  }
+  .pa-left {
+    rotate: -9deg;
+  }
+  .pa-right {
+    rotate: 9deg;
+  }
+  .pa-front {
+    translate: 0 -5px;
+  }
+  .pa-lights path {
+    animation: pa-light 0.4s calc(var(--n) * 0.07s) ease backwards;
+  }
+  .pa-float {
+    translate: 9px 0;
+  }
+  .pa-glow {
+    animation: pa-glow 1.1s calc(var(--n) * 0.2s) ease-in-out infinite alternate;
+  }
+  .pa-off {
+    opacity: 1;
+  }
+  .pa-board {
+    rotate: -2deg;
+  }
+  .pa-kernel {
+    rotate: 28deg;
+    scale: 1.18;
+  }
+}
+@keyframes pa-draw {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+  }
+}
+@keyframes pa-light {
+  from {
+    fill: #a6442b;
+  }
+}
+@keyframes pa-glow {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .pa * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .pa * {
+  animation: none !important;
+  transition: none !important;
+}
