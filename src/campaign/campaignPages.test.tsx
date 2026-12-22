@@ -119,17 +119,58 @@ describe("Popcorn Brain Detox page", () => {
 });
 
 describe("Ba nhà đồng hành page", () => {
-  it("shows the family rules word for word and records the paper forms", () => {
-    join();
+  const open = (tab = "", openChat?: () => void) =>
+    render(
+      <MemoryRouter initialEntries={[`/ba-nha-dong-hanh${tab}`]}>
+        <FamilyPage openChat={openChat} />
+      </MemoryRouter>,
+    );
+
+  it("lights each house as it is pressed and says what its people do", () => {
+    open();
+    const houses = within(screen.getByRole("group", { name: /^Ba nhà/ }));
+    const house = (name: string) => houses.getByRole("button", { name });
+    expect(house("Gia đình").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("link", { name: "Nhập mã của con" }).getAttribute("href")).toBe(
+      "/ba-nha-dong-hanh/gio-vang-cung-con",
+    );
+    fireEvent.click(house("Nhà trường"));
+    expect(screen.getByText(/Định hướng, hướng dẫn và theo dõi học sinh/)).toBeTruthy();
+    expect(screen.getByText("Bấm vào từng nhà để thắp đèn và xem ai làm gì.")).toBeTruthy();
+    fireEvent.click(house("Học sinh"));
+    expect(screen.getByText(/Tự lập kế hoạch, thực hiện đúng cam kết và tự đánh giá/)).toBeTruthy();
+    expect(screen.getByText(/Cả ba nhà đã sáng đèn/)).toBeTruthy();
+  });
+
+  it("shows how the shared session works and where to ask", () => {
     const openChat = vi.fn();
-    inRouter(<FamilyPage openChat={openChat} />);
-    expect(screen.getByText("Không vừa ăn vừa xem điện thoại.")).toBeTruthy();
+    open("", openChat);
+    const step = screen.getByRole("button", { name: /Bố mẹ nhập mã/ });
+    fireEvent.click(step);
+    expect(step.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: /Lập kế hoạch với Chatbot/ }));
+    expect(openChat).toHaveBeenCalledOnce();
+  });
+
+  it("shows the family rules word for word, never stores the ticks, and records the signed form", () => {
+    join();
+    open("#quy-tac");
+    expect(document.getElementById("quy-tac")).toBeTruthy();
     expect(screen.getByText("Có sự đồng hành, làm gương và nhắc nhở của cha mẹ.")).toBeTruthy();
     expect(screen.getByText(/bớt lướt, tăng tập trung, sống trọn từng khoảnh khắc!/)).toBeTruthy();
+    const before = localStorage.length;
+    fireEvent.click(screen.getByRole("checkbox", { name: "Không vừa ăn vừa xem điện thoại." }));
+    expect(screen.getByRole("status").textContent).toBe("1/10 ô cửa sáng đèn");
+    expect(localStorage.length).toBe(before);
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Gia đình em đã ký bản giấy Quy tắc gia đình số" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Gia đình em đã ký bản giấy Quy tắc gia đình số/ }));
     expect(readResearch().family.rulesSignedAt).not.toBeNull();
+  });
 
+  it("records the pledge only with a period, and can take it back", () => {
+    join();
+    open("#cam-ket");
+    expect(screen.getByText("Không sử dụng điện thoại, mạng xã hội khi học.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Em đã ký bản cam kết giấy/ }));
     expect(screen.getByRole("alert").textContent).toMatch(/thời gian/);
     fireEvent.click(screen.getByRole("radio", { name: "Trong học kì I" }));
@@ -137,21 +178,31 @@ describe("Ba nhà đồng hành page", () => {
     expect(readResearch().family).toMatchObject({ pledgePeriod: "semester1" });
     fireEvent.click(screen.getByRole("radio", { name: "Trong cả năm học 2026 – 2027" }));
     expect(readResearch().family.pledgePeriod).toBe("schoolYear");
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ ghi nhận" }));
+    expect(readResearch().family.pledgeSignedAt).toBeNull();
+  });
 
+  it("records which screen-time tools the family uses", () => {
+    join();
+    open("#cong-cu");
     const tools = screen.getAllByRole("checkbox", { name: "Gia đình em đang dùng" });
     expect(tools).toHaveLength(4);
     fireEvent.click(tools[1]);
     expect(readResearch().family.tools).toEqual(["screenTime"]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Lập kế hoạch với Chatbot" }));
-    expect(openChat).toHaveBeenCalledOnce();
+    expect(screen.getByText("Đang dùng")).toBeTruthy();
   });
 
   it("keeps the texts readable without joining and records nothing", () => {
-    inRouter(<FamilyPage />);
+    open("#cam-ket");
     expect(screen.getByRole("heading", { level: 2, name: "Cam kết học tập tập trung" })).toBeTruthy();
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Em đã ký/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Tham gia nghiên cứu" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Quy tắc" }));
+    expect(screen.queryByRole("checkbox", { name: /đã ký bản giấy/ })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Công cụ" }));
+    expect(screen.getByText("Google Family Link")).toBeTruthy();
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Lập kế hoạch với Chatbot" })).toBeNull();
     expect(readResearch().consent.granted).toBe(false);
   });
 });

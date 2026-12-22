@@ -126,9 +126,9 @@ html[data-font-scale="large"] .app {
   --glow: #4fe0b0;
 }
 .app [data-tone="family"] {
-  --deep: #4b1a10;
-  --deep-2: #632617;
-  --deep-3: #7d3524;
+  --deep: #53180f;
+  --deep-2: #6c2316;
+  --deep-3: #893322;
   --deep-ink: #fff3ef;
   --deep-ink-2: #f6cfc4;
   --deep-ink-3: #e8baac;
@@ -310,7 +310,9 @@ html[data-font-scale="large"] .app {
     width: 100%;
   }
   .app .ui-top .ui-seg-item {
-    flex: 1;
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    white-space: nowrap;
   }
 }
 
@@ -539,6 +541,11 @@ html[data-font-scale="large"] .app {
   font-size: calc(14px * var(--fs));
   font-weight: 540;
   line-height: 1.3;
+}
+/* On a dark desk it is a lighter patch of the desk, not a pale piece of paper. */
+.app :is([data-ground="night"], [data-ground="deep"]) .ui-chip {
+  background: var(--field-2);
+  color: var(--ink);
 }
 
 /* A choice between a few things: the thumb slides to the one that is picked. */
