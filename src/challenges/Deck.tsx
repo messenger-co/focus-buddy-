@@ -13,6 +13,7 @@ import {
   Recycle,
   type LucideIcon,
 } from "lucide-react";
+import CardArt from "./CardArt";
 import { CHALLENGES } from "./challenges";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 
@@ -29,7 +30,7 @@ const ICONS: Record<string, LucideIcon> = {
   "khong-bat-nat": HeartHandshake,
   "nao-bong-ngo": Popcorn,
 };
-export const iconOf = (id: string): LucideIcon => ICONS[id] ?? Popcorn;
+const iconOf = (id: string): LucideIcon => ICONS[id] ?? Popcorn;
 
 const MIDDLE = (CHALLENGES.length - 1) / 2;
 export type DeckState = "pile" | "split" | "fan";
@@ -63,14 +64,15 @@ export default function Deck({
           <div
             key={c.id}
             className="ch-card"
-            data-face={(i + 2) % 3}
             data-half={i % 2}
             data-drawn={drawn === c.id || undefined}
             style={{ "--k": i - MIDDLE } as CSSProperties}
             onClick={() => onPick(c.id)}
           >
-            <Icon className="ch-card-corner" strokeWidth={2} />
-            <Icon className="ch-card-art" strokeWidth={1.35} />
+            <CardArt id={c.id} />
+            <span className="ch-card-corner">
+              <Icon strokeWidth={2.2} />
+            </span>
           </div>
         );
       })}

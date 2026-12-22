@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Challenges from "./Challenges";
 import { CHALLENGES } from "./challenges";
-import { loadRun, newRun, saveRun } from "./run";
+import { loadRun, newRun, saveRun, saveScore } from "./run";
 
 const card = (id: string) => CHALLENGES.find((c) => c.id === id)!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -56,15 +56,44 @@ describe("20 phút thử thách", () => {
     return screen.findByRole("heading", { level: 2, name: CHALLENGES[0].title });
   });
 
-  it("lists all 11 cards with the student's own best score", () => {
-    localStorage.setItem("focus-buddy-golden-scores-v1", JSON.stringify({ "phong-chay": { best: 6, attempts: 1 } }));
+  it("hangs all 11 cards on the wall, and opens one with its scenario", () => {
+    saveScore("phong-chay", 6);
     render(<Challenges />);
-    const row = (id: string) => screen.getByText(card(id).title).closest("details")!;
-    for (const c of CHALLENGES) expect(within(row(c.id)).getByText(c.scenario)).toBeTruthy();
-    expect(screen.getByText("Đã làm 1/11 thẻ")).toBeTruthy();
-    expect(within(row("phong-chay")).getByText("Cao nhất 6/10")).toBeTruthy();
-    fireEvent.click(within(row("phong-chay")).getByText("Làm lại 20 phút"));
-    expect(screen.getByRole("heading", { level: 1, name: card("phong-chay").title })).toBeTruthy();
+    const wall = within(screen.getByRole("region", { name: "Tự chọn một thẻ" }));
+    const own = card("phong-chay");
+    for (const c of CHALLENGES) expect(wall.getByText(c.title)).toBeTruthy();
+    expect(wall.getByText("Đã làm 1/11 thẻ")).toBeTruthy();
+    expect(wall.getAllByText(/^Cao nhất/)).toHaveLength(1);
+
+    fireEvent.click(wall.getByText(card("an-toan-mang").title));
+    let open = screen.getByRole("dialog", { name: card("an-toan-mang").title });
+    expect(within(open).getByText(card("an-toan-mang").scenario)).toBeTruthy();
+    expect(within(open).getByRole("button", { name: "Bắt đầu 20 phút" })).toBe(document.activeElement);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(wall.getByText(own.title));
+    open = screen.getByRole("dialog", { name: own.title });
+    fireEvent.click(within(open).getByRole("button", { name: "Đóng thẻ" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(wall.getByText(own.title));
+    fireEvent.click(screen.getByRole("button", { name: "Làm lại 20 phút" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: own.title })).toBeTruthy();
+  });
+
+  it("draws a card from the last place on the wall too", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    render(<Challenges />);
+    fireEvent.click(screen.getByText("Để app rút giúp em"));
+    expect(screen.getByRole("heading", { level: 2, name: CHALLENGES[0].title })).toBeTruthy();
+  });
+
+  it("has a picture for every card", () => {
+    render(<Challenges />);
+    const pictures = [...document.querySelectorAll(".ch-wall .cc svg")];
+    expect(pictures).toHaveLength(CHALLENGES.length);
+    for (const svg of pictures) expect(svg.children.length).toBeGreaterThan(1);
   });
 
   it("follows the time plan and hints at the next question", () => {

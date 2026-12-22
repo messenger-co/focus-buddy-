@@ -60,6 +60,7 @@
   left: calc(50% - 6.6em);
   width: 13.2em;
   height: 18.6em;
+  padding: 0.62em;
   border-radius: 1.7em;
   background: #fff;
   color: var(--ink-fixed);
@@ -68,28 +69,27 @@
   transition: transform 0.62s var(--ease);
   cursor: pointer;
 }
-.app .ch-card[data-face="1"] {
-  background: #0d1b3e;
-  color: var(--gold);
+.app .ch-card .cc {
+  height: 100%;
+  border-radius: 1.15em;
 }
-.app .ch-card[data-face="2"] {
-  background: #fff0c9;
+/* A tall card: the subject fills its width. */
+.app .ch-card .cc svg {
+  inset: 0 -17%;
+  width: 134%;
 }
 .app .ch-card-corner {
   position: absolute;
-  top: 1.1em;
-  left: 1.1em;
-  width: 2.7em;
-  height: 2.7em;
-}
-.app .ch-card-art {
-  position: absolute;
-  right: 0;
-  bottom: 3.3em;
+  top: 0;
   left: 0;
-  width: 7.4em;
-  height: 7.4em;
-  margin-inline: auto;
+  padding: 0.95em 0.8em 0.75em 0.95em;
+  border-radius: 1.7em 0 1.15em;
+  background: #fff;
+}
+.app .ch-card-corner svg {
+  display: block;
+  width: 2.1em;
+  height: 2.1em;
 }
 .app .ch-deck[data-state="fan"] .ch-card:hover {
   transform: translate(0, var(--far)) rotate(calc(var(--k) * 7deg)) translate(0, calc(var(--far) * -1 - 2.4em)) scale(1.05);
@@ -127,20 +127,228 @@
 .app .ch-list .ui-top p {
   margin: 0;
 }
-.app .ch-columns {
+/* The wall: printed cards with a white edge. */
+.app .ch-wall {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 0 clamp(28px, 4.6vw, 64px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.app .ch-columns .ui-fold-body {
+.app .ch-wall li {
   display: grid;
-  justify-items: start;
-  gap: 18px;
-  padding-left: 62px;
+  border-radius: 24px;
 }
-.app .ch-columns .ui-chip {
-  flex: none;
+.app .ch-wall li[data-out] {
+  box-shadow: inset 0 0 0 2px var(--hair);
+}
+.app .ch-wall li[data-out] .ch-front {
+  opacity: 0;
+  transition: none;
+}
+.app .ch-front {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: start;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--f);
+  text-align: left;
+  cursor: pointer;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.4s var(--ease),
+    translate 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+.app .ch-front .cc {
+  aspect-ratio: 1.22;
+  border-radius: 17px;
+}
+.app .ch-front .cc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.36) 50%, transparent 62%) no-repeat 160% 0 / 220% 100%;
+}
+.app .ch-name {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding: 14px 10px 12px;
+}
+.app .ch-name strong {
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.app .ch-name > span:not(.ui-chip) {
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.4;
+}
+.app .ch-name .ui-chip {
+  justify-self: start;
+  margin-top: 5px;
+}
+@media (hover: hover) {
+  .app .ch-wall .ch-front:hover {
+    translate: 0 -7px;
+    box-shadow:
+      0 0 0 1px var(--card-ring),
+      0 40px 42px -30px rgb(13 27 62 / 0.55);
+  }
+  .app .ch-wall .ch-front:hover .cc::after {
+    background-position: -60% 0;
+    transition: background-position 0.9s var(--ease);
+  }
+}
+.app .ch-wall .ch-front:active {
+  scale: 0.98;
+}
+.motion-on .ch-wall li.is-in[data-reveal] {
+  animation: ch-deal 0.66s calc(var(--c) * 75ms) var(--ease) backwards;
+}
+@keyframes ch-deal {
+  from {
+    opacity: 0;
+    transform: translate(calc((1.5 - var(--c)) * 34px), 70px) rotate(calc((var(--c) - 1.5) * -7deg)) scale(0.88);
+  }
+}
+/* The last place on the wall: a few cards face down. */
+.app .ch-blind {
+  background: linear-gradient(170deg, #ffd873, var(--gold));
+  color: var(--ink-fixed);
+}
+.app .ch-blind .ch-name > span:not(.ui-chip) {
+  color: var(--ink-fixed);
+}
+.app .ch-backs {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.22;
+}
+.app .ch-backs i {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 37%;
+  aspect-ratio: 0.72;
+  border: 4px solid #fff;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #2f5fe0, #14264d);
+  box-shadow: 0 12px 20px -10px rgb(92 52 0 / 0.6);
+  color: #fff;
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.app .ch-backs i:nth-child(1) {
+  transform: translate(-46%, 4%) rotate(-14deg);
+}
+.app .ch-backs i:nth-child(2) {
+  transform: translate(46%, 4%) rotate(14deg);
+}
+.app .ch-blind:hover .ch-backs i:nth-child(1) {
+  transform: translate(-66%, 2%) rotate(-21deg);
+}
+.app .ch-blind:hover .ch-backs i:nth-child(2) {
+  transform: translate(66%, 2%) rotate(21deg);
+}
+.app .ch-blind:hover .ch-backs i:nth-child(3) {
+  transform: translateY(-9%);
+}
+
+/* A card in the hand. */
+.app .ch-over-all {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(7 14 34 / 0.72);
+  animation: ch-dim 0.45s var(--ease) backwards;
+  transition: background-color 0.4s var(--ease);
+}
+.app .ch-over-all[data-leaving] {
+  background: rgb(7 14 34 / 0);
+}
+@keyframes ch-dim {
+  from {
+    background: rgb(7 14 34 / 0);
+  }
+}
+.app .ch-open {
+  position: relative;
+  width: min(476px, 100%);
+  transform-style: preserve-3d;
+}
+.app .ch-open-back {
+  max-height: calc(100svh - 32px);
+  padding: 10px;
+  overflow: auto;
+  border-radius: 34px;
+  background: var(--card);
+  color: var(--ink);
+  backface-visibility: hidden;
+}
+.app .ch-open-back > .cc {
+  height: clamp(150px, 31svh, 262px);
+  border-radius: 25px;
+}
+.app .ch-open-front {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+.app .ch-open-front .ch-front {
+  transform-origin: 0 0;
+}
+.app .ch-open-text {
+  display: grid;
+  gap: 14px;
+  padding: 22px 18px 16px;
+}
+.app .ch-open-text p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.6;
+}
+.app .ch-open-text .ui-btn {
+  margin-top: 6px;
+}
+.app .ch-shut {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink-fixed);
+  box-shadow: 0 8px 18px -8px rgb(13 27 62 / 0.55);
+  cursor: pointer;
+  transition: scale 0.2s var(--ease);
+}
+.app .ch-shut:hover {
+  scale: 1.07;
 }
 .app .ch-about {
   display: grid;
@@ -312,6 +520,36 @@
   padding-inline: clamp(0px, 4vw, 56px);
   animation: ch-rise 0.55s var(--ease) backwards;
 }
+.app .ch-print {
+  padding: 8px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 34px 50px -26px rgb(0 0 0 / 0.75);
+  rotate: 3deg;
+}
+.app .ch-print .cc {
+  height: 100%;
+  border-radius: 21px;
+}
+@media (min-width: 900px) {
+  .app .ch-read {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 23vw, 300px);
+    column-gap: clamp(28px, 4.6vw, 64px);
+  }
+  .app .ch-read > :not(.ch-print) {
+    grid-column: 1;
+  }
+  .app .ch-print {
+    grid-area: 1 / 2 / 4 / 3;
+    align-self: center;
+    width: 100%;
+    aspect-ratio: 0.78;
+  }
+  .app .ch-print .cc svg {
+    inset: 0 -12%;
+    width: 124%;
+  }
+}
 .app .ch-scenario {
   display: grid;
   gap: 18px;
@@ -353,6 +591,10 @@
   display: grid;
   gap: 14px;
   padding-top: 24px;
+}
+.app .ch-side .cc {
+  height: 148px;
+  border-radius: 20px;
 }
 .app .ch-side p {
   margin: 0;
@@ -713,11 +955,8 @@
 }
 
 @media (max-width: 1099px) {
-  .app .ch-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app .ch-columns .ui-folds:first-child {
-    border-bottom: 0;
+  .app .ch-wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 899px) {
@@ -743,8 +982,23 @@
   .app .ch-table .ui-actions .ui-btn {
     flex: 1 1 100%;
   }
-  .app .ch-columns .ui-fold-body {
-    padding-left: 0;
+  .app .ch-wall {
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+    gap: 10px;
+    margin-inline: calc(var(--gut) * -1 + 10px);
+  }
+  .app .ch-front {
+    padding: 6px;
+    border-radius: 21px;
+  }
+  .app .ch-front .cc {
+    border-radius: 16px;
+  }
+  .app .ch-name {
+    padding: 11px 7px 9px;
+  }
+  .app .ch-name strong {
+    font-size: calc(16px * var(--fs));
   }
   .app .ch-desk {
     min-height: 0;
@@ -781,6 +1035,15 @@
   }
   .app .ch-read .ui-btn {
     justify-self: stretch;
+  }
+  .app .ch-print {
+    width: 100%;
+    height: 176px;
+    padding: 0;
+    border-radius: 22px;
+    background: none;
+    box-shadow: none;
+    rotate: none;
   }
   .app .ch-side {
     display: none;

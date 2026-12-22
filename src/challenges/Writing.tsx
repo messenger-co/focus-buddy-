@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Pause, Play, ShieldAlert } from "lucide-react";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import "../ui/gather/gather.css";
+import CardArt from "./CardArt";
 import type { FocusChallenge } from "./challenges";
 import {
   answeredCount,
@@ -177,6 +178,9 @@ export default function Writing({
           </div>
         ) : step === 0 ? (
           <div className="ch-read">
+            <div className="ch-print" data-live="">
+              <CardArt id={challenge.id} />
+            </div>
             <h2 ref={prompt} className="ui-h2" tabIndex={-1}>
               Đọc kĩ tình huống
             </h2>
@@ -191,6 +195,7 @@ export default function Writing({
         ) : (
           <div className="ch-work">
             <aside className="ch-side" aria-label="Tình huống">
+              <CardArt id={challenge.id} />
               <h2 className="ui-h4">Tình huống</h2>
               <Scenario challenge={challenge} />
             </aside>

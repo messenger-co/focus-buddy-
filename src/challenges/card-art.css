@@ -1,0 +1,198 @@
+/*
+ * The pictures on the challenge cards (cc). Each has one movement, played while
+ * its card is under the pointer or in focus, or inside something marked data-live.
+ */
+.app .cc {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.app .cc svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.app .cc :is(g, path, circle) {
+  transform-box: view-box;
+}
+/* Only one lamp of a traffic light is lit at a time. */
+.app .cc-lamps > circle {
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .cc :is(.cc-turn, .cc-sprout, .cc-water, .cc-apple, .cc-flame, .cc-spray circle, .cc-palm, .cc-way) {
+      transition: transform 0.9s var(--ease), filter 0.9s var(--ease);
+    }
+    :is(.ch-front:hover, .ch-front:focus-visible, .ch-card:hover, [data-live]) {
+      .cc-turn {
+        transform: translate(150px);
+        transition-duration: 2.6s;
+      }
+      .cc-sprout {
+        transform: rotate(6deg);
+        transform-origin: 100px 50px;
+      }
+      .cc-water {
+        transform: scaleY(1.36);
+        transform-origin: 80px 134px;
+        transition-duration: 1.4s;
+      }
+      .cc-apple {
+        transform: rotate(-9deg);
+        transform-origin: 138px 136px;
+      }
+      .cc-lamps > * {
+        animation: cc-lamp 1.9s linear backwards;
+      }
+      .cc-lamps > :nth-child(1) {
+        --from: 1;
+        --to: 0.3;
+        animation-duration: 0.8s;
+      }
+      .cc-lamps > :nth-child(2) {
+        --from: 0.3;
+        --mid: 1;
+        --to: 0.3;
+        animation-delay: 0.7s;
+        animation-duration: 0.7s;
+      }
+      .cc-lamps > :nth-child(3) {
+        --from: 0.14;
+        --mid: 0.14;
+        --to: 1;
+        animation-duration: 1.5s;
+      }
+      .cc-hook {
+        animation: cc-sway 1.9s ease-in-out infinite;
+        transform-origin: 114px -60px;
+      }
+      .cc-shake {
+        animation: cc-shake 1.5s linear infinite;
+        transform-origin: 100px 84px;
+      }
+      .cc-ring {
+        animation: cc-ring 1.5s calc(var(--n) * 0.2s) var(--ease) infinite;
+        transform-origin: 100px 86px;
+      }
+      .cc-flame {
+        transform: scale(0.56);
+        transform-origin: 44px 146px;
+      }
+      .cc-spray circle {
+        transform: scale(1.35);
+        transform-origin: 58px 128px;
+      }
+      .cc-palm {
+        transform: translateY(-5px);
+      }
+      .cc-buoy {
+        animation: cc-bob 2.6s ease-in-out infinite;
+        transform-origin: 100px 110px;
+      }
+      .cc-wave {
+        animation: cc-drift calc(3.6s + var(--n) * 0.7s) ease-in-out infinite;
+      }
+      .cc-way {
+        filter: brightness(1.22) saturate(1.15);
+      }
+      .cc-doll {
+        animation: cc-hop 1.5s calc(var(--n) * 0.09s) ease-in-out infinite;
+      }
+      .cc-kernel {
+        animation: cc-jump 1.4s calc(var(--n) * 0.045s) ease-in-out infinite;
+      }
+    }
+  }
+}
+@keyframes cc-lamp {
+  0% {
+    opacity: var(--from);
+  }
+  60% {
+    opacity: var(--mid, var(--from));
+  }
+  100% {
+    opacity: var(--to);
+  }
+}
+@keyframes cc-sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(3.4deg);
+  }
+  75% {
+    transform: rotate(-3.4deg);
+  }
+}
+@keyframes cc-shake {
+  0%,
+  44%,
+  100% {
+    transform: rotate(0);
+  }
+  6%,
+  18%,
+  30% {
+    transform: rotate(3.4deg);
+  }
+  12%,
+  24%,
+  36% {
+    transform: rotate(-3.4deg);
+  }
+}
+@keyframes cc-ring {
+  0% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(0.94);
+  }
+}
+@keyframes cc-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+  70% {
+    transform: translateY(4px) rotate(5deg);
+  }
+}
+@keyframes cc-drift {
+  50% {
+    transform: translate(-22px);
+  }
+}
+@keyframes cc-hop {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes cc-jump {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  32% {
+    transform: translateY(-13px);
+  }
+}

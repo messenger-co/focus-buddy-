@@ -14,7 +14,7 @@ import { useEffect } from "react";
 
 const SPOT =
   ".card, .rec-card, .ms-card, .campaign-story-card, .golden-card, .ui-fold, .ui-rows > li, .ui-pick, .hm-tile, .sp-panel";
-const TILT = ".ms-card, .rec-card, .game-card, .campaign-story-card, .golden-card, .ui-poster";
+const TILT = ".ms-card, .rec-card, .game-card, .campaign-story-card, .golden-card, .ui-poster, .ch-front";
 const MAGNET = ".button.primary, .ui-btn[data-kind='gold'], .ui-btn[data-size='lg']";
 const PRESSABLE = "a, button, input, label, select, summary, textarea";
 /** Largest tilt in degrees and magnetic pull in pixels. */

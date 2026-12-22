@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ShieldCheck, Shuffle } from "lucide-react";
+import { useReveal } from "../foundation/motion";
 import { prefersLessMotion } from "../foundation/useHashTarget";
-import { Fold } from "../ui/Fold";
 import { Poster } from "../ui/Poster";
 import { CHALLENGES, type FocusChallenge } from "./challenges";
-import Deck, { iconOf, type DeckState } from "./Deck";
+import Deck, { type DeckState } from "./Deck";
 import Review from "./Review";
+import Wall from "./Wall";
 import Writing from "./Writing";
 import {
   DURATION_MS,
@@ -15,7 +16,6 @@ import {
   newRun,
   saveRun,
   saveScore,
-  topicText,
   totalOf,
   type ChallengeRun,
   type ScoreMap,
@@ -42,7 +42,10 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
   const [deck, setDeck] = useState<DeckState>("fan");
   const [busy, setBusy] = useState(false);
   const timers = useRef<number[]>([]);
+  const page = useRef<HTMLDivElement>(null);
+  const table = useRef<HTMLElement>(null);
   const list = useRef<HTMLElement>(null);
+  useReveal(page);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
 
   const show = (card: FocusChallenge) => {
@@ -72,39 +75,15 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
   };
 
   const done = Object.keys(scores).length;
-  const rows = CHALLENGES.map((c) => {
-    const Icon = iconOf(c.id);
-    const record = scores[c.id];
-    return (
-      <Fold
-        key={c.id}
-        icon={
-          <span className="ui-row-icon" aria-hidden="true">
-            <Icon size={23} />
-          </span>
-        }
-        title={c.title}
-        note={topicText(c.topic)}
-        aside={record && <span className="ui-chip">{`Cao nhất ${record.best}/10`}</span>}
-      >
-        <p className="ui-p">{c.scenario}</p>
-        <button type="button" className="ui-btn" onClick={() => start(c.id)}>
-          {record ? "Làm lại 20 phút" : "Bắt đầu 20 phút"}
-          <ArrowRight size={19} className="ui-go" aria-hidden="true" />
-        </button>
-      </Fold>
-    );
-  });
-  const half = Math.ceil(rows.length / 2);
 
   return (
-    <div className="ui-page ch" data-tone="golden" data-no-reveal="">
+    <div ref={page} className="ui-page ch" data-tone="golden" data-no-reveal="">
       <header className="ui-top">
         <h1 id="ch-title" className="ui-h1" tabIndex={-1}>
           20 phút thử thách
         </h1>
       </header>
-      <section className="ch-table" data-ground="gold" aria-labelledby="ch-draw">
+      <section ref={table} className="ch-table" data-ground="gold" aria-labelledby="ch-draw">
         <div className="ch-say" aria-live="polite" aria-busy={busy}>
           {drawn ? (
             <div key={drawn.id} className="ch-said">
@@ -162,10 +141,14 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
           </h2>
           {done > 0 && <p className="ui-chip">{`Đã làm ${done}/${CHALLENGES.length} thẻ`}</p>}
         </div>
-        <div className="ch-columns">
-          <div className="ui-folds">{rows.slice(0, half)}</div>
-          <div className="ui-folds">{rows.slice(half)}</div>
-        </div>
+        <Wall
+          scores={scores}
+          start={start}
+          draw={() => {
+            table.current?.scrollIntoView?.({ block: "center", behavior: prefersLessMotion() ? "auto" : "smooth" });
+            if (!busy) draw();
+          }}
+        />
       </section>
 
       <section className="ch-about" aria-labelledby="ch-about">
