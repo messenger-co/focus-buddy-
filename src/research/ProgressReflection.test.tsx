@@ -35,7 +35,7 @@ describe("Tiến trình", () => {
   it("tells a student who has not joined what will appear, and the one next step", () => {
     show();
     expect(screen.getByRole("heading", { level: 1, name: "Tiến trình của em" })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Mỗi phiên 20 phút sẽ thắp sáng một vòng ở đây" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Mỗi phiên 20 phút thắp sáng một chiếc đèn trên sông" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Tìm hiểu và tham gia" }).getAttribute("href")).toBe("/nghien-cuu");
     // Nothing to look back at, so the arrows stay off.
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Xem 7 ngày trước đó" }).disabled).toBe(true);

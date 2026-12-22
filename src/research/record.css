@@ -1192,49 +1192,96 @@
 }
 .app .ses-card,
 .app .ses-empty {
+  position: relative;
   display: grid;
-  gap: 28px clamp(28px, 5vw, 72px);
-  padding: clamp(26px, 4.2vw, 54px);
+  overflow: hidden;
   border-radius: 36px;
+  isolation: isolate;
 }
 .app .ses-card {
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   scroll-margin-top: 90px;
 }
 .app .ses-empty {
   justify-items: start;
+  align-content: start;
   gap: 16px;
+  min-height: 460px;
+  padding: clamp(26px, 4.2vw, 54px);
 }
-.app .ses-ring {
-  --ring-w: 7;
+/* One session on the river: its minutes in the sky, its lantern on the water. */
+.app .ses-sky {
   position: relative;
-  width: min(100%, 300px);
-  margin-inline: auto;
-}
-.app .ses-ring circle + circle {
-  animation: ring-draw 1s var(--ease) backwards;
-}
-.app .ses-ring p {
-  position: absolute;
-  inset: 0;
+  isolation: isolate;
   display: grid;
-  place-content: center;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  min-height: 400px;
+  overflow: hidden;
+}
+.app .ses-sky::after,
+.app .ses-empty::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 176px;
+  mask-image: linear-gradient(transparent, #000 40%);
+  background:
+    radial-gradient(60% 90% at 50% 0, rgb(150 178 255 / 0.3), transparent 70%),
+    linear-gradient(#27478c, #132a63 50%, #0a1738);
+}
+.app :is(.ses-sky, .ses-empty) > .nt {
+  z-index: -2;
+  --nt-land: 210px;
+  --nt-drop: -132px;
+  --nt-moon-top: 60px;
+  --nt-moon-left: 84%;
+  --nt-moon: 40px;
+}
+/* A star beside a letter would read as an accent. */
+.app .ses-sky .nt-sky {
+  mask-image: linear-gradient(90deg, #000 14%, transparent 24%, transparent 74%, #000 78%);
+}
+.app .ses-empty .nt-sky {
+  mask-image: linear-gradient(90deg, transparent 66%, #000 72%);
+}
+.app .ses-sky p {
   margin: 0;
+  padding: clamp(26px, 3.6vw, 44px) 20px 0;
   color: var(--ink-2);
   text-align: center;
+  animation: rx-in 0.45s var(--ease) backwards;
 }
-.app .ses-ring p strong {
+.app .ses-sky p strong {
+  display: block;
   color: #fff;
-  font-size: clamp(56px, 7vw, 78px);
+  font-size: clamp(64px, 7.4vw, 88px);
   font-weight: 640;
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.05em;
   font-variant-numeric: lining-nums;
 }
+.app .ses-lamp {
+  width: 176px;
+  animation: ses-float 1s var(--ease) backwards;
+}
+.app .ses-empty .ses-lamp {
+  position: absolute;
+  right: clamp(20px, 13vw, 190px);
+  bottom: 8px;
+}
+@keyframes ses-float {
+  from {
+    opacity: 0;
+    translate: -70px 6px;
+  }
+}
 .app .ses-facts {
   display: grid;
+  align-content: center;
   gap: 8px;
+  padding: clamp(26px, 4.2vw, 54px);
   animation: rx-in 0.45s var(--ease) backwards;
 }
 .app .ses-facts dl {
@@ -1243,46 +1290,55 @@
 .app .ses-facts dl > div:first-child {
   border-top: 1px solid var(--hair);
 }
-.app .ses-rings {
+/* All of them on the water, the newest first. */
+.app .ses-river {
+  padding: clamp(24px, 3.4vw, 42px) clamp(20px, 3.4vw, 42px) clamp(18px, 2.6vw, 30px);
+  border-radius: 36px;
+  background:
+    radial-gradient(70% 90% at 60% -10%, rgb(150 178 255 / 0.3), transparent 70%),
+    linear-gradient(#27478c, #132a63 40%, #0a1738);
+}
+.app .ses-lamps {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 8px;
-  margin: 18px 0 20px;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px 6px;
+  margin: 20px 0 8px;
   padding: 0;
   list-style: none;
 }
-.app .ses-rings li {
+.app .ses-lamps li {
   animation: rx-in 0.45s calc(var(--i) * 0.03s) var(--ease) backwards;
 }
-.app .ses-rings button {
+.app .ses-lamps button {
   display: grid;
-  gap: 8px;
+  justify-items: center;
+  gap: 6px;
   width: 100%;
-  padding: 12px 10px 10px;
-  border: 2px solid transparent;
-  border-radius: 20px;
+  padding: 16px 8px 12px;
+  border: 0;
+  border-radius: 24px;
   background: none;
-  color: var(--ink-2);
+  color: #c3d2fb;
   font-family: var(--f);
-  font-size: calc(14.5px * var(--fs));
+  font-size: calc(15px * var(--fs));
   font-variant-numeric: lining-nums tabular-nums;
-  text-align: center;
   cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease);
+  transition: background-color 0.25s var(--ease);
 }
-.app .ses-rings button:hover {
-  background: var(--field);
+.app .ses-lamps button > span {
+  width: min(100%, 74px);
+  transition: scale 0.45s var(--spring);
 }
-.app .ses-rings button[aria-pressed="true"] {
-  border-color: var(--gold);
-  background: var(--golden-wash);
-  color: var(--golden-text);
-  font-weight: 580;
+.app .ses-lamps button:hover {
+  background: rgb(150 178 255 / 0.13);
 }
-.app .ses-more {
-  border-block: 1px solid var(--hair);
+.app .ses-lamps button[aria-pressed="true"] {
+  background: rgb(150 178 255 / 0.3);
+  color: #fff;
+  font-weight: 600;
+}
+.app .ses-lamps button:is(:hover, [aria-pressed="true"]) > span {
+  scale: 1.12;
 }
 
 /* ---------- The student's data ---------- */
@@ -1512,8 +1568,19 @@
     max-width: 420px;
   }
 }
+@media (max-width: 899px) {
+  .app .ses-sky {
+    min-height: 350px;
+  }
+}
 @media (max-width: 599px) {
-  .app .rx :is(.rx-hero, .sv-ask, .ix-form, .jn-day, .ses-card, .ses-empty, .dv-code, .qr-stage) {
+  .app .ses-empty {
+    min-height: 520px;
+  }
+  .app .ses-empty > .nt {
+    --nt-moon-top: 236px;
+  }
+  .app .rx :is(.rx-hero, .sv-ask, .ix-form, .jn-day, .ses-card, .ses-empty, .ses-river, .dv-code, .qr-stage) {
     margin-inline: calc(var(--gut) * -1 + 8px);
     border-radius: 30px;
   }

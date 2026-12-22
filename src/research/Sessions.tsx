@@ -4,9 +4,11 @@ import { ArrowRight } from "lucide-react";
 import { decimal } from "../foundation/language";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { findTask, textOf } from "../golden/taskBank";
+import NightScene from "../ui/scene/NightScene";
 import { isFullSession } from "./analysis";
 import { COMPLETIONS, dm, dmy, weekday } from "./labels";
-import { Ring } from "./Ring";
+import Lantern from "./Lantern";
+import StepPicture from "./StepPicture";
 import type { ResearchData } from "./store";
 
 /** The task's title in the current language; ids from older task banks stay as saved. */
@@ -17,7 +19,7 @@ const taskTitle = (id: string) => {
 const minutes = (n: number) => `${decimal(n, Number.isInteger(n) ? 0 : 1)} phút`;
 const PAGE = 24;
 
-/** Every saved 20-minute session as a ring; the one that is picked tells the rest. */
+/** Every saved 20-minute session as a lantern; the one that is picked tells the rest. */
 export default function Sessions({ data }: { data: ResearchData }) {
   const list = [...data.golden].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
   const [picked, setPicked] = useState<string | null>(null);
@@ -27,12 +29,16 @@ export default function Sessions({ data }: { data: ResearchData }) {
   if (!session)
     return (
       <section className="ses-empty" data-ground="night" data-panel="">
+        <NightScene />
         <h2 className="ui-h2">Chưa có phiên nào</h2>
         <p className="ui-lead">Phiên đầu tiên chỉ cần một việc vừa sức trên giấy và 20 phút không điện thoại.</p>
         <Link className="ui-btn" data-kind="gold" data-size="lg" to="/tap-trung-vang/nhiem-vu">
           Bắt đầu 20 phút
           <ArrowRight size={20} className="ui-go" aria-hidden="true" />
         </Link>
+        <span className="ses-lamp">
+          <Lantern share={null} />
+        </span>
       </section>
     );
   const facts: [string, string][] = [
@@ -45,12 +51,15 @@ export default function Sessions({ data }: { data: ResearchData }) {
   return (
     <div className="ses">
       <article className="ses-card" data-ground="night" data-panel="" ref={card} aria-live="polite">
-        <div className="ses-ring" key={session.id}>
-          <Ring minutes={session.focusedMinutes} planned={session.plannedMinutes} />
-          <p>
+        <div className="ses-sky">
+          <NightScene />
+          <p key={session.id}>
             <strong>{decimal(session.focusedMinutes, Number.isInteger(session.focusedMinutes) ? 0 : 1)}</strong>
             phút theo đồng hồ
           </p>
+          <span className="ses-lamp" key={`l-${session.id}`}>
+            <Lantern share={session.focusedMinutes / (session.plannedMinutes || 20)} />
+          </span>
         </div>
         <div className="ses-facts" key={`f-${session.id}`}>
           <h2 className="ui-h2">{taskTitle(session.taskId)}</h2>
@@ -67,11 +76,11 @@ export default function Sessions({ data }: { data: ResearchData }) {
           </dl>
         </div>
       </article>
-      <section aria-labelledby="ss-all">
+      <section className="ses-river" data-ground="night" aria-labelledby="ss-all">
         <h2 id="ss-all" className="ui-h3">
           {list.length} phiên đã lưu
         </h2>
-        <ul className="ses-rings">
+        <ul className="ses-lamps">
           {list.slice(0, shown).map((g, i) => (
             <li key={g.id} style={{ "--i": Math.min(i, 24) } as CSSProperties}>
               <button
@@ -83,7 +92,9 @@ export default function Sessions({ data }: { data: ResearchData }) {
                   card.current?.scrollIntoView?.({ behavior: prefersLessMotion() ? "auto" : "smooth", block: "nearest" });
                 }}
               >
-                <Ring minutes={g.focusedMinutes} planned={g.plannedMinutes} />
+                <span style={{ "--n": i } as CSSProperties}>
+                  <Lantern share={g.focusedMinutes / (g.plannedMinutes || 20)} />
+                </span>
                 {dm(g.date)}
               </button>
             </li>
@@ -95,13 +106,19 @@ export default function Sessions({ data }: { data: ResearchData }) {
           </button>
         )}
       </section>
-      <Link className="ui-row ses-more" to="/hanh-trinh">
-        <span className="ui-row-text">
-          <strong>Em có tập trung tốt hơn không?</strong>
-          <small>Trang Tiến trình so các phiên này theo từng tuần.</small>
-        </span>
-        <ArrowRight size={20} className="ui-go" aria-hidden="true" />
-      </Link>
+      <section className="rx-next" aria-labelledby="ses-more">
+        <StepPicture id="index-again" />
+        <div>
+          <h2 id="ses-more" className="ui-h3">
+            Em có tập trung tốt hơn không?
+          </h2>
+          <p className="ui-p">Trang Tiến trình so các phiên này theo từng tuần.</p>
+        </div>
+        <Link className="ui-btn" to="/hanh-trinh">
+          Xem Tiến trình
+          <ArrowRight size={19} className="ui-go" aria-hidden="true" />
+        </Link>
+      </section>
     </div>
   );
 }

@@ -58,7 +58,7 @@ const VIEWS: Record<string, View> = {
   "cac-phien": {
     title: "Các phiên 20 phút",
     picture: "golden",
-    lead: "Mỗi vòng là một phiên em đã làm. Vòng kín là đủ 20 phút.",
+    lead: "Mỗi chiếc đèn là một phiên em đã làm. Đèn sáng hết cỡ là đủ 20 phút.",
     needs: "các phiên",
     body: (data) => <Sessions data={data} />,
   },

@@ -12,14 +12,15 @@ import {
   Star,
   type LucideIcon,
 } from "lucide-react";
+import NightScene from "../ui/scene/NightScene";
 import { indexOf, type ResearchData } from "./store";
 import { num, two } from "./answers";
 import { dm, ROUNDS, spellMinutes, weekday, weekdayShort } from "./labels";
 import { dayInVietnam, daysBetween, type NextStep } from "./nextStep";
-import { Ring } from "./Ring";
+import Lantern from "./Lantern";
 
 const DAY = 86_400_000;
-/** Rings drawn for one day; the rest are counted. */
+/** Lanterns drawn for one day; the rest are counted. */
 const MOST = 3;
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -54,9 +55,11 @@ function firstDay(data: ResearchData) {
     .reduce((a, b) => (a < b ? a : b), "9999");
 }
 
-/** Seven days at a time: a golden ring for every session, and what the picked day holds. */
+/** Seven days at a time: a lantern on the river for every session, and what the picked day holds. */
 export default function Week({ data, now, step }: { data: ResearchData; now: number; step: NextStep }) {
   const [back, setBack] = useState(0);
+  /** Which way the river ran last: 1 to older days, -1 to newer ones. */
+  const [way, setWay] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const today = dayInVietnam(now);
   const days = Array.from({ length: 7 }, (_, i) => dayInVietnam(now - (back * 7 + 6 - i) * DAY));
@@ -70,9 +73,9 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
       : ([...days].reverse().find((d) => did(data, d).length) ?? days[6]);
   const lines = did(data, day);
   const when = back ? `Từ ${dm(days[0])} đến ${dm(days[6])}` : "7 ngày qua";
-  const rows = Math.min(MOST, Math.max(1, ...days.map((d) => sessions.filter((g) => g.date === d).length)));
   const turn = (by: number) => {
     setBack((n) => n + by);
+    setWay(by);
     setPicked(null);
   };
   return (
@@ -83,14 +86,14 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
             ? `${when}, em đã ngồi ${sessions.length} phiên`
             : data.golden.length
               ? `${when}, em chưa có phiên nào`
-              : "Mỗi phiên 20 phút sẽ thắp sáng một vòng ở đây"}
+              : "Mỗi phiên 20 phút thắp sáng một chiếc đèn trên sông"}
         </h2>
         <p className="ui-lead">
           {sessions.length
             ? `Tổng ${num(minutes)} phút, ${lost ? `${lost} lần xao nhãng` : "không xao nhãng lần nào"}.`
             : back
-              ? "Tuần đó các vòng để trống."
-              : step.why}
+              ? "Tuần đó chưa có chiếc đèn nào được thắp."
+              : "Chiếc viền vàng là của hôm nay, đang chờ em thắp."}
         </p>
         <div className="wk-next">
           <p>
@@ -99,6 +102,7 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
             ) : (
               <>
                 Việc tiếp theo: <strong>{step.title.charAt(0).toLowerCase() + step.title.slice(1)}</strong>
+                {!data.golden.length && <span>{step.why}</span>}
               </>
             )}
           </p>
@@ -108,19 +112,22 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
           </Link>
         </div>
       </div>
-      <div className="wk-days">
-        <div className="wk-turn">
-          <button type="button" aria-label="Xem 7 ngày trước đó" disabled={back >= furthest} onClick={() => turn(1)}>
-            <ChevronLeft size={22} aria-hidden="true" />
-          </button>
-          <p>
-            {dm(days[0])} đến {dm(days[6])}
-          </p>
-          <button type="button" aria-label="Xem 7 ngày sau đó" disabled={!back} onClick={() => turn(-1)}>
-            <ChevronRight size={22} aria-hidden="true" />
-          </button>
-        </div>
-        <ol key={back} style={{ "--rows": rows } as CSSProperties}>
+      <div className="wk-turn">
+        <button type="button" aria-label="Xem 7 ngày trước đó" disabled={back >= furthest} onClick={() => turn(1)}>
+          <ChevronLeft size={22} aria-hidden="true" />
+        </button>
+        <p>
+          {dm(days[0])} đến {dm(days[6])}
+          <small>Đèn sáng hết cỡ là đủ 20 phút</small>
+        </p>
+        <button type="button" aria-label="Xem 7 ngày sau đó" disabled={!back} onClick={() => turn(-1)}>
+          <ChevronRight size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="wk-river">
+        <NightScene />
+        <span className="wk-water" aria-hidden="true" />
+        <ol key={back} data-way={way || undefined}>
           {days.map((d, i) => {
             const own = sessions.filter((g) => g.date === d);
             return (
@@ -132,13 +139,19 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
                   data-today={d === today || undefined}
                   onClick={() => setPicked(d)}
                 >
-                  <span className="wk-rings">
-                    {own.length > MOST && <small>+{own.length - MOST}</small>}
+                  <span className="wk-lamps" data-many={own.length > 1 || undefined}>
                     {own.length ? (
-                      own.slice(0, MOST).map((g) => <Ring key={g.id} minutes={g.focusedMinutes} planned={g.plannedMinutes} />)
+                      own.slice(0, MOST).map((g, n) => (
+                        <span key={g.id} style={{ "--n": i + n * 2 } as CSSProperties}>
+                          <Lantern share={g.focusedMinutes / (g.plannedMinutes || 20)} />
+                        </span>
+                      ))
                     ) : (
-                      <i aria-hidden="true" />
+                      <span style={{ "--n": i } as CSSProperties}>
+                        <Lantern share={null} />
+                      </span>
                     )}
+                    {own.length > MOST && <small>+{own.length - MOST}</small>}
                   </span>
                   <span className="wk-name">{weekdayShort(d)}</span>
                   <span className="wk-date">{Number(d.slice(8, 10))}</span>
@@ -147,21 +160,21 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
             );
           })}
         </ol>
-        <div className="wk-day" key={day}>
-          <h3>{dayName(day, today)}</h3>
-          {lines.length ? (
-            <ul>
-              {lines.map(([Icon, text], i) => (
-                <li key={text} style={{ "--i": i } as CSSProperties}>
-                  <Icon size={18} aria-hidden="true" />
-                  {cap(text)}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>{day === today ? "Hôm nay em chưa ghi gì." : "Hôm đó em không ghi gì."}</p>
-          )}
-        </div>
+      </div>
+      <div className="wk-day" key={day}>
+        <h3>{dayName(day, today)}</h3>
+        {lines.length ? (
+          <ul>
+            {lines.map(([Icon, text], i) => (
+              <li key={text} style={{ "--i": i } as CSSProperties}>
+                <Icon size={18} aria-hidden="true" />
+                {cap(text)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{day === today ? "Hôm nay em chưa ghi gì." : "Hôm đó em không ghi gì."}</p>
+        )}
       </div>
     </section>
   );

@@ -1,0 +1,65 @@
+/* The lantern of one 20-minute session (lan), on the water at night. */
+.app .lan {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.app .lan :is(.lan-halo, .lan-lit) {
+  opacity: calc(0.34 + 0.66 * var(--share));
+}
+.app .lan-water path {
+  fill: none;
+  stroke: #6f8fe0;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+.app .lan[data-lit] .lan-water path {
+  stroke: #ffc566;
+  opacity: calc(0.3 + 0.55 * var(--share));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .lan-float {
+      animation: lan-bob 5.2s calc(var(--n, 0) * -0.9s) ease-in-out infinite alternate;
+    }
+    .lan-fire {
+      animation: lan-fire 2.3s calc(var(--n, 0) * -0.7s) ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: 50% 70%;
+    }
+    .lan-water path {
+      animation: lan-water 3.4s calc(var(--n, 0) * -0.6s) ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .lan-water path:nth-child(2) {
+      animation-delay: calc(var(--n, 0) * -0.6s - 1.5s);
+    }
+  }
+}
+@keyframes lan-bob {
+  from {
+    transform: translateY(-1.5px) rotate(-1.8deg);
+  }
+  to {
+    transform: translateY(2px) rotate(1.8deg);
+  }
+}
+@keyframes lan-fire {
+  from {
+    transform: scale(0.88);
+    opacity: 0.82;
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@keyframes lan-water {
+  from {
+    transform: scaleX(0.72);
+  }
+  to {
+    transform: scaleX(1.12);
+  }
+}

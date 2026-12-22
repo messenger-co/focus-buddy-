@@ -22,6 +22,7 @@ import { countedWeeks, measuredDays, num, questions, two, type QuestionId } from
 import { Curve, MeasuredRows, PurposeDays, PurposeShare, SessionColumns, StarRows } from "./charts";
 import { dm, dmy, PURPOSES, spellMinutes } from "./labels";
 import { URGE_CURVE_ID } from "./paths";
+import StepPicture, { type StepPictureId } from "./StepPicture";
 import { CRITERIA, type ResearchData } from "./store";
 
 const signed = (n: number, show = num) => (n > 0 ? "+" : n < 0 ? "−" : "") + show(Math.abs(n));
@@ -352,6 +353,14 @@ const ANSWERS: Record<QuestionId, (props: { data: ResearchData }) => ReactNode> 
   "dung-may": DeviceTime,
   "khop-may": Measured,
 };
+/** What each question is about, as a picture. */
+const PICTURES: Record<QuestionId, StepPictureId> = {
+  "xao-nhang": "golden",
+  [URGE_CURVE_ID]: "tally",
+  "tu-cham": "index",
+  "dung-may": "journal",
+  "khop-may": "screen",
+};
 /** Questions about the 20 minutes sit on the night desk, the rest on the colour of the record. */
 const GROUND: Partial<Record<QuestionId, "night">> = { "xao-nhang": "night", [URGE_CURVE_ID]: "night" };
 
@@ -384,19 +393,22 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
   }
 
   const rest = (
-    <div className="pg-rest">
+    <div className="pg-rest" data-first={!open || undefined}>
       {waiting.length > 0 && (
         <div className="pg-waiting">
           <h3 className="ui-h4">{open ? "Chưa trả lời được" : "Em sẽ trả lời được những câu này"}</h3>
-          <ul className="ui-rows">
+          <ul>
             {waiting.map((q) => (
               <li key={q.id} id={q.id}>
-                <Link className="ui-row" to={data.consent.granted ? q.to : "/nghien-cuu#tham-gia"}>
-                  <span className="ui-row-text">
+                <Link className="pg-card" to={data.consent.granted ? q.to : "/nghien-cuu#tham-gia"}>
+                  <StepPicture id={PICTURES[q.id]} />
+                  <span>
                     <strong>{q.ask}</strong>
-                    <small>{q.missing}</small>
+                    <small>
+                      {q.missing}
+                      <ArrowRight size={17} className="ui-go" aria-hidden="true" />
+                    </small>
                   </span>
-                  <ArrowRight size={20} className="ui-go" aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -430,6 +442,7 @@ export default function ResearchProgress({ data }: { data: ResearchData }) {
                 onClick={(event) => !on && pick(q.id, event.currentTarget)}
               >
                 {on && <motion.span className="pg-lit" layoutId="pg-lit" transition={SPRING_LAYOUT} aria-hidden="true" />}
+                <StepPicture id={PICTURES[q.id]} />
                 <span className="pg-ask">{q.ask}</span>
                 <span className="pg-said">{q.said}</span>
                 <ChevronRight size={20} aria-hidden="true" />

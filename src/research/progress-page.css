@@ -1,5 +1,5 @@
 /*
- * "Tiến trình": seven days of rings (wk), the five questions (pg) and the
+ * "Tiến trình": seven days of lanterns (wk), the five questions (pg) and the
  * pictures behind their answers: sessions (sc), curves (cv), stars (sco),
  * purposes (ps, pm) and what the phone measured (mr).
  */
@@ -19,26 +19,36 @@
   }
 }
 
-/* ---------- Seven days of rings ---------- */
+/* ---------- Seven days on the river: a lantern for every session ---------- */
 .app .wk {
-  --ring: 54px;
+  --pad: clamp(26px, 4.2vw, 54px);
+  --lan: clamp(74px, 7.4vw, 104px);
+  --water: calc(var(--lan) * 0.9 + 146px);
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(28px, 4.8vw, 68px);
-  padding: clamp(26px, 4.2vw, 54px);
+  grid-template:
+    "copy turn" auto
+    "copy day" 1fr
+    "river river" auto / minmax(0, 1fr) minmax(300px, 0.72fr);
+  gap: 16px clamp(28px, 6vw, 92px);
+  padding: var(--pad) var(--pad) 0;
+  overflow: hidden;
   border-radius: 36px;
+  isolation: isolate;
   animation: pg-in 0.55s var(--ease) backwards;
 }
 .app .wk-copy {
+  grid-area: copy;
   display: grid;
+  align-content: start;
   gap: 14px;
+  min-height: 250px;
 }
 .app .wk-next {
   display: grid;
   justify-items: start;
   gap: 14px;
-  margin-top: clamp(10px, 1.6vw, 22px);
+  margin-top: clamp(8px, 1.2vw, 16px);
 }
 .app .wk-next p {
   margin: 0;
@@ -50,27 +60,42 @@
   color: var(--ink);
   font-weight: 600;
 }
+.app .wk-next p span {
+  display: block;
+  max-width: 44ch;
+}
 .app .wk-turn {
+  grid-area: turn;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  gap: 12px;
 }
 .app .wk-turn p {
   margin: 0;
-  color: var(--ink-2);
-  font-size: calc(16px * var(--fs));
+  color: var(--ink);
+  font-size: calc(17px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+  text-align: center;
   font-variant-numeric: lining-nums tabular-nums;
+}
+.app .wk-turn small {
+  display: block;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 400;
 }
 .app .wk-turn button {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  flex: none;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--field);
+  background: rgb(150 178 255 / 0.2);
   color: var(--ink);
   cursor: pointer;
   transition:
@@ -78,7 +103,7 @@
     scale 0.2s var(--ease);
 }
 .app .wk-turn button:hover:not(:disabled) {
-  background: var(--field-2);
+  background: rgb(150 178 255 / 0.34);
 }
 .app .wk-turn button:active:not(:disabled) {
   scale: 0.94;
@@ -87,81 +112,189 @@
   opacity: 0.34;
   cursor: default;
 }
-.app .wk-days ol {
+
+/* The night lies behind the whole panel; its water begins where the lanterns float. */
+.app .wk-river {
+  grid-area: river;
+  position: relative;
+  z-index: -1;
+  height: var(--water);
+  margin: clamp(24px, 3vw, 40px) calc(var(--pad) * -1) 0;
+  padding-inline: calc(var(--pad) - 14px);
+}
+.app .wk-river .nt {
+  inset: -720px 0 0;
+  --nt-land: 230px;
+  --nt-drop: calc(var(--water) * -1 + 12px);
+  --nt-moon-top: calc(100% - var(--water) - 268px);
+  --nt-moon-left: 56%;
+  --nt-moon: 42px;
+}
+/* Stars only in the free stretch of sky: a dot beside a word would read as an accent. */
+.app .wk-river .nt-sky {
+  top: 200px;
+  mask-image: linear-gradient(90deg, transparent 46%, #000 50%, #000 60%, transparent 63%);
+}
+.app .wk-water {
+  position: absolute;
+  inset: -26px 0 0;
+  mask-image: linear-gradient(transparent 6px, #000 70px);
+  background:
+    radial-gradient(60% 90% at 56% 0, rgb(150 178 255 / 0.28), transparent 70%),
+    linear-gradient(#27478c, #132a63 34%, #0a1738);
+}
+.app .wk-river ol {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.app .wk-days li {
-  animation: pg-in 0.45s calc(var(--i) * 0.05s) var(--ease) backwards;
+.app .wk-river li {
+  animation: wk-lamp 0.8s calc(0.15s + var(--i) * 0.08s) var(--ease) backwards;
 }
-.app .wk-days li button {
+.app .wk-river ol[data-way] li {
+  --from: 90px;
+  animation: wk-float 0.75s calc(var(--i) * 0.03s) var(--ease) backwards;
+}
+.app .wk-river ol[data-way="1"] li {
+  --from: -90px;
+}
+@keyframes wk-lamp {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+@keyframes wk-float {
+  from {
+    opacity: 0;
+    translate: var(--from);
+  }
+}
+.app .wk-river li button {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-rows: 1fr auto auto;
   justify-items: center;
   width: 100%;
   height: 100%;
-  padding: 10px 3px 12px;
+  padding: 0 0 22px;
   border: 0;
-  border-radius: 20px;
   background: none;
-  color: var(--ink-2);
+  color: #c3d2fb;
   font-family: var(--f);
   cursor: pointer;
-  transition: background-color 0.2s var(--ease);
 }
-.app .wk-days li button:hover {
-  background: var(--field);
+/* The picked day: moonlight falls on its stretch of water. */
+.app .wk-river li button::before {
+  content: "";
+  position: absolute;
+  inset: 0 4px 8px;
+  z-index: -1;
+  border-radius: 26px;
+  background: linear-gradient(transparent, rgb(150 178 255 / 0.24) 40%, rgb(150 178 255 / 0.3));
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
 }
-.app .wk-days li button[aria-pressed="true"] {
-  background: var(--field-2);
-  color: var(--ink);
+.app .wk-river li button:hover::before {
+  opacity: 0.5;
 }
-.app .wk-rings {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  width: min(100%, var(--ring));
-  min-height: calc(var(--rows) * (var(--ring) + 6px) - 6px);
-  margin-bottom: 12px;
+.app .wk-river li button[aria-pressed="true"]::before {
+  opacity: 1;
 }
-.app .wk-rings .s-ring circle + circle {
-  animation: ring-draw 0.9s calc(0.2s + var(--i) * 0.08s) var(--ease) backwards;
+.app .wk-river li button:focus-visible {
+  outline: none;
 }
-.app .wk-rings > i {
-  width: 100%;
-  aspect-ratio: 1;
-  border: 2px dashed var(--field-2);
-  border-radius: 50%;
+.app .wk-river li button:focus-visible::before {
+  opacity: 1;
+  box-shadow: 0 0 0 3px #fff;
 }
-.app .wk-days li button:is([aria-pressed="true"], [data-today]) .wk-rings > i {
-  border-color: color-mix(in srgb, var(--ink-3) 70%, transparent);
+/* Each place on the water is a little further out or nearer. */
+.app .wk-lamps {
+  position: relative;
+  align-self: end;
+  display: block;
+  width: min(100%, var(--lan));
+  aspect-ratio: 120 / 112;
+  margin-bottom: 8px;
+  translate: 0 calc(var(--off, 0) * 1px);
+  transition: scale 0.45s var(--spring);
 }
-.app .wk-rings small {
-  color: var(--ink);
+.app .wk-river li:nth-child(2n) {
+  --off: -20;
+}
+.app .wk-river li:nth-child(3n) {
+  --off: -9;
+}
+.app .wk-river li:nth-child(5) {
+  --off: -26;
+}
+.app .wk-river li button:is(:hover, [aria-pressed="true"]) .wk-lamps {
+  scale: 1.09;
+}
+.app .wk-lamps > span {
+  position: absolute;
+  inset: 0;
+}
+.app .wk-lamps[data-many] > span:nth-child(1) {
+  z-index: 2;
+  translate: -14% 6%;
+}
+.app .wk-lamps > span:nth-child(2) {
+  z-index: 1;
+  translate: 32% -28%;
+  scale: 0.78;
+}
+.app .wk-lamps > span:nth-child(3) {
+  translate: -34% -44%;
+  scale: 0.64;
+}
+.app .wk-lamps > small {
+  position: absolute;
+  z-index: 3;
+  right: -14px;
+  bottom: 14px;
+  min-width: 30px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink-fixed);
   font-size: calc(14px * var(--fs));
-  font-weight: 580;
+  font-weight: 640;
+  line-height: 1.4;
 }
 .app .wk-name {
-  font-size: calc(14px * var(--fs));
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.3;
 }
 .app .wk-date {
-  color: var(--ink);
-  font-size: calc(17px * var(--fs));
+  color: #fff;
+  font-size: calc(18px * var(--fs));
   font-weight: 620;
+  line-height: 1.3;
   font-variant-numeric: lining-nums tabular-nums;
 }
+.app .wk-river button[data-today] .wk-date {
+  color: var(--gold);
+}
+/* Today's lantern waits with a golden edge until it is lit. */
+.app .wk-river button[data-today] .lan:not([data-lit]) .lan-float g {
+  stroke: #ffd27a;
+  stroke-width: 1.4;
+  stroke-opacity: 0.95;
+}
 .app .wk-day {
-  min-height: 104px;
-  margin-top: 12px;
-  padding: 18px 22px;
-  border-radius: 20px;
-  background: var(--field);
+  grid-area: day;
+  align-self: start;
+  min-height: 116px;
+  padding: 18px 22px 20px;
+  border-radius: 22px;
+  background: rgb(6 16 52 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(150 178 255 / 0.16);
 }
 .app .wk-day h3 {
   margin: 0;
@@ -207,6 +340,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
   grid-template-rows: repeat(5, auto) 1fr;
+  gap: 10px 20px;
   overflow-anchor: none;
 }
 .app .pg-questions[data-lit="night"] {
@@ -224,32 +358,29 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 16px;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 2px 18px;
   width: 100%;
-  min-height: 92px;
-  padding: 18px 24px 18px 22px;
+  height: 100%;
+  min-height: 98px;
+  padding: 9px 20px 9px 9px;
   border: 0;
-  background: none;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
   color: var(--ink);
   font-family: var(--f);
   text-align: left;
   cursor: pointer;
-  transition: color 0.25s var(--ease);
+  transition:
+    color 0.25s var(--ease),
+    translate 0.45s var(--spring);
 }
-.app .pg-question h3 button::before {
-  content: "";
-  position: absolute;
-  inset: 0 22px auto;
-  height: 1px;
-  background: var(--hair);
-  transition: opacity 0.25s var(--ease);
-}
-.app .pg-question:first-child h3 button::before,
-.app .pg-question:has([aria-expanded="true"]) h3 button::before,
-.app .pg-question:has([aria-expanded="true"]) + .pg-question h3 button::before {
-  opacity: 0;
+.app .pg-question h3 .cc {
+  grid-area: 1 / 1 / 3;
+  align-self: stretch;
+  border-radius: 17px;
 }
 .app .pg-ask {
   font-size: calc(17.5px * var(--fs));
@@ -258,7 +389,8 @@
   letter-spacing: -0.012em;
 }
 .app .pg-said {
-  grid-column: 1;
+  grid-area: 2 / 2;
+  align-self: start;
   color: var(--ink-2);
   font-size: calc(15.5px * var(--fs));
   font-weight: 400;
@@ -266,14 +398,20 @@
   transition: color 0.25s var(--ease);
 }
 .app .pg-question h3 button > svg {
-  grid-area: 1 / 2 / span 2;
+  grid-area: 1 / 3 / 3;
+  align-self: center;
   color: var(--ink-3);
   transition:
     translate 0.25s var(--ease),
-    opacity 0.25s var(--ease);
+    color 0.25s var(--ease);
 }
-.app .pg-question h3 button:hover > svg {
-  translate: 4px 0;
+@media (hover: hover) {
+  .app .pg-question h3 button[aria-expanded="false"]:hover {
+    translate: 0 -3px;
+  }
+  .app .pg-question h3 button:hover > svg {
+    translate: 4px 0;
+  }
 }
 .app .pg-question h3 button[aria-expanded="true"] {
   --ring: var(--gold);
@@ -284,43 +422,21 @@
   color: #dfe7ff;
 }
 .app .pg-question h3 button[aria-expanded="true"] > svg {
-  opacity: 0;
+  color: var(--gold);
 }
+/* The light on the open question slides from card to card. */
 .app .pg-lit {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 24px 0 0 24px;
+  border-radius: 24px;
   background: var(--lit);
-}
-/* The two inner corners where the lit question runs into its picture. */
-.app .pg-lit::before,
-.app .pg-lit::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  width: 24px;
-  height: 24px;
-}
-.app .pg-lit::before {
-  bottom: 100%;
-  background: radial-gradient(circle at 0 0, transparent 23.5px, var(--lit) 24px);
-}
-.app .pg-lit::after {
-  top: 100%;
-  background: radial-gradient(circle at 0 100%, transparent 23.5px, var(--lit) 24px);
-}
-.app .pg-question:first-child .pg-lit::before {
-  display: none;
 }
 .app .pg-picture {
   grid-area: 1 / 2 / -1;
   min-width: 0;
   padding: clamp(26px, 3.6vw, 46px);
   border-radius: 32px;
-}
-.app .pg-question:first-child .pg-picture {
-  border-top-left-radius: 0;
 }
 .app .pg-picture > div {
   display: grid;
@@ -368,11 +484,85 @@
 }
 .app .pg-questions .pg-rest {
   grid-area: 6 / 1;
-  padding: 26px 40px 4px 22px;
+  padding-top: 18px;
 }
 .app .pg-waiting {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+}
+.app .pg-waiting ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* What cannot be answered yet: the same card, waiting for its first record. */
+.app .pg-card {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  min-height: 92px;
+  padding: 8px 18px 8px 8px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  color: var(--ink);
+  text-decoration: none;
+  transition: translate 0.5s var(--spring);
+}
+.app .pg-card .cc {
+  align-self: stretch;
+  border-radius: 17px;
+}
+.app .pg-card > span:last-child {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+}
+.app .pg-card strong {
+  font-size: calc(17px * var(--fs));
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.app .pg-card small {
+  color: var(--tone-text);
+  font-size: calc(15px * var(--fs));
+  font-weight: 540;
+  line-height: 1.4;
+}
+.app .pg-card svg.ui-go {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: -3px;
+}
+@media (hover: hover) {
+  .app .pg-card:hover {
+    translate: 0 -4px;
+  }
+}
+/* On a first visit all five stand side by side, each with a large picture. */
+@media (min-width: 900px) {
+  .app .pg-rest[data-first] .pg-waiting ul {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+  }
+  .app .pg-rest[data-first] .pg-card {
+    grid-template: 148px 1fr / minmax(0, 1fr);
+    align-items: start;
+    gap: 0;
+    padding: 8px;
+  }
+  .app .pg-rest[data-first] .pg-card > span:last-child {
+    height: 100%;
+    grid-template-rows: 1fr auto;
+    gap: 12px;
+    padding: 16px 12px 12px;
+  }
 }
 .app .pg-caveat {
   max-width: 74ch;
@@ -860,8 +1050,29 @@
 
 /* ---------- Narrow screens: the picture opens under its question ---------- */
 @media (max-width: 899px) {
+  /* The river runs between the words and the picked day; its far bank is the foot of the panel. */
   .app .wk {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: "copy" auto "turn" auto "river" auto "day" auto / minmax(0, 1fr);
+    padding-bottom: var(--pad);
+  }
+  .app .wk-copy {
+    min-height: 0;
+  }
+  .app .wk-turn {
+    margin-top: 10px;
+  }
+  .app .wk-river {
+    margin-top: 76px;
+  }
+  .app .wk-river .nt {
+    --nt-land: 150px;
+    --nt-drop: calc(var(--water) * -1 + 8px);
+  }
+  .app .wk-river .nt > :not(.nt-land) {
+    display: none;
+  }
+  .app .wk-water {
+    background: linear-gradient(#27478c, #132a63 40%, transparent);
   }
   .app .pg-questions {
     grid-template-columns: minmax(0, 1fr);
@@ -869,56 +1080,49 @@
     margin-inline: calc(var(--gut) * -1 + 8px);
   }
   .app .pg-question {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
   .app .pg-question h3 {
     scroll-margin-top: 76px;
   }
-  .app .pg-question h3 button {
-    min-height: 84px;
-    padding: 16px calc(var(--gut) - 8px);
-  }
-  .app .pg-question h3 button::before {
-    inset-inline: calc(var(--gut) - 8px);
-  }
   .app .pg-question h3 button > svg {
     rotate: 90deg;
   }
-  .app .pg-question h3 button:hover > svg {
-    translate: 0 3px;
+  .app .pg-question h3 button[aria-expanded="true"] > svg {
+    rotate: -90deg;
   }
-  .app .pg-question h3 button[aria-expanded="true"] {
-    padding-top: 22px;
-  }
-  .app .pg-lit {
-    border-radius: 30px 30px 0 0;
-  }
-  .app .pg-lit::before,
-  .app .pg-lit::after {
-    display: none;
-  }
-  .app .pg-picture,
-  .app .pg-question:first-child .pg-picture {
-    margin-bottom: 8px;
-    padding: 8px calc(var(--gut) - 8px) 20px;
-    border-radius: 0 0 30px 30px;
-  }
-  .app .pg-questions .pg-rest {
-    padding: 26px calc(var(--gut) - 8px) 0;
+  .app .pg-picture {
+    grid-area: auto;
+    padding: 24px calc(var(--gut) - 6px);
+    border-radius: 28px;
   }
 }
 @media (max-width: 640px) {
   .app .wk {
-    --ring: 34px;
+    --pad: 20px;
+    --lan: 44px;
+    --water: 176px;
     margin-inline: calc(var(--gut) * -1 + 8px);
-    padding: 26px calc(var(--gut) - 8px + 4px) 20px;
+    padding-top: 26px;
     border-radius: 30px;
   }
-  .app .wk-days {
-    margin-inline: -6px;
+  .app .wk-river {
+    padding-inline: 8px;
   }
-  .app .wk-days ol {
-    gap: 2px;
+  .app .wk-river li button {
+    padding-bottom: 14px;
+  }
+  .app .wk-river li button::before {
+    inset-inline: 1px;
+    border-radius: 18px;
+  }
+  .app .wk-lamps > small {
+    right: -9px;
+    bottom: -3px;
+    min-width: 0;
+    padding: 1px 5px;
   }
   .app .wk-next .ui-btn {
     width: 100%;
