@@ -31,11 +31,15 @@ export type Letter = {
   openedAt: string | null;
 };
 
-export const LETTER_PROMPTS: readonly string[] = [
-  "Sau 7 tuần, em mong điều gì sẽ khác?",
-  "Lúc này em hay mở ứng dụng nào nhất, và vì sao?",
-  "Khi đọc lại thư này, em muốn nhắc mình điều gì?",
+/** Ways to begin, in the student's own voice: each puts its opening words on the paper. */
+export const LETTER_STARTS: readonly string[] = [
+  "Sau 7 tuần, mình mong",
+  "Dạo này mình hay mở",
+  "Khi đọc lại thư này, mình hãy nhớ",
 ];
+/** The letter so far with one more beginning on it, ready to be written on. */
+export const beginWith = (text: string, start: string) =>
+  (text.trim() ? `${text.trimEnd()}\n\n${start} ` : `${start} `).slice(0, LETTER_MAX_CHARS);
 
 const DAY_MS = 86_400_000;
 export const addDays = (day: string, by: number) =>

@@ -135,54 +135,88 @@ describe("90 seconds with an urge", () => {
 });
 
 describe("letter to the student's own self", () => {
-  it("seals the letter out of sight, opens it on request and sets the figures side by side", () => {
+  const show = () =>
     render(
       <MemoryRouter>
         <LetterPage />
       </MemoryRouter>,
     );
-    const seal = screen.getByRole("button", { name: "Niêm phong thư" });
-    expect(seal).toHaveProperty("disabled", true);
-    fireEvent.click(screen.getByRole("button", { name: "Sau 7 tuần, em mong điều gì sẽ khác?" }));
-    const field = screen.getByLabelText("Thư của em") as HTMLTextAreaElement;
-    expect(field.value).toBe("Sau 7 tuần, em mong điều gì sẽ khác? ");
-    fireEvent.change(field, { target: { value: field.value + "Em mong đọc hết một cuốn sách." } });
-    fireEvent.click(seal);
+  const field = () => screen.getByRole("textbox", { name: "Gửi mình của 7 tuần sau," }) as HTMLTextAreaElement;
+  const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
-    expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBeTruthy();
-    expect(screen.queryByText(/Em mong đọc hết một cuốn sách/)).toBeNull();
-    expect(screen.getByText(/còn 49 ngày/)).toBeTruthy();
-    expect(
-      screen.getByText("Đã qua 0 trên 49 ngày. Từ hôm viết thư, em chưa làm phiên 20 phút tập trung vàng nào."),
-    ).toBeTruthy();
+  it("seals the letter out of sight, opens it on request and sets the figures side by side", () => {
+    show();
+    // An empty sheet is not sealed: the student is asked for a few lines.
+    press("Niêm phong thư");
+    expect(screen.getByRole("alert").textContent).toBe("Em viết vài dòng trước nhé.");
+    expect(document.activeElement).toBe(field());
+
+    press("Sau 7 tuần, mình mong…");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(field().value).toBe("Sau 7 tuần, mình mong ");
+    expect(screen.queryByRole("button", { name: "Sau 7 tuần, mình mong…" })).toBeNull();
+    press("Dạo này mình hay mở…");
+    expect(field().value).toBe("Sau 7 tuần, mình mong\n\nDạo này mình hay mở ");
+    fireEvent.change(field(), { target: { value: "Mình mong đọc hết một cuốn sách." } });
+    press("Niêm phong thư");
+
+    expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBe(document.activeElement);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    // The words slide into the envelope: for the eye only, never for a screen reader.
+    expect(screen.getByText(/Mình mong đọc hết một cuốn sách/).closest("[aria-hidden]")).toBeTruthy();
+    expect(document.querySelector(".lt-count")!.textContent).toMatch(/^Còn 49 ngày Mở vào /);
+    expect(screen.getByText("Đã qua 0 trên 49 ngày.")).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: "Chặng đường đến ngày mở thư" }).getAttribute("aria-valuenow")).toBe("0");
     expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Mở sớm" }));
-    fireEvent.click(screen.getByRole("button", { name: "Mở bây giờ" }));
-    expect(screen.getByText(/Em mong đọc hết một cuốn sách/)).toBeTruthy();
-    expect(screen.getByRole("table", { name: "Số liệu trong hồ sơ của em trên máy này" })).toBeTruthy();
+    const envelope = screen.getByRole("button", { name: "Lật phong thư" });
+    fireEvent.click(envelope);
+    expect(envelope.getAttribute("aria-pressed")).toBe("true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Viết thư mới cho 7 tuần tới" }));
-    expect(screen.getByLabelText("Thư của em")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Đọc lại thư vừa mở" }));
-    expect(screen.getByText(/Em mong đọc hết một cuốn sách/)).toBeTruthy();
+    press("Mở sớm");
+    press("Mở bây giờ");
+    expect(screen.getByText(/Mình mong đọc hết một cuốn sách/).closest("[aria-hidden]")).toBeNull();
+    expect(screen.getByRole("table", { name: "Khi viết thư và hôm nay" })).toBeTruthy();
+
+    press("Viết thư mới cho 7 tuần tới");
+    expect(field().value).toBe("");
+    press("Đọc lại thư vừa mở");
+    expect(screen.getByText(/Mình mong đọc hết một cuốn sách/)).toBeTruthy();
+  });
+
+  it("does not show a sealed letter after a reload, and opens it when the 49 days are over", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+    const first = show();
+    fireEvent.change(field(), { target: { value: "Thư hẹn ngày" } });
+    press("Niêm phong thư");
+    first.unmount();
+
+    const second = show();
+    expect(screen.queryByText(/Thư hẹn ngày/)).toBeNull();
+    second.unmount();
+
+    vi.setSystemTime(NOW + 49 * 86_400_000);
+    show();
+    expect(screen.getByRole("heading", { name: "Đã đến ngày mở thư" })).toBeTruthy();
+    expect(
+      screen.getByText("Đã qua 49 trên 49 ngày. Từ hôm viết thư, em chưa làm phiên 20 phút tập trung vàng nào."),
+    ).toBeTruthy();
+    press("Mở phong thư");
+    expect(screen.getByText("Thư hẹn ngày")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)[0].openedAt).toBe(new Date(NOW + 49 * 86_400_000).toISOString());
   });
 
   it("can drop a sealed letter after asking", () => {
-    render(
-      <MemoryRouter>
-        <LetterPage />
-      </MemoryRouter>,
-    );
-    fireEvent.change(screen.getByLabelText("Thư của em"), { target: { value: "Thư thử" } });
-    fireEvent.click(screen.getByRole("button", { name: "Niêm phong thư" }));
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ thư này" }));
-    fireEvent.click(screen.getByRole("button", { name: "Giữ thư" }));
+    show();
+    fireEvent.change(field(), { target: { value: "Thư thử" } });
+    press("Niêm phong thư");
+    press("Bỏ thư này");
+    press("Giữ thư");
     expect(screen.getByRole("heading", { name: "Thư đã niêm phong" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ thư này" }));
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ thư" }));
-    expect(screen.getByLabelText("Thư của em")).toBeTruthy();
+    press("Bỏ thư này");
+    press("Bỏ thư");
+    expect(field()).toBeTruthy();
     expect(JSON.parse(localStorage.getItem(LETTER_KEY)!)).toEqual([]);
   });
 });

@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { locale } from "../foundation/language";
+import { Plus } from "lucide-react";
+import { Fold } from "../ui/Fold";
+import Popcorn from "../ui/Popcorn";
+import { prefersLessMotion } from "../foundation/useHashTarget";
+import { dm, dmy, weekday } from "../research/labels";
 import { useResearch } from "../research/useResearch";
+import { OpenEnvelope, SealedEnvelope } from "./Envelope";
 import { vnDay } from "./feed";
 import {
   addDays,
+  beginWith,
   daysBetween,
   LETTER_DAYS,
   LETTER_MAX_CHARS,
-  LETTER_PROMPTS,
+  LETTER_STARTS,
   letterSnapshot,
   openLetter,
   readLetters,
@@ -21,92 +27,94 @@ import {
 } from "./letter";
 import "./letter.css";
 
-const longDay = (day: string) =>
-  new Date(day + "T12:00:00+07:00").toLocaleDateString(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
+/** "thứ Ba, 09/02/2027", for the middle of a sentence; the weekday stays on one line. */
+const longDay = (day: string) => `${weekday(day).replace(/^Thứ/, "thứ").replace(" ", "\u00a0")}, ${dmy(day)}`;
 const index = (n: number | null) =>
   n === null ? "chưa có" : n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
 
-function Envelope({ sealing }: { sealing: boolean }) {
-  return (
-    <div className={`lt-envelope${sealing ? " is-sealing" : ""}`} aria-hidden="true">
-      <span className="lt-paper" />
-      <span className="lt-front" />
-      <span className="lt-flap" />
-      <span className="lt-seal" />
-    </div>
-  );
-}
-
-/** How far the student is through the 49 days: one bar from the day of writing to the day of opening. */
-function DaysProgress({ from, today, sessionDays }: { from: string; today: string; sessionDays: ReadonlySet<string> }) {
+/** The 49 days as one thread, with the student on it. */
+function Way({ from, to, today, sessionDays }: { from: string; to: string; today: string; sessionDays: ReadonlySet<string> }) {
   const days = Array.from({ length: LETTER_DAYS }, (_, i) => addDays(from, i));
   const passed = days.filter((d) => d < today).length;
   const withSession = days.filter((d) => sessionDays.has(d)).length;
   return (
-    <div className="lt-weeks">
+    <div className="lt-way">
       <div
-        className="lt-track"
+        className="lt-thread"
         role="progressbar"
         aria-label="Chặng đường đến ngày mở thư"
         aria-valuemin={0}
         aria-valuemax={LETTER_DAYS}
         aria-valuenow={passed}
         aria-valuetext={`Đã qua ${passed} trên ${LETTER_DAYS} ngày`}
+        style={{ "--p": passed / LETTER_DAYS } as React.CSSProperties}
       >
-        <span style={{ width: `${(passed / LETTER_DAYS) * 100}%` }} />
+        <i />
+        <span>
+          <Popcorn />
+        </span>
       </div>
-      <p className="lt-track-ends" aria-hidden="true">
-        <span>Ngày viết thư</span>
-        <span>Ngày mở thư</span>
+      <p className="lt-ends" aria-hidden="true">
+        <span>
+          <strong>{dm(from)}</strong> viết thư
+        </span>
+        <span>
+          <strong>{dm(to)}</strong> mở thư
+        </span>
       </p>
-      <p className="lt-weeks-sum">
+      <p className="lt-sum">
         Đã qua {passed} trên {LETTER_DAYS} ngày.{" "}
         {withSession
-          ? `Từ hôm viết thư, em đã làm phiên 20 phút tập trung vàng vào ${withSession} ngày.`
-          : "Từ hôm viết thư, em chưa làm phiên 20 phút tập trung vàng nào."}
+          ? `Từ hôm viết thư, em đã làm 20 phút tập trung vàng vào ${withSession} ngày.`
+          : passed > 0 && "Từ hôm viết thư, em chưa làm phiên 20 phút tập trung vàng nào."}
       </p>
     </div>
   );
 }
 
+/** The student's own figures on both days, side by side. */
 function Compare({ then, now }: { then: LetterSnapshot; now: LetterSnapshot }) {
+  const rows: [string, string, string][] = [
+    ["Phiên 20 phút đã lưu", String(then.sessions), String(now.sessions)],
+    ["Phút tập trung trong các phiên", String(then.minutes), String(now.minutes)],
+    ["Chỉ số Popcorn Brain em tự đánh giá, từ 1 đến 5", index(then.index), index(now.index)],
+  ];
   return (
-    <table className="lt-compare">
-      <caption>Số liệu trong hồ sơ của em trên máy này</caption>
-      <thead>
-        <tr>
-          <th scope="col">
-            <span className="lt-sr">Mục</span>
-          </th>
-          <th scope="col">Khi viết thư</th>
-          <th scope="col">Hôm nay</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">Chỉ số Popcorn Brain em tự đánh giá (thang 1 đến 5)</th>
-          <td>{index(then.index)}</td>
-          <td>{index(now.index)}</td>
-        </tr>
-        <tr>
-          <th scope="row">Phiên 20 phút tập trung vàng đã lưu</th>
-          <td>{then.sessions}</td>
-          <td>{now.sessions}</td>
-        </tr>
-        <tr>
-          <th scope="row">Phút tập trung trong các phiên</th>
-          <td>{then.minutes}</td>
-          <td>{now.minutes}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div className="ui-table-wrap">
+      <table className="ui-table lt-compare">
+        <caption>Khi viết thư và hôm nay</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="ui-sr">Mục</span>
+            </th>
+            <th scope="col">Khi ấy</th>
+            <th scope="col">Hôm nay</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, before, today]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{before}</td>
+              <td>{today}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
+}
+
+/** What goes into the envelope with the words, so that the two days can be compared later. */
+function enclosed(snap: LetterSnapshot) {
+  const parts = [
+    snap.sessions > 0 && `${snap.sessions} phiên 20 phút`,
+    snap.index !== null && `chỉ số ${index(snap.index)} em tự đánh giá`,
+  ].filter(Boolean);
+  return parts.length
+    ? `Kẹp theo thư: ${parts.join(" và ")}, để 7 tuần sau em so lại.`
+    : "Kẹp theo thư: hôm nay em chưa có phiên 20 phút nào. 7 tuần sau em so lại nhé.";
 }
 
 /** A letter to the student's own self, sealed for the 7 weeks of the intervention. */
@@ -114,12 +122,16 @@ export default function LetterPage() {
   const [data] = useResearch();
   const [list, setList] = useState<Letter[]>(readLetters);
   const [text, setText] = useState("");
+  const [begun, setBegun] = useState(0);
   const [composing, setComposing] = useState(false);
   const [confirm, setConfirm] = useState<null | "early" | "drop">(null);
-  const [justSealed, setJustSealed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fresh, setFresh] = useState<{ height: number; text: string } | null>(null);
+  const [broken, setBroken] = useState(false);
+  const [problem, setProblem] = useState("");
   // After the student seals, opens or drops a letter, focus follows to the new step's heading.
-  const stageHeading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const acted = useRef(false);
 
   const today = vnDay(Date.now());
@@ -127,201 +139,270 @@ export default function LetterPage() {
   const opened = list.filter((l) => l.openedAt !== null);
   const reading = !sealed && !composing ? (opened[opened.length - 1] ?? null) : null;
   const earlier = opened.filter((l) => l !== reading).reverse();
-  const nowSnap = letterSnapshot(data);
+  const snap = letterSnapshot(data);
   const sessionDays = new Set(data.golden.map((g) => g.date));
   const view = sealed ? `sealed-${sealed.id}` : reading ? `open-${reading.id}` : "write";
 
   useEffect(() => {
-    if (acted.current) stageHeading.current?.focus();
+    if (!acted.current) return;
+    heading.current?.focus({ preventScroll: true });
+    // The whole scene plays from the top of the desk.
+    stage.current?.scrollIntoView?.({ block: "start", behavior: prefersLessMotion() ? "auto" : "smooth" });
   }, [view]);
+
+  // A beginning was put on the paper: write on from its last word.
+  useEffect(() => {
+    const node = field.current;
+    if (!begun || !node) return;
+    node.focus();
+    node.setSelectionRange(node.value.length, node.value.length);
+  }, [begun]);
 
   const commit = (next: Letter[]) => {
     if (!saveLetters(next)) {
-      setError("Trình duyệt không cho lưu thư. Hãy kiểm tra bộ nhớ hoặc tắt chế độ riêng tư rồi thử lại.");
+      setProblem("Trình duyệt không cho lưu thư. Hãy kiểm tra bộ nhớ hoặc tắt chế độ riêng tư rồi thử lại.");
       return false;
     }
-    setError(null);
+    setProblem("");
     acted.current = true;
+    setConfirm(null);
     setList(next);
     return true;
   };
-
   const seal = () => {
+    if (!text.trim()) {
+      setProblem("Em viết vài dòng trước nhé.");
+      field.current?.focus();
+      return;
+    }
+    const height = field.current?.closest<HTMLElement>(".lt-paper")?.offsetHeight ?? 0;
     if (!commit(sealLetter(list, text, Date.now(), data))) return;
+    setFresh({ height, text });
     setText("");
     setComposing(false);
-    setJustSealed(true);
   };
   const open = () => {
-    if (!sealed) return;
-    if (commit(openLetter(list, sealed.id, Date.now()))) {
-      setConfirm(null);
-      setJustSealed(false);
-    }
+    if (!sealed || !commit(openLetter(list, sealed.id, Date.now()))) return;
+    setFresh(null);
+    setBroken(true);
   };
   const drop = () => {
-    if (!sealed) return;
-    if (commit(removeLetter(list, sealed.id))) {
-      setConfirm(null);
-      setJustSealed(false);
-    }
+    if (!sealed || !commit(removeLetter(list, sealed.id))) return;
+    setFresh(null);
+    setBroken(false);
   };
-  const addPrompt = (prompt: string) =>
-    setText((old) => (old.trim() ? `${old.replace(/\s+$/, "")}\n\n${prompt} ` : `${prompt} `).slice(0, LETTER_MAX_CHARS));
 
   const left = sealed ? daysBetween(today, sealed.openOn) : 0;
   const due = sealed !== null && left <= 0;
+  const openOn = addDays(today, LETTER_DAYS);
+  const starts = LETTER_STARTS.filter((s) => !text.includes(s));
 
   return (
-    <div className="research-page lt-page">
-      <header className="lt-head">
-        <h1>Thư gửi em của 7 tuần sau</h1>
-        <p>
-          Đề tài tác động trong 7 tuần. Hãy viết vài dòng cho chính em của ngày cuối: em mong điều gì sẽ khác, em đang hay mở ứng dụng nào, em muốn nhắc mình điều gì. Thư được niêm phong và mở sau {LETTER_DAYS} ngày.
-        </p>
-        <p className="lt-privacy">
-          Thư chỉ lưu trong trình duyệt trên máy này, không nằm trong hồ sơ nghiên cứu, tệp xuất hay mã QR. Người dùng chung máy vẫn có thể mở được, nên đừng viết điều quá riêng tư.
-        </p>
+    <div className="ui-page lt" data-no-reveal="">
+      <header className="ui-top">
+        <h1 className="ui-h1">Thư gửi em của 7 tuần sau</h1>
       </header>
 
-      {error && (
-        <p className="inline-notice error" role="alert">
-          {error}
-        </p>
-      )}
-
-      {sealed ? (
-        <section className="lt-stage lt-sealed" aria-labelledby="lt-sealed-title">
-          <Envelope sealing={justSealed} />
-          <div className="lt-sealed-copy">
-            <h2 id="lt-sealed-title" ref={stageHeading} tabIndex={-1}>{due ? "Đã đến ngày mở thư" : "Thư đã niêm phong"}</h2>
-            <p>
-              Em viết thư vào {longDay(sealed.writtenOn)}. Thư mở vào {longDay(sealed.openOn)}
-              {due ? "." : `, còn ${left} ngày.`}
-            </p>
-            {confirm === "early" ? (
-              <div className="lt-confirm" role="group" aria-label="Xác nhận mở sớm">
-                <p>Mở thư trước ngày hẹn? Sau khi mở, thư không niêm phong lại được.</p>
-                <button type="button" className="button primary" onClick={open}>
-                  Mở bây giờ
-                </button>
-                <button type="button" className="text-link" onClick={() => setConfirm(null)}>
-                  Đợi đến ngày hẹn
-                </button>
-              </div>
-            ) : confirm === "drop" ? (
-              <div className="lt-confirm" role="group" aria-label="Xác nhận bỏ thư">
-                <p>Bỏ thư này? Thư bị xoá khỏi máy và không khôi phục được.</p>
-                <button type="button" className="button secondary" onClick={drop}>
-                  Bỏ thư
-                </button>
-                <button type="button" className="text-link" onClick={() => setConfirm(null)}>
-                  Giữ thư
-                </button>
-              </div>
-            ) : (
-              <div className="lt-actions">
-                {due ? (
-                  <button type="button" className="button primary" onClick={open}>
-                    Mở thư
+      <section
+        key={view}
+        ref={stage}
+        className="lt-stage"
+        data-ground="night"
+        data-panel=""
+        data-view={sealed ? "sealed" : reading ? "read" : "write"}
+        data-fresh={(sealed && fresh) || (reading && broken) ? "" : undefined}
+        aria-labelledby="lt-title"
+      >
+        {sealed ? (
+          <>
+            <div className="lt-words">
+              <h2 id="lt-title" ref={heading} tabIndex={-1} className="ui-h2">
+                {due ? "Đã đến ngày mở thư" : "Thư đã niêm phong"}
+              </h2>
+              {due ? (
+                <p>Em viết thư này vào {longDay(sealed.writtenOn)}.</p>
+              ) : (
+                <p className="lt-count">
+                  <span>
+                    Còn <strong>{left}</strong> ngày
+                  </span>{" "}
+                  Mở vào {longDay(sealed.openOn)}.
+                </p>
+              )}
+              <Way from={sealed.writtenOn} to={sealed.openOn} today={today} sessionDays={sessionDays} />
+            </div>
+            <SealedEnvelope writtenOn={sealed.writtenOn} openOn={sealed.openOn} due={due} fresh={fresh} onOpen={open} />
+            <div className="lt-do">
+              {confirm === "early" ? (
+                <div className="lt-sure" role="group" aria-label="Xác nhận mở sớm">
+                  <p>Mở thư trước ngày hẹn? Mở rồi thì không niêm phong lại được.</p>
+                  <button type="button" className="ui-btn" data-kind="gold" onClick={open}>
+                    Mở bây giờ
                   </button>
-                ) : (
-                  <button type="button" className="button secondary" onClick={() => setConfirm("early")}>
-                    Mở sớm
+                  <button type="button" className="ui-btn" data-kind="line" onClick={() => setConfirm(null)}>
+                    Đợi đến ngày hẹn
                   </button>
-                )}
-                <button type="button" className="text-link" onClick={() => setConfirm("drop")}>
-                  Bỏ thư này
+                </div>
+              ) : confirm === "drop" ? (
+                <div className="lt-sure" role="group" aria-label="Xác nhận bỏ thư">
+                  <p>Bỏ thư này? Thư bị xoá khỏi máy và không lấy lại được.</p>
+                  <button type="button" className="ui-btn ui-erase" onClick={drop}>
+                    Bỏ thư
+                  </button>
+                  <button type="button" className="ui-btn" data-kind="line" onClick={() => setConfirm(null)}>
+                    Giữ thư
+                  </button>
+                </div>
+              ) : (
+                <div className="ui-actions">
+                  {due ? (
+                    <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={open}>
+                      Mở thư
+                    </button>
+                  ) : (
+                    <button type="button" className="ui-btn" data-kind="line" onClick={() => setConfirm("early")}>
+                      Mở sớm
+                    </button>
+                  )}
+                  <button type="button" className="ui-link" onClick={() => setConfirm("drop")}>
+                    Bỏ thư này
+                  </button>
+                </div>
+              )}
+              {problem && (
+                <p className="lt-problem" role="alert">
+                  {problem}
+                </p>
+              )}
+            </div>
+          </>
+        ) : reading ? (
+          <>
+            <div className="lt-words">
+              <h2 id="lt-title" ref={heading} tabIndex={-1} className="ui-h2">
+                Thư em viết {longDay(reading.writtenOn)}
+              </h2>
+            </div>
+            <OpenEnvelope broken={broken}>
+              <p className="lt-date">{dmy(reading.writtenOn)}</p>
+              <div className="lt-text">{reading.text}</div>
+            </OpenEnvelope>
+            <div className="lt-do">
+              <Compare then={reading.then} now={snap} />
+              <p className="lt-aside">Hai cột đặt cạnh nhau để em tự nhìn lại, không phải điểm số hay chẩn đoán.</p>
+              <div className="ui-actions">
+                <button
+                  type="button"
+                  className="ui-btn"
+                  data-kind="gold"
+                  onClick={() => {
+                    acted.current = true;
+                    setComposing(true);
+                  }}
+                >
+                  Viết thư mới cho 7 tuần tới
                 </button>
+                <Link className="ui-link" to="/hanh-trinh">
+                  Xem tiến trình của em
+                </Link>
               </div>
-            )}
-          </div>
-          <DaysProgress from={sealed.writtenOn} today={today} sessionDays={sessionDays} />
-        </section>
-      ) : reading ? (
-        <section className="lt-stage" aria-labelledby="lt-open-title">
-          <h2 id="lt-open-title" ref={stageHeading} tabIndex={-1}>Thư em viết ngày {longDay(reading.writtenOn)}</h2>
-          <div className="lt-letter">{reading.text}</div>
-          <Compare then={reading.then} now={nowSnap} />
-          <p className="lt-note">Chỉ số do em tự đánh giá. Hai cột chỉ đặt cạnh nhau để em tự nhìn lại, không phải điểm số hay chẩn đoán.</p>
-          <div className="lt-actions">
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => {
-                acted.current = true;
-                setComposing(true);
-              }}
-            >
-              Viết thư mới cho 7 tuần tới
-            </button>
-            <Link className="text-link" to="/hanh-trinh">
-              Xem tiến trình của em
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <section className="lt-stage" aria-labelledby="lt-write-title">
-          <h2 id="lt-write-title" ref={stageHeading} tabIndex={-1}>Viết thư</h2>
-          <div className="lt-prompts" role="group" aria-label="Câu gợi ý">
-            {LETTER_PROMPTS.map((prompt) => (
-              <button key={prompt} type="button" onClick={() => addPrompt(prompt)}>
-                {prompt}
-              </button>
-            ))}
-          </div>
-          <label className="lt-label" htmlFor="lt-text">
-            Thư của em
-          </label>
-          <textarea
-            id="lt-text"
-            className="lt-text"
-            value={text}
-            maxLength={LETTER_MAX_CHARS}
-            rows={9}
-            onChange={(event) => setText(event.target.value)}
-            aria-describedby="lt-count lt-attach"
-          />
-          <p id="lt-count" className="lt-count">
-            {text.length}/{LETTER_MAX_CHARS} ký tự
-          </p>
-          <p id="lt-attach" className="lt-attach">
-            {nowSnap.index === null && nowSnap.sessions === 0
-              ? "Kèm theo thư: hồ sơ của em chưa có số liệu. Khi mở thư, em sẽ thấy số liệu của ngày đó."
-              : `Kèm theo thư: chỉ số Popcorn Brain lần gần nhất (${index(nowSnap.index)}) và ${nowSnap.sessions} phiên 20 phút đã lưu, để so với ngày mở thư.`}
-          </p>
-          <p className="lt-attach">Thư sẽ mở vào {longDay(addDays(today, LETTER_DAYS))}.</p>
-          <div className="lt-actions">
-            <button type="button" className="button primary" onClick={seal} disabled={!text.trim()}>
-              Niêm phong thư
-            </button>
-            {composing && opened.length > 0 && (
-              <button
-                type="button"
-                className="text-link"
-                onClick={() => {
-                  acted.current = true;
-                  setComposing(false);
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="lt-words">
+              <h2 id="lt-title" ref={heading} tabIndex={-1} className="ui-h2">
+                Viết vài dòng cho chính mình
+              </h2>
+              <p>
+                Thư nằm yên trong phong bì {LETTER_DAYS} ngày. Em mở lại vào {longDay(openOn)}.
+              </p>
+            </div>
+            <OpenEnvelope>
+              <p className="lt-date">{dmy(today)}</p>
+              <label className="lt-dear" htmlFor="lt-text">
+                Gửi mình của 7 tuần sau,
+              </label>
+              <textarea
+                ref={field}
+                id="lt-text"
+                className="ui-lines lt-lines"
+                value={text}
+                maxLength={LETTER_MAX_CHARS}
+                rows={3}
+                placeholder="Viết ở đây…"
+                onChange={(event) => {
+                  setText(event.target.value);
+                  setProblem("");
                 }}
-              >
-                Đọc lại thư vừa mở
+              />
+              {text.length > LETTER_MAX_CHARS - 200 && (
+                <p className="lt-room">Còn viết được {LETTER_MAX_CHARS - text.length} ký tự.</p>
+              )}
+              {starts.length > 0 && (
+                <div className="lt-starts" role="group" aria-labelledby="lt-starts">
+                  <p id="lt-starts">{text.trim() ? "Viết thêm nhé, chạm một dòng:" : "Chưa biết viết gì? Chạm một dòng:"}</p>
+                  {starts.map((start) => (
+                    <button
+                      key={start}
+                      type="button"
+                      onClick={() => {
+                        setText((old) => beginWith(old, start));
+                        setBegun((n) => n + 1);
+                        setProblem("");
+                      }}
+                    >
+                      <Plus size={17} aria-hidden="true" />
+                      {start}…
+                    </button>
+                  ))}
+                </div>
+              )}
+            </OpenEnvelope>
+            <div className="lt-do">
+              <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={seal}>
+                Niêm phong thư
               </button>
-            )}
-          </div>
-        </section>
-      )}
+              {problem && (
+                <p className="lt-problem" role="alert">
+                  {problem}
+                </p>
+              )}
+              <p className="lt-aside">{enclosed(snap)}</p>
+              <p className="lt-aside">
+                Thư chỉ nằm trên máy này. Ai dùng chung máy cũng mở được, nên đừng viết điều quá riêng tư.
+              </p>
+              {composing && opened.length > 0 && (
+                <button
+                  type="button"
+                  className="ui-link"
+                  onClick={() => {
+                    acted.current = true;
+                    setBroken(false);
+                    setComposing(false);
+                  }}
+                >
+                  Đọc lại thư vừa mở
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </section>
 
-      {earlier.length > 0 && (
-        <section className="lt-archive" aria-labelledby="lt-archive-title">
-          <h2 id="lt-archive-title">Thư đã mở trước đây</h2>
-          {earlier.map((l) => (
-            <details key={l.id}>
-              <summary>Thư viết ngày {longDay(l.writtenOn)}</summary>
-              <div className="lt-letter">{l.text}</div>
-            </details>
-          ))}
-        </section>
-      )}
+      <div className="ui-folds">
+        {earlier.map((l) => (
+          <Fold key={l.id} title={`Thư viết ${longDay(l.writtenOn)}`} note="Đã mở trước đây">
+            <div className="lt-text lt-old">{l.text}</div>
+          </Fold>
+        ))}
+        <Fold title="Thư được giữ ở đâu?">
+          <p className="ui-p">
+            Trong trình duyệt trên máy này. Thư không nằm trong hồ sơ nghiên cứu, tệp xuất hay mã QR, và không gửi cho ai.
+          </p>
+          <p className="ui-p">Xoá dữ liệu trình duyệt thì thư cũng mất.</p>
+        </Fold>
+      </div>
     </div>
   );
 }

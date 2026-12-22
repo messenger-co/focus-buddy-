@@ -43,6 +43,9 @@ takeFirstVisit();
 const landing = landingHash(window.location.hash, true);
 if (landing) window.history.replaceState(null, "", landing);
 
+// Pages load in parts, so a restored scroll position can land on the footer: a reload starts at the top.
+history.scrollRestoration = "manual";
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <HashRouter>
