@@ -1,0 +1,93 @@
+/* The three steps of the teacher's page and the tray of sheets (sca). */
+.app .sca-cone {
+  opacity: 0.42;
+}
+.app .sca-tray {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .sca-up {
+      animation: sca-up 7s var(--ease-in-out) infinite;
+      transform-origin: 100px 160px;
+    }
+    .sca-cone {
+      animation: sca-cone 3.5s ease-in-out infinite alternate;
+    }
+    .sca-mark {
+      animation: sca-mark 3.5s var(--ease-in-out) infinite alternate;
+      transform-origin: 64px 90px;
+    }
+    .sca-words {
+      stroke-dasharray: 1;
+      animation: sca-words 7s var(--ease-in-out) infinite;
+    }
+    .sca-bits rect {
+      animation: sca-bits 7s var(--ease-in-out) infinite backwards;
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+    }
+    .sca-drop {
+      animation: sca-drop 0.8s 0.5s var(--ease) backwards;
+    }
+  }
+}
+@keyframes sca-up {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(2.5deg);
+  }
+}
+@keyframes sca-cone {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes sca-mark {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(0.94);
+  }
+}
+@keyframes sca-words {
+  0%,
+  26% {
+    stroke-dashoffset: 1;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sca-bits {
+  0% {
+    opacity: 0;
+    transform: translate(-16px, -10px) scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: none;
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translate(58px, 6px) scale(0.3);
+  }
+}
+@keyframes sca-drop {
+  from {
+    opacity: 0;
+    transform: translate(36px, -70px) rotate(12deg);
+  }
+}

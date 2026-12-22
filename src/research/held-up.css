@@ -1,0 +1,109 @@
+/* The phone held up in class (hup), in the frame of the teacher's page. One loop: up, read, ticked, away. */
+.app .hup {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.app .hup :is(g, path, circle) {
+  transform-box: view-box;
+}
+/* The camera is set on the phone: the room behind it is out of focus. */
+.app .hup-far {
+  filter: blur(2.6px);
+}
+.app .hup-hand {
+  filter: drop-shadow(-12px 16px 14px rgb(40 18 2 / 0.42));
+}
+.app .hup-tick {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .hup-hand {
+      animation: hup-hold 7s var(--ease-in-out) infinite;
+      transform-origin: 230px 330px;
+    }
+    .hup-far {
+      animation: hup-far 14s ease-in-out infinite alternate;
+      transform-origin: 50% 50%;
+    }
+    .hup-code {
+      animation: hup-code 7s linear infinite;
+    }
+    .hup-tick {
+      animation: hup-tick 7s var(--ease) infinite;
+      transform-origin: 160px 137px;
+    }
+  }
+}
+@keyframes hup-hold {
+  0% {
+    opacity: 0;
+    transform: translate(46px, 190px) rotate(16deg);
+  }
+  4% {
+    opacity: 1;
+  }
+  15% {
+    transform: translate(0, -4px) rotate(-1deg);
+  }
+  40% {
+    transform: translate(-1.5px, 1px) rotate(0.6deg);
+  }
+  66% {
+    transform: translate(1px, -2px) rotate(-0.4deg);
+  }
+  90% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  99%,
+  100% {
+    opacity: 0;
+    transform: translate(46px, 190px) rotate(16deg);
+  }
+}
+/* A hand never holds the camera quite still either. */
+@keyframes hup-far {
+  from {
+    transform: scale(1.03) translate(-3px, 1px);
+  }
+  to {
+    transform: scale(1.03) translate(3px, -1px);
+  }
+}
+@keyframes hup-code {
+  0%,
+  52% {
+    opacity: 1;
+  }
+  55%,
+  88% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes hup-tick {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  57% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  61%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}

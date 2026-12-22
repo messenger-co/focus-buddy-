@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Camera, CameraOff, ImageUp } from "lucide-react";
 import { DoneMark } from "../ui/DoneMark";
+import HeldUp from "./HeldUp";
 import { decodeImageFile, scanVideo } from "./qrScan";
 
 type CameraState = "off" | "starting" | "on" | "denied" | "missing" | "error";
@@ -13,55 +14,6 @@ const CAMERA_NOTE: Record<CameraState, string> = {
   missing: "Không mở được camera trên máy này. Hãy chụp hoặc chọn ảnh mã QR.",
   error: "Camera không phản hồi. Hãy thử lại, hoặc chọn ảnh mã QR.",
 };
-
-// The three corner marks every QR code has, plus a few loose dots: enough to say "QR code".
-const FINDERS = [
-  [0, 0],
-  [50, 0],
-  [0, 50],
-];
-const DOTS = [
-  [32, 2],
-  [40, 10],
-  [32, 18],
-  [2, 32],
-  [14, 36],
-  [28, 30],
-  [38, 34],
-  [50, 32],
-  [62, 36],
-  [30, 44],
-  [44, 46],
-  [56, 48],
-  [66, 54],
-  [32, 58],
-  [42, 64],
-  [54, 62],
-  [64, 66],
-];
-
-/** While the camera is off: a phone held up to the frame, and the frame reading its code. */
-function HeldUp() {
-  return (
-    <svg className="cs-held" viewBox="0 0 220 220" aria-hidden="true">
-      <g className="cs-held-phone">
-        <rect className="cs-held-body" x="52" y="26" width="116" height="210" rx="20" />
-        <rect className="cs-held-screen" x="60" y="40" width="100" height="196" rx="10" />
-        <g transform="translate(75 78)">
-          {FINDERS.map(([x, y]) => (
-            <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-              <rect className="cs-held-ring" x="2" y="2" width="16" height="16" rx="3" />
-              <rect x="7" y="7" width="6" height="6" rx="1" />
-            </g>
-          ))}
-          {DOTS.map(([x, y]) => (
-            <rect key={`${x}-${y}`} x={x} y={y} width="6" height="6" rx="1" />
-          ))}
-        </g>
-      </g>
-    </svg>
-  );
-}
 
 /** Camera scanning with a photo fallback; each code read is passed to onText. */
 export default function QrScanner({

@@ -59,7 +59,7 @@ describe("student's QR hand-in", () => {
     expect(screen.getByText(/Đã làm 1 phiên 20 phút tập trung/)).toBeTruthy();
     expect(screen.getByText("Mã này chứa gì?")).toBeTruthy();
     expect(screen.getByText(/1 phiên, 0 phiên trọn vẹn, 1 phiên tự báo hoàn thành/)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Gộp mã QR của lớp" }).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
+    expect(screen.getByRole("link", { name: "Nhận kết quả của lớp" }).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
     // Two tasks of the end of the study are still open, so it says so before the code.
     expect(screen.getByRole("link", { name: "Khảo sát lần 2" }).getAttribute("href")).toBe("/nghien-cuu#khao-sat");
   });

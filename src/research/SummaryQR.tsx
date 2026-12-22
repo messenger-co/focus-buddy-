@@ -151,7 +151,7 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
         </Fold>
       </div>
       <p className="ui-small">
-        Thầy cô đang giữ máy này? Mở trang <Link to={CLASS_SCAN_PATH}>Gộp mã QR của lớp</Link> trên máy của thầy cô.
+        Thầy cô đang giữ máy này? Mở trang <Link to={CLASS_SCAN_PATH}>Nhận kết quả của lớp</Link> trên máy của thầy cô.
       </p>
     </>
   );

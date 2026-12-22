@@ -21,6 +21,7 @@ import {
 import { dm, spellMinutes } from "./labels";
 import { dayInVietnam } from "./nextStep";
 import { SUMMARY_QR_ID } from "./paths";
+import { PaperTray, ScanStep } from "./ScanArt";
 import { SURVEY_ANSWERS, SURVEY_ITEMS } from "./store";
 import { ResultSheet } from "./SummaryQR";
 import "./record.css";
@@ -135,7 +136,7 @@ export default function ClassScanPage() {
   return (
     <div className="ui-page cs" data-tone="trace" data-no-reveal="">
       <header className="ui-head cs-head">
-        <h1 className="ui-h1">Gộp mã QR của lớp</h1>
+        <h1 className="ui-h1">Nhận kết quả của lớp</h1>
         <p className="ui-lead">
           Dành cho thầy cô. Quét mã trên máy của từng em, trang này viết kết quả thành lời và cộng vào số liệu cả lớp.
         </p>
@@ -153,14 +154,17 @@ export default function ClassScanPage() {
               <h2 className="ui-h2">Ba bước cho mỗi em</h2>
               <ol className="cs-steps">
                 <li>
+                  <ScanStep step={1} />
                   <span>
                     Em mở <Link to={`/nghien-cuu#${SUMMARY_QR_ID}`}>Nộp cho thầy cô</Link> trên máy của em để hiện mã QR.
                   </span>
                 </li>
                 <li>
+                  <ScanStep step={2} />
                   <span>Thầy cô bật camera ở đây, hoặc quét bằng camera điện thoại hay Zalo.</span>
                 </li>
                 <li>
+                  <ScanStep step={3} />
                   <span>Kết quả của em hiện ra bằng lời và được cộng vào lớp.</span>
                 </li>
               </ol>
@@ -171,13 +175,19 @@ export default function ClassScanPage() {
       </section>
 
       {list.length === 0 ? (
-        <p className="ui-lead cs-none">Chưa quét em nào. Số liệu của lớp hiện ở đây sau mã đầu tiên.</p>
+        <div className="cs-none">
+          <PaperTray count={0} />
+          <p className="ui-lead">Chưa quét em nào. Số liệu của lớp hiện ở đây sau mã đầu tiên.</p>
+        </div>
       ) : (
         <>
           <section className="cs-class" aria-labelledby="cs-class">
-            <h2 id="cs-class" className="ui-h2">
-              Lớp đã có {list.length} em
-            </h2>
+            <div className="cs-top">
+              <PaperTray count={list.length} fresh={read} />
+              <h2 id="cs-class" className="ui-h2">
+                Lớp đã có {list.length} em
+              </h2>
+            </div>
             <ClassWords totals={totals} />
             {totals.versions.length > 1 && (
               <p className="ui-note">

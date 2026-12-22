@@ -35,7 +35,7 @@
   border-radius: 24px;
   background: var(--field);
 }
-.app .cs-view > :is(video, .cs-held) {
+.app .cs-view > :is(video, svg) {
   grid-area: 1 / 1;
   width: 100%;
   height: 100%;
@@ -55,65 +55,33 @@
     linear-gradient(#000 0 0) 0 100% / 60px 60px no-repeat,
     linear-gradient(#000 0 0) 100% 100% / 60px 60px no-repeat;
 }
-.app .cs-held-phone {
-  animation: cs-held 6s var(--ease) infinite;
-}
-.app .cs-held rect {
-  fill: var(--ink-fixed);
-}
-.app .cs-held .cs-held-screen {
-  fill: #fff;
-}
-.app .cs-held .cs-held-body {
-  fill: #050d2b;
-}
-.app .cs-held .cs-held-ring {
-  fill: none;
-  stroke: var(--ink-fixed);
-  stroke-width: 4;
-}
-@keyframes cs-held {
-  0% {
-    opacity: 0;
-    translate: 0 70px;
-    rotate: 5deg;
-  }
-  16%,
-  88% {
-    opacity: 1;
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 40px;
-  }
-}
+/* While nothing has been read, the frame reads the picture; with the camera on, it waits for a code. */
 .app .cs-beam {
   position: absolute;
   inset: 0 0 auto;
   height: 34%;
-  border-bottom: 3px solid var(--gold);
-  background: linear-gradient(transparent, color-mix(in srgb, var(--gold) 26%, transparent));
-  animation: cs-beam 6s var(--ease-in-out) infinite;
+  border-bottom: 3px solid #ffd36b;
+  background: linear-gradient(transparent, rgb(255 199 74 / 0.42));
+  box-shadow: 0 0 22px 2px rgb(255 199 74 / 0.55);
+  animation: cs-beam 7s var(--ease-in-out) infinite;
 }
 .app .cs-frame[data-live] .cs-beam {
   animation: cs-live 2.4s var(--ease-in-out) infinite alternate;
 }
 @keyframes cs-beam {
   0%,
-  22% {
+  16% {
     opacity: 0;
     translate: 0 -100%;
   }
-  30% {
+  21% {
     opacity: 1;
   }
-  70% {
+  48% {
     opacity: 1;
     translate: 0 194%;
   }
-  76%,
+  52%,
   100% {
     opacity: 0;
     translate: 0 194%;
@@ -125,6 +93,23 @@
   }
   to {
     translate: 0 194%;
+  }
+}
+/* The corners close on a code once it has been read. */
+.app .cs-frame:not([data-live])::after {
+  animation: cs-close 7s var(--ease) infinite;
+}
+@keyframes cs-close {
+  0%,
+  51% {
+    scale: 1;
+  }
+  55% {
+    scale: 0.95;
+  }
+  62%,
+  100% {
+    scale: 1;
   }
 }
 .app .cs-hit {
@@ -184,24 +169,36 @@
   counter-reset: step;
 }
 .app .cs-steps li {
+  position: relative;
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-columns: clamp(96px, 10.4vw, 128px) minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   color: var(--ink-2);
   font-size: calc(17px * var(--fs));
   line-height: 1.5;
   counter-increment: step;
 }
+.app .cs-steps .sca {
+  aspect-ratio: 1.22;
+  border-radius: 20px;
+  box-shadow: 0 14px 26px -16px rgb(3 9 34 / 0.8);
+}
 .app .cs-steps li::before {
   content: counter(step);
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: -7px;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--field-2);
-  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 4px 10px -3px rgb(3 9 34 / 0.5);
+  color: var(--ink-fixed);
+  font-size: calc(15px * var(--fs));
   font-weight: 640;
 }
 .app .cs-steps a {
@@ -244,8 +241,22 @@
 
 /* ---------- The class ---------- */
 .app .cs-none {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
   text-align: center;
-  margin-inline: auto;
+}
+.app .cs-none .sca-tray {
+  width: 168px;
+}
+.app .cs-none p {
+  margin: 0;
+}
+.app .cs-top {
+  display: grid;
+  grid-template-columns: clamp(112px, 14vw, 172px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 32px);
 }
 .app .cs-class {
   display: grid;
@@ -358,6 +369,9 @@
 .app .cs-students small {
   color: var(--ink-3);
   font-size: calc(14px * var(--fs));
+}
+.app .cs-students button:is(:hover, [aria-pressed="true"]) small {
+  color: var(--ink-2);
 }
 .app .cs-open {
   position: sticky;

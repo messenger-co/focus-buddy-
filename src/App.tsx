@@ -845,7 +845,7 @@ function App() {
                 <Route
                   path={CLASS_SCAN_PATH}
                   element={
-                    <Suspense fallback={<PageLoading>Đang mở trang gộp mã QR của lớp…</PageLoading>}>
+                    <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
                       <ClassScanPage />
                     </Suspense>
                   }

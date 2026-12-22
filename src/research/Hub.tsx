@@ -302,7 +302,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
                 </span>
                 <span className="ui-row-text">
                   <strong>Dành cho thầy cô</strong>
-                  <small>Quét mã QR của từng em, gộp thành số liệu của lớp</small>
+                  <small>Nhận kết quả của từng em, xem số liệu cả lớp</small>
                 </span>
                 <ArrowRight size={20} className="ui-go" aria-hidden="true" />
               </Link>
