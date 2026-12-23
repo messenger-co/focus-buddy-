@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -10,33 +10,38 @@ import {
   Hourglass,
   Leaf,
   Star,
+  Timer,
   type LucideIcon,
 } from "lucide-react";
+import type { FocusSession } from "../state";
 import NightScene from "../ui/scene/NightScene";
 import { indexOf, type ResearchData } from "./store";
 import { num, two } from "./answers";
 import { dm, ROUNDS, spellMinutes, weekday, weekdayShort } from "./labels";
 import { dayInVietnam, daysBetween, type NextStep } from "./nextStep";
 import Lantern from "./Lantern";
+import { lights, type Light } from "./lights";
 
 const DAY = 86_400_000;
 /** Lanterns drawn for one day; the rest are counted. */
 const MOST = 3;
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+const sum = (rows: Light[], what: (light: Light) => number) => rows.reduce((s, light) => s + what(light), 0);
+const isCounted = (light: Light) => light.lost !== null;
+const slips = (rows: Light[]) => {
+  const lost = sum(rows, (light) => light.lost ?? 0);
+  return lost ? `${lost} lần xao nhãng` : "không xao nhãng lần nào";
+};
+
 /** What the student did on one day, a line for each kind of record. */
-function did(data: ResearchData, day: string): [LucideIcon, string][] {
+function did(data: ResearchData, all: Light[], day: string): [LucideIcon, string][] {
   const on = <T extends { date: string }>(rows: T[]) => rows.filter((r) => r.date === day);
   const lines: [LucideIcon, string][] = [];
-  const golden = on(data.golden);
-  if (golden.length) {
-    const minutes = golden.reduce((s, g) => s + g.focusedMinutes, 0);
-    const lost = golden.reduce((s, g) => s + g.distractions, 0);
-    lines.push([
-      Hourglass,
-      `${golden.length} phiên, ngồi ${num(minutes)} phút, ${lost ? `${lost} lần xao nhãng` : "không xao nhãng lần nào"}`,
-    ]);
-  }
+  const guided = on(all).filter(isCounted);
+  const timed = on(all).filter((light) => !isCounted(light));
+  if (guided.length) lines.push([Hourglass, `${guided.length} phiên, ngồi ${num(sum(guided, (l) => l.minutes))} phút, ${slips(guided)}`]);
+  if (timed.length) lines.push([Timer, `${timed.length} phiên tự bấm giờ, ${num(sum(timed, (l) => l.minutes))} phút`]);
   const used = on(data.usage).reduce((s, u) => s + u.minutes, 0);
   if (used) lines.push([Footprints, `Nhật ký: ${spellMinutes(used)} dùng máy`]);
   const read = on(data.reading).reduce((s, r) => s + r.minutes, 0);
@@ -49,29 +54,40 @@ function did(data: ResearchData, day: string): [LucideIcon, string][] {
 }
 
 /** Every day something was saved, for how far back the arrows may go. */
-function firstDay(data: ResearchData) {
-  return [...data.golden, ...data.usage, ...data.reading, ...data.assessments, ...data.surveys]
+function firstDay(data: ResearchData, all: Light[]) {
+  return [...all, ...data.usage, ...data.reading, ...data.assessments, ...data.surveys]
     .map((r) => r.date)
     .reduce((a, b) => (a < b ? a : b), "9999");
 }
 
 /** Seven days at a time: a lantern on the river for every session, and what the picked day holds. */
-export default function Week({ data, now, step }: { data: ResearchData; now: number; step: NextStep }) {
+export default function Week({
+  data,
+  now,
+  step,
+  clock,
+}: {
+  data: ResearchData;
+  now: number;
+  step: NextStep;
+  /** The sessions the countdown clock has kept on this device. */
+  clock: readonly FocusSession[];
+}) {
   const [back, setBack] = useState(0);
   /** Which way the river ran last: 1 to older days, -1 to newer ones. */
   const [way, setWay] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const today = dayInVietnam(now);
   const days = Array.from({ length: 7 }, (_, i) => dayInVietnam(now - (back * 7 + 6 - i) * DAY));
-  const sessions = data.golden.filter((g) => days.includes(g.date));
-  const minutes = sessions.reduce((s, g) => s + g.focusedMinutes, 0);
-  const lost = sessions.reduce((s, g) => s + g.distractions, 0);
-  const furthest = Math.max(0, Math.floor(daysBetween(firstDay(data), today) / 7));
+  const all = useMemo(() => lights(data, clock), [data, clock]);
+  const sessions = all.filter((light) => days.includes(light.date));
+  const counted = sessions.filter(isCounted);
+  const furthest = Math.max(0, Math.floor(daysBetween(firstDay(data, all), today) / 7));
   const day =
     picked && days.includes(picked)
       ? picked
-      : ([...days].reverse().find((d) => did(data, d).length) ?? days[6]);
-  const lines = did(data, day);
+      : ([...days].reverse().find((d) => did(data, all, d).length) ?? days[6]);
+  const lines = did(data, all, day);
   const when = back ? `Từ ${dm(days[0])} đến ${dm(days[6])}` : "7 ngày qua";
   const turn = (by: number) => {
     setBack((n) => n + by);
@@ -84,13 +100,15 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
         <h2 id="wk-title" className="ui-h2" aria-live="polite">
           {sessions.length
             ? `${when}, em đã ngồi ${sessions.length} phiên`
-            : data.golden.length
+            : all.length
               ? `${when}, em chưa có phiên nào`
               : "Mỗi phiên 20 phút thắp sáng một chiếc đèn trên sông"}
         </h2>
         <p className="ui-lead">
           {sessions.length
-            ? `Tổng ${num(minutes)} phút, ${lost ? `${lost} lần xao nhãng` : "không xao nhãng lần nào"}.`
+            ? `Tổng ${num(sum(sessions, (l) => l.minutes))} phút${
+                counted.length === sessions.length ? `, ${slips(counted)}` : counted.length ? `. Phiên có hướng dẫn: ${slips(counted)}` : ""
+              }.`
             : back
               ? "Tuần đó chưa có chiếc đèn nào được thắp."
               : "Chiếc viền vàng là của hôm nay, đang chờ em thắp."}
@@ -129,7 +147,7 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
         <span className="wk-water" aria-hidden="true" />
         <ol key={back} data-way={way || undefined}>
           {days.map((d, i) => {
-            const own = sessions.filter((g) => g.date === d);
+            const own = sessions.filter((light) => light.date === d);
             return (
               <li key={d} style={{ "--i": i } as CSSProperties}>
                 <button
@@ -141,9 +159,9 @@ export default function Week({ data, now, step }: { data: ResearchData; now: num
                 >
                   <span className="wk-lamps" data-many={own.length > 1 || undefined}>
                     {own.length ? (
-                      own.slice(0, MOST).map((g, n) => (
-                        <span key={g.id} style={{ "--n": i + n * 2 } as CSSProperties}>
-                          <Lantern share={g.focusedMinutes / (g.plannedMinutes || 20)} />
+                      own.slice(0, MOST).map((light, n) => (
+                        <span key={light.id} style={{ "--n": i + n * 2 } as CSSProperties}>
+                          <Lantern share={light.share} />
                         </span>
                       ))
                     ) : (

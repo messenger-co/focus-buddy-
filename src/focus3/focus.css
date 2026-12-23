@@ -217,7 +217,7 @@
   transition: opacity 1.2s 0.5s var(--ease);
 }
 /* Running: the page is meant to be left alone, so only the ring remains. */
-.app .fc-dial[data-state="running"] .fc-kernels {
+.app .fc-dial:is([data-state="running"], [data-state="resting"]) .fc-kernels {
   opacity: 0;
 }
 .app .fc-kernels {
@@ -315,6 +315,45 @@
 }
 .app .fc-dial:is([data-breath="inhale"], [data-breath="hold"]) .fc-breath {
   scale: 1;
+}
+
+/* Time is up: the ring becomes a sun with a ray for every minute that was kept. */
+.app .fc-dial[data-state="resting"] .fc-breath {
+  inset: 15.6%;
+  opacity: 1;
+  scale: 1;
+  background: radial-gradient(
+    circle at 42% 32%,
+    #fffdf2,
+    color-mix(in srgb, var(--face) 42%, #fff) 40%,
+    color-mix(in srgb, var(--face) 88%, #fff) 92%
+  );
+  box-shadow:
+    0 0 50px 8px color-mix(in srgb, var(--face) 50%, transparent),
+    0 0 150px 60px color-mix(in srgb, var(--face) 24%, transparent);
+}
+.app .fc-dial[data-state="resting"][data-breath="exhale"] .fc-breath {
+  scale: 0.86;
+}
+.app .fc-dial[data-state="resting"] .fc-track {
+  stroke: rgb(9 18 48 / 0.72);
+}
+.app .fc-dial[data-state="resting"] .fc-time {
+  color: var(--ink-fixed);
+}
+.app .fc-dial[data-state="resting"] .fc-caption {
+  color: #3d3320;
+  font-weight: 560;
+  line-height: 1.2;
+}
+.app .fc-dial::after {
+  content: "";
+  position: absolute;
+  inset: 11.6%;
+  border: 3px solid var(--face);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .app .fc-now {
@@ -479,6 +518,120 @@
   text-align: center;
   text-wrap: balance;
 }
+/* The break: the last seven days as lanterns on the river under the clock. */
+.app .fc[data-phase="rest"] .fc-stage {
+  --lan: clamp(38px, 6.2vw, 82px);
+  --water: calc(var(--lan) + 132px);
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  align-content: stretch;
+}
+.app .fc[data-phase="rest"] .fc-clock {
+  align-self: center;
+}
+/* The lanterns lie where the boat and its glints would be. */
+.app .fc[data-phase="rest"] .nt {
+  --nt-land: 230px;
+  --nt-drop: calc(var(--water) * -1 + 44px);
+  --nt-boat: none;
+}
+.app .fc-water {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--water);
+  background:
+    radial-gradient(46% 62% at 50% 0, rgb(255 178 84 / 0.36), transparent 72%),
+    linear-gradient(#3a4a86, #1a2f69 38%, #0a1738);
+  mask-image: linear-gradient(transparent 4px, #000 56px);
+}
+.app .fc-week {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px clamp(28px, 5vw, 72px);
+  width: 100%;
+}
+.app .fc-week ol {
+  display: grid;
+  grid-template-columns: repeat(7, var(--lan));
+  gap: clamp(6px, 1.1vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .fc-week li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  translate: 0 var(--off, 0);
+  animation: fc-float 0.8s calc(0.35s + var(--n) * 0.07s) var(--ease) backwards;
+}
+.app .fc-week li:nth-child(2n) {
+  --off: -9px;
+}
+.app .fc-week li small {
+  color: #e6ecff;
+  font-size: calc(14px * var(--fs));
+  line-height: 1.3;
+}
+.app .fc-week li[data-today] small {
+  color: var(--gold);
+  font-weight: 620;
+}
+.app .fc-week li[data-today] .lan:not([data-lit]) .lan-float g {
+  stroke: #ffd27a;
+  stroke-width: 1.6;
+  stroke-opacity: 0.95;
+}
+.app .fc-week li[data-today] :is(.lan-lit, .lan-halo) {
+  animation: fc-light 1.1s var(--ease) backwards;
+}
+@keyframes fc-float {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+@keyframes fc-light {
+  from {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+.app .fc-week > div {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+}
+.app .fc-week strong {
+  color: var(--ink);
+  font-size: calc(18px * var(--fs));
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  line-height: 1.35;
+}
+.app .fc-week > div > span {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.45;
+}
+/* The light on its way from the ring to today's lantern. */
+.app .fc-spark {
+  position: absolute;
+  top: -13px;
+  left: -13px;
+  z-index: 3 !important;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffdf0 24%, #ffe39c 46%, rgb(255 191 60 / 0) 72%);
+  box-shadow: 0 0 34px 12px rgb(255 200 92 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .app .fc-tools {
   position: absolute;
   inset: auto 16px 14px;
@@ -566,6 +719,14 @@
     gap: 32px 48px;
     padding: 40px 48px 84px;
   }
+  .app .fc[data-phase="rest"] .fc-stage {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 62px 48px;
+    padding-top: 30px;
+  }
+  .app .fc[data-phase="rest"] .fc-dial {
+    width: clamp(230px, 25vw, 320px);
+  }
   .app .fc-side:only-child {
     grid-column: 1 / -1;
   }
@@ -597,6 +758,9 @@
 }
 .app .fc[data-expanded] .fc-dial {
   width: min(56vh, 78vw, 540px);
+}
+.app .fc[data-expanded][data-phase="rest"] .fc-dial {
+  width: min(39vh, 60vw, 460px);
 }
 .app .fc[data-expanded] .fc-tools {
   inset: auto 22px 18px;
@@ -908,12 +1072,39 @@
   .app .fc[data-expanded] .fc-dial {
     width: min(72vw, 44vh);
   }
+  .app .fc[data-expanded][data-phase="rest"] .fc-dial {
+    width: min(58vw, 31vh);
+  }
   .app .fc-tools {
     position: static;
     width: 100%;
   }
   .app .fc-stage {
     padding-bottom: 16px;
+  }
+  /* The break on a phone: the fox beside its words, the week as a row over its own words. */
+  .app .fc[data-phase="rest"] .fc-stage {
+    --water: calc(var(--lan) + 256px);
+  }
+  .app .fc[data-phase="rest"] .fc-mate {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 14px;
+  }
+  .app .fc[data-phase="rest"] .fc-mate svg {
+    width: 96px;
+    height: 96px;
+  }
+  .app .fc[data-phase="rest"] .fc-mate p {
+    text-align: left;
+  }
+  .app .fc-week {
+    flex-direction: column;
+  }
+  .app .fc-week > div {
+    justify-items: center;
+    text-align: center;
   }
   .app .fc-clock {
     gap: 14px;
@@ -928,11 +1119,55 @@
     height: 104px;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .fc-dial[data-state="resting"] {
+    .fc-ticks {
+      transform-origin: 120px 120px;
+      animation: fc-turn 90s linear infinite;
+    }
+    .fc-ticks line {
+      animation: fc-ray 0.6s calc(0.25s + var(--n) * 28ms) cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    }
+    .fc-breath {
+      animation: fc-rise 1s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
+    }
+    &::after {
+      animation: fc-pulse 1.7s 0.15s cubic-bezier(0.15, 0.6, 0.3, 1) both;
+    }
+  }
+}
+@keyframes fc-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fc-ray {
+  from {
+    opacity: 0;
+    stroke-width: 0;
+  }
+}
+@keyframes fc-rise {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes fc-pulse {
+  from {
+    opacity: 0.9;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .app :is(.fc-dial, .fc-kernels, .fc-breath, .fc-fill, .fc-ticks line, .fk-list span) {
     transition: none !important;
   }
-  .app :is(.fc-fill, .fc-ticks, .fc-actions .ui-btn, .fc-confirm, .ms-head h2),
+  .app :is(.fc-fill, .fc-ticks, .fc-actions .ui-btn, .fc-confirm, .ms-head h2, .fc-week li, .fc-week .lan-lit, .fc-week .lan-halo),
   .app .ui-fold[open] .fw-days i::after {
     animation: none !important;
   }
@@ -940,7 +1175,7 @@
 html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fc-dial, .fc-kernels, .fc-breath, .fc-fill, .fc-ticks line, .fk-list span) {
   transition: none !important;
 }
-html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fc-fill, .fc-ticks, .fc-actions .ui-btn, .fc-confirm, .ms-head h2),
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.fc-fill, .fc-ticks, .fc-actions .ui-btn, .fc-confirm, .ms-head h2, .fc-week li, .fc-week .lan-lit, .fc-week .lan-halo),
 html:is([data-motion="off"], [data-motion="minimal"]) .app .ui-fold[open] .fw-days i::after {
   animation: none !important;
 }

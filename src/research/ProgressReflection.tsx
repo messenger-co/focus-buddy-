@@ -1,17 +1,20 @@
 import { useHashTarget } from "../foundation/useHashTarget";
 import StudyNotes from "../foundation/Journal";
+import type { FocusSession } from "../state";
 import { nextStep } from "./nextStep";
 import ResearchProgress from "./ResearchProgress";
 import { useResearch } from "./useResearch";
 import Week from "./Week";
 import "./progress-page.css";
 
+const NONE: readonly FocusSession[] = [];
+
 /**
  * "Tiến trình": the student's own record read back to them. The last seven days
  * first with one next step, then five questions answered from what was saved,
  * then the notebook. Every number comes from data on this device.
  */
-export default function ProgressReflection({ now }: { now: number }) {
+export default function ProgressReflection({ now, clock = NONE }: { now: number; clock?: readonly FocusSession[] }) {
   const [data] = useResearch();
   useHashTarget();
   return (
@@ -20,7 +23,7 @@ export default function ProgressReflection({ now }: { now: number }) {
         <h1 className="ui-h1">Tiến trình của em</h1>
         <p className="ui-lead">Em so với chính mình. Không xếp hạng, không so với bạn khác.</p>
       </header>
-      <Week data={data} now={now} step={nextStep(data, now)} />
+      <Week data={data} now={now} step={nextStep(data, now)} clock={clock} />
       <section className="pg-change" aria-labelledby="pg-change">
         <h2 id="pg-change" className="ui-h2">
           Em đang thay đổi thế nào?

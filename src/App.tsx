@@ -516,7 +516,10 @@ function App() {
         // Points are part of the beta gamified home; say nothing about them otherwise.
         beta.gamifiedHome
           ? `Đã hoàn thành phiên học, +${studyReward(elapsedMs(active, now))} điểm.`
-          : "Đã hoàn thành phiên học.",
+          : // The clock's own page shows that the time is up, over the place where a notice would lie.
+            location.pathname === sessionPage
+            ? undefined
+            : "Đã hoàn thành phiên học.",
       );
     }
   }, [active?.id, remaining]);
@@ -2149,10 +2152,8 @@ function MissionsPage({ buddy }: { buddy: Buddy; busy: boolean }) {
   );
 }
 /**
- * "Tiến trình": the research reflection (next step, week summary, charts)
- * first. The free study journal stays; the focus-timer chart only appears
- * when the free timer is on or has sessions, and levels, moods and
- * achievements belong to the beta gamified home.
+ * "Tiến trình": the week of lanterns, the questions and the notebook. The
+ * chart of the free timer, levels, moods and achievements belong to beta features.
  */
 function ProgressPage({
   buddy,
@@ -2202,7 +2203,7 @@ function ProgressPage({
   return (
     <>
       <Suspense fallback={<PageLoading>Đang mở tiến trình…</PageLoading>}>
-        <ProgressReflection now={now} />
+        <ProgressReflection now={now} clock={buddy.progress.focus_sessions} />
       </Suspense>
       {gamified && (
         <div className="stats-row">
@@ -2232,7 +2233,7 @@ function ProgressPage({
           />
         </div>
       )}
-      {(beta.focusTimer || sessions.length > 0) && (
+      {beta.focusTimer && (
         <section className="card chart-card">
           <div className="section-heading">
             <div>

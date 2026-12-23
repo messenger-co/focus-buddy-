@@ -98,7 +98,7 @@ export function questions(data: ResearchData): Question[] {
       id: "xao-nhang",
       ask: "Em có ít xao nhãng hơn không?",
       said: distraction(data),
-      missing: "Làm phiên 20 phút đầu tiên",
+      missing: "Làm một phiên 20 phút có hướng dẫn",
       to: GOLDEN,
     },
     {

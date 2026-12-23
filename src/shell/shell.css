@@ -348,6 +348,26 @@ html {
     padding: 0 14px 0 12px;
   }
 }
+/* A running session or break takes its place in the row: where the row is full, the written name makes room for it. */
+@media (max-width: 499px), (min-width: 1120px) and (max-width: 1379px) {
+  .app .sh-head-row:has(.sh-session) .sh-brand strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 379px) {
+  .app .sh-head-row:has(.sh-session) .sh-ask {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .app .sh-head-row:has(.sh-session) .sh-ask span {
+    display: none;
+  }
+}
 
 /* ---------- Phone tab bar ---------- */
 .app .sh-tabs {

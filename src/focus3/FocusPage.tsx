@@ -13,6 +13,7 @@ import ClockDial, { type DialState } from "./ClockDial";
 import { DurationPicker, NotesFold, SettingsFold, TasksFold, WeekFold } from "./ClockFolds";
 import MissionSelector from "./MissionSelector";
 import SoundControl from "./SoundControl";
+import WeekLights from "./WeekLights";
 import { isMissionLocked, type LockedMission } from "./missionGate";
 import {
   elapsedMs,
@@ -21,6 +22,7 @@ import {
   latestBreak,
   MINUTE,
   plannedMs,
+  sessionMinutes,
   studyReward,
   studyWeek,
   type FocusPlan,
@@ -290,7 +292,8 @@ export default function FocusPage({
         )}
 
         <section ref={stage} className="fc-stage" data-ground="night" data-panel="" aria-label="Đồng hồ tập trung">
-          <NightScene share={watch ? undefined : rest ? 1 : active && duration ? 1 - Math.min(1, ms / duration) : 0} />
+          <NightScene share={rest ? 1 : watch ? undefined : active && duration ? 1 - Math.min(1, ms / duration) : 0} />
+          {rest && <span className="fc-water" aria-hidden="true" />}
           <div className="fc-clock">
             {phase === "ready" && !requireMission && <DurationPicker settings={settings} write={write} />}
             <ClockDial
@@ -302,8 +305,14 @@ export default function FocusPage({
               label={watch && active ? "Thời gian đã học" : rest ? "Giờ nghỉ còn lại" : "Thời gian còn lại"}
               caption={
                 rest
-                  ? breathing
-                    ? `${breath.say}, ${breath.left} giây`
+                  ? breathing && breakLeft
+                    ? (
+                        <>
+                          {breath.say}
+                          <br />
+                          {breath.left} giây
+                        </>
+                      )
                     : "giờ nghỉ"
                   : paused
                     ? "đang tạm dừng"
@@ -312,6 +321,7 @@ export default function FocusPage({
                       : "phút"
               }
               breath={breathing && breakLeft ? breath.id : undefined}
+              kept={rest ? Math.max(1, sessionMinutes(rest)) : undefined}
             />
             <div className="fc-now">
               {task && (
@@ -320,7 +330,9 @@ export default function FocusPage({
                 </span>
               )}
               <div>
-                <p className="fc-task">{heading}</p>
+                <p className="fc-task" aria-live="polite">
+                  {heading}
+                </p>
                 {tip && <p className="fc-tip">{tip}</p>}
               </div>
             </div>
@@ -448,6 +460,10 @@ export default function FocusPage({
                 </div>
               )}
             </div>
+          )}
+
+          {rest && (
+            <WeekLights key={rest.id} days={stats.days} fresh={now - Date.parse(rest.completed_at ?? rest.ends_at) < 9000} />
           )}
 
           <div className="fc-tools">

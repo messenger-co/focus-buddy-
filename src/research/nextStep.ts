@@ -53,7 +53,7 @@ export function nextStep(data: ResearchData, now: number): NextStep {
     return {
       id: "join",
       title: "Tham gia hồ sơ nghiên cứu",
-      why: "Tiến trình chỉ được ghi khi em tự nguyện tham gia và cha mẹ đã ký Phiếu đồng ý (Phiếu IVd).",
+      why: "Hồ sơ cho em thấy mình thay đổi ra sao qua 7 tuần. Em tự nguyện tham gia, cha mẹ ký Phiếu đồng ý (Phiếu IVd).",
       to: "/nghien-cuu",
       action: "Tìm hiểu và tham gia",
     };

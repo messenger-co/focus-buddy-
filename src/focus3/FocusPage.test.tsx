@@ -190,3 +190,38 @@ describe("FocusPage lead section", () => {
     expect(screen.queryByRole("region", { name: "Phiên 5 bước của đề tài" })).toBeNull();
   });
 });
+
+describe("FocusPage after a session", () => {
+  it("lights the lantern of today and leads to the progress page", () => {
+    const buddy = makeBuddy();
+    const at = (time: string) => `2026-12-07T${time}:00.000Z`;
+    const kept = { status: "completed", mode: "classic", minutes: 20, break_minutes: 5 };
+    Object.assign(buddy.progress, {
+      focus_sessions: [
+        { ...kept, id: "b", started_at: at("09:39"), ends_at: at("09:59"), completed_at: at("09:59"), break_ends_at: at("10:04") },
+        { ...kept, id: "a", started_at: "2026-12-05T09:00:00.000Z", ends_at: "2026-12-05T09:20:00.000Z", completed_at: "2026-12-05T09:20:00.000Z", break_dismissed: true },
+      ],
+    });
+    render(
+      <MemoryRouter>
+        <FocusPage
+          title="20 phút tập trung vàng"
+          requireMission
+          buddy={buddy as never}
+          now={Date.parse("2026-12-07T10:00:00Z")}
+          busy={false}
+          start={async () => undefined}
+          cancel={async () => undefined}
+          finish={async () => undefined}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Xong rồi. Nghỉ một chút nhé.")).toBeTruthy();
+    const days = screen.getByRole("list", { name: "Bảy ngày qua" });
+    expect(days.children).toHaveLength(7);
+    expect(days.lastElementChild!.textContent).toContain("Hôm nay: 20 phút");
+    expect(days.querySelectorAll("[data-lit]")).toHaveLength(2);
+    expect(screen.getByText("20 phút hôm nay, 2 trên 7 ngày có đèn")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Xem ở Tiến trình" }).getAttribute("href")).toBe("/hanh-trinh");
+  });
+});

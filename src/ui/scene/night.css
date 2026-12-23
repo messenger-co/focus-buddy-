@@ -37,6 +37,10 @@
   height: var(--nt-land, 38%);
   overflow: visible;
 }
+/* `--nt-boat: none` keeps the water free for what a page floats on it. */
+.app :is(.nt-boat, .nt-glints) {
+  display: var(--nt-boat, inline);
+}
 .app .nt-windows rect {
   fill: #ffd27a;
 }

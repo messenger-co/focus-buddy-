@@ -3,14 +3,21 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import ProgressReflection from "./ProgressReflection";
 import { addGolden, emptyResearch, grantConsent, writeResearch, type ResearchData } from "./store";
+import type { FocusSession } from "../state";
+import { lights } from "./lights";
 
 const NOW = Date.parse("2026-12-22T09:00:00Z");
-const show = () =>
+const show = (clock?: FocusSession[]) =>
   render(
     <MemoryRouter initialEntries={["/hanh-trinh"]}>
-      <ProgressReflection now={NOW} />
+      <ProgressReflection now={NOW} clock={clock} />
     </MemoryRouter>,
   );
+/** A countdown the clock has kept: 20 minutes that began at the given time. */
+const timed = (id: string, started_at: string, more: Partial<FocusSession> = {}): FocusSession => {
+  const ends_at = new Date(Date.parse(started_at) + 20 * 60_000).toISOString();
+  return { id, started_at, ends_at, status: "completed", completed_at: ends_at, mode: "classic", minutes: 20, ...more };
+};
 const session = (data: ResearchData, date: string, distractions = 0) =>
   addGolden(data, {
     date,
@@ -61,6 +68,30 @@ describe("Tiến trình", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Xem 7 ngày trước đó" }).disabled).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Xem 7 ngày sau đó" }));
     expect(screen.getByRole("heading", { name: "7 ngày qua, em đã ngồi 3 phiên" })).toBeTruthy();
+  });
+
+  it("lights a lantern for a session that was only timed, before the student has joined", () => {
+    show([timed("a", "2026-12-22T08:00:00.000Z")]);
+    expect(screen.getByRole("heading", { name: "7 ngày qua, em đã ngồi 1 phiên" })).toBeTruthy();
+    expect(screen.getByText("Tổng 20 phút.")).toBeTruthy();
+    expect(screen.getByText("1 phiên tự bấm giờ, 20 phút")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Thứ Ba 22/12, 1 phiên" })).toBeTruthy();
+  });
+
+  it("counts a guided session once, though the clock keeps it too", () => {
+    const data = session(grantConsent(emptyResearch()), "2026-12-21", 2);
+    const guided = timed("b", "2026-12-21T08:00:00.000Z", { task_id: "golden:doc-tom-tat" });
+    const own = timed("c", "2026-12-21T10:00:00.000Z");
+    const gone = timed("d", "2026-12-21T11:00:00.000Z", { status: "cancelled", completed_at: null });
+    const instant = timed("e", "2026-12-21T12:00:00.000Z", { completed_at: "2026-12-21T12:00:20.000Z" });
+    expect(lights(data, [guided, own, gone, instant]).map((l) => [l.minutes, l.share, l.lost])).toEqual([
+      [20, 1, 2],
+      [20, 1, null],
+    ]);
+    writeResearch(data);
+    show([guided, own, gone, instant]);
+    expect(screen.getByRole("heading", { name: "7 ngày qua, em đã ngồi 2 phiên" })).toBeTruthy();
+    expect(screen.getByText("Tổng 40 phút. Phiên có hướng dẫn: 2 lần xao nhãng.")).toBeTruthy();
   });
 
   it("keeps a notebook page a day in this browser", () => {
