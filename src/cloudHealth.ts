@@ -1,4 +1,4 @@
-import { cloudConfigured, supabase } from "./cloud";
+import { cloudConfigured } from "./cloudConfig";
 
 /** Safe connection diagnostics. Never reads private keys or clears local progress.
  * A reachable Supabase server and a signed-in account are two different states.
@@ -67,7 +67,7 @@ async function probeAi(
 export async function checkSupabaseConnection(
   options: ProbeOptions = {},
 ): Promise<CloudCheck> {
-  if (!cloudConfigured || !supabase)
+  if (!cloudConfigured)
     return { kind: "unconfigured", serverReachable: false, accountReady: false };
   if (options.online === false ||
       (options.online === undefined && typeof navigator !== "undefined" &&
@@ -106,9 +106,10 @@ export async function checkSupabaseConnection(
 }
 
 async function checkAccount(repairGuest: boolean): Promise<CloudCheck> {
-  if (!supabase)
-    return { kind: "unconfigured", serverReachable: false, accountReady: false };
   try {
+    const { supabase } = await import("./cloud");
+    if (!supabase)
+      return { kind: "unconfigured", serverReachable: false, accountReady: false };
     const { data, error } = await supabase.auth.getSession();
     if (error)
       return { kind: "auth-expired", serverReachable: true, accountReady: false };

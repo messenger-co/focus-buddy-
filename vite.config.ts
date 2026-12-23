@@ -21,7 +21,6 @@ export default defineConfig(({ mode }) => {
             if (!id.includes("node_modules")) return;
             if (id.includes("three")) return "vendor-three";
             if (id.includes("@supabase")) return "vendor-supabase";
-            if (id.includes("motion")) return "vendor-motion";
             if (id.includes("lucide-react")) return "vendor-icons";
             if (id.includes("react-router") || id.includes("react-dom") || id.includes("/react/")) {
               return "vendor-react";

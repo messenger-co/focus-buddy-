@@ -30,7 +30,6 @@ function Student() {
       ),
     );
   const buddy = {
-    loading: false,
     progress: { focus_sessions: rows },
     startFocus: async (plan: FocusPlan) => {
       const session: FocusSession = {

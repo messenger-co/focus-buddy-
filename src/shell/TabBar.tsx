@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { matchesPath } from "../foundation/TopNav";
 import { SPRING_NAV } from "../foundation/motionTokens";
 import { page, TAB_PAGES } from "./nav";
@@ -33,7 +33,7 @@ export default function TabBar({ done }: { done: number | null }) {
               style={main && done !== null ? ({ "--done": done } as CSSProperties) : undefined}
             >
               {here && !main && (
-                <motion.span layoutId="tab-here" className="sh-tab-here" transition={SPRING_NAV} aria-hidden="true" />
+                <m.span layoutId="tab-here" className="sh-tab-here" transition={SPRING_NAV} aria-hidden="true" />
               )}
               <Icon size={main ? 25 : 21} strokeWidth={here || main ? 2.2 : 1.9} aria-hidden="true" />
             </span>

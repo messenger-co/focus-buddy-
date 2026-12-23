@@ -14,12 +14,14 @@ const cloud = vi.hoisted(() => ({
     throw new Error("Không được đọc bảng");
   }),
 }));
-vi.mock("./cloud", () => ({
+vi.mock("./cloudConfig", () => ({
   apiConfigured: true,
   cloudConfigured: true,
   authRedirectUrl: () => "https://example.github.io/focus-buddy-/",
   friendlyError: (error: unknown, fallback: string) =>
     error instanceof Error ? error : new Error(fallback),
+}));
+vi.mock("./cloud", () => ({
   supabase: {
     rpc: cloud.rpc,
     from: cloud.from,

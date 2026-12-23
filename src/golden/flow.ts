@@ -7,8 +7,9 @@ import type { Energy, PastSession } from "./select";
 import { readOverrides, SUPPORT_IDS, type SupportId, type SupportOverrides } from "./supports";
 import type { FamilyOutcome } from "./familyRoom";
 import { findTask } from "./taskBank";
+import { FLOW_KEY, GOLDEN_FLOW_EVENT } from "./stage";
 
-export const FLOW_KEY = "focus-buddy-golden-flow-v1";
+export { FLOW_KEY, GOLDEN_FLOW_EVENT } from "./stage";
 export { GOLDEN_PREFIX } from "./prefix";
 export const STAGES = ["choose", "prepare", "work", "evaluate", "feedback"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -164,8 +165,6 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
     return base;
   }
 }
-
-export const GOLDEN_FLOW_EVENT = "focus-buddy-golden-flow";
 
 export function writeFlow(flow: Flow): boolean {
   try {

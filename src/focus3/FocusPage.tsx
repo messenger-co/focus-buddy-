@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUp, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
-import type { useBuddy } from "../state";
+import type { Buddy } from "../state";
 import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
 import { paletteLibrary } from "../foundation/themes";
@@ -61,7 +61,7 @@ export default function FocusPage({
   intro,
   lead,
 }: {
-  buddy: ReturnType<typeof useBuddy>;
+  buddy: Buddy;
   now: number;
   busy: boolean;
   start: (p: FocusPlan) => Promise<void>;

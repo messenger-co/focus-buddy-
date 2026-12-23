@@ -8,7 +8,7 @@ import { getCampaignAsset } from "../foundation/campaignMedia";
 import { useOnline } from "../foundation/useOnline";
 import { addGolden, readDraftScores, setGoldenFeedback } from "../research/store";
 import { useResearch } from "../research/useResearch";
-import { vietnamDay, type FocusSession, type useBuddy } from "../state";
+import { vietnamDay, type Buddy, type FocusSession } from "../state";
 import { askAi, feedbackPrompt, parsePick, recommendationPrompt } from "./aiCoach";
 import type { Measured } from "./feedback";
 import { familyOutcome, parentsIn, type ChildStage } from "./familyRoom";
@@ -28,7 +28,6 @@ import { findTask, textOf, type FocusTask } from "./taskBank";
 import { useFamilyRoom } from "./useFamilyRoom";
 import "./guide/guide.css";
 
-type Buddy = ReturnType<typeof useBuddy>;
 
 const POSTER = [getCampaignAsset("poster-20min-golden")];
 const placeOf = (stage: Stage) => STEPS.findIndex((s) => s.id === stage);
@@ -67,7 +66,6 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
 
   // Keep the stage in step with the timer, which lives in the app's progress.
   useEffect(() => {
-    if (buddy.loading) return;
     if (golden) {
       const id = golden.task_id!.slice(GOLDEN_PREFIX.length);
       if (flow.stage !== "work" || flow.sessionId !== golden.id)
@@ -79,7 +77,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
     } else if ((flow.stage === "evaluate" || flow.stage === "feedback") && !ended) {
       setFlow((f) => newFlow(f));
     }
-  }, [buddy.loading, golden?.id, flow.stage, flow.sessionId, ended?.id]);
+  }, [golden?.id, flow.stage, flow.sessionId, ended?.id]);
 
   useEffect(() => {
     if (!golden) return;
@@ -363,7 +361,6 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             <button
               type="button"
               className="ui-link"
-              disabled={buddy.loading}
               onClick={() => {
                 void buddy.cancelFocus().catch((reason: unknown) =>
                   setNotice(reason instanceof Error ? reason.message : String(reason)),
@@ -410,7 +407,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
             setFlow={setFlow}
             supports={supports}
             online={online}
-            blocked={Boolean(otherActive) || buddy.loading}
+            blocked={Boolean(otherActive)}
             onStart={() => void start(task)}
           />
         )}

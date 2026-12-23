@@ -1,10 +1,10 @@
 import { useId, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { SPRING_LAYOUT } from "../foundation/motionTokens";
 
 function Thumb({ group }: { group: string }) {
-  return <motion.span layoutId={`seg-${group}`} className="ui-seg-thumb" transition={SPRING_LAYOUT} aria-hidden="true" />;
+  return <m.span layoutId={`seg-${group}`} className="ui-seg-thumb" transition={SPRING_LAYOUT} aria-hidden="true" />;
 }
 
 /** One choice out of a few. The thumb slides to the option that was picked. */

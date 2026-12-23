@@ -22,8 +22,7 @@ import {
   authRedirectUrl,
   cloudConfigured,
   friendlyError,
-  supabase,
-} from "./cloud";
+} from "./cloudConfig";
 import { checkSupabaseConnection } from "./cloudHealth";
 
 import {
@@ -34,6 +33,9 @@ import {
   type FocusPlan,
   type FocusMode,
 } from "./focus3/model";
+
+/** The server's library, as large as the rest of the app: it comes after the first page, which does not wait for it. */
+const cloud = () => import("./cloud");
 
 export const DEMO_STORAGE_KEY = "focus-buddy-demo-v2";
 /**
@@ -596,7 +598,6 @@ export function useBuddy() {
   const progressRef = useRef(progress);
   const [session, setSession] = useState<Session | null>(null);
   const [cloudConnected, setCloudConnected] = useState<boolean>(false);
-  const [loading, setLoading] = useState(Boolean(supabase));
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
   const localOnly = useRef(false);
@@ -612,54 +613,49 @@ export function useBuddy() {
 
   useEffect(() => {
     mounted.current = true;
-    if (!supabase)
-      return () => {
-        mounted.current = false;
-      };
-    let cancelled = false;
-    let receivedAuthEvent = false;
-    void supabase.auth
-      .getSession()
-      .then(({ data, error: authError }) => {
-        if (cancelled) return;
-        if (authError)
-          setError(
-            "Chưa khôi phục được tài khoản AI. Tiến trình trên thiết bị vẫn được giữ nguyên.",
-          );
-        if (!receivedAuthEvent) setSession(data.session);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLoading(false);
+    let live = true;
+    let unsubscribe: (() => void) | undefined;
+    const connect = async () => {
+      const { supabase } = await cloud();
+      if (!live || !supabase) return;
+      let heard = false;
+      const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+        if (!live) return;
+        heard = true;
+        setSession(next);
+        if (next) setCloudConnected(true);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+      const saved = await supabase.auth.getSession();
+      if (!live) return;
+      if (saved.error)
+        setError(
+          "Chưa khôi phục được tài khoản AI. Tiến trình trên thiết bị vẫn được giữ nguyên.",
+        );
+      if (!heard) setSession(saved.data.session);
+    };
+    if (cloudConfigured) {
+      connect().catch(() => {
+        // Without a network the page already says so.
+        if (live && navigator.onLine !== false)
           setError(
             "Chưa kết nối được tài khoản AI. Bạn vẫn có thể tự học và luyện tập bình thường.",
           );
-        }
       });
-    // Non-blocking server health check so the header accurately shows live Supabase connectivity
-    if (cloudConfigured && typeof fetch === "function") {
-      void checkSupabaseConnection({ timeoutMs: 6000 })
-        .then((res) => {
-          if (!cancelled) setCloudConnected(res.serverReachable);
-        })
-        .catch(() => {
-          if (!cancelled) setCloudConnected(false);
-        });
+      // Non-blocking server health check so the header accurately shows live Supabase connectivity
+      void checkSupabaseConnection({ timeoutMs: 6000 }).then(
+        (res) => {
+          if (live) setCloudConnected(res.serverReachable);
+        },
+        () => {
+          if (live) setCloudConnected(false);
+        },
+      );
     }
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, next) => {
-      if (cancelled) return;
-      receivedAuthEvent = true;
-      setSession(next);
-      if (next) setCloudConnected(true);
-      setLoading(false);
-    });
     return () => {
-      cancelled = true;
+      live = false;
       mounted.current = false;
-      subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, []);
 
@@ -764,6 +760,7 @@ export function useBuddy() {
     [mutate],
   );
   const signIn = useCallback(async (email: string) => {
+    const { supabase } = await cloud();
     if (!supabase)
       throw new Error(
         "Đăng nhập máy chủ chưa được cấu hình. Các hoạt động học tập vẫn dùng được trên thiết bị.",
@@ -788,6 +785,7 @@ export function useBuddy() {
     }
   }, []);
   const signOut = useCallback(async () => {
+    const { supabase } = await cloud();
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut({ scope: "local" });
     if (authError)
@@ -802,7 +800,6 @@ export function useBuddy() {
     cloudConnected,
     setCloudConnected,
     apiConfigured,
-    loading,
     error,
     userEmail: session?.user.email || null,
     isAnonymous: session?.user.is_anonymous === true,
@@ -822,3 +819,6 @@ export function useBuddy() {
     signOut,
   };
 }
+
+/** Everything the pages may read and do: the saved progress and its actions. */
+export type Buddy = ReturnType<typeof useBuddy>;

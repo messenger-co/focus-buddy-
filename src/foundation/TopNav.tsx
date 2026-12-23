@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties, type KeyboardEvent } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { ChevronDown } from "lucide-react";
 import PageArt from "../shell/PageArt";
 import { SPRING_NAV } from "./motionTokens";
@@ -48,7 +48,7 @@ export const flattenNav = (entries: readonly NavEntry[]): NavItem[] =>
 const LIVE_PATHS = new Set(["/tap-trung", "/tap-trung-vang"]);
 
 function Here() {
-  return <motion.span layoutId="sn-here" className="sn-here" transition={SPRING_NAV} aria-hidden="true" />;
+  return <m.span layoutId="sn-here" className="sn-here" transition={SPRING_NAV} aria-hidden="true" />;
 }
 const LiveDot = () => <span className="live-dot sn-live" aria-hidden="true" />;
 

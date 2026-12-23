@@ -8,10 +8,8 @@ const mocks=vi.hoisted(()=>({
   signOut:vi.fn(),
   signInAnonymously:vi.fn(),
 }));
-vi.mock("./cloud",()=>({
-  cloudConfigured:true,
-  supabase:{auth:mocks},
-}));
+vi.mock("./cloudConfig",()=>({cloudConfigured:true}));
+vi.mock("./cloud",()=>({supabase:{auth:mocks}}));
 const good = vi.fn(async()=>({ok:true}));
 const bad = vi.fn(async()=>({ok:false}));
 beforeEach(()=>{

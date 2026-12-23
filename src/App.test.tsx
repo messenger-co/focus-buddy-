@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
@@ -11,6 +11,7 @@ import {
 import { HashRouter, MemoryRouter } from "react-router-dom";
 import App from "./App";
 import { BETA_IDS, BETA_KEY } from "./foundation/beta";
+import { fetchPage, GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel } from "./pages";
 import { createDemoProgress, DEMO_STORAGE_KEY } from "./state";
 
 const mount = (path = "/") =>
@@ -57,6 +58,14 @@ const navLink = (group: string, name: string) => {
   return nav.getByRole("link", { name });
 };
 
+// Pages are downloads of their own; the ones used here have arrived.
+beforeAll(async () => {
+  await Promise.all([
+    fetchPage("/"),
+    fetchPage("/hanh-trinh"),
+    ...[GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel].map((page) => page.fetch()),
+  ]);
+});
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState({}, "", "/");

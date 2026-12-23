@@ -30,7 +30,6 @@ function Harness({ now }: { now: number }) {
     return session;
   };
   const buddy = {
-    loading: false,
     progress: { focus_sessions: rows },
     startFocus,
     changeFocus: vi.fn(async () => undefined),

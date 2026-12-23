@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, Pause, Play } from "lucide-react";
-import type { FocusSession, useBuddy } from "../../state";
+import type { Buddy, FocusSession } from "../../state";
 import NightScene from "../../ui/scene/NightScene";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
@@ -16,7 +16,7 @@ export default function WorkView({
   task,
   withFamily,
 }: {
-  buddy: ReturnType<typeof useBuddy>;
+  buddy: Buddy;
   session: FocusSession;
   task: FocusTask | undefined;
   withFamily: boolean;

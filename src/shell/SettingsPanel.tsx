@@ -1,0 +1,288 @@
+import { useEffect, useRef, useState } from "react";
+import { ALargeSmall, Cloud, Keyboard, RefreshCw, ShieldCheck, SunMoon, Waves } from "lucide-react";
+import { Fold } from "../ui/Fold";
+import { Segmented } from "../ui/Segmented";
+import NameLabel from "./NameLabel";
+import { updateAppearance, useAppearance } from "../foundation/appearance";
+import LocalBackup from "../foundation/LocalBackup";
+import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "../cloudHealth";
+import type { BetaFlags } from "../foundation/beta";
+import { BetaSettings } from "../foundation/BetaControls";
+import type { Buddy } from "../state";
+
+/** What stands in the dialog "Cài đặt". */
+export default function SettingsPanel({
+  buddy,
+  beta,
+  dark,
+  onTheme,
+}: {
+  buddy: Buddy;
+  beta: BetaFlags;
+  dark: boolean;
+  onTheme: () => void;
+}) {
+  const appearance = useAppearance();
+  const [name, setName] = useState(buddy.progress.profile.display_name);
+  const [savedName, setSavedName] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  // Good news steps aside after a moment; a problem stays until something else is tried.
+  useEffect(() => {
+    if (!message || failed) return;
+    const timer = window.setTimeout(() => setMessage(""), 5000);
+    return () => window.clearTimeout(timer);
+  }, [message, failed]);
+  const [connection, setConnection] = useState<CloudCheck | null>(null);
+  const [checkingCloud, setCheckingCloud] = useState(false);
+  const connectionInProgress = useRef(false);
+  const reconnectCloud = async () => {
+    if (connectionInProgress.current) return;
+    connectionInProgress.current = true;
+    setCheckingCloud(true);
+    try {
+      const result = await checkSupabaseConnection({
+        checkAi: true,
+        repairGuest: true,
+      });
+      setConnection(result);
+      buddy.setCloudConnected(result.serverReachable);
+    } finally {
+      connectionInProgress.current = false;
+      setCheckingCloud(false);
+    }
+  };
+  const run = async (fn: () => Promise<unknown>, text: string) => {
+    setBusy(true);
+    setMessage("");
+    setFailed(false);
+    try {
+      await fn();
+      setMessage(text);
+    } catch (e) {
+      setFailed(true);
+      setMessage(e instanceof Error ? e.message : "Chưa hoàn tất. Bạn thử lại nhé.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <form
+        noValidate
+        className="st-name"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(async () => {
+            const wanted = name.trim();
+            await buddy.savePreferences({ ...buddy.progress.profile, display_name: wanted });
+            setSavedName(wanted);
+          }, "Đã lưu biệt danh.");
+        }}
+      >
+        <NameLabel name={name} saved={savedName !== null && savedName === name.trim()} />
+        <label htmlFor="nickname">Biệt danh của em</label>
+        <div>
+          <input
+            id="nickname"
+            className="ui-input"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            minLength={3}
+            maxLength={24}
+            required
+            aria-describedby="nickname-hint"
+            placeholder="Ví dụ: Minh Anh 8A"
+          />
+          <button className="ui-btn" disabled={busy || name.trim().length < 3}>
+            Lưu biệt danh
+          </button>
+        </div>
+        <p id="nickname-hint">Từ 3 đến 24 ký tự. Em không cần dùng tên thật.</p>
+      </form>
+
+      <div className="st-look">
+        <div>
+          <SunMoon size={21} aria-hidden="true" />
+          <span>Nền trang</span>
+          <Segmented
+            label="Nền trang"
+            value={dark ? "dark" : "light"}
+            options={[
+              { id: "light", label: "Sáng" },
+              { id: "dark", label: "Tối" },
+            ]}
+            onChange={(next) => {
+              if ((next === "dark") !== dark) onTheme();
+            }}
+          />
+        </div>
+        <div>
+          <ALargeSmall size={22} aria-hidden="true" />
+          <span>Cỡ chữ</span>
+          <Segmented
+            label="Cỡ chữ"
+            value={appearance.fontScale}
+            options={[
+              { id: "compact", label: "Nhỏ" },
+              { id: "normal", label: "Vừa" },
+              { id: "large", label: "Lớn" },
+            ]}
+            onChange={(fontScale) => updateAppearance({ fontScale })}
+          />
+        </div>
+        <div>
+          <Waves size={21} aria-hidden="true" />
+          <span>Chuyển động</span>
+          <Segmented
+            label="Chuyển động"
+            value={appearance.motion === "off" || appearance.motion === "minimal" ? "less" : "full"}
+            options={[
+              { id: "full", label: "Đủ" },
+              { id: "less", label: "Ít" },
+            ]}
+            onChange={(next) => updateAppearance({ motion: next === "less" ? "minimal" : "normal" })}
+          />
+        </div>
+      </div>
+
+      <div className="ui-folds">
+        <Fold title="Trợ lý và kết nối mạng" icon={<Cloud size={21} />}>
+          <div className="st-part">
+            <p>
+              {buddy.apiConfigured
+                ? "Em hỏi trợ lý được ngay, không cần email hay đăng nhập."
+                : "Trợ lý AI trên mạng chưa bật. Em vẫn dùng được các câu trả lời soạn sẵn."}
+            </p>
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              disabled={busy || checkingCloud}
+              onClick={() => {
+                void reconnectCloud();
+              }}
+            >
+              <RefreshCw size={17} className={checkingCloud ? "cloud-check-spinning" : undefined} />
+              {checkingCloud ? "Đang kiểm tra…" : "Kiểm tra kết nối"}
+            </button>
+            {connection && (
+              <div className="st-result" data-ok={connection.serverReachable || undefined} role="status">
+                <strong>{connection.serverReachable ? "Đã kết nối" : "Chưa kết nối được"}</strong>
+                <p>{cloudCheckText(connection)}</p>
+              </div>
+            )}
+          </div>
+        </Fold>
+        <LocalBackup />
+        <Fold title="Cập nhật ứng dụng" icon={<RefreshCw size={21} />}>
+          <div className="st-part">
+            <p>Mở một lần khi có mạng, sau đó em dùng được cả khi mất mạng. Cập nhật không làm mất dữ liệu đã lưu.</p>
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              disabled={busy}
+              onClick={() => {
+                void run(async () => {
+                  if (!("serviceWorker" in navigator))
+                    throw new Error("Trình duyệt này chưa hỗ trợ dùng khi mất mạng.");
+                  const registration = await navigator.serviceWorker.getRegistration();
+                  if (!registration)
+                    throw new Error("Trang chưa được lưu trên máy. Em tải lại trang khi có mạng nhé.");
+                  await registration.update();
+                }, "Đã kiểm tra. Nếu có bản mới, trang sẽ hỏi em trước khi tải lại.");
+              }}
+            >
+              Kiểm tra cập nhật
+            </button>
+          </div>
+        </Fold>
+        <Fold title="Phím tắt" icon={<Keyboard size={21} />}>
+          <div className="st-part">
+            <ul className="st-keys">
+              {beta.focusTimer && (
+                <>
+                  <li>
+                    <kbd>Space</kbd> <span>Bắt đầu hoặc tạm dừng đồng hồ tập trung</span>
+                  </li>
+                  <li>
+                    <kbd>F</kbd> <span>Mở hoặc thoát chế độ toàn màn hình</span>
+                  </li>
+                </>
+              )}
+              <li>
+                <kbd>Esc</kbd> <span>Đóng hộp thoại hoặc trình đơn</span>
+              </li>
+            </ul>
+          </div>
+        </Fold>
+        <Fold title="Dành cho người điều hành" icon={<ShieldCheck size={21} />}>
+          <div className="st-part">
+            <p>Học sinh không cần phần này: em vào phòng thảo luận được ngay, không phải đăng nhập.</p>
+            {!buddy.cloudConfigured ? (
+              <p>
+                Trang chưa nối máy chủ. Trong GitHub: Settings → Secrets and variables → Actions → Variables, đặt
+                VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại Pages. Không đưa khóa service_role
+                vào mã giao diện.
+              </p>
+            ) : buddy.userEmail ? (
+              <>
+                <p>
+                  Đang đăng nhập: <strong>{buddy.userEmail}</strong>
+                </p>
+                <button
+                  type="button"
+                  className="ui-btn"
+                  data-kind="line"
+                  disabled={busy}
+                  onClick={() => void run(buddy.signOut, "Đã đăng xuất trên thiết bị này.")}
+                >
+                  Đăng xuất trên thiết bị này
+                </button>
+              </>
+            ) : (
+              <form
+                className="st-mail"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!email.trim() || busy) return;
+                  void run(
+                    () => buddy.signIn(email),
+                    "Kiểm tra hộp thư và mở liên kết trên trình duyệt này để xác minh.",
+                  );
+                }}
+              >
+                <label htmlFor="room-email">Email người điều hành</label>
+                <input
+                  id="room-email"
+                  className="ui-input"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={email}
+                  aria-describedby="room-email-info"
+                  placeholder="ban@example.com"
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <p id="room-email-info">Máy chủ chỉ gửi được vài thư mỗi giờ. Chưa thấy thư thì đợi một lát rồi thử lại.</p>
+                <button type="submit" className="ui-btn" data-kind="line" disabled={busy || !email.trim()}>
+                  Gửi liên kết đăng nhập
+                </button>
+              </form>
+            )}
+          </div>
+        </Fold>
+        <BetaSettings />
+      </div>
+      {message && (
+        <p className="st-msg" data-bad={failed || undefined} role="status">
+          {message}
+        </p>
+      )}
+    </>
+  );
+}
