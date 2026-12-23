@@ -321,9 +321,14 @@ export function decodeSummary(text: string): StudentSummary | null {
 export type ScannedStudent = { summary: StudentSummary; scannedAt: string };
 type Stored = { text: string; scannedAt: string };
 
-export function readClass(storage: Pick<Storage, "getItem"> = localStorage): ScannedStudent[] {
+/** Results that were read before a teacher had an account, or outside any of their classes. */
+export const UNFILED = "";
+/** A teacher with an account keeps every class apart, by the id of the class. */
+const classKey = (id: string) => (id === UNFILED ? CLASS_KEY : `${CLASS_KEY}/${id}`);
+
+export function readClass(storage: Pick<Storage, "getItem"> = localStorage, id = UNFILED): ScannedStudent[] {
   try {
-    const raw: unknown = JSON.parse(storage.getItem(CLASS_KEY) ?? "[]");
+    const raw: unknown = JSON.parse(storage.getItem(classKey(id)) ?? "[]");
     if (!Array.isArray(raw)) return [];
     const seen = new Set<string>();
     return raw.flatMap((row: Partial<Stored>) => {
@@ -338,14 +343,29 @@ export function readClass(storage: Pick<Storage, "getItem"> = localStorage): Sca
   }
 }
 
-export function saveClass(list: ScannedStudent[], storage: Pick<Storage, "setItem"> = localStorage): boolean {
+export function saveClass(list: ScannedStudent[], storage: Pick<Storage, "setItem"> = localStorage, id = UNFILED): boolean {
   try {
     const rows: Stored[] = list.map((s) => ({ text: encodeSummary(s.summary), scannedAt: s.scannedAt }));
-    storage.setItem(CLASS_KEY, JSON.stringify(rows));
+    storage.setItem(classKey(id), JSON.stringify(rows));
     return true;
   } catch {
     return false;
   }
+}
+
+/** Puts all results of one class into another; a student who is in both keeps the newer summary. False: nothing was moved. */
+export function moveClass(from: string, to: string, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = localStorage): boolean {
+  const moving = readClass(storage, from);
+  if (from === to || !moving.length) return true;
+  const list = readClass(storage, to);
+  for (const one of moving) {
+    const at = list.findIndex((s) => s.summary.participant === one.summary.participant);
+    if (at < 0) list.push(one);
+    else if (Date.parse(one.scannedAt) > Date.parse(list[at].scannedAt)) list[at] = one;
+  }
+  if (!saveClass(list, storage, to)) return false;
+  storage.removeItem(classKey(from));
+  return true;
 }
 
 export type ScanResult =

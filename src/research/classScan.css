@@ -450,3 +450,33 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .cs *::before,
 html:is([data-motion="off"], [data-motion="minimal"]) .app .cs *::after {
   animation: none !important;
 }
+
+/* ---------- Which class ---------- */
+.app .cs-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 6px;
+  font-weight: 540;
+}
+.app .cs-pick .ui-select {
+  width: auto;
+  min-width: 190px;
+  max-width: 100%;
+  font-weight: 560;
+}
+.app .cs-many {
+  margin: 0;
+  color: var(--ink-2);
+}
+.app .cs-away {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.app .cs-away .ui-select {
+  width: auto;
+  min-width: 160px;
+}

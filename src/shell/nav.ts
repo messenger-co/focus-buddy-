@@ -4,6 +4,7 @@ import {
   Clock3,
   FlaskConical,
   Gamepad2,
+  GraduationCap,
   Headphones,
   Heart,
   Home,
@@ -13,6 +14,7 @@ import {
   Palette,
   Presentation,
   Puzzle,
+  QrCode,
   ScrollText,
   Smartphone,
   Timer,
@@ -21,6 +23,8 @@ import {
 } from "lucide-react";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { BETA_FEATURES, type BetaFlags } from "../foundation/beta";
+import { CLASS_SCAN_PATH } from "../research/paths";
+import { TEACHER_PATH } from "../teacher/teacher";
 import type { NavEntry, NavItem } from "../foundation/TopNav";
 
 export type Page = NavItem & {
@@ -92,6 +96,19 @@ const PAGES: Page[] = [
     short: "Dự án",
     hint: "Đề tài, kết quả và hình ảnh ở trường",
   },
+  {
+    to: TEACHER_PATH,
+    icon: GraduationCap,
+    label: "Góc thầy cô",
+    hint: "Tạo tài khoản, mỗi lớp một quyển sổ",
+  },
+  {
+    to: CLASS_SCAN_PATH,
+    icon: QrCode,
+    label: "Nhận kết quả của lớp",
+    hint: "Quét mã trên máy của từng em",
+    tone: "trace",
+  },
   // Beta pages: reachable only when switched on in Settings.
   { to: "/tap-trung", icon: Clock3, label: "Giờ tập trung", hint: "Đồng hồ tập trung và âm thanh nền" },
   { to: "/tro-choi", icon: Gamepad2, label: "Trò chơi tập trung", hint: "Trò chơi ngắn rèn chú ý" },
@@ -114,7 +131,7 @@ const OFF_NAV_TITLES: Record<string, string> = {
 export function pageTitle(pathname: string): string {
   return (
     OFF_NAV_TITLES[pathname] ??
-    PAGES.find((item) => item.to === pathname || (item.to !== "/" && pathname.startsWith(item.to + "/")))?.label ??
+    (PAGES.find((item) => item.to === pathname) ?? PAGES.find((item) => item.to !== "/" && pathname.startsWith(item.to + "/")))?.label ??
     "Trang chủ"
   );
 }
@@ -156,6 +173,7 @@ export function menuSections(beta: BetaFlags): { title: string; pages: Page[] }[
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
     { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", "/thao-luan"].map(page) },
     { title: "Về đề tài", pages: ["/gioi-thieu-du-an"].map(page) },
+    { title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH].map(page) },
     ...(extra.length ? [{ title: "Tính năng beta", pages: extra }] : []),
   ];
 }

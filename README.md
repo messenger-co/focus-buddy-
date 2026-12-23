@@ -46,6 +46,26 @@ supabase functions deploy moderate --project-ref lrihuhrfsnmkwcvouudd
 
 Sau đó vào **Cài đặt & tài khoản → Kết nối lại Supabase**: trang báo cả trạng thái máy chủ lẫn trạng thái trợ lý AI.
 
+### Tài khoản thầy cô
+
+Thầy cô tạo tài khoản ở trang **Góc thầy cô** (`/#/thay-co`): họ tên, trường (không bắt buộc), email và mật khẩu. Mỗi lớp có một quyển sổ riêng để nhận mã QR của các em. Trang nhận kết quả vẫn dùng được khi không có tài khoản, như trước.
+
+**Mở một lần trên máy chủ.** Trong Supabase: **Authentication → Sign In / Providers → Email → Enable Email provider → Save**. Khi mục này còn tắt, trang hỏi máy chủ, báo “Tài khoản thầy cô chưa mở” và chỉ cách nhận kết quả không cần tài khoản.
+
+**Lưu ở đâu.** Máy chủ chỉ giữ tên, trường, email và tên các lớp (`user_metadata.teacher` của tài khoản). Kết quả của học sinh nằm trong trình duyệt đã quét, mỗi lớp một mục, và không bao giờ được gửi lên. Bỏ một lớp không xóa kết quả: các em chuyển sang “chưa xếp lớp” trên máy đó. Tài khoản thầy cô không có quyền gì hơn phiên khách; quyền kiểm duyệt phòng thảo luận vẫn do quản trị viên cấp riêng.
+
+**Xác nhận email.** Để **Confirm email** tắt cho tới khi dự án có máy chủ gửi thư (SMTP) riêng, vì dịch vụ thư mặc định của Supabase chỉ gửi tới thành viên của tổ chức. Khi mục này tắt, ai cũng đăng ký được bằng một email không phải của mình. Vì vậy, trước khi cấp quyền kiểm duyệt cho một tài khoản, hãy gặp trực tiếp chủ tài khoản và lấy đúng UUID của tài khoản đó.
+
+**Quên mật khẩu.** Người phụ trách đặt một mật khẩu tạm trong **SQL Editor**; thầy cô đăng nhập bằng mật khẩu đó rồi đổi ngay ở mục **Đổi mật khẩu**. Tài khoản giữ nguyên, nên danh sách lớp và kết quả đã quét vẫn còn. Supabase Auth lưu mật khẩu đã băm bằng bcrypt trong cột này ([tài liệu](https://supabase.com/docs/guides/auth/password-security)); hãy thử với một tài khoản thử trước.
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('mat-khau-tam-du-dai', extensions.gen_salt('bf', 10))
+where email = 'ten@truong.edu.vn';
+```
+
+**Xóa tài khoản.** Trên từng máy đã quét, thầy cô bỏ các lớp trong **Sửa danh sách lớp** để kết quả chuyển sang “chưa xếp lớp”, nơi đọc và xóa được mà không cần đăng nhập. Sau đó người phụ trách xóa tài khoản trong **Authentication → Users**.
+
 ## Chạy tại máy
 
 Dùng Node.js 22.12 trở lên (`npm start` chạy `server.ts` bằng `--experimental-strip-types`). Từ thư mục gốc, chạy các lệnh sau.

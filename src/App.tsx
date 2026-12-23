@@ -48,6 +48,7 @@ import GoldenWays from "./golden/GoldenWays";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
+import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { startAppTimeCounter } from "./foundation/appTime";
@@ -81,6 +82,7 @@ import {
   ResearchPage,
   SettingsPanel,
   STUDY_PATHS,
+  TeacherPage,
   ThemeStudio,
   Tour,
   UrgeSOS,
@@ -176,6 +178,8 @@ function App() {
   usePops();
   usePointerFx(!playRoute && appearance.motion !== "off" && appearance.motion !== "minimal");
   const [settings, setSettings] = useState(false);
+  // A link inside the dialog leads to a page: the dialog makes way for it.
+  useEffect(() => setSettings(false), [location.pathname]);
   const [chat, setChat] = useState(false);
   const [sleepy, setSleepy] = useState(false);
   const [toast, setToast] = useState("");
@@ -449,6 +453,7 @@ function App() {
             tone={NIGHT_PAGES.has(location.pathname) ? "night" : undefined}
             dark={dark}
             name={displayName(buddy.progress.profile.display_name)}
+            teacher={buddy.teacher}
             session={
               sessionPage && location.pathname !== sessionPage
                 ? {
@@ -683,7 +688,15 @@ function App() {
                   path={CLASS_SCAN_PATH}
                   element={
                     <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
-                      <ClassScanPage />
+                      <ClassScanPage teacher={buddy.teacher} known={buddy.accountKnown} />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={TEACHER_PATH}
+                  element={
+                    <Suspense fallback={<PageLoading>Đang mở góc thầy cô…</PageLoading>}>
+                      <TeacherPage teacher={buddy.teacher} known={buddy.accountKnown} onSignOut={buddy.signOut} />
                     </Suspense>
                   }
                 />

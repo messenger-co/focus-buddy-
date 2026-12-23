@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Download, Trash2, UserX } from "lucide-react";
+import { ArrowRight, Download, Trash2, UserX } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
 import { downloadText } from "../foundation/download";
 import { prefersLessMotion } from "../foundation/useHashTarget";
+import { CLASS_PARAM, NO_CLASS, openClassFor, readOpenClass, writeOpenClass } from "../teacher/openClass";
+import { claimClass, gatherDropped } from "../teacher/owners";
+import { TEACHER_PATH, type SchoolClass, type Teacher } from "../teacher/teacher";
 import { Fold } from "../ui/Fold";
 import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import QrScanner from "./QrScanner";
@@ -11,10 +14,12 @@ import {
   addScan,
   classCSV,
   classTotals,
+  moveClass,
   readClass,
   removeScan,
   saveClass,
   SUMMARY_PARAM,
+  UNFILED,
   type ClassTotals,
   type ScannedStudent,
   type StudentSummary,
@@ -42,9 +47,40 @@ const scannedWhen = (iso: string) => {
   return `${at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}, ${dm(dayInVietnam(at.getTime()))}`;
 };
 
-/** Teacher's device: scan each student's summary QR code and add it to the class totals. */
-export default function ClassScanPage() {
-  const [list, setList] = useState<ScannedStudent[]>(() => readClass());
+/** "8A" in the name of a file. */
+const forFile = (name: string) =>
+  name
+    .toLocaleLowerCase("vi")
+    .replace(/đ/g, "d")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/**
+ * Teacher's device: scan each student's summary QR code and add it to the class totals. A teacher
+ * who is signed in keeps every class apart; without an account there is one class.
+ */
+export default function ClassScanPage({ teacher = null, known = true }: { teacher?: Teacher | null; known?: boolean }) {
+  const [params] = useSearchParams();
+  const [kept, setKept] = useState(readOpenClass);
+  const [moved, setMoved] = useState(0);
+  const group = openClassFor(teacher, known, params.get(CLASS_PARAM), kept);
+  const { id = null, name = "" } = group ?? {};
+  useEffect(() => {
+    if (!known || !teacher) return;
+    if (gatherDropped(teacher)) setMoved((n) => n + 1);
+    if (id) claimClass(id, teacher.id);
+    const next = id ? { id, name, teacher: teacher.id } : null;
+    writeOpenClass(next);
+    setKept(next);
+  }, [known, teacher, id, name]);
+  return <ClassDesk key={`${id ?? UNFILED}:${moved}`} group={group} teacher={teacher} known={known} />;
+}
+
+function ClassDesk({ group, teacher, known }: { group: SchoolClass | null; teacher: Teacher | null; known: boolean }) {
+  const classId = group?.id ?? UNFILED;
+  const [list, setList] = useState<ScannedStudent[]>(() => readClass(localStorage, classId));
   const listRef = useRef(list);
   const [status, setStatus] = useState<Status | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -55,11 +91,14 @@ export default function ClassScanPage() {
   const [open, setOpen] = useState<string | null>(null);
   const totals = useMemo(() => classTotals(list), [list]);
 
-  const commit = useCallback((next: ScannedStudent[]) => {
-    listRef.current = next;
-    setList(next);
-    return saveClass(next);
-  }, []);
+  const commit = useCallback(
+    (next: ScannedStudent[]) => {
+      listRef.current = next;
+      setList(next);
+      return saveClass(next, localStorage, classId);
+    },
+    [classId],
+  );
 
   const accept = useCallback(
     (text: string) => {
@@ -91,12 +130,26 @@ export default function ClassScanPage() {
   const linked = params.get(SUMMARY_PARAM);
   const [byLink] = useState(Boolean(linked));
   const handled = useRef<string | null>(null);
+  // Which class it goes to is clear once the account has loaded; without a network that can take too long.
+  const [waited, setWaited] = useState(false);
+  const ready = known || Boolean(group) || waited;
   useEffect(() => {
-    if (!linked || handled.current === linked) return;
+    if (!linked || ready) return;
+    const timer = window.setTimeout(() => setWaited(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [linked, ready]);
+  useEffect(() => {
+    if (!linked || !ready || handled.current === linked) return;
     handled.current = linked;
     accept(linked);
-    setParams({}, { replace: true });
-  }, [linked, accept, setParams]);
+    setParams(
+      (now) => {
+        now.delete(SUMMARY_PARAM);
+        return now;
+      },
+      { replace: true },
+    );
+  }, [linked, ready, accept, setParams]);
 
   const remove = (participant: string) => {
     const saved = commit(removeScan(listRef.current, participant));
@@ -116,7 +169,7 @@ export default function ClassScanPage() {
   const download = () => {
     const stamp = new Date().toISOString().slice(0, 10);
     setStatus(
-      downloadText(`focus-buddy-lop-${stamp}.csv`, classCSV(list), "text/csv;charset=utf-8")
+      downloadText(`focus-buddy-lop-${group ? `${forFile(group.name) || group.id}-` : ""}${stamp}.csv`, classCSV(list), "text/csv;charset=utf-8")
         ? { tone: "ok", text: "Đã tạo tệp CSV của lớp." }
         : { tone: "warn", text: "Trình duyệt chưa hỗ trợ tải tệp." },
     );
@@ -137,10 +190,41 @@ export default function ClassScanPage() {
   return (
     <div className="ui-page cs" data-tone="trace" data-no-reveal="">
       <header className="ui-head cs-head">
-        <h1 className="ui-h1">Nhận kết quả của lớp</h1>
+        <h1 className="ui-h1">{group ? `Kết quả lớp ${group.name}` : "Nhận kết quả của lớp"}</h1>
         <p className="ui-lead">
           Dành cho thầy cô. Quét mã trên máy của từng em, trang này viết kết quả thành lời và cộng vào số liệu cả lớp.
         </p>
+        {teacher && teacher.classes.length > 0 ? (
+          <div className="cs-pick">
+            <label htmlFor="cs-pick">Đang nhận cho</label>
+            <select
+              id="cs-pick"
+              className="ui-select"
+              value={group?.id ?? NO_CLASS}
+              onChange={(e) => setParams({ [CLASS_PARAM]: e.target.value }, { replace: true })}
+            >
+              {teacher.classes.map((one) => (
+                <option key={one.id} value={one.id}>
+                  Lớp {one.name}
+                </option>
+              ))}
+              <option value={NO_CLASS}>Chưa xếp lớp</option>
+            </select>
+            <Link className="ui-link" to={TEACHER_PATH}>
+              Sửa danh sách lớp
+            </Link>
+          </div>
+        ) : (
+          known && (
+            <p className="cs-many">
+              Dạy nhiều lớp?{" "}
+              <Link className="ui-link" to={TEACHER_PATH}>
+                {teacher ? "Thêm tên các lớp" : "Tạo tài khoản để giữ riêng từng lớp"}
+                <ArrowRight size={17} className="ui-go" aria-hidden="true" />
+              </Link>
+            </p>
+          )
+        )}
       </header>
 
       <section className="cs-desk" data-ground="deep" data-link={(byLink && latest !== null) || undefined} aria-label="Quét mã">
@@ -198,9 +282,19 @@ export default function ClassScanPage() {
             <div className="cs-top">
               <PaperTray count={list.length} fresh={read} />
               <h2 id="cs-class" className="ui-h2">
-                Lớp đã có {list.length} em
+                {group ? `Lớp ${group.name}` : "Lớp"} đã có {list.length} em
               </h2>
             </div>
+            {!group && teacher && teacher.classes.length > 0 && (
+              <FileAway
+                classes={teacher.classes}
+                count={list.length}
+                onPick={(to) => {
+                  if (moveClass(UNFILED, to)) setParams({ [CLASS_PARAM]: to }, { replace: true });
+                  else setStatus({ tone: "warn", text: "Chưa chuyển được: trình duyệt không cho lưu." });
+                }}
+              />
+            )}
             <ClassWords totals={totals} />
             {totals.versions.length > 1 && (
               <p className="ui-note">
@@ -277,7 +371,7 @@ export default function ClassScanPage() {
               ) : (
                 <button type="button" className="ui-link" onClick={() => setConfirmClear(true)}>
                   <Trash2 size={18} aria-hidden="true" />
-                  Xóa số liệu đã quét trên máy này
+                  {group ? `Xóa số liệu lớp ${group.name} trên máy này` : "Xóa số liệu đã quét trên máy này"}
                 </button>
               )}
             </div>
@@ -289,13 +383,34 @@ export default function ClassScanPage() {
         <ul className="ui-list">
           <li>Mã chỉ mở khi em đã xác nhận Phiếu đồng ý của cha mẹ (Phiếu IVd).</li>
           <li>Quét lại cùng một em sẽ thay số liệu cũ, không cộng hai lần.</li>
-          <li>Số liệu chỉ nằm trên máy này. Không cần tài khoản hay gửi tệp.</li>
+          <li>Số liệu chỉ nằm trên máy này, kể cả khi thầy cô đăng nhập. Không cần gửi tệp.</li>
           <li>Camera chỉ dùng để đọc mã, hình ảnh không được lưu.</li>
         </ul>
       </Fold>
       <p className="ui-small cs-foot">
         Số liệu do học sinh tự báo cáo và chỉ mô tả các em đã quét; đây chưa phải kết luận về hiệu quả của giải pháp.
       </p>
+    </div>
+  );
+}
+
+/** Results that were read before the classes had names: into which class do they belong? */
+function FileAway({ classes, count, onPick }: { classes: readonly SchoolClass[]; count: number; onPick: (id: string) => void }) {
+  const [to, setTo] = useState(classes[0].id);
+  const chosen = classes.find((one) => one.id === to) ?? classes[0];
+  return (
+    <div className="ui-note cs-away">
+      <p>{count} em này chưa thuộc lớp nào.</p>
+      <select className="ui-select" aria-label="Chuyển vào lớp" value={chosen.id} onChange={(e) => setTo(e.target.value)}>
+        {classes.map((one) => (
+          <option key={one.id} value={one.id}>
+            Lớp {one.name}
+          </option>
+        ))}
+      </select>
+      <button type="button" className="ui-btn" onClick={() => onPick(chosen.id)}>
+        Chuyển vào lớp {chosen.name}
+      </button>
     </div>
   );
 }

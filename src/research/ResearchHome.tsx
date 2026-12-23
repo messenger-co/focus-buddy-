@@ -9,6 +9,7 @@ import { OpenWords } from "../golden/OpenLine";
 import { leftWhen, useOpenLine, waitingLine } from "../golden/openLine";
 import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
+import { TEACHER_PATH } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
 import SessionSteps from "../ui/SessionSteps";
 import { SolutionScene, type Tone } from "../ui/scene/SolutionScene";
@@ -331,6 +332,19 @@ export default function ResearchHome({
           </small>
         </span>
       </Link>
+
+      <ul className="ui-rows">
+        <li>
+          <Link className="ui-row" to={TEACHER_PATH}>
+            <SmallArt id="teacher" />
+            <span className="ui-row-text">
+              <strong>Dành cho thầy cô</strong>
+              <small>Tạo tài khoản, mỗi lớp có một quyển sổ riêng để nhận kết quả của các em</small>
+            </span>
+            <ArrowRight size={20} className="ui-go" aria-hidden="true" />
+          </Link>
+        </li>
+      </ul>
     </div>
   );
 }

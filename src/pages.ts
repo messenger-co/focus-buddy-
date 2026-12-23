@@ -2,6 +2,7 @@ import { lazyPage, type LazyPage } from "./foundation/lazyPage";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
+import { TEACHER_PATH } from "./teacher/teacher";
 
 /*
  * Every page is a download of its own, so that a first visit brings only the
@@ -24,6 +25,7 @@ export const Discussion = lazyPage(() => import("./discussion/Discussion"));
 export const UrgeSOS = lazyPage(() => import("./feed/UrgeSOS"));
 export const LetterPage = lazyPage(() => import("./feed/LetterPage"));
 export const NightFeed = lazyPage(() => import("./feed/NightFeed"));
+export const TeacherPage = lazyPage(() => import("./teacher/TeacherPage"));
 
 /** What opens over a page. */
 export const Assistant = lazyPage(() => import("./ai3/Assistant"));
@@ -60,6 +62,7 @@ const CODE: Record<string, LazyPage[]> = {
   [NIGHT_FEED_PATH]: [NightFeed],
   [FAMILY_GOLDEN_PATH]: [FamilyGoldenPage],
   [CLASS_SCAN_PATH]: [ClassScanPage],
+  [TEACHER_PATH]: [TeacherPage],
 };
 
 /** Brings the code of the page at an address here. Says no more if that fails: opening the page tries again. */

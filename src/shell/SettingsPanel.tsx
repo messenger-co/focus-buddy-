@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ALargeSmall, Cloud, Keyboard, RefreshCw, ShieldCheck, SunMoon, Waves } from "lucide-react";
 import { Fold } from "../ui/Fold";
 import { Segmented } from "../ui/Segmented";
+import { TEACHER_PATH } from "../teacher/teacher";
 import NameLabel from "./NameLabel";
 import { updateAppearance, useAppearance } from "../foundation/appearance";
 import { wantsLess } from "../foundation/systemMotion";
@@ -225,6 +227,13 @@ export default function SettingsPanel({
         <Fold title="Dành cho người điều hành" icon={<ShieldCheck size={21} />}>
           <div className="st-part">
             <p>Học sinh không cần phần này: em vào phòng thảo luận được ngay, không phải đăng nhập.</p>
+            <p>
+              Thầy cô tạo tài khoản ở trang{" "}
+              <Link className="ui-link" to={TEACHER_PATH}>
+                Góc thầy cô
+              </Link>
+              .
+            </p>
             {!buddy.cloudConfigured ? (
               <p>
                 Trang chưa nối máy chủ. Trong GitHub: Settings → Secrets and variables → Actions → Variables, đặt

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
   EXERCISES,
@@ -24,6 +24,8 @@ import {
   friendlyError,
 } from "./cloudConfig";
 import { checkSupabaseConnection } from "./cloudHealth";
+import { teacherOf } from "./teacher/teacher";
+import { writeOpenClass } from "./teacher/openClass";
 
 import {
   elapsedMs,
@@ -597,6 +599,9 @@ export function useBuddy() {
   const [progress, setProgress] = useState<Progress>(() => readDemoProgress());
   const progressRef = useRef(progress);
   const [session, setSession] = useState<Session | null>(null);
+  /** Whether it is clear by now if somebody is signed in on this device. */
+  const [accountKnown, setAccountKnown] = useState(!cloudConfigured);
+  const teacher = useMemo(() => teacherOf(session?.user), [session]);
   const [cloudConnected, setCloudConnected] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -623,6 +628,7 @@ export function useBuddy() {
         if (!live) return;
         heard = true;
         setSession(next);
+        setAccountKnown(true);
         if (next) setCloudConnected(true);
       });
       unsubscribe = () => data.subscription.unsubscribe();
@@ -633,9 +639,11 @@ export function useBuddy() {
           "Chưa khôi phục được tài khoản AI. Tiến trình trên thiết bị vẫn được giữ nguyên.",
         );
       if (!heard) setSession(saved.data.session);
+      setAccountKnown(true);
     };
     if (cloudConfigured) {
       connect().catch(() => {
+        if (live) setAccountKnown(true);
         // Without a network the page already says so.
         if (live && navigator.onLine !== false)
           setError(
@@ -790,6 +798,8 @@ export function useBuddy() {
     const { error: authError } = await supabase.auth.signOut({ scope: "local" });
     if (authError)
       throw friendlyError(authError, "Chưa đăng xuất được. Bạn thử lại nhé.");
+    // The next teacher on this computer starts with their own classes.
+    writeOpenClass(null);
     setSession(null);
   }, []);
 
@@ -802,6 +812,8 @@ export function useBuddy() {
     apiConfigured,
     error,
     userEmail: session?.user.email || null,
+    teacher,
+    accountKnown,
     isAnonymous: session?.user.is_anonymous === true,
     refresh,
     checkIn,

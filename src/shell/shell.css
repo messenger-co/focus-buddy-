@@ -107,6 +107,37 @@ html {
 .app .sh-ask:hover {
   background: color-mix(in srgb, var(--ink) 15%, transparent);
 }
+/* The teachers' own way in; it shows the initial of the teacher who is signed in. */
+.app .sh-teacher {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 540;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s var(--ease);
+}
+.app .sh-teacher:is(:hover, [aria-current="page"]) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.app .sh-teacher b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: 15px;
+  font-weight: 660;
+  line-height: 1;
+}
 .app .sh-session {
   display: inline-flex;
   align-items: center;
@@ -345,6 +376,34 @@ html {
   .app .sh-ask {
     padding: 0 14px 0 12px;
   }
+}
+/* On phones the teachers' page is in the menu; where the pages fill the row, its word makes room. */
+@media (max-width: 519px) {
+  .app .sh-teacher {
+    display: none;
+  }
+}
+/* Light and dark can be picked under "Cài đặt" too, so that button is the first to give up its place. */
+@media (min-width: 1120px) and (max-width: 1199px) {
+  .app .sh-theme {
+    display: none;
+  }
+}
+@media (min-width: 1120px) and (max-width: 1319px) {
+  .app .sh-teacher {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .app .sh-teacher span {
+    display: none;
+  }
+  .app .sh-teacher b {
+    margin: 0;
+  }
+}
+.app .sh-head-row:has(.sh-session) .sh-teacher {
+  display: none;
 }
 /* A running session or break takes its place in the row: where the row is full, the written name makes room for it. */
 @media (max-width: 499px), (min-width: 1120px) and (max-width: 1379px) {
@@ -726,8 +785,16 @@ html {
 .app .sh-foot nav {
   display: grid;
   grid-template-columns: repeat(4, max-content);
+  grid-template-rows: auto 1fr;
   justify-content: space-between;
   gap: 26px 20px;
+}
+/* Four columns: the first three run down both rows, the last holds the project and, under it, the teachers. */
+.app .sh-foot nav > div:nth-child(-n + 3) {
+  grid-row: 1 / span 2;
+}
+.app .sh-foot nav > div:nth-child(5) {
+  grid-area: 2 / 4;
 }
 .app .sh-foot nav p {
   margin: 0 0 4px;
@@ -848,6 +915,9 @@ html {
   }
   .app .sh-foot nav > div:nth-child(4) {
     grid-area: 3 / 2;
+  }
+  .app .sh-foot nav > div:nth-child(5) {
+    grid-area: 4 / 2;
   }
 }
 @media (prefers-reduced-motion: reduce) {

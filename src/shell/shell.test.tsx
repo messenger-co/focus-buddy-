@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { BETA_IDS } from "../foundation/beta";
-import { menuSections, navEntriesFor } from "./nav";
+import { CLASS_SCAN_PATH } from "../research/paths";
+import { TEACHER_PATH } from "../teacher/teacher";
+import { menuSections, navEntriesFor, pageTitle } from "./nav";
 import SiteMenu from "./SiteMenu";
 import TabBar from "./TabBar";
 
@@ -30,12 +32,18 @@ describe("site menu", () => {
     return calls;
   };
 
-  it("lists every page of the top bar once, each with a line that says what it is for", () => {
+  it("lists every page of the top bar and the teachers' pages once, each with a line that says what it is for", () => {
     renderMenu();
     const links = within(screen.getByRole("navigation", { name: "Tất cả các trang" })).getAllByRole("link");
     const bar = navEntriesFor(OFF).flatMap((e) => ("items" in e ? e.items : [e])).map((e) => e.to);
-    expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar].sort());
+    expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar, TEACHER_PATH, CLASS_SCAN_PATH].sort());
     for (const link of links) expect(link.querySelector("small")?.textContent).toBeTruthy();
+  });
+
+  it("names a page by its own title before that of the page it lies under", () => {
+    expect(pageTitle(CLASS_SCAN_PATH)).toBe("Nhận kết quả của lớp");
+    expect(pageTitle("/nghien-cuu")).toBe("Hồ sơ nghiên cứu");
+    expect(pageTitle("/tap-trung-vang/nhiem-vu")).toBe("20 phút tập trung vàng");
   });
 
   it("takes focus, keeps Tab inside, and closes on Escape", () => {

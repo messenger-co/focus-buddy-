@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from "react";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { INK, lines, Rules } from "../ui/scene/parts";
 import { NIGHT_FEED_PATH } from "../feed/paths";
+import { CLASS_SCAN_PATH } from "../research/paths";
+import { TEACHER_PATH } from "../teacher/teacher";
 import "./page-art.css";
 
 const at = (i: number) => ({ "--n": i }) as CSSProperties;
@@ -18,6 +20,8 @@ const BEHIND: Record<string, string> = {
   "/thao-luan": "linear-gradient(180deg, #14265c, #335096)",
   "/gioi-thieu-du-an": "linear-gradient(165deg, #edf3ff, #b4cbf9)",
   [NIGHT_FEED_PATH]: "linear-gradient(180deg, #1c2d6b, #4a2f74)",
+  [TEACHER_PATH]: "linear-gradient(180deg, #eaf0ff, #b7caf6)",
+  [CLASS_SCAN_PATH]: "linear-gradient(165deg, #ffeab4, #ffbe45)",
 };
 
 /** The desk by the window, the lamp on. */
@@ -245,6 +249,57 @@ const NightFeed = (u: Url) => (
   </>
 );
 
+/** The board, and the teacher's desk with the name plate. */
+const TeacherDesk = (u: Url) => (
+  <>
+    <rect x="20" y="8" width="80" height="45" rx="5" fill="#9a5d2f" />
+    <rect x="24" y="12" width="72" height="37" rx="2.5" fill="#0b4b3c" />
+    <g className="pa-ticks" fill="none" stroke="#d9f1e7" strokeWidth="3" strokeLinecap="round">
+      <path pathLength={1} style={at(0)} d="M32 23h34" />
+      <path pathLength={1} style={at(1)} d="M32 32h22" />
+      <path pathLength={1} style={at(2)} d="M76 23h12" />
+    </g>
+    <path d="M-300 66h800v300h-800Z" fill={u("wood")} />
+    <Shade u={u} x={66} y={80} r={32} h={4} />
+    <g className="pa-front">
+      <path d="M38 80 43 57h48l5 23Z" fill={u("gold")} />
+      <path d="M43 77 46 60h42l3 17Z" fill="#15296b" />
+      <path d="M54 66h26M59 72h16" stroke="#ffe7ad" strokeWidth="2.6" strokeLinecap="round" />
+    </g>
+    <path d="M23 66c-1-8-3-12-5-15M25 66c1-9 2-13 5-17" fill="none" stroke="#3f8f5b" strokeWidth="2" strokeLinecap="round" />
+    <path d="M19 79c-3-6-1-9 0-14h10c1 5 3 8 0 14Z" fill="#f3f7ff" />
+    <g fill="#fff">
+      <circle cx="17" cy="49" r="6.4" />
+      <circle cx="31" cy="46" r="6.4" />
+    </g>
+    <g fill="#f3a01c">
+      <circle cx="17" cy="49" r="2.6" />
+      <circle cx="31" cy="46" r="2.6" />
+    </g>
+  </>
+);
+
+/** A student's phone with the code on it, and the sheet it turns into. */
+const Handed = (u: Url) => (
+  <>
+    <Shade u={u} x={60} y={84} r={40} h={5} />
+    <g className="pa-right">
+      <rect x="62" y="14" width="42" height="56" rx="4" fill={u("page")} transform="rotate(7 83 42)" />
+      <path d="M74 29h20M73 40h20M72 51h13" stroke="#a9b8da" strokeWidth="3.2" strokeLinecap="round" />
+    </g>
+    <g className="pa-front">
+      <rect x="25" y="8" width="42" height="74" rx="8" fill="#14264d" />
+      <rect x="29" y="12" width="34" height="66" rx="5" fill={u("cover")} />
+      <rect x="32" y="24" width="28" height="28" rx="3" fill="#fff" />
+      <path
+        d="M35 27h7v7h-7ZM50 27h7v7h-7ZM35 42h7v7h-7ZM45 28h3v4h-3ZM45 35h4v4h-4ZM51 37h6v3h-6ZM36 37h5v3h-5ZM45 42h4v7h-4ZM52 43h5v6h-5Z"
+        fill={INK}
+      />
+      <path d="M36 61h20M36 68h12" stroke="#cfe0ff" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  </>
+);
+
 const ART: Record<string, (u: Url) => ReactNode> = {
   "/": Desk,
   "/tap-trung-vang": Dial,
@@ -256,6 +311,8 @@ const ART: Record<string, (u: Url) => ReactNode> = {
   "/thao-luan": School,
   "/gioi-thieu-du-an": Board,
   [NIGHT_FEED_PATH]: NightFeed,
+  [TEACHER_PATH]: TeacherDesk,
+  [CLASS_SCAN_PATH]: Handed,
 };
 
 export const hasPageArt = (to: string) => to in ART;

@@ -1,8 +1,9 @@
 import Popcorn from "../ui/Popcorn";
 import { useEffect, useState, type RefObject } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Clock3, Coffee, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
+import { Clock3, Coffee, GraduationCap, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
 import TopNav, { type NavEntry } from "../foundation/TopNav";
+import { initialOf, TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import BrandMark from "./BrandMark";
 
 /** True once the page has moved: the bar then needs its own background. */
@@ -42,6 +43,7 @@ export default function SiteHeader({
   tone,
   dark,
   name,
+  teacher,
   session,
   menuOpen,
   menuButton,
@@ -55,6 +57,8 @@ export default function SiteHeader({
   tone?: "night";
   dark: boolean;
   name: string;
+  /** The teacher who is signed in on this computer. */
+  teacher: Teacher | null;
   /** A running session or break, shown while the student is on another page. */
   session: { to: string; text: string; resting: boolean } | null;
   menuOpen: boolean;
@@ -93,7 +97,16 @@ export default function SiteHeader({
             <MessageCircle size={18} aria-hidden="true" />
             <span>Hỏi trợ lý</span>
           </button>
-          <button type="button" className="sh-tool sh-wide" aria-label={themeLabel} title={themeLabel} onClick={onTheme}>
+          <NavLink
+            to={TEACHER_PATH}
+            className="sh-teacher"
+            aria-label={teacher ? `Góc thầy cô, đang đăng nhập: ${teacher.name || teacher.email}` : "Góc thầy cô: tạo tài khoản hoặc đăng nhập"}
+            title={teacher ? teacher.name || teacher.email : "Tạo tài khoản hoặc đăng nhập"}
+          >
+            {teacher ? <b aria-hidden="true">{initialOf(teacher)}</b> : <GraduationCap size={20} aria-hidden="true" />}
+            <span>Thầy cô</span>
+          </NavLink>
+          <button type="button" className="sh-tool sh-wide sh-theme" aria-label={themeLabel} title={themeLabel} onClick={onTheme}>
             {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
           </button>
           <button
