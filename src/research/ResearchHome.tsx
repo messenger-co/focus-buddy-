@@ -155,7 +155,7 @@ export default function ResearchHome({
     <div className="ui-page hm" data-no-reveal="">
       <section className="hm-start" data-ground="night" data-panel="" data-desk="" data-time={time} aria-labelledby="hm-hello">
         <DeskScene down={phoneDown} time={time} className="hm-desk" writing>
-          <p className="hm-count">
+          <p className="hm-count" data-gather-clear="">
             <strong>20</strong>
             phút
           </p>

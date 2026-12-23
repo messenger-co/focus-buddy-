@@ -32,6 +32,12 @@
   --edge: calc(var(--g) * 130%);
   mask-image: linear-gradient(100deg, #000 calc(var(--edge) - 30%), transparent var(--edge));
 }
+/* Nothing to see: it marks the face in the photo, which the kernels fly round. */
+.app .hg-face {
+  position: absolute;
+  inset: 14% 34% 46% 50%;
+  pointer-events: none;
+}
 .app .hg-scene::after {
   content: "";
   position: absolute;
@@ -79,14 +85,17 @@
 }
 @media (max-width: 640px) {
   .app .hg {
-    margin-inline: calc(var(--gut) * -1);
-    border-radius: 0;
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    border-radius: 30px;
   }
   .app .hg-scene {
     aspect-ratio: 1 / 1;
   }
   .app .hg-photo {
     object-position: 74% 50%;
+  }
+  .app .hg-face {
+    inset: 14% 40% 46% 26%;
   }
   .app .hg-bar .ui-btn {
     width: 100%;

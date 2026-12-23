@@ -98,7 +98,7 @@ export default function WorkView({
             </button>
           </div>
         )}
-        {task && (
+        {task && !confirm && (
           <details className="ui-why gf-zen-steps">
             <summary>Xem lại các bước</summary>
             <ol>

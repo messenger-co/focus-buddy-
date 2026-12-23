@@ -176,10 +176,22 @@ export default function ClassScanPage() {
       </section>
 
       {list.length === 0 ? (
-        <div className="cs-none">
-          <PaperTray count={0} />
-          <p className="ui-lead">Chưa quét em nào. Số liệu của lớp hiện ở đây sau mã đầu tiên.</p>
-        </div>
+        <section className="cs-class" aria-labelledby="cs-none">
+          <header className="ui-head">
+            <h2 id="cs-none" className="ui-h2">
+              Quét xong, thầy cô thấy gì?
+            </h2>
+            <p className="ui-lead">Chưa quét em nào. Số liệu của lớp hiện ở đây sau mã đầu tiên.</p>
+          </header>
+          <ul className="cs-words">
+            {COMING.map(([art, line]) => (
+              <li key={art}>
+                <SmallArt id={art} />
+                <p>{line}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : (
         <>
           <section className="cs-class" aria-labelledby="cs-class">
@@ -287,6 +299,14 @@ export default function ClassScanPage() {
     </div>
   );
 }
+
+/** Before the first code: what each of the four sentences below will tell. */
+const COMING: [SmallArtId, string][] = [
+  ["dial", "Lớp đã làm bao nhiêu phiên 20 phút, mỗi phiên xao nhãng mấy lần."],
+  ["stars", "Số sao các em tự chấm lần đầu và lần gần nhất."],
+  ["survey", "Bao nhiêu em đã làm khảo sát lần 1 và lần 2."],
+  ["steps", "Các em dùng máy để học hay để giải trí nhiều hơn."],
+];
 
 /** The class in four sentences: what a teacher would say when asked how it went. */
 function ClassWords({ totals }: { totals: ClassTotals }) {

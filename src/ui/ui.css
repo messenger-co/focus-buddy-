@@ -748,6 +748,10 @@ html[data-font-scale="large"] .app {
 .app[data-palette="dark"] .ui-seg-thumb {
   background: var(--seg-thumb, var(--study-accent));
 }
+/* Paper stays light in the dark theme, and so does the choice on it. */
+.app[data-palette="dark"] [data-ground="paper"] .ui-seg-thumb {
+  background: var(--seg-thumb, #fff);
+}
 
 /* Filters and quick picks: a row of pills, the pressed one filled. */
 .app .ui-pills {
@@ -1427,13 +1431,12 @@ html[data-font-scale="large"] .app {
   fill: #fff1d2;
 }
 
-/* The one button that cannot be undone. */
-.app .ui-btn.ui-erase,
-.app .ui-btn.ui-erase:hover:not(:disabled) {
+/* The one button that cannot be undone. Named twice, so it stays red and white on the dark grounds too. */
+.app .ui-btn.ui-erase.ui-erase:not([data-kind]) {
   background: #b3261e;
   color: #fff;
 }
-.app .ui-btn.ui-erase:hover:not(:disabled) {
+.app .ui-btn.ui-erase.ui-erase:not([data-kind]):hover:not(:disabled) {
   background: #951d16;
 }
 
@@ -1623,7 +1626,8 @@ html[data-font-scale="large"] .app {
   clip-path: inset(14% 10% round 40px);
 }
 .motion-on [data-reveal="open"].is-in {
-  clip-path: inset(0 0 round 0px);
+  /* Past the box on every side: the shadow of a card and a panel wider than its column stay whole. */
+  clip-path: inset(-40px -40px -110px round 0px);
 }
 .app .ui-thread {
   display: block;

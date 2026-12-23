@@ -142,7 +142,7 @@
 
 /* ---------- Cloth, for every closed book ---------- */
 .app .rs-spine[data-shade="0"] {
-  --spine: #0b7a5a;
+  --spine: #086a4e;
   --spine-text: #fff;
 }
 .app .rs-spine[data-shade="1"] {
@@ -165,7 +165,7 @@
   justify-content: center;
   width: min(100%, 350px);
   height: calc(32px + var(--w) * 1.1px);
-  margin: auto auto 6px;
+  margin: auto;
   padding-inline: 40px;
   border-radius: 7px 4px 4px 7px;
   background:
@@ -457,6 +457,11 @@
   }
   .app .rb-leaf {
     display: none;
+  }
+  .app .rb-lying {
+    width: min(100%, 420px);
+    height: calc(54px + var(--w) * 1.3px);
+    font-size: calc(18px * var(--fs));
   }
   .app .rb-ribbon {
     z-index: 2;

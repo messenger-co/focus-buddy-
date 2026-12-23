@@ -1085,6 +1085,10 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
+  /* The questions reach past the column; this note stays with the text of the page. */
+  .app .pg-caveat {
+    margin: 10px calc(var(--gut) - 8px) 0;
+  }
   .app .pg-question h3 {
     scroll-margin-top: 76px;
   }

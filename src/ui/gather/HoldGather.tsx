@@ -79,6 +79,7 @@ export default function HoldGather() {
           loading="lazy"
           decoding="async"
         />
+        <i className="hg-face" data-gather-clear="" aria-hidden="true" />
         <GatherCanvas gathered={gathered} count={26} seed={23} alive onProgress={progress} />
       </div>
       <div className="hg-bar" data-buddy-avoid="">

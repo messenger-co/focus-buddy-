@@ -406,7 +406,7 @@
 }
 
 @media (max-width: 899px) {
-  .app :is(.dx-day, .dx-more, .dx-past, .dx-before .ui-picks) {
+  .app :is(.dx-day, .dx-more, .dx-past) {
     grid-template-columns: minmax(0, 1fr);
   }
   .app .dx-before .ui-picks {
@@ -456,6 +456,34 @@
   }
   .app .dx-past-body {
     padding-left: 0;
+  }
+}
+
+/* A tablet has room for the words and the clock side by side. */
+@media (min-width: 700px) and (max-width: 899px) {
+  .app .dx-day {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 30px;
+    padding: 34px 40px 38px 34px;
+  }
+  .app :is(.dx-dial, .dx-dial[data-view="sign-up"]) {
+    --dial: clamp(244px, 35.5vw, 292px);
+    order: 0;
+  }
+  .app .dx-day .ui-pills {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .app .dx-form > .ui-btn {
+    justify-self: start;
+  }
+}
+@media (max-width: 599px) {
+  .app .dx-before .ui-picks {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

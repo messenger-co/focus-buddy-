@@ -85,7 +85,7 @@ export default function SessionStory() {
           20 phút ấy trông thế nào?
         </h2>
         <DeskScene host={desk} down={step > 0} className="sy-desk">
-          <p className="sy-count">
+          <p className="sy-count" data-gather-clear="">
             <strong ref={count}>{MINUTES}</strong>phút
           </p>
         </DeskScene>

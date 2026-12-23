@@ -290,6 +290,11 @@
 }
 
 @media (max-width: 899px) {
+  .app .nb {
+    /* The lamp shines on the pencil in the corner, not behind the words. */
+    --pool: 90% 1%;
+    --pool-size: 44% 17%;
+  }
   .app .nb-book {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -310,6 +315,8 @@
 }
 @media (max-width: 640px) {
   .app .nb {
+    --pool: 100% 0;
+    --pool-size: 50% 11%;
     margin-inline: calc(var(--gut) * -1 + 8px);
     padding: 26px 10px 14px;
     border-radius: 30px;

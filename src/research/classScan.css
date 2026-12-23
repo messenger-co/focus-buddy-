@@ -241,18 +241,6 @@
 }
 
 /* ---------- The class ---------- */
-.app .cs-none {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  text-align: center;
-}
-.app .cs-none .sca-tray {
-  width: 168px;
-}
-.app .cs-none p {
-  margin: 0;
-}
 .app .cs-top {
   display: grid;
   grid-template-columns: clamp(112px, 14vw, 172px) minmax(0, 1fr);
@@ -262,6 +250,9 @@
 .app .cs-class {
   display: grid;
   gap: clamp(24px, 3vw, 36px);
+}
+.app .cs-class > .ui-head {
+  margin-bottom: 0;
 }
 .app .cs-words {
   display: grid;

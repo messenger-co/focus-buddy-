@@ -490,6 +490,17 @@
 }
 /* On a tablet each quick way is a row: its whole picture, then the words. */
 @media (min-width: 600px) and (max-width: 860px) {
+  .app .hm-copy {
+    gap: 12px;
+    padding: 20px 34px 34px;
+  }
+  .app .hm-copy .ui-lead {
+    max-width: 48ch;
+  }
+  .app .hm-copy .ui-btn {
+    width: auto;
+    min-width: 212px;
+  }
   .app .hm-need {
     grid-template-columns: 264px minmax(0, 1fr);
     grid-template-rows: 1fr auto auto 1fr;
