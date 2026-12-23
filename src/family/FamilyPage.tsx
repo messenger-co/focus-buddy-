@@ -1,8 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, Bot, MessagesSquare, Timer } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useResearch } from "../research/useResearch";
 import { Poster } from "../ui/Poster";
 import { SegmentedLinks } from "../ui/Segmented";
+import SmallArt from "../ui/scene/SmallArt";
 import FamilyPledge from "./FamilyPledge";
 import FamilyRules from "./FamilyRules";
 import FamilyTools from "./FamilyTools";
@@ -88,9 +89,7 @@ function Overview({ openChat }: { openChat?: () => void }) {
           {openChat && (
             <li>
               <button type="button" className="ui-row" onClick={openChat}>
-                <span className="ui-row-icon" aria-hidden="true">
-                  <Bot size={23} />
-                </span>
+                <SmallArt id="ai" />
                 <span className="ui-row-text">
                   <strong>Lập kế hoạch với Chatbot</strong>
                   <small>Chatbot AI “Cứu trợ tập trung” giúp chia nhỏ nhiệm vụ và tự đánh giá.</small>
@@ -101,9 +100,7 @@ function Overview({ openChat }: { openChat?: () => void }) {
           )}
           <li>
             <Link className="ui-row" to="/tap-trung-vang">
-              <span className="ui-row-icon" aria-hidden="true">
-                <Timer size={23} />
-              </span>
+              <SmallArt id="dial" />
               <span className="ui-row-text">
                 <strong>20 phút tập trung vàng</strong>
                 <small>Cất điện thoại, làm một việc trên giấy trong 20 phút.</small>
@@ -112,9 +109,7 @@ function Overview({ openChat }: { openChat?: () => void }) {
             </Link>
           </li>
           <li className="fh-zalo">
-            <span className="ui-row-icon" aria-hidden="true">
-              <MessagesSquare size={23} />
-            </span>
+            <SmallArt id="group" />
             <p className="ui-row-text">
               <strong>Kênh Zalo của lớp</strong>
               <small>

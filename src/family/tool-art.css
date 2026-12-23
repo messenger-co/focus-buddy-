@@ -1,0 +1,60 @@
+/* The pictures of the four screen-time tools (ToolArt.tsx). Their parts move when the card is reached for. */
+.app .ta {
+  width: 100%;
+  height: 100%;
+}
+.app .ta .ta-bar {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+.app .ta .ta-shield {
+  transform-origin: 146px 58px;
+}
+.app .ta .ta-thread {
+  stroke-dasharray: 1 2;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ft-card:hover {
+    .ta-bar {
+      animation: ta-grow 0.7s var(--ease) backwards;
+    }
+    .ta-arc {
+      animation: ta-draw 0.9s var(--ease);
+    }
+    .ta-hand {
+      animation: ta-turn 1.1s var(--ease-in-out);
+    }
+    .ta-thread {
+      animation: ta-tie 1s var(--ease-in-out);
+    }
+    .ta-shield {
+      animation: ta-guard 0.7s var(--ease);
+    }
+  }
+}
+@keyframes ta-grow {
+  from {
+    scale: 0.2;
+  }
+}
+@keyframes ta-draw {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+@keyframes ta-turn {
+  from {
+    rotate: -360deg;
+  }
+}
+@keyframes ta-tie {
+  from {
+    stroke-dashoffset: 1.1;
+  }
+}
+@keyframes ta-guard {
+  45% {
+    scale: 1.08;
+    rotate: -4deg;
+  }
+}

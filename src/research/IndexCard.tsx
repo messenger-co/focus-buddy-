@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, FlagTriangleRight, Hourglass, Power, ShieldCheck, type LucideIcon } from "lucide-react";
 import { decimal } from "../foundation/language";
 import { present } from "../foundation/useHashTarget";
 import { DoneMark } from "../ui/DoneMark";
 import { Fold } from "../ui/Fold";
+import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import { Stars } from "../ui/Stars";
 import JoinPrompt from "./JoinPrompt";
 import { dmy, errorText } from "./labels";
@@ -22,12 +22,12 @@ import {
 import { useResearch } from "./useResearch";
 
 /** The pictures the campaign's poster gives the five criteria. */
-const ICONS: Record<CriterionId, LucideIcon> = {
-  attention: Hourglass,
-  distraction: ShieldCheck,
-  reading: BookOpen,
-  persistence: FlagTriangleRight,
-  device: Power,
+const ART: Record<CriterionId, SmallArtId> = {
+  attention: "hold",
+  distraction: "shield",
+  reading: "reading",
+  persistence: "summit",
+  device: "power",
 };
 
 const BIG_STAR =
@@ -175,23 +175,18 @@ export default function IndexCard({ data }: { data: ResearchData }) {
       ) : (
         <section className="ix-form" data-ground="deep" aria-label="Chấm 5 tiêu chí">
           <ul>
-            {CRITERIA.map((c) => {
-              const Icon = ICONS[c.id];
-              return (
-                <li key={c.id}>
-                  <span className="ui-row-icon" aria-hidden="true">
-                    <Icon size={24} />
-                  </span>
-                  <strong>{c.vi}</strong>
-                  <Stars
-                    label={`Chấm ${c.vi}`}
-                    value={scores[c.id] ?? 0}
-                    say={(n) => `${n} sao cho ${c.vi}`}
-                    onChange={(n) => rate(c.id, n)}
-                  />
-                </li>
-              );
-            })}
+            {CRITERIA.map((c) => (
+              <li key={c.id}>
+                <SmallArt id={ART[c.id]} />
+                <strong>{c.vi}</strong>
+                <Stars
+                  label={`Chấm ${c.vi}`}
+                  value={scores[c.id] ?? 0}
+                  say={(n) => `${n} sao cho ${c.vi}`}
+                  onChange={(n) => rate(c.id, n)}
+                />
+              </li>
+            ))}
           </ul>
           <div className="ix-side">
             <AverageStar average={average} rated={rated} />

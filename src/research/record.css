@@ -681,7 +681,7 @@
 }
 .app .ix-form li {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px 18px;
   min-height: 92px;
@@ -695,10 +695,6 @@
   font-size: calc(17px * var(--fs));
   font-weight: 580;
   line-height: 1.35;
-}
-.app .ix-form .ui-row-icon {
-  background: rgb(150 178 255 / 0.17);
-  color: #d3dfff;
 }
 .app .ix-side {
   display: grid;
@@ -1625,7 +1621,7 @@
     height: 84px;
   }
   .app .ix-form li {
-    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     padding: 16px 0;
   }
   .app .ix-form li .ui-stars {

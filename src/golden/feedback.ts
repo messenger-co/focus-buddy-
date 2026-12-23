@@ -21,7 +21,8 @@ export type Measured = {
 };
 export type Line = { vi: string; basis: "measured" | "self-report" | "task" };
 
-const minutes = (n: number) => (Math.round(n * 10) / 10).toString();
+/** Minutes to one decimal, with the comma Vietnamese writes. */
+const minutes = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 
 export function ruleFeedback(task: FocusTask, ev: Evaluation, m: Measured) {
   const went: Line[] = [];

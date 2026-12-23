@@ -1,0 +1,24 @@
+/* The small lit picture at the head of a row (SmallArt.tsx). */
+.app .ui-row-art {
+  flex: none;
+  width: 88px;
+  height: 70px;
+  border-radius: 16px;
+}
+.app .sm .sm-m {
+  transform-origin: 48px 40px;
+  transition: translate 0.55s var(--spring), rotate 0.55s var(--spring), scale 0.55s var(--spring);
+}
+@media (max-width: 560px) {
+  .app .ui-row-art {
+    width: 72px;
+    height: 58px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app :is(.ui-row, .ui-fold > summary, .sm-reach):hover .sm-m {
+    translate: 0 -3px;
+    rotate: 6deg;
+    scale: 1.05;
+  }
+}

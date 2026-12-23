@@ -64,6 +64,26 @@ export function Lens({ u, x, y, r = 30, className }: { u: Url; x: number; y: num
   );
 }
 
+/** A phone standing on the point x, y: from the front its screen, from behind its camera. */
+export function Phone({ u, x, y, h = 60, r = 0, back, children }: { u: Url; x: number; y: number; h?: number; r?: number; back?: string; children?: ReactNode }) {
+  const w = h * 0.54;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${r})`}>
+      <rect x={-w / 2} y={-h} width={w} height={h} rx={h * 0.13} fill={back ?? INK} />
+      {back ? (
+        <>
+          <path d={`M${w * 0.12} ${-h}h${w * 0.38 - h * 0.13}a${h * 0.13} ${h * 0.13} 0 0 1 ${h * 0.13} ${h * 0.13}V${-h * 0.3}Z`} fill="#fff" fillOpacity="0.18" />
+          <rect x={-w * 0.36} y={-h * 0.92} width={w * 0.36} height={w * 0.36} rx={w * 0.11} fill={INK} fillOpacity="0.55" />
+          <circle cx={-w * 0.18} cy={-h * 0.92 + w * 0.18} r={w * 0.09} fill="#a9c2ff" />
+        </>
+      ) : (
+        <rect x={-w / 2 + h * 0.055} y={-h * 0.93} width={w - h * 0.11} height={h * 0.86} rx={h * 0.085} fill={u("screen")} />
+      )}
+      {children}
+    </g>
+  );
+}
+
 /** An open book, its spine at x. */
 export function Book({ u, x, y, children }: { u: Url; x: number; y: number; children?: ReactNode }) {
   return (
@@ -82,4 +102,15 @@ export const Letter = ({ x, y, size, color = INK, children }: { x: number; y: nu
   <text x={x} y={y} textAnchor="middle" fill={color} style={{ font: `640 ${size}px var(--f)`, letterSpacing: "-0.03em" }}>
     {children}
   </text>
+);
+
+/** The face of Buddy the fox, 40 units wide, its corner at 0, 0. */
+export const Fox = () => (
+  <>
+    <path d="M7.4 7.6 15.6 12.4a12.6 12.6 0 0 1 8.8 0l8.2-4.8c.7-.4 1.5.2 1.4 1l-1 11.6c-.6 7-6.9 12-13 12s-12.4-5-13-12L6 8.6c-.1-.8.7-1.4 1.4-1Z" fill="#f5872f" />
+    <path d="M7.3 21.2c4.6-.9 9.6 2.2 12.7 9.2 3.1-7 8.1-10.1 12.7-9.2-1 6.6-6.9 11-12.7 11s-11.7-4.4-12.7-11Z" fill="#fff6e9" />
+    <circle cx="14.3" cy="20.4" r="1.9" fill={INK} />
+    <circle cx="25.7" cy="20.4" r="1.9" fill={INK} />
+    <ellipse cx="20" cy="29.4" rx="2.3" ry="1.7" fill={INK} />
+  </>
 );

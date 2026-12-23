@@ -1,9 +1,9 @@
 import { useMemo, type CSSProperties } from "react";
-import { BookOpen } from "lucide-react";
 import { readAppTime } from "../foundation/appTime";
 import { elapsedMs, MINUTE } from "../focus3/model";
 import { vietnamDay, type FocusSession } from "../state";
 import { Fold } from "../ui/Fold";
+import SmallArt from "../ui/scene/SmallArt";
 import { isPaperTask } from "./prefix";
 import { SELF_TIMED_CAP_MINUTES } from "./supports";
 
@@ -68,9 +68,7 @@ export default function PaperScreen({ sessions, now }: { sessions: readonly Focu
   return (
     <Fold
       icon={
-        <span className="ui-row-icon" aria-hidden="true">
-          <BookOpen size={23} />
-        </span>
+        <SmallArt id="paper" />
       }
       title="Giấy và màn hình hôm nay"
       note={`${today.paper} phút trên giấy, ${today.screen} phút trên màn hình.`}

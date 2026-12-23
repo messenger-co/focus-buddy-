@@ -84,7 +84,7 @@ describe("session feedback", () => {
     );
     expect(fb.went).toHaveLength(0);
     expect(fb.next.map((l) => l.basis)).toEqual(["measured", "measured", "self-report", "self-report", "self-report", "task"]);
-    expect(fb.next[0].vi).toContain("8.5/20");
+    expect(fb.next[0].vi).toContain("8,5/20");
   });
 
   it("builds an AI feedback prompt with session numbers and no identity", () => {

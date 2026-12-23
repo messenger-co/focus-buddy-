@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowDown, ArrowRight, GraduationCap, ListChecks, TrendingUp, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Pick } from "../ui/Pick";
 import { Poster } from "../ui/Poster";
+import SmallArt from "../ui/scene/SmallArt";
 import { nextStep, type NextStep } from "./nextStep";
 import { CLASS_SCAN_PATH, SUMMARY_QR_ID } from "./paths";
 import StepPicture, { type StepPictureId } from "./StepPicture";
@@ -259,9 +260,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
               <>
                 <li>
                   <Link className="ui-row" to="/nghien-cuu#cac-phien">
-                    <span className="ui-row-icon" aria-hidden="true">
-                      <ListChecks size={23} />
-                    </span>
+                    <SmallArt id="sessions" />
                     <span className="ui-row-text">
                       <strong>Các phiên 20 phút đã lưu</strong>
                       <small>{data.golden.length ? `${data.golden.length} phiên` : "Chưa có phiên nào"}</small>
@@ -271,9 +270,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
                 </li>
                 <li>
                   <Link className="ui-row" to="/nghien-cuu#du-lieu">
-                    <span className="ui-row-icon" aria-hidden="true">
-                      <UserRound size={23} />
-                    </span>
+                    <SmallArt id="badge" />
                     <span className="ui-row-text">
                       <strong>Mã ẩn danh và dữ liệu của em</strong>
                       <small>Xem, tải về hoặc xóa</small>
@@ -285,9 +282,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
             )}
             <li>
               <Link className="ui-row" to="/hanh-trinh">
-                <span className="ui-row-icon" aria-hidden="true">
-                  <TrendingUp size={23} />
-                </span>
+                <SmallArt id="compare" />
                 <span className="ui-row-text">
                   <strong>Tiến trình của em</strong>
                   <small>Biểu đồ từ chính số liệu em ghi</small>
@@ -297,9 +292,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
             </li>
             <li>
               <Link className="ui-row" to={CLASS_SCAN_PATH}>
-                <span className="ui-row-icon" aria-hidden="true">
-                  <GraduationCap size={23} />
-                </span>
+                <SmallArt id="teacher" />
                 <span className="ui-row-text">
                   <strong>Dành cho thầy cô</strong>
                   <small>Nhận kết quả của từng em, xem số liệu cả lớp</small>

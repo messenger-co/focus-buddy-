@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Download, FileJson, FileSpreadsheet, ShieldCheck, Trash2 } from "lucide-react";
+import { Download, ShieldCheck, Trash2 } from "lucide-react";
 import { downloadText } from "../foundation/download";
 import { locale } from "../foundation/language";
+import SmallArt from "../ui/scene/SmallArt";
 import { CodeTiles } from "./Hub";
 import { deleteResearch, exportResearchCSV, exportResearchJSON, type ResearchData } from "./store";
 
@@ -24,15 +25,13 @@ export function Files({ data }: { data: ResearchData }) {
       <ul className="ui-rows">
         {(
           [
-            ["csv", FileSpreadsheet, "Tệp bảng tính (CSV)", "Mở được bằng Excel hoặc Google Trang tính"],
-            ["json", FileJson, "Tệp đầy đủ (JSON)", "Dành cho nhóm nghiên cứu"],
+            ["csv", "table", "Tệp bảng tính (CSV)", "Mở được bằng Excel hoặc Google Trang tính"],
+            ["json", "file", "Tệp đầy đủ (JSON)", "Dành cho nhóm nghiên cứu"],
           ] as const
-        ).map(([kind, Icon, title, note]) => (
+        ).map(([kind, art, title, note]) => (
           <li key={kind}>
             <button type="button" className="ui-row" onClick={() => save(kind)}>
-              <span className="ui-row-icon" aria-hidden="true">
-                <Icon size={23} />
-              </span>
+              <SmallArt id={art} />
               <span className="ui-row-text">
                 <strong>{title}</strong>
                 <small>{note}</small>

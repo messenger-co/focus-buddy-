@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BatteryFull, BatteryLow, BatteryMedium, Bot, Layers, Shuffle, Wand2 } from "lucide-react";
+import { ArrowRight, BatteryFull, BatteryLow, BatteryMedium, Shuffle, Wand2 } from "lucide-react";
 import { prefersLessMotion } from "../../foundation/useHashTarget";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
 import { Segmented } from "../../ui/Segmented";
 import GatherCanvas from "../../ui/gather/GatherCanvas";
 import NightScene from "../../ui/scene/NightScene";
+import SmallArt from "../../ui/scene/SmallArt";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
 import PaperScreen from "../PaperScreen";
 import type { Energy, JournalSummary, Ranked, Reason } from "../select";
@@ -97,9 +98,7 @@ function AskAi({ flow, setFlow, coach, onPicked }: { flow: Flow; setFlow: SetFlo
   return (
     <Fold
       icon={
-        <span className="ui-row-icon" data-tone="trace" aria-hidden="true">
-          <Bot size={23} />
-        </span>
+        <SmallArt id="ai" />
       }
       title="Nhờ AI chọn bài theo môn em học"
       note={coach.online ? "AI chọn trong 6 bài hợp với em nhất." : "Cần có mạng. Không có mạng, app vẫn tự gợi ý được."}
@@ -192,9 +191,7 @@ function AllTasks({
   return (
     <Fold
       icon={
-        <span className="ui-row-icon" aria-hidden="true">
-          <Layers size={23} />
-        </span>
+        <SmallArt id="stack" />
       }
       title={`Xem tất cả ${tasks.length} bài`}
       note="Tự chọn theo dạng bài em thích."

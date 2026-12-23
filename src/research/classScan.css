@@ -272,8 +272,9 @@
 }
 .app .cs-words li {
   display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
 }
 .app .cs-words p {
   margin: 0;
@@ -421,11 +422,11 @@
   .app .cs-each:has(.cs-open) > div:first-child {
     display: contents;
   }
-  .app .cs-each .cs-students {
+  .app .cs-each:has(.cs-open) .cs-students {
     order: 1;
     margin-top: 0;
   }
-  .app .cs-each > div:first-child > .ui-p {
+  .app .cs-each:has(.cs-open) > div:first-child > .ui-p {
     margin-top: -20px;
   }
   .app .cs-open {

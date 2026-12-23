@@ -1,11 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bot, ListChecks, RotateCcw, TrendingUp } from "lucide-react";
+import { ArrowRight, Bot, RotateCcw } from "lucide-react";
 import { Answer } from "../../ai3/Answer";
 import { COMPLETIONS } from "../../research/labels";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
 import NightScene from "../../ui/scene/NightScene";
+import SmallArt from "../../ui/scene/SmallArt";
 import { ruleFeedback, type Line, type Measured } from "../feedback";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
 import { measure } from "../measure";
@@ -194,9 +195,7 @@ export default function FeedbackStep({
       <div className="ui-folds gs-more" data-tone="golden">
         <Fold
           icon={
-            <span className="ui-row-icon" data-tone="trace" aria-hidden="true">
-              <Bot size={23} />
-            </span>
+            <SmallArt id="ai" />
           }
           title="Nhờ AI góp ý thêm"
           note={flow.aiFeedback ? "Góp ý đã có ở bên dưới." : coach.online ? "Không bắt buộc." : "Cần có mạng."}
@@ -228,9 +227,7 @@ export default function FeedbackStep({
         </Fold>
         <Fold
           icon={
-            <span className="ui-row-icon" aria-hidden="true">
-              <ListChecks size={23} />
-            </span>
+            <SmallArt id="numbers" />
           }
           title="Số liệu của phiên này"
           note="Cái gì đồng hồ đo, cái gì em tự ghi."
@@ -240,9 +237,7 @@ export default function FeedbackStep({
         {flow.history.length >= 2 && (
           <Fold
             icon={
-              <span className="ui-row-icon" aria-hidden="true">
-                <TrendingUp size={23} />
-              </span>
+              <SmallArt id="compare" />
             }
             title="So với các phiên trước"
             note="Mức tập trung em tự chấm, trên máy này."

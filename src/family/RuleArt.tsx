@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
-import { Book, INK, lines, Rules, Sheet } from "../ui/scene/parts";
+import { Book, INK, lines, Phone, Rules, Sheet } from "../ui/scene/parts";
 import { RULES_NO, RULES_YES } from "./familyText";
 import "./rule-art.css";
 
@@ -11,26 +11,6 @@ const Table = ({ u, y, fill }: { u: Url; y: number; fill?: string }) => (
     <rect x="-400" y={y} width="1000" height="3.5" fill="#fff" fillOpacity="0.32" />
   </>
 );
-
-/** A phone standing on the point x, y: from the front its screen, from behind its camera. */
-function Phone({ u, x, y, h = 60, r = 0, back, children }: { u: Url; x: number; y: number; h?: number; r?: number; back?: string; children?: ReactNode }) {
-  const w = h * 0.54;
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${r})`}>
-      <rect x={-w / 2} y={-h} width={w} height={h} rx={h * 0.13} fill={back ?? INK} />
-      {back ? (
-        <>
-          <path d={`M${w * 0.12} ${-h}h${w * 0.38 - h * 0.13}a${h * 0.13} ${h * 0.13} 0 0 1 ${h * 0.13} ${h * 0.13}V${-h * 0.3}Z`} fill="#fff" fillOpacity="0.18" />
-          <rect x={-w * 0.36} y={-h * 0.92} width={w * 0.36} height={w * 0.36} rx={w * 0.11} fill={INK} fillOpacity="0.55" />
-          <circle cx={-w * 0.18} cy={-h * 0.92 + w * 0.18} r={w * 0.09} fill="#a9c2ff" />
-        </>
-      ) : (
-        <rect x={-w / 2 + h * 0.055} y={-h * 0.93} width={w - h * 0.11} height={h * 0.86} rx={h * 0.085} fill={u("screen")} />
-      )}
-      {children}
-    </g>
-  );
-}
 
 /** A bowl whose rim is at x, y. */
 const Bowl = ({ x, y, w, food, band }: { x: number; y: number; w: number; food: string; band: string }) => (

@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { AlarmClock, BookOpen, Laptop, PenLine, PhoneOff, Target, Volleyball } from "lucide-react";
+import { PenLine } from "lucide-react";
 import { PLEDGE_PERIODS, setPledge, type PledgePeriod, type ResearchData } from "../research/store";
 import { useResearch } from "../research/useResearch";
 import JoinPrompt from "../research/JoinPrompt";
 import { Pick } from "../ui/Pick";
 import { Poster } from "../ui/Poster";
+import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import { reasonText, when } from "./FamilyRules";
 import { PLEDGE_GOALS, PLEDGE_PERIOD_LABELS, STUDENT_PLEDGE } from "./pledgeText";
 
-const ICONS = [Target, PhoneOff, AlarmClock, BookOpen, Volleyball, Laptop];
+/** One picture for each line of the pledge, in its order. */
+const ART: readonly SmallArtId[] = ["attention", "away", "time", "reading", "sport", "device"];
 
 function Sign({ data }: { data: ResearchData }) {
   const [, update] = useResearch();
@@ -87,17 +89,12 @@ export default function FamilyPledge({ data }: { data: ResearchData }) {
             Em cam kết:
           </h3>
           <ol>
-            {STUDENT_PLEDGE.map((line, i) => {
-              const Icon = ICONS[i];
-              return (
-                <li key={line}>
-                  <span className="ui-row-icon" aria-hidden="true">
-                    <Icon size={22} />
-                  </span>
-                  {line}
-                </li>
-              );
-            })}
+            {STUDENT_PLEDGE.map((line, i) => (
+              <li key={line} className="sm-reach">
+                <SmallArt id={ART[i]} />
+                {line}
+              </li>
+            ))}
           </ol>
         </section>
         <div className="fp-sign">{data.consent.granted ? <Sign data={data} /> : <JoinPrompt what="cam kết của em" />}</div>

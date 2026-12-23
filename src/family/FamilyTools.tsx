@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Smartphone, TabletSmartphone, UserCheck, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { setScreenTools, type ResearchData, type ScreenTool } from "../research/store";
 import { useResearch } from "../research/useResearch";
-import { Fold } from "../ui/Fold";
 import { Pick } from "../ui/Pick";
 import { reasonText } from "./FamilyRules";
 import { SCREEN_TOOL_INFO } from "./pledgeText";
+import ToolArt from "./ToolArt";
 
 const GROUPS = [
-  { title: "Có sẵn trong máy của em", tools: [["digitalWellbeing", Smartphone], ["screenTime", TabletSmartphone]] },
-  { title: "Bố mẹ cài để cùng theo dõi", tools: [["familyLink", Users], ["qustodio", UserCheck]] },
+  { title: "Có sẵn trong máy của em", tools: ["digitalWellbeing", "screenTime"] },
+  { title: "Bố mẹ cài để cùng theo dõi", tools: ["familyLink", "qustodio"] },
 ] as const;
 
 /** The four screen-time tools the report's team shows families how to set up. */
@@ -39,29 +39,28 @@ export default function FamilyTools({ data }: { data: ResearchData }) {
         {GROUPS.map(({ title, tools }) => (
           <section key={title} aria-label={title}>
             <h3 className="ui-h3">{title}</h3>
-            <div className="ui-folds">
-              {tools.map(([tool, Icon]) => {
+            <ul className="ft-cards">
+              {tools.map((tool) => {
                 const info = SCREEN_TOOL_INFO[tool];
+                const on = used.includes(tool);
                 return (
-                  <Fold
-                    key={tool}
-                    icon={
-                      <span className="ui-row-icon" aria-hidden="true">
-                        <Icon size={23} />
-                      </span>
-                    }
-                    title={info.name}
-                    note={info.on}
-                    aside={used.includes(tool) && <span className="ui-chip">Đang dùng</span>}
-                  >
-                    <p className="ui-p">{info.text}</p>
+                  <li key={tool} className="ft-card" data-on={on || undefined}>
+                    <div className="ft-picture">
+                      <ToolArt tool={tool} />
+                      {on && <span className="ui-chip">Đang dùng</span>}
+                    </div>
+                    <div className="ft-text">
+                      <h4 className="ui-h4">{info.name}</h4>
+                      <p className="ft-on">{info.on}</p>
+                      <p className="ui-p">{info.text}</p>
+                    </div>
                     {data.consent.granted && (
-                      <Pick title="Gia đình em đang dùng" on={used.includes(tool)} onChange={(on) => set(tool, on)} />
+                      <Pick title="Gia đình em đang dùng" on={on} onChange={(now) => set(tool, now)} />
                     )}
-                  </Fold>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </section>
         ))}
       </div>

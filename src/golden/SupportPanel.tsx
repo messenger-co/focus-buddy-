@@ -1,6 +1,6 @@
-import { Sprout } from "lucide-react";
 import { Fold } from "../ui/Fold";
 import { Switch } from "../ui/Switch";
+import SmallArt from "../ui/scene/SmallArt";
 import { SUPPORTS, type SupportId, type SupportOverrides, type Supports } from "./supports";
 
 /** The schedule runs until the last support has stepped back. */
@@ -35,9 +35,7 @@ export default function SupportPanel({
   return (
     <Fold
       icon={
-        <span className="ui-row-icon" aria-hidden="true">
-          <Sprout size={23} />
-        </span>
+        <SmallArt id="sprout" />
       }
       title="Buddy rút lui dần"
       note={`${weekName}: ${

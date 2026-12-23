@@ -1,9 +1,10 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, BookOpen, Brush, Hourglass, Megaphone, MonitorCheck, Music } from "lucide-react";
+import { ArrowRight, BookOpen, Hourglass } from "lucide-react";
 import { useResearch } from "../research/useResearch";
 import { Fold } from "../ui/Fold";
 import { Poster } from "../ui/Poster";
 import { SegmentedLinks } from "../ui/Segmented";
+import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import DetoxDay from "./DetoxDay";
 import ReadingBook from "./ReadingBook";
 import "./detox.css";
@@ -14,27 +15,27 @@ const TABS = [
   { to: `${PATH}#doc-sau`, label: "Đọc sâu" },
 ] as const;
 
-const OTHER_WAYS = [
+const OTHER_WAYS: { art: SmallArtId; title: string; note: string; text: string }[] = [
   {
-    icon: Megaphone,
+    art: "fanpage",
     title: "Fanpage “Popcorn Brain Reset”",
     note: "Mẹo tập trung và bài của học sinh",
     text: "Nhóm nghiên cứu lập và quản trị fanpage, đăng kiến thức về Popcorn Brain, cảnh báo tác hại khi lạm dụng thiết bị số, mẹo rèn sự tập trung và sản phẩm sáng tạo của học sinh. Hỏi thầy cô để có đường dẫn fanpage của trường.",
   },
   {
-    icon: Brush,
+    art: "comic",
     title: "Bản tin “Popcorn Brain”",
     note: "Thi sáng tác truyện tranh",
     text: "Chủ đề “Popcorn Brain – Tắt nhịp sao nhãng, bật tư duy sâu”. Bài tiêu biểu được trưng bày ở thư viện và đăng lên fanpage.",
   },
   {
-    icon: Music,
+    art: "dance",
     title: "Vận động tập thể theo nhịp điệu",
     note: "Dân vũ “Wavin' Flag”",
     text: "Nhóm đề xuất dân vũ “Wavin' Flag” để cơ thể giải phóng dopamine và endorphin một cách tự nhiên, thay cho kích thích từ video ngắn.",
   },
   {
-    icon: MonitorCheck,
+    art: "device",
     title: "Dùng thiết bị số chủ động",
     note: "Mở máy là có việc cần làm",
     text: "Chuyển từ lướt vô thức sang dùng có mục tiêu học tập rõ ràng và giới hạn thời gian hợp lý, ví dụ tham gia sân chơi học thuật IOE, Violympic.",
@@ -66,14 +67,10 @@ export default function DetoxPage() {
           </h2>
           <p className="ui-lead">Khẩu hiệu: “Giảm lướt vô thức – Tăng trải nghiệm – Rèn luyện tập trung”.</p>
           <div className="ui-folds">
-            {OTHER_WAYS.map(({ icon: Icon, title, note, text }) => (
+            {OTHER_WAYS.map(({ art, title, note, text }) => (
               <Fold
                 key={title}
-                icon={
-                  <span className="ui-row-icon" aria-hidden="true">
-                    <Icon size={22} />
-                  </span>
-                }
+                icon={<SmallArt id={art} />}
                 title={title}
                 note={note}
               >

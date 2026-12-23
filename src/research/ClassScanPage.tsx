@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ClipboardList, Download, Footprints, Star, Timer, Trash2, UserX } from "lucide-react";
+import { Download, Trash2, UserX } from "lucide-react";
 import { decimal, locale } from "../foundation/language";
 import { downloadText } from "../foundation/download";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Fold } from "../ui/Fold";
+import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import QrScanner from "./QrScanner";
 import {
   addScan,
@@ -292,9 +293,9 @@ function ClassWords({ totals }: { totals: ClassTotals }) {
   const g = totals.golden;
   const t = totals.index;
   const { pre, post } = totals.survey;
-  const lines: [typeof Timer, ReactNode][] = [
+  const lines: [SmallArtId, ReactNode][] = [
     [
-      Timer,
+      "dial",
       g.sessions === 0 ? (
         <>Chưa em nào có phiên 20 phút.</>
       ) : (
@@ -305,7 +306,7 @@ function ClassWords({ totals }: { totals: ClassTotals }) {
       ),
     ],
     [
-      Star,
+      "stars",
       t.pairedStudents > 0 ? (
         <>
           Điểm tự chấm trung bình từ <strong>{fixed(t.pairedBaselineMean, 2)} sao</strong> lần đầu đến{" "}
@@ -321,13 +322,13 @@ function ClassWords({ totals }: { totals: ClassTotals }) {
       ),
     ],
     [
-      ClipboardList,
+      "survey",
       <>
         <strong>{pre.students} em</strong> đã làm khảo sát lần 1, <strong>{post.students} em</strong> đã làm lần 2.
       </>,
     ],
     [
-      Footprints,
+      "steps",
       totals.journal.students === 0 ? (
         <>Chưa em nào ghi nhật ký 7 ngày.</>
       ) : (
@@ -340,11 +341,9 @@ function ClassWords({ totals }: { totals: ClassTotals }) {
   ];
   return (
     <ul className="cs-words">
-      {lines.map(([Icon, line], i) => (
+      {lines.map(([art, line], i) => (
         <li key={i}>
-          <span className="ui-row-icon" aria-hidden="true">
-            <Icon size={23} />
-          </span>
+          <SmallArt id={art} />
           <p>{line}</p>
         </li>
       ))}

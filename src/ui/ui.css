@@ -1590,17 +1590,6 @@ html[data-font-scale="large"] .app {
   text-decoration: none;
   cursor: pointer;
 }
-.app .ui-row-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 17px;
-  background: var(--tone-wash, var(--field-2));
-  color: var(--tone-text, var(--ink));
-  transition: rotate 0.6s var(--spring), scale 0.6s var(--spring);
-}
 .app .ui-row-text {
   flex: 1;
   min-width: 0;
@@ -1745,10 +1734,6 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .gather-word {
   .app .ui-rows > li:has(> .ui-row:hover) {
     translate: 0 -3px;
     box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tone, var(--trace)) 50%, transparent), 0 26px 38px -28px rgb(13 27 62 / 0.6);
-  }
-  .app .ui-row:hover .ui-row-icon {
-    rotate: -6deg;
-    scale: 1.08;
   }
 }
 .app :is([data-ground="night"], [data-ground="deep"], [data-ground="wood"]) .ui-fold {

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ClipboardList, Smartphone } from "lucide-react";
+import { ArrowRight, Smartphone } from "lucide-react";
 import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { campaignImgProps } from "../foundation/campaignMedia";
 import { greeting, locale } from "../foundation/language";
@@ -10,6 +10,7 @@ import { vietnamDay, type FocusSession } from "../state";
 import SessionSteps from "../ui/SessionSteps";
 import { SolutionScene, type Tone } from "../ui/scene/SolutionScene";
 import DeskScene, { dayTime } from "../ui/desk/DeskScene";
+import SmallArt from "../ui/scene/SmallArt";
 import { readingStats } from "./analysis";
 import NeedArt from "./NeedArt";
 import { nextStep } from "./nextStep";
@@ -228,9 +229,7 @@ export default function ResearchHome({
         <ul className="ui-rows">
           <li>
             <Link className="ui-row" to="/nghien-cuu#khao-sat" data-tone="trace">
-              <span className="ui-row-icon">
-                <ClipboardList size={22} aria-hidden="true" />
-              </span>
+              <SmallArt id="survey" />
               <span className="ui-row-text">
                 <strong>Phiếu khảo sát trước và sau 7 tuần</strong>
                 <small>{joined ? surveyStatus(data) : "Bốn câu hỏi ngắn, làm lúc bắt đầu và lúc kết thúc"}</small>
