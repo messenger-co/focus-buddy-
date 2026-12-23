@@ -8,6 +8,7 @@ import { addUsage, emptyResearch, grantConsent, readResearch, writeResearch } fr
 import GoldenFocus from "./GoldenFocus";
 import { FLOW_KEY, newFlow, readFlow } from "./flow";
 import { measure } from "./measure";
+import { OPEN_LINE_KEY, readOpenLine } from "./openLine";
 
 const MIN = 60_000;
 let plans: FocusPlan[] = [];
@@ -151,7 +152,7 @@ describe("Golden 20-minute focus", () => {
       feedbackSource: "rules",
       supportWeek: 1,
       supportsOn: ["reminder", "clock", "suggestion"],
-      version: "fb-golden-1.5",
+      version: "fb-golden-1.6",
     });
     expect(screen.getByText(/Đã lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
 
@@ -196,7 +197,7 @@ describe("Golden 20-minute focus", () => {
       selectedBy: "student",
       supportWeek: 7,
       supportsOn: [],
-      version: "fb-golden-1.5",
+      version: "fb-golden-1.6",
     });
     // The schedule's start day stays for the next session.
     fireEvent.click(screen.getByRole("button", { name: /Phiên mới/ }));
@@ -298,6 +299,46 @@ describe("Golden 20-minute focus", () => {
     fireEvent.click(suggested);
     expect(title()).toBe(first);
     expect(readFlow().selectedBy).toBe("recommended");
+  });
+
+  it("asks for the open sentence at the end, and opens the next session with it", async () => {
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    await startSession();
+    expect(screen.getByText(/kể cả đang giữa câu/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Kết thúc sớm/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Kết thúc và tự đánh giá" }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua câu này" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Một phần" }));
+    fireEvent.click(screen.getByRole("button", { name: "4/5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Mấy chữ đầu của câu em đang viết dở" }), { target: { value: "Em nghĩ nhân vật buồn vì" } });
+    fireEvent.click(screen.getByRole("button", { name: "Để dành câu này" }));
+    const kept = readOpenLine()!;
+    expect(kept).toMatchObject({ words: "Em nghĩ nhân vật buồn vì", session: "s-1" });
+
+    // The next session: the sentence first, and one press to its own task.
+    fireEvent.click(screen.getByRole("button", { name: /Phiên mới/ }));
+    expect(screen.getByRole("heading", { name: /em dừng bút ở đây/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Viết tiếp bài này" }));
+    expect(readFlow()).toMatchObject({ stage: "prepare", taskId: kept.task, selectedBy: "student" });
+  });
+
+  it("does not ask for an open sentence when the student finished the task", async () => {
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    await startSession();
+    fireEvent.click(screen.getByRole("button", { name: /Kết thúc sớm/ }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Kết thúc và tự đánh giá" }));
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ qua câu này" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Hoàn thành" }));
+    fireEvent.click(screen.getByRole("button", { name: "4/5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
+    expect(screen.getByRole("heading", { name: /Bước 5/ })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Câu đang viết dở, cứ để dở" })).toBeNull();
+    expect(localStorage.getItem(OPEN_LINE_KEY)).toBeNull();
   });
 
   it("connects approved 7-day journal entries to Step 1 context", () => {

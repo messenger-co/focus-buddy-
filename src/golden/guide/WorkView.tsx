@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Check, Pause, Play } from "lucide-react";
 import type { Buddy, FocusSession } from "../../state";
 import NightScene from "../../ui/scene/NightScene";
+import { OpenWords } from "../OpenLine";
+import type { OpenLine } from "../openLine";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
 import SessionRing from "./SessionRing";
@@ -15,11 +17,14 @@ export default function WorkView({
   session,
   task,
   withFamily,
+  resumed,
 }: {
   buddy: Buddy;
   session: FocusSession;
   task: FocusTask | undefined;
   withFamily: boolean;
+  /** The sentence left open last time, when this session goes on with the same task. */
+  resumed: OpenLine | null;
 }) {
   const [confirm, setConfirm] = useState(false);
   const paused = Boolean(session.paused_at);
@@ -41,9 +46,15 @@ export default function WorkView({
           </h1>
           <p className="ui-p">
             {selfTimed
-              ? `Em xem đồng hồ thật, không dùng điện thoại. Đủ 20 phút, mở lại trang này và bấm “Em đã xong”. Nếu quên, app tự dừng ở phút ${SELF_TIMED_CAP_MINUTES}.`
-              : "Úp máy xuống và làm trên giấy, không cần canh giờ. App tự dừng ở phút 20; xong thì mở lại trang này để tự đánh giá."}
+              ? `Em xem đồng hồ thật, không dùng điện thoại. Đủ 20 phút thì dừng bút, kể cả đang giữa câu, rồi mở lại trang này và bấm “Em đã xong”. Nếu quên, app tự dừng ở phút ${SELF_TIMED_CAP_MINUTES}.`
+              : "Úp máy xuống và làm trên giấy, không cần canh giờ. App tự dừng ở phút 20. Khi đó em dừng bút, kể cả đang giữa câu, rồi mở lại trang này để tự đánh giá."}
           </p>
+          {resumed && (
+            <div className="gf-zen-again">
+              <p className="ui-p">Viết tiếp từ câu này</p>
+              <OpenWords words={resumed.words} write />
+            </div>
+          )}
           {withFamily && (
             <p className="ui-p gf-zen-family">
               Phiên gia đình: bố mẹ cũng đang cất máy. Xong phiên, nhắc bố mẹ mở trang Giờ vàng cùng con và bấm xong.

@@ -10,6 +10,7 @@ import {
   type NewGolden,
 } from "../research/store";
 import type { FocusSession } from "../state";
+import { keepOpenLine, readOpenLine } from "./openLine";
 import GoldenHub from "./GoldenHub";
 
 const MIN = 60_000;
@@ -58,9 +59,11 @@ afterEach(() => {
 });
 
 describe("the 5-step session on the countdown page", () => {
-  it("shows all six parts and how to start, before any session", () => {
+  it("shows all seven parts and how to start, before any session", () => {
     renderHub();
     expect(screen.getByRole("link", { name: "Bắt đầu phiên 5 bước" }).getAttribute("href")).toBe("/tap-trung-vang/nhiem-vu");
+    expect(screen.getAllByRole("article")).toHaveLength(7);
+    expect(part("Dừng giữa câu")).toContain("Chưa có câu nào đang chờ.");
     expect(part("Đếm cơn thèm")).toContain("Chưa có phiên nào nhập số vạch.");
     expect(part("Buddy rút lui")).toContain("Lịch tính từ ngày em làm phiên đầu tiên.");
     expect(part("Giấu đồng hồ")).toContain("Chưa có lần đoán nào.");
@@ -78,9 +81,11 @@ describe("the 5-step session on the countdown page", () => {
     data = addGolden(data, golden({ date: "2026-12-02", startedAt: "2026-12-02T08:00:00.000Z", distractions: 1, phoneUrges: 1 }));
     data = addGolden(data, golden({ date: "2026-12-09", startedAt: "2026-12-09T08:00:00.000Z", phoneUrges: 0, feltMinutes: 15 }));
     localStorage.setItem(RESEARCH_KEY, JSON.stringify(data));
+    keepOpenLine("Em nghĩ ông Hai đau vì", session("mission:doc-tom-tat", 60, 20), "Tóm tắt trong 5 câu", NOW);
     // A countdown session with a paper mission is paper time; a free timer is not.
     renderHub([session("mission:doc-tom-tat", 60, 20), session("free-timer", 200, 20)]);
 
+    expect(part("Dừng giữa câu")).toContain("Câu đang chờ em: “Em nghĩ ông Hai đau vì…”");
     expect(part("Đếm cơn thèm")).toContain(
       "Tuần đầu: trung bình 1,5 lần muốn cầm điện thoại mỗi phiên. Tuần thứ 2: 0 lần.",
     );
@@ -97,6 +102,11 @@ describe("the 5-step session on the countdown page", () => {
   it("lets the student try every idea, and saves nothing", () => {
     renderHub();
     const tryIt = (title: string) => fireEvent.click(within(card(title)).getByRole("button"));
+
+    for (const words of ["Hết giờ: dừng bút giữa câu", "Hôm sau: mở ra đúng câu đó", "Viết tiếp luôn", "Bấm xem cách làm"]) {
+      tryIt("Dừng giữa câu");
+      expect(part("Dừng giữa câu")).toContain(words);
+    }
 
     tryIt("Đếm cơn thèm");
     tryIt("Đếm cơn thèm");
@@ -121,5 +131,6 @@ describe("the 5-step session on the countdown page", () => {
     tryIt("Nộp bằng mã QR");
     expect(part("Nộp bằng mã QR")).toContain("Kết quả hiện bằng lời");
     expect(localStorage.getItem(RESEARCH_KEY)).toBeNull();
+    expect(readOpenLine()).toBeNull();
   });
 });

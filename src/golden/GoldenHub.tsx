@@ -11,7 +11,8 @@ import { useResearch } from "../research/useResearch";
 import { vietnamDay, type FocusSession } from "../state";
 import { readFlow } from "./flow";
 import IdeaCard from "./ideas/IdeaCard";
-import { BalanceScene, HandInScene, HiddenClockScene, StepBackScene, TogetherScene, UrgeScene } from "./ideas/scenes";
+import { BalanceScene, HalfLineScene, HandInScene, HiddenClockScene, StepBackScene, TogetherScene, UrgeScene } from "./ideas/scenes";
+import { useOpenLine, waitingLine } from "./openLine";
 import { paperScreenMinutes, useScreenTime } from "./PaperScreen";
 import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./prefix";
 import { SUPPORTS, supportsToday } from "./supports";
@@ -24,13 +25,14 @@ const one = (n: number) => decimal(n, Number.isInteger(n) ? 0 : 1);
 const weekName = (week: number) => (week === 1 ? "Tuần đầu" : `Tuần thứ ${week}`);
 
 /** What each press on a scene shows. */
+const HALF_LINE = ["Bấm xem cách làm", "Hết giờ: dừng bút giữa câu", "Hôm sau: mở ra đúng câu đó", "Viết tiếp luôn"] as const;
 const STEP_BACK = ["Bấm xem từng tuần", "Tuần 3: thôi nhắc chuẩn bị", "Tuần 5: em tự canh giờ", "Tuần 7: em tự chọn bài"] as const;
 const TOGETHER = ["Bấm thử tạo mã", "Máy con hiện mã 4 số", "Bố mẹ nhập đúng mã", "Cả nhà cùng cất máy"] as const;
 /** The strokes that fit in the margin of the drawn sheet. */
 const MOST_STROKES = 15;
 
 /**
- * The countdown page's window onto the 5-step research session: its six ideas, each one
+ * The countdown page's window onto the 5-step research session: its seven ideas, each one
  * a scene to try, and where this student stands in it, from data on this device only.
  */
 export default function GoldenHub({ sessions, now }: { sessions: readonly FocusSession[]; now: number }) {
@@ -57,8 +59,10 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
   const lastFelt = [...research.golden].reverse().find((g) => g.feltMinutes !== null);
   const minutes = paperScreenMinutes(sessions, now, useScreenTime(now));
   const qrReady = useMemo(() => summarize(research) !== null, [research]);
+  const waiting = waitingLine(useOpenLine(), sessions);
 
   // What the student tried on the scenes. It is play: nothing here is saved.
+  const [half, setHalf] = useState(0);
   const [strokes, setStrokes] = useState(0);
   const [backStep, setBackStep] = useState(0);
   const [clockOpen, setClockOpen] = useState(false);
@@ -77,7 +81,7 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
           </h2>
           <p className="ui-p">
             Phiên 5 bước của đề tài: nhận nhiệm vụ, tắt thông báo, làm 20 phút trên giấy, tự đánh giá rồi nhận phản hồi.
-            Trong phiên có sáu ý tưởng dưới đây. Bấm vào từng hình để thử, app không lưu gì.
+            Trong phiên có bảy ý tưởng dưới đây. Bấm vào từng hình để thử, app không lưu gì.
           </p>
         </div>
         <Link className="ui-btn" data-size="lg" to={GOLDEN_TASK_PATH}>
@@ -87,6 +91,26 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
       </div>
 
       <ul className="idea" data-reveal="open">
+        <li data-wide="">
+          <IdeaCard
+            title="Dừng giữa câu"
+            scene={<HalfLineScene step={half} />}
+            say={HALF_LINE[half]}
+            tried={half > 0}
+            onTry={() => setHalf((n) => (n + 1) % HALF_LINE.length)}
+            what="Hết 20 phút, em để câu cuối viết dở và gõ lại mấy chữ đầu của nó. Phiên sau mở ra đúng câu đó, nên em biết ngay phải viết gì."
+            mine={
+              waiting ? (
+                <>
+                  Câu đang chờ em: <strong>“{waiting.words}…”</strong>
+                </>
+              ) : (
+                "Chưa có câu nào đang chờ. Em để dành được một câu khi hết phiên."
+              )
+            }
+          />
+        </li>
+
         <li>
           <IdeaCard
             title="Đếm cơn thèm"
@@ -206,7 +230,7 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
           />
         </li>
 
-        <li>
+        <li data-wide="late">
           <IdeaCard
             title="Nộp bằng mã QR"
             scene={<HandInScene read={read} />}

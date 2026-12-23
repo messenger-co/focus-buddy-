@@ -101,7 +101,68 @@
   gap: 0 18px;
 }
 
+/* The first idea, and on wide screens the last one, takes two places: the picture beside its words. */
+@media (min-width: 700px) {
+  .app .idea > li[data-wide=""] {
+    grid-column: span 2;
+  }
+  .app .idea > li[data-wide=""] .idea-card {
+    grid-template: "pic name" auto "pic what" auto "pic mine" 1fr / minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 8px;
+  }
+  .app .idea > li[data-wide=""] .idea-try {
+    grid-area: pic;
+  }
+  .app .idea > li[data-wide=""] .idea-try .cc {
+    height: 100%;
+    min-height: 250px;
+  }
+  .app .idea > li[data-wide=""] h3 {
+    grid-area: name;
+    margin-top: 22px;
+    font-size: calc(23px * var(--fs));
+  }
+  .app .idea > li[data-wide=""] .idea-mine {
+    grid-area: mine;
+    align-self: end;
+  }
+}
+@media (min-width: 1081px) {
+  .app .idea > li[data-wide="late"] {
+    grid-column: span 2;
+  }
+  .app .idea > li[data-wide="late"] .idea-card {
+    grid-template: "pic name" auto "pic what" auto "pic mine" 1fr / minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 8px;
+  }
+  .app .idea > li[data-wide="late"] .idea-try {
+    grid-area: pic;
+  }
+  .app .idea > li[data-wide="late"] .idea-try .cc {
+    height: 100%;
+    min-height: 250px;
+  }
+  .app .idea > li[data-wide="late"] h3 {
+    grid-area: name;
+    margin-top: 22px;
+    font-size: calc(23px * var(--fs));
+  }
+  .app .idea > li[data-wide="late"] .idea-mine {
+    grid-area: mine;
+    align-self: end;
+  }
+}
+
 /* ---------- Each scene ---------- */
+.app .idea-rest {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.app .idea-rest[data-on] {
+  stroke-dashoffset: 0;
+}
 .app .idea-stroke {
   stroke-dasharray: 1;
 }
@@ -224,6 +285,22 @@
     .idea-buzz[data-on] .idea-waves {
       animation: idea-waves 0.6s var(--ease);
     }
+    .idea-rest[data-on] {
+      transition: stroke-dashoffset 1.5s 0.25s linear;
+    }
+    .idea-pen {
+      transition: transform 0.8s cubic-bezier(0.3, 1.1, 0.5, 1);
+    }
+    .idea-pen[data-step="3"] {
+      transition: transform 1.5s 0.25s linear;
+    }
+    .idea-pen[data-step="0"] > g,
+    .idea-pen[data-step="3"] > g {
+      animation: idea-write 0.42s ease-in-out infinite alternate;
+    }
+    .idea-pen[data-step="3"] > g {
+      animation-iteration-count: 4;
+    }
     .idea-fox {
       transition: transform 0.95s cubic-bezier(0.45, 0.05, 0.3, 1);
     }
@@ -279,6 +356,14 @@
     .idea-try:focus-visible .cc svg {
       scale: 1.045;
     }
+  }
+}
+@keyframes idea-write {
+  from {
+    translate: -1.4px 1px;
+  }
+  to {
+    translate: 1.6px -1.6px;
   }
 }
 @keyframes idea-draw {

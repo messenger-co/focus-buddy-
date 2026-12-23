@@ -46,6 +46,7 @@ const RESEARCH_PAGES = [
   "/popcorn-detox",
   "/thu-thach",
   "/ba-nha-dong-hanh",
+  "/mot-dem-lam-bang-tin",
   "/nghien-cuu",
   "/gioi-thieu-du-an",
   "/hanh-trinh",

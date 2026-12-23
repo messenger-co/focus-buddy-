@@ -1,5 +1,5 @@
 import { lazyPage, type LazyPage } from "./foundation/lazyPage";
-import { LETTER_PATH, URGE_SOS_PATH } from "./feed/paths";
+import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
 
@@ -23,6 +23,7 @@ export const ProgressReflection = lazyPage(() => import("./research/ProgressRefl
 export const Discussion = lazyPage(() => import("./discussion/Discussion"));
 export const UrgeSOS = lazyPage(() => import("./feed/UrgeSOS"));
 export const LetterPage = lazyPage(() => import("./feed/LetterPage"));
+export const NightFeed = lazyPage(() => import("./feed/NightFeed"));
 
 /** What opens over a page. */
 export const Assistant = lazyPage(() => import("./ai3/Assistant"));
@@ -56,6 +57,7 @@ const CODE: Record<string, LazyPage[]> = {
   [GOLDEN_TASK_PATH]: [GoldenFocus],
   [URGE_SOS_PATH]: [UrgeSOS],
   [LETTER_PATH]: [LetterPage],
+  [NIGHT_FEED_PATH]: [NightFeed],
   [FAMILY_GOLDEN_PATH]: [FamilyGoldenPage],
   [CLASS_SCAN_PATH]: [ClassScanPage],
 };

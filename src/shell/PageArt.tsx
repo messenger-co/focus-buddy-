@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { INK, lines, Rules } from "../ui/scene/parts";
+import { NIGHT_FEED_PATH } from "../feed/paths";
 import "./page-art.css";
 
 const at = (i: number) => ({ "--n": i }) as CSSProperties;
@@ -16,6 +17,7 @@ const BEHIND: Record<string, string> = {
   "/hanh-trinh": "linear-gradient(180deg, #203a80, #0b1738)",
   "/thao-luan": "linear-gradient(180deg, #14265c, #335096)",
   "/gioi-thieu-du-an": "linear-gradient(165deg, #edf3ff, #b4cbf9)",
+  [NIGHT_FEED_PATH]: "linear-gradient(180deg, #1c2d6b, #4a2f74)",
 };
 
 /** The desk by the window, the lamp on. */
@@ -222,6 +224,27 @@ const Board = (u: Url) => (
   </>
 );
 
+/** A phone in the dark, the next clips waiting on both sides. */
+const NightFeed = (u: Url) => (
+  <>
+    <circle cx="60" cy="44" r="46" fill={u("sun")} fillOpacity="0.5" />
+    <Shade u={u} x={60} y={85} r={34} h={4.5} />
+    <g className="pa-left">
+      <rect x="16" y="24" width="30" height="46" rx="6" fill="#e2567a" transform="rotate(-9 31 47)" />
+    </g>
+    <g className="pa-right">
+      <rect x="74" y="24" width="30" height="46" rx="6" fill="#2fae8a" transform="rotate(9 89 47)" />
+    </g>
+    <g className="pa-front">
+      <rect x="39" y="7" width="42" height="76" rx="9" fill="#070d22" />
+      <rect x="43" y="11" width="34" height="68" rx="6" fill={u("cover")} />
+      <path d="M54 35v20l17-10Z" fill="#fff" />
+      <path d="M48 72h24" stroke="#fff" strokeOpacity="0.4" strokeWidth="3" strokeLinecap="round" />
+      <path d="M48 72h13" stroke="#ffc648" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  </>
+);
+
 const ART: Record<string, (u: Url) => ReactNode> = {
   "/": Desk,
   "/tap-trung-vang": Dial,
@@ -232,6 +255,7 @@ const ART: Record<string, (u: Url) => ReactNode> = {
   "/hanh-trinh": River,
   "/thao-luan": School,
   "/gioi-thieu-du-an": Board,
+  [NIGHT_FEED_PATH]: NightFeed,
 };
 
 export const hasPageArt = (to: string) => to in ART;

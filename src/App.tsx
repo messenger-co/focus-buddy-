@@ -45,7 +45,7 @@ import "./shell/shell.css";
 import GoldenWays from "./golden/GoldenWays";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
-import { LETTER_PATH, URGE_SOS_PATH } from "./feed/paths";
+import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { startAppTimeCounter } from "./foundation/appTime";
@@ -69,6 +69,7 @@ import {
   GoldenFocus,
   GoldenHub,
   LetterPage,
+  NightFeed,
   MissionsPage,
   Music,
   ProgressExtras,
@@ -686,6 +687,14 @@ function App() {
                   element={
                     <Suspense fallback={<PageLoading>Đang mở 90 giây với cơn muốn lướt…</PageLoading>}>
                       <UrgeSOS />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path={NIGHT_FEED_PATH}
+                  element={
+                    <Suspense fallback={<PageLoading>Đang mở một đêm làm bảng tin…</PageLoading>}>
+                      <NightFeed />
                     </Suspense>
                   }
                 />

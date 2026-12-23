@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowRight, Bot, Lock, MonitorSmartphone, Server } from "lucide-react";
 import { CHAT_MODEL } from "../chat";
@@ -27,6 +27,9 @@ import SolutionPanels from "./SolutionPanels";
 import StudyPath from "./StudyPath";
 import { DESIGN, fmt, INDEX_SD, INDEX_TABLE, int, msd, pct, REPORTED, solutions, STAGES, STUDY_STEPS } from "./report";
 import "./project.css";
+
+/** Below the first screen, so it comes after the page. Its place is kept in project.css. */
+const NightFeedBand = lazy(() => import("../feed/NightFeedBand"));
 
 /** The picture of each solution, in its own colour. */
 const SOLUTION_ART: readonly SmallArtId[] = ["fanpage", "steps", "dial", "group"];
@@ -197,6 +200,14 @@ export default function ProjectPage() {
           </div>
         </div>
       </section>
+
+      <div className="ui-sec pj-night">
+        <div className="ui-wrap">
+          <Suspense fallback={null}>
+            <NightFeedBand />
+          </Suspense>
+        </div>
+      </div>
 
       <section className="ui-sec" data-field="" aria-labelledby="pd-title">
         <div className="ui-wrap">

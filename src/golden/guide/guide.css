@@ -1009,6 +1009,12 @@ html.gf-zen-open {
 .app .gf-zen .ui-p {
   text-wrap: balance;
 }
+.app .gf-zen-again {
+  display: grid;
+  gap: 10px;
+  width: min(430px, 100%);
+  margin-block: 4px 8px;
+}
 .app .gf-zen p.gf-zen-family {
   color: #ffb4a2;
 }
@@ -1334,6 +1340,23 @@ html.gf-zen-open {
 }
 .app .ft-lead .ui-actions {
   margin-block: 8px 2px;
+}
+/* The last thing to do with the pen: leave the sentence open. */
+.app .ft-open {
+  margin-top: clamp(18px, 2.4vw, 28px);
+  padding: clamp(24px, 3vw, 38px) clamp(22px, 3.6vw, 48px);
+  border-radius: 34px;
+  background: var(--golden-wash);
+}
+@media (min-width: 860px) {
+  .app .ft-open .ol {
+    grid-template: "text page" auto "link page" 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 16px clamp(28px, 4.6vw, 64px);
+  }
+  .app .ft-open form,
+  .app .ft-open .ol > .ol-page {
+    grid-area: page;
+  }
 }
 .app .ft-lines {
   display: grid;

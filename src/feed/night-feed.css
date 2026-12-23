@@ -1,0 +1,744 @@
+/* Một đêm làm bảng tin: Nam's bedroom, the phone in one hand, and the clips the student picks. */
+@property --nf-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #9db4ff;
+}
+@property --nf-open {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 150%;
+}
+.app .nf {
+  display: grid;
+  gap: clamp(20px, 2.6vw, 32px);
+}
+.app .nf > .ui-folds {
+  margin-top: clamp(16px, 3vw, 36px);
+}
+.app :is(.nf-stage, .nf-band) {
+  /* How far above the middle of the phone's screen a clip sits, clear of the thumb. */
+  --nf-lift: 0.09;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  padding: 12px;
+  border-radius: 36px;
+  background: linear-gradient(180deg, #0b1838, #0a1530);
+  color: var(--ink);
+}
+.app .nf-stage {
+  grid-template: "view side" 1fr "strip strip" auto / minmax(0, 0.84fr) minmax(0, 1fr);
+  scroll-margin-top: 76px;
+}
+/* The way in from other pages: the same evening, going by on its own. */
+.app .nf-band {
+  grid-template: "view side" auto / minmax(0, 0.84fr) minmax(0, 1fr);
+}
+.app .nf-band > .nf-view {
+  height: 430px;
+}
+.app .nf-invite {
+  grid-area: side;
+  align-self: center;
+  display: grid;
+  gap: 16px;
+  padding: 24px clamp(20px, 3.4vw, 54px);
+}
+.app .nf-invite > p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-2);
+  font-size: calc(18px * var(--fs));
+  line-height: 1.55;
+}
+.app .nf-invite > .ui-actions {
+  margin-top: 6px;
+}
+
+/* What Nam sees. */
+.app .nf-view {
+  --lit: color-mix(in srgb, var(--nf-glow) 58%, transparent);
+  --share: calc((var(--at) - 1300) / 140);
+  position: relative;
+  grid-area: view;
+  align-self: start;
+  container-type: size;
+  height: clamp(520px, 64vh, 640px);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 52% at 50% 58%, var(--lit), transparent),
+    linear-gradient(180deg, #1a2a62, #101d49);
+  transition: --nf-glow 0.7s var(--ease);
+}
+.app .nf-window {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  width: min(27cqw, 25cqh);
+}
+.app .nf-moon {
+  transform: translate(calc(var(--share) * 62px - 34px), calc(var(--share) * -46px + 26px));
+}
+.app .nf-wall-clock {
+  position: absolute;
+  top: 6%;
+  right: 5%;
+  width: min(23cqw, 20cqh);
+  filter: drop-shadow(0 8px 10px rgb(5 11 31 / 0.4));
+}
+.app .nf-hour {
+  transform: rotate(calc(var(--at) * 0.5deg));
+}
+.app .nf-minute {
+  transform: rotate(calc(var(--at) * 6deg));
+}
+.app .nf-blanket {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 36%;
+  filter: brightness(1.05);
+}
+.app .nf-view::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(56% 34% at 50% 76%, var(--lit), transparent);
+  content: "";
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.app .nf-hold {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+}
+.app .nf-phone {
+  --pw: min(41cqw, 35cqh);
+  position: relative;
+  width: var(--pw);
+  aspect-ratio: 200 / 410;
+  margin: 0 0 calc(var(--pw) * 0.3) calc(var(--pw) * -0.14);
+  --u: calc(var(--pw) / 200);
+}
+.app .nf-hand {
+  position: absolute;
+  top: 0;
+  left: -35%;
+  width: 210%;
+  pointer-events: none;
+}
+.app .nf-body {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(30 * var(--u));
+  background: linear-gradient(120deg, #2a3a72, #070d22 30%);
+  box-shadow:
+    0 0 calc(70 * var(--u)) calc(-4 * var(--u)) var(--nf-glow),
+    0 calc(26 * var(--u)) calc(40 * var(--u)) calc(-14 * var(--u)) rgb(3 8 24 / 0.8);
+}
+.app .nf-screen {
+  position: absolute;
+  inset: calc(7 * var(--u));
+  overflow: hidden;
+  overflow: clip;
+  border-radius: calc(24 * var(--u));
+  background: #0a1432;
+  color: #fff;
+}
+.app :is(.nf-now, .nf-was, .nf-first) {
+  position: absolute;
+  inset: 0;
+}
+.app :is(.nf-now, .nf-was, .nf-fly) > .cc {
+  position: absolute;
+  inset: 0;
+}
+.app :is(.nf-now, .nf-was, .nf-fly) > .cc > svg {
+  top: calc(var(--nf-lift) * -100%);
+}
+.app .nf-now::after {
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgb(5 11 31 / 0.74));
+  content: "";
+}
+.app .nf-now > b {
+  position: absolute;
+  right: calc(14 * var(--u));
+  bottom: calc(20 * var(--u));
+  left: calc(13 * var(--u));
+  z-index: 1;
+  font-size: calc(13 * var(--u));
+  font-weight: 600;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.app .nf-now > i {
+  position: absolute;
+  right: calc(13 * var(--u));
+  bottom: calc(11 * var(--u));
+  left: calc(13 * var(--u));
+  z-index: 1;
+  height: calc(3 * var(--u));
+  overflow: hidden;
+  border-radius: calc(3 * var(--u));
+  background: rgb(255 255 255 / 0.32);
+}
+.app .nf-now > i::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  content: "";
+  translate: -58% 0;
+}
+.app .nf-bar {
+  position: absolute;
+  top: calc(8 * var(--u));
+  left: 50%;
+  z-index: 2;
+  padding: 0.16em 0.7em;
+  border-radius: 99px;
+  background: rgb(5 11 31 / 0.72);
+  font-weight: 650;
+  font-size: calc(15 * var(--u));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  translate: -50% 0;
+}
+.app .nf-first {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(4 * var(--u));
+  padding: 0 calc(16 * var(--u)) calc(40 * var(--u));
+  background: linear-gradient(180deg, #2a4aa8, #16296a 70%);
+  text-align: center;
+}
+.app .nf-first > b {
+  font-weight: 600;
+  font-size: calc(46 * var(--u));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.app .nf-first > small {
+  font-size: calc(13 * var(--u));
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.app .nf-was {
+  z-index: 3;
+  visibility: hidden;
+}
+.app .nf-fly {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.app .nf-swipe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.app .nf-lids {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(ellipse 96% var(--nf-open) at 50% 56%, transparent 62%, rgb(4 9 26 / 0.94) 82%);
+  pointer-events: none;
+  transition: --nf-open 1.1s var(--ease-in-out);
+}
+.app .nf-view[data-tired="1"] {
+  --nf-open: 108%;
+}
+.app .nf-view[data-tired="2"] {
+  --nf-open: 88%;
+}
+.app .nf-view[data-tired="3"] {
+  --nf-open: 74%;
+}
+.app .nf-view[data-end] {
+  --nf-open: 30%;
+}
+
+/* The student's side: what Nam thinks, and three clips to choose from. */
+.app .nf-side {
+  grid-area: side;
+  align-self: center;
+  display: grid;
+  gap: 16px;
+  padding: 18px clamp(16px, 2.4vw, 30px) 18px clamp(20px, 3.2vw, 42px);
+}
+.app .nf-side > p {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.55;
+}
+.app .nf-side > .nf-nam {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: calc(21px * var(--fs));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.app :is(.nf-side, .nf-invite) > .nf-aside {
+  font-size: calc(14.5px * var(--fs));
+}
+.app .nf-side > .ui-actions {
+  margin-top: 8px;
+}
+.app .nf-clips {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .nf-clip {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 8px 14px 8px 8px;
+  border: 0;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.075);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    translate 0.35s var(--ease);
+}
+.app .nf-clip > .cc {
+  width: 100%;
+  height: 100%;
+  min-height: 98px;
+  border-radius: 17px;
+}
+.app .nf-clip > span:not(.cc) {
+  display: grid;
+  gap: 3px;
+}
+.app .nf-clip strong {
+  font-weight: 600;
+  font-size: calc(17px * var(--fs));
+  line-height: 1.3;
+}
+.app .nf-clip span > span {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.4;
+}
+.app .nf-clip small {
+  margin-top: 3px;
+  color: #ffd27a;
+  font-weight: 500;
+  font-size: calc(14px * var(--fs));
+}
+@media (hover: hover) {
+  .app .nf-clip:hover {
+    background: rgb(255 255 255 / 0.15);
+    translate: -8px 0;
+  }
+}
+.app .nf-clip:active {
+  scale: 0.985;
+}
+.app .nf-sleep {
+  justify-self: start;
+}
+
+/* The evening as one strip of clips. */
+.app .nf-strip {
+  --share: calc((var(--at) - 1300) / 140);
+  position: relative;
+  grid-area: strip;
+  margin: 8px clamp(14px, 2vw, 24px) 4px;
+  padding: 32px 0 26px;
+}
+.app .nf-reel {
+  position: relative;
+  display: block;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 0.08);
+}
+.app .nf-film {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0);
+}
+.app .nf-film > span {
+  position: absolute;
+  inset-block: 0;
+}
+.app .nf-film .cc {
+  height: 100%;
+  border-radius: 9px;
+}
+.app .nf-bed {
+  position: absolute;
+  top: 4px;
+  bottom: 24px;
+  padding-left: 9px;
+  border-left: 3px solid #ffbf3c;
+  color: #ffd27a;
+  font-weight: 500;
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.app .nf-hours > span {
+  position: absolute;
+  bottom: 0;
+  color: var(--ink-3);
+  font-size: calc(13.5px * var(--fs));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  translate: -50% 0;
+}
+.app .nf-hours > span:first-child {
+  translate: 0 0;
+}
+.app .nf-hours > span:last-child {
+  translate: -100% 0;
+}
+
+/* The tricks, with the clips the student picked. */
+.app .nf-tricks {
+  display: grid;
+  gap: 24px;
+  margin-top: clamp(28px, 4vw, 56px);
+}
+.app .nf-tricks > .ui-head {
+  margin: 0;
+}
+.app .nf-tricks > .ui-h3 {
+  margin-top: 14px;
+}
+.app .nf-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .nf-list > li {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) minmax(0, 0.92fr);
+  gap: 12px clamp(20px, 2.6vw, 34px);
+  align-items: center;
+  padding: 10px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    var(--card-shade);
+}
+.app .nf-shots {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  align-self: stretch;
+  min-height: 150px;
+}
+.app .nf-shots > .cc {
+  height: 100%;
+  border-radius: 20px;
+}
+.app .nf-how {
+  display: grid;
+  gap: 6px;
+  padding-block: 10px;
+}
+.app .nf-how > p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(16.5px * var(--fs));
+  line-height: 1.5;
+}
+.app .nf-how > .ui-small {
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .nf-undo {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--detox-wash);
+  color: var(--ink);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.5;
+}
+.app .nf-undo strong {
+  display: block;
+  color: var(--detox-text);
+  font-weight: 600;
+  font-size: calc(14.5px * var(--fs));
+}
+.app .nf-undo svg {
+  margin-top: 2px;
+  color: var(--detox-text);
+}
+.app .nf-list[data-quiet] > li {
+  grid-template-columns: 116px minmax(0, 1fr) minmax(0, 0.92fr);
+}
+.app .nf-list[data-quiet] .nf-shots {
+  min-height: 100px;
+}
+.app .nf-tricks > .ui-actions {
+  margin-top: 8px;
+}
+
+@media (max-width: 899px) {
+  .app :is(.nf-stage, .nf-band) {
+    --nf-lift: 0.17;
+    padding: 8px;
+    border-radius: 30px;
+  }
+  .app .nf-stage {
+    grid-template: "view" "strip" "side" / minmax(0, 1fr);
+  }
+  .app .nf-band {
+    grid-template: "view" "side" / minmax(0, 1fr);
+  }
+  .app .nf-band > .nf-view {
+    height: 280px;
+  }
+  .app .nf-invite {
+    gap: 12px;
+    padding: 20px 14px 16px;
+  }
+  .app .nf-view {
+    height: clamp(224px, 28vh, 320px);
+    border-radius: 23px;
+  }
+  /* The phone comes closer, so that the clip on it stays large; the hand runs out of the picture. */
+  .app .nf-phone {
+    --pw: min(43cqw, 62cqh);
+    margin-bottom: calc(var(--pw) * -0.72);
+  }
+  .app .nf-now > b,
+  .app .nf-now > i {
+    display: none;
+  }
+  .app .nf-first {
+    align-content: start;
+    padding-top: calc(62 * var(--u));
+  }
+  .app .nf-strip {
+    margin: 2px 8px 0;
+    padding: 26px 0 2px;
+  }
+  /* The end of the strip is named beside bedtime, on the same line. */
+  .app .nf-hours > span:not(:last-child) {
+    display: none;
+  }
+  .app .nf-hours > span:last-child {
+    top: 3px;
+    bottom: auto;
+  }
+  .app .nf-reel {
+    height: 32px;
+    border-radius: 10px;
+  }
+  .app .nf-bed {
+    top: 2px;
+    bottom: 0;
+  }
+  .app .nf-side {
+    gap: 9px;
+    padding: 12px 4px 6px;
+  }
+  .app .nf-side > :is(p, h2, .ui-actions) {
+    padding-inline: 8px;
+  }
+  .app .nf-side > .nf-nam {
+    font-size: calc(17px * var(--fs));
+  }
+  .app .nf-side > .nf-nam + .ui-h3 {
+    margin-top: -4px;
+    font-size: calc(18px * var(--fs));
+  }
+  .app .nf-clips {
+    gap: 7px;
+  }
+  .app .nf-clip {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    padding: 6px 10px 6px 6px;
+    border-radius: 21px;
+  }
+  .app .nf-clip > .cc {
+    min-height: 82px;
+    border-radius: 15px;
+  }
+  .app .nf-clip > span:not(.cc) {
+    gap: 1px;
+  }
+  .app .nf-clip strong {
+    font-size: calc(16px * var(--fs));
+  }
+  .app .nf-clip span > span {
+    font-size: calc(14.5px * var(--fs));
+    line-height: 1.35;
+  }
+  .app .nf-clip small {
+    margin-top: 1px;
+  }
+  .app .nf-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .nf-how {
+    padding: 0 10px;
+  }
+  .app .nf-list[data-quiet] > li {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 10px 14px;
+  }
+  .app .nf-list[data-quiet] .nf-shots {
+    min-height: 84px;
+  }
+  .app .nf-list[data-quiet] .nf-how {
+    padding: 2px 6px 2px 0;
+  }
+  .app .nf-list[data-quiet] .nf-undo {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    & .nf-side > * {
+      animation: nf-rise 0.5s var(--ease) backwards;
+    }
+    & .nf-side > :nth-child(2) {
+      animation-delay: 0.06s;
+    }
+    & .nf-side > :nth-child(n + 4) {
+      animation-delay: 0.34s;
+    }
+    & .nf-clips > li {
+      animation: nf-deal 0.55s var(--ease) backwards;
+    }
+    & .nf-clips > li:nth-child(1) {
+      animation-delay: 0.12s;
+    }
+    & .nf-clips > li:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    & .nf-clips > li:nth-child(3) {
+      animation-delay: 0.28s;
+    }
+    & .nf-was {
+      animation: nf-gone 0.5s var(--ease-in-out);
+    }
+    & .nf-swipe[data-on] .nf-thumb {
+      animation: nf-thumb 0.62s var(--ease-in-out);
+    }
+    & .nf-now > i::after {
+      animation: nf-play 9s linear infinite;
+    }
+    & .nf-now > .cc > svg {
+      animation: nf-near 9s var(--ease-in-out) infinite alternate;
+    }
+    & .nf-hold {
+      animation: nf-breath 5.6s ease-in-out infinite;
+    }
+    & .nf-blanket {
+      transform-origin: 50% 100%;
+      animation: nf-chest 5.6s ease-in-out infinite;
+    }
+    & .nf-view[data-tired] .nf-lids {
+      animation: nf-nod 7.4s ease-in-out 1.6s infinite;
+    }
+  }
+}
+@keyframes nf-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes nf-deal {
+  from {
+    opacity: 0;
+    translate: 34px 0;
+  }
+}
+@keyframes nf-gone {
+  from {
+    translate: 0 0;
+    visibility: visible;
+  }
+  to {
+    translate: 0 -100%;
+    visibility: visible;
+  }
+}
+@keyframes nf-thumb {
+  30% {
+    transform: rotate(-9deg) translate(0, 10px);
+  }
+  62% {
+    transform: rotate(12deg) translate(2px, -14px);
+  }
+}
+@keyframes nf-play {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes nf-near {
+  to {
+    scale: 1.07;
+  }
+}
+@keyframes nf-breath {
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes nf-chest {
+  50% {
+    scale: 1 1.022;
+  }
+}
+@keyframes nf-nod {
+  0%,
+  58%,
+  74%,
+  100% {
+    --nf-open: inherit;
+  }
+  66% {
+    --nf-open: 34%;
+  }
+}
+.app .nf-thumb {
+  transform-origin: 292px 372px;
+  transform-box: view-box;
+}

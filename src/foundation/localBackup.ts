@@ -30,6 +30,8 @@ const EXACT_KEYS = new Set([
   "focus-buddy-footprint-v1",
   "focus-buddy-research-v1",
   "focus-buddy-golden-flow-v1",
+  // The sentence left open for the next session (golden/openLine.ts).
+  "focus-buddy-open-line-v1",
   // Urge ratings and letters to self (feed/urge.ts, feed/letter.ts), local only.
   "focus-buddy-urge-sos-v1",
   "focus-buddy-letters-v1",
@@ -76,7 +78,7 @@ export function backupCategory(key:string):BackupCategory|null {
     !LEGACY_ARCADE_KEY.test(key)&&!CREATIVE_KEY.test(key))return null;
   if(key===CHAT_KEY||key===CHAT_PREFERENCE)return "chat";
   if(key==="focus-buddy-demo-v2"||key==="focus-buddy-golden-scores-v1")return "progress";
-  if(key==="focus-buddy-focus-studio-v1")return "focus";
+  if(key==="focus-buddy-focus-studio-v1"||key==="focus-buddy-open-line-v1")return "focus";
   if(key==="focus-buddy-appearance-v3"||key==="focus-buddy-rich-effects-v1")return "appearance";
   if(key==="focus-buddy-journal-v3")return "journal";
   if(key==="focus-buddy-youtube-music-v1")return "music";

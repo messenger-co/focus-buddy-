@@ -202,7 +202,7 @@ export default function EvaluateStep({
         <h2 id="gf-evaluate" className="ui-h2" tabIndex={-1}>
           Bước 4: Tự đánh giá
         </h2>
-        <p className="ui-lead">Bài em vừa làm: {textOf(task.title)}.</p>
+        <p className="ui-lead">Dừng bút được rồi, câu đang dở cứ để dở. Bài em vừa làm: {textOf(task.title)}.</p>
       </div>
       <div className="gs-desk" data-ground="night" data-panel="">
         <NightScene />

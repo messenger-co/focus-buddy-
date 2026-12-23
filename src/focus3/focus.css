@@ -505,6 +505,46 @@
   color: var(--gold);
   font-weight: 620;
 }
+/* The sentence this session goes on from. */
+.app .fc-again {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.app .fc-again p:first-child {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  text-align: left;
+}
+/* The moon makes room for the sentence. */
+.app .fc[data-phase="rest"] .fc-stage:has(.ol) .nt {
+  --nt-moon-top: 7%;
+  --nt-moon-left: 5%;
+}
+/* No star behind the words: it reads as a tone mark. */
+.app .fc[data-phase="rest"] .fc-stage:has(.ol) .nt-sky {
+  mask-image: linear-gradient(90deg, #000 50%, transparent 55%);
+}
+/* On a phone the break opens with the sentence to leave open; the clock comes under it. */
+@media (max-width: 899px) {
+  .app .fc[data-phase="rest"] .fc-stage:has(.ol) .nt {
+    --nt-moon-top: 30px;
+    --nt-moon-left: 91%;
+  }
+  .app .fc[data-phase="rest"] .fc-stage:has(.ol) .nt-sky {
+    display: none;
+  }
+  .app .fc[data-phase="rest"] .fc-side:has(> .ol) {
+    display: contents;
+  }
+  .app .fc[data-phase="rest"] .fc-stage > .fc-side > .ol {
+    z-index: 1;
+    order: -1;
+    max-width: 520px;
+    padding-bottom: 22px;
+  }
+}
 .app .fc-mate {
   display: grid;
   justify-items: center;

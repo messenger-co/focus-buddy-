@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Bot, RotateCcw } from "lucide-react";
 import { Answer } from "../../ai3/Answer";
@@ -10,8 +10,10 @@ import SmallArt, { type SmallArtId } from "../../ui/scene/SmallArt";
 import { ruleFeedback, type About, type Line, type Measured } from "../feedback";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
 import { measure } from "../measure";
+import { LeaveLine } from "../OpenLine";
+import { useOpenLine } from "../openLine";
 import PaperScreen from "../PaperScreen";
-import type { FocusTask } from "../taskBank";
+import { textOf, type FocusTask } from "../taskBank";
 import { mins } from "./EvaluateStep";
 import SessionRing from "./SessionRing";
 
@@ -156,6 +158,9 @@ export default function FeedbackStep({
   const m = measure(session);
   const { went, next } = ruleFeedback(task, flow.evaluation, m);
   const whole = !m.endedEarly && m.focusedMinutes >= m.plannedMinutes - 0.5;
+  // A finished task leaves no sentence to go on from.
+  const [allDone, setAllDone] = useState(flow.evaluation.completion === "done");
+  const asking = useOpenLine()?.session !== session.id && !allDone;
   return (
     <section className="gs-feedback" id={GOLDEN_CURRENT_STEP_ID} aria-labelledby="gf-feedback">
       <div className="gs-desk" data-ground="night" data-panel="">
@@ -176,7 +181,7 @@ export default function FeedbackStep({
               : "Phiên này dừng sớm. Bên dưới là điều em làm tốt và điều để thử lần sau."}
           </p>
           <div className="ui-actions">
-            <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onRestart}>
+            <button type="button" className="ui-btn" data-kind={asking ? "line" : "gold"} data-size="lg" onClick={onRestart}>
               <RotateCcw size={19} aria-hidden="true" />
               Phiên mới
             </button>
@@ -208,6 +213,12 @@ export default function FeedbackStep({
           </p>
         </div>
       </div>
+
+      {!allDone && (
+        <div className="ft-open" data-tone="golden">
+          <LeaveLine session={session} title={textOf(task.title)} onAllDone={() => setAllDone(true)} />
+        </div>
+      )}
 
       <div className="ft-lines">
         <Lines side="went" title="Em đã làm tốt" lines={went} none="Em đã thử, và đó là bước đầu." />

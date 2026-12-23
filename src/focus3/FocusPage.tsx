@@ -5,6 +5,8 @@ import type { Buddy } from "../state";
 import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
 import { paletteLibrary } from "../foundation/themes";
+import { LeaveLine, OpenWords, PickUpLine } from "../golden/OpenLine";
+import { useOpenLine, useResumedLine, waitingLine } from "../golden/openLine";
 import { MISSION_PREFIX } from "../golden/prefix";
 import TaskArt from "../golden/TaskArt";
 import { findTask, textOf, type FocusTask } from "../golden/taskBank";
@@ -14,7 +16,7 @@ import { DurationPicker, NotesFold, SettingsFold, TasksFold, WeekFold } from "./
 import MissionSelector from "./MissionSelector";
 import SoundControl from "./SoundControl";
 import WeekLights from "./WeekLights";
-import { isMissionLocked, type LockedMission } from "./missionGate";
+import { isMissionLocked, lockCuratedMission, lockCustomMission, type LockedMission } from "./missionGate";
 import {
   elapsedMs,
   faceMs,
@@ -110,6 +112,13 @@ export default function FocusPage({
     : choosing && chosen?.kind === "curated"
       ? chosen.task
       : undefined;
+  // "Dừng giữa câu": the break opens with the sentence to leave open, the next session with that sentence.
+  const line = useOpenLine();
+  const waiting = choosing ? waitingLine(line, rows) : null;
+  const resumed = useResumedLine(active, rows);
+  const [allDone, setAllDone] = useState<string | null>(null);
+  const leaving = requireMission && rest && allDone !== rest.id ? rest : undefined;
+  const asking = !!leaving && line?.session !== leaving.id;
   const mode = active?.mode ?? plan.mode;
   const watch = mode === "stopwatch";
   const paused = !!active?.paused_at;
@@ -163,17 +172,26 @@ export default function FocusPage({
     if (active) return report(buddy.changeFocus(active.id, paused ? "resume" : "pause"));
     if (rest) return dismiss();
     if (blocked) return askForMission();
-    const launch: FocusPlan =
-      requireMission && chosen
-        ? {
-            ...plan,
-            goal: chosen.title.slice(0, 180),
-            taskId: chosen.kind === "curated" ? MISSION_PREFIX + chosen.task.id : plan.taskId,
-          }
-        : plan;
+    launch(requireMission ? chosen : null);
+  }
+  function launch(work: LockedMission | null) {
+    const next: FocusPlan = work
+      ? {
+          ...plan,
+          goal: work.title.slice(0, 180),
+          taskId: work.kind === "curated" ? MISSION_PREFIX + work.task.id : plan.taskId,
+        }
+      : plan;
     // Request full screen before the session call awaits, while the press still counts as a gesture.
     if (autoFullscreen && !expanded) void full();
-    void start(launch);
+    void start(next);
+  }
+  /** The same work again, straight from the sentence it stopped in. */
+  function goOn() {
+    const same = findTask(waiting?.task ?? undefined);
+    const work = same ? lockCuratedMission(same) : lockCustomMission(waiting?.title ?? "");
+    if (work) launch(work);
+    else askForMission();
   }
   async function full() {
     if (!root.current) return;
@@ -260,7 +278,9 @@ export default function FocusPage({
       : active
         ? watch
           ? "Lưu phiên khi học xong."
-          : "Để máy ngoài tầm mắt. Mở lại lúc nào phiên cũng còn đó."
+          : requireMission
+            ? "Úp máy xuống, để ngoài tầm mắt. Hết giờ thì dừng bút ngay, kể cả đang giữa câu."
+            : "Để máy ngoài tầm mắt. Mở lại lúc nào phiên cũng còn đó."
         : blocked
           ? "Chọn một thẻ việc, đồng hồ sẽ sẵn sàng."
           : task
@@ -285,6 +305,16 @@ export default function FocusPage({
         <h1 className="ui-h1">{title}</h1>
         {!active && intro}
       </header>
+
+      {waiting && !expanded && (
+        <PickUpLine
+          line={waiting}
+          now={now}
+          busy={busy}
+          action={watch ? "Viết tiếp và bấm giờ" : `Viết tiếp ${plan.minutes} phút`}
+          onGoOn={goOn}
+        />
+      )}
 
       <div className="fc-main">
         {choosing && !expanded && (
@@ -364,7 +394,7 @@ export default function FocusPage({
             ) : (
               <div className="fc-actions" data-buddy-avoid="">
                 {rest ? (
-                  <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={dismiss}>
+                  <button type="button" className="ui-btn" data-kind={asking && breakLeft ? "line" : "gold"} data-size="lg" onClick={dismiss}>
                     {breakLeft > 0 ? "Trở lại bàn học" : "Chuẩn bị phiên tiếp"}
                     <ArrowRight size={20} className="ui-go" aria-hidden="true" />
                   </button>
@@ -430,6 +460,20 @@ export default function FocusPage({
 
           {(task || phase !== "ready") && (
             <div className="fc-side">
+              {leaving && (
+                <LeaveLine
+                  key={leaving.id}
+                  session={leaving}
+                  title={leaving.goal ?? ""}
+                  onAllDone={() => setAllDone(leaving.id)}
+                />
+              )}
+              {resumed && (
+                <div className="fc-again">
+                  <p>Viết tiếp từ câu này</p>
+                  <OpenWords words={resumed.words} write />
+                </div>
+              )}
               {task && <Steps key={phase} task={task} open={phase === "study"} />}
               {phase !== "ready" && (
                 <div className="fc-mate">

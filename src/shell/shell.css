@@ -217,10 +217,10 @@ html {
   left: auto;
   transform-origin: 80% 0;
 }
-/* The solutions as three pictures side by side. */
+/* The solutions as pictures side by side. */
 .app .sn-panel[data-pictures] {
   left: 50%;
-  width: 724px;
+  width: min(928px, 100vw - 40px);
   padding: 12px;
   border-radius: 30px;
   translate: -50%;
@@ -228,7 +228,7 @@ html {
 }
 .app .sn-panel[data-pictures] ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .app .sn-panel[data-pictures] li {
   animation: sn-item 0.5s calc(40ms + var(--i) * 60ms) var(--ease) backwards;

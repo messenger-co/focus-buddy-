@@ -25,6 +25,8 @@ Lexend only, sized with `calc(Npx * var(--fs))`, nothing under 13.5px. Panels ar
 
 Use the kit before writing new CSS: `ui-btn` (`data-kind`, `data-size`), `ui-pills`, `ui-folds` with `Fold`, `ui-rows`, `ui-field`, `ui-input`, `ui-tick`, `Segmented`, `Switch`, `Poster`, `StepThread`. Dialogs are sheets (`src/ui/sheet.css`): from the right on a computer, from below on a phone. Inputs need a `ui-*` class, or older global rules style them. Lists are white cards with a gap, not lines.
 
+Two scenes are parts too. The student's own unfinished sentence always lies on Vietnamese squared paper, with the pen where they stopped (`OpenWords` in `src/golden/OpenLine.tsx`): the pen writes the words out again, so leave them as text and never set them in a handwriting font. Nam's evening (`src/feed/NamView.tsx`) is seen through Nam's own eyes: the phone in one hand, the bedroom behind it, eyelids that get heavier. Every clock in it reads one number, `--at`, the minutes of the story.
+
 Every page has its own class prefix. A page's style sheet stays loaded after the page is left, so two pages must never share a class name (`src/ui/styleNames.test.ts` checks it).
 
 ## Page pattern

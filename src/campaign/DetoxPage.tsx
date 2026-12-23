@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, BookOpen, Hourglass } from "lucide-react";
+import { ArrowRight, BookOpen, Hourglass, Smartphone } from "lucide-react";
+import { NIGHT_FEED_PATH } from "../feed/paths";
 import { useResearch } from "../research/useResearch";
 import { Fold } from "../ui/Fold";
 import { Poster } from "../ui/Poster";
@@ -81,6 +82,11 @@ export default function DetoxPage() {
           <Link className="ui-link" to={TABS[reading ? 0 : 1].to}>
             {reading ? <Hourglass size={19} aria-hidden="true" /> : <BookOpen size={19} aria-hidden="true" />}
             {reading ? "Thử thách 24 giờ không Bỏng ngô" : "Nhật ký đọc sâu mỗi tuần"}
+            <ArrowRight size={18} className="ui-go" aria-hidden="true" />
+          </Link>
+          <Link className="ui-link" to={NIGHT_FEED_PATH}>
+            <Smartphone size={19} aria-hidden="true" />
+            Vì sao mình cứ lướt mãi? Thử làm bảng tin một đêm
             <ArrowRight size={18} className="ui-go" aria-hidden="true" />
           </Link>
         </div>

@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode } from "react";
+import { handwriting } from "../../ui/desk/handwriting";
 import Picture, { Shade, type Url } from "../../ui/scene/Picture";
 
 const INK = "#14264d";
@@ -26,6 +27,62 @@ function Page({ x, y, w, h, r = 0, u, children }: { x: number; y: number; w: num
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="5" fill={u("page")} />
       {children}
     </g>
+  );
+}
+
+/** The same wall on the next day. */
+const DAY = "radial-gradient(64% 72% at 88% 4%, rgb(255 240 200 / 0.9), transparent), linear-gradient(180deg, #4f86d4, #a5c8f3 66%)";
+/** The page the student writes on lies a little turned; its lines are in its own coordinates. */
+const PAGE = { x: 88, y: 66, turn: -3 };
+const LAST = 34;
+const FULL = [handwriting(12, -58, -22, 58, 0.92), handwriting(27, -58, 6, 54, 0.92)];
+/** The last line, word by word: three are written when the time is up, the rest the next day. */
+const WORDS = handwriting(8, -58, LAST, 58, 0.92).split(new RegExp(`(?=M[-\\d.]+ ${LAST}c)`));
+const LEFT_OPEN = WORDS.slice(0, 3).join("");
+const REST = WORDS.slice(3).join("");
+const penOn = (x: number) => {
+  const rad = (PAGE.turn * Math.PI) / 180;
+  return `translate(${(PAGE.x + x * Math.cos(rad) - LAST * Math.sin(rad)).toFixed(1)}px, ${(PAGE.y + x * Math.sin(rad) + LAST * Math.cos(rad)).toFixed(1)}px)`;
+};
+const OPEN_AT = penOn(Number(/M([-\d.]+)/.exec(WORDS[3])![1]) - 2);
+/** Where the pen is: writing, laid down when the time is up, back at the open sentence, then at its end. */
+const PEN_AT = [OPEN_AT, "translate(112px, 146px) rotate(-26deg)", OPEN_AT, penOn(58)] as const;
+
+/** The pen stops in the middle of a line when the time is up; the next day it goes on from there. */
+export function HalfLineScene({ step }: { step: number }) {
+  return (
+    <Picture behind={step > 1 ? DAY : WALL} view={VIEW}>
+      {(u) => (
+        <>
+          <Desk y={102} />
+          <Shade u={u} x={88} y={132} r={78} />
+          <Page u={u} x={PAGE.x} y={PAGE.y} w={138} h={112} r={PAGE.turn}>
+            <path d="M-60-19h120M-60 9h120M-60 37h120" stroke="#cdd8f1" strokeWidth="1.2" />
+            <g fill="none" stroke="#2b49a0" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+              {[...FULL, LEFT_OPEN].map((d) => (
+                <path key={d} d={d} />
+              ))}
+              <path className="idea-rest" data-on={step === 3 || undefined} d={REST} pathLength={1} />
+            </g>
+          </Page>
+          <g className="idea-buzz" key={step} data-on={step === 1 || undefined}>
+            <path d="M156 100l-5 8M178 100l5 8" stroke="#22366f" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="167" cy="84" r="19" fill={u("red")} />
+            <circle cx="167" cy="84" r="14" fill={u("page")} />
+            <path d="M167 84V73.500M167 84l7 4" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+            <path className="idea-waves" d="M143 72c-4 6-4 15-1 21M191 72c4 6 4 15 1 21" stroke="#ffd27a" strokeWidth="3" strokeLinecap="round" fill="none" />
+          </g>
+          <g className="idea-pen" data-step={step} style={move(PEN_AT[step])}>
+            <g transform="rotate(33)">
+              <path d="M0 0 9-3V3Z" fill="#f0b23c" />
+              <path d="M9-3.600H17V3.600H9Z" fill={INK} />
+              <path d="M17-4H46A4 4 0 0 1 46 4H17Z" fill={u("cover")} />
+              <path d="M19-2H44" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.2" strokeLinecap="round" />
+            </g>
+          </g>
+        </>
+      )}
+    </Picture>
   );
 }
 

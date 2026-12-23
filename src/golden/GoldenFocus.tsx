@@ -21,6 +21,8 @@ import PrepareStep from "./guide/PrepareStep";
 import StepThread, { STEPS } from "./guide/StepThread";
 import WorkView from "./guide/WorkView";
 import { GOLDEN_MINUTES, measure } from "./measure";
+import { PickUpLine } from "./OpenLine";
+import { useOpenLine, useResumedLine, waitingLine } from "./openLine";
 import { GOLDEN_TASK_PATH } from "./prefix";
 import { rankTasks, summarizeJournal, targetLevel, weakest } from "./select";
 import { SUPPORT_IDS, supportsToday } from "./supports";
@@ -62,6 +64,10 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   const golden = active?.task_id?.startsWith(GOLDEN_PREFIX) ? active : undefined;
   const otherActive = active && !golden ? active : undefined;
   const freeTimer = useBeta().focusTimer;
+  // "Dừng giữa câu": a sentence left open in a task of the bank opens the next session.
+  const waiting = waitingLine(useOpenLine(), sessions);
+  const resumed = useResumedLine(golden, sessions);
+  const again = findTask(waiting?.task);
   const ended = flow.sessionId ? sessions.find((s) => s.id === flow.sessionId && s.status !== "active") : undefined;
 
   // Keep the stage in step with the timer, which lives in the app's progress.
@@ -337,6 +343,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
         session={golden}
         task={findTask(golden.task_id!.slice(GOLDEN_PREFIX.length))}
         withFamily={flow.familyRound !== null}
+        resumed={resumed}
       />
     );
 
@@ -379,6 +386,14 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
       )}
 
       <div className="gs-stage" key={stage} data-way={turn.way || undefined} style={{ "--way": turn.way } as CSSProperties}>
+        {stage === "choose" && waiting && again && (
+          <PickUpLine
+            line={waiting}
+            now={now}
+            action="Viết tiếp bài này"
+            onGoOn={() => setFlow((f) => ({ ...f, taskId: again.id, selectedBy: "student", stage: "prepare" }))}
+          />
+        )}
         {stage === "choose" && (
           <ChooseStep
             flow={flow}

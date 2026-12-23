@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import type { FocusPlan } from "./model";
 import FocusPage from "./FocusPage";
+import { OPEN_LINE_KEY, readOpenLine } from "../golden/openLine";
 
 function makeBuddy() {
   return {
@@ -223,5 +224,78 @@ describe("FocusPage after a session", () => {
     expect(days.querySelectorAll("[data-lit]")).toHaveLength(2);
     expect(screen.getByText("20 phút hôm nay, 2 trên 7 ngày có đèn")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Xem ở Tiến trình" }).getAttribute("href")).toBe("/hanh-trinh");
+  });
+});
+
+describe("FocusPage and the sentence left open", () => {
+  const NOW = Date.parse("2026-12-07T10:00:00Z");
+  const ago = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
+  const LEFT = { words: "Em nghĩ ông Hai đau vì", title: "Tóm tắt trong 5 câu", task: "doc-tom-tat", session: "s0", at: ago(24 * 60) };
+  const open = (sessions: unknown[], start = vi.fn(async (_plan: FocusPlan) => undefined)) => {
+    const buddy = makeBuddy();
+    buddy.progress.focus_sessions = sessions as never[];
+    render(
+      <MemoryRouter>
+        <FocusPage
+          title="20 phút tập trung vàng"
+          requireMission
+          buddy={buddy as never}
+          now={NOW}
+          busy={false}
+          start={start}
+          cancel={async () => undefined}
+          finish={async () => undefined}
+        />
+      </MemoryRouter>,
+    );
+    return start;
+  };
+  const REST = {
+    id: "s1",
+    started_at: ago(21),
+    ends_at: ago(1),
+    completed_at: ago(1),
+    break_ends_at: new Date(NOW + 4 * 60_000).toISOString(),
+    status: "completed",
+    mode: "classic",
+    minutes: 20,
+    break_minutes: 5,
+    goal: "Tóm tắt trong 5 câu",
+    task_id: "mission:doc-tom-tat",
+  };
+
+  it("opens with yesterday's sentence and goes on with the same work in one press", async () => {
+    localStorage.setItem(OPEN_LINE_KEY, JSON.stringify(LEFT));
+    const start = open([]);
+    expect(screen.getByRole("heading", { name: "Hôm qua em dừng bút ở đây" })).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Viết tiếp 20 phút" }));
+    });
+    expect(start).toHaveBeenCalledWith(expect.objectContaining({ minutes: 20, taskId: "mission:doc-tom-tat" }));
+  });
+
+  it("shows the sentence while the session that goes on from it runs", () => {
+    localStorage.setItem(OPEN_LINE_KEY, JSON.stringify(LEFT));
+    const running = { ...REST, id: "s2", started_at: ago(2), ends_at: new Date(NOW + 18 * 60_000).toISOString(), completed_at: null, break_ends_at: undefined, status: "active" };
+    open([running]);
+    expect(screen.queryByRole("heading", { name: "Hôm qua em dừng bút ở đây" })).toBeNull();
+    expect(screen.getByText("Viết tiếp từ câu này")).toBeTruthy();
+    expect(readOpenLine()?.resumed).toBe("s2");
+  });
+
+  it("asks for the open sentence in the break, keeps it, and stops asking once all is written", () => {
+    open([REST]);
+    expect(screen.getByRole("heading", { name: "Câu đang viết dở, cứ để dở" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("textbox", { name: "Mấy chữ đầu của câu em đang viết dở" }), { target: { value: "Vì tam giác ABC" } });
+    fireEvent.click(screen.getByRole("button", { name: "Để dành câu này" }));
+    expect(screen.getByRole("heading", { name: "Để dành rồi" })).toBeTruthy();
+    expect(readOpenLine()).toMatchObject({ words: "Vì tam giác ABC", title: "Tóm tắt trong 5 câu", task: "doc-tom-tat", session: "s1" });
+    cleanup();
+
+    localStorage.clear();
+    open([REST]);
+    fireEvent.click(screen.getByRole("button", { name: "Em viết xong rồi" }));
+    expect(screen.queryByRole("heading", { name: "Câu đang viết dở, cứ để dở" })).toBeNull();
+    expect(readOpenLine()).toBeNull();
   });
 });

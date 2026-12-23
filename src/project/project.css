@@ -1515,3 +1515,13 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app {
   background-image: var(--sheen);
   box-shadow: var(--edge), 0 32px 46px -36px var(--tone);
 }
+
+/* The place of the band about Nam's evening, kept while it is on its way. */
+.app .pj-night > .ui-wrap {
+  min-height: 454px;
+}
+@media (max-width: 899px) {
+  .app .pj-night > .ui-wrap {
+    min-height: 620px;
+  }
+}

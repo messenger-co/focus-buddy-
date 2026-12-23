@@ -41,6 +41,9 @@ export function PrintSheet({ task }: { task: FocusTask }) {
       <p>
         <strong>Tự kiểm tra:</strong> {textOf(task.check)}
       </p>
+      <p>
+        <strong>Hết giờ:</strong> dừng bút ngay, kể cả đang giữa câu. Phiên sau em viết tiếp từ câu đó.
+      </p>
       <section className="gf-tally" aria-labelledby="gf-tally-title">
         <h4 id="gf-tally-title" className="ui-h4">
           Lề đếm vạch

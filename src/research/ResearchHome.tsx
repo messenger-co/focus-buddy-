@@ -5,6 +5,8 @@ import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { campaignImgProps } from "../foundation/campaignMedia";
 import { greeting, locale } from "../foundation/language";
 import { motionAllowed } from "../foundation/motion";
+import { OpenWords } from "../golden/OpenLine";
+import { leftWhen, useOpenLine, waitingLine } from "../golden/openLine";
 import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
 import { TOUR_PATH } from "../tour/path";
@@ -21,6 +23,7 @@ import { useResearch } from "./useResearch";
 import "./home.css";
 
 const FiniteFeed = lazy(() => import("../feed/FiniteFeed"));
+const NightFeedBand = lazy(() => import("../feed/NightFeedBand"));
 
 const moment = (ms: number | string) =>
   new Date(ms).toLocaleString(locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -144,6 +147,9 @@ export default function ResearchHome({
   const doneToday = sessions.filter(
     (s) => s.status === "completed" && vietnamDay(Date.parse(s.completed_at ?? s.ends_at)) === today,
   ).length;
+  // The sentence the student left open last time is the first thing to come back to.
+  const line = waitingLine(useOpenLine(), sessions);
+  const waiting = goldenRunning ? null : line;
   const next = nextStep(data, clock);
   // "Start a session" is already the big button, so it is not said twice.
   const showNext = next.id !== "golden" && next.id !== "rest";
@@ -172,12 +178,15 @@ export default function ResearchHome({
           <h1 id="hm-hello" className="ui-h1">
             {greeting(name)}
           </h1>
+          {waiting && <OpenWords words={waiting.words} write />}
           <p className="ui-lead">
             {goldenRunning
               ? "Phiên 20 phút của em vẫn đang chạy."
-              : doneToday
-                ? `Hôm nay em đã xong ${doneToday} phiên. Muốn làm thêm một việc nữa không?`
-                : "Hôm nay chọn một việc trên giấy, rồi dành trọn 20 phút cho nó."}
+              : waiting
+                ? `${leftWhen(waiting, clock)} em dừng bút giữa câu này. Viết nốt là vào bài luôn.`
+                : doneToday
+                  ? `Hôm nay em đã xong ${doneToday} phiên. Muốn làm thêm một việc nữa không?`
+                  : "Hôm nay chọn một việc trên giấy, rồi dành trọn 20 phút cho nó."}
           </p>
           <div className="ui-actions">
             <Link
@@ -187,7 +196,7 @@ export default function ResearchHome({
               data-tour="start"
               to={goldenRunning ? GOLDEN_TASK_PATH : "/tap-trung-vang"}
             >
-              {goldenRunning ? "Quay lại phiên 20 phút" : "Bắt đầu 20 phút"}
+              {goldenRunning ? "Quay lại phiên 20 phút" : waiting ? "Viết tiếp câu này" : "Bắt đầu 20 phút"}
               <ArrowRight size={20} className="ui-go" aria-hidden="true" />
             </Link>
             {isNew && (
@@ -308,6 +317,7 @@ export default function ResearchHome({
       </section>
 
       <Suspense fallback={null}>
+        <NightFeedBand />
         <FiniteFeed data={data} now={clock} />
       </Suspense>
 

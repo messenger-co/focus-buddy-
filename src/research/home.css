@@ -560,3 +560,11 @@ html:is([data-motion="off"], [data-motion="minimal"]) .app .hm-art * {
     box-shadow: var(--edge), 0 40px 50px -34px var(--tone);
   }
 }
+
+/* The sentence left open last time (golden/OpenLine), under the greeting. */
+.app .hm-copy .ol-page {
+  max-width: 430px;
+  min-height: 0;
+  margin-block: 8px 4px;
+  rotate: -1deg;
+}

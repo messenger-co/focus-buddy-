@@ -14,11 +14,12 @@ import {
   Presentation,
   Puzzle,
   ScrollText,
+  Smartphone,
   Timer,
   TrendingUp,
   Users,
 } from "lucide-react";
-import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
+import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { BETA_FEATURES, type BetaFlags } from "../foundation/beta";
 import type { NavEntry, NavItem } from "../foundation/TopNav";
 
@@ -68,6 +69,13 @@ const PAGES: Page[] = [
     short: "Hồ sơ",
     hint: "Khảo sát, tự chấm 5 tiêu chí, nhật ký 7 ngày",
     tone: "trace",
+  },
+  {
+    to: NIGHT_FEED_PATH,
+    icon: Smartphone,
+    label: "Một đêm làm bảng tin",
+    hint: "Vì sao mình cứ lướt mãi? Thử trong 2 phút",
+    tone: "detox",
   },
   { to: "/hanh-trinh", icon: TrendingUp, label: "Tiến trình", hint: "Em đã đi được tới đâu", tone: "trace" },
   {
@@ -131,7 +139,7 @@ export function navEntriesFor(beta: BetaFlags): NavEntry[] {
       icon: Layers,
       label: "Giải pháp",
       pictures: true,
-      items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh"].map(page),
+      items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh", NIGHT_FEED_PATH].map(page),
     },
     bar("/nghien-cuu"),
     bar("/hanh-trinh"),
@@ -144,7 +152,7 @@ export function navEntriesFor(beta: BetaFlags): NavEntry[] {
 export function menuSections(beta: BetaFlags): { title: string; pages: Page[] }[] {
   const extra = betaPages(beta);
   return [
-    { title: "Bắt đầu", pages: ["/", "/tap-trung-vang"].map(page) },
+    { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", NIGHT_FEED_PATH].map(page) },
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
     { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", "/thao-luan"].map(page) },
     { title: "Về đề tài", pages: ["/gioi-thieu-du-an"].map(page) },
