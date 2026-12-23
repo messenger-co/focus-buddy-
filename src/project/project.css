@@ -1643,31 +1643,6 @@
 }
 
 /* ---------- The last word ---------- */
-.app .pj-close {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(84px, 13vw, 170px);
-  text-align: center;
-  isolation: isolate;
-}
-/* It ends in the plain night that the evening river of the footer starts from. */
-.app .pj .pj-close {
-  background: linear-gradient(transparent 46%, #071122 96%), var(--lit), var(--night);
-}
-.app .pj-close .ui-gather {
-  z-index: -1;
-}
-.app .pj-close .ui-wrap {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  width: fit-content;
-  max-width: calc(100% - 2 * var(--gut));
-}
-.app .pj-close .ui-btn {
-  margin-top: 10px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .app :is(.pj-hero-photo, .c100-say strong, .wall-strip li > *, .pd-note, .pd-note.is-popping) {
     animation-duration: 1ms;

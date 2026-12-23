@@ -16,6 +16,7 @@ import GatherCanvas from "../ui/gather/GatherCanvas";
 import HoldGather from "../ui/gather/HoldGather";
 import ChapterRail from "./ChapterRail";
 import ClassOf100 from "./ClassOf100";
+import Closing from "./Closing";
 import PopcornDemo from "./PopcornDemo";
 import Promises from "./Promises";
 import SchoolWall from "./SchoolWall";
@@ -36,7 +37,6 @@ export const OFFICIAL_TITLE =
 const HERO_ZONE = { x0: 0.01, x1: 0.56, y0: 0.13, y1: 0.98 };
 const HERO_NARROW = { count: 13, zone: { x0: 0.02, x1: 0.98, y0: 0.34, y1: 0.99 } };
 
-const CLOSE_NARROW = { count: 14, zone: { x0: 0.02, x1: 0.98, y0: 0.03, y1: 0.97 } };
 
 /**
  * Before and after on the index's 1–5 scale. Decorative: every number it
@@ -620,19 +620,7 @@ export default function ProjectPage() {
         </div>
       </section>
 
-      <section className="pj-close" data-ground="night" aria-labelledby="pj-close">
-        <GatherCanvas gathered={called} count={30} seed={77} narrow={CLOSE_NARROW} alive />
-        <div className="ui-wrap" data-gather-clear="">
-          <h2 id="pj-close" className="ui-h1">
-            Chỉ 20 phút thôi
-          </h2>
-          <p className="ui-lead">Chuẩn bị giấy bút, úp điện thoại xuống, chọn một việc.</p>
-          <Link className="ui-btn" data-kind="gold" data-size="lg" to="/tap-trung-vang" {...call}>
-            Bắt đầu
-            <ArrowRight size={20} className="ui-go" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+      <Closing />
     </div>
   );
 }

@@ -24,9 +24,9 @@ const MUSIC_PRESETS: ReadonlyArray<{
   sound: Exclude<Soundscape, "off">;
   volume: number;
 }> = [
-  { id: "deep-read", label: "Đọc sách thư viện", note: "Thư viện · 45%", sound: "library", volume: 45 },
-  { id: "homework", label: "Giải bài tập sâu", note: "Tiếng ồn nâu · 50%", sound: "brown", volume: 50 },
-  { id: "calm-night", label: "Ôn bài buổi tối", note: "Mưa nhẹ · 40%", sound: "rain", volume: 40 },
+  { id: "deep-read", label: "Đọc sách thư viện", note: "Thư viện, 45%", sound: "library", volume: 45 },
+  { id: "homework", label: "Giải bài tập sâu", note: "Tiếng ồn nâu, 50%", sound: "brown", volume: 50 },
+  { id: "calm-night", label: "Ôn bài buổi tối", note: "Mưa nhẹ, 40%", sound: "rain", volume: 40 },
 ];
 
 /** YouTube Music uses YouTube's officially supported embed player for public videos / playlists. */

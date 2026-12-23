@@ -83,7 +83,7 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
     id: "banner-yard",
     file: "campaign-banner-yard.jpg",
     category: "poster",
-    titleVi: "THCS Đồng Giao · Popcorn Brain Reset",
+    titleVi: "Popcorn Brain Reset ở THCS Đồng Giao",
     captionVi:
       "Lễ phát động toàn trường: Giảm sao nhãng — Tăng tập trung — Làm chủ công nghệ.",
     aspect: "wide",
@@ -92,7 +92,7 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
     id: "poster-20min-golden",
     file: "poster-20min-golden.jpg",
     category: "poster",
-    titleVi: "20 phút tập trung vàng · Focus Buddy Bot",
+    titleVi: "20 phút tập trung vàng với Focus Buddy Bot",
     captionVi:
       "Thử thách 20 phút tập trung trọn vẹn kết hợp công cụ hẹn giờ và trợ lý AI học tập.",
     aspect: "portrait",
@@ -137,7 +137,7 @@ export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
     id: "family-digital-rules",
     file: "family-digital-rules.jpg",
     category: "guide",
-    titleVi: "Quy tắc gia đình số · 5 Không – 5 Có",
+    titleVi: "Quy tắc gia đình số: 5 Không – 5 Có",
     captionVi:
       "Phiếu cam kết của Giải pháp 4: cha mẹ và con cùng ký, cùng thực hiện mỗi ngày.",
     aspect: "portrait",

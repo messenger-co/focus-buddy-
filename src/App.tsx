@@ -665,7 +665,7 @@ function App() {
                 {buddy.error}
               </div>
             )}
-            <BedtimeNudge now={now} hidden={Boolean(active)} />
+            <BedtimeNudge now={now} hidden={Boolean(active) || FULL_PAGES.has(location.pathname)} />
             <Boundary key={location.pathname}>
               <div className="route-view" ref={routeView}>
               <Routes location={location}>

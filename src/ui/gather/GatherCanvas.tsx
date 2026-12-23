@@ -48,8 +48,8 @@ export default function GatherCanvas({
   seed?: number;
   /** The part of the field the kernels drift in while scattered. */
   zone?: Zone;
-  /** Fewer kernels in another part of the field when it is narrower than 700 px. */
-  narrow?: { count: number; zone: Zone };
+  /** Fewer kernels in another part of the field, and another ring, when it is narrower than 700 px. */
+  narrow?: { count: number; zone: Zone; radius?: number };
   /** Every kernel set by hand, instead of `count` of them spread over `zone`. */
   places?: readonly Place[];
   /** Draw the thread or ring the kernels gather on; false when the page draws it. */
@@ -97,6 +97,7 @@ export default function GatherCanvas({
       : small
         ? makeKernels(narrow!.count, seed, narrow!.zone)
         : makeKernels(count, seed, zone);
+    const ring = small ? (narrow!.radius ?? radius) : radius;
     const push = kernels.map(() => ({ x: 0, y: 0 }));
     /** Where each one really drifts, in pixels, once it has been moved off the text. */
     let homes = kernels.map(() => ({ x: 0, y: 0 }));
@@ -125,7 +126,7 @@ export default function GatherCanvas({
       const path = () => {
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
-          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, radius, course, centre);
+          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, ring, course, centre);
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
@@ -150,7 +151,7 @@ export default function GatherCanvas({
       }
       if (moving && alpha > 0.9) {
         // A spark that keeps running along what is being held together.
-        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, radius, course, centre);
+        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, ring, course, centre);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, 15);
         glow.addColorStop(0, "rgba(255, 246, 220, 0.95)");
         glow.addColorStop(1, "rgba(255, 205, 100, 0)");
@@ -200,7 +201,7 @@ export default function GatherCanvas({
           grown = now.size + (1 - now.size) * p;
           shown = now.alpha + (1 - now.alpha) * p;
         }
-        const [tx, ty] = pointOn(shape, k.t, w, h, radius, course, centre);
+        const [tx, ty] = pointOn(shape, k.t, w, h, ring, course, centre);
         // Not a straight line in: each one swings round a little on its way.
         const swing = Math.sin(p * Math.PI) * (k.spin * 90);
         const x = hx + (tx - hx) * p - ((ty - hy) / (h || 1)) * swing;

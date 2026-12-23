@@ -1,0 +1,166 @@
+/* The end of the introduction (Closing.tsx): the dial of 20 minutes, filled by the kernels. */
+.app .pj-close[data-ground="night"] {
+  position: relative;
+  overflow: hidden;
+  /* It ends in the plain night that the evening river of the footer starts from. */
+  background: linear-gradient(transparent 46%, #071122 96%), var(--lit), var(--night);
+  text-align: center;
+  isolation: isolate;
+}
+.app .fin {
+  --share: 78;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(700px, 96svh, 860px);
+  container-type: size;
+}
+.app .fin .ui-gather {
+  z-index: -1;
+}
+.app .fin-dial {
+  grid-area: 1 / 1;
+  position: relative;
+  width: calc(min(100cqw, 100cqh) * var(--share) / 100);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+/* The warmth of the full ring: comes up once it is closed, and more when the button is reached for. */
+.app .fin-dial::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 76px 6px rgb(255 190 70 / 0.42), inset 0 0 76px 6px rgb(255 190 70 / 0.26);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+.app .fin[data-held] .fin-dial::before {
+  opacity: 0.5;
+  transition: opacity 1s 2.7s var(--ease);
+}
+.app .fin[data-held]:has(.ui-btn:is(:hover, :focus-visible)) .fin-dial::before {
+  opacity: 1;
+  transition: opacity 0.5s var(--ease);
+}
+.app .fin-dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.app .fin-dial :is(circle, path) {
+  fill: none;
+  stroke-linecap: round;
+}
+.app .fin-track {
+  stroke: rgb(150 178 255 / 0.2);
+  stroke-width: 5;
+}
+.app .fin-tick {
+  stroke: rgb(170 194 255 / 0.42);
+  stroke-width: 2.4;
+  transition: stroke 0.3s var(--at) linear;
+}
+.app .fin-light,
+.app .fin-glow {
+  stroke: #ffc857;
+  stroke-width: 5;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  transition: stroke-dashoffset 2.4s 0.5s linear;
+}
+.app .fin-glow {
+  stroke-width: 20;
+  stroke-opacity: 0.16;
+}
+/* The spark at the head of the light; it comes to rest under the 20. */
+.app .fin-run {
+  opacity: 0;
+  transition: rotate 2.4s 0.5s linear, opacity 0.3s 0.4s linear;
+}
+.app .fin-dial .fin-run circle {
+  fill: #fff3cf;
+}
+.app .fin-dial .fin-run circle:first-child {
+  fill-opacity: 0.28;
+}
+.app .fin[data-held] .fin-run {
+  rotate: 360deg;
+  opacity: 1;
+}
+.app .fin[data-held] :is(.fin-light, .fin-glow) {
+  stroke-dashoffset: 0;
+}
+.app .fin[data-held] .fin-tick {
+  stroke: #ffc857;
+}
+/* 5, 10, 15 and 20 stand on the ring, and light up as the light passes. */
+.app .fin-mark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: #14265a;
+  box-shadow: 0 0 0 7px #0a1532;
+  color: #cddaff;
+  font: 600 17px/1 var(--f);
+  font-variant-numeric: lining-nums tabular-nums;
+  transition: background-color 0.3s var(--at) linear, color 0.3s var(--at) linear;
+}
+.app .fin[data-held] .fin-mark {
+  background: #ffc857;
+  color: var(--ink-fixed);
+}
+.app .fin-words {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 440px;
+}
+.app .fin-words .ui-lead {
+  text-wrap: balance;
+}
+.app .fin-words .ui-btn {
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .fin[data-held] .fin-mark {
+    animation: fin-pop 0.6s var(--at) var(--ease);
+  }
+}
+@keyframes fin-pop {
+  40% {
+    scale: 1.22;
+  }
+}
+@media (max-width: 699px) {
+  .app .fin {
+    --share: 88;
+    height: calc(88vw + 170px);
+  }
+  .app .fin-words {
+    max-width: 66vw;
+    gap: 12px;
+  }
+  .app .fin-mark {
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    box-shadow: 0 0 0 5px #0a1532;
+    font-size: 14.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .fin :is(circle, path, .fin-run, .fin-mark) {
+    transition: none;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .fin :is(circle, path, .fin-run, .fin-mark) {
+  transition: none;
+}
