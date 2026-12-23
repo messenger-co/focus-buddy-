@@ -4,6 +4,7 @@ import { dress, studyTools, useWardrobe, type Wardrobe } from "../buddy3/wardrob
 import { locale } from "../foundation/language";
 import type { FocusSession } from "../state";
 import { Fold } from "../ui/Fold";
+import SmallArt from "../ui/scene/SmallArt";
 import { Segmented } from "../ui/Segmented";
 import { Switch } from "../ui/Switch";
 import { enableNotifications, notificationsSupported } from "./alerts";
@@ -101,6 +102,7 @@ export function WeekFold({
   const share = (n: number, of: number) => `${Math.min(100, (100 * n) / Math.max(1, of))}%`;
   return (
     <Fold
+      icon={<SmallArt id="week" />}
       title="Bảy ngày học tập"
       note={`Hôm nay ${today}/${settings.dayGoal} phút${stats.streak > 1 ? `, ${stats.streak} ngày liên tiếp` : ""}`}
     >
@@ -167,6 +169,7 @@ export function TasksFold({ settings, write, idle }: { settings: FocusSettings; 
   const full = settings.tasks.length >= 80;
   return (
     <Fold
+      icon={<SmallArt id="finish" />}
       title="Việc cần học"
       note={settings.tasks.length ? `Xong ${done}/${settings.tasks.length} việc` : "Ghi lại việc cho các phiên sau"}
     >
@@ -251,7 +254,7 @@ export function NotesFold({
   onEdit: (text: string) => void;
 }) {
   return (
-    <Fold title="Nhật ký phiên học" note={live ? "Ghi chú cho phiên đang học" : "Ghi chú cho phiên vừa xong"} open={open}>
+    <Fold icon={<SmallArt id="sessions" />} title="Nhật ký phiên học" note={live ? "Ghi chú cho phiên đang học" : "Ghi chú cho phiên vừa xong"} open={open}>
       <label className="ui-field">
         {live ? "Ghi chú cho phiên đang học" : "Em vừa học được gì?"}
         <NoteEditor key={row.id} note={row.note ?? ""} onEdit={onEdit} />
@@ -310,7 +313,7 @@ export function SettingsFold({
 }) {
   const { look } = useWardrobe();
   return (
-    <Fold title="Tùy chỉnh đồng hồ" note="Thời lượng, giờ nghỉ, chuông báo, màu vòng">
+    <Fold icon={<SmallArt id="adjust" />} title="Tùy chỉnh đồng hồ" note="Thời lượng, giờ nghỉ, chuông báo, màu vòng">
       <fieldset className="fs-plan" disabled={running}>
         <legend className="ui-sr">Thời lượng</legend>
         <DurationPicker settings={settings} write={write} />

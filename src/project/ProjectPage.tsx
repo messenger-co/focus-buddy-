@@ -14,6 +14,7 @@ import { Fold } from "../ui/Fold";
 import { GatherText } from "../ui/GatherText";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import HoldGather from "../ui/gather/HoldGather";
+import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import ChapterRail from "./ChapterRail";
 import ClassOf100 from "./ClassOf100";
 import Closing from "./Closing";
@@ -26,6 +27,9 @@ import SolutionPanels from "./SolutionPanels";
 import StudyPath from "./StudyPath";
 import { DESIGN, fmt, INDEX_SD, INDEX_TABLE, int, msd, pct, REPORTED, solutions, STAGES, STUDY_STEPS } from "./report";
 import "./project.css";
+
+/** The picture of each solution, in its own colour. */
+const SOLUTION_ART: readonly SmallArtId[] = ["fanpage", "steps", "dial", "group"];
 
 export { REPORTED } from "./report";
 
@@ -173,18 +177,18 @@ export default function ProjectPage() {
           </dl>
           <p className="ui-small">Khảo sát đầu vào với 1.338 học sinh, tháng 9/2026.</p>
           <div className="ui-folds pj-folds">
-            <Fold title="Video ngắn và khả năng tập trung liên quan thế nào?">
+            <Fold icon={<SmallArt id="video" />} title="Video ngắn và khả năng tập trung liên quan thế nào?">
               <p className="ui-p">
                 Trong khảo sát, em nào xem video ngắn càng lâu thì thường tự thấy mình tập trung càng kém. Mức liên hệ là{" "}
                 <span className="pj-r">r = −0,46</span> (p &lt; 0,001). Con số này cho biết hai điều đi cùng nhau, chưa cho biết điều nào gây ra điều nào.
               </p>
             </Fold>
-            <Fold title="Đây có phải là một loại bệnh không?">
+            <Fold icon={<SmallArt id="shield" />} title="Đây có phải là một loại bệnh không?">
               <p className="ui-p">
                 Không. Trong dự án, Popcorn Brain là một khái niệm hành vi để nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng không xếp loại hay gắn nhãn học sinh.
               </p>
             </Fold>
-            <Fold title="Đề tài muốn đạt được điều gì?">
+            <Fold icon={<SmallArt id="summit" />} title="Đề tài muốn đạt được điều gì?">
               <ol className="pj-list">
                 <li>Tìm hiểu hiện tượng Popcorn Brain ở học sinh THCS.</li>
                 <li>Xây dựng mô hình can thiệp có ứng dụng AI nhằm cải thiện khả năng tập trung trong học tập.</li>
@@ -215,9 +219,10 @@ export default function ProjectPage() {
           </div>
           <div className="ui-folds pj-folds">
             {solutions().map((s) => (
-              <Fold key={s.no} title={`Giải pháp ${s.no}: ${s.title}`} note="Cách làm và kết quả theo báo cáo">
+              <Fold key={s.no} icon={<SmallArt id={SOLUTION_ART[s.no - 1]} />} title={s.short} note={`Giải pháp ${s.no}, cách làm và kết quả theo báo cáo`}>
                 <div className="pj-sol">
                   <div>
+                    <p className="ui-h4">{s.title}</p>
                     <p className="ui-p">{s.about}</p>
                     {s.process && (
                       <ol className="pj-list" aria-label="Quy trình bán tự động">
@@ -262,7 +267,7 @@ export default function ProjectPage() {
             Bảy tuần ấy có nhiều hoạt động cùng lúc và chưa có nhóm học sinh khác để đối chiếu, nên mức thay đổi này không thể quy riêng cho Focus Buddy.
           </p>
           <div className="ui-folds pj-folds">
-            <Fold title="Bảng số liệu và phép kiểm định" note="Hai bảng trong báo cáo, kèm cách đọc từng ký hiệu">
+            <Fold icon={<SmallArt id="table" />} title="Bảng số liệu và phép kiểm định" note="Hai bảng trong báo cáo, kèm cách đọc từng ký hiệu">
               <div className="pj-tables">
               <div className="pj-table-block">
                 {/* Titles sit outside the scrolling area so they wrap on a phone instead of being cut off. */}
@@ -386,7 +391,7 @@ export default function ProjectPage() {
                 </div>
               </dl>
             </Fold>
-            <Fold title="Hiểu các con số này thế nào cho đúng?">
+            <Fold icon={<SmallArt id="lens" />} title="Hiểu các con số này thế nào cho đúng?">
               <ul className="pj-list">
                 <li>
                   Bộ chỉ số trung bình (thang 1–5) tăng {fmt(REPORTED.after, 2)} − {fmt(REPORTED.before, 2)} = {fmt(change, 2)} điểm.
@@ -412,7 +417,7 @@ export default function ProjectPage() {
           </header>
           <StudyPath />
           <div className="ui-folds pj-folds">
-            <Fold title="Thiết kế, mẫu và công cụ đo" note="Phần phương pháp trong báo cáo">
+            <Fold icon={<SmallArt id="survey" />} title="Thiết kế, mẫu và công cụ đo" note="Phần phương pháp trong báo cáo">
               <dl className="pj-legend">
                 {DESIGN.map((d) => (
                   <div key={d.term}>
@@ -437,7 +442,7 @@ export default function ProjectPage() {
                 </Link>
               </p>
             </Fold>
-            <Fold id="giai-doan" title="Cách tiến hành 20 phút tập trung vàng" note="Năm bước trong báo cáo và chỗ của từng bước trong ứng dụng">
+            <Fold id="giai-doan" icon={<SmallArt id="dial" />} title="Cách tiến hành 20 phút tập trung vàng" note="Năm bước trong báo cáo và chỗ của từng bước trong ứng dụng">
               <p className="ui-p">
                 Mục đích: rèn luyện khả năng duy trì chú ý, hạn chế sao nhãng trong học tập; hình thành thói quen học tập chủ động, kiên trì, biết kiểm soát sự phân tán chú ý và hoàn thành nhiệm vụ; ứng dụng Chatbot AI để cá nhân hóa nhiệm vụ, hướng dẫn thực hành và phản hồi kết quả rèn luyện.
               </p>
@@ -483,7 +488,7 @@ export default function ProjectPage() {
           </header>
           <Promises />
           <div className="ui-folds pj-folds">
-            <Fold title="Bảo vệ quyền riêng tư">
+            <Fold icon={<SmallArt id="locked" />} title="Bảo vệ quyền riêng tư">
               <ul className="pj-list">
                 <li>Tham gia tự nguyện, có hộp đồng ý; rút lui và xóa toàn bộ bất cứ lúc nào.</li>
                 <li>Chỉ tham gia khi cha mẹ hoặc người giám hộ đã ký Phiếu đồng ý (Phiếu IVd), như báo cáo yêu cầu.</li>
@@ -492,14 +497,14 @@ export default function ProjectPage() {
                 <li>Mỗi bản ghi lưu phiên bản công cụ để phân biệt kết quả giữa các phiên bản.</li>
               </ul>
             </Fold>
-            <Fold title="Dùng trong lớp học thế nào?">
+            <Fold icon={<SmallArt id="teacher" />} title="Dùng trong lớp học thế nào?">
               <ul className="pj-list">
                 <li>Một phiên 20 phút tập trung vàng trong giờ học hoặc giờ tự học.</li>
                 <li>Học sinh tự nhìn lại thói quen số qua Nhật ký Dấu chân số.</li>
                 <li>Thầy cô nhận tệp ẩn danh để tổng hợp theo lớp.</li>
               </ul>
             </Fold>
-            <Fold title="Hạn chế của ứng dụng">
+            <Fold icon={<SmallArt id="lens" />} title="Hạn chế của ứng dụng">
               <ul className="pj-list">
                 <li>Chỉ số, số lần xao nhãng và mức hoàn thành là tự báo cáo, có thể thiên lệch.</li>
                 <li>Đồng hồ đo thời gian, không đo được sự chú ý; ứng dụng không kiểm tra được chế độ Không làm phiền.</li>
@@ -511,6 +516,7 @@ export default function ProjectPage() {
             <Fold
               id="ky-thuat"
               className="pj-tech"
+              icon={<SmallArt id="device" />}
               title="Thông tin kỹ thuật"
               note="Bản mô phỏng, quy tắc chọn bài, đường đi của dữ liệu và phiên bản"
             >

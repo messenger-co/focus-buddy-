@@ -5,6 +5,7 @@ import { clock } from "../campaign/detoxTime";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { dm } from "../research/labels";
 import { Fold } from "../ui/Fold";
+import SmallArt from "../ui/scene/SmallArt";
 import { vnDay } from "./feed";
 import { dawnAt, levelAt } from "./sea";
 import {
@@ -470,7 +471,7 @@ export default function UrgeSOS() {
       )}
 
       <div className="ui-folds">
-        <Fold title="Bài tập này là gì?">
+        <Fold icon={<SmallArt id="wave" />} title="Bài tập này là gì?">
           <p className="ui-p">
             Bài tập dựa trên cách “lướt trên cơn thèm” (urge surfing): quan sát cảm giác, không làm theo và cũng không cố
             đè nén nó.

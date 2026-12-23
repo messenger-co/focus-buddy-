@@ -679,13 +679,16 @@
 }
 .app .fp-goals {
   display: grid;
-  margin: 0;
+  gap: 16px;
+  margin: 22px 0 0;
   padding: 0;
   list-style: none;
 }
 .app .fp-goals li {
-  padding-block: 18px;
-  border-bottom: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
   color: var(--ink);
   font-size: calc(clamp(18px, 16px + 0.5vw, 21px) * var(--fs));
   font-weight: 540;

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Picture, { Shade, type Url } from "./Picture";
-import { Book, Fox, INK, Letter, lines, Pencil, Phone, Rules, Sheet } from "./parts";
+import { Book, Fox, INK, Lens, Letter, lines, Pencil, Phone, Rules, Sheet } from "./parts";
 import "./small-art.css";
 
 /** What lies behind the things. */
@@ -595,6 +595,157 @@ const ART = {
           <path d="M18 15H8.5c-.5 6 1 10 4.5 10s6-4 5-10Z" />
         </g>
       </Sheet>
+    ),
+  ],
+  tally: [
+    "golden",
+    (u) => (
+      <>
+        <Sheet u={u} x={43} y={38} w={62} h={60} r={-4}>
+          <Rules d="M-20-17v17M-12-18v17M-4-17v17M4-18v17" color="#2f6be6" width={4} />
+          <Rules d="M-25-1 10-18" color="#e2572f" width={4} />
+          <Rules d="M-20 11v13M-12 10v13" color="#2f6be6" width={4} />
+        </Sheet>
+        <Pencil className="sm-m" x={43} y={66} r={48} len={44} color="#e2572f" />
+      </>
+    ),
+  ],
+  week: [
+    "trace",
+    (u) => (
+      <>
+        <Shade u={u} x={48} y={71} r={36} h={4.5} />
+        <rect x="14" y="11" width="68" height="57" rx="9" fill="#fff" />
+        <path d="M14 20a9 9 0 0 1 9-9h50a9 9 0 0 1 9 9v7H14Z" fill="#e24a30" />
+        <path d="M31 6v10M65 6v10" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+        <g fill="#d5e0f8">
+          <rect x="22" y="33" width="10" height="11" rx="3" />
+          <rect x="64" y="33" width="10" height="11" rx="3" />
+          <rect x="50" y="49" width="10" height="11" rx="3" />
+        </g>
+        <g className="sm-m" fill="#ffb42a">
+          <rect x="36" y="33" width="10" height="11" rx="3" />
+          <rect x="50" y="33" width="10" height="11" rx="3" />
+          <rect x="22" y="49" width="10" height="11" rx="3" />
+          <rect x="36" y="49" width="10" height="11" rx="3" />
+        </g>
+      </>
+    ),
+  ],
+  fresh: [
+    "golden",
+    () => (
+      <>
+        <g className="sm-m">
+          <circle cx="48" cy="45" r="21" fill="#fff" fillOpacity="0.6" />
+          <circle cx="48" cy="45" r="15" fill="#ff8a3d" />
+          <path d="M48 16V9M68.5 24.5l5-5M27.5 24.5l-5-5M77 45h7M19 45h-7" stroke="#e2700f" strokeWidth="4.6" strokeLinecap="round" />
+        </g>
+        <path d="M-200 62C-40 60-6 45 24 49s34 13 62 6 70-4 200 6v200h-486Z" fill="#4bb487" />
+        <path d="M-200 74C-40 74 10 57 44 62s44 6 64 1 90 4 180 10v200h-486Z" fill="#0a7a5b" />
+      </>
+    ),
+  ],
+  balance: [
+    "detox",
+    (u) => (
+      <>
+        <Shade u={u} x={48} y={71} r={26} h={4} />
+        <path d="M48 42 61 70H35Z" fill="#8a4f24" />
+        <path d="M48 42 61 70H48Z" fill="#fff" fillOpacity="0.16" />
+        <g className="sm-m" style={{ transformOrigin: "48px 45px" }}>
+          <rect x="7" y="41" width="82" height="7" rx="3.5" fill="#d79a5a" />
+          <rect x="11" y="32" width="27" height="9" rx="2.5" fill="#2f6be6" />
+          <rect x="14" y="23.5" width="22" height="8.5" rx="2.5" fill="#ffbf3c" />
+          <rect x="12" y="15" width="24" height="8.5" rx="2.5" fill="#e24a30" />
+          <circle cx="63" cy="30" r="11" fill="#fff" />
+          <path d="m63 24 5.6 4-2.1 6.6h-7L57.4 28Z" fill={INK} />
+          <path d={HEART} transform="translate(81.5 33) scale(.82)" fill="#e24a30" />
+        </g>
+      </>
+    ),
+  ],
+  video: [
+    "family",
+    (u) => (
+      <>
+        <Shade u={u} x={34} y={71} r={22} h={4.5} />
+        <Phone u={u} x={34} y={70} h={64} r={-6}>
+          <rect x="-13.5" y="-59" width="27" height="54" rx="4.5" fill="#1f49bd" />
+          <path d="M-5-44v18l15-9Z" fill="#fff" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+          <Rules d="M-8-14H8" color="#8fb2ff" width={4} />
+        </Phone>
+        <g className="sm-m" style={{ transformOrigin: "58px 40px" }}>
+          <g transform="translate(73 20) rotate(12)">
+            <rect x="-13" y="-10" width="26" height="20" rx="5" fill="#ffbf3c" />
+            <path d="M-3.5-5v10l8.5-5Z" fill="#fff" />
+          </g>
+          <g transform="translate(75 45) rotate(-9)">
+            <rect x="-11" y="-8.5" width="22" height="17" rx="4.5" fill="#12a578" />
+            <path d="M-3-4.2v8.4l7-4.2Z" fill="#fff" />
+          </g>
+          <rect x="62" y="58" width="16" height="12" rx="3.5" fill="#e24a30" transform="rotate(8 70 64)" />
+        </g>
+      </>
+    ),
+  ],
+  lens: [
+    "trace",
+    (u) => (
+      <>
+        <Sheet u={u} x={38} y={37} w={52} h={58} r={-4}>
+          <Rules d={lines(-18, -18, [36, 26, 34, 20], 12)} width={4.6} />
+        </Sheet>
+        <g className="sm-m">
+          <g transform="translate(58 38) scale(.58)">
+            <Lens u={u} x={0} y={0} />
+          </g>
+        </g>
+      </>
+    ),
+  ],
+  locked: [
+    "detox",
+    (u) => (
+      <>
+        <Shade u={u} x={48} y={71} r={30} h={4.5} />
+        <path className="sm-m" d="M35 36V24.5a13 13 0 0 1 26 0V36" fill="none" stroke="#93a5cf" strokeWidth="7.5" />
+        <rect x="22" y="33" width="52" height="37" rx="10" fill={u("cover")} />
+        <path d="M58 33h6a10 10 0 0 1 10 10v17a10 10 0 0 1-10 10h-6Z" fill="#fff" fillOpacity="0.14" />
+        <circle cx="48" cy="48" r="6" fill="#fff" />
+        <path d="M48 50v9" stroke="#fff" strokeWidth="5.5" strokeLinecap="round" />
+      </>
+    ),
+  ],
+  envelope: [
+    "family",
+    (u) => (
+      <>
+        <Shade u={u} x={48} y={70} r={36} h={4.5} />
+        <path d="M12 34 48 10l36 24v32a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z" fill="#c63d24" />
+        <g className="sm-m">
+          <rect x="22" y="14" width="52" height="44" rx="4" fill="#fff" />
+          <Rules d={lines(30, 24, [36, 28, 32], 9)} width={4} />
+        </g>
+        <path d="M12 35v31a5 5 0 0 0 5 5h62a5 5 0 0 0 5-5V35L54 55a11 11 0 0 1-12 0Z" fill="#f4795c" />
+        <path d="M84 35v31a5 5 0 0 1-5 5H17c-1.5 0-2.8-.6-3.7-1.6L42 55a11 11 0 0 0 12 0Z" fill="#fff" fillOpacity="0.16" />
+      </>
+    ),
+  ],
+  wave: [
+    "trace",
+    () => (
+      <>
+        <circle cx="78" cy="17" r="9" fill="#fff6d6" />
+        <g className="sm-m" style={{ transformOrigin: "46px 58px" }}>
+          <path d="M46 12v36" stroke="#8a4f24" strokeWidth="3.6" strokeLinecap="round" />
+          <path d="M50 14c11 5 17 15 17 28H50Z" fill="#fff" />
+          <path d="M42 21c-8 5-13 12-13 21h13Z" fill="#ffbf3c" />
+          <path d="M22 48h49c-2 11-8 17-15 17H38c-7 0-14-6-16-17Z" fill="#e24a30" />
+        </g>
+        <path d="M-200 200V58c100 0 180 4 200-2 11-4 20-5 31 1s22 6 33 0 21-5 32 0 90 1 200 1v142Z" fill="#2f6be6" />
+        <path d="M-200 200V70c100 0 170 3 196-3 12-3 24-3 35 2s23 5 34 0 24-4 35 0 90 1 196 1v130Z" fill="#1c3f9e" />
+      </>
     ),
   ],
 } satisfies Record<string, readonly [keyof typeof LIGHT, (u: Url) => ReactNode]>;

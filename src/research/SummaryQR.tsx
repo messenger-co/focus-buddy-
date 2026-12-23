@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Minus } from "lucide-react";
 import { decimal } from "../foundation/language";
 import { Fold } from "../ui/Fold";
+import SmallArt from "../ui/scene/SmallArt";
 import {
   encodeSummary,
   MAX_SUMMARY_CHARS,
@@ -135,7 +136,7 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
         </div>
       </section>
       <div className="ui-folds">
-        <Fold title="Mã này chứa gì?" note="Mã tham gia và các con số tổng hợp, không có tên">
+        <Fold icon={<SmallArt id="badge" />} title="Mã này chứa gì?" note="Mã tham gia và các con số tổng hợp, không có tên">
           <dl className="qr-contents">
             {describeSummary(summary).map(([label, value]) => (
               <div key={label}>
@@ -146,7 +147,7 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
           </dl>
           <p className="ui-p">Không có: tên, ghi chú, nội dung sách, ngày giờ của từng phiên hay từng lần ghi.</p>
         </Fold>
-        <Fold title="Nộp bằng tệp" note="Khi thầy cô cần bảng số liệu, hoặc không quét được mã">
+        <Fold icon={<SmallArt id="file" />} title="Nộp bằng tệp" note="Khi thầy cô cần bảng số liệu, hoặc không quét được mã">
           <Files data={data} />
         </Fold>
       </div>

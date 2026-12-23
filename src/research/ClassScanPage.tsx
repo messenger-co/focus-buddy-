@@ -273,7 +273,7 @@ export default function ClassScanPage() {
         </>
       )}
 
-      <Fold title="Thầy cô cần biết" note="Phiếu đồng ý, quét lại và nơi lưu số liệu" className="cs-know">
+      <Fold icon={<SmallArt id="teacher" />} title="Thầy cô cần biết" note="Phiếu đồng ý, quét lại và nơi lưu số liệu" className="cs-know">
         <ul className="ui-list">
           <li>Mã chỉ mở khi em đã xác nhận Phiếu đồng ý của cha mẹ (Phiếu IVd).</li>
           <li>Quét lại cùng một em sẽ thay số liệu cũ, không cộng hai lần.</li>
@@ -371,6 +371,7 @@ function IndexFold({ totals }: { totals: ClassTotals }) {
   const t = totals.index;
   return (
     <Fold
+      icon={<SmallArt id="stars" />}
       title="Bộ chỉ số Popcorn Brain"
       note={
         t.pairedStudents > 0
@@ -428,7 +429,7 @@ function SurveyFold({ totals }: { totals: ClassTotals }) {
   const { pre, post, helpful } = totals.survey;
   if (pre.students + post.students === 0)
     return (
-      <Fold title="Phiếu khảo sát" note="Chưa em nào làm">
+      <Fold icon={<SmallArt id="survey" />} title="Phiếu khảo sát" note="Chưa em nào làm">
         <p className="ui-p">Chưa em nào làm phiếu khảo sát.</p>
       </Fold>
     );
@@ -439,7 +440,7 @@ function SurveyFold({ totals }: { totals: ClassTotals }) {
     </td>
   );
   return (
-    <Fold title="Phiếu khảo sát" note={`Lần 1: ${pre.students} em. Lần 2: ${post.students} em`}>
+    <Fold icon={<SmallArt id="survey" />} title="Phiếu khảo sát" note={`Lần 1: ${pre.students} em. Lần 2: ${post.students} em`}>
       <p className="ui-p">Số em chọn mỗi đáp án. Lần 1 trước tác động, lần 2 sau tác động.</p>
       {SURVEY_ITEMS.map((q) => (
         <table className="ui-table cs-bars" key={q.id}>
@@ -484,6 +485,7 @@ function GoldenFold({ totals }: { totals: ClassTotals }) {
   const g = totals.golden;
   return (
     <Fold
+      icon={<SmallArt id="dial" />}
       title="Phiên 20 phút tập trung vàng"
       note={g.sessions === 0 ? "Chưa có phiên nào" : `${g.sessions} phiên, trọn vẹn ${g.full} phiên`}
     >
@@ -549,7 +551,7 @@ function OtherFold({ totals }: { totals: ClassTotals }) {
   const j = totals.journal;
   const { detox, reading, family } = totals;
   return (
-    <Fold title="Nhật ký, Detox, đọc sâu và Ba nhà đồng hành" note={`${reading.entries} buổi đọc, ${family.pledge} bản cam kết đã ký`}>
+    <Fold icon={<SmallArt id="sessions" />} title="Nhật ký, Detox, đọc sâu và Ba nhà đồng hành" note={`${reading.entries} buổi đọc, ${family.pledge} bản cam kết đã ký`}>
       <Facts
         rows={[
           [

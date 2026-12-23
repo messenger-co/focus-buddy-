@@ -11,6 +11,7 @@ import { PLEDGE_GOALS, PLEDGE_PERIOD_LABELS, STUDENT_PLEDGE } from "./pledgeText
 
 /** One picture for each line of the pledge, in its order. */
 const ART: readonly SmallArtId[] = ["attention", "away", "time", "reading", "sport", "device"];
+const GOAL_ART: readonly SmallArtId[] = ["hold", "sprout", "week", "balance"];
 
 function Sign({ data }: { data: ResearchData }) {
   const [, update] = useResearch();
@@ -106,8 +107,11 @@ export default function FamilyPledge({ data }: { data: ResearchData }) {
             Mục tiêu
           </h3>
           <ul className="fp-goals">
-            {PLEDGE_GOALS.map((line) => (
-              <li key={line}>{line}</li>
+            {PLEDGE_GOALS.map((line, i) => (
+              <li key={line} className="sm-reach">
+                <SmallArt id={GOAL_ART[i]} />
+                {line}
+              </li>
             ))}
           </ul>
         </div>

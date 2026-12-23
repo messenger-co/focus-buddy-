@@ -207,11 +207,11 @@ export default function IndexCard({ data }: { data: ResearchData }) {
       )}
       <div className="ui-folds">
         {count > 0 && (
-          <Fold title="Các lần em đã chấm" note={`${count} lần`}>
+          <Fold icon={<SmallArt id="stars" />} title="Các lần em đã chấm" note={`${count} lần`}>
             <History data={data} />
           </Fold>
         )}
-        <Fold title="Điểm này nói lên điều gì?">
+        <Fold icon={<SmallArt id="lens" />} title="Điểm này nói lên điều gì?">
           <p className="ui-p">
             Đây là tự đánh giá hành vi học tập theo bộ chỉ số của nhóm nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng
             không xếp loại hay đặt ngưỡng cho điểm số. Trung bình = tổng số sao của 5 tiêu chí ÷ 5.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle } from "lucide-react";
 import { Fold } from "../ui/Fold";
+import SmallArt from "../ui/scene/SmallArt";
 import type { FocusChallenge } from "./challenges";
 import { answeredCount, DURATION_MS, spentText, summaryText, totalOf, type ChallengeRun } from "./run";
 
@@ -254,7 +255,7 @@ export default function Review({
 
       {challenge.followUp && (
         <div className="ui-folds">
-          <Fold title="Thử thêm một tình huống nâng cao" note="Không tính điểm">
+          <Fold icon={<SmallArt id="summit" />} title="Thử thêm một tình huống nâng cao" note="Không tính điểm">
             <div className="ch-more">
               <p className="ch-prompt">{challenge.followUp.prompt}</p>
               <label className="ui-field" htmlFor="ch-followup">

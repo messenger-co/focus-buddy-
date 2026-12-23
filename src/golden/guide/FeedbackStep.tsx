@@ -6,8 +6,8 @@ import { COMPLETIONS } from "../../research/labels";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
 import NightScene from "../../ui/scene/NightScene";
-import SmallArt from "../../ui/scene/SmallArt";
-import { ruleFeedback, type Line, type Measured } from "../feedback";
+import SmallArt, { type SmallArtId } from "../../ui/scene/SmallArt";
+import { ruleFeedback, type About, type Line, type Measured } from "../feedback";
 import { GOLDEN_CURRENT_STEP_ID, type Flow } from "../flow";
 import { measure } from "../measure";
 import PaperScreen from "../PaperScreen";
@@ -21,18 +21,41 @@ const BASIS: Record<Line["basis"], string> = {
   task: "Theo bài em làm",
 };
 
-function Lines({ title, lines, none }: { title: string; lines: readonly Line[]; none?: string }) {
+const ART: Record<About, SmallArtId> = {
+  time: "dial",
+  pause: "away",
+  done: "finish",
+  halfway: "sessions",
+  easier: "adjust",
+  calm: "shield",
+  returned: "hold",
+  drifted: "distract",
+  urges: "tally",
+  rating: "stars",
+  rest: "fresh",
+  check: "survey",
+};
+
+function Lines({ side, title, lines, none }: { side: "went" | "next"; title: string; lines: readonly Line[]; none?: string }) {
   return (
-    <section>
+    <section data-side={side}>
       <h3 className="ui-h3">{title}</h3>
       <ul>
         {lines.map((l, i) => (
-          <li key={i} style={{ "--n": i } as CSSProperties}>
-            {l.vi}
-            <small>{BASIS[l.basis]}</small>
+          <li key={i} className="sm-reach" style={{ "--n": i } as CSSProperties}>
+            <SmallArt id={ART[l.about]} />
+            <p>
+              {l.vi}
+              <small>{BASIS[l.basis]}</small>
+            </p>
           </li>
         ))}
-        {!lines.length && none && <li>{none}</li>}
+        {!lines.length && none && (
+          <li className="sm-reach">
+            <SmallArt id="sprout" />
+            <p>{none}</p>
+          </li>
+        )}
       </ul>
     </section>
   );
@@ -187,8 +210,8 @@ export default function FeedbackStep({
       </div>
 
       <div className="ft-lines">
-        <Lines title="Em đã làm tốt" lines={went} none="Em đã thử, và đó là bước đầu." />
-        <Lines title="Lần sau thử" lines={next} />
+        <Lines side="went" title="Em đã làm tốt" lines={went} none="Em đã thử, và đó là bước đầu." />
+        <Lines side="next" title="Lần sau thử" lines={next} />
         <p className="ui-small">Phản hồi này viết theo quy tắc có sẵn, không dùng AI.</p>
       </div>
 

@@ -1337,29 +1337,63 @@ html.gf-zen-open {
 .app .ft-lines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px clamp(32px, 5vw, 72px);
-  margin-block: clamp(32px, 4.6vw, 60px);
+  align-items: start;
+  gap: 18px clamp(16px, 1.8vw, 24px);
+  margin-block: clamp(28px, 4vw, 52px);
 }
 .app .ft-lines > .ui-small {
   grid-column: 1 / -1;
 }
+.app .ft-lines > section {
+  padding: clamp(22px, 2.4vw, 32px);
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .ft-lines > section[data-side="next"] {
+  background: var(--golden-wash);
+  box-shadow: none;
+}
 .app .ft-lines ul {
-  margin: 14px 0 0;
+  display: grid;
+  gap: 18px;
+  margin: 20px 0 0;
   padding: 0;
   list-style: none;
 }
 .app .ft-lines li {
-  padding: 16px 0;
-  border-top: 1px solid var(--hair);
-  font-size: calc(16.5px * var(--fs));
-  line-height: 1.5;
-  animation: gs-swap 0.5s calc(0.25s + var(--n, 0) * 90ms) var(--ease) backwards;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  animation: ft-in 0.6s calc(0.3s + var(--n, 0) * 130ms) var(--ease) backwards;
+}
+.app .ft-lines .sm {
+  animation: ft-pop 0.7s calc(0.4s + var(--n, 0) * 130ms) var(--spring) backwards;
+}
+.app .ft-lines li p {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(17px * var(--fs));
+  line-height: 1.45;
 }
 .app .ft-lines small {
   display: block;
   margin-top: 4px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: calc(14px * var(--fs));
+}
+@keyframes ft-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@keyframes ft-pop {
+  from {
+    scale: 0.6;
+    rotate: -8deg;
+  }
 }
 .app .ft-ai {
   display: grid;

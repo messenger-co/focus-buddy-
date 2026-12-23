@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { Fold } from "../ui/Fold";
+import SmallArt from "../ui/scene/SmallArt";
 import NightScene, { NightLand } from "../ui/scene/NightScene";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { dm, dmy, weekday } from "../research/labels";
@@ -399,11 +400,11 @@ export default function LetterPage() {
 
       <div className="ui-folds">
         {earlier.map((l) => (
-          <Fold key={l.id} title={`Thư viết ${longDay(l.writtenOn)}`} note="Đã mở trước đây">
+          <Fold key={l.id} icon={<SmallArt id="envelope" />} title={`Thư viết ${longDay(l.writtenOn)}`} note="Đã mở trước đây">
             <div className="lt-text lt-old">{l.text}</div>
           </Fold>
         ))}
-        <Fold title="Thư được giữ ở đâu?">
+        <Fold icon={<SmallArt id="locked" />} title="Thư được giữ ở đâu?">
           <p className="ui-p">
             Trong trình duyệt trên máy này. Thư không nằm trong hồ sơ nghiên cứu, tệp xuất hay mã QR, và không gửi cho ai.
           </p>
