@@ -4,7 +4,7 @@ import { Fold } from "../ui/Fold";
 import { Segmented } from "../ui/Segmented";
 import NameLabel from "./NameLabel";
 import { updateAppearance, useAppearance } from "../foundation/appearance";
-import { systemAsksLess } from "../foundation/systemMotion";
+import { wantsLess } from "../foundation/systemMotion";
 import LocalBackup from "../foundation/LocalBackup";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "../cloudHealth";
 import type { BetaFlags } from "../foundation/beta";
@@ -25,7 +25,7 @@ export default function SettingsPanel({
 }) {
   const appearance = useAppearance();
   const { motion } = appearance;
-  const still = motion === "off" || motion === "minimal" || (motion === "normal" && systemAsksLess());
+  const still = wantsLess(motion);
   const [name, setName] = useState(buddy.progress.profile.display_name);
   const [savedName, setSavedName] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -146,8 +146,7 @@ export default function SettingsPanel({
               { id: "full", label: "Đủ" },
               { id: "less", label: "Ít" },
             ]}
-            // On a computer with its animations off, the choice here has to be the stronger one.
-            onChange={(next) => updateAppearance({ motion: next === "less" ? "minimal" : systemAsksLess() ? "enhanced" : "normal" })}
+            onChange={(next) => updateAppearance({ motion: next === "less" ? "minimal" : "normal" })}
           />
         </div>
       </div>

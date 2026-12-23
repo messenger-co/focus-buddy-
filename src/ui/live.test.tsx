@@ -3,16 +3,14 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLivePictures, useRestAway } from "./live";
 
-let less = false;
 beforeEach(() => {
-  less = false;
   vi.useFakeTimers();
   vi.stubGlobal("IntersectionObserver", class {
     observe() {}
     unobserve() {}
     disconnect() {}
   });
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: less && query.includes("reduce"), media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
   // Pictures are 100 px high; `data-at` says how far down the window each one stands.
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
     const top = Number(this.getAttribute("data-at") ?? 0);
@@ -20,6 +18,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  delete document.documentElement.dataset.motion;
   cleanup();
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -74,7 +73,7 @@ describe("pictures that take turns", () => {
   });
 
   it("stands still for a student who asked for less movement", async () => {
-    less = true;
+    document.documentElement.dataset.motion = "minimal";
     const { container } = render(<Page />);
     await wait(5000);
     expect(playing(container)).toEqual([]);

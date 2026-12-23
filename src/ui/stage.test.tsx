@@ -34,6 +34,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   delete (document as { startViewTransition?: unknown }).startViewTransition;
   delete document.documentElement.dataset.turn;
+  delete document.documentElement.dataset.motion;
 });
 
 function Stage() {
@@ -65,7 +66,7 @@ describe("useStage", () => {
   });
 
   it("shows everything at once when the student asked for less motion", () => {
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce"), media: query, addEventListener() {}, removeEventListener() {} }));
+    document.documentElement.dataset.motion = "minimal";
     expect(render(<Stage />).getByText("Tiêu đề").classList.contains("sg-wait")).toBe(false);
   });
 });

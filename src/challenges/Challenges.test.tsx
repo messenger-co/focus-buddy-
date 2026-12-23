@@ -8,13 +8,9 @@ const card = (id: string) => CHALLENGES.find((c) => c.id === id)!;
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const press = (name: string | RegExp) => fireEvent.click(button(name));
 /** The deck moves only when motion is on; a card is then there at once. */
-const withoutMotion = () =>
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query.includes("prefers-reduced-motion"),
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+const withoutMotion = () => {
+  document.documentElement.dataset.motion = "minimal";
+};
 
 beforeEach(() => {
   localStorage.clear();
@@ -23,6 +19,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  delete document.documentElement.dataset.motion;
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -45,7 +42,7 @@ describe("20 phút thử thách", () => {
   });
 
   it("shuffles the pile before a card comes forward", () => {
-    vi.unstubAllGlobals();
+    delete document.documentElement.dataset.motion;
     vi.spyOn(Math, "random").mockReturnValue(0);
     render(<Challenges />);
     press("Rút một thẻ");

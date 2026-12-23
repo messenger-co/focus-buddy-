@@ -1,17 +1,20 @@
 import type { MotionChoice } from "./appearance";
 
 /**
- * A computer can have animations switched off for everything (on Windows: "Animation
- * effects"), and this site then stands still as well. A student who answers "play them
- * here" is taken at their word: the choice `enhanced` wins over the computer's setting,
- * in the scripts (`prefersLessMotion`) and in every style sheet (`playStyles`).
+ * The site moves by default, also on a computer that has animations switched off for
+ * everything (on Windows: "Animation effects"). Only the site's own setting makes it
+ * stand still. It wins over the computer's setting in the scripts (`prefersLessMotion`),
+ * in the motion library (`MotionScope`) and in every style sheet (`playStyles`).
  */
 
 /** True when the computer, not the site's own setting, asks for less movement. */
 export const systemAsksLess = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
 
-/** The site's motion was asked for on a computer that has it switched off. */
-export const playsAnyway = (choice: MotionChoice) => choice === "enhanced" && systemAsksLess();
+/** The student chose less movement in the site's settings. */
+export const wantsLess = (choice: string | undefined) => choice === "off" || choice === "minimal";
+
+/** The site moves on a computer that has animations switched off. */
+export const playsAnyway = (choice: MotionChoice) => !wantsLess(choice) && systemAsksLess();
 
 /** What each media rule said before it was answered. */
 const asked = new Map<MediaList, string>();

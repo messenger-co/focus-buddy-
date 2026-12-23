@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CloudOff, RefreshCw, X } from "lucide-react";
-import MotionOffer from "./MotionOffer";
 import "./siteStatus.css";
 
 type UpdateState="idle"|"available"|"error";
@@ -98,7 +97,7 @@ export default function SiteStatus() {
     };
   },[attempt]);
 
-  if(!online)return quiet?<MotionOffer/>:(
+  if(!online)return quiet?null:(
     <div className="site-status-banner offline" role="status">
       <CloudOff size={19}/>
       <span><strong>Thiết bị đang ngoại tuyến.</strong> Em vẫn học được trên trang này. Trợ lý AI và phòng thảo luận cần có mạng.</span>
@@ -106,7 +105,7 @@ export default function SiteStatus() {
         onClick={()=>setQuiet(true)}><X size={17}/></button>
     </div>
   );
-  if(dismissed||update==="idle")return <MotionOffer/>;
+  if(dismissed||update==="idle")return null;
   if(update==="error")return(
     <div className="site-status-banner warning" role="status">
       <AlertCircle size={19}/>

@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import MotionOffer from "./MotionOffer";
+import { useReducedMotionConfig } from "motion/react";
+import MotionScope from "./MotionScope";
 import { readAppearance, resetAppearance, updateAppearance } from "./appearance";
 import { answered, applyMotion, playsAnyway } from "./systemMotion";
 import { prefersLessMotion } from "./useHashTarget";
@@ -8,7 +9,6 @@ import { prefersLessMotion } from "./useHashTarget";
 /** A computer whose own setting asks for less movement, or does not. */
 const computer = (less: boolean) =>
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: less && query.includes("reduce"), media: query, addEventListener() {}, removeEventListener() {} }));
-const offer = () => screen.queryByText(/đang tắt hiệu ứng chuyển động/);
 
 beforeEach(() => {
   localStorage.clear();
@@ -29,18 +29,20 @@ describe("motion on a computer that has it switched off", () => {
     expect(answered("(max-width: 900px)")).toBe("(max-width: 900px)");
   });
 
-  it("follows the computer until the student asks for motion here, and never overrules a student who wants less", () => {
+  it("moves by default, and stands still only for a student who chose less", () => {
     computer(true);
-    expect(prefersLessMotion()).toBe(true);
-    updateAppearance({ motion: "enhanced" });
+    expect(readAppearance().motion).toBe("normal");
     expect(prefersLessMotion()).toBe(false);
-    expect(playsAnyway("enhanced")).toBe(true);
-    updateAppearance({ motion: "off" });
-    expect(prefersLessMotion()).toBe(true);
+    expect(playsAnyway("normal")).toBe(true);
+    for (const less of ["minimal", "off"] as const) {
+      updateAppearance({ motion: less });
+      expect(prefersLessMotion()).toBe(true);
+      expect(playsAnyway(less)).toBe(false);
+    }
     computer(false);
     updateAppearance({ motion: "normal" });
     expect(prefersLessMotion()).toBe(false);
-    expect(playsAnyway("enhanced")).toBe(false);
+    expect(playsAnyway("normal")).toBe(false);
   });
 
   it("changes the style sheets only while it is asked to, and puts them back", () => {
@@ -51,34 +53,18 @@ describe("motion on a computer that has it switched off", () => {
     document.head.append(sheet);
     const media = () => (sheet.sheet!.cssRules[0] as CSSMediaRule).media.mediaText;
     const own = media();
-    applyMotion("enhanced");
-    expect(media()).toBe("(min-width: 0px)");
     applyMotion("normal");
+    expect(media()).toBe("(min-width: 0px)");
+    applyMotion("minimal");
     expect(media()).toBe(own);
   });
 
-  it("says once why the page stands still, and plays when asked", () => {
+  it("lets the motion library move too, unless the student chose less", () => {
     computer(true);
-    render(<MotionOffer />);
-    expect(offer()).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Bật hiệu ứng" }));
-    expect(readAppearance().motion).toBe("enhanced");
-    expect(offer()).toBeNull();
-  });
-
-  it("does not ask again after “Để yên”, nor on a computer that plays animations", () => {
-    computer(true);
-    const { unmount } = render(<MotionOffer />);
-    fireEvent.click(screen.getByRole("button", { name: "Để yên" }));
-    expect(offer()).toBeNull();
-    expect(readAppearance().motion).toBe("normal");
-    unmount();
-    render(<MotionOffer />);
-    expect(offer()).toBeNull();
-    cleanup();
-    localStorage.clear();
-    computer(false);
-    render(<MotionOffer />);
-    expect(offer()).toBeNull();
+    const Buddy = () => <p>{useReducedMotionConfig() ? "still" : "moves"}</p>;
+    const { rerender } = render(<MotionScope choice="normal"><Buddy /></MotionScope>);
+    expect(screen.getByText("moves")).toBeTruthy();
+    rerender(<MotionScope choice="minimal"><Buddy /></MotionScope>);
+    expect(screen.getByText("still")).toBeTruthy();
   });
 });

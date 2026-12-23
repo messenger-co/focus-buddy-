@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import {
   Check, Shirt, Compass, Music2, BookOpen, Footprints,
   Cookie,
@@ -50,7 +50,7 @@ export default function BuddyStudio({
   paused,
   onSave,
 }: BuddyStudioProps) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const [reaction, setReaction] = useState<Reaction>("idle");
   const [sleepy, setSleepy] = useState(false);
   const [name, setName] = useState(profile.buddy_name || "");

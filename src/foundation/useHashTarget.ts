@@ -1,12 +1,10 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { systemAsksLess } from "./systemMotion";
+import { wantsLess } from "./systemMotion";
 
-/** True when the app's motion setting or the system asks for less movement. */
+/** True when the student chose less movement here; the computer's own setting does not count (systemMotion.ts). */
 export function prefersLessMotion(): boolean {
-  const { motion } = document.documentElement.dataset;
-  if (motion === "off" || motion === "minimal") return true;
-  return motion !== "enhanced" && systemAsksLess();
+  return wantsLess(document.documentElement.dataset.motion);
 }
 
 /**

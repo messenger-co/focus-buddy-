@@ -4,10 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTurns } from "./turns";
 
 let see: (seen: boolean) => void = () => {};
-let less = false;
 let wide = true;
 beforeEach(() => {
-  less = false;
   wide = true;
   vi.useFakeTimers();
   vi.stubGlobal("IntersectionObserver", class {
@@ -17,10 +15,11 @@ beforeEach(() => {
     observe() {}
     disconnect() {}
   });
-  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") ? less : wide, media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: !query.includes("reduce") && wide, media: query, addEventListener() {}, removeEventListener() {} }));
 });
 afterEach(() => {
   cleanup();
+  delete document.documentElement.dataset.motion;
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -71,13 +70,13 @@ describe("a row that goes on by itself", () => {
   });
 
   it("never starts for a student who asked for less movement, or on a screen it is not meant for", async () => {
-    less = true;
+    document.documentElement.dataset.motion = "minimal";
     const { unmount } = render(<Row />);
     see(true);
     await wait(3000);
     expect(at()).toBe(0);
     unmount();
-    less = false;
+    delete document.documentElement.dataset.motion;
     wide = false;
     see = () => {};
     render(<Row />);

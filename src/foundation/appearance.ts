@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { applyMotion } from "./systemMotion";
-/** `normal` follows the computer's own setting; `enhanced` plays the motion even where that is switched off. */
+/** `normal` and `enhanced` move on every computer, also where the system has animations switched off. */
 export type MotionChoice = "off" | "minimal" | "normal" | "enhanced";
 export type FontScale = "compact" | "normal" | "large";
 export type FontStyle = "editorial" | "magazine" | "classic";

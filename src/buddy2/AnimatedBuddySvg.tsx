@@ -12,7 +12,7 @@
  */
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
-import { useReducedMotion } from "motion/react";
+import { useReducedMotionConfig } from "motion/react";
 import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { useWardrobe, bodies } from "../buddy3/wardrobe";
 import { Garment, Headwear, Finishing, Glints } from "../buddy3/Layers";
@@ -515,7 +515,7 @@ export default function AnimatedBuddySvg({
   className = "",
 }: AnimatedBuddySvgProps) {
   const uid = useId().replace(/:/g, "");
-  const systemReduce = useReducedMotion();
+  const systemReduce = useReducedMotionConfig();
   const reduced = Boolean(reducedMotionProp || systemReduce);
   const { look } = useWardrobe();
 

@@ -25,7 +25,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotionConfig } from "motion/react";
 import {
   ArrowRight,
   EyeOff,
@@ -189,7 +189,7 @@ export default function FloatingBuddy({
 }: FloatingBuddyProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const systemReduced = useReducedMotion();
+  const systemReduced = useReducedMotionConfig();
   const reduced = Boolean(reducedMotionProp || systemReduced);
 
   const [prefs, setPrefsState] = useState<BuddyPrefs>(() => readBuddyPrefs());

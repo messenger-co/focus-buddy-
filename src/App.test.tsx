@@ -9,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { HashRouter, MemoryRouter } from "react-router-dom";
+import { updateAppearance } from "./foundation/appearance";
 import App from "./App";
 import { BETA_IDS, BETA_KEY } from "./foundation/beta";
 import { fetchPage, GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel } from "./pages";
@@ -68,6 +69,8 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   localStorage.clear();
+  // Replies arrive whole and pages change at once for a student who chose less movement.
+  updateAppearance({ motion: "minimal" });
   window.history.replaceState({}, "", "/");
   vi.stubGlobal(
     "matchMedia",

@@ -1,5 +1,5 @@
 import { useId, useSyncExternalStore } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 
 import { useWardrobe, bodies } from "../buddy3/wardrobe";
@@ -72,7 +72,7 @@ export default function Companion({
   activity = "idle", night = false, offset,
 }: CompanionProps) {
   const uid = useId().replace(/:/g, "");
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionConfig();
   const {look:storedLook}=useWardrobe();
   const look=offset?{...storedLook,...offset}:storedLook;
   const intensity=useSyncExternalStore(trackMotion,()=>document.documentElement.dataset.motion??"normal",()=>"normal");

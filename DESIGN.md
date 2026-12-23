@@ -44,7 +44,7 @@ A page also lives while nobody touches it:
 
 All of this stops while a session or a game runs (`lively` in `App.tsx`), and a scene out of sight holds still (`data-away`). Move `transform` and `opacity` on HTML; inside an SVG keep to a few parts, because each one costs the main thread.
 
-Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`. Where the computer has its animations switched off, the site says so once (`MotionOffer.tsx`) and the student can play them here: the choice `enhanced` wins over the computer's setting, in the style sheets too (`systemMotion.ts`). Ask `prefersLessMotion()` in scripts, never `matchMedia`.
+Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`. Motion is on by default, also where the computer has its animations switched off: only the site's own setting ("Chuyển động: Ít") makes it stand still, in the style sheets too (`systemMotion.ts`). Never call `useReducedMotion()` of the motion library, which asks the computer; use `useReducedMotionConfig()`. Ask `prefersLessMotion()` in scripts, never `matchMedia`.
 
 ## Words
 

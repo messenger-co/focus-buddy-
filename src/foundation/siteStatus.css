@@ -1,4 +1,4 @@
-/* One notice above the tab bar: the network is gone, a new version is ready, or the computer has its motion off. */
+/* One notice above the tab bar: the network is gone, or a new version is ready. */
 .site-status-banner {
   position: fixed;
   bottom: calc(var(--tabs, 0px) + 20px);
@@ -65,16 +65,6 @@
 @media (max-width: 560px) {
   .site-status-banner:has(.site-status-refresh) {
     flex-wrap: wrap;
-  }
-  /* A longer sentence takes the first line for itself; the two answers stand under it. */
-  .site-status-banner.motion {
-    width: calc(100vw - 24px);
-  }
-  .site-status-banner.motion span {
-    flex: 1 1 calc(100% - 40px);
-  }
-  .site-status-banner.motion button {
-    flex: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
