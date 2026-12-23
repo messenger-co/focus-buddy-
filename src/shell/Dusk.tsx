@@ -19,6 +19,11 @@ export default function Dusk() {
             <stop className="sh-ray" offset="0.32" stopOpacity="0.42" />
             <stop className="sh-ray" offset="1" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id="sh-lamp">
+            <stop offset="0" stopColor="#ffdf9a" stopOpacity="0.95" />
+            <stop offset="0.24" stopColor="#ffc45c" stopOpacity="0.46" />
+            <stop offset="1" stopColor="#ffb340" stopOpacity="0" />
+          </radialGradient>
           {(["far", "mid", "near", "water"] as const).map((row) => (
             <linearGradient key={row} id={`sh-${row}`} x1="0" y1="0" x2="0" y2="1">
               <stop className={`sh-${row}-1`} offset="0" />
@@ -45,7 +50,8 @@ export default function Dusk() {
         <path fill="url(#sh-water)" d="M-1200 247c420-7 820-7 1200-4s800-4 1200 0 800 0 1200 4v53h-3600Z" />
         <path className="sh-glints" d="M735 258h106M759 268h70M721 278h52M791 279h74M749 289h92M560 266h58M400 276h74M1040 270h60M240 268h46M1420 276h70M-60 272h64" />
         <g className="sh-boat">
-          <circle cx="611" cy="252" r="19" fill="#ffd27a" fillOpacity="0.22" />
+          <circle cx="611" cy="251" r="38" fill="url(#sh-lamp)" />
+          <path d="M600 283h22M606 289h12" stroke="#ffcf74" strokeOpacity="0.75" strokeWidth="2.2" strokeLinecap="round" />
           <path d="M602 259c26 9 66 9 92 0-7 11-20 16-46 16s-39-5-46-16Z" fill="#050c20" />
           <path d="M611 262v-15" stroke="#050c20" strokeWidth="1.8" strokeLinecap="round" />
           <circle cx="611" cy="251" r="4" fill="#ffd27a" />

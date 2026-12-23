@@ -43,6 +43,11 @@ export function NightLand({ className, boat = true }: { className: string; boat?
           <stop offset="0" stopColor="#1a2c62" />
           <stop offset="1" stopColor="#0b1738" />
         </linearGradient>
+        <radialGradient id="nt-lamp">
+          <stop offset="0" stopColor="#ffdf9a" stopOpacity="0.95" />
+          <stop offset="0.24" stopColor="#ffc45c" stopOpacity="0.44" />
+          <stop offset="1" stopColor="#ffb340" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="nt-water" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#24407f" />
           <stop offset="1" stopColor="#0b1632" />
@@ -70,8 +75,9 @@ export function NightLand({ className, boat = true }: { className: string; boat?
         <g className="nt-boat">
           <path d="M836 262c16 7 42 7 58 0-5 9-14 13-29 13s-24-4-29-13Z" fill="#050c20" />
           <path d="M856 263l4-14h9l4 14Z" fill="#050c20" />
-          <circle cx="886" cy="256" r="3.6" fill="#ffd27a" />
-          <circle cx="886" cy="256" r="16" fill="#ffd27a" fillOpacity="0.2" />
+          <circle cx="886" cy="256" r="32" fill="url(#nt-lamp)" />
+          <circle cx="886" cy="256" r="3.6" fill="#ffe3a0" />
+          <path d="M876 282h20M881 288h11" stroke="#ffcf74" strokeOpacity="0.7" strokeWidth="2.2" strokeLinecap="round" />
         </g>
       )}
     </svg>

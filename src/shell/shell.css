@@ -569,7 +569,7 @@ html {
   --lap: clamp(40px, 5vw, 72px);
   position: relative;
   height: calc(var(--tall) + var(--lap));
-  margin-top: calc(var(--lap) * -1);
+  margin-block: calc(var(--lap) * -1) -1px;
   overflow: clip;
   background: linear-gradient(transparent 26%, rgb(255 205 140 / 0.42) 70%, rgb(255 178 104 / 0.7));
   mask-image: linear-gradient(transparent, #000 var(--lap));
@@ -819,6 +819,16 @@ html {
   .app .sh-foot nav {
     grid-template-columns: auto auto;
     gap: 22px 12px;
+  }
+  /* The two columns fill by themselves: the long list of the solutions leaves no hole beside it. */
+  .app .sh-foot nav > div:nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
+  .app .sh-foot nav > div:nth-child(3) {
+    grid-area: 2 / 1 / span 2;
+  }
+  .app .sh-foot nav > div:nth-child(4) {
+    grid-area: 3 / 2;
   }
 }
 @media (prefers-reduced-motion: reduce) {

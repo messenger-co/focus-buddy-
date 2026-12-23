@@ -1162,6 +1162,24 @@
   .app .fh-steps > .ui-poster {
     order: 1;
   }
+  /* The words run round the picture and then use the whole width. */
+  .app .fh-steps li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .app .fh-steps li > div::before {
+    content: "";
+    float: right;
+    width: 100px;
+    height: 80px;
+    margin-left: 14px;
+  }
+  .app .fh-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+  }
   .app .fp[data-ground="wood"] {
     --pool: 50% 20%;
     --pool-size: 90% 42%;

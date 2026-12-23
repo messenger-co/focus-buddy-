@@ -391,9 +391,17 @@
 }
 .app .dx-posters {
   display: grid;
-  grid-template-columns: minmax(0, 0.79fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 16px;
+  grid-template: auto auto / minmax(0, 0.79fr) minmax(0, 1fr);
+  gap: 12px 16px;
+}
+/* Both posters stand on one line, however long their captions are. */
+.app .dx-posters :is(.ui-poster, .ui-poster button) {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+.app .dx-posters .ui-poster button > span:first-child {
+  align-self: end;
 }
 
 @media (max-width: 899px) {
