@@ -2,12 +2,14 @@
  * Buddy's AI voices: the single source of truth for the buddy-voice Edge
  * Function and the web app (which imports this file for labels).
  *
- * Speech comes from ElevenLabs (Flash v2.5 model, Vietnamese). The free plan
- * can only use ElevenLabs' premade voices through the API, not Voice Library
- * voices, so the voices here are premade multilingual voices reading
- * Vietnamese. The ids come from the account's GET /v1/voices list. The Edge
- * Function also checks that list at run time and refuses any voice that is not
- * in this list, so the browser can never pick an arbitrary voice.
+ * Speech comes from ElevenLabs (Flash v2.5 model, Vietnamese). Every character
+ * speaks with Tom, a Vietnamese voice from ElevenLabs' Voice Library. ElevenLabs
+ * decides by the account's plan whether a library voice may be used through the
+ * API; when it refuses, the Edge Function speaks with BACKUP_VOICE_ID instead
+ * and names the voice that spoke in X-Voice-Id. The other voices are premade
+ * ones that every plan can use; the Edge Function checks them against the
+ * account's GET /v1/voices list. A voice that is not in this file is always
+ * refused, so the browser can never pick an arbitrary voice.
  *
  * Plain data only (no Deno or browser APIs): it runs in both places.
  */
@@ -34,35 +36,44 @@ export interface BuddyVoice {
   /** Display name shown in the voice picker. */
   name: string;
   gender: "female" | "male";
-  /** Accent, when known. The premade voices have no Vietnamese accent. */
+  /** Vietnamese accent, when the voice has one. */
   region?: "north" | "south";
   /** Short description shown to students. */
   style: string;
+  /** From the Voice Library: works only when the account's plan allows it. */
+  library?: true;
 }
 
-/** Premade ElevenLabs voices the free plan can use through the API. */
+/** Buddy's voice: Tom, a warm Vietnamese male voice with a southern accent. */
+export const BUDDY_VOICE_ID = "Jm5cgWlt6F9yZdt6v8PC";
+/** Speaks when ElevenLabs does not let the account use the chosen library voice. */
+export const BACKUP_VOICE_ID = "bIHbv24MWmeRgasZH58o";
+
 export const BUDDY_VOICES: readonly BuddyVoice[] = [
+  {
+    id: BUDDY_VOICE_ID,
+    name: "Tom",
+    gender: "male",
+    region: "south",
+    style: "Giọng nam miền Nam, ấm áp, chân thành",
+    library: true,
+  },
   { id: "cgSgspJ2msm6clMCkdW9", name: "Jessica", gender: "female", style: "Giọng nữ trẻ, tươi vui" },
   { id: "Xb7hH8MSUJpSbSDYk0k2", name: "Alice", gender: "female", style: "Giọng nữ rõ ràng, như cô giáo" },
   { id: "bIHbv24MWmeRgasZH58o", name: "Will", gender: "male", style: "Giọng nam trẻ, thoải mái" },
   { id: "IKne3meq5aSn9XLyUdCD", name: "Charlie", gender: "male", style: "Giọng nam trầm, nhiều năng lượng" },
 ];
 
-/**
- * Recommended voice per character. The app has no gender field for its
- * characters, so the voice follows each character's description in
- * src/data.ts: four male (fox, panda, dragon, penguin) and four female (owl,
- * cat, rabbit, axolotl). Each voice is shared by two characters.
- */
+/** Recommended voice per character: Buddy has one voice, whichever character is on screen. */
 export const CHARACTER_VOICES: Readonly<Record<BuddyCharacterId, string>> = {
-  fox: "bIHbv24MWmeRgasZH58o",
-  owl: "Xb7hH8MSUJpSbSDYk0k2",
-  cat: "cgSgspJ2msm6clMCkdW9",
-  rabbit: "cgSgspJ2msm6clMCkdW9",
-  panda: "IKne3meq5aSn9XLyUdCD",
-  dragon: "IKne3meq5aSn9XLyUdCD",
-  axolotl: "Xb7hH8MSUJpSbSDYk0k2",
-  penguin: "bIHbv24MWmeRgasZH58o",
+  fox: BUDDY_VOICE_ID,
+  owl: BUDDY_VOICE_ID,
+  cat: BUDDY_VOICE_ID,
+  rabbit: BUDDY_VOICE_ID,
+  panda: BUDDY_VOICE_ID,
+  dragon: BUDDY_VOICE_ID,
+  axolotl: BUDDY_VOICE_ID,
+  penguin: BUDDY_VOICE_ID,
 };
 
 /** Speaking rate, sent to ElevenLabs as voice_settings.speed (1 = normal; ElevenLabs allows up to 1.2). */

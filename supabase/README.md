@@ -16,11 +16,11 @@ curl -fsS https://lrihuhrfsnmkwcvouudd.supabase.co/functions/v1/chat/health
 
 Bản hàm mới trả `ready: true`, `studyModes: true` và tên mô hình khi cấu hình hợp lệ. Kiểm tra thêm bằng một câu hỏi ngắn trong ứng dụng để xác nhận đường đi qua Auth và nhà cung cấp. Trang mới cũng có thể gửi tùy chọn học cho bản hàm cũ. Xem [chi tiết yêu cầu và hạn mức](functions/README.md).
 
-## Giọng nói AI — BETA (ElevenLabs)
+## Giọng nói của Buddy (ElevenLabs)
 
-Hàm `buddy-voice` đọc câu trả lời của Buddy bằng ElevenLabs (mô hình `eleven_flash_v2_5`, tiếng Việt), nhà cung cấp giọng nói duy nhất của trang. Trình duyệt chỉ phát âm thanh. Học sinh bật tính năng trong **Cài đặt Buddy → Giọng nói AI — BETA**. Tính năng tắt theo mặc định.
+Hàm `buddy-voice` đọc câu trả lời của Buddy bằng ElevenLabs (mô hình `eleven_flash_v2_5`, tiếng Việt), nhà cung cấp giọng nói duy nhất của trang. Trình duyệt chỉ phát âm thanh. Giọng nói bật sẵn cho mọi người; học sinh tắt được trong **Cài đặt Buddy → Giọng nói của Buddy**.
 
-Gói Free của ElevenLabs không cần thẻ, có 10.000 credit mỗi tháng. Flash v2.5 tính 0,5 credit mỗi ký tự, tức khoảng 20.000 ký tự mỗi tháng. Gói Free chỉ dùng được giọng có sẵn (premade) qua API, không dùng được giọng từ Voice Library. Vì vậy trang dùng bốn giọng premade đa ngôn ngữ đọc tiếng Việt: Jessica, Alice, Will và Charlie.
+Gói Free của ElevenLabs không cần thẻ, có 10.000 credit mỗi tháng. Flash v2.5 tính 0,5 credit mỗi ký tự, tức khoảng 20.000 ký tự mỗi tháng. Mọi nhân vật nói bằng giọng Tom (`Jm5cgWlt6F9yZdt6v8PC`, giọng nam miền Nam) từ Voice Library. Gói Free không dùng được giọng Voice Library qua API: ElevenLabs trả `payment_required`, khi đó hàm đọc bằng giọng dự phòng Will và ghi `voice_refused` vào nhật ký. Hàm thử lại Tom sau mỗi giờ, nên khi tài khoản lên gói trả phí, giọng Tom tự hoạt động mà không cần triển khai lại. Học sinh cũng chọn được bốn giọng premade: Jessica, Alice, Will và Charlie.
 
 1. Tạo khóa API trên ElevenLabs (Developers → API Keys). Bật quyền Text to Speech và Voices (đọc).
 2. Trong **Edge Function Secrets**, thêm `ELEVENLABS_API_KEY`. Chỉ điền khóa trong Supabase. Không đặt khóa trong biến `VITE_`, tệp `.env` của giao diện hay kho mã. Hàm dùng lại `ALLOWED_ORIGIN`, `SUPABASE_URL` và `SUPABASE_ANON_KEY` sẵn có.
@@ -32,7 +32,7 @@ supabase functions deploy buddy-voice --project-ref lrihuhrfsnmkwcvouudd
 curl -fsS https://lrihuhrfsnmkwcvouudd.supabase.co/functions/v1/buddy-voice/health
 ```
 
-Kết quả đúng là `{"ready":true,"engine":"elevenlabs"}`. `config.toml` đặt `verify_jwt = false` cho `buddy-voice`: hàm tự kiểm tra phiên qua Auth (kể cả phiên khách), nguồn gọi, giọng nằm trong danh sách đã duyệt và hạn mức trước khi gọi ElevenLabs. Hàm xin âm thanh `pcm_24000` và chia thành khung `len32-frames` cho trình duyệt. Hàm không nhận giọng tùy ý và không ghi văn bản, mã người dùng hay khóa vào nhật ký. Khi ElevenLabs từ chối khóa hoặc hết credit, nhật ký có sự kiện `elevenlabs_account`; Buddy quay lại âm thanh blip và báo nhẹ "Giọng nói AI tạm thời không khả dụng".
+Kết quả đúng là `{"ready":true,"engine":"elevenlabs"}`. `config.toml` đặt `verify_jwt = false` cho `buddy-voice`: hàm tự kiểm tra phiên qua Auth (kể cả phiên khách), nguồn gọi, giọng nằm trong danh sách đã duyệt và hạn mức trước khi gọi ElevenLabs. Hàm xin âm thanh `pcm_24000` và chia thành khung `len32-frames` cho trình duyệt. Hàm không nhận giọng tùy ý và không ghi văn bản, mã người dùng hay khóa vào nhật ký. Câu soạn sẵn không chứa thông tin cá nhân được giữ trong bộ nhớ của hàm và trên máy học sinh, nên chỉ tốn credit một lần. Khi ElevenLabs từ chối khóa hoặc hết credit, nhật ký có sự kiện `elevenlabs_account`; Buddy quay lại âm thanh blip và báo nhẹ một lần "Giọng nói AI tạm thời không khả dụng".
 
 ## Phòng thảo luận có kiểm duyệt
 

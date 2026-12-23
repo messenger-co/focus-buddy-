@@ -19,6 +19,7 @@
  */
 import { BUDDY_UNSAFE_RE } from "../_shared/buddySafety.ts";
 import {
+  BACKUP_VOICE_ID,
   BUDDY_VOICES,
   CHARACTER_VOICES,
   PREVIEW_TEXT,
@@ -106,7 +107,8 @@ const MAX_FRAME_BYTES = 65_536;
 const MAX_STREAM_BYTES = 6_000_000;
 const CATALOGUE_TTL_MS = 6 * 3_600_000;
 const CATALOGUE_RETRY_MS = 5 * 60_000;
-const PREVIEW_CACHE_ENTRIES = 16;
+const REFUSED_TTL_MS = 3_600_000;
+const PREVIEW_CACHE_ENTRIES = 48;
 const PREVIEW_MAX_BYTES = 1_000_000;
 
 export type VoiceErrorCode =
@@ -359,8 +361,32 @@ export class VoiceCatalogue {
 }
 
 /**
- * Finished preview streams (fixed server text, so nothing personal), kept per
- * instance so "Nghe thử" does not use ElevenLabs credits again.
+ * Library voices ElevenLabs refused for this account, kept per instance so
+ * every line does not ask again. Forgotten after an hour, so a changed plan is
+ * noticed without a new deployment.
+ */
+export class VoiceRefusals {
+  private refusedAt = new Map<string, number>();
+  private now: () => number;
+
+  constructor(now: () => number = Date.now) {
+    this.now = now;
+  }
+
+  add(voiceId: string): void {
+    this.refusedAt.set(voiceId, this.now());
+  }
+
+  has(voiceId: string): boolean {
+    const at = this.refusedAt.get(voiceId);
+    return at !== undefined && this.now() - at < REFUSED_TTL_MS;
+  }
+}
+
+/**
+ * Finished streams of the preview and of Buddy's prewritten lines, which the
+ * app marks as shareable because they hold nothing personal. Kept per instance,
+ * so a class opening the site together uses ElevenLabs credits once per line.
  */
 export class PreviewCache {
   private entries = new Map<string, { bytes: Uint8Array; sampleRate: number }>();
@@ -399,6 +425,7 @@ export interface VoiceEnv {
   LIMITS: VoiceLimits;
   USAGE: VoiceUsage;
   CATALOGUE: VoiceCatalogue;
+  REFUSED: VoiceRefusals;
   PREVIEWS: PreviewCache;
 }
 
@@ -570,6 +597,8 @@ export interface SpeakRequest {
   speed: number;
   purpose: SpeakPurpose;
   text: string;
+  /** Prewritten text with nothing personal in it: its audio may be used again. */
+  shareable: boolean;
 }
 
 export function validateSpeakBody(body: unknown, limits: VoiceLimits): SpeakRequest {
@@ -599,7 +628,7 @@ export function validateSpeakBody(body: unknown, limits: VoiceLimits): SpeakRequ
 
   if (purpose === "preview") {
     // The server decides what a preview says; any text sent is ignored.
-    return { character, voiceId, speed, purpose, text: PREVIEW_TEXT };
+    return { character, voiceId, speed, purpose, text: PREVIEW_TEXT, shareable: true };
   }
 
   if (typeof data.text !== "string") throw new VoiceInputError("bad_request");
@@ -613,7 +642,7 @@ export function validateSpeakBody(body: unknown, limits: VoiceLimits): SpeakRequ
   if (letters < 2 || letters / length < 0.5) throw new VoiceInputError("text_rejected");
   if (/(?:https?:\/\/|www\.)/i.test(text)) throw new VoiceInputError("text_rejected");
   if (BUDDY_UNSAFE_RE.test(text)) throw new VoiceInputError("text_rejected");
-  return { character, voiceId, speed, purpose, text };
+  return { character, voiceId, speed, purpose, text, shareable: data.shareable === true };
 }
 
 async function authenticate(request: Request, env: VoiceEnv, fetcher: Fetcher): Promise<string | null> {
@@ -767,15 +796,29 @@ async function errorReason(response: Response): Promise<string> {
   }
 }
 
+interface UpstreamError {
+  code: VoiceErrorCode;
+  status: number;
+  retryAfter?: number;
+  /** ElevenLabs' short reason code, for the logs only. */
+  reason?: string;
+  /** ElevenLabs refused the voice itself: it is gone, or the plan may not use a library voice. */
+  voiceRefused?: boolean;
+}
+
 /** ElevenLabs' error statuses as safe codes. */
-async function upstreamError(
-  response: Response,
-  controller: AbortController,
-): Promise<{ code: VoiceErrorCode; status: number; retryAfter?: number }> {
-  const status = response.status;
-  const reason = status === 401 || status === 402 || status === 403 ? await errorReason(response) : "";
+async function upstreamError(response: Response, controller: AbortController): Promise<UpstreamError> {
+  const reason = response.status >= 400 && response.status <= 422 ? await errorReason(response) : "";
   if (!reason) response.body?.cancel().catch(() => {});
   controller.abort();
+  const mapped = errorCode(response, reason);
+  const voiceRefused =
+    response.status === 402 || response.status === 404 || /^voice_|library|paid_plan|free_user/.test(reason);
+  return { ...mapped, reason, voiceRefused };
+}
+
+function errorCode(response: Response, reason: string): UpstreamError {
+  const status = response.status;
   // The free plan's monthly credits are used up, or the voice needs a paid plan.
   if (status === 402 || /quota|credit|payment|paid_plan/.test(reason)) return { code: "voice_credits", status: 503 };
   if (status === 401 || status === 403) return { code: "voice_auth", status: 503 };
@@ -949,7 +992,11 @@ export async function handleVoiceRequest(
         // True when the function has its ElevenLabs key (never the key itself).
         ready: configured(env),
         checked: available !== null,
-        voices: BUDDY_VOICES.map((voice) => ({ ...voice, available: available ? available.has(voice.id) : true })),
+        // The account's list names only voices added to it, so a library voice counts until it is refused.
+        voices: BUDDY_VOICES.map((voice) => ({
+          ...voice,
+          available: voice.library ? !env.REFUSED.has(voice.id) : available ? available.has(voice.id) : true,
+        })),
         characters: CHARACTER_VOICES,
         speed: VOICE_SPEED,
         maxChars: env.LIMITS.maxTextChars,
@@ -983,20 +1030,23 @@ export async function handleVoiceRequest(
   if (request.signal.aborted) return jsonError("aborted", 408, headers);
 
   const available = await env.CATALOGUE.available(fetcher, env);
-  if (available && !available.has(speak.voiceId)) {
-    log("voice_missing", { voice: speak.voiceId });
+  const missing = (id: string) => !findVoice(id)?.library && available !== null && !available.has(id);
+  /** The voice that speaks: the one asked for, or the backup while ElevenLabs refuses it. */
+  let voiceId = env.REFUSED.has(speak.voiceId) ? BACKUP_VOICE_ID : speak.voiceId;
+  if (missing(voiceId)) {
+    log("voice_missing", { voice: voiceId });
     return jsonError("unsupported_voice", 400, headers);
   }
 
-  const previewKey = `${speak.voiceId}|${speak.speed}`;
-  if (speak.purpose === "preview") {
-    const hit = env.PREVIEWS.get(previewKey);
+  const cacheKey = (id: string) => `${id}|${speak.speed}|${speak.text}`;
+  if (speak.shareable) {
+    const hit = env.PREVIEWS.get(cacheKey(voiceId));
     if (hit) {
       env.USAGE.record("preview_hit");
-      log("preview_cache", { voice: speak.voiceId });
+      log("line_cache", { voice: voiceId, purpose: speak.purpose });
       return new Response(hit.bytes.slice(), {
         status: 200,
-        headers: audioHeaders(headers, hit.sampleRate, speak.voiceId),
+        headers: audioHeaders(headers, hit.sampleRate, voiceId),
       });
     }
   }
@@ -1010,7 +1060,18 @@ export async function handleVoiceRequest(
   }
 
   const started = Date.now();
-  const upstream = await callElevenLabs(speak, env, fetcher, request.signal);
+  const ask = async () => {
+    const upstream = await callElevenLabs({ ...speak, voiceId }, env, fetcher, request.signal);
+    const failed = upstream.kind === "response" && !upstream.response.ok;
+    return { upstream, error: failed ? await upstreamError(upstream.response, upstream.controller) : null };
+  };
+  let { upstream, error } = await ask();
+  if (error?.voiceRefused && voiceId !== BACKUP_VOICE_ID && !missing(BACKUP_VOICE_ID) && !request.signal.aborted) {
+    log("voice_refused", { voice: voiceId, status: error.status, reason: error.reason });
+    env.REFUSED.add(voiceId);
+    voiceId = BACKUP_VOICE_ID;
+    ({ upstream, error } = await ask());
+  }
   if (upstream.kind !== "response") {
     env.USAGE.refund(userId, billed);
     env.USAGE.record(upstream.kind === "aborted" ? "cancelled" : "failed");
@@ -1023,18 +1084,23 @@ export async function handleVoiceRequest(
 
   const { response, controller } = upstream;
   const requestId = response.headers.get("request-id") ?? undefined;
-  if (!response.ok) {
-    const mapped = await upstreamError(response, controller);
+  if (error) {
     env.USAGE.refund(userId, billed);
     env.USAGE.record("failed");
-    const fields = { status: response.status, code: mapped.code, voice: speak.voiceId, upstream_request: requestId };
-    if (mapped.code === "voice_auth" || mapped.code === "voice_credits") {
+    const fields = {
+      status: response.status,
+      code: error.code,
+      reason: error.reason,
+      voice: voiceId,
+      upstream_request: requestId,
+    };
+    if (error.code === "voice_auth" || error.code === "voice_credits") {
       // For the operator: the key was refused, or the free tier is used up or the resource disabled.
       console.error(JSON.stringify({ fn: "buddy-voice", event: "elevenlabs_account", ...fields }));
     } else {
       log("upstream_error", fields);
     }
-    return jsonError(mapped.code, mapped.status, headers, mapped.retryAfter);
+    return jsonError(error.code, error.status, headers, error.retryAfter);
   }
 
   const sampleRate = VOICE_SAMPLE_RATE;
@@ -1056,19 +1122,19 @@ export async function handleVoiceRequest(
     (outcome, captured) => {
       if (outcome !== "ok") env.USAGE.refund(user, billed);
       env.USAGE.record(outcome, outcome === "ok" ? billed : 0);
-      if (outcome === "ok" && captured && speak.purpose === "preview") {
-        env.PREVIEWS.set(previewKey, { bytes: captured, sampleRate });
+      if (outcome === "ok" && captured) {
+        env.PREVIEWS.set(cacheKey(voiceId), { bytes: captured, sampleRate });
       }
       log("speech", {
         outcome,
         purpose: speak.purpose,
-        voice: speak.voiceId,
+        voice: voiceId,
         chars: billed,
         ms: Date.now() - started,
         upstream_request: requestId,
       });
     },
-    speak.purpose === "preview",
+    speak.shareable,
   );
-  return new Response(body, { status: 200, headers: audioHeaders(headers, sampleRate, speak.voiceId) });
+  return new Response(body, { status: 200, headers: audioHeaders(headers, sampleRate, voiceId) });
 }

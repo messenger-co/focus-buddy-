@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import FloatingBuddy from "../FloatingBuddy";
+import { BUDDY_VOICE_ID } from "../../../supabase/functions/buddy-voice/voices.ts";
 import * as coachApi from "../coachApi";
 import { buddyBlipSynth } from "../blipAudio";
 import { buddyVoice, type SpeakCallbacks, type SpeakRequest } from "./voicePlayer";
@@ -32,7 +33,7 @@ function ask(text = "Giúp mình tập trung với") {
   fireEvent.submit(input.closest("form")!);
 }
 
-describe("Buddy's AI voice (BETA)", () => {
+describe("Buddy's AI voice", () => {
   let calls: Array<{ req: SpeakRequest; callbacks: SpeakCallbacks; cancel: ReturnType<typeof vi.fn> }>;
 
   beforeEach(() => {
@@ -52,7 +53,15 @@ describe("Buddy's AI voice (BETA)", () => {
     vi.restoreAllMocks();
   });
 
-  it("stays on the original blips when the AI voice is off (the default)", async () => {
+  it("speaks without being turned on first", async () => {
+    renderBuddy();
+    ask();
+    await waitFor(() => expect(calls.some((c) => c.req.purpose === "reply")).toBe(true));
+    expect(calls.find((c) => c.req.purpose === "reply")!.req.voiceId).toBe(BUDDY_VOICE_ID);
+  });
+
+  it("stays on the original blips when the student turns the AI voice off", async () => {
+    localStorage.setItem(VOICE_PREFS_KEY, JSON.stringify({ enabled: false }));
     renderBuddy();
     ask();
     await waitFor(() => expect(screen.getByTestId("buddy2-root").getAttribute("data-buddy-state")).toBe("talking"));
@@ -74,7 +83,7 @@ describe("Buddy's AI voice (BETA)", () => {
     const root = screen.getByTestId("buddy2-root");
     expect(call.req).toMatchObject({
       character: "owl",
-      voiceId: "Xb7hH8MSUJpSbSDYk0k2",
+      voiceId: BUDDY_VOICE_ID,
       speed: 1,
       purpose: "reply",
       shareable: false,
@@ -111,6 +120,18 @@ describe("Buddy's AI voice (BETA)", () => {
     expect(screen.getByTestId("buddy2-root").getAttribute("data-voice-state")).toBe("unavailable");
     await waitFor(() => expect(blip).toHaveBeenCalled());
     expect(screen.getByText(/Giọng nói AI tạm thời không khả dụng|AI voice unavailable/)).toBeTruthy();
+
+    // The voice is on for everyone: the note is not repeated under every line.
+    const before = calls.length;
+    const input = screen.getByRole("textbox", { name: /Nhắn tin cho Buddy|Message Buddy/i });
+    fireEvent.change(input, { target: { value: "Còn gì nữa không?" } });
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() => expect(calls.length).toBeGreaterThan(before));
+    act(() =>
+      calls.at(-1)!.callbacks.onError?.({ code: "voice_busy", message: "Giọng nói AI tạm thời không khả dụng." }),
+    );
+    await waitFor(() => expect(screen.getAllByText(/Bạn thử làm hai mươi phút|Ồ!/).length).toBeGreaterThan(0));
+    expect(screen.queryByText(/Giọng nói AI tạm thời không khả dụng/)).toBeNull();
   });
 
   it("stops speaking at once on mute", async () => {

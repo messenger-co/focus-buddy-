@@ -1,6 +1,7 @@
 import {
   PreviewCache,
   VoiceCatalogue,
+  VoiceRefusals,
   VoiceUsage,
   handleVoiceRequest,
   limitsFromEnv,
@@ -20,6 +21,7 @@ const env: VoiceEnv = {
   LIMITS: limitsFromEnv(read),
   USAGE: new VoiceUsage(),
   CATALOGUE: new VoiceCatalogue(),
+  REFUSED: new VoiceRefusals(),
   PREVIEWS: new PreviewCache(),
 };
 

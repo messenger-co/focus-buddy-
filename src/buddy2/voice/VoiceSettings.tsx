@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Play, RotateCcw, Square, Volume2 } from "lucide-react";
 import { VOICE_SPEED, findVoice } from "../../../supabase/functions/buddy-voice/voices.ts";
 import { cachedVoiceCatalog, loadVoiceCatalog, type VoiceCatalogStatus } from "./voiceCatalog";
+import { standInVoice } from "./voicePlayer";
 import { resetVoiceChoice, useVoicePrefs, voiceCharacter, voiceForCharacter, writeVoicePrefs } from "./voicePrefs";
 
 /** What Buddy's AI voice is doing, shown in the panel and on Buddy's root element. */
@@ -23,7 +24,7 @@ const REGION = { north: ["miền Bắc", "northern"], south: ["miền Nam", "sou
 const GENDER = { female: ["nữ", "female"], male: ["nam", "male"] } as const;
 
 /**
- * "Giọng nói AI — BETA" settings inside Buddy's preferences panel. Every
+ * "Giọng nói của Buddy" settings inside Buddy's preferences panel. Every
  * change applies at once (no reload) and is kept on this device.
  */
 export function VoiceSettings({ character, voiceState, notice, muted, canReplay, onPreview, onStop, onReplay }: Props) {
@@ -43,6 +44,7 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
 
   const voiceId = voiceForCharacter(character, prefs);
   const voice = findVoice(voiceId);
+  const standIn = findVoice(standInVoice(voiceId));
   const describe = (id: string) => {
     const v = findVoice(id);
     if (!v) return id;
@@ -62,7 +64,7 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
             : "Đang kiểm tra kết nối…";
 
   return (
-    <section className="b2-voice-settings" aria-label="Giọng nói AI — BETA">
+    <section className="b2-voice-settings" aria-label="Giọng nói của Buddy">
       <label className="b2-voice-toggle">
         <input
           type="checkbox"
@@ -70,12 +72,8 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
           onChange={(e) => writeVoicePrefs({ enabled: e.target.checked })}
         />
         <span>
-          <strong>
-            Giọng nói AI — <span className="b2-beta-badge">BETA</span>
-          </strong>
-          <small>
-            Trải nghiệm giọng nói tiếng Việt tự nhiên, biểu cảm và phù hợp với từng nhân vật Buddy.
-          </small>
+          <strong>Giọng nói của Buddy</strong>
+          <small>Buddy đọc câu trả lời thành tiếng bằng giọng nói AI. Tắt thì chỉ còn chữ và âm thanh nhẹ.</small>
         </span>
       </label>
 
@@ -93,8 +91,13 @@ export function VoiceSettings({ character, voiceState, notice, muted, canReplay,
 
           <div className="b2-setting-row">
             <span>Giọng nói nhân vật</span>
-            <strong className="b2-voice-name">{voice ? describe(voice.id) : "—"}</strong>
+            <strong className="b2-voice-name">{voice ? describe((standIn ?? voice).id) : "—"}</strong>
           </div>
+          {voice && standIn && (
+            <p className="b2-voice-notice">
+              Giọng {voice.name} chưa dùng được, Buddy tạm đọc bằng giọng {standIn.name}.
+            </p>
+          )}
 
           <label className="b2-privacy-toggle">
             <input

@@ -8,11 +8,11 @@ vi.mock("../../cloud", () => ({
 }));
 
 import { DEFAULT_VOICE_LIMITS, validateSpeakBody } from "../../../supabase/functions/buddy-voice/handler.ts";
-import { BUDDY_VOICES, CHARACTER_VOICES } from "../../../supabase/functions/buddy-voice/voices.ts";
+import { BUDDY_VOICES, BUDDY_VOICE_ID, CHARACTER_VOICES } from "../../../supabase/functions/buddy-voice/voices.ts";
 import { COMPANIONS } from "../../data";
 import { askBuddyCoach, resetBuddyCoachClientState } from "../coachApi";
 import { numberToWords, toSpokenVietnamese } from "./speechText";
-import { BuddyVoicePlayer, createFrameParser, type VoiceFailure } from "./voicePlayer";
+import { BuddyVoicePlayer, createFrameParser, standInVoice, type VoiceFailure } from "./voicePlayer";
 import {
   DEFAULT_VOICE_PREFS,
   VOICE_PREFS_KEY,
@@ -75,9 +75,13 @@ describe("spoken Vietnamese", () => {
 describe("voice settings", () => {
   beforeEach(() => localStorage.clear());
 
-  it("are off by default and keep only curated voices", () => {
+  it("are on by default, stay off once turned off, and keep only curated voices", () => {
     expect(readVoicePrefs()).toEqual(DEFAULT_VOICE_PREFS);
-    expect(DEFAULT_VOICE_PREFS.enabled).toBe(false);
+    expect(DEFAULT_VOICE_PREFS.enabled).toBe(true);
+    writeVoicePrefs({ enabled: false });
+    expect(readVoicePrefs().enabled).toBe(false);
+    writeVoicePrefs({ volume: 0.4 });
+    expect(readVoicePrefs()).toMatchObject({ enabled: false, volume: 0.4 });
     localStorage.setItem(
       VOICE_PREFS_KEY,
       JSON.stringify({ enabled: true, autoVoice: false, manualVoices: { fox: "not-a-voice", owl: MALE_VOICE }, speed: 9, volume: 4 }),
@@ -90,14 +94,23 @@ describe("voice settings", () => {
     expect(cleanVoicePrefs("garbage")).toEqual(DEFAULT_VOICE_PREFS);
   });
 
-  it("give every character a recommended voice unless one was picked by hand", () => {
+  it("carry volume, speed and an explicit off over from the beta, but not its hand-picked voice", () => {
+    const beta = (value: object) => localStorage.setItem("focus-buddy-ai-voice-v1", JSON.stringify(value));
+    beta({ enabled: true, autoVoice: false, manualVoices: { fox: FEMALE_VOICE }, volume: 0.5, speed: 1.1 });
+    expect(readVoicePrefs()).toEqual({ ...DEFAULT_VOICE_PREFS, volume: 0.5, speed: 1.1 });
+    beta({ enabled: false });
+    expect(readVoicePrefs().enabled).toBe(false);
+    localStorage.setItem("focus-buddy-ai-voice-v1", "broken");
+    expect(readVoicePrefs()).toEqual(DEFAULT_VOICE_PREFS);
+  });
+
+  it("give every character Buddy's voice unless another one was picked by hand", () => {
     // The Focus Buddy robot has no voice character of its own; see the next test.
     const ids = COMPANIONS.map((c) => c.id).filter((id) => id !== "bot");
     expect(new Set(ids)).toEqual(new Set(Object.keys(CHARACTER_VOICES)));
     const defaults = ids.map((id) => voiceForCharacter(id, DEFAULT_VOICE_PREFS));
     for (const id of defaults) expect(BUDDY_VOICES.some((v) => v.id === id)).toBe(true);
-    // Every curated voice is some character's default.
-    expect(new Set(defaults)).toEqual(new Set(BUDDY_VOICES.map((v) => v.id)));
+    expect(new Set(defaults)).toEqual(new Set([BUDDY_VOICE_ID]));
 
     expect(CHARACTER_VOICES.cat).not.toBe(MALE_VOICE);
     writeVoicePrefs({ autoVoice: false, manualVoices: { cat: MALE_VOICE } });
@@ -350,6 +363,36 @@ describe("voice player", () => {
     hidden.mockRestore();
     expect(result.failure).toMatchObject({ code: "hidden", quiet: true });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("names the stand-in when the function speaks with another voice, and forgets it once the voice works", async () => {
+    const wanted = { ...request, voiceId: BUDDY_VOICE_ID };
+    fetchMock.mockResolvedValueOnce(audioResponse(framesBody([pcm(0.3)]), { "X-Voice-Id": MALE_VOICE }));
+    expect(await play(new BuddyVoicePlayer(), wanted)).toEqual({ started: true });
+    expect(standInVoice(BUDDY_VOICE_ID)).toBe(MALE_VOICE);
+    expect(standInVoice(FEMALE_VOICE)).toBeNull();
+
+    fetchMock.mockResolvedValueOnce(audioResponse(framesBody([pcm(0.3)]), { "X-Voice-Id": BUDDY_VOICE_ID }));
+    await play(new BuddyVoicePlayer(), wanted);
+    expect(standInVoice(BUDDY_VOICE_ID)).toBeNull();
+  });
+
+  it("rests after a refusal that would repeat, but still tries when the student asks", async () => {
+    fetchMock.mockImplementation(async () =>
+      new Response(JSON.stringify({ error: "Hết lượt.", code: "daily_limit" }), {
+        status: 429,
+        headers: { "Retry-After": "600" },
+      }),
+    );
+    const player = new BuddyVoicePlayer();
+    expect((await play(player)).failure).toMatchObject({ code: "daily_limit" });
+    expect((await play(player, { ...request, text: "Câu tiếp theo nhé." })).failure).toMatchObject({
+      code: "resting",
+      quiet: true,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await play(player, { ...request, asked: true } as typeof request);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("keeps a daily character budget on this device", async () => {

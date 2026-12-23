@@ -6,6 +6,7 @@ import {
   ELEVENLABS_OUTPUT_FORMAT,
   PreviewCache,
   VoiceCatalogue,
+  VoiceRefusals,
   VoiceUsage,
   cleanSpeechText,
   handleVoiceRequest,
@@ -15,14 +16,22 @@ import {
   vietnamDay,
   type VoiceEnv,
 } from "../buddy-voice/handler.ts";
-import { BUDDY_VOICES, CHARACTER_VOICES, PREVIEW_TEXT } from "../buddy-voice/voices.ts";
+import {
+  BACKUP_VOICE_ID,
+  BUDDY_VOICES,
+  BUDDY_VOICE_ID,
+  CHARACTER_VOICES,
+  PREVIEW_TEXT,
+} from "../buddy-voice/voices.ts";
 
 const USER_ID = "22222222-2222-4222-8222-222222222222";
 const ORIGIN = "https://example.github.io";
 // A made-up key in ElevenLabs' format ("sk_" then letters and digits); never a real one.
 const KEY = "sk_TestKeyMustNotLeak000000000000";
 const API = "https://api.elevenlabs.io";
-/** Jessica (the cat's voice) and Will (the fox's voice), premade ElevenLabs voices. */
+/** Tom, the Voice Library voice Buddy speaks with. */
+const TOM = "Jm5cgWlt6F9yZdt6v8PC";
+/** Jessica and Will (the backup), premade ElevenLabs voices. */
 const FEMALE = "cgSgspJ2msm6clMCkdW9";
 const MALE = "bIHbv24MWmeRgasZH58o";
 
@@ -35,6 +44,7 @@ function makeEnv(overrides: Partial<VoiceEnv> = {}): VoiceEnv {
     LIMITS: { ...DEFAULT_VOICE_LIMITS },
     USAGE: new VoiceUsage(),
     CATALOGUE: new VoiceCatalogue(),
+    REFUSED: new VoiceRefusals(),
     PREVIEWS: new PreviewCache(),
     ...overrides,
   };
@@ -178,17 +188,19 @@ test("voices lists only the curated voices, checked against the account's voice 
   assert.equal(body.voices.length, BUDDY_VOICES.length);
   assert.equal(body.voices.find((v: { id: string }) => v.id === FEMALE).available, false);
   assert.equal(body.voices.find((v: { id: string }) => v.id === MALE).available, true);
+  // The account's list names only voices added to it: a library voice counts until ElevenLabs refuses it.
+  assert.equal(body.voices.find((v: { id: string }) => v.id === TOM).available, true);
   assert.deepEqual(body.characters, CHARACTER_VOICES);
   const catalogueCall = calls.find((c) => c.url.endsWith("/v1/voices"))!;
   assert.equal(catalogueCall.url, `${API}/v1/voices`);
   assert.equal(new Headers(catalogueCall.init?.headers).get("xi-api-key"), KEY);
 });
 
-test("every character default is a curated voice and every curated voice is used", () => {
-  const ids = Object.values(CHARACTER_VOICES);
-  assert.equal(ids.length, 8);
-  for (const id of ids) assert.ok(BUDDY_VOICES.some((v) => v.id === id), id);
-  assert.deepEqual(new Set(ids), new Set(BUDDY_VOICES.map((v) => v.id)));
+test("every character speaks with Tom, and the backup is a premade voice of the list", () => {
+  assert.equal(BUDDY_VOICE_ID, TOM);
+  assert.deepEqual(Object.values(CHARACTER_VOICES), Array(8).fill(TOM));
+  assert.ok(BUDDY_VOICES.some((v) => v.id === TOM && v.library));
+  assert.ok(BUDDY_VOICES.some((v) => v.id === BACKUP_VOICE_ID && !v.library));
 });
 
 test("speak refuses other origins and preflights only the allowed one", async () => {
@@ -254,7 +266,13 @@ test("speak sends the line with the server-side key and streams ElevenLabs' PCM 
   const { fetcher, calls } = fakeFetch(() => audioResponse(chunked(audio, 3)));
   const env = makeEnv();
   const response = await handleVoiceRequest(
-    speakRequest({ character: "cat", text: `[cười] ${LINE} <break time="1s"/>`, speed: 1.1, purpose: "reply" }),
+    speakRequest({
+      character: "cat",
+      voice: FEMALE,
+      text: `[cười] ${LINE} <break time="1s"/>`,
+      speed: 1.1,
+      purpose: "reply",
+    }),
     env,
     fetcher,
   );
@@ -306,7 +324,6 @@ test("long audio is split into frames no larger than 64 KiB", async () => {
 });
 
 test("a manual voice from the curated list overrides the character default", async () => {
-  assert.equal(CHARACTER_VOICES.fox, MALE);
   const { fetcher, calls } = fakeFetch(() => audioResponse(pcm(2)));
   const response = await handleVoiceRequest(
     speakRequest({ character: "fox", voice: FEMALE, text: LINE }),
@@ -404,10 +421,86 @@ test("compressed or text responses are refused instead of played as PCM", async 
 
 test("a voice missing from the account's voice list is refused before synthesis", async () => {
   const { fetcher, ttsCount } = fakeFetch(() => audioResponse(pcm(4)), { catalogue: [FEMALE] });
-  const response = await handleVoiceRequest(speakRequest({ character: "fox", text: LINE }), makeEnv(), fetcher);
+  const response = await handleVoiceRequest(
+    speakRequest({ character: "fox", voice: MALE, text: LINE }),
+    makeEnv(),
+    fetcher,
+  );
   assert.equal(response.status, 400);
   assert.equal((await response.json()).code, "unsupported_voice");
   assert.equal(ttsCount(), 0);
+});
+
+test("when ElevenLabs does not let the account use Tom, the backup voice speaks and is named", async () => {
+  const refusals: Array<[number, string]> = [
+    [402, "payment_required"],
+    [401, "free_users_not_allowed"],
+    [400, "voice_not_found"],
+    [404, "voice_not_found"],
+  ];
+  for (const [status, reason] of refusals) {
+    let now = 1_000_000;
+    const env = makeEnv({ REFUSED: new VoiceRefusals(() => now) });
+    const { fetcher, calls } = fakeFetch((call) =>
+      call.url.includes(TOM)
+        ? new Response(JSON.stringify({ detail: { status: reason, message: "x" } }), { status })
+        : audioResponse(pcm(6)),
+    );
+    const voicesAsked = () =>
+      calls.filter((c) => c.url.includes("/v1/text-to-speech/")).map((c) => c.url.split("/")[5]);
+    const say = () => handleVoiceRequest(speakRequest({ character: "fox", text: LINE }), env, fetcher);
+
+    const first = await say();
+    assert.equal(first.status, 200, reason);
+    assert.equal(first.headers.get("X-Voice-Id"), MALE);
+    assert.equal(unframe(await readAll(first)).ended, true);
+    assert.deepEqual(voicesAsked(), [TOM, MALE]);
+    // One line was spoken, so one line is counted.
+    assert.equal(env.USAGE.snapshot().billedChars, [...LINE].length);
+
+    // The next line goes straight to the backup, and the voice list says why.
+    await readAll(await say());
+    assert.deepEqual(voicesAsked(), [TOM, MALE, MALE]);
+    const listed = await handleVoiceRequest(
+      new Request("https://edge.example/buddy-voice/voices", { headers: { Origin: ORIGIN } }),
+      env,
+      fetcher,
+    );
+    const { voices } = await listed.json();
+    assert.equal(voices.find((v: { id: string }) => v.id === TOM).available, false);
+
+    // An hour later the plan may have changed: Tom is asked again.
+    now += 3_600_001;
+    await readAll(await say());
+    assert.deepEqual(voicesAsked().slice(3), [TOM, MALE]);
+  }
+});
+
+test("an account without credits is not mistaken for a refused voice", async () => {
+  const env = makeEnv();
+  const { fetcher, ttsCount } = fakeFetch(
+    () => new Response(JSON.stringify({ detail: { status: "quota_exceeded" } }), { status: 401 }),
+  );
+  const response = await handleVoiceRequest(speakRequest({ character: "fox", text: LINE }), env, fetcher);
+  assert.equal((await response.json()).code, "voice_credits");
+  assert.equal(ttsCount(), 1);
+  assert.equal(env.REFUSED.has(TOM), false);
+});
+
+test("a prewritten line is made once and shared; a personal reply never is", async () => {
+  const env = makeEnv();
+  const { fetcher, ttsCount } = fakeFetch(() => audioResponse(pcm(8)));
+  const say = async (shareable?: boolean) =>
+    readAll(await handleVoiceRequest(speakRequest({ character: "fox", text: LINE, shareable }), env, fetcher));
+  const first = await say(true);
+  assert.deepEqual(await say(true), first);
+  assert.equal(ttsCount(), 1);
+  assert.equal(env.USAGE.snapshot().previewHits, 1);
+
+  await say();
+  await say();
+  assert.equal(ttsCount(), 3);
+  assert.equal(env.PREVIEWS.size, 1);
 });
 
 test("an unreachable voice list does not block speech", async () => {
@@ -502,7 +595,7 @@ test("limits can be tuned from environment variables within safe bounds", () => 
 test("text clean-up removes tags, markup and invisible characters", () => {
   assert.equal(cleanSpeechText(" A​ lô [cười]  <speak>bạn</speak>\n nhé "), "A lô bạn nhé");
   const parsed = validateSpeakBody({ character: "penguin", text: "Ừm… mình nghĩ bạn làm được đó!" }, DEFAULT_VOICE_LIMITS);
-  assert.equal(parsed.voiceId, MALE);
+  assert.equal(parsed.voiceId, TOM);
   assert.equal(parsed.purpose, "reply");
   assert.equal(parsed.speed, 1);
 });

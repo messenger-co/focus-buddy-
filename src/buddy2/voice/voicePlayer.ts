@@ -1,5 +1,6 @@
 import { apiBaseUrl, apiConfigured } from "../../cloud";
 import { getBearerToken } from "../coachApi";
+import { findVoice } from "../../../supabase/functions/buddy-voice/voices.ts";
 
 /**
  * Plays Buddy's AI voice. Audio is made only by the buddy-voice Edge Function
@@ -37,6 +38,8 @@ export interface SpeakRequest {
   purpose: "reply" | "line" | "preview";
   /** Prewritten or preview text that holds nothing personal may be kept across visits. */
   shareable: boolean;
+  /** The student pressed a button to hear this line, so it is tried even while the voice rests. */
+  asked?: boolean;
 }
 
 export interface SpeakCallbacks {
@@ -75,6 +78,11 @@ const CACHE_NAME = "focus-buddy-voice-v2";
 const OLD_CACHE_NAMES = ["focus-buddy-voice-v1", "focus-buddy-voice-v3"];
 const CACHE_ENTRIES = 48;
 const USAGE_KEY = "focus-buddy-ai-voice-usage-v1";
+const STAND_IN_KEY = "focus-buddy-ai-voice-stand-in-v1";
+const STAND_IN_MS = 24 * 3600_000;
+/** Refusals that the next line would meet again: the voice rests instead of asking for every line. */
+const RESTING_CODES = new Set(["daily_limit", "client_limit", "voice_credits", "voice_auth", "not_configured"]);
+const REST_MS = 10 * 60_000;
 
 const TEXT = {
   unavailable: "Giọng nói AI tạm thời không khả dụng.",
@@ -115,6 +123,30 @@ function addUsage(chars: number): void {
     localStorage.setItem(USAGE_KEY, JSON.stringify({ day: usage.day, chars: usage.chars + chars }));
   } catch {
     // Ignore: see readUsage.
+  }
+}
+
+/**
+ * The voice that speaks in place of `voiceId`, or null. ElevenLabs decides whether the
+ * account may use the chosen voice; when it may not, the function speaks with its backup
+ * voice and names it, which is remembered here for a day.
+ */
+export function standInVoice(voiceId: string): string | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STAND_IN_KEY) ?? "null") as Record<string, unknown> | null;
+    const fresh = raw && raw.asked === voiceId && typeof raw.at === "number" && Date.now() - raw.at < STAND_IN_MS;
+    return fresh ? (findVoice(raw.spoke)?.id ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+function noteSpokenVoice(asked: string, spoke: string): void {
+  try {
+    if (spoke === asked) localStorage.removeItem(STAND_IN_KEY);
+    else localStorage.setItem(STAND_IN_KEY, JSON.stringify({ asked, spoke, at: Date.now() }));
+  } catch {
+    // Blocked storage: only the label in the settings and the kept lines depend on it.
   }
 }
 
@@ -331,6 +363,7 @@ export class BuddyVoicePlayer {
   private memory = new Map<string, StoredAudio>();
   private memoryBytes = 0;
   private sessionLines = 0;
+  private restUntil = 0;
   private oldCachesDropped = false;
 
   /** Call from a tap or key press: browsers only start audio after a user gesture. */
@@ -412,7 +445,17 @@ export class BuddyVoicePlayer {
     }
     // About 14 characters of Vietnamese per second at normal speed.
     const estimate = Math.max(1, req.text.length / (14 * req.speed));
-    const playback = new Playback(key, callbacks, ctx, output, estimate, (done) => {
+    const onError = callbacks.onError;
+    const watched: SpeakCallbacks = {
+      ...callbacks,
+      onError: (reason) => {
+        if (RESTING_CODES.has(reason.code)) {
+          this.restUntil = Date.now() + (reason.retryAfterSec ? reason.retryAfterSec * 1000 : REST_MS);
+        }
+        onError?.(reason);
+      },
+    };
+    const playback = new Playback(key, watched, ctx, output, estimate, (done) => {
       if (this.current === done) this.current = null;
     });
     this.current = playback;
@@ -434,12 +477,16 @@ export class BuddyVoicePlayer {
           return;
         }
       }
-      const stored = this.memory.get(key) ?? (req.shareable ? await this.fromCache(key) : undefined);
+      const stored = this.memory.get(key) ?? (req.shareable ? await this.fromCache(req, key) : undefined);
       if (playback.settled) return;
       if (stored) {
         this.remember(key, stored);
         for (const chunk of stored.chunks) playback.add(chunk, stored.sampleRate);
         playback.finish(stored.sampleRate);
+        return;
+      }
+      if (!req.asked && Date.now() < this.restUntil) {
+        playback.fail(failure("resting", TEXT.unavailable, { quiet: true }));
         return;
       }
       // A reply nobody can see is never sent for speech.
@@ -506,6 +553,8 @@ export class BuddyVoicePlayer {
             voice: req.voiceId,
             speed: req.speed,
             purpose: req.purpose,
+            // Prewritten lines may be made once for everyone.
+            ...(req.shareable ? { shareable: true } : {}),
           }),
           signal,
         });
@@ -542,6 +591,8 @@ export class BuddyVoicePlayer {
         return;
       }
       addUsage(billed);
+      const spoke = findVoice(response.headers.get("X-Voice-Id"))?.id ?? req.voiceId;
+      noteSpokenVoice(req.voiceId, spoke);
       const chunks: Int16Array[] = [];
       let bytes = 0;
       const parser = createFrameParser((pcm) => {
@@ -577,7 +628,8 @@ export class BuddyVoicePlayer {
       window.clearTimeout(timer);
       const stored: StoredAudio = { sampleRate, chunks, bytes };
       this.remember(key, stored);
-      if (req.shareable) void this.toCache(key, stored);
+      // Kept under the voice that spoke, so a stand-in never passes for the chosen voice later.
+      if (req.shareable) void this.toCache(audioKey({ ...req, voiceId: spoke }), stored);
       playback.finish(sampleRate);
     } finally {
       window.clearTimeout(timer);
@@ -613,11 +665,14 @@ export class BuddyVoicePlayer {
     return caches.open(CACHE_NAME);
   }
 
-  private async fromCache(key: string): Promise<StoredAudio | undefined> {
+  private async fromCache(req: SpeakRequest, key: string): Promise<StoredAudio | undefined> {
     try {
       if (typeof caches === "undefined") return undefined;
       const cache = await this.openCache();
-      const hit = await cache.match(this.cacheUrl(key));
+      const standIn = standInVoice(req.voiceId);
+      const hit =
+        (await cache.match(this.cacheUrl(key))) ??
+        (standIn ? await cache.match(this.cacheUrl(audioKey({ ...req, voiceId: standIn }))) : undefined);
       if (!hit) return undefined;
       const sampleRate = Number(hit.headers.get("X-Sample-Rate"));
       const buffer = await hit.arrayBuffer();

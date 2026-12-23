@@ -7,7 +7,7 @@
  * - Articulated fixed-length AnimatedBuddySvg synced with authoritative state machine
  * - Paper-reading animation running concurrently with Groq gpt-oss-120b coach request
  * - Animal Crossing / Undertale-inspired Web Audio API dialogue blips (ZERO TTS!)
- * - Optional "Giọng nói AI — BETA": ElevenLabs audio streamed from the buddy-voice
+ * - "Giọng nói của Buddy", on by default: ElevenLabs audio streamed from the buddy-voice
  *   Edge Function (never browser speech synthesis); blips remain the default and fallback
  * - Opt-in local context intelligence with transparent privacy controls
  * - Complete suppression during active Golden Focus sessions
@@ -193,7 +193,7 @@ export default function FloatingBuddy({
   const reduced = Boolean(reducedMotionProp || systemReduced);
 
   const [prefs, setPrefsState] = useState<BuddyPrefs>(() => readBuddyPrefs());
-  // AI voice (BETA). Muting Buddy silences the voice and the blips alike.
+  // AI voice. Muting Buddy silences the voice and the blips alike.
   const voicePrefs = useVoicePrefs();
   const voiceOn = voicePrefs.enabled && !prefs.muted;
   const voicePrefsRef = useRef(voicePrefs);
@@ -304,6 +304,8 @@ export default function FloatingBuddy({
   const [canReplayVoice, setCanReplayVoice] = useState(false);
   const [voiceState, setVoiceState] = useState<VoiceUiState>("idle");
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  /** True once a bubble has said that the AI voice is not available. */
+  const voiceNoteShownRef = useRef(false);
 
   const updatePrefs = useCallback((patch: (old: BuddyPrefs) => BuddyPrefs) => {
     setPrefsState((old) => {
@@ -656,7 +658,7 @@ export default function FloatingBuddy({
   }, [clearSpeechTimers, clearSequenceTimers]);
 
   // Character-by-character typewriter + synchronized Web Audio dialogue blips, or, with
-  // "Giọng nói AI — BETA" on, the ElevenLabs voice with the text revealed as it is spoken.
+  // "Giọng nói của Buddy" on, the ElevenLabs voice with the text revealed as it is spoken.
   const speakDialogue = useCallback(
     (rawText: string, expression: BuddyExpression, options?: SpeakOptions) => {
       clearSpeechTimers();
@@ -840,6 +842,7 @@ export default function FloatingBuddy({
           purpose: options?.source ? "reply" : "line",
           // Digits may be the student's own numbers: such lines are kept in memory only.
           shareable: Boolean(options?.shareable) && !/\d/.test(text),
+          asked: Boolean(options?.forceVoice),
         },
         {
           onStart: () => {
@@ -890,25 +893,27 @@ export default function FloatingBuddy({
             if (voiceRef.current !== handle) return;
             stopVoice();
             setMouthOpen(false);
-            if (failure.quiet) {
-              setVoiceState("idle");
-            } else {
-              // A subtle note under the line, then the original blips carry on.
-              setVoiceState("unavailable");
-              setVoiceNotice(failure.message);
+            // The voice is on for everyone, so its absence is told once a visit, or whenever
+            // the student asked to hear the line; the settings always say why.
+            const tell = !failure.quiet && (Boolean(options?.forceVoice) || !voiceNoteShownRef.current);
+            const addNote = () =>
               setDialogue((cur) =>
                 cur
                   ? { ...cur, note: cur.note ? `${cur.note} · ${VOICE_UNAVAILABLE}` : VOICE_UNAVAILABLE }
                   : cur,
               );
+            if (failure.quiet) {
+              setVoiceState("idle");
+            } else {
+              setVoiceState("unavailable");
+              setVoiceNotice(failure.message);
             }
+            if (tell) voiceNoteShownRef.current = true;
+            // A subtle note under the line, then the original blips carry on.
+            if (tell) addNote();
             if (instant || voiceRevealRef.current) {
               showInstantly({ force: true });
-              setDialogue((cur) =>
-                cur && !failure.quiet
-                  ? { ...cur, note: cur.note ? `${cur.note} · ${VOICE_UNAVAILABLE}` : VOICE_UNAVAILABLE }
-                  : cur,
-              );
+              if (tell) addNote();
             } else {
               runBlips(shownSteps);
             }
@@ -972,6 +977,7 @@ export default function FloatingBuddy({
           speed: voicePrefsRef.current.speed,
           purpose: "preview",
           shareable: true,
+          asked: true,
         },
         {
           onStart: () => {

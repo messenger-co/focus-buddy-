@@ -299,10 +299,11 @@ describe("FloatingBuddy 2.0 component", () => {
     expect(
       screen.getByRole("checkbox", { name: /Gợi ý theo ngữ cảnh|In-app context tips/i }),
     ).toBeTruthy();
-    // The AI voice (BETA) is off by default.
+    // Buddy's AI voice is on by default and is no longer called a beta.
     expect(
-      (screen.getByRole("checkbox", { name: /Giọng nói AI|AI voice/i }) as HTMLInputElement).checked,
-    ).toBe(false);
+      (screen.getByRole("checkbox", { name: /Giọng nói của Buddy/i }) as HTMLInputElement).checked,
+    ).toBe(true);
+    expect(screen.queryByText(/BETA/)).toBeNull();
     expect(
       screen.getByRole("button", { name: /Xóa lịch sử|Clear history/i }),
     ).toBeTruthy();
