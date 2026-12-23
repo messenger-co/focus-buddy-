@@ -1,0 +1,713 @@
+/* The 20-second try-out of the introduction (PopcornDemo.tsx): a book on the desk, and a phone that keeps calling. */
+.app .pd {
+  --pool: 56% 34%;
+  --pool-size: 62% 96%;
+  position: relative;
+  display: grid;
+  grid-template:
+    "head stage" auto
+    "say stage" 1fr / minmax(0, 0.56fr) minmax(0, 1fr);
+  gap: 22px clamp(28px, 4vw, 56px);
+  padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 52px);
+  border-radius: 36px;
+  overflow: clip;
+  isolation: isolate;
+  scroll-margin-block: 66px 24px;
+}
+.app .pd-head {
+  grid-area: head;
+  align-self: end;
+  display: grid;
+  gap: 14px;
+}
+.app .pd-say {
+  grid-area: say;
+  align-self: start;
+  animation: pd-say 0.5s var(--ease) backwards;
+}
+@keyframes pd-say {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.app .pd-say .ui-small {
+  max-width: 44ch;
+  margin-top: 16px;
+}
+
+/* ---------- The desk ---------- */
+.app .pd-stage {
+  --px: 90;
+  --py: 58;
+  grid-area: stage;
+  position: relative;
+  align-self: center;
+  height: clamp(400px, 36vw, 470px);
+  container-type: size;
+}
+.app .pd-book {
+  position: absolute;
+  inset: 5% 18% 7% 0;
+  perspective: 2200px;
+  perspective-origin: 50% 30%;
+}
+.app .pd-spread {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: translate 0.95s var(--ease-in-out);
+}
+/* Shut, the book is one page wide and lies in the middle of its place. */
+.app .pd-book:not([data-open]) .pd-spread {
+  translate: -25% 0;
+}
+.app .pd-half {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  border-radius: 12px;
+}
+.app .pd-first {
+  left: 0;
+  z-index: 1;
+  transform: translateZ(1px);
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  transition: transform 0.95s var(--ease-in-out);
+}
+.app .pd-second {
+  right: 0;
+  box-shadow: 0 30px 44px -18px rgb(24 9 0 / 0.72);
+}
+.app .pd-book:not([data-open]) .pd-first {
+  transform: translateZ(1px) rotateY(180deg);
+}
+/* The boards of the cover show round the paper. */
+.app .pd-half::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0 -8px -9px;
+  border-radius: 12px 0 0 12px;
+  background: linear-gradient(90deg, #1d409f, #17358a 70%, #0f245f);
+  backface-visibility: hidden;
+}
+.app .pd-second::before {
+  inset: -8px -9px -8px 0;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(270deg, #2752c4, #1a3b98 70%, #0f245f);
+}
+.app .pd-page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding: 7cqh 5cqw;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(270deg, #b9c2d6, #e6ebf5 4%, #fbfcff 15%, #fff 42%, #fff 84%, #edf1fa);
+  backface-visibility: hidden;
+}
+.app .pd-second .pd-page {
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, #c6cee0, #eef1f8 4%, #fff 15%, #fff 84%, #f0f3fa);
+}
+.app .pd-page p {
+  margin: 0;
+  color: #14264d;
+  font-size: calc(clamp(16.5px, 2.95cqw, 20px) * var(--fs));
+  line-height: 1.68;
+}
+.app .pd-cover {
+  position: absolute;
+  inset: -8px 0 -8px -9px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5cqh;
+  padding: 6cqw;
+  transform: rotateY(180deg);
+  border-radius: 4px 14px 14px 4px;
+  background:
+    linear-gradient(90deg, rgb(6 16 52 / 0.62), transparent 7%, rgb(255 255 255 / 0.14) 8.5%, transparent 12%),
+    linear-gradient(200deg, #3a6cf0, #1f49bd 52%, #14307c);
+  color: #ffe6a8;
+  text-align: center;
+  backface-visibility: hidden;
+}
+.app .pd-cover::after {
+  content: "";
+  position: absolute;
+  inset: 4.4cqh 2.8cqw 4.4cqh 5cqw;
+  border: 1.5px solid rgb(255 217 138 / 0.72);
+  border-radius: 8px;
+}
+.app .pd-cover svg {
+  width: clamp(92px, 16cqw, 124px);
+  fill: #ffd98a;
+}
+.app .pd-cover svg path:last-child {
+  stroke: #ffd98a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.app .pd-cover strong {
+  max-width: 9em;
+  font-size: calc(clamp(20px, 3.7cqw, 26px) * var(--fs));
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* The answer: the park itself, across both pages. */
+.app .pd-picture {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  transform: translateZ(2px);
+  overflow: hidden;
+  border-radius: 6px;
+  animation: pd-picture 0.8s 0.55s var(--ease-in-out) backwards;
+}
+@keyframes pd-picture {
+  from {
+    clip-path: inset(0 50%);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.app .pd-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 43%, rgb(13 27 62 / 0.12) 48%, rgb(13 27 62 / 0.4) 50%, rgb(255 255 255 / 0.18) 50.6%, transparent 57%);
+}
+.app .pd-picture .cc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .pd-park .pd-sparrow {
+  animation: pd-sparrow 0.62s calc(1.15s + var(--n) * 150ms) var(--spring) backwards;
+}
+@keyframes pd-sparrow {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---------- The phone ---------- */
+.app .pd-phone {
+  position: absolute;
+  left: calc(var(--px) * 1cqw);
+  top: calc(var(--py) * 1cqh);
+  width: clamp(92px, 17cqw, 118px);
+  aspect-ratio: 0.52;
+  translate: -50% -50%;
+  rotate: 9deg;
+  perspective: 900px;
+  transition: left 0.95s var(--ease-in-out), top 0.95s var(--ease-in-out);
+}
+.app .pd[data-phase="done"] .pd-stage {
+  --px: 109;
+}
+.app .pd-phone-in {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  box-shadow: 0 26px 34px -12px rgb(24 9 0 / 0.78);
+  transform-style: preserve-3d;
+  transition: transform 0.9s var(--ease-in-out);
+}
+.app .pd-phone[data-down] .pd-phone-in {
+  transform: rotateY(180deg);
+}
+.app :is(.pd-screen, .pd-back) {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+}
+.app .pd-screen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 5px solid #0a1330;
+  background: linear-gradient(160deg, #1f49bd, #122a6e 60%, #0d1c4a);
+  color: #dbe6ff;
+  transition: background-color 0.3s;
+}
+.app .pd-screen svg {
+  margin-bottom: 4px;
+  color: #ffd98a;
+}
+.app .pd-screen b {
+  color: #fff;
+  font-size: 34px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.app .pd-screen small {
+  color: #c6d5ff;
+  font-size: 13.5px;
+}
+.app .pd-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(150deg, #4b7cf5, #2554d8 48%, #1a3a96);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.2);
+}
+.app .pd-back i {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 32% 32%, #9db9ff 0 15%, #0a1330 16% 27%, transparent 28%),
+    radial-gradient(circle at 68% 68%, #9db9ff 0 15%, #0a1330 16% 27%, transparent 28%), rgb(10 19 48 / 0.5);
+}
+
+/* ---------- What jumps out of it ---------- */
+.app :is(.pd-notes, .pd-kernels) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.app .pd-kernels {
+  z-index: 2;
+}
+.app .pd-notes {
+  z-index: 3;
+}
+.app .pd-kernel {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqh);
+  width: calc(var(--size) * 1.5);
+  height: calc(var(--size) * 1.5);
+  margin: calc(var(--size) * -0.75);
+  rotate: var(--turn);
+  filter: drop-shadow(1px 4px 3px rgb(60 30 4 / 0.36));
+  animation: pd-hop 0.95s calc(0.06s + mod(var(--n), 2) * 90ms) var(--ease) backwards;
+}
+.app .pd-kernel canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes pd-hop {
+  0% {
+    translate: calc((var(--px) - var(--x)) * 1cqw) calc((var(--py) - 14 - var(--y)) * 1cqh);
+    scale: 0.2;
+    rotate: -220deg;
+  }
+  56% {
+    translate: calc((var(--px) - var(--x)) * 0.34cqw) calc((var(--py) - 14 - var(--y)) * 0.34cqh - 74px);
+    scale: 1.24;
+  }
+}
+/* The book is shut: whatever lay on it rolls off the desk. */
+.app .pd[data-phase="question"] .pd-kernel {
+  opacity: 0;
+  animation: pd-roll 0.8s calc(mod(var(--n), 5) * 40ms) cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+}
+@keyframes pd-roll {
+  from {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc((50 - var(--x)) * -0.5cqw) calc((112 - var(--y)) * 1cqh);
+    rotate: 300deg;
+  }
+}
+.app .pd-note {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqh);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+  width: min(316px, 86cqw);
+  padding: 12px 18px 12px 12px;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #14264d;
+  text-align: left;
+  box-shadow: 0 0 0 1px rgb(20 38 77 / 0.08), 0 24px 40px -16px rgb(24 9 0 / 0.66);
+  cursor: pointer;
+  pointer-events: auto;
+  animation:
+    pd-fly 0.62s var(--spring) backwards,
+    pd-leave 0.35s 2.86s ease-in forwards;
+}
+.app .pd-note:hover {
+  background: #eef3ff;
+}
+.app .pd-note.is-popping {
+  pointer-events: none;
+  animation: pd-pop 0.22s ease-in forwards;
+}
+@keyframes pd-fly {
+  from {
+    translate: calc((var(--px) - var(--x)) * 1cqw - 50%) calc((var(--py) - 12 - var(--y)) * 1cqh - 50%);
+    scale: 0.16;
+    opacity: 0.4;
+  }
+}
+@keyframes pd-leave {
+  to {
+    translate: -50% calc(-50% - 16px);
+    opacity: 0;
+  }
+}
+@keyframes pd-pop {
+  to {
+    scale: 0.7;
+    opacity: 0;
+  }
+}
+.app .pd-note-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #2554d8;
+  color: #fff;
+}
+.app :is(.pd-mr, .pd-br) .pd-note-icon {
+  background: #c63d24;
+}
+.app :is(.pd-bl, .pd-ml) .pd-note-icon {
+  background: #0a7a5b;
+}
+.app .pd-note-body {
+  display: grid;
+  min-width: 0;
+}
+.app .pd-note-body strong {
+  font-size: 15.5px;
+  font-weight: 620;
+}
+.app .pd-note-body span {
+  color: #415071;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.app .pd-tl {
+  --x: 26;
+  --y: 18;
+}
+.app .pd-mr {
+  --x: 58;
+  --y: 43;
+}
+.app .pd-bl {
+  --x: 27;
+  --y: 72;
+}
+.app .pd-tr {
+  --x: 57;
+  --y: 22;
+}
+.app .pd-ml {
+  --x: 25;
+  --y: 46;
+}
+.app .pd-br {
+  --x: 55;
+  --y: 76;
+}
+
+/* ---------- What the student reads and presses ---------- */
+.app .pd-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+.app .pd-run p {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(18px * var(--fs));
+  font-weight: 560;
+}
+.app .pd-clock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+}
+.app .pd-clock svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke: rgb(255 236 210 / 0.24);
+  stroke-width: 8;
+}
+.app .pd-clock .pd-clock-run {
+  stroke: var(--gold);
+  stroke-dasharray: 1 2;
+  stroke-linecap: round;
+  animation: pd-clock 20s linear both;
+}
+@keyframes pd-clock {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+.app .pd-clock b {
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.app :is(.pd-question, .pd-result) {
+  display: grid;
+  gap: 18px;
+}
+.app .pd-question > p {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(23px * var(--fs));
+  font-weight: 580;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.app .pd-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.app .pd-result .pd-summary {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(18px * var(--fs));
+  line-height: 1.5;
+}
+.app .pd-summary strong {
+  color: #ffd98a;
+}
+.app :is(.pd-question > p, .pd-result h3):focus {
+  outline: none;
+}
+
+@media (max-width: 899px) {
+  .app .pd {
+    --pool: 50% 40%;
+    --pool-size: 96% 50%;
+    grid-template: "head" "say" "stage" / minmax(0, 1fr);
+    gap: 22px;
+    margin-inline: calc(var(--gut) * -1 + 10px);
+    padding: 30px 20px 28px;
+    border-radius: 32px;
+    scroll-margin-block: 50px 24px;
+  }
+  .app .pd-say {
+    scroll-margin-top: 54px;
+  }
+  .app .pd-stage {
+    align-self: auto;
+    height: 430px;
+  }
+}
+/* On a phone the book is bound at the top, and its cover folds up. */
+@media (max-width: 699px) {
+  .app .pd-stage {
+    --px: 81;
+    --py: 72;
+    height: 370px;
+  }
+  .app .pd[data-phase="running"] .pd-stage {
+    --py: 83;
+    height: 490px;
+  }
+  .app .pd[data-phase="running"] .pd-head .ui-lead {
+    display: none;
+  }
+  .app .pd-book {
+    inset: 8px 4px auto;
+    height: 358px;
+  }
+  .app .pd-book:not([data-open]) .pd-spread {
+    translate: 0 -46%;
+  }
+  /* The answer first shows the park, then says what happened. */
+  .app .pd[data-phase="done"] {
+    grid-template: "stage" "say" / minmax(0, 1fr);
+    padding-top: 20px;
+  }
+  .app .pd[data-phase="done"] .pd-head {
+    position: absolute;
+  }
+  .app .pd[data-phase="done"] .pd-stage {
+    --px: 140;
+    height: 374px;
+  }
+  .app .pd-half {
+    inset: auto 0;
+    width: auto;
+    height: 50%;
+  }
+  .app .pd-first {
+    top: 0;
+    transform-origin: center bottom;
+  }
+  .app .pd-second {
+    bottom: 0;
+  }
+  .app .pd-book:not([data-open]) .pd-first {
+    transform: translateZ(1px) rotateX(-180deg);
+  }
+  .app .pd-half::before {
+    inset: -8px -8px 0;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(#1d409f, #17358a 70%, #0f245f);
+  }
+  .app .pd-second::before {
+    inset: 0 -8px -8px;
+    border-radius: 0 0 12px 12px;
+    background: linear-gradient(0deg, #2752c4, #1a3b98 70%, #0f245f);
+  }
+  .app .pd-page {
+    padding: 14px 20px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(0deg, #b9c2d6, #e6ebf5 5%, #fbfcff 18%, #fff 50%);
+  }
+  .app .pd-second .pd-page {
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(#c6cee0, #eef1f8 5%, #fff 18%, #fff);
+  }
+  .app .pd-page p {
+    font-size: calc(16.5px * var(--fs));
+    line-height: 1.6;
+  }
+  .app .pd-cover {
+    inset: -8px -8px 0;
+    grid-template-columns: auto auto;
+    gap: 18px;
+    padding: 20px;
+    transform: rotateX(180deg);
+    border-radius: 4px 4px 14px 14px;
+    background:
+      linear-gradient(rgb(6 16 52 / 0.62), transparent 8%, rgb(255 255 255 / 0.14) 9.5%, transparent 14%),
+      linear-gradient(200deg, #3a6cf0, #1f49bd 52%, #14307c);
+    text-align: left;
+    align-items: center;
+  }
+  .app .pd-cover::after {
+    inset: 24px 14px 14px;
+  }
+  .app .pd-picture::after {
+    background: linear-gradient(transparent 43%, rgb(13 27 62 / 0.12) 48%, rgb(13 27 62 / 0.36) 50%, rgb(255 255 255 / 0.18) 50.6%, transparent 57%);
+  }
+  @keyframes pd-picture {
+    from {
+      clip-path: inset(50% 0);
+      opacity: 0.4;
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .app .pd-phone {
+    width: 92px;
+  }
+  .app :is(.pd-tl, .pd-ml, .pd-bl) {
+    --x: 46;
+  }
+  .app :is(.pd-tr, .pd-mr, .pd-br) {
+    --x: 53;
+  }
+  .app .pd-tl {
+    --y: 14;
+  }
+  .app .pd-tr {
+    --y: 23;
+  }
+  .app .pd-mr {
+    --y: 34;
+  }
+  .app .pd-ml {
+    --y: 46;
+  }
+  .app .pd-br {
+    --y: 54;
+  }
+  .app .pd-bl {
+    --y: 63;
+  }
+}
+
+/* The phone shakes with every call. Two names, so that it can start again. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .pd-phone-in[data-beat="1"] {
+      animation: pd-buzz-a 0.5s linear;
+    }
+    .pd-phone-in[data-beat="0"] {
+      animation: pd-buzz-b 0.5s linear;
+    }
+  }
+}
+@keyframes pd-buzz-a {
+  20%, 60% {
+    transform: translate(-3px, 1px) rotate(-3deg);
+  }
+  40%, 80% {
+    transform: translate(3px, -1px) rotate(3deg);
+  }
+}
+@keyframes pd-buzz-b {
+  20%, 60% {
+    transform: translate(-3px, 1px) rotate(-3deg);
+  }
+  40%, 80% {
+    transform: translate(3px, -1px) rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .pd :is(.pd-say, .pd-kernel, .pd-note, .pd-note.is-popping, .pd-picture, .pd-sparrow) {
+    animation: none;
+  }
+  .app .pd :is(.pd-spread, .pd-first, .pd-phone, .pd-phone-in) {
+    transition: none;
+  }
+  .app .pd .pd-clock-run {
+    animation: none;
+    stroke-dashoffset: calc(1 - var(--left));
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app .pd {
+  :is(.pd-say, .pd-kernel, .pd-note, .pd-note.is-popping, .pd-picture, .pd-sparrow) {
+    animation: none;
+  }
+  :is(.pd-spread, .pd-first, .pd-phone, .pd-phone-in) {
+    transition: none;
+  }
+  .pd-clock-run {
+    animation: none;
+    stroke-dashoffset: calc(1 - var(--left));
+  }
+}
