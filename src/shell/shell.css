@@ -26,17 +26,14 @@ html {
     color 0.3s var(--ease),
     box-shadow 0.3s var(--ease);
 }
-/* At the top of a page the bar stands on the same light as the page; once text runs under it, it is a pane. */
+/* At the top of a page the bar stands on the same light as the page; once text runs under it, it is
+   a solid strip. Never frosted: a blur here is worked out again in every frame of every scroll. */
 .app .sh-head[data-scrolled] {
-  background: color-mix(in srgb, var(--ground) 92%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
+  background: var(--ground);
   box-shadow: 0 1px 0 var(--hair);
 }
 .app .sh-head[data-ground="night"] {
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 .app .sh-head-row {
   display: flex;
@@ -387,9 +384,7 @@ html {
     align-items: end;
     height: var(--tabs);
     padding: 0 6px calc(7px + env(safe-area-inset-bottom, 0px));
-    background: color-mix(in srgb, var(--study-paper) 97%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
+    background: var(--study-paper);
     box-shadow: 0 -1px 0 var(--study-line);
     font-family: var(--f);
   }
@@ -455,7 +450,7 @@ html {
   background: conic-gradient(var(--study-ink) calc(var(--done) * 360deg), var(--study-line) 0);
   mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
 }
-.app:has(.fc[data-expanded], .gf-zen, .us-stage[data-phase="ride"]) .sh-tabs {
+.app[data-alone] .sh-tabs {
   display: none;
 }
 
@@ -598,7 +593,7 @@ html {
   mask-image: linear-gradient(transparent, #000 var(--lap));
   pointer-events: none;
 }
-.app:has(.route-loading:not([data-small])) .sh-dusk {
+.app[data-fetching] .sh-dusk {
   visibility: hidden;
 }
 /* As tall on every screen, and wide enough for the widest. */
@@ -654,18 +649,18 @@ html {
   stroke-linecap: round;
 }
 /* In the dark theme, and after a page that ends on a night field, it is the moon that goes down. */
-.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-foot {
+.app:is([data-palette="dark"], [data-nightfall]) .sh-foot {
   --sun: #ffeebb;
   --sun-ray: #a9c1ff;
 }
-.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk {
+.app:is([data-palette="dark"], [data-nightfall]) .sh-dusk {
   --sh-bird: #a9c1ff;
   background: linear-gradient(transparent 26%, rgb(74 110 210 / 0.26));
 }
-.app:has([data-ends="night"]) .sh-dusk {
+.app[data-nightfall] .sh-dusk {
   background: linear-gradient(#071122 26%, #17295a);
 }
-.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk stop {
+.app:is([data-palette="dark"], [data-nightfall]) .sh-dusk stop {
   &.sh-far-1 {
     stop-color: #2b447f;
   }
@@ -688,7 +683,7 @@ html {
     stop-color: #1d3466;
   }
 }
-.app:is([data-palette="dark"], :has([data-ends="night"])) .sh-glints {
+.app:is([data-palette="dark"], [data-nightfall]) .sh-glints {
   stroke: #a9c1ff;
 }
 .app .sh-foot .sh-foot-ground {

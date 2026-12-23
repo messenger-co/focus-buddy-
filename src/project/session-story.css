@@ -6,7 +6,8 @@
   height: 400svh;
 }
 .app .sy[data-ground="night"] {
-  background: linear-gradient(#0c1d40, #0a1734);
+  --night: #0b1a3b;
+  background: var(--night);
 }
 .app .sy-pin {
   position: sticky;
@@ -43,8 +44,17 @@
   align-self: end;
   width: min(100%, calc((100svh - var(--top)) * 1.36));
   justify-self: end;
-  mask: linear-gradient(90deg, transparent, #000 13% 92%, transparent), linear-gradient(transparent, #000 5%);
-  mask-composite: intersect;
+  overflow: hidden;
+  overflow: clip;
+}
+/* The desk runs out into the night at its edges: painted over it, because a mask would be laid again in every frame. */
+.app .sy-desk::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background:
+    linear-gradient(90deg, var(--night), transparent 13% 92%, var(--night)),
+    linear-gradient(var(--night), transparent 5%);
 }
 .app .sy-count {
   display: grid;

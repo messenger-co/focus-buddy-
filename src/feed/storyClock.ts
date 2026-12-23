@@ -5,9 +5,10 @@ import { clockFace } from "./nam";
 const ROLL_MS = 1700;
 
 /**
- * Carries the story's time to every clock in `host`: the hands on the wall, the phone,
- * the moon and the strip read `--at`, and `[data-clock]` elements show it in figures.
- * When the time moves on, they all run there together.
+ * Carries the story's time to every clock in `host`: the hands on the wall, the moon and
+ * the strip are marked `[data-at]` and read `--nf-at`, and `[data-clock]` elements show it in
+ * figures. When the time moves on, they all run there together. Only those parts are told the
+ * time, because told to the whole room it would have to be drawn anew sixty times a second.
  */
 export function useStoryClock(host: RefObject<HTMLElement | null>, to: number) {
   const at = useRef(to);
@@ -15,9 +16,9 @@ export function useStoryClock(host: RefObject<HTMLElement | null>, to: number) {
     at.current = now;
     const node = host.current;
     if (!node) return;
-    node.style.setProperty("--at", now.toFixed(2));
+    for (const hand of node.querySelectorAll<HTMLElement>("[data-at]")) hand.style.setProperty("--nf-at", now.toFixed(2));
     const face = clockFace(Math.floor(now));
-    for (const clock of node.querySelectorAll("[data-clock]")) clock.textContent = face;
+    for (const clock of node.querySelectorAll("[data-clock]")) if (clock.textContent !== face) clock.textContent = face;
   };
   const painting = useRef(paint);
   painting.current = paint;

@@ -46,6 +46,7 @@ import { readFlow } from "../golden/flow";
 import { supportsToday } from "../golden/supports";
 import { vietnamDay } from "../state";
 import { TASK_TYPES, findTask, textOf } from "../golden/taskBank";
+import { afterFrame } from "../foundation/afterFrame";
 import AnimatedBuddySvg from "./AnimatedBuddySvg";
 import { PAPER_PHASE_MS } from "./rig";
 import {
@@ -498,15 +499,15 @@ export default function FloatingBuddy({
   const [avoidLift, setAvoidLift] = useState(0);
   useEffect(() => {
     if (typeof window === "undefined" || typeof document === "undefined") return;
-    let frame = 0;
+    const left = targetHomeX;
+    const right = targetHomeX + displaySize;
+    const floor = restingHomeY + displaySize + 8;
+    /** The controls that stand in Buddy's column, at or above its spot; only these are measured. */
+    const near = new Set<Element>();
     const measure = () => {
-      frame = 0;
-      const left = targetHomeX;
-      const right = targetHomeX + displaySize;
-      const zones = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-buddy-avoid]"),
-        (el) => el.getBoundingClientRect(),
-      ).filter((r) => r.width > 0 && r.height > 0 && r.left < right && r.right > left);
+      const zones = Array.from(near, (el) => el.getBoundingClientRect()).filter(
+        (r) => r.width > 0 && r.height > 0 && r.left < right && r.right > left,
+      );
       // Rising above one zone can land Buddy on the next one up, so repeat until clear.
       let top = restingHomeY;
       for (let pass = 0; pass <= zones.length; pass += 1) {
@@ -517,21 +518,60 @@ export default function FloatingBuddy({
       const next = Math.max(0, Math.round(restingHomeY - top));
       setAvoidLift((old) => (next === 0 || Math.abs(old - next) > 2 ? next : old));
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+    const measured = afterFrame(measure);
+    // The browser itself tells which controls come into the column, so that a scroll with none
+    // of them near costs nothing.
+    const column =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const { target, isIntersecting } of entries) near[isIntersecting ? "add" : "delete"](target);
+              measured.ask();
+            },
+            {
+              rootMargin: [0, right - window.innerWidth, floor - window.innerHeight, -left]
+                .map((side) => `${Math.round(side)}px`)
+                .join(" "),
+            },
+          )
+        : null;
+    let known = new Set<Element>();
+    const gather = () => {
+      const found = new Set<Element>(document.querySelectorAll("[data-buddy-avoid]"));
+      for (const el of known)
+        if (!found.has(el)) {
+          column?.unobserve(el);
+          near.delete(el);
+          measured.ask();
+        }
+      for (const el of found)
+        if (!known.has(el)) {
+          if (column) column.observe(el);
+          else near.add(el);
+          measured.ask();
+        }
+      known = found;
     };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true, capture: true });
-    window.addEventListener("resize", schedule);
-    const observer = new MutationObserver(schedule);
+    gather();
+    measured.ask();
+    const follow = () => {
+      if (near.size) measured.ask();
+    };
+    window.addEventListener("scroll", follow, { passive: true, capture: true });
+    window.addEventListener("resize", measured.ask);
+    const observer = new MutationObserver(() => {
+      gather();
+      follow();
+    });
     observer.observe(document.body, { childList: true, subtree: true });
     return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule, { capture: true });
-      window.removeEventListener("resize", schedule);
+      measured.stop();
+      column?.disconnect();
+      window.removeEventListener("scroll", follow, { capture: true });
+      window.removeEventListener("resize", measured.ask);
       observer.disconnect();
     };
-  }, [targetHomeX, restingHomeY, displaySize, location.pathname]);
+  }, [targetHomeX, restingHomeY, displaySize, viewport.width, viewport.height, location.pathname]);
 
   // Some pages change what they show without a new address (the next question, the result). Each
   // change is a new arrival for Buddy; a ticking clock only rewrites its own text and is not one.

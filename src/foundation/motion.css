@@ -3,9 +3,9 @@
  * under .motion-on, which the script sets when motion is allowed. Reduced
  * motion (system or app setting) and print always show the finished page.
  *
- * `[data-reveal]` pieces come into focus as they scroll into view: they rise
- * a little and sharpen from a light blur that is gone within a quarter second
- * (the same material as the site-wide reveal in auto-reveal.css). The page's
+ * `[data-reveal]` pieces rise a little and fade in as they scroll into view
+ * (the same material as the site-wide reveal in auto-reveal.css). No blur: a
+ * weak graphics chip would have to work it out just while the page scrolls. The page's
  * own decorative strokes (chapter rules, the timeline line, chart bars) draw
  * in at the same moment; those rules live with the page's CSS under
  * `.motion-on`.
@@ -20,14 +20,12 @@
 .motion-on [data-reveal] {
   transition:
     opacity 0.6s var(--reveal-ease),
-    translate 0.6s var(--reveal-ease),
-    filter 0.24s var(--reveal-ease);
+    translate 0.6s var(--reveal-ease);
   transition-delay: calc(var(--rv, 0) * 60ms);
 }
 .motion-on [data-reveal]:not(.is-in) {
   opacity: 0;
-  translate: 0 20px;
-  filter: blur(4px);
+  translate: 0 24px;
 }
 
 /*
@@ -38,26 +36,16 @@
 .motion-on .reveal-stagger[data-reveal]:not(.is-in) {
   opacity: 1;
   translate: none;
-  filter: none;
 }
 .motion-on .reveal-stagger > * {
   transition:
     opacity 0.52s var(--reveal-ease),
-    translate 0.52s var(--reveal-ease),
-    filter 0.22s var(--reveal-ease);
+    translate 0.52s var(--reveal-ease);
   transition-delay: calc(min(var(--rv, 0) + var(--d, 0), 4) * 60ms);
 }
 .motion-on .reveal-stagger:not(.is-in) > * {
   opacity: 0;
-  translate: 0 14px;
-  filter: blur(4px);
-}
-
-/* Phones: the same rise without the blur, which costs more on small GPUs. */
-@media (max-width: 640px) {
-  .motion-on :is([data-reveal], .reveal-stagger > *) {
-    filter: none !important;
-  }
+  translate: 0 18px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -65,13 +53,11 @@
   .motion-on .reveal-stagger > * {
     opacity: 1 !important;
     translate: none !important;
-    filter: none !important;
   }
 }
 html:is([data-motion="off"], [data-motion="minimal"]) .motion-on :is([data-reveal], .reveal-stagger > *) {
   opacity: 1 !important;
   translate: none !important;
-  filter: none !important;
 }
 
 .count-up {

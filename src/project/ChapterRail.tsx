@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
+import { afterFrame } from "../foundation/afterFrame";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 
 /** The page's chapters, in order: section id and its short label. */
@@ -46,23 +47,18 @@ function useCurrentChapter() {
       if (section) observer.observe(section);
     }
     // The page's last pixels: a 1 px sentinel would need markup, so check the scroll position.
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const root = document.documentElement;
-        const end = root.scrollTop + window.innerHeight >= root.scrollHeight - 2;
-        if (end === atEnd) return;
-        atEnd = end;
-        pick();
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const place = afterFrame(() => {
+      const root = document.documentElement;
+      const end = root.scrollTop + window.innerHeight >= root.scrollHeight - 2;
+      if (end === atEnd) return;
+      atEnd = end;
+      pick();
+    });
+    window.addEventListener("scroll", place.ask, { passive: true });
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", place.ask);
+      place.stop();
     };
   }, []);
   return current;

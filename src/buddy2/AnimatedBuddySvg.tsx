@@ -13,6 +13,7 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
 import { useReducedMotionConfig } from "motion/react";
+import { onSlowClock } from "../foundation/slowClock";
 import type { BuddyAccessory, CompanionColor, CompanionKind } from "../data";
 import { useWardrobe, bodies } from "../buddy3/wardrobe";
 import { Garment, Headwear, Finishing, Glints } from "../buddy3/Layers";
@@ -476,6 +477,8 @@ function closedEyePath(style: ClosedEyeStyle, side: Side): string {
   return "M-10 4Q0 -9 10 4";
 }
 
+/** How long a change of pose, face or mouth may take to play out. */
+const LIVELY_MS = 1600;
 const nowMs = () =>
   typeof performance !== "undefined" && typeof performance.now === "function"
     ? performance.now()
@@ -641,12 +644,19 @@ export default function AnimatedBuddySvg({
     };
   }, []);
 
+  /** Until when Buddy is on the move. After that Buddy only breathes and blinks, on the slow clock. */
+  const livelyUntil = useRef(0);
+  const actRef = useRef("");
+
   // Feed the latest props to the rig and draw before the browser paints.
   useLayoutEffect(() => {
     const rig = rigRef.current;
     const write = writerRef.current;
     if (!rig || !write) return;
     const t = nowMs();
+    const act = `${state} ${expression} ${pointDirection} ${actualMouthOpen}`;
+    if (act !== actRef.current) livelyUntil.current = t + LIVELY_MS;
+    actRef.current = act;
     rig.update(rigInput, t);
     rig.step(t);
     applyFrame(rig.frame(), elsRef.current, geometryRef.current, write);
@@ -657,17 +667,24 @@ export default function AnimatedBuddySvg({
       return undefined;
     }
     let frameId = 0;
-    const tick = () => {
+    const draw = () => {
       const rig = rigRef.current;
       const write = writerRef.current;
-      if (rig && write) {
-        rig.step(nowMs());
-        applyFrame(rig.frame(), elsRef.current, geometryRef.current, write);
-      }
-      frameId = window.requestAnimationFrame(tick);
+      if (!rig || !write) return;
+      rig.step(nowMs());
+      applyFrame(rig.frame(), elsRef.current, geometryRef.current, write);
     };
-    frameId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frameId);
+    const quick = () => {
+      draw();
+      frameId = nowMs() < livelyUntil.current ? window.requestAnimationFrame(quick) : 0;
+    };
+    const stop = onSlowClock(() => {
+      if (!frameId) quick();
+    });
+    return () => {
+      stop();
+      window.cancelAnimationFrame(frameId);
+    };
   }, []);
 
   // --- Ids --------------------------------------------------------------------------------

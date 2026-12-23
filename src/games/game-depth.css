@@ -147,8 +147,8 @@
   animation: runner-scarf .42s ease-in-out infinite alternate;
 }
 .runner-page .runner-overlay {
-  z-index:5;backdrop-filter:blur(7px);
-  background:linear-gradient(135deg,#f8fbf3ea,#fffbe0dd);
+  z-index:5;
+  background:linear-gradient(135deg,#f8fbf3f7,#fffbe0f2);
 }
 .runner-page .runner-overlay h2 {text-shadow:0 2px 0 #fff,0 6px 15px #678b7340}
 .runner-action-buttons{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}

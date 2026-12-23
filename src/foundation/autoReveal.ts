@@ -1,14 +1,15 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { motionAllowed } from "./motion";
+import { bringsPieces } from "./pageSigns";
 import "./auto-reveal.css";
 
 /**
- * Site-wide entrance motion for routed pages: "coming into focus".
+ * Site-wide entrance motion for routed pages.
  *
  * Pages that hand-tune their motion use `[data-reveal]` (see motion.tsx), and a
  * hero with its own sequence opts out with `[data-no-reveal]`. Every other page
  * gets this pass: block-level pieces (sections, cards, panels, tiles, heroes)
- * sharpen from a soft blur and rise into place as they scroll into view, a few
+ * fade in and rise into place as they scroll into view, a few
  * at a time, the way attention settles on one thing. Content stays fully
  * visible when motion is off (app or system setting), in print and in browsers
  * without IntersectionObserver.
@@ -103,7 +104,7 @@ export function useAutoReveal(root: RefObject<HTMLElement | null>, routeKey: str
 
     const settle = (event: AnimationEvent) => {
       const node = event.target as HTMLElement;
-      // Phones use a lighter keyframe (no blur) under its own name.
+      // Phones use a shorter keyframe under its own name.
       if (!event.animationName.startsWith("fb-ar-in") || !node.classList.contains("ar-in")) return;
       node.classList.remove("ar-in");
       node.style.removeProperty("--ar-i");
@@ -124,8 +125,8 @@ export function useAutoReveal(root: RefObject<HTMLElement | null>, routeKey: str
 
     // Lazily loaded pages and later content (new list rows, opened panels) arrive after the first scan.
     let frame = 0;
-    const mutations = new MutationObserver(() => {
-      if (frame) return;
+    const mutations = new MutationObserver((changes) => {
+      if (frame || !bringsPieces(changes)) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         scan();

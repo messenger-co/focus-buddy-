@@ -701,7 +701,6 @@ h1 {
   position: fixed;
   inset: 0;
   background: #283a3159;
-  backdrop-filter: blur(4px);
   z-index: 80;
   display: flex;
   align-items: center;

@@ -5,7 +5,9 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import Modal from "./ui/Modal";
 import PageLoading from "./ui/PageLoading";
-import { useLivePictures, useRestAway } from "./ui/live";
+import { useLivePictures, useRestAway, useSkipFar } from "./ui/live";
+import { useSlowLoops } from "./foundation/slowClock";
+import { usePageSigns } from "./foundation/pageSigns";
 import { flipPalette, usePageTurn, usePops, useStage } from "./ui/stage";
 import { readFocusSettings } from "./focus3/settings";
 import { playChime } from "./focus3/useAmbience";
@@ -216,6 +218,9 @@ function App() {
   const lively = !playRoute && !active && !buddySuppressed;
   useLivePictures(routeView, location.pathname, lively);
   useRestAway(frame, location.pathname);
+  useSkipFar(frame, location.pathname);
+  useSlowLoops(frame);
+  usePageSigns(frame);
   const rest = latestBreak(buddy.progress.focus_sessions);
   // Where the masthead clock leads: a golden session has its own page; other
   // sessions and breaks belong to the free timer, which is a beta page.

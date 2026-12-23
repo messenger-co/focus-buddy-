@@ -185,9 +185,7 @@
   position: sticky;
   top: calc(var(--head) - 1px);
   z-index: 40;
-  background: color-mix(in srgb, var(--ground) 97%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--ground);
   box-shadow: 0 1px 0 var(--hair), 0 -1px 0 var(--hair);
 }
 .app .pj-rail ol {

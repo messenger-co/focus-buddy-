@@ -76,8 +76,45 @@ export function useLivePictures(root: RefObject<HTMLElement | null>, routeKey: s
 }
 
 /** Drawn scenes; the icons and the small pictures cost nothing while they stand still. */
-const SCENES = "svg[viewBox], .dk, .nt";
+const SCENES = "svg[viewBox], .dk, .nt, .ff-deck";
 const SCENE_WIDTH = 150;
+
+/** The big pieces a page is made of, or the box that holds them all is made of, and the foot of the site. */
+function blocks(host: HTMLElement) {
+  const found = Array.from(host.querySelectorAll(".sh-foot"));
+  for (const page of host.querySelectorAll(".ui-page")) found.push(...(page.childElementCount === 1 ? page.children[0] : page).children);
+  return found;
+}
+
+/**
+ * Leaves out of the drawing every big piece of the page that is more than a screen away: it keeps
+ * its height, can be searched, read aloud and jumped to, and is drawn again before it comes into view.
+ */
+export function useSkipFar(root: RefObject<HTMLElement | null>, routeKey: string) {
+  useEffect(() => {
+    const host = root.current;
+    if (!host || typeof IntersectionObserver !== "function") return;
+    const seen = new WeakSet<Element>();
+    const eye = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => target.setAttribute("data-block", isIntersecting ? "" : "far")), {
+      rootMargin: "100% 0px",
+    });
+    const look = () => {
+      for (const block of blocks(host)) {
+        if (seen.has(block)) continue;
+        seen.add(block);
+        block.setAttribute("data-block", "");
+        eye.observe(block);
+      }
+    };
+    look();
+    const beat = window.setInterval(look, 1200);
+    return () => {
+      window.clearInterval(beat);
+      eye.disconnect();
+      host.querySelectorAll("[data-block]").forEach((block) => block.removeAttribute("data-block"));
+    };
+  }, [root, routeKey]);
+}
 
 /** Holds the scenes that are out of sight, above, below or at the foot of the page, so that a slow computer only moves what is seen. */
 export function useRestAway(root: RefObject<HTMLElement | null>, routeKey: string) {

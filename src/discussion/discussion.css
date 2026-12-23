@@ -1490,7 +1490,7 @@
   }
   .app .tl[data-open] > :is(.ui-top, .tl-yard),
   .app .tl[data-open] .tl-rooms,
-  .app:has(.tl[data-open]) :is(.sh-foot, .b2-root) {
+  .app[data-talk] :is(.sh-foot, .b2-root) {
     display: none;
   }
   .app .tl-tool.tl-back {

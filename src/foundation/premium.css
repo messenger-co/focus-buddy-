@@ -227,9 +227,7 @@
 
 /* ---------- Dialogs ---------- */
 .app .modal-backdrop {
-  background: rgba(14, 19, 36, 0.42);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
-  backdrop-filter: blur(8px) saturate(120%);
+  background: rgba(14, 19, 36, 0.6);
   animation: fx-fade-in 220ms var(--ease-out-quint);
 }
 .app .modal {

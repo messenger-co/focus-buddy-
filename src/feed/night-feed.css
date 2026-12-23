@@ -1,8 +1,9 @@
 /* Một đêm làm bảng tin: Nam's bedroom, the phone in one hand, and the clips the student picks. */
-@property --nf-glow {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #9db4ff;
+/* The story's time in minutes after midnight, told to each clock on its own (storyClock.ts). */
+@property --nf-at {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1300;
 }
 @property --nf-open {
   syntax: "<percentage>";
@@ -58,8 +59,6 @@
 
 /* What Nam sees. */
 .app .nf-view {
-  --lit: color-mix(in srgb, var(--nf-glow) 58%, transparent);
-  --share: calc((var(--at) - 1300) / 140);
   position: relative;
   grid-area: view;
   align-self: start;
@@ -68,10 +67,21 @@
   overflow: hidden;
   overflow: clip;
   border-radius: 26px;
-  background:
-    radial-gradient(70% 52% at 50% 58%, var(--lit), transparent),
-    linear-gradient(180deg, #1a2a62, #101d49);
-  transition: --nf-glow 0.7s var(--ease);
+  background: linear-gradient(180deg, #1a2a62, #101d49);
+}
+/* What the screen shines on: the wall, the blanket and the air around the phone. Each takes the
+   clip's colour as its own text colour, which can change softly without the rest of the room. */
+.app :is(.nf-view, .nf-body)::before,
+.app .nf-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  color: var(--nf-glow);
+  pointer-events: none;
+  transition: color 0.7s var(--ease);
+}
+.app .nf-view::before {
+  background: radial-gradient(70% 52% at 50% 58%, color-mix(in srgb, currentColor 58%, transparent), transparent);
 }
 .app .nf-window {
   position: absolute;
@@ -80,6 +90,7 @@
   width: min(27cqw, 25cqh);
 }
 .app .nf-moon {
+  --share: calc((var(--nf-at) - 1300) / 140);
   transform: translate(calc(var(--share) * 62px - 34px), calc(var(--share) * -46px + 26px));
 }
 .app .nf-wall-clock {
@@ -87,28 +98,23 @@
   top: 6%;
   right: 5%;
   width: min(23cqw, 20cqh);
-  filter: drop-shadow(0 8px 10px rgb(5 11 31 / 0.4));
+  border-radius: 50%;
+  box-shadow: 0 8px 16px -3px rgb(5 11 31 / 0.4);
 }
 .app .nf-hour {
-  transform: rotate(calc(var(--at) * 0.5deg));
+  transform: rotate(calc(var(--nf-at) * 0.5deg));
 }
 .app .nf-minute {
-  transform: rotate(calc(var(--at) * 6deg));
+  transform: rotate(calc(var(--nf-at) * 6deg));
 }
 .app .nf-blanket {
   position: absolute;
   inset: auto 0 0;
   width: 100%;
   height: 36%;
-  filter: brightness(1.05);
 }
 .app .nf-view::after {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(56% 34% at 50% 76%, var(--lit), transparent);
-  content: "";
-  mix-blend-mode: soft-light;
-  pointer-events: none;
+  background: radial-gradient(56% 34% at 50% 76%, color-mix(in srgb, currentColor 24%, transparent), transparent);
 }
 .app .nf-hold {
   position: absolute;
@@ -138,9 +144,11 @@
   inset: 0;
   border-radius: calc(30 * var(--u));
   background: linear-gradient(120deg, #2a3a72, #070d22 30%);
-  box-shadow:
-    0 0 calc(70 * var(--u)) calc(-4 * var(--u)) var(--nf-glow),
-    0 calc(26 * var(--u)) calc(40 * var(--u)) calc(-14 * var(--u)) rgb(3 8 24 / 0.8);
+  box-shadow: 0 calc(26 * var(--u)) calc(40 * var(--u)) calc(-14 * var(--u)) rgb(3 8 24 / 0.8);
+}
+.app .nf-body::before {
+  border-radius: inherit;
+  box-shadow: 0 0 calc(70 * var(--u)) calc(-4 * var(--u)) currentColor;
 }
 .app .nf-screen {
   position: absolute;
@@ -363,7 +371,6 @@
 
 /* The evening as one strip of clips. */
 .app .nf-strip {
-  --share: calc((var(--at) - 1300) / 140);
   position: relative;
   grid-area: strip;
   margin: 8px clamp(14px, 2vw, 24px) 4px;
@@ -380,7 +387,7 @@
 .app .nf-film {
   position: absolute;
   inset: 0;
-  clip-path: inset(0 calc(100% - var(--share) * 100%) 0 0);
+  clip-path: inset(0 calc(100% - (var(--nf-at) - 1300) / 140 * 100%) 0 0);
 }
 .app .nf-film > span {
   position: absolute;

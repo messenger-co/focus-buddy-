@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useLivePictures, useRestAway } from "./live";
+import { useLivePictures, useRestAway, useSkipFar } from "./live";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -112,5 +112,42 @@ describe("scenes out of sight", () => {
     tell([{ target: desk, isIntersecting: false }]);
     rerender(<Frame path="/b" />);
     expect(desk.hasAttribute("data-away")).toBe(false);
+  });
+});
+
+describe("sections far away", () => {
+  it("are left out of the drawing until the reader comes near", () => {
+    let tell: (entries: { target: Element; isIntersecting: boolean }[]) => void = () => {};
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(heard: typeof tell) {
+        tell = heard;
+      }
+      observe() {}
+      disconnect() {}
+    });
+    function Site() {
+      const root = useRef<HTMLDivElement>(null);
+      useSkipFar(root, "/a");
+      return (
+        <div ref={root}>
+          <div className="ui-page">
+            <div>
+              <section data-testid="one" />
+              <section data-testid="two" />
+            </div>
+          </div>
+          <footer className="sh-foot" data-testid="foot" />
+        </div>
+      );
+    }
+    const { getByTestId, unmount } = render(<Site />);
+    const [one, two, foot] = ["one", "two", "foot"].map((id) => getByTestId(id));
+    expect([one, two, foot].map((block) => block.getAttribute("data-block"))).toEqual(["", "", ""]);
+    tell([{ target: one, isIntersecting: true }, { target: foot, isIntersecting: false }]);
+    expect(foot.getAttribute("data-block")).toBe("far");
+    tell([{ target: foot, isIntersecting: true }]);
+    expect(foot.getAttribute("data-block")).toBe("");
+    unmount();
+    expect(foot.hasAttribute("data-block")).toBe(false);
   });
 });

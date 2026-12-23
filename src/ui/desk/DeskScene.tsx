@@ -64,17 +64,21 @@ export default function DeskScene({
 }) {
   const own = useRef<HTMLDivElement>(null);
 
-  // A slight shift of view under a mouse: near things move more than far ones.
+  // A slight shift of view under a mouse: near things move more than far ones. Only the
+  // parts that move are told, or the browser would work out the whole picture again.
   useEffect(() => {
     const el = own.current;
     const area = el?.closest<HTMLElement>("[data-desk]") ?? el?.parentElement;
     if (!el || !area || !motionAllowed() || !window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches) return;
+    const depths = el.querySelectorAll<HTMLElement>(".dk-far, .dk-top, .dk-lamp, .dk-dust");
     let frame = 0;
     let at = { x: 0, y: 0 };
     const paint = () => {
       frame = 0;
-      el.style.setProperty("--px", at.x.toFixed(3));
-      el.style.setProperty("--py", at.y.toFixed(3));
+      for (const depth of depths) {
+        depth.style.setProperty("--px", at.x.toFixed(3));
+        depth.style.setProperty("--py", at.y.toFixed(3));
+      }
     };
     const move = (event: PointerEvent) => {
       const box = area.getBoundingClientRect();
@@ -108,12 +112,18 @@ export default function DeskScene({
       aria-hidden="true"
     >
       <div className="dk-halo" />
+      <div className="dk-blue" />
+      <Wood />
       <div className="dk-far">
         <Window />
       </div>
-      <div className="dk-blue" />
       <Desk />
       <Lamp />
+      <div className="dk-dust">
+        {DUST.map(({ x, y, r }, i) => (
+          <i key={i} style={{ "--x": x.toFixed(1), "--y": y.toFixed(1), "--r": r.toFixed(1), "--n": i } as CSSProperties} />
+        ))}
+      </div>
       <svg className="dk-ring" viewBox="0 0 300 300">
         <circle cx="150" cy="150" r="128" />
         <circle className="dk-ring-fill" cx="150" cy="150" r="128" pathLength={1} />
@@ -195,12 +205,51 @@ function Window() {
   );
 }
 
-/** The desk top in real perspective, so the phone can truly be turned over on it. */
+/** Where a point of the desk top, tilted 63 degrees and seen from 1500 away, comes to lie on the picture. */
+const seen = (x: number, y: number) => {
+  const near = 1500 / (1500 - 0.891 * y);
+  return `${(x * near).toFixed(1)} ${(0.454 * y * near).toFixed(1)}`;
+};
+/** The grain runs almost level; its lines are set evenly on the wood, so towards the wall they draw together. */
+const GRAIN = Array.from({ length: 14 }, (_, i) => {
+  const line = (y: number) => `M${seen(-1440, y - 15)} ${seen(1440, y + 15)}`;
+  const near = 1500 / (1500 - 0.891 * (16 + i * 40));
+  return { dark: line(16 + i * 40), light: line(37 + i * 40), width: 0.454 * near * near };
+});
+
+/** The desk top itself, drawn as it is seen: as a plane in space it would be the dearest thing on the page to draw. */
+function Wood() {
+  return (
+    <svg className="dk-wood" viewBox="-1440 0 2880 380" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dk-plank" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8a5a2c" />
+          <stop offset="0.45" stopColor="#a56e38" />
+          <stop offset="1" stopColor="#84542a" />
+        </linearGradient>
+        <radialGradient id="dk-lit" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" fx="0" fy="-0.29" gradientTransform="translate(101 212) scale(1170 281)">
+          <stop offset="0" stopColor="#ffd68c" stopOpacity="0.62" />
+          <stop offset="0.58" stopColor="#ffb854" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#ffb854" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x="-1440" width="2880" height="380" fill="url(#dk-plank)" />
+      {GRAIN.map(({ dark, light, width }) => (
+        <g key={dark} fill="none">
+          <path d={dark} stroke="#3c1c06" strokeOpacity="0.16" strokeWidth={(2.9 * width).toFixed(2)} />
+          <path d={light} stroke="#ffd696" strokeOpacity="0.08" strokeWidth={(3.6 * width).toFixed(2)} />
+        </g>
+      ))}
+      <rect className="dk-unlit" x="-1440" width="2880" height="380" />
+      <rect className="dk-pool" x="-1440" width="2880" height="380" fill="url(#dk-lit)" />
+    </svg>
+  );
+}
+
+/** What lies on the desk, in real perspective, so the phone can truly be turned over on it. */
 function Desk() {
   return (
     <div className="dk-top">
-      <i className="dk-wood" />
-      <i className="dk-pool" />
       <div className="dk-book">
         <svg viewBox="0 0 440 280">
           <defs>
@@ -245,7 +294,9 @@ function Desk() {
         <i className="dk-pencil" />
       </div>
       <div className="dk-phone">
-        <i className="dk-phone-shade" />
+        <span className="dk-phone-shade">
+          <i />
+        </span>
         <div className="dk-phone-body">
           <span className="dk-phone-front">
             <i />
@@ -288,11 +339,6 @@ function Lamp() {
       </defs>
       <g className="dk-beam">
         <path d="M-52 40h104L250 480H-250Z" transform="translate(778 176) rotate(33)" fill="url(#dk-cone)" filter="url(#dk-soft)" />
-      </g>
-      <g className="dk-dust">
-        {DUST.map(({ x, y, r }, i) => (
-          <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} style={{ "--n": i } as CSSProperties} />
-        ))}
       </g>
       <ellipse cx="884" cy="476" rx="76" ry="15" fill="#1c1006" opacity="0.5" />
       <path d="M816 462c0-13 30-21 68-21s68 8 68 21v7c0 12-30 20-68 20s-68-8-68-20Z" fill="url(#dk-brass)" />

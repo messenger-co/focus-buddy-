@@ -65,11 +65,6 @@
 
 /* What light does here: cards stand on the page, panels are lit from one corner,
    and the page itself takes a little of its colour from where the student is. */
-@property --wash {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
 .app {
   --card: #ffffff;
   --card-ring: rgb(13 27 62 / 0.09);
@@ -81,23 +76,28 @@
     0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%,
     1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001
   );
-  transition: --wash 1s ease;
 }
 .app.app .workspace {
   background: none;
 }
-.app.app {
-  background-image: radial-gradient(58% 560px at 8% -40px, var(--wash), transparent),
+/* The light at the head of the page scrolls away with it; Drift.tsx paints the ground it lies on. */
+.app::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 580px;
+  background: radial-gradient(58% 560px at 8% -40px, var(--wash), transparent),
     radial-gradient(46% 480px at 96% -20px, var(--wash-gold), transparent);
-  background-repeat: no-repeat;
+  pointer-events: none;
 }
-.app:has(.ui-page[data-tone="detox"]) {
+.app[data-wash="detox"] {
   --wash: rgb(16 168 124 / 0.2);
 }
-.app:has(.ui-page[data-tone="family"]) {
+.app[data-wash="family"] {
   --wash: rgb(240 92 60 / 0.18);
 }
-.app:has(.ui-page[data-tone="golden"]) {
+.app[data-wash="golden"] {
   --wash: rgb(255 176 32 / 0.2);
 }
 @media (min-width: 1200px) {

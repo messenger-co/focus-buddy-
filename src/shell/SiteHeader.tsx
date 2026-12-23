@@ -9,10 +9,23 @@ import BrandMark from "./BrandMark";
 function useScrolled(): boolean {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const read = () => setScrolled(window.scrollY > 12);
-    read();
-    window.addEventListener("scroll", read, { passive: true });
-    return () => window.removeEventListener("scroll", read);
+    if (typeof IntersectionObserver !== "function") {
+      const read = () => setScrolled(window.scrollY > 12);
+      read();
+      window.addEventListener("scroll", read, { passive: true });
+      return () => window.removeEventListener("scroll", read);
+    }
+    // A mark on the first 12 px of the page: the browser says when it is gone, and no scroll has to ask.
+    const mark = document.createElement("i");
+    mark.style.cssText = "position:absolute;top:0;left:0;width:1px;height:12px;pointer-events:none";
+    mark.setAttribute("aria-hidden", "true");
+    document.body.prepend(mark);
+    const eye = new IntersectionObserver((entries) => setScrolled(!entries[entries.length - 1].isIntersecting));
+    eye.observe(mark);
+    return () => {
+      eye.disconnect();
+      mark.remove();
+    };
   }, []);
   return scrolled;
 }

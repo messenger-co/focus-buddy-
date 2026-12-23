@@ -226,6 +226,22 @@ const CardBack = () => (
   </svg>
 );
 
+/** A little longer than one turn of a card. */
+const TURN_MS = 900;
+
+/**
+ * Lets the cards of a deck be turned over in space. While nothing turns they lie flat, because
+ * five cards with two sides each, standing in space, are drawn anew in every frame. The browser
+ * has to see the cards in space before one changes sides, or there is nothing to turn.
+ */
+function raise(deck: HTMLElement | null) {
+  if (deck?.dataset.flat === undefined) return;
+  deck.dataset.flat = "rising";
+  void deck.offsetWidth;
+  delete deck.dataset.flat;
+  void deck.offsetWidth;
+}
+
 type Hold = { id: number; x: number; at: number; card: HTMLElement; moved: boolean };
 
 /**
@@ -264,12 +280,28 @@ export default function FiniteFeed({ data, now }: { data: ResearchData; now: num
     if (reopened.current) node.focus({ preventScroll: true });
     reopened.current = false;
     if (dealt) return;
-    const eye = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setDealt(true), { threshold: 0.4 });
+    const eye = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        raise(node);
+        setDealt(true);
+      },
+      { threshold: 0.4 },
+    );
     eye.observe(node);
     return () => eye.disconnect();
   }, [dealt, folded]);
 
+  // Once a card has turned, all of them lie flat again (feed.css).
+  useEffect(() => {
+    const node = deck.current;
+    if (!node) return;
+    const timer = window.setTimeout(() => (node.dataset.flat = ""), TURN_MS);
+    return () => window.clearTimeout(timer);
+  }, [index, dealt, folded]);
+
   const go = (to: number) => {
+    raise(deck.current);
     setDealt(true);
     setIndex(Math.max(0, Math.min(last, to)));
   };

@@ -51,7 +51,7 @@ function Room() {
             <circle cx="122" cy="84" r="1.4" />
             <circle cx="90" cy="60" r="1.2" />
           </g>
-          <circle className="nf-moon" cx="75" cy="74" r="15" fill="#fff1c4" />
+          <circle className="nf-moon" data-at="" cx="75" cy="74" r="15" fill="#fff1c4" />
           <path d="M0 178v-28c20-14 34-16 52-6 16-24 44-28 58-6 12-6 26-4 40 6v34Z" fill="#16296a" />
         </g>
         <path d="M75 14v164M14 92h122" stroke="#3a4a86" strokeWidth="7" />
@@ -67,8 +67,8 @@ function Room() {
           ))}
           <path d="M0-37v8" transform="rotate(-60)" stroke="#f0a01c" strokeWidth="6" />
         </g>
-        <path className="nf-hour" d="M0 5v-24" stroke="#14264d" strokeWidth="5.4" strokeLinecap="round" />
-        <path className="nf-minute" d="M0 7v-37" stroke="#14264d" strokeWidth="3.6" strokeLinecap="round" />
+        <path className="nf-hour" data-at="" d="M0 5v-24" stroke="#14264d" strokeWidth="5.4" strokeLinecap="round" />
+        <path className="nf-minute" data-at="" d="M0 7v-37" stroke="#14264d" strokeWidth="3.6" strokeLinecap="round" />
         <circle r="4" fill="#e8492e" />
       </svg>
       <svg className="nf-blanket" viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
@@ -251,7 +251,7 @@ export function NightStrip({ night }: { night: Night }) {
   return (
     <div className="nf-strip" data-buddy-avoid="" aria-hidden="true">
       <span className="nf-reel">
-        <span className="nf-film">
+        <span className="nf-film" data-at="">
           {night.picks.map((one, i) => {
             const left = along(at);
             at += one.minutes;

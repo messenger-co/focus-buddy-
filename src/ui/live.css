@@ -7,6 +7,19 @@
 }
 
 /*
+ * A big piece of the page more than a screen away is left out of the drawing (useSkipFar).
+ * The browser remembers how tall it was, so nothing on the page moves.
+ */
+[data-block] {
+  contain-intrinsic-block-size: auto 700px;
+}
+@media not print {
+  [data-block="far"] {
+    content-visibility: auto;
+  }
+}
+
+/*
  * A page that is alive while nobody touches it: the pictures take turns to play
  * (live.ts), the card around the one that plays rises a little, and light runs over
  * the one button that matters. Only for students who do not mind movement.

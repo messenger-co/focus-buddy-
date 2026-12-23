@@ -17,7 +17,10 @@ export default function Dusk() {
         <defs>
           <radialGradient id="sh-sunlight">
             <stop className="sh-ray" offset="0" stopOpacity="0.95" />
-            <stop className="sh-ray" offset="0.32" stopOpacity="0.42" />
+            <stop className="sh-ray" offset="0.16" stopOpacity="0.6" />
+            <stop className="sh-ray" offset="0.36" stopOpacity="0.3" />
+            <stop className="sh-ray" offset="0.6" stopOpacity="0.11" />
+            <stop className="sh-ray" offset="0.82" stopOpacity="0.025" />
             <stop className="sh-ray" offset="1" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="sh-lamp">

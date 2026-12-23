@@ -1102,7 +1102,7 @@
     padding-inline: 22px;
   }
   /* While a session runs the fox studies inside the panel; a second one would lie on the steps. */
-  .app:has(.fc-mate) .b2-root {
+  .app[data-mate] .b2-root {
     display: none;
   }
   .app .fc[data-expanded] .fc-stage {

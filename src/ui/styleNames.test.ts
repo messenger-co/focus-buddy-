@@ -39,6 +39,14 @@ describe("page style sheets", () => {
     expect(loose).toEqual([]);
   });
 
+  it("never ask the whole page what is in it, and never blur what lies behind: both make a slow computer stutter", () => {
+    const dear = sheets.flatMap((path) => {
+      const onScreen = readFileSync(join(SRC, path), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media print\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
+      return [...onScreen.matchAll(/(?:^|[\s,}])((?:html|body|:root|\.app)(?:\[[^\]]*\]|:not\([^()]*\))*:has\(|(?:-webkit-)?backdrop-filter:(?!\s*none))/g)].map(([, found]) => `${path}: ${found}`);
+    });
+    expect(dear).toEqual([]);
+  });
+
   it("never share a class name, because every sheet stays loaded once its page was opened", () => {
     const owners = new Map<string, string[]>();
     for (const path of sheets) {

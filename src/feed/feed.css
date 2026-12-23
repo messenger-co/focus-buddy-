@@ -83,6 +83,18 @@
 .app .ff-card[data-side="next"] .ff-turn {
   transform: rotateY(180deg);
 }
+/* While no card turns they lie flat: one side is shown, and nothing stands in space (FiniteFeed.tsx). */
+.app .ff-deck[data-flat] .ff-turn {
+  transition: none;
+}
+.app .ff-deck[data-flat=""] .ff-turn {
+  transform: none;
+  transform-style: flat;
+}
+.app .ff-deck[data-flat=""] .ff-card:not([data-side="next"]) .ff-back,
+.app .ff-deck[data-flat=""] .ff-card[data-side="next"] .ff-front {
+  visibility: hidden;
+}
 .app .ff-front,
 .app .ff-back {
   border-radius: 24px;
@@ -109,6 +121,9 @@
   border: 11px solid #fff;
   background: linear-gradient(200deg, #3a6bee, #16348a);
   transform: rotateY(180deg);
+}
+.app .ff-deck[data-flat=""] .ff-back {
+  transform: none;
 }
 .app .ff-picture {
   position: relative;

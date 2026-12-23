@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motionAllowed } from "../../foundation/motion";
+import { onSlowClock } from "../../foundation/slowClock";
 import {
   arrived,
   flight,
@@ -111,6 +112,8 @@ export default function GatherCanvas({
     let g = target.current ? 1 : 0;
     let told = -1;
     let frame = 0;
+    /** A settled field only drifts: it is drawn on the slow clock, until this is called. */
+    let hurry: (() => void) | null = null;
     let last = 0;
     /** Seconds the popping has run; it stops while the kernels are held together. */
     let flown = 0;
@@ -233,19 +236,30 @@ export default function GatherCanvas({
       ctx.globalAlpha = 1;
     };
 
+    const stop = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      hurry?.();
+      hurry = null;
+    };
     const tick = (time: number) => {
       frame = 0;
-      if (!visible) return;
+      if (!visible) return stop();
+      const goal = target.current ? 1 : 0;
       const dt = Math.min(0.05, last ? (time - last) / 1000 : 0.016);
       last = time;
-      const goal = target.current ? 1 : 0;
       if (!goal) flown += dt;
       g += (goal - g) * (1 - Math.exp(-dt * (goal ? 2.9 : 4.4)));
       if (Math.abs(goal - g) < 0.006) g = goal;
       tell();
       draw(time);
-      if (resting.current && g === goal) return;
-      frame = requestAnimationFrame(tick);
+      const settled = g === goal && !pointer;
+      if (settled && !resting.current) {
+        hurry ??= onSlowClock(tick);
+        return;
+      }
+      stop();
+      if (!settled || !resting.current) frame = requestAnimationFrame(tick);
     };
     const start = () => {
       if (!moving) {
@@ -255,6 +269,7 @@ export default function GatherCanvas({
         return;
       }
       if (!frame && visible) {
+        stop();
         last = 0;
         frame = requestAnimationFrame(tick);
       }
@@ -328,7 +343,7 @@ export default function GatherCanvas({
     }
     return () => {
       wake.current = () => {};
-      if (frame) cancelAnimationFrame(frame);
+      stop();
       sizes.disconnect();
       seen.disconnect();
       host?.removeEventListener("pointermove", move);

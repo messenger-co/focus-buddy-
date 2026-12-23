@@ -31,13 +31,20 @@ export default function SessionStory() {
   const count = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    // Only what has changed is written: each word here makes the browser look at the whole desk again.
+    const told = new Map<string, string>();
+    const news = (name: string, value: string) => told.get(name) !== value && !!told.set(name, value);
+    const tell = (node: HTMLElement | null, name: string, value: string) => {
+      if (node && news(name, value)) node.style.setProperty(name, value);
+    };
     const show = (run: number, stars: number) => {
-      desk.current?.style.setProperty("--ink", run.toFixed(3));
-      desk.current?.style.setProperty("--fill", run.toFixed(3));
-      desk.current?.style.setProperty("--stars", stars.toFixed(2));
-      if (!count.current) return;
+      tell(desk.current, "--ink", run.toFixed(3));
+      tell(desk.current, "--fill", run.toFixed(3));
+      tell(desk.current, "--stars", stars.toFixed(2));
       const over = run === 1 && !still;
-      count.current.textContent = over ? "Xong" : String(still ? MINUTES : Math.max(1, Math.round(MINUTES * (1 - run))));
+      const left = over ? "Xong" : String(still ? MINUTES : Math.max(1, Math.round(MINUTES * (1 - run))));
+      if (!count.current || !news("left", left)) return;
+      count.current.textContent = left;
       count.current.parentElement?.toggleAttribute("data-over", over);
     };
     if (still) {
@@ -53,7 +60,7 @@ export default function SessionStory() {
       const top = parseFloat(getComputedStyle(pin.current).top) || 0;
       const p = room > 0 ? Math.min(1, Math.max(0, (top - box.top) / room)) : 0;
       show(part(p, 0.36, 0.8), part(p, 0.84, 0.94) * 4);
-      section.current?.style.setProperty("--p", p.toFixed(3));
+      tell(section.current, "--p", p.toFixed(3));
       setStep(FROM.filter((from) => p >= from).length - 1);
     };
     const ask = () => {

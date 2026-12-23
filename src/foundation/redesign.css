@@ -537,8 +537,7 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(8, 18, 14, 0.82);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 18, 14, 0.86);
   display: grid;
   place-items: center;
   padding: 20px;
@@ -797,7 +796,6 @@
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.24);
   color: #ffffff;
-  backdrop-filter: blur(6px);
   transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 

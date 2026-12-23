@@ -46,6 +46,14 @@ A page also lives while nobody touches it:
 
 All of this stops while a session or a game runs (`lively` in `App.tsx`), and a scene out of sight holds still (`data-away`). Move `transform` and `opacity` on HTML; inside an SVG keep to a few parts, because each one costs the main thread.
 
+The site has to run well on a school computer with 8 GB of memory and no graphics card of its own:
+
+- What moves by itself moves by `transform` or `opacity` on a piece of HTML. The parts of a drawing cannot be moved without the main thread, so `useSlowLoops` (`src/foundation/slowClock.ts`) puts their long animations on one clock of 30 pictures a second, together with Buddy and the kernels. A new drawing loop in a script uses `onSlowClock` unless it follows the student's hand.
+- No `backdrop-filter`. No `filter`, `mask` or `mix-blend-mode` on a large piece that moves or lies under something that moves: paint a gradient over it instead.
+- No `:has()` on `html`, `body` or `.app`. What the frame has to know about the page is written on `.app` as an attribute (`src/foundation/pageSigns.ts`).
+- A value that changes in every frame is written on the elements that use it, never on the page or a whole scene. Read the layout first, then write.
+- Sections more than a screen away are not drawn (`useSkipFar`), and scenes out of sight stand still (`useRestAway`).
+
 Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`. Motion is on by default, also where the computer has its animations switched off: only the site's own setting ("Chuyển động: Ít") makes it stand still, in the style sheets too (`systemMotion.ts`). Never call `useReducedMotion()` of the motion library, which asks the computer; use `useReducedMotionConfig()`. Ask `prefersLessMotion()` in scripts, never `matchMedia`.
 
 ## Words

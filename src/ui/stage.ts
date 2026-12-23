@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 import { flushSync } from "react-dom";
 import type { Location } from "react-router-dom";
 import { motionAllowed } from "../foundation/motion";
+import { bringsPieces } from "../foundation/pageSigns";
 import { drawKernel } from "./gather/sprite";
 import "./stage.css";
 
@@ -72,8 +73,8 @@ export function useStage(root: RefObject<HTMLElement | null>, routeKey: string) 
     };
     scan();
     let frame = 0;
-    const changes = new MutationObserver(() => {
-      if (!frame)
+    const changes = new MutationObserver((news) => {
+      if (!frame && bringsPieces(news))
         frame = requestAnimationFrame(() => {
           frame = 0;
           scan();

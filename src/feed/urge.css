@@ -211,10 +211,10 @@
 }
 
 /* The 90 seconds: nothing on the screen but the wave, one line and the way out. */
-html:has(.us-stage[data-phase="ride"]) {
+html[data-ride] {
   overflow: hidden;
 }
-.app:has(.us-stage[data-phase="ride"]) .b2-root {
+.app[data-ride] .b2-root {
   visibility: hidden;
 }
 .app .us-stage[data-phase="ride"] {
