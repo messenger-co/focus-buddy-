@@ -23,6 +23,7 @@
   gap: 20px;
   height: clamp(320px, 52vh, 480px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);

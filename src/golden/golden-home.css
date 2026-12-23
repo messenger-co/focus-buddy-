@@ -12,6 +12,7 @@
   margin: 0 0 var(--sp-7, 48px);
   border-radius: var(--radius-lg, 12px);
   overflow: hidden;
+  overflow: clip;
   background: var(--gh-navy);
   color: var(--gh-ink);
 }

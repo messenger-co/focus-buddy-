@@ -16,6 +16,7 @@
   min-height: 520px;
   margin-top: -8px;
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
   isolation: isolate;
 }
@@ -128,6 +129,17 @@
   padding: 26px clamp(22px, 3.4vw, 40px);
   border-radius: var(--r-field);
   background: var(--tone-wash);
+}
+.app .hm-next-art {
+  flex: none;
+  align-self: stretch;
+  width: clamp(168px, 17vw, 208px);
+  min-height: 148px;
+  margin: -26px 0 -26px calc(clamp(22px, 3.4vw, 40px) * -1);
+  border-radius: var(--r-field) 0 0 var(--r-field);
+}
+.app .hm-next > div {
+  flex: 1;
 }
 .app .hm-next > div > p:first-child {
   margin: 0 0 4px;
@@ -420,13 +432,41 @@
     max-width: none;
     padding: 18px 22px 24px;
   }
+  /* The picture stands by the heading, the reason and the button run the full width. */
   .app .hm-next {
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 16px;
     margin-inline: calc(var(--gut) * -1 + 10px);
+    padding: 16px;
+    border-radius: 32px;
+  }
+  .app .hm-next-art {
+    grid-row: span 2;
+    width: 112px;
+    min-height: 100px;
+    margin: 0;
+    border-radius: 20px;
+  }
+  .app .hm-next > div {
+    display: contents;
+  }
+  .app .hm-next > div > p:first-child {
+    align-self: end;
+    margin: 0;
+  }
+  .app .hm-next h2 {
+    align-self: start;
+  }
+  .app .hm-next .ui-p {
+    grid-column: 1 / -1;
+    margin: 10px 4px 0;
+  }
+  .app .hm-next .ui-btn {
+    grid-column: 1 / -1;
+    margin-top: 14px;
   }
   .app .hm-tiles {
-    grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin-inline: -6px;
   }
@@ -437,7 +477,7 @@
   }
   .app .hm-tile .lsc {
     width: calc(100% + 36px);
-    height: 132px;
+    height: 150px;
     margin: -18px -18px auto;
   }
   .app .hm-tile strong {
@@ -446,6 +486,38 @@
   }
   .app .hm-tile span {
     font-size: calc(14px * var(--fs));
+  }
+}
+/* On a tablet each quick way is a row: its whole picture, then the words. */
+@media (min-width: 600px) and (max-width: 860px) {
+  .app .hm-need {
+    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 24px;
+    padding: 0 66px 0 0;
+  }
+  .app .hm-need strong {
+    grid-row: 2;
+  }
+  .app .hm-need > span {
+    grid-row: 3;
+  }
+  .app .hm-art {
+    grid-row: 1 / -1;
+    width: 264px;
+    height: 140px;
+    margin: 0;
+  }
+  .app .hm-need .ui-go {
+    bottom: calc(50% - 10px);
+  }
+}
+@media (max-width: 699px) {
+  .app .hm-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .app .hm-tile .lsc {
+    height: clamp(132px, 35vw, 230px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

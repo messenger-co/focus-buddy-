@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
-import { NavLink } from "react-router-dom";
-import { MessageCircle, Moon, Settings, Sun, X } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
+import { Footprints, MessageCircle, Moon, Settings, Sun, X } from "lucide-react";
+import { TOUR_PATH } from "../tour/path";
 import type { Page } from "./nav";
 import PageArt, { hasPageArt } from "./PageArt";
 
@@ -133,6 +134,10 @@ export default function SiteMenu({
             <MessageCircle size={19} aria-hidden="true" />
             Hỏi trợ lý
           </button>
+          <Link to={TOUR_PATH} onClick={onPick}>
+            <Footprints size={19} aria-hidden="true" />
+            Cách dùng
+          </Link>
           <button type="button" onClick={onTheme}>
             {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             {dark ? "Nền sáng" : "Nền tối"}

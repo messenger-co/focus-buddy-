@@ -13,6 +13,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   overflow: hidden;
+  overflow: clip;
   border-radius: 32px;
   background: var(--card);
   box-shadow:

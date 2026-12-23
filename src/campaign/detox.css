@@ -253,6 +253,7 @@
   min-height: 620px;
   padding: clamp(28px, 4.6vw, 60px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
 }
 .app .dx-copy {

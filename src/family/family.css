@@ -33,6 +33,7 @@
   grid-template-columns: minmax(0, 1fr);
   padding: clamp(26px, 4.2vw, 54px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
 }
 .app .fh-intro {
@@ -340,6 +341,7 @@
   place-items: center;
   padding: clamp(14px, 2.2vw, 30px) 0;
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
   background:
     radial-gradient(58% 58% at 50% 46%, rgb(255 226 160 / 0.72), rgb(255 186 96 / 0.26) 58%, transparent),

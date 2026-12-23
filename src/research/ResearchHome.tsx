@@ -7,14 +7,16 @@ import { greeting, locale } from "../foundation/language";
 import { motionAllowed } from "../foundation/motion";
 import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
+import { TOUR_PATH } from "../tour/path";
 import SessionSteps from "../ui/SessionSteps";
 import { SolutionScene, type Tone } from "../ui/scene/SolutionScene";
 import DeskScene, { dayTime } from "../ui/desk/DeskScene";
 import SmallArt from "../ui/scene/SmallArt";
 import { readingStats } from "./analysis";
 import NeedArt from "./NeedArt";
-import { nextStep } from "./nextStep";
+import { nextStep, type NextStep } from "./nextStep";
 import { detoxEnd, detoxStatus, journalDays, openDetox, type ResearchData } from "./store";
+import StepPicture, { type StepPictureId } from "./StepPicture";
 import { useResearch } from "./useResearch";
 import "./home.css";
 
@@ -90,6 +92,18 @@ function tilesFor(data: ResearchData, now: number): Tile[] {
   ];
 }
 
+/** The picture of each next step (starting a session has the big button, so it needs none). */
+const NEXT_ART: Partial<Record<NextStep["id"], StepPictureId>> = {
+  join: "form",
+  survey: "pre",
+  assess: "index",
+  "journal-start": "journal",
+  "journal-today": "journal",
+  "survey-again": "post",
+  "assess-again": "index",
+  reading: "reading",
+};
+
 /** The phone lies face up this long, then it is turned over and the kernels gather. */
 const TURN_AFTER_MS = 1900;
 const HOUR = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Ho_Chi_Minh" });
@@ -133,6 +147,9 @@ export default function ResearchHome({
   const next = nextStep(data, clock);
   // "Start a session" is already the big button, so it is not said twice.
   const showNext = next.id !== "golden" && next.id !== "rest";
+  const nextArt = NEXT_ART[next.id];
+  // Someone who has not finished a session yet may want to be shown round first.
+  const isNew = !goldenRunning && !sessions.some((s) => s.status === "completed");
 
   return (
     <div className="ui-page hm" data-no-reveal="">
@@ -162,10 +179,23 @@ export default function ResearchHome({
                 ? `Hôm nay em đã xong ${doneToday} phiên. Muốn làm thêm một việc nữa không?`
                 : "Hôm nay chọn một việc trên giấy, rồi dành trọn 20 phút cho nó."}
           </p>
-          <Link className="ui-btn" data-kind="gold" data-size="lg" to={goldenRunning ? GOLDEN_TASK_PATH : "/tap-trung-vang"}>
-            {goldenRunning ? "Quay lại phiên 20 phút" : "Bắt đầu 20 phút"}
-            <ArrowRight size={20} className="ui-go" aria-hidden="true" />
-          </Link>
+          <div className="ui-actions">
+            <Link
+              className="ui-btn"
+              data-kind="gold"
+              data-size="lg"
+              data-tour="start"
+              to={goldenRunning ? GOLDEN_TASK_PATH : "/tap-trung-vang"}
+            >
+              {goldenRunning ? "Quay lại phiên 20 phút" : "Bắt đầu 20 phút"}
+              <ArrowRight size={20} className="ui-go" aria-hidden="true" />
+            </Link>
+            {isNew && (
+              <Link className="ui-btn" data-kind="line" data-size="lg" to={TOUR_PATH} state={{ here: true }}>
+                Xem cách dùng
+              </Link>
+            )}
+          </div>
         </div>
         <button
           type="button"
@@ -182,6 +212,7 @@ export default function ResearchHome({
 
       {showNext && (
         <section className="hm-next" data-tone="trace" aria-labelledby="hm-next">
+          {nextArt && <StepPicture id={nextArt} className="hm-next-art" />}
           <div>
             <p>Việc nên làm tiếp</p>
             <h2 id="hm-next" className="ui-h3">
@@ -201,7 +232,9 @@ export default function ResearchHome({
             Một phiên diễn ra thế nào?
           </h2>
         </header>
-        <SessionSteps />
+        <div data-tour="how">
+          <SessionSteps />
+        </div>
       </section>
 
       <section className="hm-sec" aria-labelledby="rh-title">
@@ -215,7 +248,7 @@ export default function ResearchHome({
             </p>
           )}
         </header>
-        <ul className="hm-tiles">
+        <ul className="hm-tiles" data-tour="ways">
           {tilesFor(data, clock).map((tile) => (
             <li key={tile.tone} data-tone={tile.tone}>
               <Link className="hm-tile" to={tile.to}>
@@ -246,7 +279,7 @@ export default function ResearchHome({
             Khi em cần
           </h2>
         </header>
-        <ul className="hm-needs">
+        <ul className="hm-needs" data-tour="needs">
           <li data-tone="detox">
             <Link className="hm-need" to={URGE_SOS_PATH}>
               <NeedArt need="urge" />

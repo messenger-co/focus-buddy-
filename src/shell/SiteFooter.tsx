@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import { TOUR_PATH } from "../tour/path";
 import BrandMark from "./BrandMark";
 import Dusk from "./Dusk";
 import type { Page } from "./nav";
@@ -26,6 +27,10 @@ export default function SiteFooter({
               <strong>Focus Buddy</strong>
             </p>
             <p>Ứng dụng của đề tài Popcorn Brain ở học sinh THCS, THCS Đồng Giao, Ninh Bình.</p>
+            <Link className="ui-link" to={TOUR_PATH}>
+              Xem cách dùng
+              <ArrowRight size={17} className="ui-go" aria-hidden="true" />
+            </Link>
           </div>
           <nav aria-label="Liên kết cuối trang">
             {sections.map((section) => (

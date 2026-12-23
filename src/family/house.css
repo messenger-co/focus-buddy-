@@ -4,6 +4,7 @@
   isolation: isolate;
   display: grid;
   overflow: hidden;
+  overflow: clip;
   padding: clamp(74px, 8.4vw, 112px) clamp(18px, 3.4vw, 46px) 0;
   border-radius: 36px;
 }

@@ -32,6 +32,7 @@
   display: grid;
   aspect-ratio: 1;
   overflow: hidden;
+  overflow: clip;
   border-radius: 24px;
   background: var(--field);
 }

@@ -15,6 +15,7 @@
   grid-template-columns: clamp(300px, 36%, 404px) minmax(0, 1fr);
   height: clamp(640px, calc(100dvh - var(--head) - 126px), 900px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
   background: var(--field);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);

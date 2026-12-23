@@ -2,6 +2,7 @@
 .app .pj-close[data-ground="night"] {
   position: relative;
   overflow: hidden;
+  overflow: clip;
   /* It ends in the plain night that the evening river of the footer starts from. */
   background: linear-gradient(transparent 46%, #071122 96%), var(--lit), var(--night);
   text-align: center;

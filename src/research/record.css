@@ -93,6 +93,7 @@
   min-height: 500px;
   padding: clamp(26px, 4.2vw, 54px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
   isolation: isolate;
 }
@@ -460,6 +461,7 @@
   gap: clamp(22px, 3vw, 34px);
   padding: clamp(24px, 4.2vw, 54px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
 }
 .app .sv-steps {
@@ -1214,6 +1216,7 @@
   justify-items: center;
   min-height: 400px;
   overflow: hidden;
+  overflow: clip;
 }
 .app .ses-sky::after,
 .app .ses-empty::after {

@@ -9,6 +9,7 @@
   margin-top: calc(var(--head) * -1);
   padding: calc(var(--head) + 24px) 0 64px;
   overflow: hidden;
+  overflow: clip;
   isolation: isolate;
 }
 .app .pj-hero-photo {
@@ -292,6 +293,7 @@
   position: relative;
   min-width: 0;
   overflow: hidden;
+  overflow: clip;
   border-radius: var(--r-field);
   background: var(--tone);
   color: var(--on-tone);

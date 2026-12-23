@@ -91,13 +91,13 @@ export function useStage(root: RefObject<HTMLElement | null>, routeKey: string) 
   }, [root, routeKey]);
 }
 
-/** A press on a golden button pops a few kernels out of it. */
+/** A press on a golden button pops a few kernels out of it, except inside `[data-quiet]` (a button pressed again and again). */
 export function usePops() {
   useEffect(() => {
     if (!motionAllowed()) return;
     const pop = (event: PointerEvent) => {
       const button = (event.target as Element | null)?.closest?.(".ui-btn[data-kind='gold']:not(:disabled)");
-      if (!button) return;
+      if (!button || button.closest("[data-quiet]")) return;
       const air = document.createElement("div");
       air.className = "sg-air";
       air.setAttribute("aria-hidden", "true");

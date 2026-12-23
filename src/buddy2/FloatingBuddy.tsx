@@ -84,6 +84,7 @@ import { buddyVoice, type SpeakHandle } from "./voice/voicePlayer";
 import { useVoicePrefs, voiceCharacter, voiceForCharacter } from "./voice/voicePrefs";
 import { VoiceSettings, type VoiceUiState } from "./voice/VoiceSettings";
 import { textUnder } from "./textUnder";
+import { TOUR_PATH } from "../tour/path";
 import "./buddy2.css";
 
 export interface FloatingBuddyProps {
@@ -1904,6 +1905,16 @@ export default function FloatingBuddy({
                   {prompt}
                 </button>
               ))}
+              <button
+                type="button"
+                className="b2-quick-chip"
+                onClick={() => {
+                  setBubbleOpen(false);
+                  navigate(TOUR_PATH);
+                }}
+              >
+                Dẫn mình đi một vòng
+              </button>
             </div>
           )}
 

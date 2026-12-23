@@ -13,6 +13,7 @@
   align-content: start;
   min-height: clamp(430px, 56vh, 540px);
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
 }
 /* The sky is clear where the words stand. */

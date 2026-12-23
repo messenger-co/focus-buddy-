@@ -121,6 +121,7 @@ import SiteMenu from "./shell/SiteMenu";
 import TabBar from "./shell/TabBar";
 import { NotFound } from "./shell/LostPage";
 import { menuSections, navEntriesFor, pageTitle } from "./shell/nav";
+import { isTour, TOUR_EXIT_MS } from "./tour/path";
 import "./shell/shell.css";
 import GoldenHomeFeature from "./golden/GoldenHomeFeature";
 import GoldenWays from "./golden/GoldenWays";
@@ -142,6 +143,7 @@ import ResearchHome from "./research/ResearchHome";
 const Assistant = lazy(() => import("./ai3/Assistant"));
 const FocusPage = lazy(() => import("./focus3/FocusPage"));
 const FloatingBuddy = lazy(() => import("./buddy2/FloatingBuddy"));
+const Tour = lazy(() => import("./tour/Tour"));
 const ThemeStudio = lazy(() => import("./foundation/ThemeStudio"));
 const World = lazy(() => import("./world3/World"));
 const ProgressReflection = lazy(() => import("./research/ProgressReflection"));
@@ -475,6 +477,8 @@ function App() {
   }, [location.pathname, location.hash]);
   // The drawer and its backdrop stay mounted for their exit animation.
   const drawer = useExitPresence(menu, ms(DURATION.nav));
+  // The look round the home page is open while the address says so.
+  const tour = useExitPresence(isTour(location.pathname, location.search), TOUR_EXIT_MS);
   function dismissMenu() {
     setMenu(false);
     requestAnimationFrame(() =>
@@ -1004,6 +1008,17 @@ function App() {
             }
           />
         </Suspense>
+        {tour && (
+          <Suspense fallback={null}>
+            <Tour
+              state={tour}
+              buddyName={buddy.progress.profile.buddy_name.trim() || "Buddy"}
+              kind={buddy.progress.profile.companion as CompanionKind}
+              color={buddy.progress.profile.color as CompanionColor}
+              accessory={buddy.progress.profile.accessory}
+            />
+          </Suspense>
+        )}
         {settings && (
           <SettingsModal buddy={buddy} beta={beta} dark={dark} onTheme={toggleTheme} close={() => setSettings(false)} />
         )}

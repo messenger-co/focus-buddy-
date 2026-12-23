@@ -33,6 +33,7 @@
   gap: 16px clamp(28px, 6vw, 92px);
   padding: var(--pad) var(--pad) 0;
   overflow: hidden;
+  overflow: clip;
   border-radius: 36px;
   isolation: isolate;
   animation: pg-in 0.55s var(--ease) backwards;

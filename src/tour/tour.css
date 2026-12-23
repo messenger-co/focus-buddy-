@@ -1,0 +1,269 @@
+/* The look round the home page (Tour.tsx): one light in the dark, Buddy, and what he says. */
+.app .tour {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  overflow: clip;
+  pointer-events: none;
+  animation: tour-in 0.35s ease both;
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}
+.app .tour[data-state="closing"] {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: none;
+}
+.app .tour[data-state="closing"][data-ending] {
+  transition: opacity 0.45s 0.4s ease;
+}
+
+/* Glass over the whole page, with a hole where the light is (the loop cuts it). */
+.app .tour-wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+/* The light is a hole too: everything around it is its shadow. */
+.app .tour-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-shadow: 0 0 0 150vmax rgb(5 12 32 / 0.78);
+}
+.app .tour-light svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.app .tour-light rect {
+  width: calc(100% - 3px);
+  height: calc(100% - 3px);
+  fill: none;
+  stroke: #ffd072;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.15;
+}
+.app .tour-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 54px 10px rgb(255 191 60 / 0.4);
+  opacity: 0;
+}
+.app .tour-light[data-arrived]::after {
+  opacity: 1;
+  transition: opacity 0.7s 0.1s ease;
+}
+.app .tour-light[data-arrived] rect {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s var(--ease-in-out);
+}
+
+.app .tour-buddy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 12px 14px rgb(2 7 22 / 0.5));
+  pointer-events: none;
+  transform-origin: 50% 90%;
+}
+.app .tour-buddy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.app .tour-buddy[data-self] {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.app .tour-card {
+  --tail: 26px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 16px;
+  width: min(384px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 22px 20px 18px 24px;
+  border-radius: 28px;
+  background: var(--ground);
+  box-shadow: 0 34px 60px -22px rgb(2 7 22 / 0.75);
+  color: var(--ink);
+  font-family: var(--f);
+  pointer-events: auto;
+  animation: tour-card 0.5s 0.4s var(--ease) both;
+}
+@keyframes tour-card {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.app:not([data-palette="dark"]) .tour-card {
+  background: #fff;
+}
+.app[data-palette="dark"] .tour-card {
+  background: #14274d;
+  box-shadow: 0 0 0 1px rgb(178 198 238 / 0.2), 0 34px 60px -22px rgb(2 7 22 / 0.9);
+}
+/* The tail of the speech bubble, towards Buddy. */
+.app .tour-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: var(--tail);
+  height: var(--tail);
+  border-radius: 6px;
+  background: inherit;
+  rotate: 45deg;
+}
+.app .tour-card[data-tail="left"]::before {
+  bottom: 38px;
+  left: -8px;
+}
+.app .tour-card[data-tail="right"]::before {
+  right: -8px;
+  bottom: 38px;
+}
+.app .tour-card[data-tail="top"]::before {
+  display: none;
+}
+.app .tour-words {
+  animation: tour-words 0.45s var(--ease) both;
+}
+@keyframes tour-words {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.app .tour-words h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(20px * var(--fs));
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.app .tour-words p {
+  margin: 7px 0 0;
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* How far round: kernels on one golden thread. */
+.app .tour-way {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 14px;
+}
+.app .tour-way::before,
+.app .tour-way::after {
+  content: "";
+  position: absolute;
+  inset: 5.5px 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.app .tour-way::after {
+  background: linear-gradient(90deg, #ffb42a, #ffd272);
+  transform-origin: 0 50%;
+  scale: var(--at) 1;
+  transition: scale 0.7s var(--ease);
+}
+.app .tour-way i {
+  position: relative;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 22%, var(--tour-ground, #fff));
+  scale: 0.72;
+  transition: background-color 0.3s 0.35s ease, scale 0.5s 0.35s var(--spring);
+}
+.app[data-palette="dark"] .tour-way {
+  --tour-ground: #14274d;
+}
+.app .tour-way i[data-past] {
+  background: #ffbf3c;
+  box-shadow: inset 0 -2px 3px rgb(190 112 0 / 0.4), inset 0 2px 2px rgb(255 255 255 / 0.55);
+  scale: 1;
+}
+
+.app .tour-keys {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.app .tour-keys .ui-btn {
+  min-height: 48px;
+  padding: 8px 20px;
+  font-size: calc(16px * var(--fs));
+}
+.app .tour-skip {
+  min-height: 48px;
+  margin: 0 auto 0 -10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink-2);
+  font: 520 calc(15.5px * var(--fs)) / 1.2 var(--f);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.app .tour-skip:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+@media (max-width: 759px) {
+  .app .tour-card {
+    width: min(440px, calc(100vw - 20px));
+    gap: 13px;
+    padding: 18px 16px 14px 20px;
+    border-radius: 26px;
+  }
+}
+
+/* Less motion: the light is simply somewhere else. */
+@media (prefers-reduced-motion: reduce) {
+  .app .tour,
+  .app .tour-card,
+  .app .tour-words {
+    animation: none;
+  }
+  .app .tour-light rect,
+  .app .tour-light::after,
+  .app .tour-way::after,
+  .app .tour-way i {
+    transition: none !important;
+  }
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.tour, .tour-card, .tour-words) {
+  animation: none;
+}
+html:is([data-motion="off"], [data-motion="minimal"]) .app :is(.tour-light rect, .tour-way i) {
+  transition: none !important;
+}
