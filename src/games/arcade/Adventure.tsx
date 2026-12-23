@@ -36,6 +36,7 @@ import {
 import { displayFrame, sizeCanvas, type Particle } from "./paint";
 import { advance, newRun, STEP, type GameEvent } from "./simulation";
 
+import { prefersLessMotion } from "../../foundation/useHashTarget";
 import { LevelPicker, levelKey, readScore, recordScore } from "../levels";
 
 type Phase = "ready" | "playing" | "paused" | "won";
@@ -172,7 +173,6 @@ function Stage({
       setAvailable(false);
       return;
     }
-    const prefers = window.matchMedia("(prefers-reduced-motion: reduce)");
     let width = sizeCanvas(surface),
       frame = 0,
       last: number | null = null,
@@ -186,9 +186,9 @@ function Stage({
         width,
         course,
         r,
-        prefers.matches ? 0 : r.time,
+        prefersLessMotion() ? 0 : r.time,
         particles.current,
-        prefers.matches,
+        prefersLessMotion(),
       );
       if (meter.current) meter.current.value = Math.min(1, r.x / course.goal);
     };
@@ -201,7 +201,7 @@ function Stage({
       if (e === "fall")
         setEventText((r.flagged ? "Đã trở về cờ giữa chặng."
             : "Thử lại từ đầu chặng nhé."));
-      if (!prefers.matches) {
+      if (!prefersLessMotion()) {
         const colors =
           e === "fall"
             ? ["#c3e6ef", "#ffffff"]

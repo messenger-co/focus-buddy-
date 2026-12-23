@@ -89,13 +89,25 @@ export function NightLand({ className, boat = true }: { className: string; boat?
  * for 20 minutes. With a `share`, 0 to 1, the moon crosses the sky with it and the
  * sky behind the hills turns gold; without one the night stands still and says
  * nothing about the time. Without `land` only the sky is drawn, for a page that
- * puts the hills where it needs them.
+ * puts the hills where it needs them. `alive` is for
+ * a page where nobody is at work yet: the boat goes further and now and then a star falls.
  */
-export default function NightScene({ share, land = true, className = "" }: { share?: number; land?: boolean; className?: string }) {
+export default function NightScene({
+  share,
+  land = true,
+  alive = false,
+  className = "",
+}: {
+  share?: number;
+  land?: boolean;
+  alive?: boolean;
+  className?: string;
+}) {
   return (
     <div
       className={`nt ${className}`}
       data-crossing={share === undefined ? undefined : ""}
+      data-alive={alive || undefined}
       style={share === undefined ? undefined : ({ "--share": share.toFixed(4) } as CSSProperties)}
       aria-hidden="true"
     >
@@ -104,6 +116,7 @@ export default function NightScene({ share, land = true, className = "" }: { sha
           <circle key={x} cx={x} cy={y} r={r} data-twinkle={i < 8 || undefined} style={{ "--n": i } as CSSProperties} />
         ))}
       </svg>
+      {alive && <span className="nt-fall" />}
       {share !== undefined && <span className="nt-glow" />}
       <span className="nt-moon" />
       {land && <NightLand className="nt-land" />}

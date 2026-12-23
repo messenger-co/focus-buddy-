@@ -343,7 +343,7 @@ export default function ChooseStep({
         </div>
 
         <div className="gs-desk" data-ground="night" data-panel="" ref={desk}>
-          <NightScene />
+          <NightScene alive />
           <GatherCanvas gathered={near} count={30} seed={51} alive />
           {entry ? (
             <TaskSheet

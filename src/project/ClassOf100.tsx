@@ -107,15 +107,23 @@ export default function ClassOf100() {
             <path d="M.6 22.600C.6 15.800 3.500 11.700 8 11.700s7.400 4.100 7.400 10.900Z" />
           </g>
         </defs>
-        {Array.from({ length: 100 }, (_, i) => (
-          <use
-            key={i}
-            href="#c100-person"
-            x={(i % 20) * 20 + 2}
-            y={Math.floor(i / 20) * 27}
-            className={i < people ? "is-on" : undefined}
-            style={{ "--d": Math.max(0, i - low) } as CSSProperties}
-          />
+        {/* Drawn column by column, so that a wave can run through the class. */}
+        {Array.from({ length: 20 }, (_, column) => (
+          <g key={column} className="c100-column" style={{ "--c": column } as CSSProperties}>
+            {[0, 1, 2, 3, 4].map((row) => {
+              const i = row * 20 + column;
+              return (
+                <use
+                  key={i}
+                  href="#c100-person"
+                  x={column * 20 + 2}
+                  y={row * 27}
+                  className={i < people ? "is-on" : undefined}
+                  style={{ "--d": Math.max(0, i - low) } as CSSProperties}
+                />
+              );
+            })}
+          </g>
         ))}
       </svg>
       <p className="c100-exact">

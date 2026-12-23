@@ -27,8 +27,10 @@ import "./foundation/editorial.css";
 import "./foundation/motion-system.css";
 import "./foundation/premium.css";
 import Boundary from "./foundation/Boundary";
+import { readAppearance, useAppearance } from "./foundation/appearance";
 import { installCompat } from "./foundation/compat";
 import { landingHash, takeFirstVisit } from "./foundation/firstVisit";
+import { applyMotion, playsAnyway } from "./foundation/systemMotion";
 import App from "./App";
 // Last, so the new kit and skin settle over the older sheets.
 import "./ui/ui.css";
@@ -46,11 +48,19 @@ if (landing) window.history.replaceState(null, "", landing);
 // Pages load in parts, so a restored scroll position can land on the footer: a reload starts at the top.
 history.scrollRestoration = "manual";
 
+applyMotion(readAppearance().motion);
+
+/** Switching the motion on for a computer that has it off starts the page over, so that it is seen arriving. */
+function Site() {
+  const { motion } = useAppearance();
+  return <App key={playsAnyway(motion) ? "played" : "as set"} />;
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <HashRouter>
       <Boundary root>
-        <App />
+        <Site />
       </Boundary>
     </HashRouter>
   </React.StrictMode>,

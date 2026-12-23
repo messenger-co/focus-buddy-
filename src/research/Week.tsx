@@ -143,7 +143,7 @@ export default function Week({
         </button>
       </div>
       <div className="wk-river">
-        <NightScene />
+        <NightScene alive />
         <span className="wk-water" aria-hidden="true" />
         <ol key={back} data-way={way || undefined}>
           {days.map((d, i) => {

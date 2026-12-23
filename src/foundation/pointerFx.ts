@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { prefersLessMotion } from "./useHashTarget";
 
 /**
  * Pointer-led depth for mouse and trackpad users: a soft lamp glow that
@@ -39,7 +40,7 @@ function finePointer(): boolean {
 export function usePointerFx(enabled: boolean) {
   useEffect(() => {
     if (!enabled || typeof window === "undefined" || !finePointer()) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    if (prefersLessMotion()) return;
 
     const glow = document.createElement("div");
     glow.className = "fx-cursor-glow";

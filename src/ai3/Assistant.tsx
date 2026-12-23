@@ -52,6 +52,7 @@ import {
   type QuestionCategory,
 } from "../buddy2/questionBank";
 import { StreamingTextBlipSync, buddyBlipSynth } from "../buddy2/blipAudio";
+import { prefersLessMotion } from "../foundation/useHashTarget";
 import "./assistant.css";
 
 const ASSISTANT_SOUND_KEY = "focus-buddy-assistant-sound-v1";
@@ -261,7 +262,7 @@ export default function Assistant({
     const reduced =
       typeof window === "undefined" ||
       typeof window.matchMedia !== "function" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      prefersLessMotion();
     if (reduced || fullText.length <= 24) {
       const end: Turn[] = [
         ...nextTurns,

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { FAMILY_GOLDEN_PATH } from "../golden/prefix";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import Evening from "./Evening";
+import Rider from "./Rider";
 import "../ui/gather/gather.css";
 
 type House = "school" | "family" | "student";
@@ -60,6 +61,11 @@ function HouseArt({ house }: { house: House }) {
         <ellipse className="fh-glow" cx="138" cy="235" rx="120" ry="11" />
         <path className="fh-stem" d="M30 233c3-44 2-80-2-112" />
         <path className="fh-frond" d="M28 121c-8-15-22-18-33-10M28 121C22 104 8 98-4 98M28 121c0-18-6-28-16-34M28 121c4-17 14-25 26-26M28 121c8-14 21-17 32-9M28 121c-10-5-22-2-28 8M28 121c10-5 21-1 27 9" />
+        <g className="fh-smoke">
+          {[0, 1, 2].map((i) => (
+            <circle key={i} style={at(i)} cx="197" cy="50" r="7" />
+          ))}
+        </g>
         <path className="fh-side" d="M190 82v-26h15v38Z" />
         <rect className="fh-wall" x="62" y="132" width="154" height="101" />
         <path className="fh-roof" d="M40 137 139 57l99 80Z" />
@@ -210,6 +216,7 @@ export default function Street() {
             </button>
           ))}
         </div>
+        <Rider />
       </div>
       <div className="fh-role" aria-live="polite">
         <div key={here}>

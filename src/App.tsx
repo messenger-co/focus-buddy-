@@ -5,6 +5,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import Modal from "./ui/Modal";
 import PageLoading from "./ui/PageLoading";
+import { useLivePictures, useRestAway } from "./ui/live";
 import { flipPalette, usePageTurn, usePops, useStage } from "./ui/stage";
 import { readFocusSettings } from "./focus3/settings";
 import { playChime } from "./focus3/useAmbience";
@@ -30,7 +31,9 @@ import { usePointerFx } from "./foundation/pointerFx";
 import { displayName } from "./foundation/language";
 import Boundary from "./foundation/Boundary";
 import MotionScope from "./foundation/MotionScope";
+import { applyMotion } from "./foundation/systemMotion";
 import SiteStatus from "./foundation/SiteStatus";
+import Drift from "./shell/Drift";
 import SiteFooter from "./shell/SiteFooter";
 import SiteHeader from "./shell/SiteHeader";
 import SiteMenu from "./shell/SiteMenu";
@@ -122,13 +125,14 @@ function App() {
     else lastLightTheme.current = buddy.progress.profile.theme;
   }, [dark, buddy.progress.profile.theme]);
   useEffect(() => {
-    document.documentElement.dataset.motion = appearance.motion;
+    applyMotion(appearance.motion);
     document.documentElement.dataset.palette = dark ? "dark" : "light";
     document.documentElement.dataset.fontScale = appearance.fontScale;
     document.documentElement.dataset.fontStyle = appearance.fontStyle;
   }, [appearance.motion, appearance.fontScale, appearance.fontStyle, dark]);
   const navigate = useNavigate();
   const routeView = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const location = usePageTurn(useLocation(), routeView);
   const [menu, setMenu] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -207,6 +211,10 @@ function App() {
   const buddySuppressed =
     goldenActive ||
     (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage);
+  // The page only plays by itself while nobody is working or playing a game on it.
+  const lively = !playRoute && !active && !buddySuppressed;
+  useLivePictures(routeView, location.pathname, lively);
+  useRestAway(frame, location.pathname);
   const rest = latestBreak(buddy.progress.focus_sessions);
   // Where the masthead clock leads: a golden session has its own page; other
   // sessions and breaks belong to the free timer, which is a beta page.
@@ -385,8 +393,9 @@ function App() {
     });
   }, [page, active?.id, active?.mode, active?.paused_at, remaining, restLeft, goldenActive]);
   return (
-    <MotionScope still={appearance.motion === "off" || appearance.motion === "minimal"}>
+    <MotionScope choice={appearance.motion}>
       <div
+        ref={frame}
         data-theme={buddy.progress.profile.theme}
         data-palette={dark ? "dark" : "light"}
         data-motion={appearance.motion}
@@ -411,6 +420,7 @@ function App() {
         >
           Bỏ qua điều hướng
         </a>
+        {lively && <Drift />}
         {drawer && (
           <SiteMenu
             state={drawer}

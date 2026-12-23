@@ -1,4 +1,5 @@
-.app .ui-gather {
+/* Weak on purpose: a field that needs another size says so in its own style sheet, whichever of the two loads first. */
+:where(.app) .ui-gather {
   position: absolute;
   inset: 0;
   width: 100%;

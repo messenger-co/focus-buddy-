@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = join(process.cwd(), "src");
 /** Sheets every page loads, and the older parts that share their names on purpose. */
-const SHARED = /^(foundation|shell|games|music|buddy2)\/|^ui\/(ui|sheet|stage|skin)\.css$|^[\w-]+\.css$/;
+const SHARED = /^(foundation|shell|games|music|buddy2)\/|^ui\/(ui|sheet|stage|live|skin)\.css$|^[\w-]+\.css$/;
 
 /** The class each rule starts from, such as "gh" in ".app .gh > p". */
 function roots(css: string) {

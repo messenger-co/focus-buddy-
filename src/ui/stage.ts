@@ -62,8 +62,9 @@ export function useStage(root: RefObject<HTMLElement | null>, routeKey: string) 
             if (kind === "panel" && (node.offsetHeight < 140 || node.parentElement?.closest("[data-sg='panel']"))) continue;
             // A first screen that fills the window is the page itself: it is there at once, and what stands on it arrives.
             if (node.hasAttribute("data-bleed")) continue;
-            if (kind === "item" && node.parentElement?.closest("[data-sg='item'], [data-sg='poster']")) continue;
-            node.dataset.sg = kind;
+            if (kind === "item" && node.parentElement?.closest("[data-sg='item'], [data-sg='card'], [data-sg='poster']")) continue;
+            // A card with a picture stands up from the page; a plain line only rises.
+            node.dataset.sg = kind === "item" && node.offsetHeight > 120 && node.querySelector(".cc") ? "card" : kind;
             if (carried.has(node)) continue;
             node.classList.add("sg-wait");
             eye.observe(node);

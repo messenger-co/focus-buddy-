@@ -2,10 +2,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Plus } from "lucide-react";
 import { SolutionScene } from "../ui/scene/SolutionScene";
+import { useTurns } from "../ui/turns";
 import { solutions } from "./report";
 
 /** How long a mouse rests on a closed panel before it opens by itself. */
 const REST_MS = 150;
+/** Until somebody reaches for them, the panels open in turn, so that all four are seen. */
+const TURN_MS = 6000;
+/** Side by side one widens as another closes; stacked, on a phone, the page would jump. */
+const SIDE_BY_SIDE = "(min-width: 861px)";
 
 /**
  * The four solutions as four fields of colour. One is open at a time; pressing
@@ -18,10 +23,12 @@ export default function SolutionPanels() {
   const [open, setOpen] = useState(2);
   const uid = useId();
   const rest = useRef(0);
+  const row = useRef<HTMLOListElement>(null);
+  useTurns(row, TURN_MS, () => setOpen((now) => (now + 1) % items.length), SIDE_BY_SIDE);
   useEffect(() => () => window.clearTimeout(rest.current), []);
 
   return (
-    <ol className="sp" data-open={open}>
+    <ol className="sp" ref={row} data-open={open}>
       {items.map((s, i) => {
         const Icon = s.icon;
         const on = open === i;

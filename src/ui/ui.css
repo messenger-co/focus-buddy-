@@ -378,7 +378,7 @@ html[data-font-scale="large"] .app {
 }
 /* ---------- Page frame ---------- */
 .app .workspace.workspace-topnav {
-  background: var(--ground);
+  background: none;
   color: var(--ink);
 }
 .app .workspace.workspace-topnav::before {

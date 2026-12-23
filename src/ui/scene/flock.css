@@ -1,0 +1,29 @@
+/* A flock crossing the sky (Flock.tsx): the wings beat, and each bird a little out of step. */
+.flk {
+  translate: var(--rest);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .flk {
+    animation: flk-cross var(--t) var(--d) linear infinite;
+  }
+  html:not([data-motion="off"], [data-motion="minimal"]) .flk path {
+    transform-origin: 0 0;
+    animation: flk-beat 0.42s calc(var(--n) * -0.15s) ease-in-out infinite alternate;
+  }
+}
+@keyframes flk-cross {
+  from {
+    translate: var(--from) 26px;
+  }
+  50% {
+    translate: calc((var(--from) + var(--to)) / 2) -8px;
+  }
+  to {
+    translate: var(--to) 14px;
+  }
+}
+@keyframes flk-beat {
+  to {
+    transform: scaleY(-0.5);
+  }
+}

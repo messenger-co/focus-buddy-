@@ -64,8 +64,25 @@
     top 1.2s linear;
 }
 
+/* A falling star; without movement there is none. */
+.app .nt-fall {
+  position: absolute;
+  top: var(--nt-fall-top, 8%);
+  left: var(--nt-fall-left, 74%);
+  width: 130px;
+  height: 2.5px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #fff, rgb(190 208 255 / 0.6) 22%, transparent);
+  opacity: 0;
+  rotate: -34deg;
+  transform-origin: 0 50%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .nt-fall {
+      animation: nt-fall 7.4s 2.6s ease-in infinite;
+    }
     .nt-sky [data-twinkle] {
       animation: nt-twinkle 5.2s calc(var(--n) * -0.83s) ease-in-out infinite;
     }
@@ -76,11 +93,20 @@
     .nt-boat {
       animation: nt-drift 26s ease-in-out infinite alternate;
     }
+    .nt[data-alive] {
+      --nt-far: -460px;
+    }
+    .nt[data-alive] .nt-sky [data-twinkle] {
+      animation-duration: 2.6s;
+    }
+    .nt[data-alive] .nt-glints {
+      animation-duration: 4s;
+    }
   }
 }
 @keyframes nt-twinkle {
   50% {
-    opacity: 0.2;
+    opacity: 0.1;
   }
 }
 @keyframes nt-glint {
@@ -90,6 +116,25 @@
 }
 @keyframes nt-drift {
   to {
-    transform: translate(-190px);
+    transform: translate(var(--nt-far, -190px));
+  }
+}
+@keyframes nt-fall {
+  0% {
+    opacity: 0;
+    translate: 60px -40px;
+    scale: 0.3 1;
+  }
+  2% {
+    opacity: 1;
+  }
+  11% {
+    opacity: 0;
+    translate: -260px 175px;
+    scale: 1.1 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -260px 175px;
   }
 }

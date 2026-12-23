@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import Companion from "../../components/Companion";
 import type { Profile } from "../../state";
 import { tickBoard, type Board, type BoardRun } from "./boards";
+import { prefersLessMotion } from "../../foundation/useHashTarget";
 import { fitBoard, paintBoard } from "./boardArt";
 
 // Lượt chơi và hình bìa cùng vẽ từ một bản đồ. Hình bìa chỉ vẽ khi đổi kích thước.
@@ -28,12 +29,11 @@ export default function BoardScene({
     if (!c || !a || typeof CanvasRenderingContext2D === "undefined") return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let view = fitBoard(c),
       frame = 0,
       previous: number | null = null;
     const draw = () =>
-      paintBoard(c, ctx, a, view, board, run, motion.matches, poster);
+      paintBoard(c, ctx, a, view, board, run, prefersLessMotion(), poster);
     const resize = () => {
       view = fitBoard(c);
       draw();

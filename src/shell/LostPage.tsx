@@ -15,7 +15,7 @@ function Lost({ title, children, actions, places = false }: { title: string; chi
   return (
     <div className="ui-page lost" data-no-reveal="">
       <section className="lost-panel" data-ground="night" data-panel="" aria-labelledby="lost-title">
-        <NightScene />
+        <NightScene alive />
         <div className="lost-words">
           <h1 id="lost-title" className="ui-h1">
             {title}

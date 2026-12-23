@@ -1,0 +1,107 @@
+/* Behind every page (Drift.tsx): two lights that wander, and kernels falling in the margins. */
+.app .dft {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+.app:has(> .dft) {
+  isolation: isolate;
+}
+.app .dft-light {
+  position: absolute;
+  top: 4%;
+  left: -16%;
+  width: 74vw;
+  height: 86vh;
+  background: radial-gradient(closest-side, var(--wash), transparent);
+}
+.app .dft-light[data-gold] {
+  top: 30%;
+  left: 46%;
+  width: 66vw;
+  background: radial-gradient(closest-side, var(--wash-gold), transparent);
+  opacity: 0.7;
+}
+.app .dft-side {
+  --margin: calc((100vw - 1120px) / 2 - 22px);
+  position: absolute;
+  inset-block: 0;
+  left: 8px;
+  display: none;
+  width: var(--margin);
+  /* They come out from under the header and are gone before they reach Buddy. */
+  mask-image: linear-gradient(transparent var(--head), #000 calc(var(--head) + 110px), #000 calc(100% - 230px), transparent calc(100% - 110px));
+}
+.app .dft-side[data-side="right"] {
+  right: 8px;
+  left: auto;
+}
+@media (min-width: 1330px) {
+  .app .dft-side {
+    display: block;
+  }
+}
+.app .dft-side > span {
+  position: absolute;
+  top: calc(var(--gone) * 100%);
+  left: calc(var(--x) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  filter: drop-shadow(0 5px 5px rgb(92 62 8 / 0.34));
+}
+.app .dft-side > span[data-far] {
+  opacity: 0.72;
+  filter: blur(1.1px);
+}
+.app .dft-side b,
+.app .dft-side canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .dft-light {
+      animation: dft-wander 13s ease-in-out infinite alternate;
+    }
+    .dft-light[data-gold] {
+      animation: dft-wander-gold 17s ease-in-out infinite alternate;
+    }
+    .dft-side > span {
+      top: 0;
+      animation: dft-fall var(--t) calc(var(--t) * var(--gone) * -1) linear infinite;
+    }
+    .dft-side b {
+      animation: dft-sway calc(var(--t) * 0.21) ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes dft-wander {
+  to {
+    transform: translate(34vw, 12vh) scale(1.12);
+  }
+}
+@keyframes dft-wander-gold {
+  to {
+    transform: translate(-36vw, -22vh) scale(1.16);
+  }
+}
+@keyframes dft-fall {
+  from {
+    transform: translateY(-50px);
+  }
+  to {
+    transform: translateY(calc(100vh + 50px));
+  }
+}
+@keyframes dft-sway {
+  from {
+    transform: translate(-16px) rotate(-70deg);
+  }
+  to {
+    transform: translate(16px) rotate(70deg);
+  }
+}

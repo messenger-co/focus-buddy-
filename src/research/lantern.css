@@ -21,7 +21,7 @@
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
     .lan-float {
-      animation: lan-bob 5.2s calc(var(--n, 0) * -0.9s) ease-in-out infinite alternate;
+      animation: lan-bob 2.9s calc(var(--n, 0) * -0.7s) ease-in-out infinite alternate;
     }
     .lan-fire {
       animation: lan-fire 2.3s calc(var(--n, 0) * -0.7s) ease-in-out infinite alternate;
@@ -40,10 +40,10 @@
 }
 @keyframes lan-bob {
   from {
-    transform: translateY(-1.5px) rotate(-1.8deg);
+    transform: translateY(-5px) rotate(-4.5deg);
   }
   to {
-    transform: translateY(2px) rotate(1.8deg);
+    transform: translateY(5px) rotate(4.5deg);
   }
 }
 @keyframes lan-fire {
@@ -57,9 +57,9 @@
 }
 @keyframes lan-water {
   from {
-    transform: scaleX(0.72);
+    transform: scaleX(0.55);
   }
   to {
-    transform: scaleX(1.12);
+    transform: scaleX(1.32);
   }
 }

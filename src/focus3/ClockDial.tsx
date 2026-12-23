@@ -53,6 +53,7 @@ export default function ClockDial({
         seed={20}
         zone={NEAR}
         gathered={state !== "empty" && state !== "paused"}
+        orbit={70}
         rest={state === "running" || state === "resting"}
         color={color}
       />

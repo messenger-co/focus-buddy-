@@ -130,6 +130,8 @@
   --nt-moon-top: calc(100% - var(--water) - 268px);
   --nt-moon-left: 56%;
   --nt-moon: 42px;
+  --nt-fall-top: calc(100% - var(--water) - 330px);
+  --nt-fall-left: 64%;
 }
 /* Stars only in the free stretch of sky: a dot beside a word would read as an accent. */
 .app .wk-river .nt-sky {

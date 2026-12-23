@@ -37,6 +37,7 @@ export default function GatherCanvas({
   from,
   course,
   alive = false,
+  orbit,
   rest = false,
   color = "#ffc857",
   className = "",
@@ -48,8 +49,8 @@ export default function GatherCanvas({
   seed?: number;
   /** The part of the field the kernels drift in while scattered. */
   zone?: Zone;
-  /** Fewer kernels in another part of the field, and another ring, when it is narrower than 700 px. */
-  narrow?: { count: number; zone: Zone; radius?: number };
+  /** Fewer kernels in another part of the field, and another ring or thread, when it is narrower than 700 px. */
+  narrow?: { count: number; zone: Zone; radius?: number; course?: Course };
   /** Every kernel set by hand, instead of `count` of them spread over `zone`. */
   places?: readonly Place[];
   /** Draw the thread or ring the kernels gather on; false when the page draws it. */
@@ -63,6 +64,8 @@ export default function GatherCanvas({
   /** Where the thread runs, when it has to keep off what lies over the middle. */
   course?: Course;
   alive?: boolean;
+  /** Scattered kernels circle the ring, one round in this many seconds. */
+  orbit?: number;
   /** Stop drawing once settled: for a screen that is meant to be left alone. */
   rest?: boolean;
   /** Colour of the thread or ring, as #rrggbb. */
@@ -98,6 +101,7 @@ export default function GatherCanvas({
         ? makeKernels(narrow!.count, seed, narrow!.zone)
         : makeKernels(count, seed, zone);
     const ring = small ? (narrow!.radius ?? radius) : radius;
+    const way = small ? (narrow!.course ?? course) : course;
     const push = kernels.map(() => ({ x: 0, y: 0 }));
     /** Where each one really drifts, in pixels, once it has been moved off the text. */
     let homes = kernels.map(() => ({ x: 0, y: 0 }));
@@ -126,7 +130,7 @@ export default function GatherCanvas({
       const path = () => {
         ctx.beginPath();
         for (let i = 0; i <= steps; i++) {
-          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, ring, course, centre);
+          const [x, y] = pointOn(shape, (i / steps) * upTo, w, h, ring, way, centre);
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
@@ -151,7 +155,7 @@ export default function GatherCanvas({
       }
       if (moving && alpha > 0.9) {
         // A spark that keeps running along what is being held together.
-        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, ring, course, centre);
+        const [x, y] = pointOn(shape, (time * 0.00016) % 1, w, h, ring, way, centre);
         const glow = ctx.createRadialGradient(x, y, 0, x, y, 15);
         glow.addColorStop(0, "rgba(255, 246, 220, 0.95)");
         glow.addColorStop(1, "rgba(255, 205, 100, 0)");
@@ -164,12 +168,20 @@ export default function GatherCanvas({
       ctx.globalAlpha = 1;
     };
 
+    /** Where a kernel that circles the ring has come to. */
+    const round = (from: { x: number; y: number }, drift: number) => {
+      const [cx, cy] = [w * (centre?.[0] ?? 0.5), h * (centre?.[1] ?? 0.5)];
+      const turned = (drift / 1.6 / orbit!) * Math.PI * 2;
+      const [dx, dy] = [from.x - cx, from.y - cy];
+      return { x: cx + dx * Math.cos(turned) - dy * Math.sin(turned), y: cy + dx * Math.sin(turned) + dy * Math.cos(turned) };
+    };
+
     const draw = (time: number) => {
       ctx.clearRect(0, 0, w, h);
       if (!w || !h) return;
       const thread = Math.max(0, (g - 0.35) / 0.65);
       if (lined && thread > 0.01) line(thread * thread * (3 - 2 * thread), time);
-      const drift = moving ? time * 0.001 : 0;
+      const drift = moving ? time * 0.0016 : 0;
       kernels.forEach((k, i) => {
         const p = arrived(g, k.lag);
         const free = 1 - p;
@@ -188,8 +200,10 @@ export default function GatherCanvas({
         }
         nudge.x *= 0.94;
         nudge.y *= 0.94;
-        let hx = homes[i].x + Math.sin(drift * k.speed + k.phase) * 16 + nudge.x;
-        let hy = homes[i].y + Math.cos(drift * k.speed * 0.83 + k.phase * 1.7) * 12 + nudge.y;
+        const home = orbit ? round(homes[i], drift) : homes[i];
+        const sway = orbit ? 0.3 : 1;
+        let hx = home.x + Math.sin(drift * k.speed + k.phase) * 22 * sway + nudge.x;
+        let hy = home.y + Math.cos(drift * k.speed * 0.83 + k.phase * 1.7) * 17 * sway + nudge.y;
         let grown = 1;
         let shown = 1;
         if (from && moving) {
@@ -201,7 +215,7 @@ export default function GatherCanvas({
           grown = now.size + (1 - now.size) * p;
           shown = now.alpha + (1 - now.alpha) * p;
         }
-        const [tx, ty] = pointOn(shape, k.t, w, h, ring, course, centre);
+        const [tx, ty] = pointOn(shape, k.t, w, h, ring, way, centre);
         // Not a straight line in: each one swings round a little on its way.
         const swing = Math.sin(p * Math.PI) * (k.spin * 90);
         const x = hx + (tx - hx) * p - ((ty - hy) / (h || 1)) * swing;
@@ -256,7 +270,14 @@ export default function GatherCanvas({
       });
       homes = kernels.map((k) => {
         const spot = { x: k.x * w, y: k.y * h };
-        const room = 20 + k.r * 1.4;
+        const room = 24 + k.r * 1.4;
+        if (orbit) {
+          // Spread evenly on circles just outside the ring, they never cross what stands in the middle.
+          const [cx, cy] = [w * (centre?.[0] ?? 0.5), h * (centre?.[1] ?? 0.5)];
+          const own = Math.min(w, h) * (ring ?? 0.36) * (1.1 + k.x * 0.19);
+          const angle = k.t * Math.PI * 2 + (k.y - 0.5) * 0.16;
+          return { x: cx + Math.cos(angle) * own, y: cy + Math.sin(angle) * own };
+        }
         for (const z of zones) {
           if (spot.x < z.l - room || spot.x > z.r + room || spot.y < z.t - room || spot.y > z.b + room) continue;
           const ways = [
@@ -267,7 +288,9 @@ export default function GatherCanvas({
           const best = ways.sort((a, b) => a.gap - b.gap)[0];
           if (best) Object.assign(spot, { x: best.x, y: best.y });
         }
-        return spot;
+        // Far enough inside that drifting never cuts one off at the edge of the canvas.
+        const [ex, ey] = [Math.min(w / 2, k.r * 1.35 + 22), Math.min(h / 2, k.r * 1.35 + 17)];
+        return { x: Math.min(w - ex, Math.max(ex, spot.x)), y: Math.min(h - ey, Math.max(ey, spot.y)) };
       });
     };
     const resize = () => {
@@ -313,7 +336,7 @@ export default function GatherCanvas({
     };
     // The zones and the course are compared by value: callers write them inline.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, count, seed, zoneKey, lined, radius, alive, color]);
+  }, [shape, count, seed, zoneKey, lined, radius, alive, orbit, color]);
 
   return <canvas ref={canvasRef} className={`ui-gather ${className}`.trim()} aria-hidden="true" />;
 }

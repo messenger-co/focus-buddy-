@@ -292,7 +292,7 @@ export default function FocusPage({
         )}
 
         <section ref={stage} className="fc-stage" data-ground="night" data-panel="" aria-label="Đồng hồ tập trung">
-          <NightScene share={rest ? 1 : watch ? undefined : active && duration ? 1 - Math.min(1, ms / duration) : 0} />
+          <NightScene alive={!active && !rest} share={rest ? 1 : watch ? undefined : active && duration ? 1 - Math.min(1, ms / duration) : 0} />
           {rest && <span className="fc-water" aria-hidden="true" />}
           <div className="fc-clock">
             {phase === "ready" && !requireMission && <DurationPicker settings={settings} write={write} />}

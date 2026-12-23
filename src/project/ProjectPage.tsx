@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, Bot, Lock, MonitorSmartphone, Server } from "luc
 import { CHAT_MODEL } from "../chat";
 import { CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { campaignImgProps } from "../foundation/campaignMedia";
-import { CountUp, useReveal } from "../foundation/motion";
+import { CountUp, usePointerLight, useReveal } from "../foundation/motion";
 import { prefersLessMotion, useHashTarget } from "../foundation/useHashTarget";
 import { AI_TIMEOUT_MS } from "../golden/aiCoach";
 import { WEIGHTS } from "../golden/select";
@@ -12,12 +12,12 @@ import { TASK_BANK } from "../golden/taskBank";
 import { INSTRUMENT_VERSION, INTERVENTION_VERSION, JOURNAL_VERSION } from "../research/store";
 import { Fold } from "../ui/Fold";
 import { GatherText } from "../ui/GatherText";
-import GatherCanvas from "../ui/gather/GatherCanvas";
 import HoldGather from "../ui/gather/HoldGather";
 import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
 import ChapterRail from "./ChapterRail";
 import ClassOf100 from "./ClassOf100";
 import Closing from "./Closing";
+import HeroField from "./HeroField";
 import PopcornDemo from "./PopcornDemo";
 import Promises from "./Promises";
 import SchoolWall from "./SchoolWall";
@@ -36,10 +36,6 @@ export { REPORTED } from "./report";
 /** The project's registered title, in full. */
 export const OFFICIAL_TITLE =
   "Nghiên cứu hiện tượng Popcorn Brain ở học sinh THCS và xây dựng mô hình can thiệp có ứng dụng trí tuệ nhân tạo (AI) nhằm cải thiện khả năng tập trung trong học tập";
-
-/** Where the kernels drift in the hero: the dark side the photo leaves free. */
-const HERO_ZONE = { x0: 0.01, x1: 0.56, y0: 0.13, y1: 0.98 };
-const HERO_NARROW = { count: 13, zone: { x0: 0.02, x1: 0.98, y0: 0.34, y1: 0.99 } };
 
 
 /**
@@ -72,27 +68,31 @@ function scrollToId(id: string) {
  */
 export default function ProjectPage() {
   const page = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLElement>(null);
   const [called, setCalled] = useState(false);
   const change = REPORTED.after - REPORTED.before;
   const appTasks = TASK_BANK.filter((t) => !t.reviewed).length;
   const teamTasks = TASK_BANK.length - appTasks;
   useReveal(page);
+  usePointerLight(hero, { x: 44, y: 22 });
   useHashTarget();
   // Reaching for the start button gathers the kernels behind it.
   const call = { onPointerEnter: () => setCalled(true), onPointerLeave: () => setCalled(false), onFocus: () => setCalled(true), onBlur: () => setCalled(false) };
 
   return (
     <div className="ui-page pj" ref={page} data-no-reveal="" data-ends="night">
-      <header className="pj-hero" data-ground="night" data-bleed="">
+      <header className="pj-hero" ref={hero} data-ground="night" data-bleed="">
         <img
           className="pj-hero-photo"
+          data-tilt=""
           {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 900px) 190vw, 90vw")}
           alt="Các hạt bỏng ngô tản mát tụ lại thành một dải sáng, dẫn tới ba học sinh đang làm bài trên giấy, điện thoại úp trong khay"
           fetchPriority="high"
           decoding="async"
         />
-        <GatherCanvas gathered={called} count={34} seed={41} zone={HERO_ZONE} narrow={HERO_NARROW} alive className="pj-hero-field" />
+        <HeroField called={called} />
         <div className="ui-wrap">
+          <span className="pj-hero-people" data-gather-clear="" aria-hidden="true" />
           <div className="pj-hero-copy" data-gather-clear="">
             <h1 className="ui-h1" data-still="">
               <GatherText text="Gom sự chú ý về một việc" />

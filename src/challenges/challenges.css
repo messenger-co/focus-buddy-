@@ -97,6 +97,23 @@
   transition-duration: 0.28s;
 }
 /* Gathered: a neat pile. Cut: every other card to the other side. */
+/* A wave runs through the fan: each card rises out of the hand in its turn. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ch-deck[data-state="fan"] .ch-card:not(:hover) {
+    animation: ch-wave 5.6s calc(1.4s + var(--k) * 0.13s) ease-in-out infinite;
+  }
+}
+@keyframes ch-wave {
+  9% {
+    translate: calc(sin(var(--k) * 7deg) * 3em) calc(cos(var(--k) * 7deg) * -3em);
+    scale: 1.04;
+  }
+  20%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
 .app .ch-deck:is([data-state="pile"], [data-state="split"]) .ch-card {
   transform: translate(0, 0) rotate(calc(var(--k) * 1.1deg)) translate(0, 0) scale(0.96);
   transition-duration: 0.42s;

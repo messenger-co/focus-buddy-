@@ -159,11 +159,9 @@
 .app .fh-disc {
   fill: #fff3d6;
 }
-.app .fh-birds {
-  fill: none;
-  stroke: #571509;
-  stroke-width: 3;
-  stroke-linecap: round;
+.app .fh-clouds {
+  fill: #ffd2a4;
+  opacity: 0.2;
 }
 .app .fh-hill-b {
   fill: #c9553a;
@@ -293,6 +291,243 @@
 }
 .app .fh-houses [data-lit] .fh-glow {
   opacity: 0.62;
+}
+/* Supper is on in the house whose lamps are lit. */
+.app .fh-smoke {
+  fill: #ffe3c4;
+  opacity: 0;
+}
+/* A student on the way home. Without movement they have got as far as the family's gate. */
+.app .fh-ride {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(var(--name) + 5px);
+  left: 0;
+  pointer-events: none;
+  translate: 60%;
+}
+.app .fh-rider {
+  display: block;
+  width: clamp(62px, 7.6vw, 98px);
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app .fh-wheel {
+  fill: none;
+  stroke: #ffd9ad;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.app .fh-wheel path {
+  stroke-width: 1.2;
+  stroke-opacity: 0.7;
+}
+.app .fh-frame {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 4;
+}
+.app .fh-bag {
+  fill: #2554d8;
+}
+.app .fh-shirt {
+  stroke: #fff6e8;
+  stroke-width: 15;
+}
+.app .fh-arm {
+  fill: none;
+  stroke: #ffe9d2;
+  stroke-width: 5.5;
+}
+.app :is(.fh-thigh, .fh-shin) path {
+  fill: none;
+  stroke: #1d2c66;
+  stroke-width: 7.5;
+}
+.app .fh-thigh .fh-shoe {
+  stroke: #fff6e8;
+  stroke-width: 5;
+}
+.app .fh-thigh[data-far] path {
+  stroke: #141f4a;
+}
+.app .fh-thigh {
+  transform-origin: 50px 50px;
+  transform: rotate(-52deg);
+}
+.app .fh-shin {
+  transform-origin: 50px 75.5px;
+  transform: rotate(72deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .fh-ride {
+      animation: fh-ride 21s linear infinite;
+    }
+    .fh-rider {
+      animation: fh-bump 0.62s ease-in-out infinite alternate;
+    }
+    .fh-wheel {
+      animation: fh-roll 1.05s linear infinite;
+    }
+    .fh-thigh {
+      animation: fh-thigh 1.3s linear infinite;
+    }
+    .fh-shin {
+      animation: fh-shin 1.3s linear infinite;
+    }
+    .fh-thigh[data-far],
+    .fh-thigh[data-far] .fh-shin {
+      animation-delay: -0.65s;
+    }
+    .fh-flag {
+      transform-origin: 131px 18px;
+      animation: fh-flag 1.1s ease-in-out infinite alternate;
+    }
+    .fh-frond {
+      transform-origin: 28px 121px;
+      animation: fh-sway 3.4s ease-in-out infinite alternate;
+    }
+    .fh-shine {
+      transform-origin: 598px 236px;
+      animation: fh-shine 5s ease-in-out infinite alternate;
+    }
+    .fh-clouds path {
+      animation: fh-cloud 44s ease-in-out infinite alternate;
+    }
+    .fh-clouds path:nth-child(2) {
+      animation-duration: 58s;
+      animation-direction: alternate-reverse;
+    }
+    .fh-houses [data-lit] .fh-smoke circle {
+      transform-origin: 197px 50px;
+      animation: fh-smoke 4.8s calc(var(--i) * 1.6s) ease-out infinite;
+    }
+    .fh-houses [data-lit] .fh-smoke {
+      opacity: 1;
+    }
+  }
+}
+@keyframes fh-ride {
+  from {
+    translate: -16%;
+  }
+  to {
+    translate: 106%;
+  }
+}
+@keyframes fh-bump {
+  to {
+    translate: 0 1.5px;
+  }
+}
+@keyframes fh-roll {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes fh-thigh {
+  0% {
+    transform: rotate(-56.1deg);
+  }
+  12.5% {
+    transform: rotate(-39.5deg);
+  }
+  25% {
+    transform: rotate(-29.7deg);
+  }
+  37.5% {
+    transform: rotate(-32.4deg);
+  }
+  50% {
+    transform: rotate(-41.3deg);
+  }
+  62.5% {
+    transform: rotate(-54.5deg);
+  }
+  75% {
+    transform: rotate(-66.7deg);
+  }
+  87.5% {
+    transform: rotate(-67.7deg);
+  }
+  100% {
+    transform: rotate(-56.1deg);
+  }
+}
+@keyframes fh-shin {
+  0% {
+    transform: rotate(63.7deg);
+  }
+  12.5% {
+    transform: rotate(40.9deg);
+  }
+  25% {
+    transform: rotate(36.0deg);
+  }
+  37.5% {
+    transform: rotate(55.2deg);
+  }
+  50% {
+    transform: rotate(79.6deg);
+  }
+  62.5% {
+    transform: rotate(97.6deg);
+  }
+  75% {
+    transform: rotate(100.7deg);
+  }
+  87.5% {
+    transform: rotate(87.0deg);
+  }
+  100% {
+    transform: rotate(63.7deg);
+  }
+}
+@keyframes fh-flag {
+  from {
+    transform: skewY(-9deg);
+  }
+  to {
+    transform: skewY(9deg) scaleX(0.88);
+  }
+}
+@keyframes fh-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes fh-shine {
+  to {
+    transform: scale(1.16);
+  }
+}
+@keyframes fh-cloud {
+  from {
+    translate: -120px;
+  }
+  to {
+    translate: 210px;
+  }
+}
+@keyframes fh-smoke {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  18% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: translate(16px, -62px) scale(2.3);
+  }
 }
 .app .fh-role {
   position: relative;

@@ -1,0 +1,108 @@
+/* A scene out of sight holds still until the reader comes near it (useRestAway). */
+[data-away],
+[data-away] *,
+[data-away] *::before,
+[data-away] *::after {
+  animation-play-state: paused !important;
+}
+
+/*
+ * A page that is alive while nobody touches it: the pictures take turns to play
+ * (live.ts), the card around the one that plays rises a little, and light runs over
+ * the one button that matters. Only for students who do not mind movement.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .cc > svg {
+      transition: scale 1.4s var(--ease);
+    }
+    .cc[data-live] > svg {
+      scale: 1.09;
+    }
+    /* Light crosses the picture as its turn begins. */
+    .cc[data-live]::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(108deg, transparent 34%, rgb(255 255 255 / 0.5) 50%, transparent 66%);
+      pointer-events: none;
+      translate: -100%;
+      animation: lv-light 1.15s 0.1s ease-in-out;
+    }
+    :is([data-sg="card"], .ui-fold:not([open])):has(.cc[data-live]) {
+      animation: lv-rise 2.5s ease-in-out;
+    }
+    .sm[data-live] .sm-m {
+      animation: lv-nod 2.3s ease-in-out;
+    }
+    .ui-btn[data-kind="gold"]:not(:disabled, .hg-hold) {
+      isolation: isolate;
+      overflow: clip;
+    }
+    .ui-btn[data-kind="gold"]:not(:disabled, .hg-hold)::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      z-index: -1;
+      width: 84px;
+      background: linear-gradient(112deg, transparent 14%, rgb(255 255 255 / 0.8) 50%, transparent 86%);
+      pointer-events: none;
+      opacity: 0;
+      animation: lv-sheen 5.2s 2.2s ease-in-out infinite;
+    }
+    .ui-btn[data-kind="gold"]:not(:disabled) .ui-go {
+      animation: lv-go 5.2s 2.2s ease-in-out infinite;
+    }
+  }
+}
+@keyframes lv-light {
+  to {
+    translate: 100%;
+  }
+}
+@keyframes lv-rise {
+  20%,
+  72% {
+    translate: 0 -7px;
+  }
+}
+@keyframes lv-nod {
+  18%,
+  50% {
+    translate: 0 -4px;
+    rotate: 8deg;
+    scale: 1.08;
+  }
+  34%,
+  66% {
+    translate: 0 -1px;
+    rotate: -5deg;
+    scale: 1.04;
+  }
+}
+@keyframes lv-sheen {
+  0% {
+    opacity: 1;
+    transform: translateX(-90px);
+  }
+  24% {
+    opacity: 1;
+    transform: translateX(440px);
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateX(440px);
+  }
+}
+@keyframes lv-go {
+  6%,
+  18% {
+    translate: 6px;
+  }
+  12%,
+  26% {
+    translate: 0;
+  }
+}

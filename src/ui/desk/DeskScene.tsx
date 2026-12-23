@@ -165,6 +165,8 @@ function Window() {
           <circle cx="690" cy="104" r="84" fill="url(#dk-glow)" />
           <circle className="dk-disc" cx="690" cy="104" r="17" />
         </g>
+        <path className="dk-cloud" d="M640 176c17-2 21-9 37-8 7-10 25-11 33-2 12-5 24-1 28 6 16-1 25 3 45 4Z" />
+        <path className="dk-cloud" data-high="" d="M760 128c13-2 17-7 29-6 6-8 20-8 26-1 10-4 19-1 22 5 13-1 20 1 35 2Z" />
         <path
           className="dk-hill-c"
           d="M612 262c14-8 20-44 38-48 16-4 22 26 34 30 10-22 22-66 44-68 22-2 28 40 40 58 12-10 18-34 34-36 18-2 24 30 36 38 12-14 22-32 38-30 14 2 24 26 34 34v110H612Z"
@@ -257,6 +259,13 @@ function Desk() {
   );
 }
 
+/** Where the dust hangs in the light: down the cone of the lamp, and out to its edges. */
+const DUST = Array.from({ length: 15 }, (_, i) => {
+  const along = 96 + i * 23;
+  const aside = (((i * 37) % 100) / 50 - 1) * 0.72 * (52 + (along - 40) * 0.45);
+  return { x: 778 - 0.545 * along + 0.839 * aside, y: 176 + 0.839 * along + 0.545 * aside, r: 1.9 + ((i * 5) % 4) * 0.7 };
+});
+
 /** The brass lamp of the campaign's photos. */
 function Lamp() {
   return (
@@ -279,6 +288,11 @@ function Lamp() {
       </defs>
       <g className="dk-beam">
         <path d="M-52 40h104L250 480H-250Z" transform="translate(778 176) rotate(33)" fill="url(#dk-cone)" filter="url(#dk-soft)" />
+      </g>
+      <g className="dk-dust">
+        {DUST.map(({ x, y, r }, i) => (
+          <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} style={{ "--n": i } as CSSProperties} />
+        ))}
       </g>
       <ellipse cx="884" cy="476" rx="76" ry="15" fill="#1c1006" opacity="0.5" />
       <path d="M816 462c0-13 30-21 68-21s68 8 68 21v7c0 12-30 20-68 20s-68-8-68-20Z" fill="url(#dk-brass)" />

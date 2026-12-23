@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { decimal } from "../foundation/language";
+import Flock from "../ui/scene/Flock";
 import { readingStats } from "./analysis";
 import { dmy } from "./labels";
 import { SUMMARY_QR_ID } from "./paths";
@@ -197,7 +198,10 @@ function footfalls(count: number) {
   });
 }
 
-/** The seven weeks as a walk towards the morning: one print for each task, pressed in once it is done. */
+/**
+ * The seven weeks as a walk towards the morning: one print for each task, pressed in once it is
+ * done. Light keeps walking the way ahead, print by print, and the sun comes up as it arrives.
+ */
 export function TrailArt({
   steps,
   next,
@@ -242,6 +246,11 @@ export function TrailArt({
       </defs>
       <circle className="tr-glow" cx="470" cy="176" r="210" fill="url(#tr-sun)" />
       <circle className="tr-sun" cx="470" cy="166" r="31" fill="#fff3d0" />
+      <g className="tr-clouds" fill="#dfe8ff" fillOpacity="0.2">
+        <path d="M296 118c17-2 21-9 37-8 7-10 25-11 33-2 12-5 24-1 28 6 16-1 25 3 45 4Z" />
+        <path d="M476 74c14-2 18-7 31-7 6-8 21-9 28-1 10-5 20-1 23 5 13-1 20 2 36 3Z" />
+      </g>
+      <Flock from={150} to={720} rest={392} y={74} seconds={19} delay={8} size={0.62} color="#dbe6ff" />
       <path d="M150 190c16-6 24-48 48-50 20 0 24 30 44 34 14-12 24-62 56-64 28 0 32 48 54 58 12-8 20-32 40-34 20 0 26 38 48 52 20 4 34 2 48-6 16-10 24-74 58-76 30 0 36 52 60 62 14-10 20-30 42-32v64H150Z" fill="url(#tr-far)" />
       <path d="M210 206c20-4 28-34 54-36 22 0 28 22 50 28 24-4 40-14 70-12 40 2 62 14 92 10 26-6 34-44 66-46 30 0 38 32 66 38 16 4 26 0 40-2v60H210Z" fill="url(#tr-hill)" />
       <path d="M0 238c90-34 210-52 340-52 120 0 220 8 330 22v292H0Z" fill="url(#tr-land)" />
@@ -269,6 +278,9 @@ export function TrailArt({
               {step.id === next && <circle className="tr-ring" r="30" />}
               <circle className="tr-reach" r="27" />
               <Print left={i % 2 === 0} />
+              <g className="tr-walk">
+                <Print left={i % 2 === 0} />
+              </g>
             </g>
           </g>
         );

@@ -1,3 +1,5 @@
+import Flock from "../ui/scene/Flock";
+
 /** The evening behind the houses: the sun going down between the limestone hills. One to a page. */
 export default function Evening() {
   return (
@@ -9,9 +11,14 @@ export default function Evening() {
           <stop offset="1" stopColor="#ff9c5c" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle cx="598" cy="236" r="250" fill="url(#fh-sun)" />
+      <circle className="fh-shine" cx="598" cy="236" r="250" fill="url(#fh-sun)" />
       <circle className="fh-disc" cx="598" cy="236" r="62" />
-      <path className="fh-birds" d="M322 96q9-9 16 0 7-9 16 0M372 74q7-7 13 0 6-7 13 0M846 84q8-8 14 0 7-8 15 0" />
+      <g className="fh-clouds">
+        <path d="M120 150c24-3 30-13 52-12 10-13 34-15 45-3 17-7 33-1 38 9 22-2 34 4 62 6Z" />
+        <path d="M850 118c30-3 38-14 64-12 13-16 44-18 57-3 20-9 41-2 47 10 26-2 40 4 72 5Z" />
+      </g>
+      <Flock from={-140} to={1360} rest={360} y={92} seconds={34} delay={9} color="#571509" />
+      <Flock from={1340} to={-140} rest={860} y={64} seconds={46} delay={20} size={0.7} color="#571509" />
       <path
         className="fh-hill-b"
         d="M-20 320c50-16 66-96 116-104 40-6 60 46 96 60 34-26 50-108 104-112 48-4 62 74 104 96 34-14 44-58 88-62 40-4 52 38 86 48 36-22 52-88 102-92 46-4 62 62 104 82 34-22 50-80 98-82 48-2 60 66 100 88 32-14 48-40 86-38 40 2 60 40 90 52 28-10 40-34 66-30v220H-20Z"

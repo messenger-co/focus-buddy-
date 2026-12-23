@@ -19,9 +19,6 @@ html {
   top: 0;
   z-index: 60;
   height: var(--head);
-  background: color-mix(in srgb, var(--ground) 97%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
   color: var(--ink);
   font-family: var(--f);
   transition:
@@ -29,7 +26,11 @@ html {
     color 0.3s var(--ease),
     box-shadow 0.3s var(--ease);
 }
+/* At the top of a page the bar stands on the same light as the page; once text runs under it, it is a pane. */
 .app .sh-head[data-scrolled] {
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
   box-shadow: 0 1px 0 var(--hair);
 }
 .app .sh-head[data-ground="night"] {
@@ -585,6 +586,7 @@ html {
   line-height: 1.55;
 }
 .app .sh-dusk {
+  --sh-bird: #3d5aa8;
   --tall: clamp(176px, 21vw, 262px);
   /* The light of the sun reaches a little way up and is gone before the last card of the page. */
   --lap: clamp(40px, 5vw, 72px);
@@ -657,6 +659,7 @@ html {
   --sun-ray: #a9c1ff;
 }
 .app:is([data-palette="dark"], :has([data-ends="night"])) .sh-dusk {
+  --sh-bird: #a9c1ff;
   background: linear-gradient(transparent 26%, rgb(74 110 210 / 0.26));
 }
 .app:has([data-ends="night"]) .sh-dusk {
@@ -780,11 +783,11 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
     .sh-boat {
-      animation: sh-drift 34s ease-in-out infinite alternate;
+      animation: sh-drift 26s ease-in-out infinite alternate;
     }
     .sh-glints {
       stroke-dasharray: 58 14;
-      animation: sh-glint 8s linear infinite;
+      animation: sh-glint 4s linear infinite;
     }
   }
   @supports (animation-timeline: view()) {
@@ -813,7 +816,7 @@ html {
 }
 @keyframes sh-drift {
   to {
-    transform: translate(-240px);
+    transform: translate(-420px);
   }
 }
 @keyframes sh-glint {

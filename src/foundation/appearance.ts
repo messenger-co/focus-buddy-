@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+import { applyMotion } from "./systemMotion";
+/** `normal` follows the computer's own setting; `enhanced` plays the motion even where that is switched off. */
 export type MotionChoice = "off" | "minimal" | "normal" | "enhanced";
 export type FontScale = "compact" | "normal" | "large";
 export type FontStyle = "editorial" | "magazine" | "classic";
@@ -76,11 +78,13 @@ function subscribe(f: () => void) {
     window.removeEventListener("storage", f);
   };
 }
+/** The saved choices, for code that runs before the first page is drawn. */
+export const readAppearance = () => parseAppearance(snapshot());
 export function useAppearance() {
   return parseAppearance(useSyncExternalStore(subscribe, snapshot, () => null));
 }
 export function updateAppearance(change: Partial<Appearance>) {
-  const next = { ...parseAppearance(snapshot()), ...change };
+  const next = { ...readAppearance(), ...change };
   const raw = JSON.stringify({ ...next, widgetsVersion: 2 });
   try {
     localStorage.setItem(key, raw);
@@ -88,7 +92,7 @@ export function updateAppearance(change: Partial<Appearance>) {
     /* Bộ nhớ tạm dùng được trong phiên. */
   }
   fallback = raw;
-  document.documentElement.dataset.motion = next.motion;
+  applyMotion(next.motion);
   document.documentElement.dataset.fontScale = next.fontScale;
   document.documentElement.dataset.fontStyle = next.fontStyle;
   window.dispatchEvent(new Event(event));

@@ -14,6 +14,19 @@
 .app .sg-in[data-sg="poster"] {
   animation: sg-poster 1.1s calc(var(--sg, 0) * 60ms) var(--ease) backwards;
 }
+.app .sg-in[data-sg="card"] {
+  transform-origin: 50% 100%;
+  animation: sg-card 1s calc(var(--sg, 0) * 85ms) var(--spring) backwards;
+}
+@keyframes sg-card {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(90px) rotateX(-46deg) scale(0.9);
+  }
+  30% {
+    opacity: 1;
+  }
+}
 @keyframes sg-item {
   from {
     opacity: 0;

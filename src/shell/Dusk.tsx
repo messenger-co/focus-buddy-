@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Flock from "../ui/scene/Flock";
 import { HILLS, WINDOWS } from "../ui/scene/land";
 
 /** Where the three copies of the land stand; the outer two are mirrored, so the ridges meet. */
@@ -35,6 +36,8 @@ export default function Dusk() {
           <circle cx="788" cy="112" r="190" fill="url(#sh-sunlight)" />
           <circle className="sh-disc" cx="788" cy="112" r="30" />
         </g>
+        <Flock from={-700} to={1900} rest={420} y={42} seconds={48} delay={17} size={0.8} color="var(--sh-bird)" />
+        <Flock from={1950} to={-700} rest={980} y={22} seconds={64} delay={30} size={0.6} color="var(--sh-bird)" />
         {(["far", "mid", "near"] as const).map((row) => (
           <g key={row} className={`sh-row-${row}`}>
             {COPIES.map((place) => (

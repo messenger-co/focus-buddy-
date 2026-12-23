@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { systemAsksLess } from "./systemMotion";
 
 /** True when the app's motion setting or the system asks for less movement. */
 export function prefersLessMotion(): boolean {
-  if (["off", "minimal"].includes(document.documentElement.dataset.motion ?? "")) return true;
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+  const { motion } = document.documentElement.dataset;
+  if (motion === "off" || motion === "minimal") return true;
+  return motion !== "enhanced" && systemAsksLess();
 }
 
 /**

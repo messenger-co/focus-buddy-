@@ -35,7 +35,16 @@ Every page has its own class prefix. A page's style sheet stays loaded after the
 
 Motion shows what changed: kernels gather, a wave carries the student for 90 seconds, a letter folds into its envelope. Ease with `--ease`, or `--spring` for something the student moves or that lands; entrances take about 1s at most. Pieces of a kit page arrive by kind (`src/ui/stage.ts`): headings rise from behind an edge, panels open, posters unroll, and list items land one after another. Between pages the big panel of the old page grows into the big panel of the new one, and the palette changes as a circle of light. Put `data-still` on a scene that runs its own motion. A golden thread under the header shows how far down the page the reader is.
 
-Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`.
+A page also lives while nobody touches it:
+
+- **Pictures take turns** (`src/ui/live.ts`): one to three pictures in sight get `data-live` for a few seconds, so what a mouse plays by hovering also plays for a finger. Give every new picture a `[data-live]` movement that ends where it began.
+- **Opening scenes keep going:** the kernels on the introduction gather and scatter, a student cycles past the three houses, light walks the footprints to the sunrise, dust hangs in the lamplight. One main movement for each scene; the rest is weather.
+- **Rows go on by themselves** (`src/ui/turns.ts`) while they are on the screen: the four solutions, the steps of the study, the school pictures. They wait under a pointer and stop for good at the first press.
+- **The ground moves** (`src/shell/Drift.tsx`): two wide lights in the colour of the page, and a few kernels falling in the margins of a wide screen, never behind text.
+
+All of this stops while a session or a game runs (`lively` in `App.tsx`), and a scene out of sight holds still (`data-away`). Move `transform` and `opacity` on HTML; inside an SVG keep to a few parts, because each one costs the main thread.
+
+Every animation has a still version for `prefers-reduced-motion` and for `html[data-motion="off" | "minimal"]`. Where the computer has its animations switched off, the site says so once (`MotionOffer.tsx`) and the student can play them here: the choice `enhanced` wins over the computer's setting, in the style sheets too (`systemMotion.ts`). Ask `prefersLessMotion()` in scripts, never `matchMedia`.
 
 ## Words
 

@@ -10,6 +10,7 @@ import {
 } from "../foundation/campaignMedia";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Segmented } from "../ui/Segmented";
+import { useTurns } from "../ui/turns";
 
 type Filter = "all" | CampaignCategory;
 const FILTERS = [
@@ -24,6 +25,9 @@ const WALL: readonly CampaignAsset[] = [
   ...CAMPAIGN_MEDIA.filter((item) => item.id === FIRST),
   ...CAMPAIGN_MEDIA.filter((item) => item.id !== FIRST),
 ];
+
+/** The strip moves on to the next picture by itself after this long. */
+const NEXT_MS = 3800;
 
 /** Every campaign photo and poster at one height, whole and uncropped, in a strip that slides. */
 export default function SchoolWall() {
@@ -51,8 +55,19 @@ export default function SchoolWall() {
     el?.scrollBy?.({ left: way * el.clientWidth * 0.72, behavior: prefersLessMotion() ? "auto" : "smooth" });
   };
 
+  const wall = useRef<HTMLDivElement>(null);
+  useTurns(wall, NEXT_MS, () => {
+    const el = strip.current;
+    if (!el) return;
+    const end = el.scrollLeft + el.clientWidth > el.scrollWidth - 8;
+    // To the first picture that starts right of where the strip stands now.
+    const left = (node: Element) => node.getBoundingClientRect().left - (el.firstElementChild?.getBoundingClientRect().left ?? 0);
+    const next = Array.from(el.children, left).find((x) => x > el.scrollLeft + 8);
+    el.scrollTo?.({ left: end ? 0 : (next ?? 0), behavior: "smooth" });
+  });
+
   return (
-    <div className="wall" data-still="">
+    <div className="wall" ref={wall} data-still="">
       <div className="ui-wrap wall-bar">
         <Segmented label="Lọc ảnh" value={filter} options={FILTERS} onChange={setFilter} />
         <div className="wall-nav">
