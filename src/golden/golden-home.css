@@ -24,7 +24,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1560 / 640;
+  aspect-ratio: 1493 / 640;
   object-fit: cover;
   object-position: 50% 50%;
 }
@@ -105,7 +105,7 @@
   .gh-hero-stage {
     display: flex;
     align-items: center;
-    aspect-ratio: 1560 / 640;
+    aspect-ratio: 1493 / 640;
   }
   .gh-hero-img {
     position: absolute;
@@ -264,7 +264,7 @@
   }
   .gh-hero-img {
     aspect-ratio: 16 / 9;
-    /* Keeps all three students in the 16:9 crop. */
+    /* Keeps the notebook and the lamp in the 16:9 crop. */
     object-position: 90% 50%;
   }
   .gh-hero-body {

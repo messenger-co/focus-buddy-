@@ -16,7 +16,7 @@ const SAY: Record<State, string> = {
 };
 
 /**
- * "Não bỏng ngô" without a definition: a boy's attention pops about his phone;
+ * "Não bỏng ngô" without a definition: attention pops out of a phone;
  * press and hold, and the kernels gather into one thread while the scene turns
  * into a desk with the phone put away. Let go too soon and they scatter. An
  * illustration only: nothing is measured or stored. Works with a finger, a
@@ -69,15 +69,15 @@ export default function HoldGather() {
       <div className="hg-scene" ref={scene}>
         <img
           className="hg-photo"
-          {...campaignImgProps("card-what-to-know.webp", "(max-width: 900px) 150vw, 1100px")}
-          alt="Minh họa: một học sinh cầm điện thoại, các hạt bỏng ngô bay quanh đầu"
+          {...campaignImgProps("desk-distracted.webp", "(max-width: 900px) 150vw, 1100px")}
+          alt="Minh họa: bỏng ngô bắn ra từ chiếc điện thoại đang sáng, quyển vở bị bỏ quên phía sau"
           loading="lazy"
           decoding="async"
         />
         <img
           className="hg-photo hg-photo-calm"
-          {...campaignImgProps("card-reset-guide.webp", "(max-width: 900px) 150vw, 1100px")}
-          alt="Minh họa: một học sinh úp điện thoại vào khay và viết bài trên giấy"
+          {...campaignImgProps("desk-focused.webp", "(max-width: 900px) 150vw, 1100px")}
+          alt="Minh họa: điện thoại nằm yên trong khay gỗ, quyển vở mở dưới ánh đèn"
           loading="lazy"
           decoding="async"
         />
@@ -89,12 +89,14 @@ export default function HoldGather() {
           {say(SAY[state])}
         </p>
         {state === "held" ? (
-          <button type="button" className="ui-btn" data-kind="line" onClick={() => setState("idle")}>
+          // Its own key: were it the same button, letting go after the hold would press it.
+          <button key="again" type="button" className="ui-btn" data-kind="line" onClick={() => setState("idle")}>
             <RotateCcw size={18} aria-hidden="true" />
             Thả ra, thử lại
           </button>
         ) : (
           <button
+            key="hold"
             type="button"
             className="ui-btn hg-hold"
             data-kind="gold"

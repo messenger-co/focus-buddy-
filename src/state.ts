@@ -86,6 +86,8 @@ export type FocusSession = {
   break_minutes?: number;
   goal?: string;
   task_id?: string;
+  /** Leaving full screen before the end means that the session does not count. */
+  full?: boolean;
   note?: string;
   paused_at?: string | null;
   paused_ms?: number;
@@ -457,6 +459,7 @@ export function demoReducer(
         started_at: nowISO,
         ends_at: new Date(now + plan.minutes * MINUTE).toISOString(),
         status: "active",
+        ...(action.plan?.full ? { full: true } : {}),
       };
       progress.focus_sessions.unshift(session);
       result = session;

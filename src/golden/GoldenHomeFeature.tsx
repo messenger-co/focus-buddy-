@@ -29,8 +29,7 @@ const STEPS = [
 /**
  * Homepage hero for the project's core intervention, "20 PHÚT TẬP TRUNG VÀNG".
  * The project's key visual (scattered "popcorn" distractions gathering into a
- * golden line of focus, then students working on paper with their phones put
- * away) fills the band uncropped on wide screens, and the title and actions
+ * golden line of focus that ends on an open notebook, the phone put away) fills the band uncropped on wide screens, and the title and actions
  * sit in the dark space the image leaves on its left. Narrower screens stack the visual above the copy. The rail lists
  * the five steps; the original vertical campaign poster stays available in
  * full through the lightbox.
@@ -59,8 +58,8 @@ export default function GoldenHomeFeature({ running }: { running: boolean }) {
           <img
             data-tilt=""
             className="gh-hero-img"
-            {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1260px) 100vw, 1204px")}
-            alt="Những hạt “bỏng ngô” xao nhãng tụ lại thành một dải sáng tập trung, dẫn tới ba học sinh đang làm bài trên giấy, điện thoại úp vào khay"
+            {...campaignImgProps("desk-night-banner.webp", "(max-width: 1260px) 100vw, 1204px")}
+            alt="Những hạt “bỏng ngô” xao nhãng tụ lại thành một dải sáng tập trung, dẫn tới quyển vở mở dưới ánh đèn bàn, điện thoại úp trong khay"
             fetchPriority="high"
             decoding="async"
           />

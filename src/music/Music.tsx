@@ -116,9 +116,9 @@ export default function Music() {
     <div className="music-page">
       <header className="music-hero music-hero-photo">
         <img
-          {...campaignImgProps("card-reset-guide.webp", "(max-width: 1240px) 100vw, 1200px")}
+          {...campaignImgProps("desk-focused.webp", "(max-width: 1240px) 100vw, 1200px")}
           style={{ objectPosition: "75% 50%" }}
-          alt="Một học sinh viết vào vở dưới ánh đèn bàn, điện thoại úp trong khay gỗ"
+          alt="Quyển vở mở dưới ánh đèn bàn, điện thoại nằm trong khay gỗ"
           className="music-hero-bg"
           referrerPolicy="no-referrer"
         />

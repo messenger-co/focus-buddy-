@@ -345,7 +345,7 @@ export default function ResearchHome({
       </Suspense>
 
       <Link className="hm-project" to="/gioi-thieu-du-an#ket-qua" data-ground="night">
-        <img {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 1260px) 100vw, 1204px")} alt="" loading="lazy" decoding="async" />
+        <img {...campaignImgProps("desk-night-banner.webp", "(max-width: 1260px) 100vw, 1204px")} alt="" loading="lazy" decoding="async" />
         <span>
           <strong>Kết quả nghiên cứu và hình ảnh ở trường</strong>
           <small>

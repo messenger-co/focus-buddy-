@@ -35,6 +35,8 @@ Các bản cập nhật trước đó (giao diện, trò chơi, trợ lý học 
 - Lời văn trên trang “Giới thiệu dự án”, gồm mô tả Popcorn Brain, các hạn chế và kiến trúc kỹ thuật.
 - Ba hồ sơ mô phỏng A, B, C trong bản trải nghiệm. Đây là dữ liệu bịa ra để minh họa, có nhãn “DỮ LIỆU MÔ PHỎNG”, không phải học sinh thật.
 
+- Ba ảnh nền chỉ có đồ vật (bàn học ban đêm, `public/assets/campaign/desk-*.webp`) do nhóm tạo bằng công cụ tạo ảnh AI và giữ nguyên dấu của công cụ ở góc ảnh. Các ảnh nền có học sinh do AI tạo đã được gỡ; áp phích của chiến dịch vẫn có hình vẽ học sinh.
+
 ## Trợ lý AI không làm
 
 - Không tạo, ước lượng hay chỉnh sửa số liệu nghiên cứu. Mọi số liệu lịch sử lấy nguyên văn từ nhóm.

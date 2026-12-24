@@ -32,7 +32,7 @@
   height: 100%;
   pointer-events: none;
 }
-/* Kernels keep off the students at the desk as they keep off the words. */
+/* Kernels keep off the notebook and the lamp as they keep off the words. */
 .app .wl-people {
   position: absolute;
   right: 0;
@@ -71,7 +71,7 @@
   grid-column: 2;
   grid-row: 1;
   align-self: start;
-  /* On a low screen the words move up, so that they end above the students' heads. */
+  /* On a low screen the words move up, so that they end above the desk. */
   padding-top: clamp(0px, (100vh - 690px) * 0.45, 140px);
 }
 .app .wl-say > div {

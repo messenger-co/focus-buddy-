@@ -12,9 +12,9 @@ import AccountForm, { AccountsClosed, type Mode, type Trouble } from "./AccountF
 import { readGate, type Role } from "./server";
 import "./welcome.css";
 
-/** Where the kernels drift: round the headline, clear of the form and of the students. */
+/** Where the kernels drift: round the headline, clear of the form and of the desk. */
 const ZONE = { x0: 0.42, x1: 0.99, y0: 0.07, y1: 0.5 };
-/** The thread they gather on runs under the headline, over the heads of the students. */
+/** The thread they gather on runs under the headline, over the desk. */
 const COURSE = { y: 0.485, swell: 0.03 };
 
 /** How long the screen takes to clear, once somebody is in. */
@@ -86,7 +86,7 @@ export default function Welcome({
         <img
           className="wl-photo"
           data-tilt=""
-          {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 900px) 190vw, 90vw")}
+          {...campaignImgProps("desk-night-banner.webp", "(max-width: 900px) 190vw, 90vw")}
           alt=""
           fetchPriority="high"
           decoding="async"

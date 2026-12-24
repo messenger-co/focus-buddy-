@@ -31,6 +31,7 @@ import {
 } from "./model";
 import { CLOCK_LOOKS, selectedPlan, useFocusSettings } from "./settings";
 import { flyPicture } from "./flyPicture";
+import { setFullView } from "./fullView";
 import { useAmbience } from "./useAmbience";
 import { useSay } from "../foundation/reader";
 import "./focus.css";
@@ -182,8 +183,9 @@ export default function FocusPage({
           ...plan,
           goal: work.title.slice(0, 180),
           taskId: work.kind === "curated" ? MISSION_PREFIX + work.task.id : plan.taskId,
+          full: autoFullscreen,
         }
-      : plan;
+      : { ...plan, full: autoFullscreen };
     // Request full screen before the session call awaits, while the press still counts as a gesture.
     if (autoFullscreen && !expanded) void full();
     void start(next);
@@ -198,6 +200,8 @@ export default function FocusPage({
   async function full() {
     if (!root.current) return;
     if (expanded) {
+      // Giving up the full screen ends the session, so it is asked first.
+      if (active?.full) return setConfirm(true);
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
       setExpanded(false);
       return;
@@ -214,6 +218,10 @@ export default function FocusPage({
     document.addEventListener("fullscreenchange", changed);
     return () => document.removeEventListener("fullscreenchange", changed);
   }, []);
+  useEffect(() => {
+    setFullView(expanded);
+    return () => setFullView(false);
+  }, [expanded]);
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
       if (
@@ -281,7 +289,9 @@ export default function FocusPage({
         ? watch
           ? "Lưu phiên khi học xong."
           : requireMission
-            ? "Úp máy xuống, để ngoài tầm mắt. Hết giờ thì dừng bút ngay, kể cả đang giữa câu."
+            ? active.full
+              ? "Úp máy xuống, để ngoài tầm mắt. Thoát toàn màn hình trước khi hết giờ thì phiên không được tính."
+              : "Úp máy xuống, để ngoài tầm mắt. Hết giờ thì dừng bút ngay, kể cả đang giữa câu."
             : "Để máy ngoài tầm mắt. Mở lại lúc nào phiên cũng còn đó."
         : blocked
           ? "Chọn một thẻ việc, đồng hồ sẽ sẵn sàng."
@@ -366,6 +376,9 @@ export default function FocusPage({
                   {heading}
                 </p>
                 {tip && <p className="fc-tip">{tip}</p>}
+                {autoFullscreen && phase === "ready" && !blocked && (
+                  <p className="fc-tip">Giữ toàn màn hình tới hết giờ thì phiên mới được tính.</p>
+                )}
               </div>
             </div>
 
@@ -374,7 +387,9 @@ export default function FocusPage({
                 <p>
                   {beta.gamifiedHome
                     ? say("Kết thúc sớm sẽ không cộng điểm. Ghi chú của em vẫn được lưu.")
-                    : say("Kết thúc phiên sớm? Ghi chú của em vẫn được lưu.")}
+                    : active.full
+                      ? say("Dừng ở đây thì phiên này không được tính. Ghi chú của em vẫn được lưu.")
+                      : say("Kết thúc phiên sớm? Ghi chú của em vẫn được lưu.")}
                 </p>
                 <div className="ui-actions">
                   <button type="button" className="ui-btn" data-kind="gold" onClick={() => setConfirm(false)}>

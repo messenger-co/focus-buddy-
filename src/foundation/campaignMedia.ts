@@ -23,34 +23,34 @@ export const SURVEY_URL = "https://forms.gle/S7DkTXp4hMgwZwic8";
 export const CAMPAIGN_MEDIA: readonly CampaignAsset[] = [
   {
     id: "survey-popcorn",
-    file: "card-survey-popcorn.webp",
+    file: "desk-night-banner.webp",
     category: "guide",
     titleVi: "Khảo sát tìm hiểu về Não bỏng ngô",
     captionVi:
       "Cùng tìm hiểu nhận thức, thói quen dùng thiết bị số và mức độ tập trung của học sinh.",
     aspect: "wide",
-    focus: "85% 50%",
+    focus: "78% 50%",
     href: SURVEY_URL,
   },
   {
     id: "card-what-to-know",
-    file: "card-what-to-know.webp",
+    file: "desk-distracted.webp",
     category: "guide",
     titleVi: "Não bỏng ngô — Điều các bạn cần biết",
     captionVi:
       "Minh họa một cảnh quen thuộc: thông báo và video ngắn liên tục kéo sự chú ý ra khỏi trang vở đang mở.",
     aspect: "wide",
-    focus: "88% 50%",
+    focus: "60% 50%",
   },
   {
     id: "card-reset-guide",
-    file: "card-reset-guide.webp",
+    file: "desk-focused.webp",
     category: "guide",
     titleVi: "Tắt nhịp xao nhãng, bật chế độ tập trung",
     captionVi:
       "Chọn một nhiệm vụ trên giấy, úp điện thoại vào khay rồi học trọn 20 phút — nhịp của phiên 20 phút tập trung vàng.",
     aspect: "wide",
-    focus: "90% 50%",
+    focus: "85% 50%",
   },
   {
     id: "students-standee-3",

@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom";
 import type { FocusPlan } from "./model";
 import FocusPage from "./FocusPage";
+import { readFullView } from "./fullView";
 import { OPEN_LINE_KEY, readOpenLine } from "../golden/openLine";
 
 function makeBuddy() {
@@ -297,5 +298,30 @@ describe("FocusPage and the sentence left open", () => {
     fireEvent.click(screen.getByRole("button", { name: "Em viết xong rồi" }));
     expect(screen.queryByRole("heading", { name: "Câu đang viết dở, cứ để dở" })).toBeNull();
     expect(readOpenLine()).toBeNull();
+  });
+});
+
+describe("the countdown that counts only in full screen", () => {
+  const plan = { mode: "classic", minutes: 20, breakMinutes: 5, goal: "Đọc", taskId: "", full: true } as FocusPlan;
+
+  it("asks before the site's own button gives up full screen, and says what that costs", async () => {
+    const cancel = vi.fn(async () => undefined);
+    const buddy = makeBuddy();
+    const at = Date.parse("2026-12-07T10:00:00Z");
+    (buddy.progress as { focus_sessions: unknown[] }).focus_sessions = [
+      { id: "s1", status: "active", mode: "classic", minutes: 20, full: plan.full, started_at: new Date(at).toISOString(), ends_at: new Date(at + 20 * 60_000).toISOString() },
+    ];
+    render(
+      <MemoryRouter>
+        <FocusPage requireMission autoFullscreen buddy={buddy as never} now={at + 60_000} busy={false} start={async () => undefined} cancel={cancel} finish={async () => undefined} />
+      </MemoryRouter>,
+    );
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Toàn màn hình" })));
+    expect(readFullView()).toBe(true);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Thu nhỏ" })));
+    expect(screen.getByRole("alertdialog").textContent).toContain("không được tính");
+    expect(readFullView()).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Kết thúc phiên" }));
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 });

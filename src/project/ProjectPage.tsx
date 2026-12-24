@@ -90,8 +90,8 @@ export default function ProjectPage() {
         <img
           className="pj-hero-photo"
           data-tilt=""
-          {...campaignImgProps("popcorn-brain-keyvisual.webp", "(max-width: 900px) 190vw, 90vw")}
-          alt="Các hạt bỏng ngô tản mát tụ lại thành một dải sáng, dẫn tới ba học sinh đang làm bài trên giấy, điện thoại úp trong khay"
+          {...campaignImgProps("desk-night-banner.webp", "(max-width: 900px) 190vw, 90vw")}
+          alt="Các hạt bỏng ngô tản mát tụ lại thành một dải sáng, dẫn tới quyển vở mở dưới ánh đèn bàn, điện thoại úp trong khay gỗ"
           fetchPriority="high"
           decoding="async"
         />

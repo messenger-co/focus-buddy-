@@ -12,6 +12,7 @@ import { flipPalette, usePageTurn, usePressLight, useStage } from "./ui/stage";
 import { readFocusSettings } from "./focus3/settings";
 import { playChime } from "./focus3/useAmbience";
 import { notifyTimeUp } from "./focus3/alerts";
+import { FULL_VIEW_GRACE_MS, useFullView } from "./focus3/fullView";
 import {
   clockText,
   elapsedMs,
@@ -449,6 +450,25 @@ function Site({
       );
     }
   }, [active?.id, remaining]);
+  // The 20-minute countdown counts only in full screen. Whoever leaves it early, by Escape, another
+  // page or a reload, has not done the session.
+  const fullView = useFullView();
+  const heldFull = useRef("");
+  const timeLeft = remaining > 0;
+  useEffect(() => {
+    if (!active?.full || !timeLeft) return;
+    if (fullView) {
+      heldFull.current = active.id;
+      return;
+    }
+    const wait = heldFull.current === active.id ? 0 : Math.max(0, Date.parse(active.started_at) + FULL_VIEW_GRACE_MS - Date.now());
+    const timer = window.setTimeout(
+      () => void act(() => buddy.cancelFocus(), "Đã thoát toàn màn hình nên phiên này không được tính."),
+      wait,
+    );
+    return () => window.clearTimeout(timer);
+    // The clock ticks every second; only these change whether the session still holds.
+  }, [active?.id, active?.full, fullView, timeLeft]);
   useEffect(() => {
     // A self-timed Golden session (clock support off) has no 20-minute stop. If the
     // student never presses "Em đã xong", it ends quietly at the cap, with no chime.

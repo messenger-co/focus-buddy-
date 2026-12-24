@@ -19,6 +19,8 @@ export type FocusPlan = {
   breakMinutes: number;
   goal: string;
   taskId: string;
+  /** Counts only while the clock fills the screen until the time is up. */
+  full?: boolean;
 };
 export function planFor(
   mode?: string,
