@@ -159,6 +159,19 @@ describe("the work they sent", () => {
     expect(screen.getAllByRole("button", { name: /^Mở bài của/ })).toHaveLength(29);
   });
 
+  it("can be narrowed to one student, who stays picked when their last photo is taken back", async () => {
+    answers.fb_my_classes = coded([student("s-1", "Minh An", 1), student("s-2", "Bình", 2)]);
+    answers.fb_class_works = ({ p_student }: { p_student: string | null }) => ({ total: 1, rows: p_student === "s-1" ? [] : [work(3, { name: "Bình", student: "s-2" })] });
+    open();
+    await press("Xem 1 bài làm của Minh An", await screen.findByText("Bình").then(() => screen));
+    expect(asked("fb_class_works").at(-1)).toEqual({ p_class: "c-1", p_student: "s-1", p_before: null });
+    expect(await screen.findByText("Chưa có bài làm nào")).toBeTruthy();
+    const pick = screen.getByLabelText("Của") as HTMLSelectElement;
+    expect(pick.selectedOptions[0].textContent).toBe("Minh An (1)");
+    fireEvent.change(pick, { target: { value: "" } });
+    expect(await screen.findByRole("button", { name: /^Mở bài của Bình/ })).toBeTruthy();
+  });
+
   it("has no page of its own while the server has not got this part, and shows the students instead", async () => {
     answers.fb_my_classes = [{ id: "c-1", key: "aaaaaaaa", name: "8A", code: "K7M2QP", students: [{ id: "s-1", name: "Minh An", username: "an8a" }] }];
     open("bai-lam");

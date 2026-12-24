@@ -65,7 +65,8 @@ export default function ClassWorks({
     };
   }, [load, works]);
 
-  const senders = one.students.filter((s) => s.works).sort(byName);
+  // Whoever is picked stays in the list, also when their last photo has just been taken back.
+  const senders = one.students.filter((s) => s.works || s.id === who).sort(byName);
   const at = rows?.findIndex((row) => row.id === open) ?? -1;
   const row = rows?.[at];
   const drop = (id: string) => {
@@ -81,7 +82,7 @@ export default function ClassWorks({
             <option value="">Cả lớp ({works} ảnh)</option>
             {senders.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name} ({s.works})
+                {s.name} ({s.works ?? 0})
               </option>
             ))}
           </select>
@@ -96,10 +97,10 @@ export default function ClassWorks({
         </p>
       )}
       {!rows ? (
-        trouble ? null : (
-        <p className="ui-p" role="status">
-          Đang mở ảnh của các em…
-        </p>
+        !trouble && (
+          <p className="ui-p" role="status">
+            Đang mở ảnh của các em…
+          </p>
         )
       ) : rows.length === 0 ? (
         <div className="cr-none">
