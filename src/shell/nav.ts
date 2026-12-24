@@ -100,7 +100,7 @@ const PAGES: Page[] = [
     to: TEACHER_PATH,
     icon: GraduationCap,
     label: "Góc thầy cô",
-    hint: "Tạo tài khoản, mỗi lớp một quyển sổ",
+    hint: "Mỗi lớp một quyển sổ riêng",
   },
   {
     to: CLASS_SCAN_PATH,
@@ -165,15 +165,15 @@ export function navEntriesFor(beta: BetaFlags): NavEntry[] {
   ];
 }
 
-/** Every page, grouped by what the student wants to do: the menu and the footer. */
-export function menuSections(beta: BetaFlags): { title: string; pages: Page[] }[] {
+/** Every page, grouped by what the student wants to do: the menu and the footer. Pages for teachers are left out for a student. */
+export function menuSections(beta: BetaFlags, student = false): { title: string; pages: Page[] }[] {
   const extra = betaPages(beta);
   return [
     { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", NIGHT_FEED_PATH].map(page) },
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
     { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", "/thao-luan"].map(page) },
     { title: "Về đề tài", pages: ["/gioi-thieu-du-an"].map(page) },
-    { title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH].map(page) },
+    ...(student ? [] : [{ title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH].map(page) }]),
     ...(extra.length ? [{ title: "Tính năng beta", pages: extra }] : []),
   ];
 }

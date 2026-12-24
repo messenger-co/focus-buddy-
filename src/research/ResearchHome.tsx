@@ -119,12 +119,15 @@ const HOUR = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23
  */
 export default function ResearchHome({
   name,
+  forStudent = false,
   now,
   sessions,
   goldenRunning,
   openChat,
 }: {
   name: string;
+  /** A student is signed in: the way to the teachers' pages is left out. */
+  forStudent?: boolean;
   now: number;
   sessions: readonly FocusSession[];
   goldenRunning: boolean;
@@ -333,18 +336,20 @@ export default function ResearchHome({
         </span>
       </Link>
 
-      <ul className="ui-rows">
-        <li>
-          <Link className="ui-row" to={TEACHER_PATH}>
-            <SmallArt id="teacher" />
-            <span className="ui-row-text">
-              <strong>Dành cho thầy cô</strong>
-              <small>Tạo tài khoản, mỗi lớp có một quyển sổ riêng để nhận kết quả của các em</small>
-            </span>
-            <ArrowRight size={20} className="ui-go" aria-hidden="true" />
-          </Link>
-        </li>
-      </ul>
+      {!forStudent && (
+        <ul className="ui-rows">
+          <li>
+            <Link className="ui-row" to={TEACHER_PATH}>
+              <SmallArt id="teacher" />
+              <span className="ui-row-text">
+                <strong>Dành cho thầy cô</strong>
+                <small>Mỗi lớp có một quyển sổ riêng để nhận kết quả của các em</small>
+              </span>
+              <ArrowRight size={20} className="ui-go" aria-hidden="true" />
+            </Link>
+          </li>
+        </ul>
+      )}
     </div>
   );
 }

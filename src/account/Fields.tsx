@@ -1,5 +1,6 @@
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import "./account.css";
 
 type Common = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "id" | "className"> & {
   label: string;
@@ -17,12 +18,12 @@ export function TextField({ label, aside, hint, problem, value, onText, children
   const id = useId();
   const told = problem ? `${id}p` : hint ? `${id}h` : undefined;
   return (
-    <div className="ui-field tc-field">
+    <div className="ui-field ac-field">
       <label htmlFor={id}>
         {label}
         {aside && <span>{aside}</span>}
       </label>
-      <span className="tc-entry">
+      <span className="ac-entry">
         <input
           {...input}
           ref={ref}
@@ -37,7 +38,7 @@ export function TextField({ label, aside, hint, problem, value, onText, children
       </span>
       {hint && !problem && <small id={`${id}h`}>{hint}</small>}
       {problem && (
-        <p className="tc-problem" id={`${id}p`} role="alert">
+        <p className="ac-problem" id={`${id}p`} role="alert">
           {problem}
         </p>
       )}
@@ -51,7 +52,7 @@ export function PasswordField(props: Common) {
     <TextField {...props} type={shown ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false}>
       <button
         type="button"
-        className="tc-eye"
+        className="ac-eye"
         aria-label={shown ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
         title={shown ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
         onClick={() => setShown(!shown)}

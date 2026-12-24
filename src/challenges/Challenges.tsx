@@ -157,7 +157,7 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
             Bộ thẻ này từ đâu?
           </h2>
           <p className="ui-p">
-            {`${CHALLENGES.length} thử thách liên môn cho học sinh lớp 6–9, dựa trên bộ câu hỏi của chiến dịch Popcorn Brain Reset. Em làm được ngay, không cần AI hay tài khoản.`}
+            {`${CHALLENGES.length} thử thách liên môn cho học sinh lớp 6–9, dựa trên bộ câu hỏi của chiến dịch Popcorn Brain Reset. Em làm được ngay, không cần AI.`}
           </p>
           <p className="ch-private">
             <ShieldCheck size={20} aria-hidden="true" />

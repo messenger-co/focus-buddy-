@@ -13,10 +13,16 @@ const cloud = vi.hoisted(() => ({
   from: vi.fn(() => {
     throw new Error("Không được đọc bảng");
   }),
+  startAnew: vi.fn(),
+}));
+vi.mock("./account/session", async (original) => ({
+  ...(await original<typeof import("./account/session")>()),
+  startAnew: cloud.startAnew,
 }));
 vi.mock("./cloudConfig", () => ({
   apiConfigured: true,
   cloudConfigured: true,
+  SESSION_KEY: "sb-test-auth-token",
   authRedirectUrl: () => "https://example.github.io/focus-buddy-/",
   friendlyError: (error: unknown, fallback: string) =>
     error instanceof Error ? error : new Error(fallback),
@@ -310,7 +316,7 @@ describe("Tiến trình trên thiết bị và tùy chỉnh bạn nhỏ", () => 
     expect(readDemoProgress().profile.companion).toBe("owl");
   });
 
-  it("giữ tiến trình khi đăng nhập, làm bài, đăng xuất và đổi tài khoản; không gọi DB", async () => {
+  it("giữ tiến trình khi đăng nhập, làm bài, đăng xuất; người khác đăng nhập không thấy; không gọi DB", async () => {
     const old = demoReducer(createDemoProgress(), {
       type: "exercise",
       id: "logic-1",
@@ -344,12 +350,11 @@ describe("Tiến trình trên thiết bị và tùy chỉnh bạn nhỏ", () => 
         user: { id: "student-b", email: "b@example.test" },
       }),
     );
-    expect(result.current.mode).toBe("online");
-    expect(result.current.progress.profile.total_xp).toBe(40);
-    await act(async () => {
-      await result.current.refresh();
-    });
-    expect(result.current.progress.profile.total_xp).toBe(40);
+    // The page is to be read anew; what the first one saved is put away until they come back.
+    expect(cloud.startAnew).toHaveBeenCalledTimes(1);
+    expect(readDemoProgress().profile.total_xp).toBe(0);
+    act(() => cloud.onAuth?.("SIGNED_IN", cloud.session));
+    expect(readDemoProgress().profile.total_xp).toBe(40);
     expect(cloud.rpc).not.toHaveBeenCalled();
     expect(cloud.from).not.toHaveBeenCalled();
     expect(result.current).not.toHaveProperty("loadLeaderboard");

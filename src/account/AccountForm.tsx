@@ -1,0 +1,251 @@
+import { useEffect, useState } from "react";
+import { ArrowRight, MailCheck } from "lucide-react";
+import { cloudAddress } from "../cloudConfig";
+import { Fold } from "../ui/Fold";
+import { Segmented } from "../ui/Segmented";
+import { PasswordField, TextField } from "./Fields";
+import { cleanEmail, signInStudent, signInTeacher, signUpStudent, signUpTeacher, type Role } from "./server";
+import { cleanUsername, STUDENT_LIMITS } from "./student";
+import { useSend } from "./useSend";
+
+export type Mode = "up" | "in";
+/** After this long the site should have opened; the button can then be pressed again. */
+const OPENING_MS = 8000;
+/** Why nobody can sign in just now: the server takes no accounts, or it does not answer. */
+export type Trouble = "closed" | "unreachable";
+
+const FOOT: Record<Role, Record<Mode, string>> = {
+  student: {
+    up: "Em nhớ kỹ mật khẩu nhé, trang không gửi lại được.",
+    in: "Quên mật khẩu thì em báo thầy cô phụ trách trang. Kết quả luyện tập nằm trên máy em đã dùng.",
+  },
+  teacher: {
+    up: "Kết quả của học sinh chỉ nằm trên máy, không gửi lên mạng.",
+    in: "Quên mật khẩu thì thầy cô báo người phụ trách trang.",
+  },
+};
+
+/** Make an account or sign in. Students need a username, a name and a password; teachers an e-mail address and a password. */
+export default function AccountForm({
+  first,
+  stopped,
+  onReady,
+  onTrouble,
+}: {
+  first: { role: Role; mode: Mode };
+  /** Signed in, but the site did not open: the screen says why. */
+  stopped: boolean;
+  /** Every line has something on it. */
+  onReady: (ready: boolean) => void;
+  onTrouble: (trouble: Trouble) => void;
+}) {
+  const [role, setRole] = useState(first.role);
+  const [mode, setMode] = useState(first.mode);
+  const [typed, setTyped] = useState({ username: "", name: "", email: "", password: "" });
+  /** The address a confirmation was sent to, where the server asks a teacher for one. */
+  const [mailed, setMailed] = useState("");
+  /** Signed in: the site opens in a moment, so the button does not go back to asking. */
+  const [through, setThrough] = useState(false);
+  const { busy, problem, send, clear, at, hold } = useSend();
+  const student = role === "student";
+  const making = mode === "up";
+  const write = (part: Partial<typeof typed>) => setTyped((now) => ({ ...now, ...part }));
+  const turn = (next: Mode) => {
+    setMode(next);
+    setMailed("");
+    clear();
+  };
+
+  const ready = Boolean(typed.password.trim() && (student ? typed.username.trim() && (!making || typed.name.trim()) : typed.email.trim()));
+  useEffect(() => onReady(ready || busy || through), [onReady, ready, busy, through]);
+  useEffect(() => {
+    if (!through) return;
+    const back = window.setTimeout(() => setThrough(false), stopped ? 0 : OPENING_MS);
+    return () => window.clearTimeout(back);
+  }, [through, stopped]);
+
+  // What will be asked for the next time, not what the keyboard made of it. An address is left alone: it gets an answer of its own.
+  const username = typed.username.includes("@") ? typed.username : cleanUsername(typed.username);
+  const submit = () => {
+    write({ username });
+    return send(async () => {
+      try {
+        if (student) await (making ? signUpStudent(typed) : signInStudent(typed));
+        else if (!making) await signInTeacher(typed);
+        else if ((await signUpTeacher(typed)) === "confirm") return setMailed(cleanEmail(typed.email));
+        setThrough(true);
+      } catch (reason) {
+        const { code } = reason as { code?: string };
+        if (code === "email_provider_disabled" || code === "signup_disabled") onTrouble("closed");
+        if (code === "offline") onTrouble("unreachable");
+        throw reason;
+      }
+    });
+  };
+
+  if (mailed)
+    return (
+      <div className="ac-mailed" role="status">
+        <MailCheck size={44} strokeWidth={1.6} aria-hidden="true" />
+        <h2 className="ui-h3">Mở hộp thư để xác nhận</h2>
+        <p>
+          Thư xác nhận đã gửi tới <strong>{mailed}</strong>. Thầy cô bấm liên kết trong thư, rồi quay lại đây đăng nhập.
+        </p>
+        <button type="button" className="ui-btn" onClick={() => turn("in")}>
+          Đăng nhập
+        </button>
+      </div>
+    );
+
+  const title = making ? "Tạo tài khoản" : "Đăng nhập";
+  return (
+    <form
+      noValidate
+      className="ac-form"
+      aria-label={title}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <h2 className="ui-h2">{title}</h2>
+      <Segmented
+        label="Bạn là học sinh hay thầy cô?"
+        className="ac-role"
+        value={role}
+        options={[
+          { id: "student", label: "Học sinh" },
+          { id: "teacher", label: "Thầy cô" },
+        ]}
+        onChange={(next) => {
+          setRole(next);
+          clear();
+        }}
+      />
+      {student ? (
+        <TextField
+          key="username"
+          label="Tên đăng nhập"
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={STUDENT_LIMITS.username * 2}
+          aside={making ? "ví dụ minhanh8a" : undefined}
+          hint={
+            username &&
+            username !== typed.username.trim() && (
+              <>
+                Em sẽ đăng nhập bằng <b>{username}</b>
+              </>
+            )
+          }
+          value={typed.username}
+          problem={at("username")}
+          ref={hold("username")}
+          onText={(text) => write({ username: text })}
+          onBlur={() => write({ username })}
+        />
+      ) : (
+        <TextField
+          key="email"
+          label="Email"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete={making ? "email" : "username"}
+          maxLength={254}
+          value={typed.email}
+          problem={at("email")}
+          ref={hold("email")}
+          onText={(email) => write({ email })}
+        />
+      )}
+      {student && making && (
+        <TextField
+          label="Tên của em"
+          name="name"
+          autoComplete="nickname"
+          maxLength={STUDENT_LIMITS.name}
+          aside="tên gọi là đủ"
+          value={typed.name}
+          problem={at("name")}
+          ref={hold("name")}
+          onText={(name) => write({ name })}
+        />
+      )}
+      <PasswordField
+        label="Mật khẩu"
+        name="password"
+        autoComplete={making ? "new-password" : "current-password"}
+        aside={making ? "ít nhất 8 ký tự" : undefined}
+        value={typed.password}
+        problem={at("password")}
+        ref={hold("password")}
+        onText={(password) => write({ password })}
+      />
+      {problem && !problem.field && (
+        <p className="ui-alert" role="alert">
+          {problem.message}
+        </p>
+      )}
+      {making && (problem?.code === "user_already_exists" || problem?.code === "email_exists") && (
+        <button type="button" className="ui-btn" data-kind="line" onClick={() => turn("in")}>
+          {student ? "Đây là tài khoản của em? Đăng nhập" : "Đăng nhập bằng email này"}
+        </button>
+      )}
+      <button type="submit" className="ui-btn" data-kind="gold" data-size="lg" aria-busy={busy || through || undefined} disabled={busy || through}>
+        {through ? "Đang mở trang…" : busy ? (making ? "Đang tạo tài khoản…" : "Đang đăng nhập…") : title}
+      </button>
+      <p className="ui-small ac-foot">{FOOT[role][mode]}</p>
+      <p className="ac-turn">
+        {making ? "Đã có tài khoản? " : "Chưa có tài khoản? "}
+        <button type="button" onClick={() => turn(making ? "in" : "up")}>
+          {making ? "Đăng nhập" : "Tạo tài khoản"}
+        </button>
+      </p>
+    </form>
+  );
+}
+
+/** Where the owner of the site opens accounts, on the site of the server itself. */
+function ownerLink(): string | null {
+  const project = /^https:\/\/([a-z0-9]{20})\.supabase\.co/.exec(cloudAddress.url)?.[1];
+  return project ? `https://supabase.com/dashboard/project/${project}/auth/providers` : null;
+}
+
+/** Instead of the form while the server takes no accounts: the way in without one, and how the owner opens them. */
+export function AccountsClosed({ onPass }: { onPass?: () => void }) {
+  const link = ownerLink();
+  return (
+    <div className="ac-closed">
+      <h2 className="ui-h3">Trang chưa mở tài khoản</h2>
+      <p>Người phụ trách trang cần bật một lần trên máy chủ. Trong lúc chờ, trang vẫn dùng được khi chưa có tài khoản.</p>
+      {onPass && (
+        <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onPass}>
+          Vào trang
+          <ArrowRight size={19} className="ui-go" aria-hidden="true" />
+        </button>
+      )}
+      <Fold title="Dành cho người phụ trách trang" note="Bật đăng nhập bằng email, một lần là xong">
+        <ol className="ac-steps">
+          <li>
+            Trong Supabase, mở <strong>Authentication</strong>, rồi <strong>Sign In / Providers</strong>.
+          </li>
+          <li>
+            Chọn <strong>Email</strong>, bật <strong>Enable Email provider</strong>, tắt <strong>Confirm email</strong>, bấm{" "}
+            <strong>Save</strong>.
+          </li>
+          <li>Tải lại trang này: mẫu tạo tài khoản sẽ hiện ra.</li>
+        </ol>
+        {link && (
+          <a className="ui-link" href={link} target="_blank" rel="noreferrer">
+            Mở đúng mục đó trong Supabase
+            <ArrowRight size={17} className="ui-go" aria-hidden="true" />
+          </a>
+        )}
+      </Fold>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { accountError, type AccountError, type Field } from "./account";
+import { accountError, type AccountError, type Field } from "./server";
 
 /**
  * Sends one form at a time and keeps what came of it: busy, a problem with the field it belongs

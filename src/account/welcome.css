@@ -1,0 +1,253 @@
+/* The start screen: the key visual at night, the form on a sheet of paper before it. */
+.app .wl {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.app .wl-scene {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100svh;
+}
+.app .wl-photo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  width: max(82vw, 980px);
+  height: auto;
+  max-height: 96%;
+  object-fit: cover;
+  object-position: 72% 50%;
+  mask-image: linear-gradient(to bottom, transparent, #000 26%), linear-gradient(to right, transparent 4%, #000 30%);
+  mask-composite: intersect;
+  transition: transform 1.1s var(--ease);
+}
+.app .wl-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Kernels keep off the students at the desk as they keep off the words. */
+.app .wl-people {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  width: max(56vw, 670px);
+  height: max(30vw, 357px);
+}
+.app .wl-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.app .wl-brand strong {
+  font-weight: 620;
+}
+.app .wl-scene > .wl-brand {
+  width: min(100% - 2 * var(--gut), 1204px);
+  margin-inline: auto;
+  padding-top: 20px;
+}
+.app .wl main {
+  display: grid;
+  grid-template: 1fr / minmax(0, 432px) minmax(0, 1fr);
+  align-content: stretch;
+  gap: clamp(36px, 6vw, 92px);
+  width: min(100% - 2 * var(--gut), 1204px);
+  margin: 0 auto;
+  padding: 18px 0 28px;
+  outline: none;
+}
+.app .wl-say {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  /* On a low screen the words move up, so that they end above the students' heads. */
+  padding-top: clamp(0px, (100vh - 690px) * 0.45, 140px);
+}
+.app .wl-say > div {
+  display: grid;
+  gap: 18px;
+  width: fit-content;
+}
+.app .wl .ui-h1 {
+  max-width: 11ch;
+  font-size: calc(clamp(38px, 16px + 3.7vw, 70px) * var(--fs));
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+}
+.app .wl .ui-lead {
+  max-width: 34ch;
+  color: var(--on-night);
+}
+/* Its top stays where it is while the form grows and shrinks under it. */
+.app .wl-side {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding-top: clamp(0px, (100vh - 800px) * 0.42, 118px);
+}
+.app .wl-card {
+  padding: clamp(22px, 2.3vw, 30px);
+  border-radius: 20px;
+  box-shadow: 0 40px 70px -34px rgb(2 8 20 / 0.9);
+}
+.app .wl-card .ui-h2 {
+  font-size: calc(clamp(26px, 21px + 0.8vw, 32px) * var(--fs));
+}
+.app .wl-card > .ui-alert {
+  margin: 0 0 16px;
+}
+.app .wl-trouble {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--field);
+}
+.app .wl-trouble p {
+  margin: 0;
+  font-weight: 540;
+}
+.app .wl-trouble > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app .wl-parents {
+  justify-self: center;
+  color: var(--on-night);
+}
+
+/* Somebody is in: the form lifts off, and the same picture is there under it. */
+.app .wl[data-state="closing"] {
+  position: fixed;
+  inset: 0;
+  z-index: 3100;
+  overflow: hidden;
+  pointer-events: none;
+}
+.app .wl[data-state="closing"] .wl-scene {
+  margin-top: var(--up, 0);
+}
+
+@media (max-width: 900px) {
+  /* The form comes right under the picture, so there is no dark room left for the kernels to drift in. */
+  .app .wl-field {
+    display: none;
+  }
+  .app .wl-photo {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 300px;
+    max-height: none;
+    object-position: 63% 40%;
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.5), #000 20%, #000 40%, rgb(0 0 0 / 0.22) 68%, transparent 92%);
+  }
+  .app .wl main {
+    grid-template: none / minmax(0, 1fr);
+    align-content: start;
+    gap: 18px;
+    max-width: 520px;
+    padding: 126px 0 26px;
+  }
+  .app .wl :is(.wl-say, .wl-side) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .app :is(.wl-say, .wl-side) {
+    padding-top: 0;
+  }
+  .app .wl-say > div {
+    gap: 6px;
+  }
+  .app .wl .ui-h1 {
+    max-width: none;
+    font-size: calc(clamp(27px, 7.6vw, 38px) * var(--fs));
+  }
+  .app .wl .ui-lead {
+    font-size: calc(16px * var(--fs));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .wl-photo {
+      scale: 1.04;
+      transform-origin: 74% 100%;
+      animation:
+        wl-lamp 1.4s var(--ease) backwards,
+        wl-camera 13s 0.6s ease-in-out infinite alternate;
+    }
+    .wl-side {
+      animation: wl-rise 0.7s 0.12s var(--ease) backwards;
+    }
+    .wl-say .ui-lead {
+      animation: wl-rise 0.7s 0.5s var(--ease) backwards;
+    }
+    .wl-brand {
+      animation: wl-rise 0.6s var(--ease) backwards;
+    }
+    /* First the words and the form, then the picture: the page under it has words in the same place. */
+    .wl[data-state="closing"] {
+      animation: wl-clear 0.62s ease-in-out forwards;
+    }
+    .wl[data-state="closing"] :is(.wl-side, .wl-say, .wl-brand) {
+      animation: wl-lift 0.26s ease-in forwards;
+    }
+  }
+}
+@keyframes wl-camera {
+  to {
+    scale: 1.13;
+    translate: -1.6% 0;
+  }
+}
+@keyframes wl-lamp {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wl-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes wl-lift {
+  to {
+    opacity: 0;
+    translate: 0 -22px;
+  }
+}
+@keyframes wl-clear {
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The parents' page without an account: the name of the site, the way to sign in, the page. */
+.app .wl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100% - 2 * var(--gut), 1204px);
+  margin-inline: auto;
+  padding: 12px 0;
+}

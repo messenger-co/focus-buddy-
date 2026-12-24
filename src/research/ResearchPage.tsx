@@ -65,7 +65,7 @@ const VIEWS: Record<string, View> = {
   [SUMMARY_QR_ID]: {
     title: "Nộp cho thầy cô",
     picture: "send",
-    lead: "Cuối đợt, thầy cô quét một mã QR trên máy của em là xong. Không cần gửi tệp, không cần tài khoản.",
+    lead: "Cuối đợt, thầy cô quét một mã QR trên máy của em là xong. Không cần gửi tệp.",
     needs: "và nộp kết quả",
     body: (data) => <SummaryQR data={data} />,
   },

@@ -102,7 +102,7 @@ export function roomErrorMessage(error: unknown): string {
     return "Máy chủ chưa cài đặt đầy đủ phòng thảo luận. Quản trị viên cần áp dụng các migration Supabase theo tài liệu dự án.";
   if (code === "42501" || code === "PGRST301" ||
     /\b(jwt|not authenticated|permission denied|unauthorized|invalid token)\b/i.test(message))
-    return "Phiên thảo luận chưa sẵn sàng hoặc đã hết hạn. Hãy bấm Vào bằng chế độ khách rồi thử lại.";
+    return "Phiên thảo luận chưa sẵn sàng hoặc đã hết hạn. Bạn tải lại trang rồi thử lại nhé.";
   if (/failed to fetch|networkerror|network request failed|fetch failed|timed out/i.test(message))
     return "Không kết nối được máy chủ phòng thảo luận. Kiểm tra mạng rồi thử lại.";
   if (/^(Tin cần|Hãy |Cần |Phòng |Tài khoản |Bạn |Nội dung |Tin |Thao tác |Chỉ người|Cổng |Trạng thái |Danh mục )/.test(message))
@@ -115,8 +115,10 @@ export async function enterAsGuest(): Promise<void> {
     throw new Error(
       "Phòng thảo luận trực tuyến chưa được cấu hình. Bạn vẫn có thể vào chủ đề tự học trên thiết bị.",
     );
-  const { data } = await supabase.auth.getSession();
+  const { data, error: sessionError } = await supabase.auth.getSession();
   if (data.session) return;
+  // Not renewed because of the network: a guest session in its place would sign the account out.
+  if (sessionError) throw new Error(roomErrorMessage(sessionError));
   const { error } = await supabase.auth.signInAnonymously();
   if (error) {
     const msg = error.message || "";

@@ -616,8 +616,10 @@ function sameOriginBuddyUrl(): string | null {
 export async function getBearerToken(): Promise<string | null> {
   if (!supabase) return null;
   try {
-    const { data } = await supabase.auth.getSession();
+    const { data, error } = await supabase.auth.getSession();
     if (data.session?.access_token) return data.session.access_token;
+    // The session could not be renewed just now. A guest one in its place would sign the account out.
+    if (error) return null;
     const anon = await supabase.auth.signInAnonymously();
     return anon.data.session?.access_token ?? null;
   } catch {

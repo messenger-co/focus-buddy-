@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LogIn } from "lucide-react";
+import { AccountsClosed } from "../account/AccountForm";
+import type { Student } from "../account/student";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import PageLoading from "../ui/PageLoading";
 import SmallArt, { type SmallArtId } from "../ui/scene/SmallArt";
-import AccountForm, { AccountsClosed, type Draft } from "./AccountForm";
-import { readGate } from "./account";
 import type { Teacher } from "./teacher";
 import TeacherHome from "./TeacherHome";
 import TeacherRoom from "./TeacherRoom";
@@ -40,22 +40,24 @@ const Pile = () => (
   </div>
 );
 
-/** The teachers' corner: a desk with a name plate, and on it either the sign-up sheet or the registers of the classes. */
-export default function TeacherPage({ teacher, known, onSignOut }: { teacher: Teacher | null; known: boolean; onSignOut: () => Promise<void> }) {
-  const [draft, setDraft] = useState<Draft>({ name: "", school: "" });
-  const [closed, setClosed] = useState(false);
+/** The teachers' corner: a desk with a name plate, and on it the registers of the classes, or how a teacher gets some. */
+export default function TeacherPage({
+  teacher,
+  student,
+  known,
+  onSignIn,
+  onSignOut,
+}: {
+  teacher: Teacher | null;
+  /** A student who came here by an old link. */
+  student: Student | null;
+  known: boolean;
+  /** To the start screen; null where the site has no server for accounts. */
+  onSignIn: (() => void) | null;
+  onSignOut: () => Promise<void>;
+}) {
   const page = useRef<HTMLDivElement>(null);
   const signedIn = Boolean(teacher);
-
-  // Before a teacher fills in a form for nothing: does the server take accounts just now?
-  useEffect(() => {
-    if (!known || signedIn) return;
-    const asking = new AbortController();
-    void readGate(asking.signal).then((gate) => {
-      if (!asking.signal.aborted) setClosed(gate !== null && !gate.signIn);
-    });
-    return () => asking.abort();
-  }, [known, signedIn]);
 
   // Signing in or out changes the whole page: start reading it at its name again.
   const before = useRef(signedIn);
@@ -74,19 +76,45 @@ export default function TeacherPage({ teacher, known, onSignOut }: { teacher: Te
       ) : (
         <>
           <TeacherRoom
-            name={draft.name}
-            school={draft.school}
+            name=""
+            school=""
             board={
               <div className="tc-hello">
                 <h1 className="ui-h1" tabIndex={-1}>
                   Góc thầy cô
                 </h1>
-                <p className="ui-lead">Tạo tài khoản để giữ riêng kết quả của từng lớp mình dạy.</p>
+                <p className="ui-lead">Giữ riêng kết quả của từng lớp mình dạy.</p>
               </div>
             }
-            form={closed ? <AccountsClosed /> : <AccountForm draft={draft} onDraft={setDraft} onClosed={() => setClosed(true)} />}
+            form={
+              student ? (
+                <div className="tc-door">
+                  <h2 className="ui-h3">Trang này dành cho thầy cô</h2>
+                  <p>Em đang dùng tài khoản học sinh. Kết quả của em nằm ở trang Tiến trình.</p>
+                  <Link className="ui-btn" data-kind="gold" to="/hanh-trinh">
+                    Xem tiến trình của em
+                    <ArrowRight size={18} className="ui-go" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : onSignIn ? (
+                <div className="tc-door">
+                  <h2 className="ui-h3">Thầy cô đăng nhập để mở các lớp</h2>
+                  <p>Tạo tài khoản chỉ cần email và mật khẩu.</p>
+                  <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onSignIn}>
+                    <LogIn size={19} aria-hidden="true" />
+                    Đăng nhập
+                  </button>
+                  <Link className="ui-link" to={CLASS_SCAN_PATH}>
+                    Nhận kết quả của một lớp, không cần tài khoản
+                    <ArrowRight size={17} className="ui-go" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : (
+                <AccountsClosed />
+              )
+            }
           >
-            {!closed && <Pile />}
+            <Pile />
           </TeacherRoom>
           <section className="tc-why" aria-labelledby="tc-why">
             <h2 id="tc-why" className="ui-h2">
@@ -103,15 +131,6 @@ export default function TeacherPage({ teacher, known, onSignOut }: { teacher: Te
                 </li>
               ))}
             </ul>
-            {!closed && (
-              <p className="tc-without">
-                Chỉ dạy một lớp?{" "}
-                <Link className="ui-link" to={CLASS_SCAN_PATH}>
-                  Nhận kết quả không cần tài khoản
-                  <ArrowRight size={17} className="ui-go" aria-hidden="true" />
-                </Link>
-              </p>
-            )}
           </section>
         </>
       )}

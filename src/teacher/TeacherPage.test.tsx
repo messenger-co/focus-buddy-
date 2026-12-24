@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const server = vi.hoisted(() => ({
   user: null as null | { id: string; email: string; is_anonymous: boolean; user_metadata: Record<string, unknown> },
   heard: (_user: unknown) => {},
-  signUp: vi.fn(),
   signInWithPassword: vi.fn(),
   updateUser: vi.fn(),
 }));
@@ -19,7 +18,6 @@ vi.mock("../cloudConfig", () => ({
 vi.mock("../cloud", () => ({
   supabase: {
     auth: {
-      signUp: server.signUp,
       signInWithPassword: server.signInWithPassword,
       updateUser: server.updateUser,
       getUser: async () => ({ data: { user: server.user }, error: null }),
@@ -33,6 +31,7 @@ import ClassScanPage from "../research/ClassScanPage";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { emptyResearch, grantConsent } from "../research/store";
 import { claimClass } from "./owners";
+import { studentAddress, studentOf } from "../account/student";
 import TeacherPage from "./TeacherPage";
 import { TEACHER_PATH, teacherOf } from "./teacher";
 
@@ -42,11 +41,7 @@ const account = (classes: { id: string; name: string }[] = []) => ({
   is_anonymous: false,
   user_metadata: { teacher: { name: "Nguyễn Thị Hoa", school: "THCS Đồng Giao", classes } },
 });
-const gate = (email: boolean) =>
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => new Response(JSON.stringify({ external: { email }, disable_signup: false }))),
-  );
+const signIn = vi.fn();
 const settle = () => act(async () => void (await new Promise((done) => setTimeout(done, 0))));
 
 function Site({ known = true }: { known?: boolean }) {
@@ -55,7 +50,7 @@ function Site({ known = true }: { known?: boolean }) {
   const teacher = teacherOf(user as never);
   return (
     <Routes>
-      <Route path={TEACHER_PATH} element={<TeacherPage teacher={teacher} known={known} onSignOut={async () => setUser(null)} />} />
+      <Route path={TEACHER_PATH} element={<TeacherPage teacher={teacher} student={studentOf(user as never)} known={known} onSignIn={signIn} onSignOut={async () => setUser(null)} />} />
       <Route path={CLASS_SCAN_PATH} element={<ClassScanPage teacher={teacher} known={known} />} />
     </Routes>
   );
@@ -76,20 +71,10 @@ const press = async (name: string | RegExp) => {
   fireEvent.click(screen.getByRole("button", { name }));
   await settle();
 };
-const fillIn = () => {
-  type("Email", "Hoa@Truong.edu.vn ");
-  type("Mật khẩu", "bảng đen phấn trắng");
-};
-const sheet = () => screen.getByRole("form");
-const send = async () => {
-  fireEvent.submit(sheet());
-  await settle();
-};
 
 beforeEach(() => {
   localStorage.clear();
   server.user = null;
-  gate(true);
   server.updateUser.mockImplementation(async ({ data }: { data?: Record<string, unknown> }) => {
     server.user = { ...server.user!, user_metadata: { ...server.user!.user_metadata, ...data } };
     server.heard(server.user);
@@ -102,124 +87,38 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("making an account", () => {
-  it("sends the name, school, address and password, and lays out the desk", async () => {
-    server.signUp.mockImplementation(async () => {
-      server.user = account();
-      server.heard(server.user);
-      return { data: { user: { identities: [{}] }, session: {} }, error: null };
-    });
-    await open();
-    type("Họ và tên", "  Nguyễn Thị   Hoa ");
-    type(/^Trường/, "THCS Đồng Giao");
-    fillIn();
-    await send();
-    expect(server.signUp).toHaveBeenCalledWith({
-      email: "hoa@truong.edu.vn",
-      password: "bảng đen phấn trắng",
-      options: {
-        data: { teacher: { name: "Nguyễn Thị Hoa", school: "THCS Đồng Giao", classes: [] } },
-        emailRedirectTo: "https://example.test/focus-buddy-/",
-      },
-    });
-    const heading = screen.getByRole("heading", { level: 1, name: "Xin chào, Nguyễn Thị Hoa" });
-    expect(document.activeElement).toBe(heading);
-    expect(screen.getByRole("button", { name: "Thêm lớp đầu tiên" })).toBeTruthy();
-  });
-
-  it("says what is missing before anything is sent, and goes to that field", async () => {
-    await open();
-    await send();
-    expect(document.activeElement).toBe(screen.getByLabelText("Họ và tên"));
-    expect(screen.getByLabelText("Họ và tên").getAttribute("aria-invalid")).toBe("true");
-    type("Họ và tên", "Hoa");
-    type("Email", "hoa@truong");
-    await send();
-    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
-    type("Email", "hoa@truong.edu.vn");
-    type("Mật khẩu", "12345678");
-    await send();
-    expect(screen.getByRole("alert").textContent).toMatch(/dễ đoán/);
-    expect(server.signUp).not.toHaveBeenCalled();
-  });
-
-  it("leads to signing in when the address has an account, whichever way the server says so", async () => {
-    for (const answer of [
-      { data: { user: null, session: null }, error: { code: "user_already_exists" } },
-      { data: { user: { identities: [] }, session: null }, error: null },
-    ]) {
-      server.signUp.mockResolvedValueOnce(answer);
-      const view = await open();
-      type("Họ và tên", "Hoa");
-      fillIn();
-      await send();
-      expect(screen.getByRole("alert").textContent).toMatch(/đã có tài khoản/);
-      await press("Đăng nhập bằng email này");
-      expect(screen.queryByLabelText("Họ và tên")).toBeNull();
-      expect((screen.getByLabelText("Email") as HTMLInputElement).value.trim()).toBe("Hoa@Truong.edu.vn");
-      view.unmount();
-    }
-  });
-
-  it("tells the teacher to open the mailbox where the server wants the address confirmed", async () => {
-    server.signUp.mockResolvedValue({ data: { user: { identities: [{}] }, session: null }, error: null });
-    await open();
-    type("Họ và tên", "Hoa");
-    fillIn();
-    await send();
-    expect(screen.getByRole("status").textContent).toMatch(/Mở hộp thư để xác nhận/);
-  });
-});
-
-describe("while the server takes no accounts", () => {
-  it("shows no form that cannot work, but the way that does", async () => {
-    gate(false);
+describe("the teachers' page without a teacher", () => {
+  it("leads to the start screen, and to the results of one class, which need no account", async () => {
     await open();
     expect(screen.queryByRole("form")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Tài khoản thầy cô chưa mở" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /^Nhận kết quả của lớp/ }).getAttribute("href")).toBe(CLASS_SCAN_PATH);
-    expect(screen.getByRole("link", { name: /Mở đúng mục đó trong Supabase/, hidden: true }).getAttribute("href")).toBe(
-      "https://supabase.com/dashboard/project/abcdefghijklmnopqrst/auth/providers",
-    );
+    expect(screen.getByRole("link", { name: /^Nhận kết quả của một lớp/ }).getAttribute("href")).toBe(CLASS_SCAN_PATH);
+    await press("Đăng nhập");
+    expect(signIn).toHaveBeenCalledTimes(1);
   });
 
-  it("notices it also when the answer comes only on sending", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
-    server.signUp.mockResolvedValue({ data: { user: null, session: null }, error: { code: "email_provider_disabled" } });
+  it("tells a student whose page it is, and shows the way to their own", async () => {
+    server.user = { id: "s-1", email: studentAddress("minhanh8a"), is_anonymous: false, user_metadata: { student: { name: "Minh Anh" } } };
     await open();
-    type("Họ và tên", "Hoa");
-    fillIn();
-    await send();
-    expect(screen.getByRole("heading", { name: "Tài khoản thầy cô chưa mở" })).toBeTruthy();
-  });
-});
-
-describe("signing in", () => {
-  it("does not say which of the two was wrong", async () => {
-    server.signInWithPassword.mockResolvedValue({ data: {}, error: { code: "invalid_credentials" } });
-    await open();
-    fireEvent.click(screen.getByText("Đăng nhập"));
-    fillIn();
-    await send();
-    expect(server.signInWithPassword).toHaveBeenCalledWith({ email: "hoa@truong.edu.vn", password: "bảng đen phấn trắng" });
-    expect(screen.getByRole("alert").textContent).toBe("Email hoặc mật khẩu chưa đúng.");
-  });
-
-  it("shows the password only while asked to", async () => {
-    await open();
-    const field = screen.getByLabelText("Mật khẩu");
-    expect(field.getAttribute("type")).toBe("password");
-    await press("Hiện mật khẩu");
-    expect(field.getAttribute("type")).toBe("text");
-    await press("Ẩn mật khẩu");
-    expect(field.getAttribute("type")).toBe("password");
+    expect(screen.getByRole("heading", { name: "Trang này dành cho thầy cô" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Xem tiến trình của em/ }).getAttribute("href")).toBe("/hanh-trinh");
+    expect(screen.queryByRole("button", { name: "Đăng nhập" })).toBeNull();
   });
 
   it("waits until it is clear who is there", async () => {
     server.user = account();
     await open(TEACHER_PATH, false);
-    expect(screen.queryByRole("form")).toBeNull();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+  });
+
+  it("opens the line for the name to a teacher who has given none yet", async () => {
+    server.user = { ...account(), user_metadata: { teacher: { name: "", school: "", classes: [] } } };
+    await open();
+    expect(screen.getByRole("heading", { level: 1, name: "Xin chào, thầy cô" })).toBeTruthy();
+    expect(screen.getByLabelText("Họ và tên").closest("details")?.open).toBe(true);
+    type("Họ và tên", " Nguyễn Thị  Hoa ");
+    fireEvent.submit(screen.getByLabelText("Họ và tên").closest("form")!);
+    await settle();
+    expect(screen.getByRole("heading", { level: 1, name: "Xin chào, Nguyễn Thị Hoa" })).toBeTruthy();
   });
 });
 

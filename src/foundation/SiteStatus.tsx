@@ -27,7 +27,8 @@ function reloadIfFresh():boolean{
   page.reload();
   return true;
 }
-export default function SiteStatus() {
+/** `quietOffline`: the screen says by itself what a lost network means for it. */
+export default function SiteStatus({quietOffline=false}:{quietOffline?:boolean}) {
   const [online,setOnline]=useState(
     ()=>typeof navigator==="undefined"||navigator.onLine!==false,
   );
@@ -97,7 +98,7 @@ export default function SiteStatus() {
     };
   },[attempt]);
 
-  if(!online)return quiet?null:(
+  if(!online)return quiet||quietOffline?null:(
     <div className="site-status-banner offline" role="status">
       <CloudOff size={19}/>
       <span><strong>Thiết bị đang ngoại tuyến.</strong> Em vẫn học được trên trang này. Trợ lý AI và phòng thảo luận cần có mạng.</span>

@@ -302,6 +302,10 @@ html[data-font-scale="large"] .app {
   --hair: #d5ddeb;
   --press: #1a3170;
   --press-text: #1a3170;
+  --trace-text: #1f49bd;
+  --ok: #0a7a5b;
+  --warn: #7d5200;
+  --bad: #b3261e;
   background: var(--ground);
   color: var(--ink);
   color-scheme: light;

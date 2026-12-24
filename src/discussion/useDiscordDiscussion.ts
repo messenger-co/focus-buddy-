@@ -281,7 +281,10 @@ async function moderateViaSupabaseEdge(
 ): Promise<ModerationResult | null> {
   if (!apiConfigured || !supabase || supabaseModerateUnavailable) return null;
   try {
-    let { data } = await supabase.auth.getSession();
+    const saved = await supabase.auth.getSession();
+    // Not renewed because of the network: a guest session in its place would sign the account out.
+    if (saved.error) return null;
+    let { data } = saved;
     if (!data.session) {
       const guest = await supabase.auth.signInAnonymously();
       data = { session: guest.data.session };

@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router-dom";
 import { BETA_IDS } from "../foundation/beta";
 import { CLASS_SCAN_PATH } from "../research/paths";
-import { TEACHER_PATH } from "../teacher/teacher";
+import type { Student } from "../account/student";
+import { TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import { menuSections, navEntriesFor, pageTitle } from "./nav";
 import SiteMenu from "./SiteMenu";
 import TabBar from "./TabBar";
@@ -22,11 +23,19 @@ afterEach(() => {
 });
 
 describe("site menu", () => {
-  const renderMenu = () => {
+  const renderMenu = (who: { student?: Student; teacher?: Teacher; onSignIn?: () => void } = {}) => {
     const calls = { onClose: vi.fn(), onPick: vi.fn(), onChat: vi.fn(), onTheme: vi.fn(), onSettings: vi.fn() };
     render(
       <MemoryRouter>
-        <SiteMenu state="open" sections={menuSections(OFF)} dark={false} {...calls} />
+        <SiteMenu
+          state="open"
+          sections={menuSections(OFF, Boolean(who.student))}
+          student={who.student ?? null}
+          teacher={who.teacher ?? null}
+          onSignIn={who.onSignIn ?? null}
+          dark={false}
+          {...calls}
+        />
       </MemoryRouter>,
     );
     return calls;
@@ -38,6 +47,24 @@ describe("site menu", () => {
     const bar = navEntriesFor(OFF).flatMap((e) => ("items" in e ? e.items : [e])).map((e) => e.to);
     expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar, TEACHER_PATH, CLASS_SCAN_PATH].sort());
     for (const link of links) expect(link.querySelector("small")?.textContent).toBeTruthy();
+  });
+
+  it("shows a student their account, and no pages for teachers", () => {
+    const calls = renderMenu({ student: { id: "s-1", username: "minhanh8a", name: "Minh Anh" } });
+    const links = within(screen.getByRole("navigation", { name: "Tất cả các trang" })).getAllByRole("link");
+    for (const path of [TEACHER_PATH, CLASS_SCAN_PATH]) expect(links.map((a) => a.getAttribute("href"))).not.toContain(path);
+    fireEvent.click(screen.getByRole("button", { name: /Minh Anh/ }));
+    expect(calls.onSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it("leads a teacher to the classes, and a visitor without an account to signing in", () => {
+    renderMenu({ teacher: { id: "t-1", email: "hoa@truong.edu.vn", name: "Nguyễn Thị Hoa", school: "", classes: [] } });
+    expect(screen.getByRole("link", { name: /Nguyễn Thị Hoa/ }).getAttribute("href")).toBe(TEACHER_PATH);
+    cleanup();
+    const signIn = vi.fn();
+    renderMenu({ onSignIn: signIn });
+    fireEvent.click(screen.getByRole("button", { name: /^Đăng nhập/ }));
+    expect(signIn).toHaveBeenCalledTimes(1);
   });
 
   it("names a page by its own title before that of the page it lies under", () => {

@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Clock3, Coffee, GraduationCap, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
+import { Clock3, Coffee, GraduationCap, LogIn, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
+import type { Student } from "../account/student";
 import TopNav, { type NavEntry } from "../foundation/TopNav";
 import { initialOf, TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import BrandMark from "./BrandMark";
@@ -42,7 +43,9 @@ export default function SiteHeader({
   tone,
   dark,
   name,
+  student,
   teacher,
+  onSignIn,
   session,
   menuOpen,
   menuButton,
@@ -56,8 +59,11 @@ export default function SiteHeader({
   tone?: "night";
   dark: boolean;
   name: string;
-  /** The teacher who is signed in on this computer. */
+  /** Who is signed in on this device. */
+  student: Student | null;
   teacher: Teacher | null;
+  /** Back to the start screen, for a visitor who was let in without an account. */
+  onSignIn: (() => void) | null;
   /** A running session or break, shown while the student is on another page. */
   session: { to: string; text: string; resting: boolean } | null;
   menuOpen: boolean;
@@ -96,15 +102,27 @@ export default function SiteHeader({
             <MessageCircle size={18} aria-hidden="true" />
             <span>Hỏi trợ lý</span>
           </button>
-          <NavLink
-            to={TEACHER_PATH}
-            className="sh-teacher"
-            aria-label={teacher ? `Góc thầy cô, đang đăng nhập: ${teacher.name || teacher.email}` : "Góc thầy cô: tạo tài khoản hoặc đăng nhập"}
-            title={teacher ? teacher.name || teacher.email : "Tạo tài khoản hoặc đăng nhập"}
-          >
-            {teacher ? <b aria-hidden="true">{initialOf(teacher)}</b> : <GraduationCap size={20} aria-hidden="true" />}
-            <span>Thầy cô</span>
-          </NavLink>
+          {student ? (
+            <button type="button" className="sh-who" aria-label={`Tài khoản của em: ${student.name}`} title="Tài khoản của em" onClick={onSettings}>
+              <b aria-hidden="true">{initialOf(student.name, student.username)}</b>
+              <span>{student.name}</span>
+            </button>
+          ) : onSignIn ? (
+            <button type="button" className="sh-who" onClick={onSignIn}>
+              <LogIn size={20} aria-hidden="true" />
+              <span>Đăng nhập</span>
+            </button>
+          ) : (
+            <NavLink
+              to={TEACHER_PATH}
+              className="sh-who"
+              aria-label={teacher ? `Góc thầy cô, đang đăng nhập: ${teacher.name || teacher.email}` : "Góc thầy cô"}
+              title={teacher ? teacher.name || teacher.email : "Góc thầy cô"}
+            >
+              {teacher ? <b aria-hidden="true">{initialOf(teacher.name, teacher.email)}</b> : <GraduationCap size={20} aria-hidden="true" />}
+              <span>Thầy cô</span>
+            </NavLink>
+          )}
           <button type="button" className="sh-tool sh-wide sh-theme" aria-label={themeLabel} title={themeLabel} onClick={onTheme}>
             {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
           </button>

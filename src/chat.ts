@@ -193,7 +193,7 @@ async function chatSession(renew: boolean): Promise<Session> {
       session = refreshed.error ? null : refreshed.data.session;
       if (!session)
         throw new Error(
-          "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại trong Cài đặt & tài khoản nhé.",
+          "Phiên đăng nhập đã hết hạn. Bạn mở Cài đặt & tài khoản, đăng xuất rồi đăng nhập lại nhé.",
         );
     }
   }

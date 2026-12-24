@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { moveClass, readClass, saveClass, summarize, UNFILED, type ScannedStudent } from "../research/classSummary";
 import { emptyResearch, grantConsent } from "../research/store";
-import { accountError, passwordProblem } from "./account";
 import { NO_CLASS, openClassFor, readOpenClass, writeOpenClass } from "./openClass";
 import { claimClass, gatherDropped } from "./owners";
 import { className, cleanClasses, initialOf, LIMITS, teacherOf, type Teacher } from "./teacher";
@@ -56,25 +55,8 @@ describe("the account as the server keeps it", () => {
   });
 
   it("takes the initial from the given name, which comes last in Vietnamese", () => {
-    expect(initialOf(teacher())).toBe("H");
-    expect(initialOf(teacher({ name: "" }))).toBe("H");
-  });
-});
-
-describe("a new password", () => {
-  it("must be long enough and hard to guess", () => {
-    for (const weak of ["", "1234567", "12345678", "123456789", "aaaaaaaa", "matkhau123", "hoa@truong.edu.vn"])
-      expect(passwordProblem(weak, "Hoa@truong.edu.vn"), weak).toBeTruthy();
-    expect(passwordProblem("bảng đen phấn trắng", "hoa@truong.edu.vn")).toBeNull();
-    // Each of these letters takes three bytes, and the server reads no further than 72.
-    expect(passwordProblem("ắ".repeat(25))).toBeTruthy();
-  });
-
-  it("is explained in plain words, also when only the server refuses", () => {
-    expect(accountError({ code: "user_already_exists" })).toMatchObject({ field: "email" });
-    expect(accountError({ code: "invalid_credentials" }).message).toBe("Email hoặc mật khẩu chưa đúng.");
-    expect(accountError(new TypeError("Failed to fetch")).code).toBe("offline");
-    for (const odd of [null, undefined, "x", { message: "relation does not exist" }]) expect(accountError(odd).message).toMatch(/Chưa làm được việc này/);
+    expect(initialOf("Nguyễn Thị Hoa", "")).toBe("H");
+    expect(initialOf("", "hoa@truong.edu.vn")).toBe("H");
   });
 });
 

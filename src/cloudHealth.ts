@@ -169,7 +169,7 @@ export function cloudCheckText(result: CloudCheck): string {
     "online-no-account": "Đã kết nối máy chủ Supabase. Trợ lý AI và Phòng thảo luận tự tạo phiên khách khi bạn dùng, không cần email.",
     "online-guest": "Đã kết nối Supabase bằng phiên khách hợp lệ.",
     "online-account": "Đã kết nối lại Supabase và xác minh phiên tài khoản thành công.",
-    "auth-expired": "Máy chủ Supabase đang hoạt động, nhưng phiên đăng nhập không còn hợp lệ. Hãy đăng nhập lại bằng email trong phần Tài khoản phòng học.",
+    "auth-expired": "Máy chủ Supabase đang hoạt động, nhưng phiên đăng nhập không còn hợp lệ. Bạn đăng xuất rồi đăng nhập lại nhé.",
   };
   const parts = [messages[result.kind]];
   if (result.renewedGuest)

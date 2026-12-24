@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCheck, Clock3, X } from "lucide-react";
 import { AnimatePresence } from "motion/react";
@@ -23,14 +23,20 @@ import {
   tabTitleForFocus,
   type FocusPlan,
 } from "./focus3/model";
-import { useBuddy } from "./state";
+import { useBuddy, type Buddy } from "./state";
+import ParentDoor from "./account/ParentDoor";
+import { readPass, writePass } from "./account/pass";
+import type { Role } from "./account/server";
+import { startAnew } from "./account/session";
+import { GUEST, layOut, readOwner } from "./account/shelf";
+import Welcome, { WELCOME_EXIT_MS } from "./account/Welcome";
 import type { CompanionColor, CompanionKind, Mood } from "./data";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
 import { useAutoReveal } from "./foundation/autoReveal";
 import { usePointerFx } from "./foundation/pointerFx";
-import { displayName } from "./foundation/language";
+import { displayName, hasNickname } from "./foundation/language";
 import Boundary from "./foundation/Boundary";
 import MotionScope from "./foundation/MotionScope";
 import { applyMotion } from "./foundation/systemMotion";
@@ -117,27 +123,106 @@ function useNow(ticking: boolean) {
   return now;
 }
 
+/**
+ * The frame every screen stands in, with its look, and who may come in: whoever has no account on
+ * this device meets the start screen, at whichever address. Parents get the one page they need.
+ */
 function App() {
   const buddy = useBuddy();
-  const beta = useBeta();
-  const navEntries = useMemo(() => navEntriesFor(beta), [beta]);
   const appearance = useAppearance();
   const dark = isDarkTheme(buddy.progress.profile.theme);
-  const lastLightTheme = useRef<ThemeId>("meadow");
-  const lastDarkTheme = useRef<ThemeId>("charcoal");
-  useEffect(() => {
-    if (dark) lastDarkTheme.current = buddy.progress.profile.theme;
-    else lastLightTheme.current = buddy.progress.profile.theme;
-  }, [dark, buddy.progress.profile.theme]);
   useEffect(() => {
     applyMotion(appearance.motion);
     document.documentElement.dataset.palette = dark ? "dark" : "light";
     document.documentElement.dataset.fontScale = appearance.fontScale;
     document.documentElement.dataset.fontStyle = appearance.fontStyle;
   }, [appearance.motion, appearance.fontScale, appearance.fontStyle, dark]);
+  const frame = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  /** Let in without an account, while accounts could not work. */
+  const [pass, setPass] = useState(readPass);
+  /** Whose sign-in a page inside has led to. */
+  const [asked, setAsked] = useState<Role | null>(null);
+  const locked = buddy.cloudConfigured && !buddy.student && !buddy.teacher && !pass;
+  const door = locked && pathname === FAMILY_GOLDEN_PATH;
+  const welcome = useExitPresence(locked && !door, WELCOME_EXIT_MS);
+  /** What the start screen opens on: somebody who has been here before signs in, a newcomer makes an account. */
+  const first = useMemo(() => {
+    const owner = locked ? readOwner() : null;
+    const role: Role = asked ?? (owner?.role === "teacher" ? "teacher" : "student");
+    return { role, mode: owner && owner.role !== "guest" ? ("in" as const) : ("up" as const) };
+  }, [locked, asked]);
+  // Another screen is read from its top.
+  const screen = door ? "parents" : locked ? "start" : "site";
+  const before = useRef(screen);
+  useEffect(() => {
+    if (before.current === screen) return;
+    before.current = screen;
+    document.documentElement.scrollTop = 0;
+    if (screen === "start") return;
+    setAsked(null);
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [screen]);
+  const goWithout = () => {
+    writePass(true);
+    if (layOut(GUEST) === "changed") startAnew();
+    else setPass(true);
+  };
+  const signIn = (role: Role) => {
+    writePass(false);
+    setAsked(role);
+    setPass(false);
+  };
+  const studying = !locked && buddy.progress.focus_sessions.some((s) => s.status === "active");
+  return (
+    <MotionScope choice={appearance.motion}>
+      <div
+        ref={frame}
+        data-theme={buddy.progress.profile.theme}
+        data-palette={dark ? "dark" : "light"}
+        data-motion={appearance.motion}
+        data-backdrop={appearance.backdrop}
+        data-font-scale={appearance.fontScale}
+        data-font-style={appearance.fontStyle}
+        style={
+          palette(
+            buddy.progress.profile.theme,
+            appearance.accent,
+          ) as CSSProperties
+        }
+        className={`app ${studying ? "focus-active" : ""}`}
+      >
+        {door ? <ParentDoor /> : !locked && <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />}
+        {welcome && <Welcome state={welcome} notice={buddy.error} first={first} onPass={goWithout} />}
+        <SiteStatus quietOffline={welcome === "open"} />
+      </div>
+    </MotionScope>
+  );
+}
+
+/** Everything behind the start screen. */
+function Site({
+  buddy,
+  dark,
+  frame,
+  onSignIn,
+}: {
+  buddy: Buddy;
+  dark: boolean;
+  frame: RefObject<HTMLDivElement | null>;
+  onSignIn: (role: Role) => void;
+}) {
+  const beta = useBeta();
+  const navEntries = useMemo(() => navEntriesFor(beta), [beta]);
+  const appearance = useAppearance();
+  const lastLightTheme = useRef<ThemeId>("meadow");
+  const lastDarkTheme = useRef<ThemeId>("charcoal");
+  useEffect(() => {
+    if (dark) lastDarkTheme.current = buddy.progress.profile.theme;
+    else lastLightTheme.current = buddy.progress.profile.theme;
+  }, [dark, buddy.progress.profile.theme]);
   const navigate = useNavigate();
   const routeView = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
   const location = usePageTurn(useLocation(), routeView);
   const [menu, setMenu] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -380,7 +465,13 @@ function App() {
         : "Đã lưu cảm xúc hôm nay. Thêm 10 điểm cho bạn!",
     );
   const page = pageTitle(location.pathname);
-  const sections = useMemo(() => menuSections(beta), [beta]);
+  const { student, teacher } = buddy;
+  /** The nickname from the settings; without one, the name the account was made with. */
+  const nickname = buddy.progress.profile.display_name;
+  const name = hasNickname(nickname) ? nickname : (student?.name ?? (teacher ? "thầy cô" : displayName(nickname)));
+  const sections = useMemo(() => menuSections(beta, student !== null), [beta, student]);
+  /** The way back to the start screen, for a visitor who was let in without an account. */
+  const signIn = buddy.cloudConfigured && !student && !teacher ? () => onSignIn("student") : null;
   const toggleTheme = () =>
     flipPalette(() => {
       void act(() =>
@@ -403,500 +494,494 @@ function App() {
     });
   }, [page, active?.id, active?.mode, active?.paused_at, remaining, restLeft, goldenActive]);
   return (
-    <MotionScope choice={appearance.motion}>
-      <div
-        ref={frame}
-        data-theme={buddy.progress.profile.theme}
-        data-palette={dark ? "dark" : "light"}
-        data-motion={appearance.motion}
-        data-backdrop={appearance.backdrop}
-        data-font-scale={appearance.fontScale}
-        data-font-style={appearance.fontStyle}
-        style={
-          palette(
-            buddy.progress.profile.theme,
-            appearance.accent,
-          ) as CSSProperties
-        }
-        className={`app ${active ? "focus-active" : ""}`}
+    <>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
       >
-        <a
-          className="skip-link"
-          href="#main-content"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById("main-content")?.focus();
+        Bỏ qua điều hướng
+      </a>
+      {lively && <Drift />}
+      {drawer && (
+        <SiteMenu
+          state={drawer}
+          sections={sections}
+          student={student}
+          teacher={teacher}
+          onSignIn={signIn}
+          dark={dark}
+          onClose={dismissMenu}
+          onPick={() => setMenu(false)}
+          onChat={() => {
+            setMenu(false);
+            setChat(true);
           }}
+          onTheme={toggleTheme}
+          onSettings={openSettings}
+        />
+      )}
+      <div className="workspace workspace-topnav" inert={menu}>
+        <SiteHeader
+          entries={navEntries}
+          live={Boolean(active)}
+          tone={NIGHT_PAGES.has(location.pathname) ? "night" : undefined}
+          dark={dark}
+          name={name}
+          student={student}
+          teacher={teacher}
+          onSignIn={signIn}
+          session={
+            sessionPage && location.pathname !== sessionPage
+              ? {
+                  to: sessionPage,
+                  resting: !active,
+                  // The golden session hides its time on purpose, so the bar does too.
+                  text: active
+                    ? goldenActive
+                      ? "Giờ vàng"
+                      : clockText(remaining, active.mode === "stopwatch")
+                    : clockText(restLeft),
+                }
+              : null
+          }
+          menuOpen={menu}
+          menuButton={menuTrigger}
+          onMenu={() => setMenu(true)}
+          onChat={() => setChat(true)}
+          onTheme={toggleTheme}
+          onSettings={openSettings}
+        />
+        <main
+          id="main-content"
+          className="ui-main"
+          tabIndex={-1}
+          data-frame={FULL_PAGES.has(location.pathname) ? "full" : "page"}
         >
-          Bỏ qua điều hướng
-        </a>
-        {lively && <Drift />}
-        {drawer && (
-          <SiteMenu
-            state={drawer}
-            sections={sections}
-            dark={dark}
-            onClose={dismissMenu}
-            onPick={() => setMenu(false)}
-            onChat={() => {
-              setMenu(false);
-              setChat(true);
-            }}
-            onTheme={toggleTheme}
-            onSettings={openSettings}
-          />
-        )}
-        <div className="workspace workspace-topnav" inert={menu}>
-          <SiteHeader
-            entries={navEntries}
-            live={Boolean(active)}
-            tone={NIGHT_PAGES.has(location.pathname) ? "night" : undefined}
-            dark={dark}
-            name={displayName(buddy.progress.profile.display_name)}
-            teacher={buddy.teacher}
-            session={
-              sessionPage && location.pathname !== sessionPage
-                ? {
-                    to: sessionPage,
-                    resting: !active,
-                    // The golden session hides its time on purpose, so the bar does too.
-                    text: active
-                      ? goldenActive
-                        ? "Giờ vàng"
-                        : clockText(remaining, active.mode === "stopwatch")
-                      : clockText(restLeft),
-                  }
-                : null
-            }
-            menuOpen={menu}
-            menuButton={menuTrigger}
-            onMenu={() => setMenu(true)}
-            onChat={() => setChat(true)}
-            onTheme={toggleTheme}
-            onSettings={openSettings}
-          />
-          <main
-            id="main-content"
-            className="ui-main"
-            tabIndex={-1}
-            data-frame={FULL_PAGES.has(location.pathname) ? "full" : "page"}
-          >
-            {buddy.error && (
-              <div className="inline-notice error" role="alert">
-                {buddy.error}
-              </div>
-            )}
-            <BedtimeNudge now={now} hidden={Boolean(active) || FULL_PAGES.has(location.pathname)} />
-            <Boundary key={location.pathname}>
-              <div className="route-view" ref={routeView}>
-              <Routes location={location}>
-                <Route
-                  path="/"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở trang chủ…</PageLoading>}>
-                      {beta.gamifiedHome ? (
-                        <GamifiedHome
-                          buddy={buddy}
-                          now={now}
-                          sleepy={sleepy}
-                          setSleepy={setSleepy}
-                          busy={busy}
-                          // Without the free timer (a beta page), focus actions lead to the golden 20 minutes.
-                          start={beta.focusTimer ? startWithPlan : () => navigate("/tap-trung-vang")}
-                          focusTimer={beta.focusTimer}
-                          checkIn={checkIn}
-                          remaining={remaining}
-                          openChat={() => setChat(true)}
-                        />
-                      ) : (
-                        <ResearchHome
-                          name={displayName(buddy.progress.profile.display_name)}
-                          now={now}
-                          sessions={buddy.progress.focus_sessions}
-                          goldenRunning={goldenActive}
-                          openChat={() => setChat(true)}
-                        />
-                      )}
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/tap-trung"
-                  element={
-                    <BetaGate id="focusTimer" openSettings={openSettings}>
-                    <Suspense fallback={<PageLoading>Đang mở đồng hồ tập trung…</PageLoading>}>
-                    <FocusPage
-                      buddy={buddy}
-                      now={now}
-                      busy={busy}
-                      start={startWithPlan}
-                      cancel={() =>
-                        act(
-                          () => buddy.cancelFocus(),
-                          "Phiên đã kết thúc. Hãy quay lại khi bạn sẵn sàng.",
-                        )
-                      }
-                      finish={() =>
-                        act(
-                          () => buddy.completeFocus(),
-                          "Đã lưu phiên tập trung.",
-                        )
-                      }
-                    />
-                    </Suspense>
-                    </BetaGate>
-                  }
-                />
-                <Route
-                  path="/nhiem-vu"
-                  element={
-                    <BetaGate id="missions" openSettings={openSettings}>
-                      <Suspense fallback={<PageLoading>Đang mở nhiệm vụ…</PageLoading>}>
-                        <MissionsPage buddy={buddy} busy={busy} />
-                      </Suspense>
-                    </BetaGate>
-                  }
-                />
-                <Route
-                  path="/ban-dong-hanh"
-                  element={
-                    <BetaGate id="companion" openSettings={openSettings}>
-                    <Suspense fallback={<PageLoading>Đang mở không gian bạn đồng hành…</PageLoading>}>
-                      <BuddyStudio
-                        profile={buddy.progress.profile}
-                        paused={!!active}
-                        onSave={(changes) =>
-                          buddy.savePreferences({
-                            ...buddy.progress.profile,
-                            ...changes,
-                          })
-                        }
+          {buddy.error && (
+            <div className="inline-notice error" role="alert">
+              {buddy.error}
+            </div>
+          )}
+          <BedtimeNudge now={now} hidden={Boolean(active) || FULL_PAGES.has(location.pathname)} />
+          <Boundary key={location.pathname}>
+            <div className="route-view" ref={routeView}>
+            <Routes location={location}>
+              <Route
+                path="/"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở trang chủ…</PageLoading>}>
+                    {beta.gamifiedHome ? (
+                      <GamifiedHome
+                        buddy={buddy}
+                        now={now}
+                        sleepy={sleepy}
+                        setSleepy={setSleepy}
+                        busy={busy}
+                        // Without the free timer (a beta page), focus actions lead to the golden 20 minutes.
+                        start={beta.focusTimer ? startWithPlan : () => navigate("/tap-trung-vang")}
+                        focusTimer={beta.focusTimer}
+                        checkIn={checkIn}
+                        remaining={remaining}
+                        openChat={() => setChat(true)}
                       />
-                    </Suspense>
-                    </BetaGate>
-                  }
-                />
-                <Route
-                  path="/tro-choi/:slug?"
-                  element={
-                    <BetaGate id="games" openSettings={openSettings}>
-                    <Suspense fallback={<PageLoading>Đang mở trò chơi…</PageLoading>}>
-                      <>
-                        {rest && beta.focusTimer && (
-                          <NavLink className="f3-break-banner" to="/tap-trung">
-                            <Clock3 size={17} />
-                            {restLeft > 0
-                              ? `Giờ nghỉ còn ${clockText(restLeft)}`
-                              : "Hết giờ nghỉ. Trở lại bàn học"}
-                            <ArrowRight size={16} />
-                          </NavLink>
-                        )}
-                        <Games
-                          profile={buddy.progress.profile}
-                          countdown={
-                            active && !goldenActive
-                              ? clockText(
-                                  remaining,
-                                  active.mode === "stopwatch",
-                                )
-                              : null
-                          }
-                        />
-                      </>
-                    </Suspense>
-                    </BetaGate>
-                  }
-                />
-                <Route
-                  path="/thu-thach"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở thử thách…</PageLoading>}>
-                      <Challenges openChat={() => setChat(true)} />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/am-nhac"
-                  element={
-                    <BetaGate id="music" openSettings={openSettings}>
-                      <Suspense fallback={<PageLoading>Đang mở góc âm nhạc…</PageLoading>}>
-                        <Music />
-                      </Suspense>
-                    </BetaGate>
-                  }
-                />
-                <Route
-                  path="/thao-luan"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở phòng thảo luận…</PageLoading>}>
-                      <Discussion openAccount={() => setSettings(true)} />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/tap-trung-vang"
-                  element={
-                    // "20 phút tập trung vàng": mission-first full-screen countdown timer, set to 20 minutes.
-                    <Suspense fallback={<PageLoading>Đang mở 20 phút tập trung vàng…</PageLoading>}>
-                    <FocusPage
-                      title="20 phút tập trung vàng"
-                      autoFullscreen
-                      requireMission
-                      intro={<GoldenWays current="/tap-trung-vang" />}
-                      lead={
-                        <Suspense fallback={null}>
-                          <GoldenHub sessions={buddy.progress.focus_sessions} now={now} />
-                        </Suspense>
-                      }
-                      buddy={buddy}
-                      now={now}
-                      busy={busy}
-                      start={startWithPlan}
-                      cancel={() =>
-                        act(
-                          () => buddy.cancelFocus(),
-                          "Phiên đã kết thúc. Hãy quay lại khi bạn sẵn sàng.",
-                        )
-                      }
-                      finish={() =>
-                        act(
-                          () => buddy.completeFocus(),
-                          "Đã lưu phiên tập trung.",
-                        )
-                      }
-                    />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={GOLDEN_TASK_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở nhiệm vụ 20 phút…</PageLoading>}>
-                      <GoldenFocus buddy={buddy} now={now} />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/nghien-cuu"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở hồ sơ nghiên cứu…</PageLoading>}>
-                      <ResearchPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={CLASS_SCAN_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
-                      <ClassScanPage teacher={buddy.teacher} known={buddy.accountKnown} />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={TEACHER_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở góc thầy cô…</PageLoading>}>
-                      <TeacherPage teacher={buddy.teacher} known={buddy.accountKnown} onSignOut={buddy.signOut} />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={URGE_SOS_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở 90 giây với cơn muốn lướt…</PageLoading>}>
-                      <UrgeSOS />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={NIGHT_FEED_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở một đêm làm bảng tin…</PageLoading>}>
-                      <NightFeed />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={LETTER_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở thư gửi 7 tuần sau…</PageLoading>}>
-                      <LetterPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/gioi-thieu-du-an"
-                  element={
-                    <Suspense fallback={<PageLoading night>Đang mở trang giới thiệu dự án…</PageLoading>}>
-                      <ProjectPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/popcorn-detox"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở chiến dịch Popcorn Brain Detox…</PageLoading>}>
-                      <DetoxPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/ba-nha-dong-hanh"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở mô hình Ba nhà đồng hành…</PageLoading>}>
-                      <FamilyPage openChat={() => setChat(true)} />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path={FAMILY_GOLDEN_PATH}
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở Giờ vàng cùng con…</PageLoading>}>
-                      <FamilyGoldenPage />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/hanh-trinh"
-                  element={
-                    <Suspense fallback={<PageLoading>Đang mở tiến trình…</PageLoading>}>
-                      <ProgressReflection now={now} clock={buddy.progress.focus_sessions} />
-                      {(beta.focusTimer || beta.gamifiedHome) && <ProgressExtras buddy={buddy} now={now} beta={beta} />}
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/giao-dien"
-                  element={
-                    <BetaGate id="themeStudio" openSettings={openSettings}>
-                    <Suspense fallback={<PageLoading>Đang tải giao diện…</PageLoading>}>
-                      <ThemeStudio
-                        theme={buddy.progress.profile.theme}
-                        onTheme={(theme) =>
-                          act(() =>
-                            buddy.savePreferences({
-                              ...buddy.progress.profile,
-                              theme,
-                            }),
-                          )
-                        }
+                    ) : (
+                      <ResearchHome
+                        name={name}
+                        forStudent={student !== null}
+                        now={now}
+                        sessions={buddy.progress.focus_sessions}
+                        goldenRunning={goldenActive}
+                        openChat={() => setChat(true)}
                       />
-                    </Suspense>
-                    </BetaGate>
-                  }
-                />
-                <Route
-                  path="/the-gioi-3d/*"
-                  element={
-                    <BetaGate id="world3d" openSettings={openSettings}>
-                      <Suspense fallback={<PageLoading>Đang mở phòng học…</PageLoading>}>
-                        <World profile={buddy.progress.profile} />
-                      </Suspense>
-                    </BetaGate>
-                  }
-                />
-                {voiceLabEnabled() && (
-                  <Route
-                    path="/voice-lab"
-                    element={
-                      <Suspense fallback={null}>
-                        <VoiceLab />
-                      </Suspense>
+                    )}
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/tap-trung"
+                element={
+                  <BetaGate id="focusTimer" openSettings={openSettings}>
+                  <Suspense fallback={<PageLoading>Đang mở đồng hồ tập trung…</PageLoading>}>
+                  <FocusPage
+                    buddy={buddy}
+                    now={now}
+                    busy={busy}
+                    start={startWithPlan}
+                    cancel={() =>
+                      act(
+                        () => buddy.cancelFocus(),
+                        "Phiên đã kết thúc. Hãy quay lại khi bạn sẵn sàng.",
+                      )
+                    }
+                    finish={() =>
+                      act(
+                        () => buddy.completeFocus(),
+                        "Đã lưu phiên tập trung.",
+                      )
                     }
                   />
-                )}
+                  </Suspense>
+                  </BetaGate>
+                }
+              />
+              <Route
+                path="/nhiem-vu"
+                element={
+                  <BetaGate id="missions" openSettings={openSettings}>
+                    <Suspense fallback={<PageLoading>Đang mở nhiệm vụ…</PageLoading>}>
+                      <MissionsPage buddy={buddy} busy={busy} />
+                    </Suspense>
+                  </BetaGate>
+                }
+              />
+              <Route
+                path="/ban-dong-hanh"
+                element={
+                  <BetaGate id="companion" openSettings={openSettings}>
+                  <Suspense fallback={<PageLoading>Đang mở không gian bạn đồng hành…</PageLoading>}>
+                    <BuddyStudio
+                      profile={buddy.progress.profile}
+                      paused={!!active}
+                      onSave={(changes) =>
+                        buddy.savePreferences({
+                          ...buddy.progress.profile,
+                          ...changes,
+                        })
+                      }
+                    />
+                  </Suspense>
+                  </BetaGate>
+                }
+              />
+              <Route
+                path="/tro-choi/:slug?"
+                element={
+                  <BetaGate id="games" openSettings={openSettings}>
+                  <Suspense fallback={<PageLoading>Đang mở trò chơi…</PageLoading>}>
+                    <>
+                      {rest && beta.focusTimer && (
+                        <NavLink className="f3-break-banner" to="/tap-trung">
+                          <Clock3 size={17} />
+                          {restLeft > 0
+                            ? `Giờ nghỉ còn ${clockText(restLeft)}`
+                            : "Hết giờ nghỉ. Trở lại bàn học"}
+                          <ArrowRight size={16} />
+                        </NavLink>
+                      )}
+                      <Games
+                        profile={buddy.progress.profile}
+                        countdown={
+                          active && !goldenActive
+                            ? clockText(
+                                remaining,
+                                active.mode === "stopwatch",
+                              )
+                            : null
+                        }
+                      />
+                    </>
+                  </Suspense>
+                  </BetaGate>
+                }
+              />
+              <Route
+                path="/thu-thach"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở thử thách…</PageLoading>}>
+                    <Challenges openChat={() => setChat(true)} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/am-nhac"
+                element={
+                  <BetaGate id="music" openSettings={openSettings}>
+                    <Suspense fallback={<PageLoading>Đang mở góc âm nhạc…</PageLoading>}>
+                      <Music />
+                    </Suspense>
+                  </BetaGate>
+                }
+              />
+              <Route
+                path="/thao-luan"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở phòng thảo luận…</PageLoading>}>
+                    <Discussion openAccount={() => setSettings(true)} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/tap-trung-vang"
+                element={
+                  // "20 phút tập trung vàng": mission-first full-screen countdown timer, set to 20 minutes.
+                  <Suspense fallback={<PageLoading>Đang mở 20 phút tập trung vàng…</PageLoading>}>
+                  <FocusPage
+                    title="20 phút tập trung vàng"
+                    autoFullscreen
+                    requireMission
+                    intro={<GoldenWays current="/tap-trung-vang" />}
+                    lead={
+                      <Suspense fallback={null}>
+                        <GoldenHub sessions={buddy.progress.focus_sessions} now={now} />
+                      </Suspense>
+                    }
+                    buddy={buddy}
+                    now={now}
+                    busy={busy}
+                    start={startWithPlan}
+                    cancel={() =>
+                      act(
+                        () => buddy.cancelFocus(),
+                        "Phiên đã kết thúc. Hãy quay lại khi bạn sẵn sàng.",
+                      )
+                    }
+                    finish={() =>
+                      act(
+                        () => buddy.completeFocus(),
+                        "Đã lưu phiên tập trung.",
+                      )
+                    }
+                  />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={GOLDEN_TASK_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở nhiệm vụ 20 phút…</PageLoading>}>
+                    <GoldenFocus buddy={buddy} now={now} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/nghien-cuu"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở hồ sơ nghiên cứu…</PageLoading>}>
+                    <ResearchPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={CLASS_SCAN_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
+                    <ClassScanPage teacher={teacher} known={buddy.accountKnown} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={TEACHER_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở góc thầy cô…</PageLoading>}>
+                    <TeacherPage
+                      teacher={teacher}
+                      student={student}
+                      known={buddy.accountKnown}
+                      onSignIn={buddy.cloudConfigured ? () => onSignIn("teacher") : null}
+                      onSignOut={buddy.signOut}
+                    />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={URGE_SOS_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở 90 giây với cơn muốn lướt…</PageLoading>}>
+                    <UrgeSOS />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={NIGHT_FEED_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở một đêm làm bảng tin…</PageLoading>}>
+                    <NightFeed />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={LETTER_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở thư gửi 7 tuần sau…</PageLoading>}>
+                    <LetterPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/gioi-thieu-du-an"
+                element={
+                  <Suspense fallback={<PageLoading night>Đang mở trang giới thiệu dự án…</PageLoading>}>
+                    <ProjectPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/popcorn-detox"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở chiến dịch Popcorn Brain Detox…</PageLoading>}>
+                    <DetoxPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/ba-nha-dong-hanh"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở mô hình Ba nhà đồng hành…</PageLoading>}>
+                    <FamilyPage openChat={() => setChat(true)} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={FAMILY_GOLDEN_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở Giờ vàng cùng con…</PageLoading>}>
+                    <FamilyGoldenPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/hanh-trinh"
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở tiến trình…</PageLoading>}>
+                    <ProgressReflection now={now} clock={buddy.progress.focus_sessions} />
+                    {(beta.focusTimer || beta.gamifiedHome) && <ProgressExtras buddy={buddy} now={now} beta={beta} />}
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/giao-dien"
+                element={
+                  <BetaGate id="themeStudio" openSettings={openSettings}>
+                  <Suspense fallback={<PageLoading>Đang tải giao diện…</PageLoading>}>
+                    <ThemeStudio
+                      theme={buddy.progress.profile.theme}
+                      onTheme={(theme) =>
+                        act(() =>
+                          buddy.savePreferences({
+                            ...buddy.progress.profile,
+                            theme,
+                          }),
+                        )
+                      }
+                    />
+                  </Suspense>
+                  </BetaGate>
+                }
+              />
+              <Route
+                path="/the-gioi-3d/*"
+                element={
+                  <BetaGate id="world3d" openSettings={openSettings}>
+                    <Suspense fallback={<PageLoading>Đang mở phòng học…</PageLoading>}>
+                      <World profile={buddy.progress.profile} />
+                    </Suspense>
+                  </BetaGate>
+                }
+              />
+              {voiceLabEnabled() && (
                 <Route
-                  path="*"
-                  element={<NotFound />}
+                  path="/voice-lab"
+                  element={
+                    <Suspense fallback={null}>
+                      <VoiceLab />
+                    </Suspense>
+                  }
                 />
-              </Routes>
-              </div>
-            </Boundary>
-          </main>
-          <SiteFooter
-            sections={sections}
-            online={buddy.cloudConnected || buddy.mode === "online"}
-            onStorage={openSettings}
-          />
-        </div>
-        <TabBar done={sessionDone} />
-        <AnimatePresence>
-        {toast && (
-          <m.div
-            key={toast}
-            className="toast"
-            role="status"
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.18 } }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              )}
+              <Route
+                path="*"
+                element={<NotFound />}
+              />
+            </Routes>
+            </div>
+          </Boundary>
+        </main>
+        <SiteFooter
+          sections={sections}
+          online={buddy.cloudConnected || buddy.mode === "online"}
+          onStorage={openSettings}
+        />
+      </div>
+      <TabBar done={sessionDone} />
+      <AnimatePresence>
+      {toast && (
+        <m.div
+          key={toast}
+          className="toast"
+          role="status"
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 10, scale: 0.98, transition: { duration: 0.18 } }}
+          transition={{ type: "spring", stiffness: 420, damping: 32 }}
+        >
+          <CheckCheck size={20} />
+          <span>{toast}</span>
+          <button
+            className="icon-button"
+            aria-label="Đóng thông báo"
+            onClick={() => setToast("")}
           >
-            <CheckCheck size={20} />
-            <span>{toast}</span>
-            <button
-              className="icon-button"
-              aria-label="Đóng thông báo"
-              onClick={() => setToast("")}
-            >
-              <X size={16} />
-            </button>
-          </m.div>
-        )}
-        </AnimatePresence>
-        <SiteStatus />
+            <X size={16} />
+          </button>
+        </m.div>
+      )}
+      </AnimatePresence>
+      <Suspense fallback={null}>
+        <FloatingBuddy
+          kind={buddy.progress.profile.companion as CompanionKind}
+          color={buddy.progress.profile.color as CompanionColor}
+          accessory={buddy.progress.profile.accessory}
+          buddyName={buddy.progress.profile.buddy_name}
+          suppressed={buddySuppressed}
+          completedSessionsCount={completedSessionsCount}
+          completedTasksCount={completedTasksCount}
+          cancelledSessionsCount={cancelledSessionsCount}
+          onOpenMainChat={() => setChat(true)}
+          reducedMotion={
+            appearance.motion === "off" || appearance.motion === "minimal"
+          }
+        />
+      </Suspense>
+      {tour && (
         <Suspense fallback={null}>
-          <FloatingBuddy
+          <Tour
+            state={tour}
+            buddyName={buddy.progress.profile.buddy_name.trim() || "Buddy"}
             kind={buddy.progress.profile.companion as CompanionKind}
             color={buddy.progress.profile.color as CompanionColor}
             accessory={buddy.progress.profile.accessory}
-            buddyName={buddy.progress.profile.buddy_name}
-            suppressed={buddySuppressed}
-            completedSessionsCount={completedSessionsCount}
-            completedTasksCount={completedTasksCount}
-            cancelledSessionsCount={cancelledSessionsCount}
-            onOpenMainChat={() => setChat(true)}
-            reducedMotion={
-              appearance.motion === "off" || appearance.motion === "minimal"
-            }
           />
         </Suspense>
-        {tour && (
-          <Suspense fallback={null}>
-            <Tour
-              state={tour}
-              buddyName={buddy.progress.profile.buddy_name.trim() || "Buddy"}
-              kind={buddy.progress.profile.companion as CompanionKind}
-              color={buddy.progress.profile.color as CompanionColor}
-              accessory={buddy.progress.profile.accessory}
+      )}
+      {settings && (
+        <Modal title="Cài đặt" close={() => setSettings(false)}>
+          <Suspense fallback={<PageLoading small>Đang mở cài đặt…</PageLoading>}>
+            <SettingsPanel buddy={buddy} beta={beta} dark={dark} onTheme={toggleTheme} onSignIn={() => onSignIn("student")} />
+          </Suspense>
+        </Modal>
+      )}
+      {chat && (
+        <Modal title="Hỏi trợ lý" close={() => setChat(false)} wide>
+          <Suspense fallback={<PageLoading small>Đang mở trò chuyện…</PageLoading>}>
+            <Assistant
+              configured={buddy.apiConfigured}
+              profile={buddy.progress.profile}
+              // Only the report's "Cứu trợ tập trung" use: plan and break tasks down.
+              plannerOnly={!beta.tutorModes}
+              currentPath={location.pathname}
+              onNavigate={(route) => {
+                setChat(false);
+                navigate(route);
+              }}
             />
           </Suspense>
-        )}
-        {settings && (
-          <Modal title="Cài đặt" close={() => setSettings(false)}>
-            <Suspense fallback={<PageLoading small>Đang mở cài đặt…</PageLoading>}>
-              <SettingsPanel buddy={buddy} beta={beta} dark={dark} onTheme={toggleTheme} />
-            </Suspense>
-          </Modal>
-        )}
-        {chat && (
-          <Modal title="Hỏi trợ lý" close={() => setChat(false)} wide>
-            <Suspense fallback={<PageLoading small>Đang mở trò chuyện…</PageLoading>}>
-              <Assistant
-                configured={buddy.apiConfigured}
-                profile={buddy.progress.profile}
-                // Only the report's "Cứu trợ tập trung" use: plan and break tasks down.
-                plannerOnly={!beta.tutorModes}
-                currentPath={location.pathname}
-                onNavigate={(route) => {
-                  setChat(false);
-                  navigate(route);
-                }}
-              />
-            </Suspense>
-          </Modal>
-        )}
-      </div>
-    </MotionScope>
+        </Modal>
+      )}
+    </>
   );
 }
 export default App;

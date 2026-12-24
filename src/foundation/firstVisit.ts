@@ -7,7 +7,7 @@ export const VISITED_KEY = "focus-buddy-visited-v1";
 export const LANDING_ROUTE = "/gioi-thieu-du-an";
 
 /** Keys the app already writes; any of them means this browser has used the app before. */
-const APP_KEY = /^(focus-buddy|fb3?-|buddy)/;
+export const APP_KEY = /^(focus-buddy|fb3?-|buddy)/;
 
 /**
  * Reads and records the visit. True only for a browser that has neither the

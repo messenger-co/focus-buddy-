@@ -22,8 +22,12 @@ import {
   authRedirectUrl,
   cloudConfigured,
   friendlyError,
+  SESSION_KEY,
 } from "./cloudConfig";
 import { checkSupabaseConnection } from "./cloudHealth";
+import { forgetSession, realUser, startAnew, storedUser } from "./account/session";
+import { layOut, readOwner } from "./account/shelf";
+import { studentOf } from "./account/student";
 import { teacherOf } from "./teacher/teacher";
 import { writeOpenClass } from "./teacher/openClass";
 
@@ -594,14 +598,24 @@ export function vietnamDay(now: number | Date = Date.now()): string {
   return new Date(Number(now) + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-/** Mọi tiến trình học tập ở thiết bị; tài khoản chỉ dùng xác thực cuộc gọi AI. */
+/** Mọi tiến trình học tập ở thiết bị; tài khoản giữ tên, xác thực cuộc gọi AI và tách dữ liệu của từng người dùng chung máy. */
 export function useBuddy() {
   const [progress, setProgress] = useState<Progress>(() => readDemoProgress());
   const progressRef = useRef(progress);
   const [session, setSession] = useState<Session | null>(null);
+  /** Who is signed in here. The browser knows it at once, so nobody who is sees the start screen flash by. */
+  const [user, setUser] = useState(() => {
+    const who = storedUser();
+    const owner = readOwner();
+    // The browser was closed before the things of the one before were put away: that comes first.
+    return who && owner && owner.id !== who.id ? null : who;
+  });
+  const teacher = useMemo(() => teacherOf(user), [user]);
+  const student = useMemo(() => studentOf(user), [user]);
+  /** The account whose things this page has read. */
+  const opened = useRef(readOwner()?.id ?? null);
   /** Whether it is clear by now if somebody is signed in on this device. */
-  const [accountKnown, setAccountKnown] = useState(!cloudConfigured);
-  const teacher = useMemo(() => teacherOf(session?.user), [session]);
+  const [accountKnown, setAccountKnown] = useState(!cloudConfigured || user !== null);
   const [cloudConnected, setCloudConnected] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -621,25 +635,46 @@ export function useBuddy() {
     let live = true;
     let unsubscribe: (() => void) | undefined;
     const connect = async () => {
+      const before = storedUser();
       const { supabase } = await cloud();
       if (!live || !supabase) return;
       let heard = false;
+      const hear = (next: Session | null) => {
+        // A session that ran out while there was no network is still kept: that person has not signed out.
+        const who = next ? realUser(next.user) : storedUser();
+        if (who) {
+          const laid = layOut({ id: who.id, role: studentOf(who) ? "student" : "teacher" });
+          if (laid === "full") {
+            setError(
+              "Trình duyệt này đã hết chỗ lưu, nên chưa mở thêm được tài khoản khác. Bạn dùng máy khác, hoặc nhờ người phụ trách xóa bớt dữ liệu của trang nhé.",
+            );
+            // Not from inside this call: the library waits for it to end.
+            window.setTimeout(() => void supabase.auth.signOut({ scope: "local" }), 0);
+            return;
+          }
+          if (laid === "changed" || (opened.current && opened.current !== who.id)) return startAnew();
+          opened.current = who.id;
+          setError(null);
+        }
+        setSession(next);
+        setUser(who);
+        setAccountKnown(true);
+      };
       const { data } = supabase.auth.onAuthStateChange((_event, next) => {
         if (!live) return;
         heard = true;
-        setSession(next);
-        setAccountKnown(true);
+        hear(next);
         if (next) setCloudConnected(true);
       });
       unsubscribe = () => data.subscription.unsubscribe();
       const saved = await supabase.auth.getSession();
       if (!live) return;
-      if (saved.error)
+      if (!heard) hear(saved.data.session);
+      // The server ended the session, for example because the password was reset elsewhere.
+      if (before && !storedUser())
         setError(
-          "Chưa khôi phục được tài khoản AI. Tiến trình trên thiết bị vẫn được giữ nguyên.",
+          "Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé, kết quả trên máy này vẫn còn nguyên.",
         );
-      if (!heard) setSession(saved.data.session);
-      setAccountKnown(true);
     };
     if (cloudConfigured) {
       connect().catch(() => {
@@ -647,7 +682,7 @@ export function useBuddy() {
         // Without a network the page already says so.
         if (live && navigator.onLine !== false)
           setError(
-            "Chưa kết nối được tài khoản AI. Bạn vẫn có thể tự học và luyện tập bình thường.",
+            "Chưa kết nối được máy chủ. Bạn kiểm tra mạng rồi tải lại trang nhé.",
           );
       });
       // Non-blocking server health check so the header accurately shows live Supabase connectivity
@@ -671,6 +706,12 @@ export function useBuddy() {
     const sync = (event: StorageEvent) => {
       if (event.key === DEMO_STORAGE_KEY || event.key === null)
         update(readDemoProgress());
+      // Signed in or out in another tab. The library tells of it too, but not without a network and not in every browser.
+      if (event.key === SESSION_KEY) {
+        const who = storedUser();
+        if (!who) setUser(null);
+        else if (opened.current !== who.id) startAnew();
+      }
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -783,12 +824,12 @@ export function useBuddy() {
       const msg = authError.message || "";
       if (/rate limit|over_email_send_rate_limit|email.*limit|smtp/i.test(msg)) {
         throw new Error(
-          "Supabase mặc định chỉ gửi tối đa 2 email/giờ (hoặc chưa cấu hình SMTP riêng). Khách có thể vào phòng thảo luận trực tiếp mà không cần email.",
+          "Máy chủ chỉ gửi được vài thư mỗi giờ. Bạn đợi một lát rồi thử lại nhé.",
         );
       }
       throw friendlyError(
         authError,
-        "Chưa gửi được liên kết đăng nhập. Khách vẫn có thể vào thảo luận trực tiếp không cần email.",
+        "Chưa gửi được liên kết đăng nhập. Bạn thử lại sau ít phút nhé.",
       );
     }
   }, []);
@@ -796,11 +837,12 @@ export function useBuddy() {
     const { supabase } = await cloud();
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut({ scope: "local" });
-    if (authError)
-      throw friendlyError(authError, "Chưa đăng xuất được. Bạn thử lại nhé.");
+    // Without a network the server cannot be told; this device forgets the account all the same.
+    if (authError) forgetSession();
     // The next teacher on this computer starts with their own classes.
     writeOpenClass(null);
     setSession(null);
+    setUser(null);
   }, []);
 
   return {
@@ -811,8 +853,9 @@ export function useBuddy() {
     setCloudConnected,
     apiConfigured,
     error,
-    userEmail: session?.user.email || null,
+    userEmail: user?.email ?? null,
     teacher,
+    student,
     accountKnown,
     isAnonymous: session?.user.is_anonymous === true,
     refresh,

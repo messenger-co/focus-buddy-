@@ -4,7 +4,7 @@ GitHub Actions triển khai phần giao diện. Quản trị viên dự án Supa
 
 ## Trợ lý Groq
 
-1. Trong **Authentication**, bật **Anonymous Sign-Ins** để trợ lý có thể cấp phiên khách. Đối với phòng thảo luận, bật đăng nhập email và xác minh địa chỉ email. Cấu hình Site URL/redirect của dự án cho `https://messenger-co.github.io/focus-buddy-/`.
+1. Trong **Authentication**, bật **Anonymous Sign-Ins** để trợ lý có thể cấp phiên khách. Trong **Sign In / Providers → Email**, bật **Enable Email provider** và để **Confirm email** tắt: trang cần mục này để học sinh và thầy cô tạo tài khoản, và học sinh không có hộp thư để xác nhận. Xem [Tài khoản](../README.md#tài-khoản). Cấu hình Site URL/redirect của dự án cho `https://messenger-co.github.io/focus-buddy-/`.
 2. Kiểm tra các **Edge Function Secrets** hiện có. `GROQ_API_KEY` là khóa riêng, `GROQ_MODEL` có giá trị `openai/gpt-oss-120b` và `ALLOWED_ORIGIN` có giá trị `https://messenger-co.github.io`. Điền khóa riêng trực tiếp trong Supabase. Tệp `.env.edge.example` minh họa định dạng. Khi thay khóa, cập nhật secret ở đây.
 3. Dùng Supabase CLI với tài khoản có quyền triển khai. Thử trên dự án thử nghiệm trước. Lệnh dành cho dự án chính như sau.
 
@@ -37,8 +37,8 @@ Kết quả đúng là `{"ready":true,"engine":"elevenlabs"}`. `config.toml` đ�
 ## Phòng thảo luận có kiểm duyệt
 
 1. Chạy `npm run test:community` tại thư mục gốc. Workflow **Kiểm tra phòng học trực tuyến** chạy thêm `npm run test:community:network` trên dịch vụ Supabase tạm có Auth và Realtime. Để chạy ở máy riêng, cần Docker, Supabase CLI 3.2.0, psql và các cổng 57620–57622 còn trống. Trên dự án thử nghiệm, duyệt và áp dụng lần lượt [migration tạo phòng](migrations/202611190001_moderated_rooms.sql), [migration kênh riêng](migrations/202611200001_private_room_channels.sql) và [migration thông báo](migrations/202611200002_room_revisions.sql) trong SQL Editor bằng tài khoản quản trị. Migration chạy một giao dịch, tạo schema riêng và đóng phòng mặc định. Kiểm tra danh mục migration nếu dùng CLI để tránh áp dụng trùng.
-2. Xác nhận Auth yêu cầu email đã xác minh. Trong Realtime, tắt **Allow public access** cho các kênh Broadcast cũ sau khi kiểm tra các ứng dụng cùng dùng dự án. Phòng mới dùng kênh riêng theo thành viên và nhận thông báo Broadcast do máy chủ phát. Ứng dụng chỉ gửi số phiên bản. Realtime có thể thêm mã chuyển tin ngẫu nhiên. Các thiết bị lấy nội dung qua RPC có kiểm tra thành viên, trạng thái tin và danh sách chặn.
-3. Chỉ định một tài khoản nhân sự có email đã xác minh. Thay phần giữ chỗ bằng UUID thực lấy từ Auth. Chỉ thực hiện các lệnh quản trị trong SQL Editor hoặc phiên quản trị tin cậy.
+2. Để **Confirm email** tắt như ở phần trên; phòng thảo luận nhận mọi phiên đã đăng nhập, kể cả tài khoản học sinh. Trong Realtime, tắt **Allow public access** cho các kênh Broadcast cũ sau khi kiểm tra các ứng dụng cùng dùng dự án. Phòng mới dùng kênh riêng theo thành viên và nhận thông báo Broadcast do máy chủ phát. Ứng dụng chỉ gửi số phiên bản. Realtime có thể thêm mã chuyển tin ngẫu nhiên. Các thiết bị lấy nội dung qua RPC có kiểm tra thành viên, trạng thái tin và danh sách chặn.
+3. Chỉ định một tài khoản nhân sự. Vì email không được xác minh, hãy gặp trực tiếp chủ tài khoản để lấy đúng UUID. Thay phần giữ chỗ bằng UUID thực lấy từ Auth. Chỉ thực hiện các lệnh quản trị trong SQL Editor hoặc phiên quản trị tin cậy.
 
 ```sql
 insert into buddy_community.moderators (account)

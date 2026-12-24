@@ -6,6 +6,8 @@ export const decimal = (n: number, digits: number) =>
 /** Profiles created while the English mode existed may hold "Student" as the
  * default nickname; show the Vietnamese default instead. */
 const DEFAULT_NAMES = ["Học sinh", "Student"];
+/** Whether the student has given themself a nickname, or still has the one everybody starts with. */
+export const hasNickname = (name: string): boolean => !DEFAULT_NAMES.includes(name.trim());
 export function displayName(name: string): string {
   return DEFAULT_NAMES.includes(name.trim()) ? "Học sinh" : name;
 }

@@ -38,6 +38,15 @@ describe("local-only Focus Buddy backup",()=>{
     expect(data.items["sb-project-auth-token"]).toBeUndefined();
     expect(data.items["focus-buddy-assistant-history-v1"]).toBeUndefined();
   });
+  it("carries only the account that is signed in, never what others on this computer have put away",()=>{
+    const storage=memory({
+      "focus-buddy-journal-v3":'{"mine":1}',
+      "focus-buddy-account-v1":'{"id":"an","role":"student"}',
+      "focus-buddy-shelf-v1/binh/focus-buddy-journal-v3":'{"theirs":1}',
+      "focus-buddy-shelf-v1/binh/focus-buddy-research-v1":'{"theirs":2}',
+    });
+    expect(Object.keys(exportLocalBackup(storage,true).items)).toEqual(["focus-buddy-journal-v3"]);
+  });
   it("lets chat history opt in, but not credentials",()=>{
     const storage=memory({
       "focus-buddy-demo-v2":"game",

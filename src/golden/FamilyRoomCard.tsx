@@ -65,8 +65,8 @@ export default function FamilyRoomCard({ online }: { online: boolean }) {
                     : `Bố mẹ đã sẵn sàng${parents.length > 1 ? ` (${ready}/${parents.length} máy)` : ""}. Em bắt đầu khi tích đủ bốn việc.`}
           </p>
           <p>
-            Bố mẹ mở Focus Buddy trên máy của bố mẹ, vào Ba nhà đồng hành, chọn “Giờ vàng cùng con” rồi nhập mã. Đường
-            dẫn: <span className="gf-family-url">{joinUrl()}</span>
+            Bố mẹ mở Focus Buddy trên máy của bố mẹ, bấm “Bố mẹ có mã 4 số?” dưới mẫu đăng nhập rồi nhập mã, không cần tài
+            khoản. Đường dẫn: <span className="gf-family-url">{joinUrl()}</span>
           </p>
           {parents.length > 1 && (
             <p>Nếu số máy nhiều hơn số người lớn đang làm cùng em, bấm Đổi mã và chỉ đưa mã mới cho bố mẹ.</p>

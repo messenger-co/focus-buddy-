@@ -6,6 +6,7 @@ Tài liệu này giải thích cho nhóm học sinh nghiên cứu cách ứng d�
 
 - Popcorn Brain là một khái niệm hành vi để nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng không xếp loại, không gắn nhãn và không so sánh học sinh.
 - Dữ liệu nghiên cứu chỉ được ghi khi học sinh tự đánh dấu đồng ý. Dữ liệu nằm trên thiết bị của học sinh (khóa `focus-buddy-research-v1` trong `localStorage`) và không được gửi lên máy chủ.
+- Trang cần tài khoản để vào. Máy chủ giữ tên đăng nhập và tên gọi của học sinh; hồ sơ nghiên cứu chỉ mang mã ngẫu nhiên, không kèm hai thông tin này. Vì tên gọi nằm trên máy chủ, cần ghi rõ việc này trong Phiếu IVd trước khi học sinh tạo tài khoản. Học sinh có thể dùng tên gọi ngắn thay cho họ tên.
 - Học sinh có một mã tham gia ngẫu nhiên dạng `FB-XXXXXX` thay cho tên. Học sinh có thể rút khỏi nghiên cứu và xóa toàn bộ dữ liệu bất cứ lúc nào.
 - Mỗi con số trên màn hình thuộc một trong ba loại, và luôn có nhãn: **đo được** (ứng dụng tự đo, ví dụ số phút làm việc), **tự báo cáo** (học sinh tự chấm hoặc tự ghi) và **do AI tạo** (nội dung do mô hình AI viết).
 - Kết quả đã báo cáo của nhóm (7 tuần can thiệp kết hợp, 360 học sinh được theo dõi, chỉ số trung bình 2,63 → 3,86) là dữ liệu lịch sử. Trang “Giới thiệu dự án” trình bày riêng các số này và ghi rõ: đây là kết quả của can thiệp kết hợp, không thể quy riêng cho Focus Buddy, và không phải dữ liệu thu từ website. Dữ liệu mới trên website không được gộp vào các số này.
@@ -95,7 +96,7 @@ Trong “Hồ sơ nghiên cứu”, mục “Dữ liệu của em” (`#/nghien-
 
 ## Nộp tóm tắt bằng mã QR
 
-Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằng mã QR thay cho tệp. Không cần tài khoản hay gửi tệp.
+Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằng mã QR thay cho tệp. Học sinh và thầy cô đăng nhập trang như bình thường; bản tóm tắt không mang tên, tên đăng nhập hay email. Điện thoại dùng để quét cũng cần đăng nhập một lần bằng tài khoản thầy cô.
 
 - Mã QR chứa một đường link tới trang Gộp mã QR, với bản tóm tắt nằm trong tham số `m`. Thầy cô có thể quét bằng camera điện thoại hoặc Zalo: trang mở ra, cộng em đó vào lớp, rồi hiện kết quả bằng câu chữ dễ hiểu (`src/research/plainSummary.ts`). Lần mở trang đầu tiên cần mạng; sau đó trang chạy được khi không có mạng. Trình quét trong trang vẫn đọc được cả link lẫn mã `FBS1` cũ.
 

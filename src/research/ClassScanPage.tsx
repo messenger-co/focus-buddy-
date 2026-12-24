@@ -219,7 +219,7 @@ function ClassDesk({ group, teacher, known }: { group: SchoolClass | null; teach
             <p className="cs-many">
               Dạy nhiều lớp?{" "}
               <Link className="ui-link" to={TEACHER_PATH}>
-                {teacher ? "Thêm tên các lớp" : "Tạo tài khoản để giữ riêng từng lớp"}
+                {teacher ? "Thêm tên các lớp" : "Thầy cô đăng nhập để giữ riêng từng lớp"}
                 <ArrowRight size={17} className="ui-go" aria-hidden="true" />
               </Link>
             </p>

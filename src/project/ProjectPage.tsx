@@ -598,7 +598,7 @@ export default function ProjectPage() {
                 <Server size={20} aria-hidden="true" />
                 <h3>Supabase</h3>
                 <ul>
-                  <li>Phiên khách ẩn danh, không cần email</li>
+                  <li>Tài khoản học sinh: chỉ tên đăng nhập và tên gọi, không cần email</li>
                   <li>Tài khoản thầy cô: chỉ tên, trường, email và tên các lớp</li>
                   <li>Edge Function chat: xác thực, giới hạn lượt mỗi giờ, nguyên tắc an toàn</li>
                   <li>Edge Function moderate: kiểm duyệt phòng thảo luận</li>

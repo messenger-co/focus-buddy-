@@ -7,13 +7,15 @@ import { dm, weekday } from "../research/labels";
 import { dayInVietnam } from "../research/nextStep";
 import { Fold } from "../ui/Fold";
 import SmallArt from "../ui/scene/SmallArt";
-import { addClass, changePassword, dropClass, freshenAccount, renameClass, saveProfile } from "./account";
-import { PasswordField, TextField } from "./Fields";
+import { TextField } from "../account/Fields";
+import NewPassword from "../account/NewPassword";
+import { freshenAccount } from "../account/server";
+import { useSend } from "../account/useSend";
+import { addClass, dropClass, renameClass, saveProfile } from "./account";
 import { CLASS_PARAM, NO_CLASS } from "./openClass";
 import { gatherDropped } from "./owners";
 import TeacherRoom from "./TeacherRoom";
 import { LIMITS, type SchoolClass, type Teacher } from "./teacher";
-import { useSend } from "./useSend";
 
 /** The date as it stands in the corner of a Vietnamese blackboard. */
 function boardDate(now: number) {
@@ -122,7 +124,7 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
             </Fold>
           )}
           <Fold icon={<SmallArt id="locked" />} title="Đổi mật khẩu" note="Cần mật khẩu đang dùng">
-            <NewPassword email={teacher.email} />
+            <NewPassword email={teacher.email} shown={teacher.email} role="teacher" />
           </Fold>
           <Fold icon={<SmallArt id="shield" />} title="Tài khoản này lưu gì?" note="Không có tên hay kết quả của học sinh">
             <ul className="ui-list">
@@ -225,7 +227,7 @@ function EditClass({ one }: { one: SchoolClass }) {
       <button type="button" className="ui-btn" data-kind="line" data-size="sm" disabled={busy} onClick={() => void send(() => dropClass(one.id))}>
         Bỏ lớp {one.name}
       </button>
-      <p className="tc-done" role="status">
+      <p className="ac-done" role="status">
         {done}
       </p>
     </form>
@@ -239,7 +241,7 @@ function Profile({ teacher }: { teacher: Teacher }) {
   return (
     <form
       noValidate
-      className="tc-form"
+      className="ac-form"
       onSubmit={(e) => {
         e.preventDefault();
         void send(() => saveProfile({ name, school }), "Đã lưu tên và trường.");
@@ -255,51 +257,7 @@ function Profile({ teacher }: { teacher: Teacher }) {
       <button type="submit" className="ui-btn" disabled={busy}>
         {busy ? "Đang lưu…" : "Lưu"}
       </button>
-      <p className="tc-done" role="status">
-        {done}
-      </p>
-    </form>
-  );
-}
-
-function NewPassword({ email }: { email: string }) {
-  const [current, setCurrent] = useState("");
-  const [password, setPassword] = useState("");
-  const { busy, problem, done, send, at, hold } = useSend();
-  return (
-    <form
-      noValidate
-      className="tc-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void send(() => changePassword({ email, current, password }), "Đã đổi mật khẩu.").then((changed) => {
-          if (!changed) return;
-          setCurrent("");
-          setPassword("");
-        });
-      }}
-    >
-      {/* Lets a password manager know whose password this is. */}
-      <input type="text" hidden name="username" autoComplete="username" value={email} readOnly />
-      <PasswordField label="Mật khẩu đang dùng" autoComplete="current-password" value={current} problem={at("current")} ref={hold("current")} onText={setCurrent} />
-      <PasswordField
-        label="Mật khẩu mới"
-        autoComplete="new-password"
-        hint="Ít nhất 8 ký tự."
-        value={password}
-        problem={at("password")}
-        ref={hold("password")}
-        onText={setPassword}
-      />
-      {problem && !problem.field && (
-        <p className="ui-alert" role="alert">
-          {problem.message}
-        </p>
-      )}
-      <button type="submit" className="ui-btn" disabled={busy}>
-        {busy ? "Đang đổi…" : "Đổi mật khẩu"}
-      </button>
-      <p className="tc-done" role="status">
+      <p className="ac-done" role="status">
         {done}
       </p>
     </form>

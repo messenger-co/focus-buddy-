@@ -1,0 +1,185 @@
+/* What every account form shares: the start screen, the settings and the teachers' page. */
+.app .ac-form,
+.app :is(.ac-closed, .ac-mailed) {
+  display: grid;
+  gap: 14px;
+}
+.app .ac-form > .ui-btn {
+  justify-self: stretch;
+}
+.app .ac-field label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.app .ac-field label span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.app .ac-field small b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.app .ac-entry {
+  position: relative;
+  display: block;
+}
+.app .ac-entry:has(.ac-eye) .ui-input {
+  padding-right: 54px;
+}
+.app .ac-entry .ui-input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+.app .ac-eye {
+  position: absolute;
+  inset: 3px 3px 3px auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--slip-hint, var(--ink-3));
+  cursor: pointer;
+}
+.app .ac-eye:hover {
+  color: var(--slip-ink, var(--ink));
+}
+.app .ac-problem {
+  margin: 0;
+  color: var(--bad);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 500;
+  line-height: 1.45;
+}
+.app .ac-role {
+  justify-self: stretch;
+}
+.app .ac-role .ui-seg-item {
+  flex: 1;
+}
+/* This highlight slides by itself. Measured against the page, as elsewhere, it would come loose whenever something above the switch grows. */
+.app .ac-role .ui-seg-thumb {
+  transform: none !important;
+}
+.app .ac-role .ui-seg-item:last-child {
+  --from: -100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ac-role .ui-seg-thumb {
+    animation: ac-slide 0.36s var(--ease) backwards;
+  }
+}
+@keyframes ac-slide {
+  from {
+    translate: var(--from, 100%) 0;
+  }
+}
+.app :is(.ac-foot, .ac-turn) {
+  margin: 0;
+  text-wrap: pretty;
+}
+.app .ac-turn {
+  color: var(--ink-2);
+  font-size: calc(16px * var(--fs));
+  text-align: center;
+}
+.app .ac-turn button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--trace-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.app .ac-turn button:hover {
+  text-decoration-thickness: 2.5px;
+}
+.app :is(.ac-closed, .ac-mailed) p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.app .ac-mailed svg {
+  color: var(--tone);
+}
+.app .ac-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.app .ac-steps li::marker {
+  color: var(--ink-3);
+}
+.app .ac-done {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 540;
+}
+.app .ac-done:empty {
+  display: none;
+}
+
+/* Who is signed in, at the top of the settings. */
+.app .ac-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 26px;
+  padding: 16px 18px;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--card-ring),
+    var(--card-shade);
+}
+.app .ac-card > b {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: 21px;
+  font-weight: 660;
+  line-height: 1;
+}
+.app .ac-card > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.app .ac-card strong {
+  font-size: calc(18px * var(--fs));
+  font-weight: 620;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.app .ac-card span {
+  color: var(--ink-3);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.app .ac-card .ui-alert {
+  grid-column: 1 / -1;
+}
+@media (max-width: 519px) {
+  .app .ac-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .app .ac-card > .ui-btn {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    margin-top: 8px;
+  }
+}

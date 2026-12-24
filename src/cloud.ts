@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { cloudAddress, cloudConfigured } from "./cloudConfig";
+import { cloudAddress, cloudConfigured, SESSION_KEY } from "./cloudConfig";
 
 export { apiBaseUrl, apiConfigured, authRedirectUrl, cloudConfigured, friendlyError } from "./cloudConfig";
 
@@ -10,6 +10,7 @@ export const supabase = cloudConfigured
         detectSessionInUrl: true,
         persistSession: true,
         autoRefreshToken: true,
+        storageKey: SESSION_KEY,
       },
     })
   : null;

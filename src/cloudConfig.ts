@@ -11,6 +11,11 @@ export const cloudConfigured = Boolean(
   url && publishableKey && /^https:\/\//.test(url),
 );
 export const apiConfigured = Boolean(cloudConfigured);
+/**
+ * Where the sign-in library keeps the session in this browser. It is the library's own default name,
+ * written out because the start screen looks there before the library has arrived.
+ */
+export const SESSION_KEY = cloudConfigured ? `sb-${/^https:\/\/([^./:?#]*)/.exec(url)?.[1] ?? ""}-auth-token` : "";
 
 export function authRedirectUrl(): string {
   return new URL(import.meta.env.BASE_URL, window.location.origin).href;

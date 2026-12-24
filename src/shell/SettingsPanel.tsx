@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ALargeSmall, Cloud, Keyboard, RefreshCw, ShieldCheck, SunMoon, Waves } from "lucide-react";
+import { ALargeSmall, Cloud, Keyboard, KeyRound, RefreshCw, ShieldCheck, SunMoon, Waves } from "lucide-react";
+import AccountCard from "../account/AccountCard";
+import NewPassword from "../account/NewPassword";
 import { Fold } from "../ui/Fold";
 import { Segmented } from "../ui/Segmented";
 import { TEACHER_PATH } from "../teacher/teacher";
 import NameLabel from "./NameLabel";
 import { updateAppearance, useAppearance } from "../foundation/appearance";
+import { hasNickname } from "../foundation/language";
 import { wantsLess } from "../foundation/systemMotion";
 import LocalBackup from "../foundation/LocalBackup";
 import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "../cloudHealth";
@@ -19,16 +22,21 @@ export default function SettingsPanel({
   beta,
   dark,
   onTheme,
+  onSignIn,
 }: {
   buddy: Buddy;
   beta: BetaFlags;
   dark: boolean;
   onTheme: () => void;
+  onSignIn: () => void;
 }) {
   const appearance = useAppearance();
   const { motion } = appearance;
   const still = wantsLess(motion);
-  const [name, setName] = useState(buddy.progress.profile.display_name);
+  const nickname = buddy.progress.profile.display_name;
+  /** The name of the account stands on the notebook until its owner picks a nickname. */
+  const accountName = buddy.student?.name ?? "";
+  const [name, setName] = useState(accountName && !hasNickname(nickname) ? "" : nickname);
   const [savedName, setSavedName] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -75,6 +83,9 @@ export default function SettingsPanel({
   };
   return (
     <>
+      {buddy.cloudConfigured && (
+        <AccountCard student={buddy.student} teacher={buddy.teacher} onSignIn={onSignIn} onSignOut={buddy.signOut} />
+      )}
       <form
         noValidate
         className="st-name"
@@ -87,7 +98,7 @@ export default function SettingsPanel({
           }, "Đã lưu biệt danh.");
         }}
       >
-        <NameLabel name={name} saved={savedName !== null && savedName === name.trim()} />
+        <NameLabel name={name.trim() || accountName} saved={savedName !== null && savedName === name.trim()} />
         <label htmlFor="nickname">Biệt danh của em</label>
         <div>
           <input
@@ -154,11 +165,16 @@ export default function SettingsPanel({
       </div>
 
       <div className="ui-folds">
+        {buddy.student && buddy.userEmail && (
+          <Fold title="Đổi mật khẩu" icon={<KeyRound size={21} />}>
+            <NewPassword email={buddy.userEmail} shown={buddy.student.username} role="student" />
+          </Fold>
+        )}
         <Fold title="Trợ lý và kết nối mạng" icon={<Cloud size={21} />}>
           <div className="st-part">
             <p>
               {buddy.apiConfigured
-                ? "Em hỏi trợ lý được ngay, không cần email hay đăng nhập."
+                ? "Trợ lý AI đang bật: em hỏi được ngay."
                 : "Trợ lý AI trên mạng chưa bật. Em vẫn dùng được các câu trả lời soạn sẵn."}
             </p>
             <button
@@ -224,11 +240,11 @@ export default function SettingsPanel({
             </ul>
           </div>
         </Fold>
+        {!buddy.student && (
         <Fold title="Dành cho người điều hành" icon={<ShieldCheck size={21} />}>
           <div className="st-part">
-            <p>Học sinh không cần phần này: em vào phòng thảo luận được ngay, không phải đăng nhập.</p>
             <p>
-              Thầy cô tạo tài khoản ở trang{" "}
+              Thầy cô xem các lớp ở trang{" "}
               <Link className="ui-link" to={TEACHER_PATH}>
                 Góc thầy cô
               </Link>
@@ -240,23 +256,8 @@ export default function SettingsPanel({
                 VITE_SUPABASE_URL và VITE_SUPABASE_PUBLISHABLE_KEY rồi triển khai lại Pages. Không đưa khóa service_role
                 vào mã giao diện.
               </p>
-            ) : buddy.userEmail ? (
-              <>
-                <p>
-                  Đang đăng nhập: <strong>{buddy.userEmail}</strong>
-                </p>
-                <button
-                  type="button"
-                  className="ui-btn"
-                  data-kind="line"
-                  disabled={busy}
-                  onClick={() => void run(buddy.signOut, "Đã đăng xuất trên thiết bị này.")}
-                >
-                  Đăng xuất trên thiết bị này
-                </button>
-              </>
             ) : (
-              <form
+              !buddy.userEmail && <form
                 className="st-mail"
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -288,6 +289,7 @@ export default function SettingsPanel({
             )}
           </div>
         </Fold>
+        )}
         <BetaSettings />
       </div>
       {message && (

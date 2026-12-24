@@ -107,25 +107,35 @@ html {
 .app .sh-ask:hover {
   background: color-mix(in srgb, var(--ink) 15%, transparent);
 }
-/* The teachers' own way in; it shows the initial of the teacher who is signed in. */
-.app .sh-teacher {
+/* Who is signed in, by the initial: a student's leads to the account, a teacher's to the classes. */
+.app .sh-who {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
   padding: 0 14px 0 11px;
+  border: 0;
   border-radius: 10px;
+  background: none;
   color: var(--ink);
+  font-family: var(--f);
   font-size: 15px;
   font-weight: 540;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color 0.2s var(--ease);
 }
-.app .sh-teacher:is(:hover, [aria-current="page"]) {
+.app .sh-who:is(:hover, [aria-current="page"]) {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
-.app .sh-teacher b {
+.app .sh-who span {
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app .sh-who b {
+  flex: none;
   display: grid;
   place-items: center;
   width: 28px;
@@ -377,9 +387,9 @@ html {
     padding: 0 14px 0 12px;
   }
 }
-/* On phones the teachers' page is in the menu; where the pages fill the row, its word makes room. */
+/* On phones the account is at the head of the menu; where the pages fill the row, its word makes room. */
 @media (max-width: 519px) {
-  .app .sh-teacher {
+  .app .sh-who {
     display: none;
   }
 }
@@ -390,19 +400,19 @@ html {
   }
 }
 @media (min-width: 1120px) and (max-width: 1319px) {
-  .app .sh-teacher {
+  .app .sh-who {
     justify-content: center;
     width: 44px;
     padding: 0;
   }
-  .app .sh-teacher span {
+  .app .sh-who span {
     display: none;
   }
-  .app .sh-teacher b {
+  .app .sh-who b {
     margin: 0;
   }
 }
-.app .sh-head-row:has(.sh-session) .sh-teacher {
+.app .sh-head-row:has(.sh-session) .sh-who {
   display: none;
 }
 /* A running session or break takes its place in the row: where the row is full, the written name makes room for it. */
@@ -562,6 +572,50 @@ html {
   font-size: 19px;
   font-weight: 620;
   letter-spacing: -0.02em;
+}
+.app .sh-menu-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 13px;
+  margin: 2px 12px 4px;
+  padding: 11px 14px 11px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app .sh-menu-who b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: 18px;
+  font-weight: 660;
+}
+.app .sh-menu-who span {
+  flex: 1;
+  min-width: 0;
+}
+.app .sh-menu-who strong {
+  display: block;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .sh-menu-who small {
+  color: var(--quiet);
+  font-size: 13.5px;
 }
 .app .sh-menu nav {
   flex: 1;

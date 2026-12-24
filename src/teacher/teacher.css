@@ -440,81 +440,15 @@
     0 2px 0 rgb(255 255 255 / 0.8) inset,
     -14px 34px 46px -22px rgb(16 6 0 / 0.78);
 }
-.app .tc-form,
-.app :is(.tc-closed, .tc-mailed) {
+
+.app .tc-door {
   display: grid;
-  gap: 18px;
+  justify-items: start;
+  gap: 16px;
 }
-.app .tc-form > .ui-btn {
-  justify-self: stretch;
-}
-.app .tc-turn {
-  justify-self: stretch;
-}
-.app .tc-turn .ui-seg-item {
-  flex: 1;
-}
-.app .tc-field label {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
-.app .tc-field label span {
-  color: var(--ink-3);
-  font-weight: 400;
-}
-.app .tc-entry {
-  position: relative;
-  display: block;
-}
-.app .tc-entry:has(.tc-eye) .ui-input {
-  padding-right: 54px;
-}
-.app .tc-entry .ui-input[aria-invalid="true"] {
-  border-color: var(--bad);
-}
-.app .tc-eye {
-  position: absolute;
-  inset: 3px 3px 3px auto;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  border: 0;
-  border-radius: 11px;
-  background: none;
-  color: var(--slip-hint, var(--ink-3));
-  cursor: pointer;
-}
-.app .tc-eye:hover {
-  color: var(--slip-ink, var(--ink));
-}
-.app .tc-problem {
-  margin: 0;
-  color: var(--bad);
-  font-size: calc(14.5px * var(--fs));
-  font-weight: 500;
-  line-height: 1.45;
-}
-.app .tc-foot {
-  margin: 0;
-}
-.app :is(.tc-closed, .tc-mailed) p {
+.app .tc-door p {
   margin: 0;
   color: var(--ink-2);
-}
-.app .tc-mailed svg {
-  color: var(--tone);
-}
-.app .tc-steps {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding-left: 22px;
-  list-style: decimal;
-}
-.app .tc-steps li::marker {
-  color: var(--ink-3);
 }
 
 /* ---------- Under the room ---------- */
@@ -536,18 +470,14 @@
   margin: 6px 0 0;
   color: var(--ink-2);
 }
-.app .tc-without {
-  margin: clamp(26px, 3vw, 38px) 0 0;
-  color: var(--ink-2);
-}
 .app .tc-mine {
   display: grid;
   gap: clamp(20px, 2.4vw, 28px);
 }
-.app .tc-mine .tc-form {
+.app .tc-mine .ac-form {
   max-width: 460px;
 }
-.app .tc-mine .tc-form > .ui-btn {
+.app .tc-mine .ac-form > .ui-btn {
   justify-self: start;
 }
 .app .tc-edit {
@@ -563,16 +493,8 @@
   align-items: flex-end;
   gap: 10px;
 }
-.app .tc-edit .tc-field {
+.app .tc-edit .ac-field {
   flex: 0 1 240px;
-}
-.app .tc-done {
-  margin: 0;
-  color: var(--ok);
-  font-weight: 540;
-}
-.app .tc-done:empty {
-  display: none;
 }
 .app .tc-out {
   display: flex;

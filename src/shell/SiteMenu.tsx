@@ -1,6 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Footprints, MessageCircle, Moon, Settings, Sun, X } from "lucide-react";
+import { ArrowRight, Footprints, LogIn, MessageCircle, Moon, Settings, Sun, X } from "lucide-react";
+import type { Student } from "../account/student";
+import { initialOf, TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
 import type { Page } from "./nav";
 import PageArt, { hasPageArt } from "./PageArt";
@@ -12,6 +14,9 @@ import PageArt, { hasPageArt } from "./PageArt";
 export default function SiteMenu({
   state,
   sections,
+  student,
+  teacher,
+  onSignIn,
   dark,
   onClose,
   onPick,
@@ -21,6 +26,11 @@ export default function SiteMenu({
 }: {
   state: "open" | "closing";
   sections: { title: string; pages: Page[] }[];
+  /** Who is signed in on this device: it stands at the head of the menu. */
+  student: Student | null;
+  teacher: Teacher | null;
+  /** Back to the start screen, for a visitor who was let in without an account. */
+  onSignIn: (() => void) | null;
   dark: boolean;
   /** Dismissed without choosing: focus goes back to the menu button. */
   onClose: () => void;
@@ -101,6 +111,38 @@ export default function SiteMenu({
             <X size={22} aria-hidden="true" />
           </button>
         </div>
+        {student ? (
+          <button type="button" className="sh-menu-who" onClick={onSettings}>
+            <b aria-hidden="true">{initialOf(student.name, student.username)}</b>
+            <span>
+              <strong>{student.name}</strong>
+              <small>Tài khoản của em, đăng xuất</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        ) : teacher ? (
+          <Link className="sh-menu-who" to={TEACHER_PATH} onClick={onPick}>
+            <b aria-hidden="true">{initialOf(teacher.name, teacher.email)}</b>
+            <span>
+              <strong>{teacher.name || "Thầy cô"}</strong>
+              <small>Các lớp và tài khoản</small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        ) : (
+          onSignIn && (
+            <button type="button" className="sh-menu-who" onClick={onSignIn}>
+              <b aria-hidden="true">
+                <LogIn size={18} />
+              </b>
+              <span>
+                <strong>Đăng nhập</strong>
+                <small>Hoặc tạo tài khoản mới</small>
+              </span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          )
+        )}
         <nav aria-label="Tất cả các trang">
           {sections.map((section) => (
             <section key={section.title}>

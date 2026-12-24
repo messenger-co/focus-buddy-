@@ -8,7 +8,7 @@ import TwoPhones from "./TwoPhones";
 const CODE = "4072";
 const STEPS = [
   { title: "Con tạo mã 4 số", text: "Trên trang 20 phút tập trung vàng, ở máy của con." },
-  { title: "Bố mẹ nhập mã", text: "Trên máy của bố mẹ, để vào cùng phiên với con." },
+  { title: "Bố mẹ nhập mã", text: "Trên máy của bố mẹ, không cần tài khoản." },
   { title: "Cả nhà cất điện thoại", text: "Trong 20 phút, con là người canh giờ." },
 ] as const;
 const STEP_MS = 2400;
