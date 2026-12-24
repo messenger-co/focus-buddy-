@@ -57,6 +57,7 @@ import { CLASS_SCAN_PATH } from "./research/paths";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { BOARD_PATH } from "./streak/paths";
 import { useDay } from "./streak/useDay";
+import { countPcTime, usePcTime } from "./screentime/pcTime";
 import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
@@ -309,6 +310,14 @@ function Site({
     paperActiveRef.current = paperActive;
   }, [paperActive]);
   useEffect(() => startAppTimeCounter(() => paperActiveRef.current), []);
+  // How long the computer is in use, once the student has allowed it. It counts on every page.
+  const pcWanted = usePcTime().choice === "on" && who !== "teacher";
+  useEffect(() => {
+    if (!pcWanted) return;
+    const stop = new AbortController();
+    void countPcTime(stop.signal);
+    return () => stop.abort();
+  }, [pcWanted]);
   const buddySuppressed =
     goldenActive ||
     (location.pathname.startsWith("/tap-trung-vang") && goldenWorkStage);

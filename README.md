@@ -82,6 +82,16 @@ where email = 'ten@truong.edu.vn';
 
 **Xóa tài khoản.** Người phụ trách tìm địa chỉ ở trên trong **Authentication → Users** rồi xóa. Kết quả vẫn nằm trên máy nhưng không còn tài khoản để mở, nên hãy xuất tệp sao lưu trước nếu còn cần. Với thầy cô, trên từng máy đã quét, hãy bỏ các lớp trong **Sửa danh sách lớp** trước để kết quả chuyển sang “chưa xếp lớp”.
 
+### Thời gian dùng máy
+
+Trang web không kết nối được với Thời gian sử dụng của iPhone, Digital Wellbeing của Android hay trang thống kê của Windows: các hệ điều hành này không mở số liệu cho trang web. Vì vậy **Nhật ký 7 ngày** lấy số giờ theo ba cách, và học sinh luôn xem lại trước khi lưu.
+
+- **Máy tính.** Trên Chrome và Edge, trang xin quyền bằng hộp hỏi của chính trình duyệt ([Idle Detection](https://developer.mozilla.org/docs/Web/API/Idle_Detection_API)). Khi được phép, trang cộng số phút máy đang được dùng: có người chạm chuột hoặc bàn phím trong 5 phút gần nhất và màn hình không khóa. Trang không biết em mở ứng dụng nào, và chỉ đếm khi trang còn mở, nên số này thường thấp hơn thực tế. Safari và Firefox không có quyền này.
+- **Điện thoại.** Học sinh chọn ảnh chụp trang Thời gian sử dụng. Máy đang dùng tự đọc số giờ bằng Tesseract (`src/screentime/readShot.ts`, giấy phép Apache-2.0); phần đọc nặng khoảng 3 MB, tải một lần từ chính trang này. Ảnh không gửi đi đâu và không được lưu. Ảnh trang “Tuần” bị từ chối vì đó là số trung bình.
+- **Tự gõ** số phút, như trước.
+
+Bộ đọc ảnh đã thử với 30 ảnh dựng lại theo giao diện iPhone và Android, chưa thử trên ảnh chụp thật của từng hãng máy. Vì vậy trang luôn hỏi lại và đưa cả các số khác thấy trong ảnh.
+
 ### Bảng xếp hạng và thư của thầy cô
 
 **Bảng xếp hạng** (`/#/bang-xep-hang`) xếp theo số ngày liền học sinh có vào trang. Máy chủ tự đếm theo ngày Việt Nam: mỗi ngày mở trang một lần là đủ, bỏ một ngày thì đếm lại từ 1. Học sinh chỉ lên bảng khi tự ghi **họ và tên thật** cùng **lớp**, và rời bảng lúc nào cũng được. Ai có tài khoản trên trang cũng đọc được họ tên, lớp và số ngày trên bảng. Vì ai cũng tạo được tài khoản, hãy coi bảng như công khai và ghi rõ việc này trong Phiếu IVd trước khi cho lớp dùng. Thầy cô chỉ xem, không có tên trên bảng.

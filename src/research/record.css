@@ -1175,33 +1175,6 @@
 .app .jn-end .ui-stars {
   margin-left: -6px;
 }
-.app .jn-tool {
-  display: grid;
-  gap: 16px;
-}
-.app .jn-tool > .ui-field {
-  font-size: calc(clamp(19px, 17px + 0.5vw, 23px) * var(--fs));
-  font-weight: 600;
-  letter-spacing: -0.016em;
-}
-.app .jn-tool .ui-field > small {
-  max-width: 46ch;
-  font-size: calc(15px * var(--fs));
-  letter-spacing: 0;
-  line-height: 1.5;
-}
-.app .jn-tool-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--ink-2);
-  font-size: calc(16px * var(--fs));
-  font-weight: 460;
-  letter-spacing: 0;
-}
-.app .jn-tool-row .ui-input {
-  width: 120px;
-}
 .app .jn-compare {
   display: grid;
   gap: 8px;

@@ -10,6 +10,7 @@ import { leftWhen, useOpenLine, waitingLine } from "../golden/openLine";
 import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
 import type { Day } from "../streak/server";
+import PcAsk from "../screentime/PcAsk";
 import StreakStrip from "../streak/StreakStrip";
 import { TEACHER_PATH } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
@@ -229,6 +230,7 @@ export default function ResearchHome({
       </section>
 
       {day && <StreakStrip day={day} now={clock} />}
+      <PcAsk />
 
       {showNext && (
         <section className="hm-next" data-tone="trace" aria-labelledby="hm-next">
@@ -286,6 +288,16 @@ export default function ResearchHome({
               <span className="ui-row-text">
                 <strong>Phiếu khảo sát trước và sau 7 tuần</strong>
                 <small>{joined ? surveyStatus(data) : "Bốn câu hỏi ngắn, làm lúc bắt đầu và lúc kết thúc"}</small>
+              </span>
+              <ArrowRight size={20} className="ui-go" aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link className="ui-row" to="/nghien-cuu#nhat-ky" data-tone="trace">
+              <SmallArt id="device" />
+              <span className="ui-row-text">
+                <strong>Thời gian dùng máy của em</strong>
+                <small>Chọn ảnh chụp trang Thời gian sử dụng, điện thoại tự đọc số giờ vào nhật ký</small>
               </span>
               <ArrowRight size={20} className="ui-go" aria-hidden="true" />
             </Link>

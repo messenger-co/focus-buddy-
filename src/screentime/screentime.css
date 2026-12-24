@@ -1,0 +1,207 @@
+/* Time the machines count: the question on the student's own page, and the end of a day in the journal. */
+.app .mm-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--trace-wash);
+  color: var(--trace-text);
+}
+.app .mm-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.app .mm-do label:focus-within {
+  outline: 3px solid var(--trace);
+  outline-offset: 3px;
+}
+
+.app .mm-ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 18px clamp(18px, 2.4vw, 28px);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .mm-ask p {
+  margin: 3px 0 0;
+  max-width: 62ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.app .mm {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.app .mm-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+.app .mm-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding: clamp(18px, 2.2vw, 26px);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .mm-card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.app .mm-card p {
+  margin: 0;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.app .mm-taken {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--ok);
+  font-weight: 600;
+}
+.app .mm-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+.app :is(.mm-count, .mm-shot) strong {
+  color: var(--ink);
+  font-size: calc(clamp(26px, 20px + 1.2vw, 34px) * var(--fs));
+  font-weight: 660;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.app .mm-count span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(15px * var(--fs));
+}
+.app .mm-count i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.app .mm-count [data-on] i {
+  background: var(--ok);
+}
+.app .mm-shot {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.app .mm-shot > span {
+  position: relative;
+  display: block;
+  height: 172px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--field-2);
+  box-shadow: 0 0 0 1px var(--card-ring), 0 14px 22px -16px rgb(13 27 62 / 0.7);
+}
+.app .mm-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.app .mm-shot > div {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+.app .mm-others {
+  display: grid;
+  gap: 10px;
+}
+.app .mm-bar {
+  display: block;
+  width: min(100%, 230px);
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--field-2);
+}
+.app .mm-bar i {
+  display: block;
+  height: 100%;
+  background: var(--trace);
+  transform-origin: 0 50%;
+  transition: scale 0.4s var(--ease);
+}
+.app .mm .jn-compare > div {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+.app .mm .jn-compare dd {
+  padding-right: 142px;
+}
+.app .mm-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.app .mm-total label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-weight: 560;
+}
+.app .mm-total .ui-input {
+  width: 116px;
+}
+.app .mm-total p {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 560;
+}
+@media (max-width: 699px) {
+  .app .mm-ask {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .app .mm-ask .mm-do {
+    grid-column: 1 / -1;
+  }
+}
+/* A line of light runs down the picture while it is being read. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .mm-shot[data-busy] > span::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 46px;
+    background: linear-gradient(180deg, transparent, rgb(58 104 232 / 0.42) 88%, #3a68e8);
+    animation: mm-read 1.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes mm-read {
+  from {
+    translate: 0 -46px;
+  }
+  to {
+    translate: 0 172px;
+  }
+}

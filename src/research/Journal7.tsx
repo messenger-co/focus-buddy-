@@ -11,7 +11,6 @@ import {
   journalDays,
   removeUsage,
   setDayRating,
-  setScreenTime,
   startJournal,
   type Completion,
   type Purpose,
@@ -19,6 +18,7 @@ import {
   type UsageEntry,
 } from "./store";
 import { Print } from "./Trail";
+import MachineMinutes from "../screentime/MachineMinutes";
 import { useResearch } from "./useResearch";
 
 const DAY_LENGTH = 1440;
@@ -175,75 +175,6 @@ function Entry({ entry, onHot }: { entry: UsageEntry; onHot: (id: string | null)
         </button>
       )}
     </li>
-  );
-}
-
-/**
- * Minutes a screen-time tool (Digital Wellbeing, Screen Time, Family Link,
- * Qustodio) showed for the day, so the journal can be checked against it.
- */
-function ToolMinutes({ day, saved, written }: { day: string; saved: number | null; written: number }) {
-  const [, update] = useResearch();
-  const [value, setValue] = useState(saved === null ? "" : String(saved));
-  const [error, setError] = useState("");
-  const most = Math.max(written, saved ?? 0, 1);
-  function save(e: FormEvent) {
-    e.preventDefault();
-    try {
-      const minutes = value.trim() === "" ? null : Number(value);
-      if (minutes !== null && !Number.isInteger(minutes)) throw new Error("Hãy nhập số phút nguyên.");
-      update((old) => setScreenTime(old, day, minutes));
-      setError("");
-    } catch (reason) {
-      setError(errorText(reason));
-    }
-  }
-  return (
-    <form className="jn-tool" onSubmit={save}>
-      <label className="ui-field">
-        Máy của em đếm được bao nhiêu phút?
-        <small>Mở Digital Wellbeing, Screen Time… rồi chép lại tổng số phút của ngày này.</small>
-        <span className="jn-tool-row">
-          <input
-            type="number"
-            className="ui-input"
-            inputMode="numeric"
-            min={0}
-            max={DAY_LENGTH}
-            step={1}
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-          />
-          phút
-          <button type="submit" className="ui-btn" data-size="sm" data-kind="soft">
-            Lưu
-          </button>
-        </span>
-      </label>
-      {error && (
-        <p className="ui-alert" role="alert">
-          {error}
-        </p>
-      )}
-      {saved !== null && (
-        <dl className="jn-compare" role="status">
-          {(
-            [
-              ["Em ghi", written],
-              ["Máy đếm", saved],
-            ] as const
-          ).map(([who, minutes]) => (
-            <div key={who}>
-              <dt>{who}</dt>
-              <dd>
-                <i style={{ width: `${(minutes / most) * 100}%` }} />
-                {spellMinutes(minutes)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </form>
   );
 }
 
@@ -503,7 +434,7 @@ export default function Journal7({ data }: { data: ResearchData }) {
             onChange={(n) => update((old) => setDayRating(old, day, n))}
           />
         </div>
-        <ToolMinutes day={day} saved={data.screenTime[day] ?? null} written={totalOf(entries)} />
+        <MachineMinutes day={day} saved={data.screenTime[day] ?? null} written={totalOf(entries)} />
       </section>
     </div>
   );
