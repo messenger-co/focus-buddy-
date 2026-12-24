@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { GuestDoor } from "../account/guest";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Pick } from "../ui/Pick";
 import { Poster } from "../ui/Poster";
@@ -54,6 +55,7 @@ const PROMISES = [
 /** What joining means, and the two things that have to be true before it. */
 function Join({ onJoined }: { onJoined: () => void }) {
   const [, update] = useResearch();
+  const signIn = useContext(GuestDoor);
   const [agreed, setAgreed] = useState(false);
   const [guardian, setGuardian] = useState(false);
   return (
@@ -92,6 +94,12 @@ function Join({ onJoined }: { onJoined: () => void }) {
             onChange={setGuardian}
           />
         </fieldset>
+        {signIn && (
+          <p className="ui-p">
+            Em đang là khách. Trên máy dùng chung, hồ sơ của em sẽ lẫn với khách khác, nên{" "}
+            <button type="button" className="ui-link" onClick={signIn}>đăng nhập</button> trước khi tham gia nhé.
+          </p>
+        )}
         <button type="submit" className="ui-btn" data-size="lg" disabled={!agreed || !guardian}>
           Tham gia nghiên cứu
           <ArrowRight size={20} className="ui-go" aria-hidden="true" />

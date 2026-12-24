@@ -28,16 +28,17 @@ export default function Welcome({
   state,
   notice,
   first,
-  onPass,
+  onGuest,
 }: {
   state: "open" | "closing";
   /** Why somebody who had just signed in is still here. */
   notice: string | null;
-  first: { role: Role; mode: Mode };
-  /** Goes on without an account; offered only while nobody can sign in. */
-  onPass: () => void;
+  first: { role: Role; mode: Mode; keep: boolean | null };
+  /** Goes on without an account. For students: a teacher's pages are all about their own classes. */
+  onGuest: () => void;
 }) {
   const screen = useRef<HTMLDivElement>(null);
+  const [role, setRole] = useState(first.role);
   const [ready, setReady] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const { pathname } = useLocation();
@@ -114,7 +115,7 @@ export default function Welcome({
                 </p>
               )}
               {trouble === "closed" ? (
-                <AccountsClosed onPass={onPass} />
+                <AccountsClosed onPass={onGuest} />
               ) : (
                 <>
                   {trouble === "unreachable" && (
@@ -124,13 +125,25 @@ export default function Welcome({
                         <button type="button" className="ui-btn" data-size="sm" onClick={() => void ask()}>
                           Thử lại
                         </button>
-                        <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={onPass}>
-                          Vào không cần tài khoản
-                        </button>
+                        {role === "student" && (
+                          <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={onGuest}>
+                            Vào với tư cách khách
+                          </button>
+                        )}
                       </div>
                     </div>
                   )}
-                  <AccountForm first={first} stopped={notice !== null} onReady={setReady} onTrouble={setTrouble} />
+                  <AccountForm
+                    role={role}
+                    onRole={setRole}
+                    first={first.mode}
+                    keep={first.keep}
+                    // While the server does not answer, the same button stands above, with the reason.
+                    onGuest={trouble ? undefined : onGuest}
+                    stopped={notice !== null}
+                    onReady={setReady}
+                    onTrouble={setTrouble}
+                  />
                 </>
               )}
             </div>

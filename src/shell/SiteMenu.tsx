@@ -139,7 +139,7 @@ export default function SiteMenu({
               </b>
               <span>
                 <strong>Đăng nhập</strong>
-                <small>Hoặc tạo tài khoản mới</small>
+                <small>Em đang là khách, chưa vào lớp được</small>
               </span>
               <ArrowRight size={18} aria-hidden="true" />
             </button>

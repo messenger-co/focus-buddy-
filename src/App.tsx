@@ -29,7 +29,8 @@ import ParentDoor from "./account/ParentDoor";
 import { readPass, writePass } from "./account/pass";
 import type { Role } from "./account/server";
 import { startAnew } from "./account/session";
-import { GUEST, layOut, readOwner } from "./account/shelf";
+import { GuestDoor } from "./account/guest";
+import { GUEST, guestHasWork, layOut, openToGuests, readOwner } from "./account/shelf";
 import Welcome, { WELCOME_EXIT_MS } from "./account/Welcome";
 import type { CompanionColor, CompanionKind, Mood } from "./data";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
@@ -48,7 +49,7 @@ import SiteFooter from "./shell/SiteFooter";
 import SiteHeader from "./shell/SiteHeader";
 import SiteMenu from "./shell/SiteMenu";
 import TabBar from "./shell/TabBar";
-import { NotFound, StudentsOnly } from "./shell/LostPage";
+import { NotFound, StudentsOnly, TeachersOnly } from "./shell/LostPage";
 import { FOR_STUDENTS, menuSections, navEntriesFor, pageTitle, STUDENT_ONLY, type Who } from "./shell/nav";
 import { isTour, TOUR_EXIT_MS } from "./tour/path";
 import "./shell/shell.css";
@@ -147,18 +148,26 @@ function App() {
   }, [appearance.motion, appearance.fontScale, appearance.fontStyle, dark]);
   const frame = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
-  /** Let in without an account, while accounts could not work. */
+  /** Let in as a guest. */
   const [pass, setPass] = useState(readPass);
+  /** There was no room to put away what the last student here has saved, so no guest may come in. */
+  const [noRoom, setNoRoom] = useState(false);
   /** Whose sign-in a page inside has led to. */
   const [asked, setAsked] = useState<Role | null>(null);
-  const locked = buddy.cloudConfigured && !buddy.student && !buddy.teacher && !pass;
+  // A guest never sees what somebody who has signed out has left lying here.
+  const locked = buddy.cloudConfigured && !buddy.student && !buddy.teacher && !(pass && openToGuests());
   const door = locked && pathname === FAMILY_GOLDEN_PATH;
   const welcome = useExitPresence(locked && !door, WELCOME_EXIT_MS);
   /** What the start screen opens on: somebody who has been here before signs in, a newcomer makes an account. */
   const first = useMemo(() => {
     const owner = locked ? readOwner() : null;
     const role: Role = asked ?? (owner?.role === "teacher" ? "teacher" : "student");
-    return { role, mode: owner && owner.role !== "guest" ? ("in" as const) : ("up" as const) };
+    return {
+      role,
+      mode: owner && owner.role !== "guest" ? ("in" as const) : ("up" as const),
+      // Somebody who comes from inside has just been the guest; anybody else has to say that it was them.
+      keep: owner?.role === "guest" && (asked !== null || guestHasWork()) ? asked !== null : null,
+    };
   }, [locked, asked]);
   // Another screen is read from its top.
   const screen = door ? "parents" : locked ? "start" : "site";
@@ -171,9 +180,12 @@ function App() {
     setAsked(null);
     document.getElementById("main-content")?.focus({ preventScroll: true });
   }, [screen]);
-  const goWithout = () => {
+  const goAsGuest = () => {
+    const laid = layOut(GUEST);
+    setNoRoom(laid === "full");
+    if (laid === "full") return;
     writePass(true);
-    if (layOut(GUEST) === "changed") startAnew();
+    if (laid === "changed") startAnew();
     else setPass(true);
   };
   const signIn = (role: Role) => {
@@ -202,7 +214,14 @@ function App() {
         className={`app ${studying ? "focus-active" : ""}`}
       >
         {door ? <ParentDoor /> : !locked && <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />}
-        {welcome && <Welcome state={welcome} notice={buddy.error} first={first} onPass={goWithout} />}
+        {welcome && (
+          <Welcome
+            state={welcome}
+            notice={noRoom ? "Trình duyệt này đã hết chỗ lưu nên khách chưa vào được. Em đăng nhập, hoặc dùng máy khác nhé." : buddy.error}
+            first={first}
+            onGuest={goAsGuest}
+          />
+        )}
         <SiteStatus quietOffline={welcome === "open"} />
       </div>
       </ReaderContext>
@@ -224,7 +243,9 @@ function Site({
 }) {
   const beta = useBeta();
   const { student, teacher } = buddy;
-  const who: Who = student ? "student" : teacher ? "teacher" : "visitor";
+  /** A student without an account. Whoever wants to be a teacher here has to sign in. */
+  const guest = buddy.cloudConfigured && !student && !teacher;
+  const who: Who = student || guest ? "student" : teacher ? "teacher" : "visitor";
   const navEntries = useMemo(() => navEntriesFor(beta, who), [beta, who]);
   const appearance = useAppearance();
   const lastLightTheme = useRef<ThemeId>("meadow");
@@ -517,8 +538,10 @@ function Site({
     return () => window.clearTimeout(timer);
   }, []);
   const free = settled && !active && !buddySuppressed && !playRoute && !menu && !settings && !chat && !tour;
-  /** The way back to the start screen, for a visitor who was let in without an account. */
-  const signIn = buddy.cloudConfigured && !student && !teacher ? () => onSignIn("student") : null;
+  /** The way back to the start screen, for a guest. */
+  const door = useRef(onSignIn);
+  door.current = onSignIn;
+  const signIn = useMemo(() => (guest ? () => door.current("student") : null), [guest]);
   const toggleTheme = () =>
     flipPalette(() => {
       void act(() =>
@@ -619,6 +642,7 @@ function Site({
             <p className="sh-note">Trang này viết cho học sinh, nên “em” ở đây là học sinh. Thầy cô xem được mọi phần.</p>
           )}
           <Boundary key={location.pathname}>
+            <GuestDoor value={signIn}>
             <MyClasses value={myClasses}>
             <div className="route-view" ref={routeView}>
             {who === "teacher" && STUDENT_ONLY.includes(location.pathname) ? (
@@ -648,7 +672,8 @@ function Site({
                     ) : (
                       <ResearchHome
                         name={name}
-                        forStudent={student !== null}
+                        forStudent={who === "student"}
+                        onSignIn={signIn}
                         day={day}
                         onDayChanged={refresh}
                         now={now}
@@ -831,7 +856,7 @@ function Site({
                 path={CLASS_SCAN_PATH}
                 element={
                   <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
-                    <ClassScanPage teacher={teacher} known={buddy.accountKnown} />
+                    {guest ? <TeachersOnly onSignIn={() => onSignIn("teacher")} /> : <ClassScanPage teacher={teacher} known={buddy.accountKnown} />}
                   </Suspense>
                 }
               />
@@ -970,6 +995,7 @@ function Site({
             )}
             </div>
             </MyClasses>
+            </GuestDoor>
           </Boundary>
         </main>
         <SiteFooter

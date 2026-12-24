@@ -3,7 +3,7 @@ import { VISITED_KEY } from "../foundation/firstVisit";
 import { teacherOf } from "../teacher/teacher";
 import { accountError, passwordProblem } from "./server";
 import { startAnew } from "./session";
-import { GUEST, layOut, readOwner, type Owner } from "./shelf";
+import { bringAlong, GUEST, guestHasWork, layOut, openToGuests, readOwner, type Owner } from "./shelf";
 import { cleanUsername, STUDENT_LIMITS, studentAddress, studentOf } from "./student";
 
 describe("a username", () => {
@@ -109,9 +109,10 @@ describe("several students at one computer", () => {
 
   it("lets the first account take over what was saved before there were accounts", () => {
     localStorage.setItem(RECORD, "hồ sơ");
-    expect(layOut(an)).toBe("same");
+    expect(layOut(an)).toBe("kept");
     expect(seen()).toEqual(["hồ sơ", null]);
     expect(readOwner()).toEqual(an);
+    expect(layOut(an)).toBe("same");
   });
 
   it("gives everybody their own things, and each finds them again", () => {
@@ -136,15 +137,64 @@ describe("several students at one computer", () => {
     expect(localStorage.getItem("sb-abc-auth-token")).toBe("phiên");
   });
 
-  it("gives a guest an empty desk after a student, but does not let a guest take over older things", () => {
-    localStorage.setItem(RECORD, "hồ sơ");
-    expect(layOut(GUEST)).toBe("same");
-    expect(readOwner()).toBeNull();
+  it("keeps guests and students apart, and each finds their own again", () => {
+    localStorage.setItem(RECORD, "của khách");
+    expect(layOut(GUEST)).toBe("kept");
+    expect(readOwner()).toEqual(GUEST);
+    // Somebody else signs in: what the guest did is not theirs.
+    expect(layOut(an)).toBe("changed");
+    expect(seen()).toEqual([null, null]);
+    localStorage.setItem(RECORD, "của An");
+    // An has signed out, and their things still lie here: not for a guest to look at.
+    expect(openToGuests()).toBe(false);
+    expect(layOut(GUEST)).toBe("changed");
+    expect(openToGuests()).toBe(true);
+    expect(seen()).toEqual(["của khách", null]);
     layOut(an);
+    expect(seen()).toEqual(["của An", null]);
+  });
+
+  it("lets a guest who makes an account take their work along, but only when they ask for it", async () => {
+    localStorage.setItem(RECORD, "của khách");
+    layOut(GUEST);
+    await bringAlong(true, async () => expect(layOut(binh)).toBe("kept"));
+    expect(readOwner()).toEqual(binh);
+    expect(seen()).toEqual(["của khách", null]);
+    // It is Bình's now. The next guest starts from nothing.
     expect(layOut(GUEST)).toBe("changed");
     expect(seen()).toEqual([null, null]);
-    layOut(an);
-    expect(seen()).toEqual(["hồ sơ", null]);
+    localStorage.setItem(RECORD, "khách khác");
+    await bringAlong(false, async () => expect(layOut(an)).toBe("changed"));
+    expect(seen()).toEqual([null, null]);
+    // Never what another student has saved, and never for a teacher.
+    localStorage.setItem(RECORD, "của An");
+    await bringAlong(true, async () => expect(layOut({ id: "chi", role: "student" })).toBe("changed"));
+    expect(seen()).toEqual([null, null]);
+    layOut(GUEST);
+    await bringAlong(true, async () => expect(layOut({ id: "hoa", role: "teacher" })).toBe("changed"));
+    expect(seen()).toEqual([null, null]);
+    layOut(GUEST);
+    expect(seen()).toEqual(["khách khác", null]);
+  });
+
+  it("forgets the wish when the account could not be made", async () => {
+    localStorage.setItem(RECORD, "của khách");
+    layOut(GUEST);
+    await expect(bringAlong(true, () => Promise.reject(new Error("tên đã có người dùng")))).rejects.toThrow();
+    expect(layOut(an)).toBe("changed");
+  });
+
+  it("knows whether a guest has left work worth taking along", () => {
+    localStorage.setItem(PROGRESS, JSON.stringify({ focus_sessions: [{}] }));
+    expect(guestHasWork()).toBe(false);
+    layOut(GUEST);
+    expect(guestHasWork()).toBe(true);
+    localStorage.setItem(PROGRESS, JSON.stringify({ focus_sessions: [] }));
+    expect(guestHasWork()).toBe(false);
+    localStorage.setItem(RECORD, JSON.stringify({ consent: { granted: true } }));
+    expect(guestHasWork()).toBe(true);
+    localStorage.setItem(RECORD, "{hỏng");
+    expect(guestHasWork()).toBe(false);
   });
 
   it("goes on where it stopped when the browser was closed halfway", () => {
@@ -201,6 +251,6 @@ describe("several students at one computer", () => {
   it("reads a broken mark as no mark", () => {
     localStorage.setItem("focus-buddy-account-v1", "{hỏng");
     expect(readOwner()).toBeNull();
-    expect(layOut(an)).toBe("same");
+    expect(layOut(an)).toBe("kept");
   });
 });

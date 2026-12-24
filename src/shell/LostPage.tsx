@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Settings } from "lucide-react";
+import { GraduationCap, Settings } from "lucide-react";
 import { BETA_TITLE } from "../foundation/beta";
 import NightScene from "../ui/scene/NightScene";
 import { CLASS_SCAN_PATH } from "../research/paths";
@@ -100,6 +100,24 @@ export const StudentsOnly = () => (
     }
   >
     Hồ sơ, tiến trình và mã QR do từng em tự tạo trên máy của mình. Thầy cô quét mã đó để nhận kết quả.
+  </Lost>
+);
+
+/** A teacher's page, opened by a guest. */
+export const TeachersOnly = ({ onSignIn }: { onSignIn: () => void }) => (
+  <Lost
+    title="Trang này của thầy cô"
+    actions={
+      <>
+        <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onSignIn}>
+          <GraduationCap size={20} aria-hidden="true" />
+          Thầy cô đăng nhập
+        </button>
+        <Home kind="line" />
+      </>
+    }
+  >
+    Khách dùng được các trang của học sinh. Nhận kết quả của lớp thì cần tài khoản thầy cô.
   </Lost>
 );
 

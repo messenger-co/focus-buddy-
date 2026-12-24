@@ -26,7 +26,7 @@ import {
 } from "./cloudConfig";
 import { checkSupabaseConnection } from "./cloudHealth";
 import { forgetSession, realUser, startAnew, storedUser } from "./account/session";
-import { layOut, readOwner } from "./account/shelf";
+import { GUEST, layOut, readOwner } from "./account/shelf";
 import { studentOf } from "./account/student";
 import { teacherOf } from "./teacher/teacher";
 import { writeOpenClass } from "./teacher/openClass";
@@ -655,7 +655,10 @@ export function useBuddy() {
             window.setTimeout(() => void supabase.auth.signOut({ scope: "local" }), 0);
             return;
           }
-          if (laid === "changed" || (opened.current && opened.current !== who.id)) return startAnew();
+          // What this page has read is this account's too when a guest has just made it to go on with their own work.
+          const read = opened.current === null || opened.current === who.id || (laid === "kept" && opened.current === GUEST.id);
+          if (laid === "changed" || !read) return startAnew();
+          if (laid === "kept") void import("./work/photos").then(({ handOver }) => handOver(who.id)).catch(() => {});
           opened.current = who.id;
           setError(null);
         }

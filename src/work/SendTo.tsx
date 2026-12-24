@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Send, Undo2 } from "lucide-react";
+import { GuestDoor } from "../account/guest";
 import { useSend } from "../account/useSend";
 import type { JoinedClass, SentWork } from "../streak/server";
 import { MyClasses, recipient } from "./classes";
@@ -22,9 +23,16 @@ export default function SendTo({
   known: readonly SentWork[] | null;
 }) {
   const classes = useContext(MyClasses);
+  const signIn = useContext(GuestDoor);
   const { busy, problem, send } = useSend();
   /** What is under way: the class it goes to, or the copy that comes back. */
   const [doing, setDoing] = useState("");
+  if (signIn)
+    return (
+      <p className="wg-hint">
+        Muốn thầy cô xem bài? <button type="button" className="ui-link" onClick={signIn}>Đăng nhập</button> rồi vào lớp.
+      </p>
+    );
   if (!classes || (!known && !copies.length)) return null;
   if (!classes.length)
     return (

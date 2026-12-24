@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const kept = vi.hoisted(() => ({ sendPhoto: vi.fn(), takeBackCopy: vi.fn() }));
 vi.mock("./photos", async (load) => ({ ...(await load<typeof import("./photos")>()), ...kept }));
 
+import { GuestDoor } from "../account/guest";
 import { AccountError } from "../account/server";
 import type { JoinedClass, SentWork } from "../streak/server";
 import { MyClasses } from "./classes";
@@ -39,6 +40,18 @@ describe("whom a photo of work goes to", () => {
     open([]);
     expect(screen.getByRole("link", { name: "Nhập mã lớp ở Trang chủ" }).getAttribute("href")).toBe("/");
     expect(buttons()).toEqual([]);
+  });
+
+  it("is nobody for a guest either, who reads that it takes an account", () => {
+    const signIn = vi.fn();
+    render(
+      <GuestDoor value={signIn}>
+        <SendTo photo="p-1" copies={[]} known={null} />
+      </GuestDoor>,
+    );
+    expect(buttons()).toEqual(["Đăng nhập"]);
+    fireEvent.click(screen.getByRole("button"));
+    expect(signIn).toHaveBeenCalledTimes(1);
   });
 
   it("is not asked while the server has not answered, or has not got this part", () => {

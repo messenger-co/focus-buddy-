@@ -27,6 +27,13 @@ vi.mock("../cloud", () => {
         getSession: async () => (cloud.offline ? { data: { session: null }, error: { name: "AuthRetryableFetchError" } } : { data: { session: saved() }, error: null }),
         getUser: async () => ({ data: { user: saved()?.user ?? null }, error: null }),
         refreshSession: async () => ({ data: { session: saved() }, error: null }),
+        // Like the real one: whoever listens hears of the new account before the call returns.
+        signUp: async ({ email, options }: { email: string; options: { data: Record<string, unknown> } }) => {
+          const session = { access_token: "x", user: { id: "id-moi", email, is_anonymous: false, identities: [{}], user_metadata: options.data } };
+          localStorage.setItem("sb-test-auth-token", JSON.stringify(session));
+          cloud.tell?.("SIGNED_IN", session);
+          return { data: { user: session.user, session }, error: null };
+        },
         onAuthStateChange: (listen: (event: string, session: unknown) => void) => {
           cloud.tell = listen;
           return { data: { subscription: { unsubscribe: () => (cloud.tell = null) } } };
@@ -47,8 +54,9 @@ import App from "../App";
 import { updateAppearance } from "../foundation/appearance";
 import { FAMILY_GOLDEN_PATH } from "../golden/prefix";
 import { FamilyGoldenPage, fetchPage, SettingsPanel } from "../pages";
+import { CLASS_SCAN_PATH } from "../research/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
-import { readOwner } from "./shelf";
+import { GUEST, readOwner } from "./shelf";
 import { studentAddress } from "./student";
 
 const student = (username: string, name: string): User => ({ id: `id-${username}`, email: studentAddress(username), is_anonymous: false, user_metadata: { student: { name } } });
@@ -73,7 +81,7 @@ const startScreen = () => screen.queryByRole("form", { name: /^(Tạo tài kho�
 const site = () => screen.queryByRole("navigation", { name: "Điều hướng chính" });
 
 beforeAll(async () => {
-  await Promise.all([fetchPage("/hanh-trinh"), FamilyGoldenPage.fetch(), SettingsPanel.fetch()]);
+  await Promise.all([fetchPage("/"), fetchPage("/hanh-trinh"), fetchPage(TEACHER_PATH), FamilyGoldenPage.fetch(), SettingsPanel.fetch()]);
 });
 beforeEach(() => {
   localStorage.clear();
@@ -211,9 +219,103 @@ describe("without an account", () => {
   it("the site still opens while the server does not answer, and signing in stays in reach", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
     await mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Vào không cần tài khoản" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Vào với tư cách khách" }));
     expect(startScreen()).toBeNull();
     fireEvent.click(within(document.querySelector("header")!).getByRole("button", { name: "Đăng nhập" }));
     expect(startScreen()).toBeTruthy();
+  });
+});
+
+describe("a guest", () => {
+  const RECORD = "focus-buddy-research-v1";
+  const PASS = "focus-buddy-without-account";
+  const enter = async (path?: string) => {
+    const view = await mount(path);
+    fireEvent.click(await screen.findByRole("button", { name: /^Vào với tư cách khách/ }));
+    return view;
+  };
+
+  it("gets the pages of a student, and reads that a class takes an account", async () => {
+    await enter("/");
+    expect(site()).toBeTruthy();
+    expect(readOwner()).toEqual(GUEST);
+    const ask = await screen.findByRole("region", { name: "Có mã lớp của thầy cô?" });
+    expect(ask.textContent).toContain("Em đang là khách nên chưa vào lớp được");
+    expect(screen.queryByLabelText("Mã lớp")).toBeNull();
+    // Nothing of a teacher's, in the menus or on the page.
+    expect(screen.queryByRole("link", { name: /Góc thầy cô|Nhận kết quả của lớp|Dành cho thầy cô/ })).toBeNull();
+    fireEvent.click(within(ask).getByRole("button", { name: "Đăng nhập" }));
+    expect(startScreen()?.getAttribute("aria-label")).toBe("Tạo tài khoản");
+    expect(screen.getByLabelText(/^Tên đăng nhập/)).toBeTruthy();
+  });
+
+  it("does not get into the pages of a teacher", async () => {
+    const view = await enter(CLASS_SCAN_PATH);
+    expect(await screen.findByRole("heading", { level: 1, name: "Trang này của thầy cô" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Thầy cô đăng nhập" }));
+    expect(screen.getByLabelText("Email")).toBeTruthy();
+    view.unmount();
+    sessionStorage.clear();
+    localStorage.clear();
+    await enter(TEACHER_PATH);
+    expect(await screen.findByRole("heading", { level: 1 })).toBeTruthy();
+    expect(screen.queryByText("Tài khoản")).toBeNull();
+    expect(document.querySelector(".tc-shelf")).toBeNull();
+  });
+
+  it("is asked again in a new tab, but not after a reload", async () => {
+    const view = await enter();
+    view.unmount();
+    const again = await mount();
+    expect(site()).toBeTruthy();
+    again.unmount();
+    sessionStorage.clear();
+    await mount();
+    expect(startScreen()).toBeTruthy();
+  });
+
+  it("sees nothing of a student who has signed out here", async () => {
+    keep(an);
+    localStorage.setItem(RECORD, "của An");
+    const view = await mount();
+    localStorage.removeItem(TOKEN);
+    view.unmount();
+    await enter();
+    // The page is read anew, with An's things put away.
+    expect(cloud.anew).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(RECORD)).toBeNull();
+    expect(site()).toBeNull();
+  });
+
+  it("is not let back in by an old tab once a student has been here", async () => {
+    sessionStorage.setItem(PASS, "1");
+    localStorage.setItem("focus-buddy-account-v1", JSON.stringify({ id: an.id, role: "student" }));
+    await mount();
+    expect(site()).toBeNull();
+    expect(startScreen()).toBeTruthy();
+  });
+
+  it("keeps what they did when they make an account, without the page starting over", async () => {
+    await enter("/");
+    localStorage.setItem(RECORD, "của khách");
+    fireEvent.click(within(await screen.findByRole("region", { name: "Có mã lớp của thầy cô?" })).getByRole("button", { name: "Đăng nhập" }));
+    expect((screen.getByRole("checkbox", { name: /Mang theo kết quả/ }) as HTMLInputElement).checked).toBe(true);
+    for (const [label, value] of [[/^Tên đăng nhập/, "khachmoi"], [/^Tên của em/, "Khách Mới"], [/^Mật khẩu/, "mèo con 88"]] as const)
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    await act(async () => void fireEvent.submit(startScreen()!));
+    await waitFor(() => expect(site()).toBeTruthy());
+    expect(readOwner()).toEqual({ id: "id-moi", role: "student" });
+    expect(localStorage.getItem(RECORD)).toBe("của khách");
+    expect(cloud.anew).not.toHaveBeenCalled();
+    expect(screen.queryByRole("region", { name: "Có mã lớp của thầy cô?" })).toBeNull();
+  });
+
+  it("leaves it to the guests when they say it was not theirs, or sign in to an account they have", async () => {
+    await enter("/");
+    localStorage.setItem(RECORD, "của khách");
+    arrive(binh);
+    expect(cloud.anew).toHaveBeenCalledTimes(1);
+    expect(localStorage.getItem(RECORD)).toBeNull();
+    expect(localStorage.getItem(`focus-buddy-shelf-v1/${GUEST.id}/${RECORD}`)).toBe("của khách");
   });
 });

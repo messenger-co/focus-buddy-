@@ -7,6 +7,71 @@
 .app .ac-form > .ui-btn {
   justify-self: stretch;
 }
+/* The title, and at the other end of its line the way to the other form: in sight on every screen. */
+.app .ac-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+}
+.app .ac-head .ui-h2 {
+  margin: 0;
+}
+@media (max-width: 479px) {
+  .app .ac-head .ac-turn span {
+    display: none;
+  }
+}
+/* What a guest has done, for the account that is being made. */
+.app .ac-keep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+}
+/* In without an account: as wide as the button above it so that it is seen, and quieter. */
+.app .ac-guest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 18px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: var(--r-ctl);
+  background: none;
+  color: var(--ink);
+  font-family: var(--f);
+  line-height: 1.36;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+.app .ac-guest:hover:not(:disabled) {
+  border-color: var(--trace-text);
+  background: var(--field);
+}
+.app .ac-guest:hover .ui-go {
+  translate: 4px 0;
+}
+.app .ac-guest strong {
+  display: block;
+  font-size: calc(16.5px * var(--fs));
+  font-weight: 600;
+}
+.app .ac-guest small {
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .ac-guest svg {
+  flex: none;
+  transition: translate 0.28s var(--ease);
+}
 .app .ac-field label {
   display: flex;
   flex-wrap: wrap;

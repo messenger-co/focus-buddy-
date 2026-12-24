@@ -12,6 +12,7 @@ import { vietnamDay, type FocusSession } from "../state";
 import type { Day } from "../streak/server";
 import PcAsk from "../screentime/PcAsk";
 import ClassAsk from "../streak/ClassAsk";
+import ClassDoor from "../streak/ClassDoor";
 import StreakStrip from "../streak/StreakStrip";
 import { TEACHER_PATH } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
@@ -126,18 +127,21 @@ export default function ResearchHome({
   forStudent = false,
   day = null,
   onDayChanged,
+  onSignIn = null,
   now,
   sessions,
   goldenRunning,
   openChat,
 }: {
   name: string;
-  /** A student is signed in: the way to the teachers' pages is left out. */
+  /** A student is here, with or without an account: the way to the teachers' pages is left out. */
   forStudent?: boolean;
   /** The student's streak, once the server has told it. */
   day?: Day | null;
   /** The student has joined a class. */
   onDayChanged?: () => Promise<void>;
+  /** To the start screen, for a guest: joining a class takes an account. */
+  onSignIn?: (() => void) | null;
   now: number;
   sessions: readonly FocusSession[];
   goldenRunning: boolean;
@@ -173,7 +177,7 @@ export default function ResearchHome({
 
   return (
     <div className="ui-page hm" data-no-reveal="">
-      {onDayChanged && <ClassAsk day={day} onChanged={onDayChanged} />}
+      {onSignIn ? <ClassDoor onSignIn={onSignIn} /> : onDayChanged && <ClassAsk day={day} onChanged={onDayChanged} />}
       <section className="hm-start" data-ground="night" data-panel="" data-desk="" data-time={time} aria-labelledby="hm-hello">
         <DeskScene down={phoneDown} time={time} className="hm-desk" writing>
           <p className="hm-count" data-gather-clear="">

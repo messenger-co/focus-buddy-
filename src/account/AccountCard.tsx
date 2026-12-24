@@ -5,7 +5,7 @@ import type { Student } from "./student";
 import { useSend } from "./useSend";
 import "./account.css";
 
-/** Who is signed in, and the way out: on a school computer the next student is waiting. */
+/** Who is signed in, and the way out: on a school computer the next student is waiting. Nobody signed in: a guest. */
 export default function AccountCard({
   student,
   teacher,
@@ -26,8 +26,8 @@ export default function AccountCard({
           <LogIn size={21} />
         </b>
         <div>
-          <strong>Chưa đăng nhập</strong>
-          <span>Đăng nhập để kết quả nằm riêng với bạn cùng máy.</span>
+          <strong>Em đang là khách</strong>
+          <span>Khách khác dùng máy này cũng thấy kết quả của em. Đăng nhập để giữ riêng và vào lớp của thầy cô.</span>
         </div>
         <button type="button" className="ui-btn" onClick={onSignIn}>
           Đăng nhập

@@ -5,6 +5,7 @@ import { Fold } from "../ui/Fold";
 import { Segmented } from "../ui/Segmented";
 import { PasswordField, TextField } from "./Fields";
 import { cleanEmail, signInStudent, signInTeacher, signUpStudent, signUpTeacher, type Role } from "./server";
+import { bringAlong } from "./shelf";
 import { cleanUsername, STUDENT_LIMITS } from "./student";
 import { useSend } from "./useSend";
 
@@ -25,22 +26,35 @@ const FOOT: Record<Role, Record<Mode, string>> = {
   },
 };
 
-/** Make an account or sign in. Students need a username, a name and a password; teachers an e-mail address and a password. */
+/**
+ * Make an account or sign in. Students need a username, a name and a password; teachers an e-mail
+ * address and a password. A student may also go on as a guest.
+ */
 export default function AccountForm({
+  role,
+  onRole,
   first,
+  keep,
+  onGuest,
   stopped,
   onReady,
   onTrouble,
 }: {
-  first: { role: Role; mode: Mode };
+  role: Role;
+  onRole: (role: Role) => void;
+  /** What the form opens on. */
+  first: Mode;
+  /** A guest has worked here, so a new account can take it along: whether that is ticked at first. Null when there is nothing to take. */
+  keep: boolean | null;
+  onGuest?: () => void;
   /** Signed in, but the site did not open: the screen says why. */
   stopped: boolean;
   /** Every line has something on it. */
   onReady: (ready: boolean) => void;
   onTrouble: (trouble: Trouble) => void;
 }) {
-  const [role, setRole] = useState(first.role);
-  const [mode, setMode] = useState(first.mode);
+  const [mode, setMode] = useState(first);
+  const [taking, setTaking] = useState(keep ?? false);
   const [typed, setTyped] = useState({ username: "", name: "", email: "", password: "" });
   /** The address a confirmation was sent to, where the server asks a teacher for one. */
   const [mailed, setMailed] = useState("");
@@ -70,7 +84,7 @@ export default function AccountForm({
     write({ username });
     return send(async () => {
       try {
-        if (student) await (making ? signUpStudent(typed) : signInStudent(typed));
+        if (student) await (making ? bringAlong(taking, () => signUpStudent(typed)) : signInStudent(typed));
         else if (!making) await signInTeacher(typed);
         else if ((await signUpTeacher(typed)) === "confirm") return setMailed(cleanEmail(typed.email));
         setThrough(true);
@@ -108,7 +122,15 @@ export default function AccountForm({
         void submit();
       }}
     >
-      <h2 className="ui-h2">{title}</h2>
+      <div className="ac-head">
+        <h2 className="ui-h2">{title}</h2>
+        <p className="ac-turn">
+          <span>{making ? "Đã có? " : "Chưa có? "}</span>
+          <button type="button" onClick={() => turn(making ? "in" : "up")}>
+            {making ? "Đăng nhập" : "Tạo tài khoản"}
+          </button>
+        </p>
+      </div>
       <Segmented
         label="Bạn là học sinh hay thầy cô?"
         className="ac-role"
@@ -118,7 +140,7 @@ export default function AccountForm({
           { id: "teacher", label: "Thầy cô" },
         ]}
         onChange={(next) => {
-          setRole(next);
+          onRole(next);
           clear();
         }}
       />
@@ -185,6 +207,12 @@ export default function AccountForm({
         ref={hold("password")}
         onText={(password) => write({ password })}
       />
+      {student && making && keep !== null && (
+        <label className="ac-keep">
+          <input type="checkbox" className="ui-tick" checked={taking} onChange={(e) => setTaking(e.target.checked)} />
+          Mang theo kết quả lúc em là khách
+        </label>
+      )}
       {problem && !problem.field && (
         <p className="ui-alert" role="alert">
           {problem.message}
@@ -199,12 +227,15 @@ export default function AccountForm({
         {through ? "Đang mở trang…" : busy ? (making ? "Đang tạo tài khoản…" : "Đang đăng nhập…") : title}
       </button>
       <p className="ui-small ac-foot">{FOOT[role][mode]}</p>
-      <p className="ac-turn">
-        {making ? "Đã có tài khoản? " : "Chưa có tài khoản? "}
-        <button type="button" onClick={() => turn(making ? "in" : "up")}>
-          {making ? "Đăng nhập" : "Tạo tài khoản"}
+      {student && onGuest && (
+        <button type="button" className="ac-guest" disabled={busy || through} onClick={onGuest}>
+          <span>
+            <strong>Vào với tư cách khách</strong>
+            <small>Vào lớp thì cần đăng nhập</small>
+          </span>
+          <ArrowRight size={20} className="ui-go" aria-hidden="true" />
         </button>
-      </p>
+      )}
     </form>
   );
 }

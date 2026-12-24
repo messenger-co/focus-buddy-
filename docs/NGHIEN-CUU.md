@@ -6,7 +6,7 @@ Tài liệu này giải thích cho nhóm học sinh nghiên cứu cách ứng d�
 
 - Popcorn Brain là một khái niệm hành vi để nghiên cứu, không phải chẩn đoán y khoa. Ứng dụng không xếp loại, không gắn nhãn và không so sánh học sinh.
 - Dữ liệu nghiên cứu chỉ được ghi khi học sinh tự đánh dấu đồng ý. Dữ liệu nằm trên thiết bị của học sinh (khóa `focus-buddy-research-v1` trong `localStorage`) và không được gửi lên máy chủ.
-- Trang cần tài khoản để vào. Máy chủ giữ tên đăng nhập và tên gọi của học sinh; hồ sơ nghiên cứu chỉ mang mã ngẫu nhiên, không kèm hai thông tin này. Vì tên gọi nằm trên máy chủ, cần ghi rõ việc này trong Phiếu IVd trước khi học sinh tạo tài khoản. Học sinh có thể dùng tên gọi ngắn thay cho họ tên.
+- Học sinh vào trang bằng tài khoản hoặc với tư cách khách; thầy cô phải có tài khoản. Học sinh tham gia nghiên cứu nên dùng tài khoản riêng: mọi khách trên một máy dùng chung một hồ sơ, nên trên máy của trường hồ sơ nghiên cứu của nhiều em sẽ lẫn vào nhau. Trang nhắc điều này ở bước tham gia. Máy chủ giữ tên đăng nhập và tên gọi của học sinh; hồ sơ nghiên cứu chỉ mang mã ngẫu nhiên, không kèm hai thông tin này. Vì tên gọi nằm trên máy chủ, cần ghi rõ việc này trong Phiếu IVd trước khi học sinh tạo tài khoản. Học sinh có thể dùng tên gọi ngắn thay cho họ tên.
 - Số phút “Máy đếm” trong nhật ký 7 ngày có thể đến từ ảnh chụp trang thời gian sử dụng của điện thoại, từ bộ đếm trên máy tính, hoặc do học sinh tự gõ. Bộ đếm trên máy tính chỉ chạy khi trang đang mở nên thường thấp hơn thực tế; khi báo cáo cần nói rõ điều này. Bản xuất chỉ giữ tổng số phút, không ghi nguồn.
 - Bảng xếp hạng số ngày vào trang (`/#/bang-xep-hang`) là phần duy nhất dùng họ tên thật và lớp. Chỉ em nào tự ghi tên mới có trên bảng, và mọi người có tài khoản đều đọc được. Bảng không chứa kết quả nghiên cứu nào. Nếu báo cáo viết ứng dụng chỉ dùng mã ẩn danh và không yêu cầu thông tin cá nhân, cần sửa câu đó: điều này nay chỉ đúng với hồ sơ nghiên cứu.
 - Học sinh có một mã tham gia ngẫu nhiên dạng `FB-XXXXXX` thay cho tên. Học sinh có thể rút khỏi nghiên cứu và xóa toàn bộ dữ liệu bất cứ lúc nào.
@@ -100,7 +100,7 @@ Trong “Hồ sơ nghiên cứu”, mục “Dữ liệu của em” (`#/nghien-
 
 ## Nộp tóm tắt bằng mã QR
 
-Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằng mã QR thay cho tệp. Học sinh và thầy cô đăng nhập trang như bình thường; bản tóm tắt không mang tên, tên đăng nhập hay email. Điện thoại dùng để quét cũng cần đăng nhập một lần bằng tài khoản thầy cô.
+Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằng mã QR thay cho tệp. Học sinh và thầy cô vào trang như bình thường; bản tóm tắt không mang tên, tên đăng nhập hay email. Điện thoại dùng để quét cũng cần đăng nhập một lần bằng tài khoản thầy cô.
 
 - Mã QR chứa một đường link tới trang Gộp mã QR, với bản tóm tắt nằm trong tham số `m`. Thầy cô có thể quét bằng camera điện thoại hoặc Zalo: trang mở ra, cộng em đó vào lớp, rồi hiện kết quả bằng câu chữ dễ hiểu (`src/research/plainSummary.ts`). Lần mở trang đầu tiên cần mạng; sau đó trang chạy được khi không có mạng. Trình quét trong trang vẫn đọc được cả link lẫn mã `FBS1` cũ.
 

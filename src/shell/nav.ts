@@ -148,7 +148,7 @@ export function pageTitle(pathname: string): string {
   );
 }
 
-/** Whose account is open; a visitor has none. */
+/** Whose pages are shown. A guest gets those of a student; a visitor is somebody on a site without accounts. */
 export type Who = "student" | "teacher" | "visitor";
 
 /** Pages that hold one student's own record, with the QR code they hand in. A teacher has none and may not make one. */

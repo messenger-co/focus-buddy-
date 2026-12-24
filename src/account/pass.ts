@@ -1,6 +1,6 @@
 /*
- * The site asks everybody to sign in. Should the server of the accounts be down or switched off, that
- * would lock the whole site, so a visitor may then go on without an account until the tab is closed.
+ * The site opens on signing in. A student may go on as a guest instead, until the tab is closed: the
+ * next visit asks again. That is also the way in while the server of the accounts is down.
  */
 const KEY = "focus-buddy-without-account";
 

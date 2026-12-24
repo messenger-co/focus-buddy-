@@ -24,11 +24,14 @@ const gate = (email: boolean | null) =>
       return new Response(JSON.stringify({ external: { email }, disable_signup: false }));
     }),
   );
-const pass = vi.fn();
-const open = async (first: { role: "student" | "teacher"; mode: "up" | "in" } = { role: "student", mode: "up" }, notice: string | null = null) => {
+const asGuest = vi.fn();
+const open = async (
+  first: { role: "student" | "teacher"; mode: "up" | "in"; keep?: boolean } = { role: "student", mode: "up" },
+  notice: string | null = null,
+) => {
   const view = render(
     <MemoryRouter initialEntries={["/chua-co-trang-nay"]}>
-      <Welcome state="open" notice={notice} first={first} onPass={pass} />
+      <Welcome state="open" notice={notice} first={{ keep: null, ...first }} onGuest={asGuest} />
     </MemoryRouter>,
   );
   await settle();
@@ -207,9 +210,40 @@ describe("the start screen", () => {
     expect(field(PASSWORD).type).toBe("password");
   });
 
-  it("offers no way round while accounts work, but parents find their page", async () => {
+  it("lets a student go on as a guest and says what that is not enough for, but offers it to no teacher", async () => {
     await open();
-    expect(screen.queryByRole("button", { name: /không cần tài khoản/ })).toBeNull();
+    const guest = screen.getByRole("button", { name: /^Vào với tư cách khách/ });
+    expect(guest.textContent).toContain("Vào lớp thì cần đăng nhập");
+    fireEvent.click(guest);
+    expect(asGuest).toHaveBeenCalledTimes(1);
+    await press("Đăng nhập");
+    expect(screen.getByRole("button", { name: /^Vào với tư cách khách/ })).toBeTruthy();
+    await press("Thầy cô");
+    expect(screen.queryByRole("button", { name: /khách/ })).toBeNull();
+  });
+
+  it("asks a guest who makes an account whether to take their work along, and nobody else", async () => {
+    const wish = () => screen.queryByRole("checkbox", { name: /Mang theo kết quả/ }) as HTMLInputElement | null;
+    let view = await open();
+    expect(wish()).toBeNull();
+    view.unmount();
+    // From inside the site: it was them. From the start: they have to say so.
+    for (const keep of [true, false]) {
+      view = await open({ role: "student", mode: "up", keep });
+      expect(wish()!.checked).toBe(keep);
+      fireEvent.click(wish()!);
+      expect(wish()!.checked).toBe(!keep);
+      // An account that is there already has things of its own.
+      await press("Đăng nhập");
+      expect(wish()).toBeNull();
+      await press("Thầy cô");
+      expect(wish()).toBeNull();
+      view.unmount();
+    }
+  });
+
+  it("shows parents the way to their page", async () => {
+    await open();
     expect(screen.getByRole("link", { name: /Bố mẹ có mã 4 số/ }).getAttribute("href")).toBe(FAMILY_GOLDEN_PATH);
   });
 
@@ -221,7 +255,7 @@ describe("the start screen", () => {
       "https://supabase.com/dashboard/project/abcdefghijklmnopqrst/auth/providers",
     );
     await press(/Vào trang/);
-    expect(pass).toHaveBeenCalledTimes(1);
+    expect(asGuest).toHaveBeenCalledTimes(1);
   });
 
   it("notices it also when the answer comes only on sending", async () => {
@@ -240,8 +274,13 @@ describe("the start screen", () => {
     type(NAME, "minhanh8a");
     const told = screen.getByRole("alert");
     expect(told.textContent).toMatch(/Chưa kết nối được máy chủ/);
-    fireEvent.click(within(told).getByRole("button", { name: "Vào không cần tài khoản" }));
-    expect(pass).toHaveBeenCalledTimes(1);
+    // The way in stands beside the reason, once.
+    expect(screen.getAllByRole("button", { name: /Vào với tư cách khách/ })).toHaveLength(1);
+    fireEvent.click(within(told).getByRole("button", { name: "Vào với tư cách khách" }));
+    expect(asGuest).toHaveBeenCalledTimes(1);
+    await press("Thầy cô");
+    expect(screen.queryByRole("button", { name: /khách/ })).toBeNull();
+    await press("Học sinh");
     gate(true);
     await press("Thử lại");
     expect(screen.queryByRole("alert")).toBeNull();

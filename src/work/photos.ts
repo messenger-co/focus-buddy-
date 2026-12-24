@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccountError } from "../account/server";
-import { readOwner } from "../account/shelf";
+import { GUEST, readOwner } from "../account/shelf";
 import { removeWork, sendWork, type JoinedClass, type SentWork } from "../streak/server";
 
 /*
@@ -23,7 +23,7 @@ const MOST_BYTES = { image: 420_000, thumb: 40_000 };
 
 const changed = new Set<() => void>();
 const tellAll = () => changed.forEach((tell) => tell());
-const owner = () => readOwner()?.id ?? "khach";
+const owner = () => readOwner()?.id ?? GUEST.id;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -60,6 +60,14 @@ async function readOne(id: string): Promise<WorkPhoto> {
   const photo = await run("readonly", (store) => store.get(id) as IDBRequest<WorkPhoto | undefined>);
   if (!photo || photo.owner !== owner()) throw new AccountError("Ảnh này không còn trên máy.");
   return photo;
+}
+
+/** A guest has made an account and keeps what they did: the photos go along. */
+export async function handOver(to: string): Promise<void> {
+  if (typeof indexedDB === "undefined") return;
+  const left = await run("readonly", (store) => store.index("owner").getAll(GUEST.id) as IDBRequest<WorkPhoto[]>);
+  for (const photo of left) await run("readwrite", (store) => store.put({ ...photo, owner: to }));
+  if (left.length) tellAll();
 }
 
 /** The picture as a JPEG with its longer side no longer than `side`. */
