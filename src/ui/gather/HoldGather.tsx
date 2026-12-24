@@ -3,6 +3,7 @@ import { Hand, RotateCcw } from "lucide-react";
 import { campaignImgProps } from "../../foundation/campaignMedia";
 import { prefersLessMotion } from "../../foundation/useHashTarget";
 import GatherCanvas from "./GatherCanvas";
+import { useSay } from "../../foundation/reader";
 import "./gather.css";
 
 type State = "idle" | "holding" | "slipped" | "held";
@@ -22,6 +23,7 @@ const SAY: Record<State, string> = {
  * mouse, and Space or Enter; with reduced motion each press switches the scene.
  */
 export default function HoldGather() {
+  const say = useSay();
   const [state, setState] = useState<State>("idle");
   const scene = useRef<HTMLDivElement>(null);
   const holding = useRef(false);
@@ -84,7 +86,7 @@ export default function HoldGather() {
       </div>
       <div className="hg-bar" data-buddy-avoid="">
         <p className="hg-say" role="status">
-          {SAY[state]}
+          {say(SAY[state])}
         </p>
         {state === "held" ? (
           <button type="button" className="ui-btn" data-kind="line" onClick={() => setState("idle")}>

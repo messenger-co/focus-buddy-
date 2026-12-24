@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { LogOut, Plus } from "lucide-react";
+import { LogOut, Mail, Plus } from "lucide-react";
 import { readClass } from "../research/classSummary";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { dm, weekday } from "../research/labels";
@@ -12,10 +12,11 @@ import NewPassword from "../account/NewPassword";
 import { freshenAccount } from "../account/server";
 import { useSend } from "../account/useSend";
 import { addClass, dropClass, renameClass, saveProfile } from "./account";
+import ClassPost from "./ClassPost";
 import { CLASS_PARAM, NO_CLASS } from "./openClass";
 import { gatherDropped } from "./owners";
 import TeacherRoom from "./TeacherRoom";
-import { LIMITS, type SchoolClass, type Teacher } from "./teacher";
+import { LIMITS, POST_ID, TEACHER_PATH, type SchoolClass, type Teacher } from "./teacher";
 
 /** The date as it stands in the corner of a Vietnamese blackboard. */
 function boardDate(now: number) {
@@ -55,6 +56,12 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
                   ? "Chọn một lớp để quét mã của các em và đọc kết quả."
                   : "Thêm lớp đầu tiên: mỗi lớp có một quyển sổ riêng để nhận kết quả."}
               </p>
+              {classes.length > 0 && (
+                <Link className="ui-btn" data-kind="gold" to={`${TEACHER_PATH}#${POST_ID}`}>
+                  <Mail size={19} aria-hidden="true" />
+                  Gửi thư cho học sinh
+                </Link>
+              )}
             </div>
             <dl className="tc-corner">
               <div>
@@ -98,6 +105,8 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
         </div>
       </TeacherRoom>
 
+      <ClassPost teacher={teacher} />
+
       <section className="tc-mine" aria-labelledby="tc-mine">
         <h2 id="tc-mine" className="ui-h2">
           Tài khoản
@@ -120,15 +129,15 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
                   </li>
                 ))}
               </ul>
-              <p className="ui-small">Bỏ một lớp không xóa kết quả: các em trong lớp chuyển sang “chưa xếp lớp” trên máy này.</p>
+              <p className="ui-small">Bỏ một lớp thì mã lớp đóng lại và các em không nhận thư nữa. Kết quả không mất: các em chuyển sang “chưa xếp lớp” trên máy này.</p>
             </Fold>
           )}
           <Fold icon={<SmallArt id="locked" />} title="Đổi mật khẩu" note="Cần mật khẩu đang dùng">
             <NewPassword email={teacher.email} shown={teacher.email} role="teacher" />
           </Fold>
-          <Fold icon={<SmallArt id="shield" />} title="Tài khoản này lưu gì?" note="Không có tên hay kết quả của học sinh">
+          <Fold icon={<SmallArt id="shield" />} title="Tài khoản này lưu gì?" note="Kết quả của học sinh không gửi lên máy chủ">
             <ul className="ui-list">
-              <li>Trên máy chủ: tên, trường, email và tên các lớp của thầy cô.</li>
+              <li>Trên máy chủ: tên, trường, email, tên các lớp, danh sách em đã nhập mã lớp và các thư đã gửi. Thư tự xóa sau 90 ngày.</li>
               <li>Trên máy này: kết quả các em đã quét. Sang máy khác, danh sách lớp đi theo, còn kết quả thì không.</li>
               <li>Muốn xóa tài khoản, thầy cô báo người phụ trách trang.</li>
             </ul>

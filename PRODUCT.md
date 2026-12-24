@@ -27,13 +27,13 @@ A research instrument and intervention built by and for students of three named 
 - Students work on paper tasks during the 20-minute session; the phone goes face down or out of sight.
 - Research participation requires the student's agreement and a signed parental consent form (Phiếu IVd), under Article 4 of Circular 84/2026/TT-BGDĐT.
 - Campaign activities run at school (library deep reading, standees, posters, family pledges).
-- Deployed as a static site on GitHub Pages; an optional Supabase backend serves the AI assistant, moderation and the discussion room.
+- Deployed as a static site on GitHub Pages; an optional Supabase backend serves accounts, the AI assistant, moderation, the discussion room, the board of login streaks and letters from teachers to their classes.
 
 ## Capabilities and Constraints
 
 - Research data collection is voluntary, minimized and anonymized; research records stay on the device and are not sent to a server.
 - Reported results shown in the app come only from the group's own report; nothing may be invented or presented as measured by the website.
-- The app is not a medical or diagnostic tool and does not rank students.
+- The app is not a medical or diagnostic tool, and never ranks students by results or ability. The one board there is counts days in a row; a student is on it only after typing their full name and class for it, and can leave at any time.
 - Vietnamese first, with English available.
 - Beta features (timer, games, music, companion, 3D world, theme studio, tutor modes and others) are hidden by default and enabled only in Settings under "BETA FEATURES, NOT FOR DEPLOYMENT".
 - AI replies come only from the configured provider; local fallback replies must never be presented as AI-generated. ElevenLabs (through the buddy-voice Edge Function) is the only permitted speech provider; browser speech synthesis is never used.
@@ -56,7 +56,7 @@ A research instrument and intervention built by and for students of three named 
 
 1. Students first: every surface should help a student start and finish a 20-minute paper session.
 2. Honest research: show only reported or locally recorded data, with sources and formulas visible.
-3. Privacy by default: ask before collecting, keep data on the device, never expose student identities.
+3. Privacy by default: ask before collecting, keep data on the device, never expose student identities. The board shows a name only to people with an account, and only when its owner asked for it.
 4. Explainable over clever: recommendations state their rules and reasons.
 5. Readable to a judge in minutes: the project's purpose, method and results stay easy to find.
 

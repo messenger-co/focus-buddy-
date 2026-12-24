@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CloudOff, RefreshCw, X } from "lucide-react";
+import { useSay } from "./reader";
 import "./siteStatus.css";
 
 type UpdateState="idle"|"available"|"error";
@@ -29,6 +30,7 @@ function reloadIfFresh():boolean{
 }
 /** `quietOffline`: the screen says by itself what a lost network means for it. */
 export default function SiteStatus({quietOffline=false}:{quietOffline?:boolean}) {
+  const say = useSay();
   const [online,setOnline]=useState(
     ()=>typeof navigator==="undefined"||navigator.onLine!==false,
   );
@@ -101,7 +103,7 @@ export default function SiteStatus({quietOffline=false}:{quietOffline?:boolean})
   if(!online)return quiet||quietOffline?null:(
     <div className="site-status-banner offline" role="status">
       <CloudOff size={19}/>
-      <span><strong>Thiết bị đang ngoại tuyến.</strong> Em vẫn học được trên trang này. Trợ lý AI và phòng thảo luận cần có mạng.</span>
+      <span><strong>Thiết bị đang ngoại tuyến.</strong>{say(" Em vẫn học được trên trang này. Trợ lý AI và phòng thảo luận cần có mạng.")}</span>
       <button className="site-status-close" type="button" aria-label="Đóng thông báo"
         onClick={()=>setQuiet(true)}><X size={17}/></button>
     </div>
@@ -110,7 +112,7 @@ export default function SiteStatus({quietOffline=false}:{quietOffline?:boolean})
   if(update==="error")return(
     <div className="site-status-banner warning" role="status">
       <AlertCircle size={19}/>
-      <span><strong>Chưa kiểm tra được bản cập nhật.</strong> Em vẫn học bình thường.</span>
+      <span><strong>Chưa kiểm tra được bản cập nhật.</strong>{say(" Em vẫn học bình thường.")}</span>
       <button className="site-status-refresh" type="button" onClick={()=>{
         setUpdate("idle");setAttempt(value=>value+1);
       }}>Thử lại</button>
@@ -121,7 +123,7 @@ export default function SiteStatus({quietOffline=false}:{quietOffline?:boolean})
   return(
     <div className="site-status-banner update" role="status">
       <RefreshCw size={19}/>
-      <span><strong>Focus Buddy có bản mới.</strong> Em lưu việc đang làm rồi tải lại nhé.</span>
+      <span><strong>Focus Buddy có bản mới.</strong>{say(" Em lưu việc đang làm rồi tải lại nhé.")}</span>
       <button className="site-status-refresh" type="button"
         onClick={()=>window.location.reload()}>Tải phiên bản mới</button>
       <button className="site-status-close" type="button"

@@ -26,6 +26,7 @@ import SessionStory from "./SessionStory";
 import SolutionPanels from "./SolutionPanels";
 import StudyPath from "./StudyPath";
 import { DESIGN, fmt, INDEX_SD, INDEX_TABLE, int, msd, pct, REPORTED, solutions, STAGES, STUDY_STEPS } from "./report";
+import { useSay } from "../foundation/reader";
 import "./project.css";
 
 /** Below the first screen, so it comes after the page. Its place is kept in project.css. */
@@ -70,6 +71,7 @@ function scrollToId(id: string) {
  * the plain version it belongs to.
  */
 export default function ProjectPage() {
+  const say = useSay();
   const page = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
   const [called, setCalled] = useState(false);
@@ -493,9 +495,9 @@ export default function ProjectPage() {
         <div className="ui-wrap">
           <header className="ui-head" data-reveal="">
             <h2 id="pj-ethics" className="ui-h2">
-              Dữ liệu của em là của em
+              {say("Dữ liệu của em là của em")}
             </h2>
-            <p className="ui-lead">Ba điều luôn đúng khi em ghi chép cho nghiên cứu.</p>
+            <p className="ui-lead">{say("Ba điều luôn đúng khi em ghi chép cho nghiên cứu.")}</p>
           </header>
           <Promises />
           <div className="ui-folds pj-folds">
@@ -555,7 +557,7 @@ export default function ProjectPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr><td>Rèn tiêu chí em tự chấm thấp nhất</td><td>+{WEIGHTS.weakest}</td></tr>
+                    <tr><td>{say("Rèn tiêu chí em tự chấm thấp nhất")}</td><td>+{WEIGHTS.weakest}</td></tr>
                     <tr><td>Rèn tiêu chí thấp thứ hai</td><td>+{WEIGHTS.secondWeakest}</td></tr>
                     <tr><td>Khớp tín hiệu từ Nhật ký Dấu chân số 7 ngày (đã đồng ý)</td><td>+{WEIGHTS.journalSignal}</td></tr>
                     <tr><td>Độ khó đúng mức hôm nay</td><td>+{WEIGHTS.levelMatch}</td></tr>
@@ -569,7 +571,7 @@ export default function ProjectPage() {
               <ul className="pj-points-list">
                 <li>Độ khó hôm nay: năng lượng Thấp/Vừa/Cao → 1/2/3; phiên trước chưa xong → giảm 1 bậc; hai phiên gần nhất hoàn thành tốt (tự chấm ≥ 4) → tăng 1 bậc.</li>
                 <li>Nếu học sinh đã đồng ý ghi Nhật ký Dấu chân số 7 ngày, các tín hiệu như thời lượng giải trí cao, lượt học có sao nhãng hoặc nhiệm vụ chưa hoàn thành sẽ cộng +1.5 cho nhiệm vụ rèn tiêu chí tương ứng.</li>
-                <li>Chỉ xét nhiệm vụ phù hợp lớp của em. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.</li>
+                <li>{say("Chỉ xét nhiệm vụ phù hợp lớp của em. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.")}</li>
                 <li>
                   {`AI (${CHAT_MODEL}) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Sai định dạng, lỗi mạng hoặc quá ${AI_TIMEOUT_MS / 1000} giây thì dùng lại kết quả theo quy tắc.`}
                 </li>

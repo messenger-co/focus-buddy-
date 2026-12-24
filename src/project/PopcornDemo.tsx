@@ -15,6 +15,7 @@ import {
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { drawKernel } from "../ui/gather/sprite";
 import ParkScene from "./ParkScene";
+import { useSay } from "../foundation/reader";
 import "./popcorn-demo.css";
 
 /**
@@ -106,6 +107,7 @@ function Kernel({ n }: { n: number }) {
 }
 
 export default function PopcornDemo() {
+  const say = useSay();
   const [phase, setPhase] = useState<Phase>("idle");
   const [live, setLive] = useState<Live[]>([]);
   const [shown, setShown] = useState(0);
@@ -283,7 +285,7 @@ export default function PopcornDemo() {
                   </span>
                   <span className="pd-note-body">
                     <strong>{note.app}</strong>
-                    <span>{note.text}</span>
+                    <span>{say(note.text)}</span>
                   </span>
                 </button>
               );
@@ -339,15 +341,14 @@ export default function PopcornDemo() {
         {phase === "done" && (
           <div className="pd-result">
             <h3 ref={resultRef} tabIndex={-1} className="ui-h2">
-              Kết quả của em
+              {say("Kết quả của em")}
             </h3>
             <p className="pd-summary">
-              <strong>{shown}</strong> thông báo đã hiện lên, em bấm vào <strong>{clicked}</strong>.{" "}
-              {correct ? "Em nhớ đúng: Minh đếm được 7 chú chim sẻ." : "Đáp án: Minh đếm được 7 chú chim sẻ."}
+              <strong>{shown}</strong> {say("thông báo đã hiện lên, em bấm vào")} <strong>{clicked}</strong>.{" "}
+              {correct ? say("Em nhớ đúng: Minh đếm được 7 chú chim sẻ.") : "Đáp án: Minh đếm được 7 chú chim sẻ."}
             </p>
             <p className="ui-p">
-              Em có thấy mắt mình liếc theo các thông báo, kể cả khi không bấm? Dự án gọi đó là “não bỏng ngô”. 20 phút
-              tập trung vàng luyện điều ngược lại: cất điện thoại đi và giữ chú ý vào một việc.
+              {say("Em có thấy mắt mình liếc theo các thông báo, kể cả khi không bấm? Dự án gọi đó là “não bỏng ngô”. 20 phút tập trung vàng luyện điều ngược lại: cất điện thoại đi và giữ chú ý vào một việc.")}
             </p>
             <div className="ui-actions">
               <Link className="ui-btn" data-kind="gold" to="/tap-trung-vang">

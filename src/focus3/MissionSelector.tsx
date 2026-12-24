@@ -15,6 +15,7 @@ import {
   type LockedMission,
   type MissionCategory,
 } from "./missionGate";
+import { useSay } from "../foundation/reader";
 
 const CUSTOM_SUBJECTS: readonly { label: string; starter: string }[] = [
   { label: "Ngữ văn", starter: "Đọc kỹ bài đang học và ghi 3 ý chính ra vở" },
@@ -49,6 +50,7 @@ export default function MissionSelector({
   highlight?: boolean;
   deckRef?: RefObject<HTMLElement | null>;
 }) {
+  const say = useSay();
   const [category, setCategory] = useState<MissionCategory>("recommended");
   const [customSubject, setCustomSubject] = useState("");
   const [customInput, setCustomInput] = useState(selected?.kind === "custom" ? selected.title : "");
@@ -97,7 +99,7 @@ export default function MissionSelector({
   const submitCustom = () => {
     const locked = lockCustomMission(customInput, customSubject);
     if (!locked) {
-      setCustomError(`Viết ít nhất ${MIN_CUSTOM_MISSION_LENGTH} ký tự để biết em sẽ làm gì.`);
+      setCustomError(say(`Viết ít nhất ${MIN_CUSTOM_MISSION_LENGTH} ký tự để biết em sẽ làm gì.`));
       return;
     }
     setCustomError("");
@@ -112,7 +114,7 @@ export default function MissionSelector({
         </h2>
         <button type="button" className="ui-btn" data-kind="soft" data-size="sm" onClick={rollRandom}>
           <Shuffle size={17} aria-hidden="true" />
-          Chọn giúp em
+          {say("Chọn giúp em")}
         </button>
       </div>
 
@@ -142,7 +144,7 @@ export default function MissionSelector({
           }}
         >
           <label className="ui-field">
-            Việc em sẽ làm trong 20 phút
+            {say("Việc em sẽ làm trong 20 phút")}
             <input
               className="ui-input"
               type="text"
@@ -206,7 +208,7 @@ export default function MissionSelector({
                 )}
                 <TaskArt id={task.id} />
                 <span className="ms-words">
-                  <strong>{textOf(task.title)}</strong>
+                  <strong>{say(textOf(task.title))}</strong>
                   <small>
                     {textOf(TASK_TYPES[task.type])}, {LEVELS[task.difficulty]}
                   </small>

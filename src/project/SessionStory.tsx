@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motionAllowed } from "../foundation/motion";
 import DeskScene from "../ui/desk/DeskScene";
+import { useSay } from "../foundation/reader";
 import "./session-story.css";
 
 const MINUTES = 20;
@@ -23,6 +24,7 @@ const part = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p
  * the finished desk.
  */
 export default function SessionStory() {
+  const say = useSay();
   const [still] = useState(() => !motionAllowed() || window.matchMedia?.("(max-height: 559px)")?.matches === true);
   const [step, setStep] = useState(still ? STEPS.length - 1 : 0);
   const section = useRef<HTMLElement>(null);
@@ -101,7 +103,7 @@ export default function SessionStory() {
             <li key={s.title} data-on={still || step === i || undefined} data-past={i < step || undefined} style={{ "--n": i } as CSSProperties}>
               <h3>{still ? s.title : <button type="button" aria-current={step === i ? "step" : undefined} onClick={() => go(i)}>{s.title}</button>}</h3>
               <div>
-                <p>{s.text}</p>
+                <p>{say(s.text)}</p>
               </div>
             </li>
           ))}

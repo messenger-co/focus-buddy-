@@ -26,7 +26,6 @@ import {
 } from "./classSummary";
 import { dm, spellMinutes } from "./labels";
 import { dayInVietnam } from "./nextStep";
-import { SUMMARY_QR_ID } from "./paths";
 import { PaperTray, ScanStep } from "./ScanArt";
 import { SURVEY_ANSWERS, SURVEY_ITEMS } from "./store";
 import { ResultSheet } from "./SummaryQR";
@@ -241,7 +240,7 @@ function ClassDesk({ group, teacher, known }: { group: SchoolClass | null; teach
                 <li>
                   <ScanStep step={1} />
                   <span>
-                    Em mở <Link to={`/nghien-cuu#${SUMMARY_QR_ID}`}>Nộp cho thầy cô</Link> trên máy của em để hiện mã QR.
+                    Mỗi em mở “Nộp cho thầy cô” trên máy của mình để hiện mã QR.
                   </span>
                 </li>
                 <li>

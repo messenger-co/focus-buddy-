@@ -55,3 +55,9 @@ update buddy_community.settings set enabled = true where id;
 ```
 
 Đặt `enabled = false` để đóng lại khi cần. Trang vẫn cung cấp đề tự học khi phòng đóng. Người điều hành có thể gỡ tin, ghim tài liệu bằng văn bản, xử lý báo cáo hoặc tạm ngừng tài khoản. Mọi tin mới chờ duyệt. Các tài khoản dùng biệt danh đã chọn sẵn. Phòng riêng yêu cầu quản trị viên tạo phòng và thêm lời mời trong bảng thành viên. Xem [quy trình kiểm thử](../KIEM-THU.md).
+
+## Bảng xếp hạng và thư của thầy cô
+
+Tệp [`migrations/202612240001_streaks_and_letters.sql`](migrations/202612240001_streaks_and_letters.sql) chỉ thêm schema `buddy_class` và 13 hàm `fb_*`, không đổi bảng nào đang có. Bảng dữ liệu bật RLS, không có policy và không cấp quyền cho `anon` hay `authenticated`; mỗi hàm tự kiểm tra người gọi là học sinh hay thầy cô. Kiểm tra trên PostgreSQL trong bộ nhớ: `npm run test:community`. Cách dùng và cách gỡ một tên khỏi bảng nằm trong [README](../README.md#bảng-xếp-hạng-và-thư-của-thầy-cô).
+
+Gỡ toàn bộ (mất chuỗi ngày, bảng và thư): `drop schema buddy_class cascade;` rồi xóa các hàm `public.fb_student_day`, `fb_board*`, `fb_class_*`, `fb_letter*` và `fb_my_classes`.

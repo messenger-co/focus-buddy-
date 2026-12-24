@@ -1,3 +1,4 @@
+import { useSay } from "../foundation/reader";
 /** The record stays on the student's own phone. */
 function OnDevice() {
   return (
@@ -60,6 +61,7 @@ const PROMISES = [
 
 /** What the student can count on, before the folds that spell it out. */
 export default function Promises() {
+  const say = useSay();
   return (
     <ul className="prm reveal-stagger" data-reveal="">
       {PROMISES.map(({ title, text, art: Art }) => (
@@ -69,8 +71,8 @@ export default function Promises() {
               <Art />
             </g>
           </svg>
-          <h3 className="ui-h4">{title}</h3>
-          <p>{text}</p>
+          <h3 className="ui-h4">{say(title)}</h3>
+          <p>{say(text)}</p>
         </li>
       ))}
     </ul>

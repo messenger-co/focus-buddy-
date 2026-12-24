@@ -23,6 +23,8 @@ vi.mock("../cloud", () => ({
       getUser: async () => ({ data: { user: server.user }, error: null }),
       refreshSession: async () => ({ data: {}, error: null }),
     },
+    // The codes and letters have tests of their own: src/streak/streak.test.tsx.
+    rpc: async () => ({ data: [], error: null }),
   },
 }));
 

@@ -21,7 +21,7 @@ export default function ProgressReflection({ now, clock = NONE }: { now: number;
     <div className="ui-page pg" data-tone="trace" data-no-reveal="">
       <header className="ui-top pg-top">
         <h1 className="ui-h1">Tiến trình của em</h1>
-        <p className="ui-lead">Em so với chính mình. Không xếp hạng, không so với bạn khác.</p>
+        <p className="ui-lead">Em so với chính mình của những tuần trước. Trang này không so em với bạn khác.</p>
       </header>
       <Week data={data} now={now} step={nextStep(data, now)} clock={clock} />
       <section className="pg-change" aria-labelledby="pg-change">

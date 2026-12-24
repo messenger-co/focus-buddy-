@@ -3,6 +3,7 @@ import { Ellipsis, Flag, Pin, Reply, Trash2 } from "lucide-react";
 import { clock } from "../campaign/detoxTime";
 import type { DiscordMessage } from "./discordTypes";
 import { REACTIONS } from "./reactions";
+import { useSay } from "../foundation/reader";
 
 /** The words that were searched for, picked out of a message. */
 function Marked({ text, find }: { text: string; find: string }) {
@@ -59,10 +60,11 @@ export default function Message({
   onOpen: (open: boolean) => void;
   act: MessageActions;
 }) {
+  const say = useSay();
   const box = useRef<HTMLDivElement>(null);
   const [sure, setSure] = useState(false);
   const given = REACTIONS.map((r) => ({ ...r, who: msg.reactions[r.key] ?? [] })).filter((r) => r.who.length);
-  const whose = own ? "tin của em" : `tin của ${msg.alias}`;
+  const whose = own ? say("tin của em") : `tin của ${msg.alias}`;
 
   // The tray grows open; the list follows it, so its last row never ends up under the field.
   useEffect(() => {
@@ -102,7 +104,7 @@ export default function Message({
             if (!window.getSelection()?.toString()) onOpen(!open);
           }}
         >
-          {own && <span className="ui-sr">Em viết: </span>}
+          {own && <span className="ui-sr">{say("Em viết: ")}</span>}
           {msg.replyTo && (
             <button
               type="button"

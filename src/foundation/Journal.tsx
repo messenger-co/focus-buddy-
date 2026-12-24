@@ -3,6 +3,7 @@ import { CalendarDays, Check, ChevronLeft, ChevronRight, Download, Trash2 } from
 import { dmy, weekday } from "../research/labels";
 import { vietnamDay } from "../state";
 import { Pencil } from "../ui/scene/parts";
+import { useSay } from "./reader";
 import "./notes.css";
 
 const KEY = "focus-buddy-journal-v3";
@@ -24,6 +25,7 @@ const STARTERS = ["Hôm nay mình hiểu thêm rằng", "Điều mình còn th�
 
 /** A notebook with one page a day, kept in this browser only. */
 export default function Journal() {
+  const say = useSay();
   const [entries, setEntries] = useState(read);
   const [today] = useState(() => vietnamDay());
   const [date, setDate] = useState(today);
@@ -77,7 +79,7 @@ export default function Journal() {
     <section className="nb" data-ground="wood" aria-labelledby={`${id}-title`}>
       <div className="nb-head">
         <h2 id={`${id}-title`} className="ui-h2">
-          Vở ghi của em
+          {say("Vở ghi của em")}
         </h2>
         <p className="ui-lead">Mỗi ngày một trang, chỉ lưu trên máy này.</p>
       </div>
@@ -130,14 +132,14 @@ export default function Journal() {
             </button>
           </div>
           <label className="nb-text">
-            <span>{date === today ? "Hôm nay em muốn nhớ điều gì?" : "Điều em muốn nhớ"}</span>
+            <span>{date === today ? say("Hôm nay em muốn nhớ điều gì?") : say("Điều em muốn nhớ")}</span>
             <textarea
               key={date}
               ref={page}
               className="ui-lines"
               rows={6}
               maxLength={LONGEST}
-              placeholder="Một điều em vừa hiểu ra, hay một ý cho ngày mai"
+              placeholder={say("Một điều em vừa hiểu ra, hay một ý cho ngày mai")}
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
@@ -219,7 +221,7 @@ export default function Journal() {
         ) : (
           <div className="nb-saved">
             <h3 className="ui-h4">Các trang đã viết</h3>
-            <p className="nb-none">Trang nào em lưu sẽ nằm ở đây, mỗi ngày một dòng.</p>
+            <p className="nb-none">{say("Trang nào em lưu sẽ nằm ở đây, mỗi ngày một dòng.")}</p>
           </div>
         )}
         {way !== 0 && <span className="nb-leaf" key={date} data-way={way} aria-hidden="true" />}

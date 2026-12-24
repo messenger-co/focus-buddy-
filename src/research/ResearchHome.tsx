@@ -9,6 +9,8 @@ import { OpenWords } from "../golden/OpenLine";
 import { leftWhen, useOpenLine, waitingLine } from "../golden/openLine";
 import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
+import type { Day } from "../streak/server";
+import StreakStrip from "../streak/StreakStrip";
 import { TEACHER_PATH } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
 import SessionSteps from "../ui/SessionSteps";
@@ -120,6 +122,7 @@ const HOUR = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23
 export default function ResearchHome({
   name,
   forStudent = false,
+  day = null,
   now,
   sessions,
   goldenRunning,
@@ -128,6 +131,8 @@ export default function ResearchHome({
   name: string;
   /** A student is signed in: the way to the teachers' pages is left out. */
   forStudent?: boolean;
+  /** The student's streak, once the server has told it. */
+  day?: Day | null;
   now: number;
   sessions: readonly FocusSession[];
   goldenRunning: boolean;
@@ -222,6 +227,8 @@ export default function ResearchHome({
           {phoneDown ? "Lật điện thoại lên" : "Úp điện thoại xuống"}
         </button>
       </section>
+
+      {day && <StreakStrip day={day} now={clock} />}
 
       {showNext && (
         <section className="hm-next" data-tone="trace" aria-labelledby="hm-next">

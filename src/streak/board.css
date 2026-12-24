@@ -1,0 +1,442 @@
+/* The board: three lamps over a dark hall for the longest streaks, the rest in a list, and the student's own card beside it. */
+.app .bx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 38px);
+}
+.app .bx .ui-top .ui-lead {
+  margin-top: 12px;
+}
+.app .bx-shut {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(26px, 4vw, 48px);
+  border-radius: 22px;
+}
+.app .bx-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 372px);
+  align-items: start;
+  gap: clamp(22px, 2.6vw, 34px);
+}
+.app .bx-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* ---------- Three lamps ---------- */
+.app .bx-hall {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  min-height: 400px;
+  padding: 0 clamp(12px, 2.4vw, 30px) 24px;
+  border-radius: 22px;
+}
+.app .bx-lamps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .bx-lamp {
+  --big: 118px;
+  --cord: 34px;
+  display: grid;
+  grid-row: 1;
+  justify-items: center;
+  align-content: start;
+  color: var(--ink-3);
+  text-align: center;
+}
+.app .bx-lamp[data-at="1"] {
+  --big: 158px;
+  --cord: 62px;
+  grid-column: 2;
+}
+.app .bx-lamp[data-at="2"] {
+  grid-column: 1;
+}
+.app .bx-lamp[data-at="3"] {
+  --big: 104px;
+  --cord: 18px;
+  grid-column: 3;
+}
+.app .bx-hang {
+  position: relative;
+  display: block;
+  width: min(var(--big), 100%);
+  padding-top: var(--cord);
+  transform-origin: 50% -260px;
+}
+/* The cord comes from above the panel, so its end never shows while the lamp swings. */
+.app .bx-hang::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - var(--cord));
+  left: 50%;
+  width: 2.5px;
+  height: 300px;
+  translate: -50% 0;
+  background: #b98350;
+}
+.app .bx-hang svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.app .bx-shade {
+  fill: #3a4c78;
+}
+.app .bx-rim {
+  fill: #26355c;
+}
+.app .bx-bulb {
+  fill: #5a6b98;
+}
+.app .bx-lamp[data-lit] .bx-shade {
+  fill: #ffbf3c;
+}
+.app .bx-lamp[data-lit] .bx-rim {
+  fill: #fff0c0;
+}
+.app .bx-lamp[data-lit] .bx-bulb {
+  fill: #fffdf2;
+}
+/* The light under a lamp that is lit. */
+.app .bx-hang i {
+  position: absolute;
+  z-index: 0;
+  top: calc(100% - 26px);
+  left: 50%;
+  width: calc(var(--big) * 2.1);
+  height: 330px;
+  translate: -50% 0;
+  background: linear-gradient(180deg, rgb(255 214 120 / 0.42), rgb(255 191 60 / 0.1) 62%, transparent);
+  clip-path: polygon(29% 0, 71% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.app .bx-lamp[data-lit] .bx-hang i {
+  opacity: 0.72;
+}
+.app .bx-lamp[data-lit][data-at="1"] .bx-hang i {
+  opacity: 1;
+}
+.app .bx-lamp > div {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 16px 4px 0;
+}
+.app .bx-lamp b {
+  color: #ffd98c;
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 600;
+}
+.app .bx-lamp strong {
+  max-width: 100%;
+  color: #ffffff;
+  font-size: calc(clamp(16px, 13px + 0.6vw, 20px) * var(--fs));
+  font-weight: 640;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.app .bx-lamp[data-at="1"] strong {
+  font-size: calc(clamp(18px, 14px + 1vw, 27px) * var(--fs));
+}
+.app .bx-lamp span:not(.bx-hang) {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+}
+.app .bx-lamp em {
+  margin-top: 5px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+  font-size: calc(15.5px * var(--fs));
+  font-style: normal;
+  font-weight: 620;
+  font-variant-numeric: lining-nums;
+}
+.app .bx-lamp[data-at="1"] em {
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .bx-note {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  margin: 30px 0 0;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+/* ---------- Everybody else ---------- */
+.app .bx-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .bx-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 64px;
+  padding: 10px 20px 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .bx-list li[data-me] {
+  box-shadow: 0 0 0 2.5px var(--gold), var(--card-shade);
+}
+.app .bx-list b {
+  color: var(--ink-3);
+  font-size: calc(18px * var(--fs));
+  font-weight: 640;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+}
+.app .bx-list span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.app .bx-list strong {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.app .bx-list small {
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .bx-list em {
+  font-style: normal;
+  font-weight: 620;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+.app .bx-more {
+  justify-self: center;
+}
+.app .bx-far {
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- The student's own card, and their classes ---------- */
+.app .bx-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding: clamp(20px, 2.2vw, 28px);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .bx-card > .ui-btn {
+  justify-self: start;
+}
+.app .bx-days {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--f);
+}
+.app .bx-days strong {
+  font-size: calc(66px * var(--fs));
+  font-weight: 690;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  font-variant-numeric: lining-nums;
+}
+.app .bx-days span {
+  font-size: calc(21px * var(--fs));
+  font-weight: 600;
+}
+.app .bx-place {
+  margin: 0;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--tone-wash);
+  color: var(--tone-text);
+  font-weight: 560;
+}
+.app .bx-place strong {
+  font-size: 1.2em;
+}
+.app .bx-join {
+  display: grid;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+.app .bx-leave {
+  margin-top: 14px;
+}
+.app .bx-class {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: clamp(22px, 3vw, 44px);
+  margin-top: clamp(14px, 2vw, 26px);
+}
+.app .bx-class > .bx-card:only-child {
+  grid-column: 1 / -1;
+}
+.app .bx-classes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .bx-classes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 11px 12px 11px 16px;
+  border-radius: 12px;
+  background: var(--field);
+}
+.app .bx-classes span {
+  display: grid;
+  min-width: 0;
+}
+.app .bx-classes small {
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .bx-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.app .bx-code .ac-field {
+  flex: 1 1 190px;
+  max-width: 320px;
+}
+.app .bx-code .ui-input:not(:placeholder-shown) {
+  font-weight: 640;
+  letter-spacing: 0.14em;
+}
+.app .bx-code .ac-done {
+  flex-basis: 100%;
+}
+.app .bx-post {
+  display: grid;
+  gap: 16px;
+}
+.app .bx-words {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 899px) {
+  .app .bx-cols,
+  .app .bx-class {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* In one column the student's own card comes before the long list. */
+@media (max-width: 899px) {
+  .app .bx-main {
+    display: contents;
+  }
+  .app .bx-side {
+    order: 1;
+  }
+  .app :is(.bx-list, .bx-more, .bx-far) {
+    order: 2;
+  }
+}
+@media (max-width: 519px) {
+  .app .bx-hall {
+    min-height: 388px;
+    padding-inline: 6px;
+  }
+  .app .bx-lamp {
+    --big: 84px;
+  }
+  .app .bx-lamp[data-at="1"] {
+    --big: 124px;
+  }
+  .app .bx-lamp[data-at="3"] {
+    --big: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .bx-lamp > .bx-hang {
+      animation:
+        bx-drop 0.9s calc(var(--n, 0) * 0.13s) var(--spring) backwards,
+        bx-swing 5.6s calc(0.9s + var(--n, 0) * -1.7s) ease-in-out infinite alternate;
+    }
+    .bx-lamp[data-at="2"] {
+      --n: 1;
+    }
+    .bx-lamp[data-at="3"] {
+      --n: 2;
+    }
+    .bx-lamp[data-lit] .bx-hang i {
+      animation: bx-light 0.9s calc(0.55s + var(--n, 0) * 0.13s) var(--ease) backwards;
+    }
+    .bx-lamp > div {
+      animation: bx-name 0.6s calc(0.5s + var(--n, 0) * 0.13s) var(--ease) backwards;
+    }
+  }
+}
+@keyframes bx-drop {
+  from {
+    translate: 0 -240px;
+  }
+}
+@keyframes bx-swing {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+@keyframes bx-light {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bx-name {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}

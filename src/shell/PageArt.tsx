@@ -3,6 +3,7 @@ import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { INK, lines, Rules } from "../ui/scene/parts";
 import { NIGHT_FEED_PATH } from "../feed/paths";
 import { CLASS_SCAN_PATH } from "../research/paths";
+import { BOARD_PATH } from "../streak/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
 import "./page-art.css";
 
@@ -17,6 +18,7 @@ const BEHIND: Record<string, string> = {
   "/thu-thach": "linear-gradient(165deg, #fff0c4, #ffc24d)",
   "/ba-nha-dong-hanh": "linear-gradient(180deg, #ffe2c2, #f79a70)",
   "/hanh-trinh": "linear-gradient(180deg, #203a80, #0b1738)",
+  [BOARD_PATH]: "linear-gradient(180deg, #0d1c42, #26407f)",
   "/thao-luan": "linear-gradient(180deg, #14265c, #335096)",
   "/gioi-thieu-du-an": "linear-gradient(165deg, #edf3ff, #b4cbf9)",
   [NIGHT_FEED_PATH]: "linear-gradient(180deg, #1c2d6b, #4a2f74)",
@@ -127,6 +129,29 @@ const Cards = (u: Url) => (
         <circle key={x} cx={x} cy={y} r={r} fill={u("corn")} />
       ))}
     </g>
+  </>
+);
+
+/** Three lamps over a dark hall, the middle one lowest and brightest. */
+const Lamps = () => (
+  <>
+    {(
+      [
+        [27, 23, 0.62, 0.34],
+        [94, 17, 0.54, 0.26],
+        [60, 34, 0.9, 0.6],
+      ] as const
+    ).map(([x, y, big, light]) => (
+      <g key={x}>
+        <path d={`M${x} -200V${y - 12 * big}`} stroke="#b98350" strokeWidth="2" />
+        <path className="pa-cone" d={`M${x - 15 * big} ${y + 13 * big} ${x - 44 * big} 160h${88 * big}L${x + 15 * big} ${y + 13 * big}Z`} fill="#ffd873" fillOpacity={light} />
+        <g transform={`translate(${x} ${y}) scale(${big})`}>
+          <circle cy="13" r="8" fill="#fffbe6" />
+          <path d="M0-14c14 0 23 10 25 25H-25C-23-4-14-14 0-14Z" fill="#ffbf3c" />
+          <path d="M0-14c14 0 23 10 25 25H13C11-1 6-10 0-14Z" fill="#7a4a00" fillOpacity="0.2" />
+        </g>
+      </g>
+    ))}
   </>
 );
 
@@ -308,6 +333,7 @@ const ART: Record<string, (u: Url) => ReactNode> = {
   "/thu-thach": Cards,
   "/ba-nha-dong-hanh": Houses,
   "/hanh-trinh": River,
+  [BOARD_PATH]: Lamps,
   "/thao-luan": School,
   "/gioi-thieu-du-an": Board,
   [NIGHT_FEED_PATH]: NightFeed,

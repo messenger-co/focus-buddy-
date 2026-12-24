@@ -53,6 +53,7 @@ import {
 } from "../buddy2/questionBank";
 import { StreamingTextBlipSync, buddyBlipSynth } from "../buddy2/blipAudio";
 import { prefersLessMotion } from "../foundation/useHashTarget";
+import { useSay } from "../foundation/reader";
 import "./assistant.css";
 
 const ASSISTANT_SOUND_KEY = "focus-buddy-assistant-sound-v1";
@@ -112,6 +113,7 @@ export default function Assistant({
   currentPath?: string;
   onNavigate?: (route: string) => void;
 }) {
+  const say = useSay();
   const [mode, setMode] = useState<StudyMode>(plannerOnly ? "planner" : "tutor"),
     [turns, setTurns] = useState<Turn[]>(readHistory),
     [save, setSave] = useState(keepsHistory);
@@ -596,12 +598,12 @@ export default function Assistant({
         <div className="as-drop" role="region" aria-label="Tuỳ chọn">
           {plannerOnly ? (
             <p className="as-line">
-              <span>Trợ lý giúp em</span>
+              <span>{say("Trợ lý giúp em")}</span>
               <strong>{modes.planner.vi}</strong>
             </p>
           ) : (
             <label className="as-line">
-              <span>Trợ lý giúp em</span>
+              <span>{say("Trợ lý giúp em")}</span>
               <select
                 className="ui-select"
                 value={mode}
@@ -690,7 +692,7 @@ export default function Assistant({
 
       {blocked && (
         <div className="as-blocked" role="status">
-          <p>{readiness ? readiness.message : "Trợ lý đang kết nối, em đợi một chút nhé."}</p>
+          <p>{readiness ? readiness.message : say("Trợ lý đang kết nối, em đợi một chút nhé.")}</p>
           {readiness && (
             <div className="ui-actions">
               <button type="button" className="ui-btn" data-size="sm" onClick={() => setAttempt((v) => v + 1)}>
@@ -728,11 +730,11 @@ export default function Assistant({
         {!displayed.length && (
           <div className="as-start">
             <div className="as-desk" data-ground="night">
-              <h3>{plannerOnly ? "Em cần chia nhỏ việc gì?" : "Em muốn làm gì hôm nay?"}</h3>
+              <h3>{plannerOnly ? say("Em cần chia nhỏ việc gì?") : say("Em muốn làm gì hôm nay?")}</h3>
               <p>
                 {plannerOnly
-                  ? "Cứu trợ tập trung: trợ lý giúp em lập kế hoạch và chia nhỏ nhiệm vụ."
-                  : "Chạm một dòng bên dưới, hoặc viết câu hỏi của em."}
+                  ? say("Cứu trợ tập trung: trợ lý giúp em lập kế hoạch và chia nhỏ nhiệm vụ.")
+                  : say("Chạm một dòng bên dưới, hoặc viết câu hỏi của em.")}
               </p>
               <SplitTask />
               <Suspense fallback={null}>
@@ -905,7 +907,7 @@ export default function Assistant({
           disabled={blocked}
           rows={Math.min(6, input.split("\n").length)}
           maxLength={4000}
-          placeholder="Viết câu hỏi của em…"
+          placeholder={say("Viết câu hỏi của em…")}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -934,7 +936,7 @@ export default function Assistant({
       </form>
       <p className="as-fine as-foot">
         {live
-          ? "AI có thể trả lời sai, em kiểm tra lại điều quan trọng. Đừng viết họ tên, số điện thoại hay địa chỉ."
+          ? say("AI có thể trả lời sai, em kiểm tra lại điều quan trọng. Đừng viết họ tên, số điện thoại hay địa chỉ.")
           : "Các câu trả lời này soạn sẵn trên máy, không phải AI viết."}
       </p>
     </section>

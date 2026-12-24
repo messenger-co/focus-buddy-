@@ -1,8 +1,9 @@
 import { useEffect, useState, type RefObject } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Clock3, Coffee, GraduationCap, LogIn, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
+import { Clock3, Coffee, Flame, GraduationCap, LogIn, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
 import type { Student } from "../account/student";
 import TopNav, { type NavEntry } from "../foundation/TopNav";
+import { BOARD_PATH } from "../streak/paths";
 import { initialOf, TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import BrandMark from "./BrandMark";
 
@@ -45,6 +46,7 @@ export default function SiteHeader({
   name,
   student,
   teacher,
+  streak,
   onSignIn,
   session,
   menuOpen,
@@ -62,6 +64,8 @@ export default function SiteHeader({
   /** Who is signed in on this device. */
   student: Student | null;
   teacher: Teacher | null;
+  /** How many days in a row the student has been here; null until it is known. */
+  streak: number | null;
   /** Back to the start screen, for a visitor who was let in without an account. */
   onSignIn: (() => void) | null;
   /** A running session or break, shown while the student is on another page. */
@@ -82,7 +86,7 @@ export default function SiteHeader({
       data-ground={tone === "night" && !scrolled ? "night" : undefined}
     >
       <div className="sh-head-row">
-        <Link to="/" className="sh-brand">
+        <Link to={teacher ? TEACHER_PATH : "/"} className="sh-brand">
           <BrandMark />
           <strong>Focus Buddy</strong>
         </Link>
@@ -96,6 +100,12 @@ export default function SiteHeader({
             >
               {session.resting ? <Coffee size={16} aria-hidden="true" /> : <Clock3 size={16} aria-hidden="true" />}
               <span>{session.text}</span>
+            </NavLink>
+          )}
+          {student && streak !== null && (
+            <NavLink to={BOARD_PATH} className="sh-streak" aria-label={`Chuỗi ${streak} ngày liền, mở bảng xếp hạng`} title={`Chuỗi ${streak} ngày liền`}>
+              <Flame size={19} aria-hidden="true" />
+              <span key={streak}>{streak}</span>
             </NavLink>
           )}
           <button type="button" className="sh-ask" aria-label="Trò chuyện cùng bạn" onClick={onChat}>

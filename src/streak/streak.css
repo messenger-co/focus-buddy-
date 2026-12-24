@@ -1,0 +1,114 @@
+/* The streak of days as lamps: on the student's own page, and on the board. */
+.app .stk-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The cord the lamps hang on. */
+.app .stk-week::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 2%;
+  left: 2%;
+  height: 16px;
+  border-bottom: 2px solid color-mix(in srgb, var(--ink) 34%, transparent);
+  border-radius: 0 0 50% 50%;
+}
+.app .stk-week li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font-size: 13.5px;
+  font-weight: 540;
+  line-height: 1.2;
+}
+.app .stk-week i {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin-top: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 13%, var(--ground));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.app .stk-week i::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 8px;
+  height: 6px;
+  translate: -50% 1px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in srgb, var(--ink) 52%, var(--ground));
+}
+.app .stk-week li[data-lit] {
+  color: var(--ink);
+}
+.app .stk-week li[data-lit] i {
+  background: radial-gradient(circle at 50% 40%, #fffbe8 14%, #ffd975 48%, #ffb426);
+  box-shadow: 0 0 0 5px rgb(255 191 60 / 0.2), 0 0 24px 6px rgb(255 191 60 / 0.42);
+}
+.app .stk-week li[data-today] {
+  font-weight: 660;
+}
+
+.app .stk-strip {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 340px) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px clamp(20px, 4vw, 52px);
+  padding: 18px clamp(20px, 3vw, 34px);
+  border-radius: 18px;
+  text-decoration: none;
+}
+.app .stk-count {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.app .stk-count strong {
+  color: var(--gold);
+  font-size: calc(46px * var(--fs));
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: lining-nums;
+}
+.app .stk-count span {
+  max-width: 11ch;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.35;
+}
+.app .stk-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 899px) {
+  .app .stk-strip {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .stk-week li[data-lit] i {
+    animation: stk-light 0.5s calc(0.25s + var(--i) * 0.11s) var(--ease) backwards;
+  }
+}
+@keyframes stk-light {
+  from {
+    opacity: 0.25;
+    scale: 0.7;
+  }
+}

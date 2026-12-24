@@ -4,6 +4,7 @@ import { Segmented } from "../ui/Segmented";
 import Avatar, { AVATARS } from "./Avatar";
 import { CLASS_OPTIONS, type StudentPresence } from "./discordTypes";
 import type { StudentProfile } from "./useDiscordDiscussion";
+import { useSay } from "../foundation/reader";
 
 const NAMES = [
   "Minh Anh", "Gia Bảo", "Khánh Vy", "Hoàng Nam", "Bảo Ngọc", "Tuấn Kiệt", "Phương Linh", "Đức Huy",
@@ -34,6 +35,7 @@ export default function NameForm({
   onSave: (next: StudentProfile) => { ok: boolean; error?: string };
   onCancel: () => void;
 }) {
+  const say = useSay();
   const id = useId();
   const used = useMemo(() => new Set(others.map((m) => m.buddy)), [others]);
   const names = useMemo(() => new Set(others.map((m) => m.alias.trim().toLowerCase())), [others]);
@@ -57,13 +59,13 @@ export default function NameForm({
   function save(event: FormEvent) {
     event.preventDefault();
     const result = onSave(draft);
-    if (!result.ok) setError(result.error || "Em viết tên gọi vào ô trên nhé.");
+    if (!result.ok) setError(result.error || say("Em viết tên gọi vào ô trên nhé."));
   }
 
   return (
     <form className="tl-name" onSubmit={save} aria-labelledby={`${id}-title`}>
       <h3 className="ui-h4" id={`${id}-title`}>
-        {joining ? "Các bạn gọi em là gì?" : "Tên và hình của em"}
+        {joining ? say("Các bạn gọi em là gì?") : say("Tên và hình của em")}
       </h3>
       <div className="tl-name-words">
         <div className="tl-name-row">
@@ -114,9 +116,9 @@ export default function NameForm({
         </label>
         {!joining && (
           <div className="ui-field">
-            <span>Em đang</span>
+            <span>{say("Em đang")}</span>
             <Segmented
-              label="Em đang"
+              label={say("Em đang")}
               value={draft.status}
               options={[
                 { id: "focusing", label: "Tập trung" },
@@ -129,7 +131,7 @@ export default function NameForm({
         )}
       </div>
       <fieldset className="tl-faces">
-        <legend>Hình của em</legend>
+        <legend>{say("Hình của em")}</legend>
         <div>
           {AVATARS.map((a) => (
             <label key={a.id} data-on={draft.buddy === a.id || undefined}>
@@ -147,7 +149,7 @@ export default function NameForm({
             </label>
           ))}
         </div>
-        {used.has(draft.buddy) && <small>Có bạn trong phòng đang dùng hình này. Em vẫn chọn được.</small>}
+        {used.has(draft.buddy) && <small>{say("Có bạn trong phòng đang dùng hình này. Em vẫn chọn được.")}</small>}
       </fieldset>
       <div className="ui-actions">
         <button type="submit" className="ui-btn">

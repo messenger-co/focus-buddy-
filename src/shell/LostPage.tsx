@@ -1,17 +1,22 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { BETA_TITLE } from "../foundation/beta";
 import NightScene from "../ui/scene/NightScene";
+import { CLASS_SCAN_PATH } from "../research/paths";
+import { TEACHER_PATH } from "../teacher/teacher";
 import { page } from "./nav";
 import PageArt from "./PageArt";
+import { ReaderContext, useSay } from "../foundation/reader";
 import "./lost.css";
 
 /** Where most visitors want to be, when the page they asked for is not there. */
 const PLACES = ["/", "/tap-trung-vang", "/nghien-cuu", "/thao-luan"].map(page);
+const TEACHER_PLACES = [TEACHER_PATH, CLASS_SCAN_PATH, "/tap-trung-vang", "/thao-luan"].map(page);
 
 /** A page that cannot be shown: what happened in one line, and the way on. */
 function Lost({ title, children, actions, places = false }: { title: string; children: ReactNode; actions: ReactNode; places?: boolean }) {
+  const say = useSay();
   return (
     <div className="ui-page lost" data-no-reveal="">
       <section className="lost-panel" data-ground="night" data-panel="" aria-labelledby="lost-title">
@@ -27,10 +32,10 @@ function Lost({ title, children, actions, places = false }: { title: string; chi
       {places && (
         <section aria-labelledby="lost-places">
           <h2 id="lost-places" className="ui-h3">
-            Có thể em đang tìm
+            {say("Có thể em đang tìm")}
           </h2>
           <ul className="lost-places">
-            {PLACES.map(({ to, label, hint }) => (
+            {(useContext(ReaderContext) === "teacher" ? TEACHER_PLACES : PLACES).map(({ to, label, hint }) => (
               <li key={to}>
                 <Link to={to}>
                   <span className="lost-pic">
@@ -76,6 +81,25 @@ export const BetaOff = ({ name, openSettings }: { name: string; openSettings: ()
     }
   >
     {`Tính năng này không thuộc yêu cầu của đề tài nghiên cứu nên đang tắt. Có thể bật lại trong Cài đặt, mục “${BETA_TITLE}”.`}
+  </Lost>
+);
+
+/** A student's own record, opened with a teacher's account. */
+export const StudentsOnly = () => (
+  <Lost
+    title="Trang này của riêng học sinh"
+    actions={
+      <>
+        <Link className="ui-btn" data-kind="gold" data-size="lg" to={CLASS_SCAN_PATH}>
+          Nhận kết quả của lớp
+        </Link>
+        <Link className="ui-btn" data-kind="line" data-size="lg" to={TEACHER_PATH}>
+          Về Góc thầy cô
+        </Link>
+      </>
+    }
+  >
+    Hồ sơ, tiến trình và mã QR do từng em tự tạo trên máy của mình. Thầy cô quét mã đó để nhận kết quả.
   </Lost>
 );
 

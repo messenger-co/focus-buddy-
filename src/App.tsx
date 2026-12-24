@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCheck, Clock3, X } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
@@ -37,6 +37,7 @@ import { useAppearance } from "./foundation/appearance";
 import { useAutoReveal } from "./foundation/autoReveal";
 import { usePointerFx } from "./foundation/pointerFx";
 import { displayName, hasNickname } from "./foundation/language";
+import { ReaderContext } from "./foundation/reader";
 import Boundary from "./foundation/Boundary";
 import MotionScope from "./foundation/MotionScope";
 import { applyMotion } from "./foundation/systemMotion";
@@ -46,14 +47,16 @@ import SiteFooter from "./shell/SiteFooter";
 import SiteHeader from "./shell/SiteHeader";
 import SiteMenu from "./shell/SiteMenu";
 import TabBar from "./shell/TabBar";
-import { NotFound } from "./shell/LostPage";
-import { menuSections, navEntriesFor, pageTitle } from "./shell/nav";
+import { NotFound, StudentsOnly } from "./shell/LostPage";
+import { FOR_STUDENTS, menuSections, navEntriesFor, pageTitle, STUDENT_ONLY, type Who } from "./shell/nav";
 import { isTour, TOUR_EXIT_MS } from "./tour/path";
 import "./shell/shell.css";
 import GoldenWays from "./golden/GoldenWays";
 import { FAMILY_GOLDEN_PATH, GOLDEN_PREFIX, GOLDEN_TASK_PATH, isPaperTask } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
+import { BOARD_PATH } from "./streak/paths";
+import { useDay } from "./streak/useDay";
 import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
@@ -63,6 +66,7 @@ import { useBeta } from "./foundation/beta";
 import { BetaGate } from "./foundation/BetaControls";
 import {
   Assistant,
+  BoardPage,
   BuddyStudio,
   Challenges,
   ClassScanPage,
@@ -78,6 +82,7 @@ import {
   GoldenFocus,
   GoldenHub,
   LetterPage,
+  LetterPop,
   NightFeed,
   MissionsPage,
   Music,
@@ -176,6 +181,7 @@ function App() {
   const studying = !locked && buddy.progress.focus_sessions.some((s) => s.status === "active");
   return (
     <MotionScope choice={appearance.motion}>
+      <ReaderContext value={buddy.teacher ? "teacher" : "student"}>
       <div
         ref={frame}
         data-theme={buddy.progress.profile.theme}
@@ -196,6 +202,7 @@ function App() {
         {welcome && <Welcome state={welcome} notice={buddy.error} first={first} onPass={goWithout} />}
         <SiteStatus quietOffline={welcome === "open"} />
       </div>
+      </ReaderContext>
     </MotionScope>
   );
 }
@@ -213,7 +220,9 @@ function Site({
   onSignIn: (role: Role) => void;
 }) {
   const beta = useBeta();
-  const navEntries = useMemo(() => navEntriesFor(beta), [beta]);
+  const { student, teacher } = buddy;
+  const who: Who = student ? "student" : teacher ? "teacher" : "visitor";
+  const navEntries = useMemo(() => navEntriesFor(beta, who), [beta, who]);
   const appearance = useAppearance();
   const lastLightTheme = useRef<ThemeId>("meadow");
   const lastDarkTheme = useRef<ThemeId>("charcoal");
@@ -465,11 +474,18 @@ function Site({
         : "Đã lưu cảm xúc hôm nay. Thêm 10 điểm cho bạn!",
     );
   const page = pageTitle(location.pathname);
-  const { student, teacher } = buddy;
   /** The nickname from the settings; without one, the name the account was made with. */
   const nickname = buddy.progress.profile.display_name;
   const name = hasNickname(nickname) ? nickname : (student?.name ?? (teacher ? "thầy cô" : displayName(nickname)));
-  const sections = useMemo(() => menuSections(beta, student !== null), [beta, student]);
+  const sections = useMemo(() => menuSections(beta, who), [beta, who]);
+  const { day, letters, refresh, markOpened } = useDay(student);
+  // A letter waits until nothing else has the student's attention: a session, a game, a dialog, the start screen going up.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(true), WELCOME_EXIT_MS + 500);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const free = settled && !active && !buddySuppressed && !playRoute && !menu && !settings && !chat && !tour;
   /** The way back to the start screen, for a visitor who was let in without an account. */
   const signIn = buddy.cloudConfigured && !student && !teacher ? () => onSignIn("student") : null;
   const toggleTheme = () =>
@@ -533,6 +549,7 @@ function Site({
           name={name}
           student={student}
           teacher={teacher}
+          streak={day?.days ?? null}
           onSignIn={signIn}
           session={
             sessionPage && location.pathname !== sessionPage
@@ -566,15 +583,23 @@ function Site({
               {buddy.error}
             </div>
           )}
-          <BedtimeNudge now={now} hidden={Boolean(active) || FULL_PAGES.has(location.pathname)} />
+          <BedtimeNudge now={now} hidden={who === "teacher" || Boolean(active) || FULL_PAGES.has(location.pathname)} />
+          {who === "teacher" && FOR_STUDENTS.includes(location.pathname) && (
+            <p className="sh-note">Trang này viết cho học sinh, nên “em” ở đây là học sinh. Thầy cô xem được mọi phần.</p>
+          )}
           <Boundary key={location.pathname}>
             <div className="route-view" ref={routeView}>
+            {who === "teacher" && STUDENT_ONLY.includes(location.pathname) ? (
+              <StudentsOnly />
+            ) : (
             <Routes location={location}>
               <Route
                 path="/"
                 element={
                   <Suspense fallback={<PageLoading>Đang mở trang chủ…</PageLoading>}>
-                    {beta.gamifiedHome ? (
+                    {who === "teacher" ? (
+                      <Navigate to={TEACHER_PATH} replace />
+                    ) : beta.gamifiedHome ? (
                       <GamifiedHome
                         buddy={buddy}
                         now={now}
@@ -592,6 +617,7 @@ function Site({
                       <ResearchHome
                         name={name}
                         forStudent={student !== null}
+                        day={day}
                         now={now}
                         sessions={buddy.progress.focus_sessions}
                         goldenRunning={goldenActive}
@@ -724,10 +750,13 @@ function Site({
                     autoFullscreen
                     requireMission
                     intro={<GoldenWays current="/tap-trung-vang" />}
+                    // The seven weeks and the record belong to a student.
                     lead={
-                      <Suspense fallback={null}>
-                        <GoldenHub sessions={buddy.progress.focus_sessions} now={now} />
-                      </Suspense>
+                      who !== "teacher" && (
+                        <Suspense fallback={null}>
+                          <GoldenHub sessions={buddy.progress.focus_sessions} now={now} />
+                        </Suspense>
+                      )
                     }
                     buddy={buddy}
                     now={now}
@@ -770,6 +799,14 @@ function Site({
                 element={
                   <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
                     <ClassScanPage teacher={teacher} known={buddy.accountKnown} />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={BOARD_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở bảng xếp hạng…</PageLoading>}>
+                    <BoardPage student={student} teacher={teacher} day={day} now={now} onChanged={refresh} onSignIn={signIn} />
                   </Suspense>
                 }
               />
@@ -897,16 +934,18 @@ function Site({
                 element={<NotFound />}
               />
             </Routes>
+            )}
             </div>
           </Boundary>
         </main>
         <SiteFooter
           sections={sections}
+          guide={who !== "teacher"}
           online={buddy.cloudConnected || buddy.mode === "online"}
           onStorage={openSettings}
         />
       </div>
-      <TabBar done={sessionDone} />
+      <TabBar done={sessionDone} teacher={who === "teacher"} />
       <AnimatePresence>
       {toast && (
         <m.div
@@ -955,6 +994,11 @@ function Site({
             color={buddy.progress.profile.color as CompanionColor}
             accessory={buddy.progress.profile.accessory}
           />
+        </Suspense>
+      )}
+      {letters.length > 0 && free && (
+        <Suspense fallback={null}>
+          <LetterPop letter={letters[0]} more={letters.length - 1} onDone={markOpened} />
         </Suspense>
       )}
       {settings && (

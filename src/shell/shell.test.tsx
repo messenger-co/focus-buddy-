@@ -5,7 +5,9 @@ import { BETA_IDS } from "../foundation/beta";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import type { Student } from "../account/student";
 import { TEACHER_PATH, type Teacher } from "../teacher/teacher";
-import { menuSections, navEntriesFor, pageTitle } from "./nav";
+import { ReaderContext } from "../foundation/reader";
+import { BOARD_PATH } from "../streak/paths";
+import { menuSections, navEntriesFor, pageTitle, STUDENT_ONLY } from "./nav";
 import SiteMenu from "./SiteMenu";
 import TabBar from "./TabBar";
 
@@ -29,7 +31,7 @@ describe("site menu", () => {
       <MemoryRouter>
         <SiteMenu
           state="open"
-          sections={menuSections(OFF, Boolean(who.student))}
+          sections={menuSections(OFF, who.student ? "student" : who.teacher ? "teacher" : "visitor")}
           student={who.student ?? null}
           teacher={who.teacher ?? null}
           onSignIn={who.onSignIn ?? null}
@@ -65,6 +67,34 @@ describe("site menu", () => {
     renderMenu({ onSignIn: signIn });
     fireEvent.click(screen.getByRole("button", { name: /^Đăng nhập/ }));
     expect(signIn).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives a teacher no page of a student's own record, and never says \"em\" to them", () => {
+    render(
+      <MemoryRouter>
+        <ReaderContext value="teacher">
+          <SiteMenu
+            state="open"
+            sections={menuSections(OFF, "teacher")}
+            student={null}
+            teacher={{ id: "t-1", email: "hoa@truong.edu.vn", name: "Cô Hoa", school: "", classes: [] }}
+            onSignIn={null}
+            dark={false}
+            onClose={vi.fn()}
+            onPick={vi.fn()}
+            onChat={vi.fn()}
+            onTheme={vi.fn()}
+            onSettings={vi.fn()}
+          />
+          <TabBar done={null} teacher />
+        </ReaderContext>
+      </MemoryRouter>,
+    );
+    const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+    const bar = navEntriesFor(OFF, "teacher").flatMap((e) => ("items" in e ? e.items : [e])).map((e) => e.to);
+    for (const own of [...STUDENT_ONLY, "/"]) for (const list of [links, bar]) expect(list).not.toContain(own);
+    for (const theirs of [TEACHER_PATH, CLASS_SCAN_PATH, BOARD_PATH]) for (const list of [links, bar]) expect(list).toContain(theirs);
+    expect(document.body.textContent?.replace(/(?:các|từng|mỗi) em/giu, "")).not.toMatch(/(^|[^\p{L}])em(?!\p{L})/iu);
   });
 
   it("names a page by its own title before that of the page it lies under", () => {

@@ -5,6 +5,7 @@ import RoomList from "./RoomList";
 import Talk from "./Talk";
 import { markSeen, readSeen } from "./threads";
 import { useDiscordDiscussion } from "./useDiscordDiscussion";
+import { useSay } from "../foundation/reader";
 import "./discussion.css";
 
 const PHOTOS = ["students-standee-1", "students-standee-4", "students-standee-3"];
@@ -14,6 +15,7 @@ const PHOTOS = ["students-standee-1", "students-standee-4", "students-standee-3"
  * and the address says which one, so the phone's own back button works.
  */
 export default function Discussion({ openAccount }: { openAccount: () => void }) {
+  const say = useSay();
   const room = useDiscordDiscussion();
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
@@ -56,7 +58,7 @@ export default function Discussion({ openAccount }: { openAccount: () => void })
     <div className="ui-page tl" data-open={open ? "" : undefined} data-no-reveal="">
       <header className="ui-top">
         <h1 className="ui-h1">Phòng thảo luận</h1>
-        <p className="ui-p">Hỏi bài, góp ý và kể cách em giữ tập trung.</p>
+        <p className="ui-p">{say("Hỏi bài, góp ý và kể cách em giữ tập trung.")}</p>
       </header>
 
       <div className="tl-desk">

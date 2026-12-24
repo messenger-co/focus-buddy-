@@ -29,6 +29,8 @@ Use the kit before writing new CSS: `ui-btn` (`data-kind`, `data-size`), `ui-pil
 
 The start screen (`src/account/Welcome.tsx`, prefix `wl-`) is the front door: the night scene of the key visual with one sheet of paper on it. The sheet holds the choice between student and teacher, the few fields each needs, and one gold button. It fits without scrolling at 1280 by 800, its top stays where it is while the form grows, and the words end above the students' heads. The kernels gather while something is being sent; then the words leave first and the picture opens onto the page. Every form about an account uses the `ac-` classes of `src/account/account.css`, in the settings too: a hint stands beside its label, a problem under its field.
 
+The board (`src/streak/BoardPage.tsx`, prefix `bx-`) is a dark hall with three lamps: the higher the place, the lower and brighter the lamp. No medals, no podium. A streak of days is a string of small lamps (`WeekLamps`), today at the end. A letter from a teacher (`src/streak/LetterPop.tsx`, prefix `lx-`) comes up as a sealed airmail envelope, opens by itself, and the sheet slides out with the teacher's name at its foot. It waits until no session, game or dialog has the student's attention, and it is always drawn above the whole site.
+
 Two scenes are parts too. The student's own unfinished sentence always lies on Vietnamese squared paper, with the pen where they stopped (`OpenWords` in `src/golden/OpenLine.tsx`): the pen writes the words out again, so leave them as text and never set them in a handwriting font. Nam's evening (`src/feed/NamView.tsx`) is seen through Nam's own eyes: the phone in one hand, the bedroom behind it, eyelids that get heavier. Every clock in it reads one number, `--at`, the minutes of the story.
 
 Every page has its own class prefix. A page's style sheet stays loaded after the page is left, so two pages must never share a class name (`src/ui/styleNames.test.ts` checks it).
@@ -62,7 +64,7 @@ Every animation has a still version for `prefers-reduced-motion` and for `html[d
 
 ## Words
 
-Vietnamese only. The app calls the student "em"; students' own sentences use "mình". Plain verbs, no jargon, no blame. Say what is measured and who reported it, and never present a figure as a diagnosis or a rank.
+Vietnamese only. The app calls the student "em"; students' own sentences use "mình". A teacher is "thầy cô" and never "em": wrap a sentence that speaks to the reader in `say(...)` (`useSay` in `src/foundation/reader.ts`) wherever a teacher can read it. Pages written for students alone are listed in `FOR_STUDENTS` in `nav.ts` and say so in one line at their head. Plain verbs, no jargon, no blame. Say what is measured and who reported it, and never present a figure as a diagnosis or a rank.
 
 ## Never
 

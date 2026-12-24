@@ -32,6 +32,7 @@ import {
 import { CLOCK_LOOKS, selectedPlan, useFocusSettings } from "./settings";
 import { flyPicture } from "./flyPicture";
 import { useAmbience } from "./useAmbience";
+import { useSay } from "../foundation/reader";
 import "./focus.css";
 
 const Companion = lazy(() => import("../components/Companion"));
@@ -80,6 +81,7 @@ export default function FocusPage({
   /** A section under the clock; hidden while a session runs. */
   lead?: ReactNode;
 }) {
+  const say = useSay();
   const [settings, write] = useFocusSettings();
   const audio = useAmbience(settings.volume);
   // Points and the games belong to beta features; without them the page stays a plain study timer.
@@ -261,20 +263,20 @@ export default function FocusPage({
   const heading = rest
     ? breakLeft
       ? "Xong rồi. Nghỉ một chút nhé."
-      : "Hết giờ nghỉ. Học tiếp khi em sẵn sàng."
+      : say("Hết giờ nghỉ. Học tiếp khi em sẵn sàng.")
     : active
       ? active.goal || (task ? textOf(task.title) : (focusModes.find((m) => m.id === mode)?.name ?? "Tập trung"))
       : choosing
         ? chosen
           ? chosen.title
-          : "Em sẽ làm việc gì?"
+          : say("Em sẽ làm việc gì?")
         : plan.goal || "Chọn một việc vừa sức và dành trọn thời gian cho nó.";
   const tip = rest
     ? breakLeft
       ? "Đứng dậy, nhìn ra xa, uống một ngụm nước."
       : ""
     : paused
-      ? "Đồng hồ đứng yên cho tới khi em tiếp tục."
+      ? say("Đồng hồ đứng yên cho tới khi em tiếp tục.")
       : active
         ? watch
           ? "Lưu phiên khi học xong."
@@ -288,7 +290,7 @@ export default function FocusPage({
             : watch
               ? "Bấm giờ và tự kết thúc khi học xong."
               : beta.gamifiedHome
-                ? `Xong phiên này em nhận ${studyReward(plan.minutes * MINUTE)} điểm.`
+                ? say(`Xong phiên này em nhận ${studyReward(plan.minutes * MINUTE)} điểm.`)
                 : "Cất điện thoại ra xa tầm mắt trước khi bắt đầu.";
 
   return (
@@ -371,8 +373,8 @@ export default function FocusPage({
               <div className="fc-confirm" role="alertdialog" aria-label="Kết thúc phiên sớm?">
                 <p>
                   {beta.gamifiedHome
-                    ? "Kết thúc sớm sẽ không cộng điểm. Ghi chú của em vẫn được lưu."
-                    : "Kết thúc phiên sớm? Ghi chú của em vẫn được lưu."}
+                    ? say("Kết thúc sớm sẽ không cộng điểm. Ghi chú của em vẫn được lưu.")
+                    : say("Kết thúc phiên sớm? Ghi chú của em vẫn được lưu.")}
                 </p>
                 <div className="ui-actions">
                   <button type="button" className="ui-btn" data-kind="gold" onClick={() => setConfirm(false)}>
@@ -499,7 +501,7 @@ export default function FocusPage({
                       ? "Học được một lúc rồi. Thả lỏng vai và nhìn xa một chút nhé."
                       : rest
                         ? "Giãn vai cùng mình nhé."
-                        : "Mình học cùng em đây."}
+                        : say("Mình học cùng em đây.")}
                   </p>
                 </div>
               )}
@@ -535,7 +537,7 @@ export default function FocusPage({
       {!expanded && (
         <section className="fc-more" aria-labelledby="fc-more">
           <h2 id="fc-more" className="ui-h3">
-            Góc học của em
+            {say("Góc học của em")}
           </h2>
           <div className="ui-folds" data-tone="golden">
             <WeekFold stats={stats} settings={settings} write={write} />

@@ -19,13 +19,16 @@ import {
   Smartphone,
   Timer,
   TrendingUp,
+  Trophy,
   Users,
 } from "lucide-react";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { BETA_FEATURES, type BetaFlags } from "../foundation/beta";
 import { CLASS_SCAN_PATH } from "../research/paths";
+import { BOARD_PATH } from "../streak/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
 import type { NavEntry, NavItem } from "../foundation/TopNav";
+import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "../golden/prefix";
 
 export type Page = NavItem & {
   /** Label where room is short: the desktop bar and the phone tabs. */
@@ -83,6 +86,14 @@ const PAGES: Page[] = [
   },
   { to: "/hanh-trinh", icon: TrendingUp, label: "Tiến trình", hint: "Em đã đi được tới đâu", tone: "trace" },
   {
+    to: BOARD_PATH,
+    icon: Trophy,
+    label: "Bảng xếp hạng",
+    short: "Xếp hạng",
+    hint: "Ai vào trang nhiều ngày liền nhất",
+    tone: "golden",
+  },
+  {
     to: "/thao-luan",
     icon: MessagesSquare,
     label: "Phòng thảo luận",
@@ -100,12 +111,13 @@ const PAGES: Page[] = [
     to: TEACHER_PATH,
     icon: GraduationCap,
     label: "Góc thầy cô",
-    hint: "Mỗi lớp một quyển sổ riêng",
+    hint: "Các lớp, mã lớp và thư gửi học sinh",
   },
   {
     to: CLASS_SCAN_PATH,
     icon: QrCode,
     label: "Nhận kết quả của lớp",
+    short: "Kết quả lớp",
     hint: "Quét mã trên máy của từng em",
     tone: "trace",
   },
@@ -136,20 +148,39 @@ export function pageTitle(pathname: string): string {
   );
 }
 
+/** Whose account is open; a visitor has none. */
+export type Who = "student" | "teacher" | "visitor";
+
+/** Pages that hold one student's own record, with the QR code they hand in. A teacher has none and may not make one. */
+export const STUDENT_ONLY: readonly string[] = ["/nghien-cuu", "/hanh-trinh"];
+/** Pages written for students that a teacher may look at: what they say is not meant for the teacher. */
+export const FOR_STUDENTS: readonly string[] = [
+  "/popcorn-detox",
+  "/thu-thach",
+  "/ba-nha-dong-hanh",
+  GOLDEN_TASK_PATH,
+  FAMILY_GOLDEN_PATH,
+  NIGHT_FEED_PATH,
+  URGE_SOS_PATH,
+  LETTER_PATH,
+];
+
 const betaPages = (beta: BetaFlags) => BETA_FEATURES.filter((f) => f.route && beta[f.id]).map((f) => page(f.route!));
 
 /**
  * The bar at the top of wide screens. The project comes first (it is also the
  * page the site opens on), then the student's own pages, the other solutions
  * in one menu, and the discussion room. Beta pages get a menu of their own,
- * only when one is switched on in Settings.
+ * only when one is switched on in Settings. A teacher finds the classes where
+ * a student has their own pages.
  */
-export function navEntriesFor(beta: BetaFlags): NavEntry[] {
+export function navEntriesFor(beta: BetaFlags, who: Who = "visitor"): NavEntry[] {
   const extra = betaPages(beta);
   const bar = (to: string) => ({ ...page(to), label: page(to).short ?? page(to).label });
+  const teacher = who === "teacher";
   return [
     bar("/gioi-thieu-du-an"),
-    bar("/"),
+    ...(teacher ? [bar(TEACHER_PATH), bar(CLASS_SCAN_PATH)] : [bar("/")]),
     bar("/tap-trung-vang"),
     {
       id: "solutions",
@@ -158,23 +189,31 @@ export function navEntriesFor(beta: BetaFlags): NavEntry[] {
       pictures: true,
       items: ["/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh", NIGHT_FEED_PATH].map(page),
     },
-    bar("/nghien-cuu"),
-    bar("/hanh-trinh"),
+    ...(teacher ? [] : [bar("/nghien-cuu"), bar("/hanh-trinh")]),
+    bar(BOARD_PATH),
     bar("/thao-luan"),
     ...(extra.length ? [{ id: "beta", icon: FlaskConical, label: "Tính năng beta", items: extra }] : []),
   ];
 }
 
-/** Every page, grouped by what the student wants to do: the menu and the footer. Pages for teachers are left out for a student. */
-export function menuSections(beta: BetaFlags, student = false): { title: string; pages: Page[] }[] {
+/** Every page, grouped by what one wants to do: the menu and the footer. A student and a teacher each get only what is theirs. */
+export function menuSections(beta: BetaFlags, who: Who = "visitor"): { title: string; pages: Page[] }[] {
   const extra = betaPages(beta);
+  const trial = extra.length ? [{ title: "Tính năng beta", pages: extra }] : [];
+  if (who === "teacher")
+    return [
+      { title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH, BOARD_PATH].map(page) },
+      { title: "Trang của học sinh", pages: ["/tap-trung-vang", "/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh", NIGHT_FEED_PATH].map(page) },
+      { title: "Trao đổi và đề tài", pages: ["/thao-luan", "/gioi-thieu-du-an"].map(page) },
+      ...trial,
+    ];
   return [
     { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", NIGHT_FEED_PATH].map(page) },
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
-    { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", "/thao-luan"].map(page) },
+    { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", BOARD_PATH, "/thao-luan"].map(page) },
     { title: "Về đề tài", pages: ["/gioi-thieu-du-an"].map(page) },
-    ...(student ? [] : [{ title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH].map(page) }]),
-    ...(extra.length ? [{ title: "Tính năng beta", pages: extra }] : []),
+    ...(who === "student" ? [] : [{ title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH].map(page) }]),
+    ...trial,
   ];
 }
 
@@ -184,5 +223,12 @@ export const TAB_PAGES: readonly { to: string; label: string }[] = [
   { to: "/", label: "Trang chủ" },
   { to: "/tap-trung-vang", label: "20 phút" },
   { to: "/hanh-trinh", label: "Tiến trình" },
+  { to: "/thao-luan", label: "Thảo luận" },
+];
+export const TEACHER_TABS: readonly { to: string; label: string }[] = [
+  { to: "/gioi-thieu-du-an", label: "Dự án" },
+  { to: TEACHER_PATH, label: "Thầy cô" },
+  { to: "/tap-trung-vang", label: "20 phút" },
+  { to: BOARD_PATH, label: "Xếp hạng" },
   { to: "/thao-luan", label: "Thảo luận" },
 ];

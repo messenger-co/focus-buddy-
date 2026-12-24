@@ -19,6 +19,7 @@ import {
 } from "./model";
 import { CLOCK_LOOKS, type ClockLook, type FocusSettings } from "./settings";
 import { playChime } from "./useAmbience";
+import { useSay } from "../foundation/reader";
 
 type Write = (patch: Partial<FocusSettings>) => void;
 
@@ -67,6 +68,7 @@ function NumberField({
 }
 
 function NoteEditor({ note, onEdit }: { note: string; onEdit: (s: string) => void }) {
+  const say = useSay();
   const [draft, setDraft] = useState(note);
   const input = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -78,7 +80,7 @@ function NoteEditor({ note, onEdit }: { note: string; onEdit: (s: string) => voi
       className="ui-textarea"
       value={draft}
       maxLength={1600}
-      placeholder="Em đã hiểu thêm điều gì? Lần sau nên bắt đầu từ đâu?"
+      placeholder={say("Em đã hiểu thêm điều gì? Lần sau nên bắt đầu từ đâu?")}
       onChange={(e) => {
         setDraft(e.target.value);
         onEdit(e.target.value);
@@ -253,10 +255,11 @@ export function NotesFold({
   open: boolean;
   onEdit: (text: string) => void;
 }) {
+  const say = useSay();
   return (
     <Fold icon={<SmallArt id="sessions" />} title="Nhật ký phiên học" note={live ? "Ghi chú cho phiên đang học" : "Ghi chú cho phiên vừa xong"} open={open}>
       <label className="ui-field">
-        {live ? "Ghi chú cho phiên đang học" : "Em vừa học được gì?"}
+        {live ? "Ghi chú cho phiên đang học" : say("Em vừa học được gì?")}
         <NoteEditor key={row.id} note={row.note ?? ""} onEdit={onEdit} />
       </label>
       {recent.length > 0 && (
@@ -311,6 +314,7 @@ export function SettingsFold({
   needsMission: boolean;
   onNotice: (text: string) => void;
 }) {
+  const say = useSay();
   const { look } = useWardrobe();
   return (
     <Fold icon={<SmallArt id="adjust" />} title="Tùy chỉnh đồng hồ" note="Thời lượng, giờ nghỉ, chuông báo, màu vòng">
@@ -379,7 +383,7 @@ export function SettingsFold({
         {notificationsSupported() && (
           <Switch
             label="Thông báo trên màn hình"
-            note="Báo cả khi em đang ở trang khác"
+            note={say("Báo cả khi em đang ở trang khác")}
             on={settings.notify}
             onChange={async (on) => {
               if (!on) {
@@ -391,7 +395,7 @@ export function SettingsFold({
               onNotice(
                 allowed
                   ? "Sẽ báo trên màn hình khi hết giờ học hoặc giờ nghỉ."
-                  : "Trình duyệt chưa cho phép thông báo. Em có thể bật trong cài đặt trang web.",
+                  : say("Trình duyệt chưa cho phép thông báo. Em có thể bật trong cài đặt trang web."),
               );
             }}
           />
@@ -414,7 +418,7 @@ export function SettingsFold({
           ))}
         </div>
         <label className="ui-field">
-          Buddy cầm gì khi học cùng em
+          {say("Buddy cầm gì khi học cùng em")}
           <select
             className="ui-select"
             value={look.studyTool}

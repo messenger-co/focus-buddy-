@@ -39,7 +39,7 @@ html {
   display: flex;
   align-items: center;
   gap: 20px;
-  width: min(100% - 2 * clamp(14px, 3vw, 36px), 1320px);
+  width: min(100% - 2 * clamp(14px, 3vw, 36px), 1400px);
   height: 100%;
   margin-inline: auto;
 }
@@ -148,6 +148,28 @@ html {
   font-weight: 660;
   line-height: 1;
 }
+/* The days in a row, and the way to the board. */
+.app .sh-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 11px 0 9px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 640;
+  font-variant-numeric: lining-nums;
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease);
+}
+.app .sh-streak:is(:hover, [aria-current="page"]) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.app .sh-streak svg {
+  fill: var(--gold);
+  color: #d97a06;
+}
 .app .sh-session {
   display: inline-flex;
   align-items: center;
@@ -173,15 +195,14 @@ html {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
 }
 .app .sn-link {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 10px;
   border: 0;
   border-radius: 10px;
   background: none;
@@ -368,23 +389,29 @@ html {
     display: grid;
   }
 }
-@media (max-width: 1240px) {
+/* Eight pages and four tools share the row: the tighter it gets, the more they move together. */
+@media (max-width: 1239px) {
   .app .sn-link {
-    padding: 0 11px;
+    gap: 4px;
+    padding: 0 7px;
   }
 }
-@media (max-width: 1190px) {
-  .app .sn-row {
-    gap: 0;
-  }
+@media (max-width: 1179px) {
   .app .sn-link {
-    gap: 5px;
-    padding: 0 9px;
+    padding: 0 5px;
   }
 }
 @media (max-width: 420px) {
   .app .sh-ask {
     padding: 0 14px 0 12px;
+  }
+  /* The days in a row stand beside the picture of the site, which is enough to know it by. */
+  .app .sh-head-row:has(.sh-streak) .sh-brand strong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 /* On phones the account is at the head of the menu; where the pages fill the row, its word makes room. */
@@ -394,12 +421,22 @@ html {
   }
 }
 /* Light and dark can be picked under "Cài đặt" too, so that button is the first to give up its place. */
-@media (min-width: 1120px) and (max-width: 1199px) {
+@media (min-width: 1120px) and (max-width: 1479px) {
   .app .sh-theme {
     display: none;
   }
 }
-@media (min-width: 1120px) and (max-width: 1319px) {
+@media (min-width: 1120px) and (max-width: 1299px) {
+  .app .sh-ask {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .app .sh-ask span {
+    display: none;
+  }
+}
+@media (min-width: 1120px) and (max-width: 1559px) {
   .app .sh-who {
     justify-content: center;
     width: 44px;
@@ -412,8 +449,20 @@ html {
     margin: 0;
   }
 }
-.app .sh-head-row:has(.sh-session) .sh-who {
+.app .sh-head-row:has(.sh-session) :is(.sh-who, .sh-streak) {
   display: none;
+}
+/* Said once at the head of a page for students that a teacher looks at. */
+.app .sh-note {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 20px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--trace-wash);
+  color: var(--trace-text);
+  font-size: calc(15.5px * var(--fs));
+  font-weight: 540;
 }
 /* A running session or break takes its place in the row: where the row is full, the written name makes room for it. */
 @media (max-width: 499px), (min-width: 1120px) and (max-width: 1379px) {

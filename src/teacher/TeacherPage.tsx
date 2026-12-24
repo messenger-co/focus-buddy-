@@ -13,8 +13,8 @@ import "./teacher.css";
 
 /** What an account is for, in the order a teacher would ask. */
 const WHY: readonly [SmallArtId, string, string][] = [
+  ["envelope", "Gửi thư cho cả lớp", "Thư tự mở trên màn hình của các em, có tên thầy cô ở cuối."],
   ["stack", "Mỗi lớp một quyển sổ", "Dạy bao nhiêu lớp, kết quả của từng lớp nằm riêng, không lẫn vào nhau."],
-  ["device", "Danh sách lớp đi theo thầy cô", "Đăng nhập ở máy khác là thấy lại tên các lớp của mình."],
   ["shield", "Kết quả của các em không lên mạng", "Số liệu chỉ nằm trên máy đã quét, tài khoản không gửi đi đâu cả."],
 ];
 

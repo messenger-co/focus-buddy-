@@ -4,6 +4,7 @@ import * as m from "motion/react-m";
 import { ChevronDown } from "lucide-react";
 import PageArt from "../shell/PageArt";
 import { SPRING_NAV } from "./motionTokens";
+import { useSay } from "./reader";
 
 type Icon = ComponentType<{
   size?: number;
@@ -67,6 +68,7 @@ export default function TopNav({
   live: boolean;
   label: string;
 }) {
+  const say = useSay();
   const root = useRef<HTMLElement>(null);
   const toggles = useRef(new Map<string, HTMLButtonElement>());
   const focusFirst = useRef<string | null>(null);
@@ -210,7 +212,7 @@ export default function TopNav({
                         )}
                         <span>
                           <strong>{page}</strong>
-                          {hint && <small>{hint}</small>}
+                          {hint && <small>{say(hint)}</small>}
                         </span>
                         {live && LIVE_PATHS.has(to) && <LiveDot />}
                       </NavLink>

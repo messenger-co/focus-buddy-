@@ -15,6 +15,7 @@ import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "../clo
 import type { BetaFlags } from "../foundation/beta";
 import { BetaSettings } from "../foundation/BetaControls";
 import type { Buddy } from "../state";
+import { useSay } from "../foundation/reader";
 
 /** What stands in the dialog "Cài đặt". */
 export default function SettingsPanel({
@@ -30,6 +31,7 @@ export default function SettingsPanel({
   onTheme: () => void;
   onSignIn: () => void;
 }) {
+  const say = useSay();
   const appearance = useAppearance();
   const { motion } = appearance;
   const still = wantsLess(motion);
@@ -86,38 +88,40 @@ export default function SettingsPanel({
       {buddy.cloudConfigured && (
         <AccountCard student={buddy.student} teacher={buddy.teacher} onSignIn={onSignIn} onSignOut={buddy.signOut} />
       )}
-      <form
-        noValidate
-        className="st-name"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void run(async () => {
-            const wanted = name.trim();
-            await buddy.savePreferences({ ...buddy.progress.profile, display_name: wanted });
-            setSavedName(wanted);
-          }, "Đã lưu biệt danh.");
-        }}
-      >
-        <NameLabel name={name.trim() || accountName} saved={savedName !== null && savedName === name.trim()} />
-        <label htmlFor="nickname">Biệt danh của em</label>
-        <div>
-          <input
-            id="nickname"
-            className="ui-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            minLength={3}
-            maxLength={24}
-            required
-            aria-describedby="nickname-hint"
-            placeholder="Ví dụ: Minh Anh 8A"
-          />
-          <button className="ui-btn" disabled={busy || name.trim().length < 3}>
-            Lưu biệt danh
-          </button>
-        </div>
-        <p id="nickname-hint">Từ 3 đến 24 ký tự. Em không cần dùng tên thật.</p>
-      </form>
+      {!buddy.teacher && (
+        <form
+          noValidate
+          className="st-name"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(async () => {
+              const wanted = name.trim();
+              await buddy.savePreferences({ ...buddy.progress.profile, display_name: wanted });
+              setSavedName(wanted);
+            }, "Đã lưu biệt danh.");
+          }}
+        >
+          <NameLabel name={name.trim() || accountName} saved={savedName !== null && savedName === name.trim()} />
+          <label htmlFor="nickname">Biệt danh của em</label>
+          <div>
+            <input
+              id="nickname"
+              className="ui-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              minLength={3}
+              maxLength={24}
+              required
+              aria-describedby="nickname-hint"
+              placeholder="Ví dụ: Minh Anh 8A"
+            />
+            <button className="ui-btn" disabled={busy || name.trim().length < 3}>
+              Lưu biệt danh
+            </button>
+          </div>
+          <p id="nickname-hint">Từ 3 đến 24 ký tự. Em không cần dùng tên thật.</p>
+        </form>
+      )}
 
       <div className="st-look">
         <div>
@@ -174,8 +178,8 @@ export default function SettingsPanel({
           <div className="st-part">
             <p>
               {buddy.apiConfigured
-                ? "Trợ lý AI đang bật: em hỏi được ngay."
-                : "Trợ lý AI trên mạng chưa bật. Em vẫn dùng được các câu trả lời soạn sẵn."}
+                ? say("Trợ lý AI đang bật: em hỏi được ngay.")
+                : say("Trợ lý AI trên mạng chưa bật. Em vẫn dùng được các câu trả lời soạn sẵn.")}
             </p>
             <button
               type="button"
@@ -200,7 +204,7 @@ export default function SettingsPanel({
         <LocalBackup />
         <Fold title="Cập nhật ứng dụng" icon={<RefreshCw size={21} />}>
           <div className="st-part">
-            <p>Mở một lần khi có mạng, sau đó em dùng được cả khi mất mạng. Cập nhật không làm mất dữ liệu đã lưu.</p>
+            <p>{say("Mở một lần khi có mạng, sau đó em dùng được cả khi mất mạng. Cập nhật không làm mất dữ liệu đã lưu.")}</p>
             <button
               type="button"
               className="ui-btn"
@@ -212,9 +216,9 @@ export default function SettingsPanel({
                     throw new Error("Trình duyệt này chưa hỗ trợ dùng khi mất mạng.");
                   const registration = await navigator.serviceWorker.getRegistration();
                   if (!registration)
-                    throw new Error("Trang chưa được lưu trên máy. Em tải lại trang khi có mạng nhé.");
+                    throw new Error(say("Trang chưa được lưu trên máy. Em tải lại trang khi có mạng nhé."));
                   await registration.update();
-                }, "Đã kiểm tra. Nếu có bản mới, trang sẽ hỏi em trước khi tải lại.");
+                }, say("Đã kiểm tra. Nếu có bản mới, trang sẽ hỏi em trước khi tải lại."));
               }}
             >
               Kiểm tra cập nhật

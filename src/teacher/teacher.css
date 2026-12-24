@@ -84,6 +84,10 @@
 .app .tc-hello .ui-lead {
   max-width: 34em;
 }
+.app .tc-hello .ui-btn {
+  justify-self: start;
+  margin-top: 6px;
+}
 /* What stands in the corner of a Vietnamese blackboard: the date, and how many are here. */
 .app .tc-corner {
   display: grid;

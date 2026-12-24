@@ -4,6 +4,8 @@ import { oneLine } from "../account/text";
 
 /** The teachers' page: make an account, sign in, keep the list of classes. */
 export const TEACHER_PATH = "/thay-co";
+/** Where letters to a class are written, on that page. */
+export const POST_ID = "gui-thu";
 
 export type SchoolClass = { id: string; name: string };
 

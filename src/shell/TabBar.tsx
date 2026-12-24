@@ -3,19 +3,19 @@ import { Link, useLocation } from "react-router-dom";
 import * as m from "motion/react-m";
 import { matchesPath } from "../foundation/TopNav";
 import { SPRING_NAV } from "../foundation/motionTokens";
-import { page, TAB_PAGES } from "./nav";
+import { page, TAB_PAGES, TEACHER_TABS } from "./nav";
 
 /**
  * The phone's bottom bar: five places a thumb can reach, with the 20 minutes in
  * the middle. While a session runs, a ring round the middle tab shows how much
  * of it has passed (without a number, so it does not pull the eye back).
  */
-export default function TabBar({ done }: { done: number | null }) {
+export default function TabBar({ done, teacher = false }: { done: number | null; teacher?: boolean }) {
   const { pathname } = useLocation();
   return (
     // Buddy rises above this bar instead of sitting on it.
     <nav className="sh-tabs" aria-label="Thanh dưới" data-buddy-avoid="">
-      {TAB_PAGES.map(({ to, label }) => {
+      {(teacher ? TEACHER_TABS : TAB_PAGES).map(({ to, label }) => {
         const Icon = page(to).icon;
         const here = matchesPath(to, pathname);
         const main = to === "/tap-trung-vang";

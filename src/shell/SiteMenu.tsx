@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { ArrowRight, Footprints, LogIn, MessageCircle, Moon, Settings, Sun, X } from "lucide-react";
 import type { Student } from "../account/student";
+import { useSay } from "../foundation/reader";
 import { initialOf, TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
 import type { Page } from "./nav";
@@ -39,6 +40,7 @@ export default function SiteMenu({
   onTheme: () => void;
   onSettings: () => void;
 }) {
+  const say = useSay();
   const sheet = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   const pick = useRef(onPick);
@@ -125,7 +127,7 @@ export default function SiteMenu({
             <b aria-hidden="true">{initialOf(teacher.name, teacher.email)}</b>
             <span>
               <strong>{teacher.name || "Thầy cô"}</strong>
-              <small>Các lớp và tài khoản</small>
+              <small>Các lớp, thư và tài khoản</small>
             </span>
             <ArrowRight size={18} aria-hidden="true" />
           </Link>
@@ -162,7 +164,7 @@ export default function SiteMenu({
                       )}
                       <span>
                         <strong>{label}</strong>
-                        {hint && <small>{hint}</small>}
+                        {hint && <small>{say(hint)}</small>}
                       </span>
                     </NavLink>
                   </li>
@@ -176,10 +178,12 @@ export default function SiteMenu({
             <MessageCircle size={19} aria-hidden="true" />
             Hỏi trợ lý
           </button>
-          <Link to={TOUR_PATH} onClick={onPick}>
-            <Footprints size={19} aria-hidden="true" />
-            Cách dùng
-          </Link>
+          {!teacher && (
+            <Link to={TOUR_PATH} onClick={onPick}>
+              <Footprints size={19} aria-hidden="true" />
+              Cách dùng
+            </Link>
+          )}
           <button type="button" onClick={onTheme}>
             {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             {dark ? "Nền sáng" : "Nền tối"}

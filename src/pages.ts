@@ -2,6 +2,7 @@ import { lazyPage, type LazyPage } from "./foundation/lazyPage";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { FAMILY_GOLDEN_PATH, GOLDEN_TASK_PATH } from "./golden/prefix";
 import { CLASS_SCAN_PATH } from "./research/paths";
+import { BOARD_PATH } from "./streak/paths";
 import { TEACHER_PATH } from "./teacher/teacher";
 
 /*
@@ -26,11 +27,13 @@ export const UrgeSOS = lazyPage(() => import("./feed/UrgeSOS"));
 export const LetterPage = lazyPage(() => import("./feed/LetterPage"));
 export const NightFeed = lazyPage(() => import("./feed/NightFeed"));
 export const TeacherPage = lazyPage(() => import("./teacher/TeacherPage"));
+export const BoardPage = lazyPage(() => import("./streak/BoardPage"));
 
 /** What opens over a page. */
 export const Assistant = lazyPage(() => import("./ai3/Assistant"));
 export const SettingsPanel = lazyPage(() => import("./shell/SettingsPanel"));
 export const FloatingBuddy = lazyPage(() => import("./buddy2/FloatingBuddy"));
+export const LetterPop = lazyPage(() => import("./streak/LetterPop"));
 export const Tour = lazyPage(() => import("./tour/Tour"));
 
 /** Beta features, off unless switched on in Settings. */
@@ -55,6 +58,7 @@ const CODE: Record<string, LazyPage[]> = {
   "/thu-thach": [Challenges],
   "/ba-nha-dong-hanh": [FamilyPage],
   "/hanh-trinh": [ProgressReflection],
+  [BOARD_PATH]: [BoardPage],
   "/thao-luan": [Discussion],
   [GOLDEN_TASK_PATH]: [GoldenFocus],
   [URGE_SOS_PATH]: [UrgeSOS],

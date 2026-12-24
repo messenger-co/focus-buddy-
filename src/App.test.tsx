@@ -50,6 +50,7 @@ const RESEARCH_PAGES = [
   "/nghien-cuu",
   "/gioi-thieu-du-an",
   "/hanh-trinh",
+  "/bang-xep-hang",
   "/thao-luan",
 ];
 /** Opens the main-navigation menu that holds a page and returns its link. */

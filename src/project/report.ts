@@ -183,7 +183,7 @@ export function solutions() {
         "Thực hiện phiên tập trung 20 phút (đặt thiết bị ngoài tầm nhìn).",
         "Phản hồi sau phiên.",
       ],
-      note: "Kết quả nghiên cứu ghi theo mã ẩn danh; tài khoản học sinh chỉ cần tên đăng nhập và tên gọi. Giáo viên hướng dẫn học sinh không nhập dữ liệu riêng tư vào khung chat và lưu ý giới hạn của phản hồi AI.",
+      note: "Kết quả nghiên cứu ghi theo mã ẩn danh; tài khoản học sinh chỉ cần tên đăng nhập và tên gọi. Chỉ em nào tự lên bảng xếp hạng mới ghi họ tên thật và lớp. Giáo viên hướng dẫn học sinh không nhập dữ liệu riêng tư vào khung chat và lưu ý giới hạn của phản hồi AI.",
       results: [
         `${int(328)}/360 học sinh kích hoạt và sử dụng (${pct(91.1, 1)}); ${int(7644)} phiên 20 phút, trung bình ${fmt(3.3, 1)} phiên mỗi em mỗi tuần.`,
         `${int(6543)} phiên hoàn thành trọn vẹn (${pct(85.6, 1)}); tỷ lệ sao nhãng giảm từ ${pct(27.8, 1)} (tuần 1) xuống ${pct(5.6, 1)} (tuần 7).`,

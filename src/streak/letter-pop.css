@@ -1,0 +1,289 @@
+/* A letter from the teacher: the envelope comes up over the page, opens by itself, and the sheet slides out. */
+.app .lx {
+  position: fixed;
+  z-index: 130;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  background: radial-gradient(70% 60% at 50% 38%, rgb(30 58 128 / 0.9), rgb(5 11 28 / 0.94));
+}
+.app .lx-box {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 26px;
+  min-height: 100%;
+  padding: 64px 16px 28px;
+  outline: none;
+}
+.app .lx-x {
+  position: fixed;
+  z-index: 6;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.13);
+  color: #ffffff;
+  cursor: pointer;
+}
+.app .lx-x:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+.app .lx-letter {
+  --env: 184px;
+  /* How deep the sheet stands in the envelope. */
+  --dip: 136px;
+  position: relative;
+  width: min(100%, 520px);
+}
+/* The sheet stands in the open envelope: its foot is behind the front of it. */
+.app .lx-sheet {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0 5% calc(var(--dip) * -1);
+  padding: clamp(18px, 4.4vw, 30px) clamp(18px, 4.6vw, 32px) calc(var(--dip) + 14px);
+  border-radius: 12px 12px 4px 4px;
+  background: linear-gradient(180deg, #ffffff 62%, #eef1f8);
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.8);
+}
+.app[data-palette="dark"] .lx-sheet {
+  background: linear-gradient(180deg, #f6f8fd 62%, #e3e9f5);
+}
+.app .lx-sheet header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 18px;
+  padding-bottom: 13px;
+  border-bottom: 1.5px solid var(--hair);
+  color: var(--ink-3);
+  font-size: calc(15px * var(--fs));
+}
+.app .lx-sheet header p {
+  margin: 0;
+  color: var(--trace-text);
+  font-weight: 600;
+}
+.app .lx-words {
+  max-height: max(140px, 100svh - var(--around, 590px));
+  overflow-y: auto;
+  color: var(--ink);
+  font-size: calc(18.5px * var(--fs));
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.app .lx-from {
+  display: grid;
+  justify-items: end;
+  gap: 1px;
+  margin: 0;
+  text-align: right;
+}
+.app .lx-from small {
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .lx-from strong {
+  color: var(--ink);
+  font-size: calc(20px * var(--fs));
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+.app .lx-env {
+  position: relative;
+  height: var(--env);
+  pointer-events: none;
+}
+.app .lx-in {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 8px 8px 12px 12px;
+  background: linear-gradient(180deg, #1d3a8c, #0f2158);
+}
+.app .lx-flap {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 65%;
+  overflow: visible;
+  transform: perspective(900px) rotateX(180deg);
+  transform-origin: 50% 0;
+}
+.app .lx-flap-in {
+  fill: #2a4db0;
+}
+.app .lx-flap-out {
+  fill: #fdf7e9;
+  stroke: rgb(138 106 52 / 0.34);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.app .lx-front {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 0 12px 12px;
+}
+/* The striped edge of a Vietnamese airmail envelope. */
+.app .lx-edge {
+  position: absolute;
+  z-index: 4;
+  inset: auto 0 0;
+  height: 13px;
+  border-radius: 0 0 12px 12px;
+  background: repeating-linear-gradient(118deg, #d23b2a 0 18px, #fbf3e2 18px 30px, #24479f 30px 48px, #fbf3e2 48px 60px);
+}
+.app .lx-seal {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--env) * 0.43);
+  left: 50%;
+  width: 78px;
+  translate: -50% 0;
+  opacity: 0;
+}
+.app .lx-do {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.app .lx-do p {
+  margin: 0;
+  color: #c4d2f2;
+  font-size: calc(15px * var(--fs));
+  text-align: center;
+}
+@media (max-width: 599px) {
+  .app .lx-box {
+    gap: 18px;
+    padding: 66px 14px 18px;
+  }
+  .app .lx-letter {
+    --env: 148px;
+    --dip: 110px;
+    --around: 496px;
+  }
+  .app .lx-words {
+    font-size: calc(17px * var(--fs));
+    line-height: 1.55;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .lx {
+      animation: lx-dim 0.3s var(--ease) backwards;
+    }
+    .lx[data-away] {
+      animation: lx-gone 0.26s ease-in forwards;
+    }
+    .lx-letter {
+      animation: lx-come 0.75s var(--spring) backwards;
+    }
+    .lx-letter[data-away] {
+      animation: lx-go 0.26s ease-in forwards;
+    }
+    .lx-seal {
+      animation: lx-crack 1.3s backwards;
+    }
+    .lx-flap {
+      animation: lx-open 0.62s 1.15s var(--ease) backwards;
+    }
+    .lx-flap-out {
+      animation: lx-turned 0.62s 1.15s steps(1) backwards;
+    }
+    .lx-sheet {
+      animation: lx-slide 0.95s 1.6s var(--ease) backwards;
+    }
+    :is(.lx-do, .lx-x) {
+      animation: lx-dim 0.45s 2.2s var(--ease) backwards;
+    }
+  }
+}
+@keyframes lx-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lx-gone {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lx-come {
+  from {
+    opacity: 0;
+    translate: 0 46vh;
+    rotate: -7deg;
+  }
+}
+@keyframes lx-go {
+  to {
+    opacity: 0;
+    translate: 0 -60px;
+  }
+}
+/* The wax holds until the envelope has landed, then it breaks and falls. */
+@keyframes lx-crack {
+  0%,
+  70% {
+    opacity: 1;
+    scale: 1;
+  }
+  80% {
+    opacity: 1;
+    scale: 1.14;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.92;
+    translate: -50% 62px;
+    rotate: 24deg;
+  }
+}
+@keyframes lx-open {
+  from {
+    z-index: 4;
+    transform: perspective(900px) rotateX(0deg);
+  }
+  50% {
+    z-index: 4;
+  }
+  50.1% {
+    z-index: 0;
+  }
+}
+@keyframes lx-turned {
+  from {
+    opacity: 1;
+  }
+  32% {
+    opacity: 0;
+  }
+}
+/* Its foot stays where it is behind the front, and the sheet grows out of there. */
+@keyframes lx-slide {
+  from {
+    translate: 0 calc(100% - 96px);
+    clip-path: inset(-40px -60px calc(100% - 96px) -60px);
+  }
+  to {
+    translate: 0 0;
+    clip-path: inset(-40px -60px 0 -60px);
+  }
+}

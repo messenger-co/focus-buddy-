@@ -23,6 +23,7 @@ import type { Room } from "./RoomList";
 import { HOUSE_RULES, STUDENT_STATUS_LABELS, type DiscordMessage, type StudentPresence } from "./discordTypes";
 import { MAX_DISCUSSION_MESSAGE_LENGTH, normalizeMessageText } from "./moderation";
 import { classLabel, dayLabel, groupMessages } from "./threads";
+import { useSay } from "../foundation/reader";
 
 const RULES_ROOM = "noi-quy";
 const LIMIT = MAX_DISCUSSION_MESSAGE_LENGTH;
@@ -66,6 +67,7 @@ export default function Talk({
   onLeave: () => void;
   openAccount: () => void;
 }) {
+  const say = useSay();
   const { activeChannel: channel, messages, isOwn, clientId } = room;
   const id = channel.id;
   const panelId = useId();
@@ -270,7 +272,7 @@ export default function Talk({
           <h2 id="tl-room-name" className="ui-h4" ref={title} tabIndex={-1}>
             {channel.name}
           </h2>
-          <p>{channel.topic}</p>
+          <p>{say(channel.topic)}</p>
         </div>
         <button
           type="button"
@@ -352,19 +354,19 @@ export default function Talk({
             />
           </label>
           <p className="ui-small" role="status">
-            {find ? (said.length ? `Có ${said.length} tin.` : "Không có tin nào khớp. Em thử một từ khác.") : ""}
+            {find ? (said.length ? `Có ${said.length} tin.` : say("Không có tin nào khớp. Em thử một từ khác.")) : ""}
           </p>
         </Drawer>
       )}
       {panel === "people" && (
         <Drawer id={panelId} label="Ai đang ở đây" onClose={close}>
           <h3 className="ui-h4">
-            {offline ? "Em đang ngoại tuyến" : others.length ? `${people.length} người đang ở phòng thảo luận` : "Lúc này chưa có bạn nào khác"}
+            {offline ? say("Em đang ngoại tuyến") : others.length ? `${people.length} người đang ở phòng thảo luận` : "Lúc này chưa có bạn nào khác"}
           </h3>
           {offline ? (
-            <p className="ui-small">Tin em viết chỉ lưu trên máy này. Khi có mạng, tải lại trang để gặp các bạn.</p>
+            <p className="ui-small">{say("Tin em viết chỉ lưu trên máy này. Khi có mạng, tải lại trang để gặp các bạn.")}</p>
           ) : (
-            !others.length && <p className="ui-small">Em cứ viết trước. Bạn vào sau vẫn đọc được.</p>
+            !others.length && <p className="ui-small">{say("Em cứ viết trước. Bạn vào sau vẫn đọc được.")}</p>
           )}
           <ul className="tl-list" hidden={!people.length}>
             {people.map((m) => {
@@ -377,8 +379,8 @@ export default function Talk({
                       {m.clientId !== clientId
                         ? m.alias
                         : room.profileConfigured
-                          ? `${m.alias} (em)`
-                          : "Em (chưa đặt tên)"}
+                          ? say(`${m.alias} (em)`)
+                          : say("Em (chưa đặt tên)")}
                     </strong>
                     {classLabel(m.className)}, {STUDENT_STATUS_LABELS[m.status].toLowerCase()}
                   </p>
@@ -393,7 +395,7 @@ export default function Talk({
           </ul>
           {room.mutedCount > 0 && (
             <p className="tl-muted">
-              Em đang ẩn {room.mutedCount} bạn.
+              {say("Em đang ẩn ")}{room.mutedCount} bạn.
               <button type="button" className="ui-link" onClick={room.unmuteAll}>
                 Hiện lại
               </button>
@@ -409,9 +411,9 @@ export default function Talk({
             {room.moderationStatus.groqConfigured
               ? " Sau đó AI đọc thêm một lượt."
               : " Khi kết nối được máy chủ, AI đọc thêm một lượt."}{" "}
-            Tin chưa phù hợp thì không gửi đi, và em được biết vì sao.
+            {say("Tin chưa phù hợp thì không gửi đi, và em được biết vì sao.")}
           </p>
-          <p>Thấy tin nào làm em lo? Chạm vào tin đó, chọn “Báo và ẩn bạn này”, rồi kể với thầy cô.</p>
+          <p>{say("Thấy tin nào làm em lo? Chạm vào tin đó, chọn “Báo và ẩn bạn này”, rồi kể với thầy cô.")}</p>
           <dl className="ui-facts">
             <div>
               <dt>Tin đã kiểm tra</dt>
@@ -462,7 +464,7 @@ export default function Talk({
           {!find && (
             <div className="tl-opening" data-alone={said.length === 0 || undefined}>
               <RoomWindow id={id} lit live={said.length === 0} />
-              <h3 className="ui-h3">{channel.prompt}</h3>
+              <h3 className="ui-h3">{say(channel.prompt)}</h3>
               {id === RULES_ROOM ? (
                 <ol>
                   {HOUSE_RULES.map((rule) => (
@@ -549,7 +551,7 @@ export default function Talk({
         {rejection ? (
           <div className="ui-alert tl-word" role="alert">
             <p>
-              <strong>Tin này chưa được gửi.</strong> {rejection.reason} Em sửa lại rồi gửi nhé.
+              <strong>Tin này chưa được gửi.</strong> {rejection.reason}{say(" Em sửa lại rồi gửi nhé.")}
             </p>
             <button type="button" className="tl-tool" aria-label="Đóng lời nhắc" onClick={room.clearRejection}>
               <X size={18} aria-hidden="true" />
@@ -597,7 +599,7 @@ export default function Talk({
               <div className="tl-replying">
                 <Reply size={18} aria-hidden="true" />
                 <p>
-                  Trả lời <strong>{isOwn(replyTo) ? "tin của em" : replyTo.alias}</strong>
+                  Trả lời <strong>{isOwn(replyTo) ? say("tin của em") : replyTo.alias}</strong>
                   <span>{replyTo.body}</span>
                 </p>
                 <button type="button" className="tl-tool" aria-label="Bỏ trả lời" onClick={() => setReplyTo(null)}>

@@ -8,6 +8,7 @@ import RoomWindow from "./RoomArt";
 import { CHANNEL_CATEGORIES, STUDENT_STATUS_LABELS, type StudentPresence } from "./discordTypes";
 import { classLabel, isNews, whenShort } from "./threads";
 import type { useDiscordDiscussion } from "./useDiscordDiscussion";
+import { useSay } from "../foundation/reader";
 
 export type Room = ReturnType<typeof useDiscordDiscussion>;
 
@@ -27,6 +28,7 @@ export default function RoomList({
   replace: boolean;
   onEnter: () => void;
 }) {
+  const say = useSay();
   const [editing, setEditing] = useState(false);
   const me = room.profile;
   return (
@@ -99,7 +101,7 @@ export default function RoomList({
       <div className="tl-me" data-new={!room.profileConfigured || undefined}>
         {room.profileConfigured && <Avatar id={me.buddy} size={42} />}
         <p>
-          <strong>{room.profileConfigured ? me.alias : "Em chưa đặt tên"}</strong>
+          <strong>{room.profileConfigured ? me.alias : say("Em chưa đặt tên")}</strong>
           <small>
             {room.profileConfigured
               ? `${classLabel(me.className)}, ${STUDENT_STATUS_LABELS[me.status].toLowerCase()}`

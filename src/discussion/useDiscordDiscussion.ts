@@ -26,6 +26,7 @@ import {
   saveMutedAuthors,
 } from "./peerSafety";
 import { deleteCloudMessage, loadCloudHistory, saveCloudMessage, savedMessageIds } from "./cloudHistory";
+import { useSay } from "../foundation/reader";
 
 const PROFILE_STORAGE_KEY = "focus-buddy-discord-profile-v1";
 const FALLBACK_STORAGE_KEY = "focus-buddy-discord-messages-v1";
@@ -339,6 +340,7 @@ async function moderateViaExpressApi(
 }
 
 export function useDiscordDiscussion() {
+  const say = useSay();
   const [channels] = useState<DiscordChannel[]>(DISCORD_CHANNELS);
   const [activeChannelId, setActiveChannelId] = useState<string>("tu-hoc");
   // Messages saved on this device, so a refresh does not empty the room even
@@ -1403,7 +1405,7 @@ export function useDiscordDiscussion() {
       if (duplicate) {
         return {
           ok: false,
-          error: `Đang có bạn tên “${check.cleaned}” trong phòng. Em thêm tên lớp vào để các bạn không nhầm nhé.`,
+          error: say(`Đang có bạn tên “${check.cleaned}” trong phòng. Em thêm tên lớp vào để các bạn không nhầm nhé.`),
         };
       }
 
@@ -1444,8 +1446,8 @@ export function useDiscordDiscussion() {
       }
       setNotice(
         wasConfigured
-          ? "Đã lưu tên và hình của em."
-          : `Chào ${cleaned.alias}! Em nhắn được rồi.`,
+          ? say("Đã lưu tên và hình của em.")
+          : say(`Chào ${cleaned.alias}! Em nhắn được rồi.`),
       );
       return { ok: true };
     },
@@ -1501,7 +1503,7 @@ export function useDiscordDiscussion() {
       setRejection(null);
       setNotice("");
       if (!allowOwnMessage(clientIdRef.current)) {
-        setNotice("Em gửi hơi nhanh. Đợi vài giây rồi gửi tiếp nhé.");
+        setNotice(say("Em gửi hơi nhanh. Đợi vài giây rồi gửi tiếp nhé."));
         return false;
       }
 
@@ -1894,8 +1896,8 @@ export function useDiscordDiscussion() {
     const channelId = activeChannelRef.current;
     const hidden = hideAuthorLocally(channelId, messageId);
     const localNotice = hidden
-      ? "Đã ẩn mọi tin của bạn này trên máy em. Nếu em thấy không an toàn, hãy báo thầy cô."
-      : "Đã ghi lại báo cáo của em.";
+      ? say("Đã ẩn mọi tin của bạn này trên máy em. Nếu em thấy không an toàn, hãy báo thầy cô.")
+      : say("Đã ghi lại báo cáo của em.");
     const ws = wsRef.current;
     if (transportRef.current === "ws" && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(

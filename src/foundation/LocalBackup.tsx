@@ -16,12 +16,14 @@ import {
 } from "./localBackup";
 import "./localBackup.css";
 import { locale } from "./language";
+import { useSay } from "./reader";
 
 const friendly=(reason:unknown,fallback:string)=>
   reason instanceof Error?reason.message:fallback;
 
 /** Private transfer panel. File contents never leave the browser. */
 export default function LocalBackup() {
+  const say = useSay();
   const fileInput=useRef<HTMLInputElement>(null);
   const requestIndex=useRef(0);
   const [includeChat,setIncludeChat]=useState(false);
@@ -122,7 +124,7 @@ export default function LocalBackup() {
   return (
       <Fold title="Sao lưu và chuyển máy" icon={<HardDriveDownload size={21}/>}>
         <section className="st-part" aria-label="Sao lưu và khôi phục dữ liệu">
-          <p>Tải dữ liệu của em thành một tệp, rồi khôi phục trên máy khác.</p>
+          <p>{say("Tải dữ liệu của em thành một tệp, rồi khôi phục trên máy khác.")}</p>
           <div className="ui-actions">
             <button className="ui-btn" data-kind="line" type="button" onClick={download} disabled={busy}>
               <Download size={17}/> Tải bản sao lưu
@@ -146,8 +148,7 @@ export default function LocalBackup() {
               Dữ liệu trên mạng không nằm trong tệp.
             </p>
             <p>
-              Trong tệp có thể có tên hiển thị và ghi chú riêng của em, nhưng không có khóa đăng nhập.
-              Đừng đăng tệp lên mạng hay gửi cho người lạ.
+              {say("Trong tệp có thể có tên hiển thị và ghi chú riêng của em, nhưng không có khóa đăng nhập. Đừng đăng tệp lên mạng hay gửi cho người lạ.")}
             </p>
           </div>
           <div className="st-live">

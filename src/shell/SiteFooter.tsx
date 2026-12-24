@@ -8,10 +8,13 @@ import type { Page } from "./nav";
 /** The end of every page: the evening river, every page once more, and where the data lives. */
 export default function SiteFooter({
   sections,
+  guide = true,
   online,
   onStorage,
 }: {
   sections: { title: string; pages: Page[] }[];
+  /** The look round the site is for students. */
+  guide?: boolean;
   /** Study progress is synced to an account; research records never are. */
   online: boolean;
   onStorage: () => void;
@@ -27,10 +30,12 @@ export default function SiteFooter({
               <strong>Focus Buddy</strong>
             </p>
             <p>Ứng dụng của đề tài Popcorn Brain ở học sinh THCS, THCS Đồng Giao, Ninh Bình.</p>
-            <Link className="ui-link" to={TOUR_PATH}>
-              Xem cách dùng
-              <ArrowRight size={17} className="ui-go" aria-hidden="true" />
-            </Link>
+            {guide && (
+              <Link className="ui-link" to={TOUR_PATH}>
+                Xem cách dùng
+                <ArrowRight size={17} className="ui-go" aria-hidden="true" />
+              </Link>
+            )}
           </div>
           <nav aria-label="Liên kết cuối trang">
             {sections.map((section) => (

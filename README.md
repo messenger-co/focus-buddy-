@@ -60,11 +60,11 @@ Trang mở ra ở màn đăng nhập, ở bất kỳ địa chỉ nào.
 
 **Trước khi cả lớp cùng tạo tài khoản.** Supabase giới hạn số lượt đăng ký từ một địa chỉ mạng, tối đa 30 lượt dồn lại trong một lúc ([tài liệu](https://supabase.com/docs/guides/auth/rate-limits)), mà cả phòng máy thường dùng chung một địa chỉ. Hãy nâng mức này trước buổi học trong **Authentication → Rate Limits**, hoặc để các em tạo ở nhà. Dự án gói miễn phí có thể bị tạm dừng sau 7 ngày ít hoạt động ([tài liệu](https://supabase.com/docs/guides/deployment/going-into-prod)), nên hãy mở thử trang trước ngày dùng.
 
-**Lưu ở đâu.** Máy chủ giữ tên đăng nhập và tên gọi của học sinh (`user_metadata.student`), email, tên, trường và tên các lớp của thầy cô (`user_metadata.teacher`), cùng mật khẩu đã băm. Kết quả luyện tập, nhật ký và hồ sơ nghiên cứu không gửi lên: chúng nằm trong trình duyệt đang dùng. Tin trong phòng thảo luận vẫn lưu trên máy chủ như trước. Trên máy dùng chung, trang cất riêng phần của từng tài khoản (`src/account/shelf.ts`): người đăng nhập sau thấy trang của mình, còn phần của người trước hiện lại khi người đó quay lại. Phần được cất không mã hóa, nên người biết dùng công cụ của trình duyệt trên máy đó vẫn đọc được. Đăng nhập ở máy khác là một trang mới; muốn mang kết quả theo thì dùng **Cài đặt → Sao lưu và chuyển máy**.
+**Lưu ở đâu.** Máy chủ giữ tên đăng nhập và tên gọi của học sinh (`user_metadata.student`), email, tên, trường và tên các lớp của thầy cô (`user_metadata.teacher`), cùng mật khẩu đã băm. Máy chủ cũng giữ số ngày vào trang liền nhau của mỗi học sinh, họ tên và lớp của em nào tự lên bảng, danh sách em đã nhập mã lớp, và thư thầy cô gửi. Kết quả luyện tập, nhật ký và hồ sơ nghiên cứu không gửi lên: chúng nằm trong trình duyệt đang dùng. Tin trong phòng thảo luận vẫn lưu trên máy chủ như trước. Trên máy dùng chung, trang cất riêng phần của từng tài khoản (`src/account/shelf.ts`): người đăng nhập sau thấy trang của mình, còn phần của người trước hiện lại khi người đó quay lại. Phần được cất không mã hóa, nên người biết dùng công cụ của trình duyệt trên máy đó vẫn đọc được. Đăng nhập ở máy khác là một trang mới; muốn mang kết quả theo thì dùng **Cài đặt → Sao lưu và chuyển máy**.
 
 Tên gọi của học sinh nay nằm trên máy chủ. Hãy ghi điều này vào Phiếu đồng ý (Phiếu IVd) trước khi cho lớp dùng; học sinh có thể dùng tên gọi ngắn thay cho họ tên.
 
-Tài khoản thầy cô không có quyền gì hơn tài khoản học sinh; quyền kiểm duyệt phòng thảo luận vẫn do quản trị viên cấp riêng. Kết quả thầy cô nhận bằng mã QR nằm trong trình duyệt đã quét, mỗi lớp một mục. Bỏ một lớp không xóa kết quả: các em chuyển sang “chưa xếp lớp” trên máy đó.
+Tài khoản thầy cô chỉ gửi được thư cho em đã nhập mã lớp của mình; quyền kiểm duyệt phòng thảo luận vẫn do quản trị viên cấp riêng. Kết quả thầy cô nhận bằng mã QR nằm trong trình duyệt đã quét, mỗi lớp một mục. Bỏ một lớp không xóa kết quả: các em chuyển sang “chưa xếp lớp” trên máy đó.
 
 **Quên mật khẩu.** Trang không gửi lại được mật khẩu. Người phụ trách đặt một mật khẩu tạm trong **SQL Editor**, chủ tài khoản đăng nhập bằng mật khẩu đó rồi đổi ngay ở mục **Đổi mật khẩu** (học sinh: trong **Cài đặt**; thầy cô: trong **Góc thầy cô**). Tài khoản giữ nguyên, nên kết quả trên máy vẫn còn. Supabase Auth lưu mật khẩu đã băm bằng bcrypt trong cột này ([tài liệu](https://supabase.com/docs/guides/auth/password-security)); hãy thử với một tài khoản thử trước.
 
@@ -81,6 +81,22 @@ where email = 'ten@truong.edu.vn';
 ```
 
 **Xóa tài khoản.** Người phụ trách tìm địa chỉ ở trên trong **Authentication → Users** rồi xóa. Kết quả vẫn nằm trên máy nhưng không còn tài khoản để mở, nên hãy xuất tệp sao lưu trước nếu còn cần. Với thầy cô, trên từng máy đã quét, hãy bỏ các lớp trong **Sửa danh sách lớp** trước để kết quả chuyển sang “chưa xếp lớp”.
+
+### Bảng xếp hạng và thư của thầy cô
+
+**Bảng xếp hạng** (`/#/bang-xep-hang`) xếp theo số ngày liền học sinh có vào trang. Máy chủ tự đếm theo ngày Việt Nam: mỗi ngày mở trang một lần là đủ, bỏ một ngày thì đếm lại từ 1. Học sinh chỉ lên bảng khi tự ghi **họ và tên thật** cùng **lớp**, và rời bảng lúc nào cũng được. Ai có tài khoản trên trang cũng đọc được họ tên, lớp và số ngày trên bảng. Vì ai cũng tạo được tài khoản, hãy coi bảng như công khai và ghi rõ việc này trong Phiếu IVd trước khi cho lớp dùng. Thầy cô chỉ xem, không có tên trên bảng.
+
+**Thư của thầy cô.** Trong **Góc thầy cô**, mỗi lớp có một mã 6 ký tự. Học sinh nhập mã một lần ở **Bảng xếp hạng → Lớp của em**. Từ đó thầy cô gửi thư cho cả lớp hoặc riêng một em; thư tự mở trên màn hình học sinh, có tên thầy cô ở cuối, và chờ tới khi phiên 20 phút xong mới hiện. Trang hỏi thư mới mỗi phút khi đang mở. Mã lớp là lớp bảo vệ duy nhất ở đây: ai cũng tạo được tài khoản thầy cô, nên người lạ chỉ nhắn được cho học sinh đã nhập mã của họ. Dặn các em chỉ nhập mã do thầy cô của mình đưa.
+
+**Bật trên máy chủ.** Chạy một lần tệp [`supabase/migrations/202612240001_streaks_and_letters.sql`](supabase/migrations/202612240001_streaks_and_letters.sql). Khi chưa chạy, trang vẫn dùng được và hai phần này báo chưa mở. Dữ liệu nằm trong schema `buddy_class`, chỉ đi qua các hàm `fb_*` tự kiểm tra người gọi. Thư tự ẩn sau 90 ngày.
+
+**Gỡ một tên khỏi bảng** (tên đùa, tên người khác) trong **SQL Editor**:
+
+```sql
+delete from buddy_class.board where full_name = 'Tên cần gỡ' and class = '8A';
+```
+
+Thầy cô không mở được **Hồ sơ nghiên cứu**, **Tiến trình** và mã QR của học sinh: mỗi em tự tạo mã trên máy của mình, thầy cô chỉ quét ở **Nhận kết quả của lớp**.
 
 ## Chạy tại máy
 
