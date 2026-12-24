@@ -24,6 +24,7 @@ export default function ClockDial({
   label,
   breath,
   kept,
+  onTap,
 }: {
   ms: number;
   duration: number;
@@ -38,13 +39,15 @@ export default function ClockDial({
   breath?: "inhale" | "hold" | "exhale";
   /** During the break: the minutes of the session that has just ended. */
   kept?: number;
+  /** A press on the face. It says nothing on the page: it is for trying the clock out. */
+  onTap?: () => void;
 }) {
   const share = countUp ? (ms % MINUTE) / MINUTE : Math.max(0, Math.min(1, duration ? ms / duration : 0));
   const planned = kept ?? Math.round(duration / MINUTE);
   const ticks = countUp || planned < 1 || planned > 60 ? 60 : planned;
   const lit = state === "empty" ? 0 : kept ? ticks : Math.ceil(share * ticks - 0.001);
   return (
-    <div className="fc-dial" data-state={state} data-breath={breath}>
+    <div className="fc-dial" data-state={state} data-breath={breath} onClick={onTap}>
       <GatherCanvas
         className="fc-kernels"
         shape="ring"

@@ -201,6 +201,10 @@
 }
 
 /* ---------- The clock ---------- */
+.app .fc-dial {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .app .fc-stage {
   position: relative;
   display: grid;

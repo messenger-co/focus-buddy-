@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUp, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
+import { ArrowRight, ArrowUp, BookOpenCheck, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
 import type { Buddy } from "../state";
 import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
@@ -11,6 +11,8 @@ import { MISSION_PREFIX } from "../golden/prefix";
 import TaskArt from "../golden/TaskArt";
 import { findTask, textOf, type FocusTask } from "../golden/taskBank";
 import NightScene from "../ui/scene/NightScene";
+import SessionDone, { type Ended } from "../work/SessionDone";
+import WorkGallery from "../work/WorkGallery";
 import ClockDial, { type DialState } from "./ClockDial";
 import { DurationPicker, NotesFold, SettingsFold, TasksFold, WeekFold } from "./ClockFolds";
 import MissionSelector from "./MissionSelector";
@@ -38,6 +40,9 @@ import "./focus.css";
 
 const Companion = lazy(() => import("../components/Companion"));
 const DAY_MS = 24 * 60 * MINUTE;
+/** This many presses on the clock within this time end the session: for showing the site without waiting 20 minutes. */
+const TAPS = 7;
+const TAPS_MS = 3000;
 
 /** The task's steps on paper, so the student need not leave the clock to read them. */
 function Steps({ task, open }: { task: FocusTask; open: boolean }) {
@@ -96,6 +101,8 @@ export default function FocusPage({
   const sent = findTask((useLocation().state as { mission?: string } | null)?.mission);
   const [mission, setMission] = useState<LockedMission | null>(() => (sent ? lockCuratedMission(sent) : null));
   const [prompted, setPrompted] = useState(false);
+  const [ended, setEnded] = useState<Ended | null>(null);
+  const taps = useRef<number[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLElement | null>(null);
   const stage = useRef<HTMLElement | null>(null);
@@ -200,6 +207,27 @@ export default function FocusPage({
     const work = same ? lockCuratedMission(same) : lockCustomMission(waiting?.title ?? "");
     if (work) launch(work);
     else askForMission();
+  }
+  /** Ends the session before its time and shows what comes after one. It is cancelled first: leaving full screen would do that too. */
+  async function endNow() {
+    if (!active || busy) return;
+    const ended: Ended = { title: active.goal || (task ? textOf(task.title) : ""), task, counted: false };
+    setConfirm(false);
+    await cancel();
+    await showDone(ended);
+  }
+  /** The dialog lies over the page, so the page has to be back from full screen. */
+  async function showDone(ended: Ended) {
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+    setExpanded(false);
+    setEnded(ended);
+  }
+  function tapClock() {
+    const at = Date.now();
+    taps.current = [...taps.current.filter((t) => at - t < TAPS_MS), at];
+    if (!active || taps.current.length < TAPS) return;
+    taps.current = [];
+    void endNow();
   }
   async function full() {
     if (!root.current) return;
@@ -375,6 +403,7 @@ export default function FocusPage({
               }
               breath={breathing && breakLeft ? breath.id : undefined}
               kept={rest ? Math.max(1, sessionMinutes(rest)) : undefined}
+              onTap={tapClock}
             />
             <div className="fc-now">
               {task && (
@@ -410,10 +439,7 @@ export default function FocusPage({
                     type="button"
                     className="ui-btn"
                     data-kind="line"
-                    onClick={() => {
-                      setConfirm(false);
-                      void cancel();
-                    }}
+                    onClick={() => void endNow()}
                   >
                     Kết thúc phiên
                   </button>
@@ -454,6 +480,17 @@ export default function FocusPage({
                     onClick={() => (watch ? void finish() : setConfirm(true))}
                   >
                     {watch ? "Lưu thời gian học" : "Kết thúc sớm"}
+                  </button>
+                )}
+                {rest && requireMission && (
+                  <button
+                    type="button"
+                    className="ui-btn"
+                    data-kind="line"
+                    onClick={() => void showDone({ title: rest.goal ?? "", task: findTask(bankTask(rest)), counted: true })}
+                  >
+                    <BookOpenCheck size={18} aria-hidden="true" />
+                    Đáp án, ảnh bài làm
                   </button>
                 )}
                 {rest && breakLeft > 0 && (
@@ -558,7 +595,9 @@ export default function FocusPage({
         {feedback}
       </p>
 
+      {requireMission && !expanded && !active && <WorkGallery />}
       {lead && !expanded && !active && lead}
+      {ended && <SessionDone ended={ended} close={() => setEnded(null)} />}
 
       {!expanded && (
         <section className="fc-more" aria-labelledby="fc-more">
