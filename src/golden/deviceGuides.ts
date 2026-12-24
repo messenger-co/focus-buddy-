@@ -1,13 +1,16 @@
-import type { TaskType } from "./taskBank";
+import { SUBJECTS, type FocusTask, type TaskType } from "./taskBank";
 
-/** What each kind of task trains, in a few words, for the task's own sheet. */
-export const TASK_AIMS: Record<TaskType, string> = {
+/** What each kind of task trains, in a few words. */
+const TASK_AIMS: Record<TaskType, string> = {
   "doc-hieu": "Đọc sâu văn bản",
   "quan-sat": "Quan sát chi tiết",
   "tri-nho": "Ghi nhớ chủ động",
   "tu-duy": "Tư duy & lập luận",
   "hoc-thuat": "Học tập theo tình huống",
 };
+/** The words on a task's own sheet: the subject it is for, or what it trains. */
+export const aimOf = (task: FocusTask) =>
+  task.subject && task.subject !== "tinh-huong" ? `Học tập môn ${SUBJECTS[task.subject]}` : TASK_AIMS[task.type];
 
 export type DevicePlatform = "ios" | "android" | "windows" | "macos";
 

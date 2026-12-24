@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { motionAllowed } from "../../foundation/motion";
 import { textOf, type FocusTask } from "../taskBank";
 import TaskArt from "../TaskArt";
-import { TASK_AIMS } from "../deviceGuides";
+import { aimOf } from "../deviceGuides";
 
 /** How far a sheet is pulled sideways before the next one takes its place. */
 const PULL = 90;
@@ -12,7 +12,7 @@ function Front({ task }: { task: FocusTask }) {
   return (
     <div className="ts-front">
       <TaskArt id={task.id} />
-      <span className="ts-kind">{TASK_AIMS[task.type]}</span>
+      <span className="ts-kind">{aimOf(task)}</span>
     </div>
   );
 }

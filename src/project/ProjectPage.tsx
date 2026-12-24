@@ -571,12 +571,12 @@ export default function ProjectPage() {
               <ul className="pj-points-list">
                 <li>Độ khó hôm nay: năng lượng Thấp/Vừa/Cao → 1/2/3; phiên trước chưa xong → giảm 1 bậc; hai phiên gần nhất hoàn thành tốt (tự chấm ≥ 4) → tăng 1 bậc.</li>
                 <li>Nếu học sinh đã đồng ý ghi Nhật ký Dấu chân số 7 ngày, các tín hiệu như thời lượng giải trí cao, lượt học có sao nhãng hoặc nhiệm vụ chưa hoàn thành sẽ cộng +1.5 cho nhiệm vụ rèn tiêu chí tương ứng.</li>
-                <li>{say("Chỉ xét nhiệm vụ phù hợp lớp của em. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.")}</li>
+                <li>{say("Chỉ xét nhiệm vụ phù hợp lớp của em. Điểm bằng nhau thì nhiệm vụ em làm ít lần hơn đứng trước, rồi mới theo thứ tự trong ngân hàng.")}</li>
                 <li>
-                  {`AI (${CHAT_MODEL}) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Sai định dạng, lỗi mạng hoặc quá ${AI_TIMEOUT_MS / 1000} giây thì dùng lại kết quả theo quy tắc.`}
+                  {`AI (${CHAT_MODEL}) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất (nếu em ghi môn học, bài của môn đó được xếp trước) và phải trả lời đúng định dạng JSON. Sai định dạng, lỗi mạng hoặc quá ${AI_TIMEOUT_MS / 1000} giây thì dùng lại kết quả theo quy tắc.`}
                 </li>
                 <li>
-                  {`Ngân hàng có ${TASK_BANK.length} nhiệm vụ: ${teamTasks} thử thách tình huống của nhóm nghiên cứu đã duyệt và ${appTasks} nhiệm vụ luyện tập bổ trợ (đọc hiểu, quan sát, trí nhớ, tư duy) tách riêng, đang chờ nhóm duyệt.`}
+                  {`Ngân hàng có ${TASK_BANK.length} nhiệm vụ: ${teamTasks} thử thách tình huống của nhóm nghiên cứu đã duyệt và ${appTasks} nhiệm vụ luyện tập bổ trợ (đọc hiểu, quan sát, ghi nhớ, tư duy và học tập theo môn) tách riêng, đang chờ nhóm duyệt.`}
                 </li>
               </ul>
             </div>

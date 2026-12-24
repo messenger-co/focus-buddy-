@@ -103,7 +103,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
     expect(csv).not.toContain("0912345678");
     expect(csv).toContain("'=SUM(A1)");
     const json = JSON.parse(exportResearchJSON(data));
-    expect(json.versions.intervention).toBe("fb-golden-1.6");
+    expect(json.versions.intervention).toBe("fb-golden-1.7");
     expect(json.assessments[0]).toMatchObject({ baseline: true, index: 2.6 });
     expect(json.assessments[1].baseline).toBe(false);
     expect(JSON.stringify(json)).not.toMatch(/0912345678/);
@@ -123,7 +123,7 @@ describe("research records stay opt-in, local and pseudonymous", () => {
       feltMinutes: null,
       supportWeek: null,
       supportsOn: null,
-      version: "fb-golden-1.6",
+      version: "fb-golden-1.7",
     });
     writeResearch(data);
     const raw = JSON.parse(localStorage.getItem(RESEARCH_KEY)!);

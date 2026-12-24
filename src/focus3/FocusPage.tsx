@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUp, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
 import type { Buddy } from "../state";
 import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
 import { paletteLibrary } from "../foundation/themes";
 import { LeaveLine, OpenWords, PickUpLine } from "../golden/OpenLine";
-import { useOpenLine, useResumedLine, waitingLine } from "../golden/openLine";
+import { bankTask, useOpenLine, useResumedLine, waitingLine } from "../golden/openLine";
 import { MISSION_PREFIX } from "../golden/prefix";
 import TaskArt from "../golden/TaskArt";
 import { findTask, textOf, type FocusTask } from "../golden/taskBank";
@@ -37,6 +37,7 @@ import { useSay } from "../foundation/reader";
 import "./focus.css";
 
 const Companion = lazy(() => import("../components/Companion"));
+const DAY_MS = 24 * 60 * MINUTE;
 
 /** The task's steps on paper, so the student need not leave the clock to read them. */
 function Steps({ task, open }: { task: FocusTask; open: boolean }) {
@@ -91,7 +92,9 @@ export default function FocusPage({
   const [expanded, setExpanded] = useState(false);
   const [breathing, setBreathing] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const [mission, setMission] = useState<LockedMission | null>(null);
+  // The home feed can send a mission along; it is then picked already.
+  const sent = findTask((useLocation().state as { mission?: string } | null)?.mission);
+  const [mission, setMission] = useState<LockedMission | null>(() => (sent ? lockCuratedMission(sent) : null));
   const [prompted, setPrompted] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLElement | null>(null);
@@ -129,6 +132,7 @@ export default function FocusPage({
   const ms = active ? faceMs(active, now) : rest ? breakLeft : plan.minutes * MINUTE;
   const duration = active ? plannedMs(active) : rest ? (rest.break_minutes ?? 5) * MINUTE : plan.minutes * MINUTE;
   const day = new Date(now + 7 * 60 * MINUTE).toISOString().slice(0, 10);
+  const done = useMemo(() => new Set(rows.flatMap((s) => (s.status === "completed" && bankTask(s)) || [])), [rows]);
   const stats = useMemo(() => studyWeek(rows, Date.parse(day + "T06:00:00Z")), [rows, day]);
   const recent = rows.filter((s) => s.status === "completed").slice(0, 8);
   const noteRow = active ?? rest ?? recent[0];
@@ -330,7 +334,14 @@ export default function FocusPage({
 
       <div className="fc-main">
         {choosing && !expanded && (
-          <MissionSelector selected={chosen} onSelect={pickMission} highlight={prompted} deckRef={deck} />
+          <MissionSelector
+            selected={chosen}
+            onSelect={pickMission}
+            highlight={prompted}
+            deckRef={deck}
+            day={Date.parse(day) / DAY_MS}
+            done={done}
+          />
         )}
 
         <section ref={stage} className="fc-stage" data-ground="night" data-panel="" aria-label="Đồng hồ tập trung">

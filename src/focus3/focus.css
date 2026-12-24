@@ -149,6 +149,40 @@
   opacity: 1;
   scale: 1;
 }
+.app .ms-card small b {
+  color: var(--golden-text);
+  font-weight: 560;
+}
+.app .ms-card[data-on] small b {
+  color: inherit;
+}
+/* How many there are, and why today's are others than yesterday's. */
+.app .ms-note {
+  margin: -4px 0;
+  color: var(--ink-3);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.4;
+}
+.app .ms-subs button {
+  padding-inline: 13px;
+  border-color: transparent;
+  background: var(--field);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .ms-rest {
+  justify-self: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ms-cards li {
+    animation: ms-deal 0.42s calc(var(--n) * 38ms) var(--ease) backwards;
+  }
+}
+@keyframes ms-deal {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-1.2deg);
+  }
+}
 .app .ms-custom {
   display: grid;
   justify-items: start;
@@ -1050,6 +1084,7 @@
 
 @media (max-width: 899px) {
   .app .ms-kinds,
+  .app .ms-subs,
   .app .ms-cards {
     margin-inline: calc(var(--gut) * -1);
     padding-inline: var(--gut);
@@ -1057,7 +1092,7 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  .app .ms-kinds {
+  .app :is(.ms-kinds, .ms-subs) {
     flex-wrap: nowrap;
   }
   .app .ms-cards {

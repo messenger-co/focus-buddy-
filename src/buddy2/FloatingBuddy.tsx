@@ -45,7 +45,7 @@ import { summarizeJournal } from "../golden/select";
 import { readFlow } from "../golden/flow";
 import { supportsToday } from "../golden/supports";
 import { vietnamDay } from "../state";
-import { TASK_TYPES, findTask, textOf } from "../golden/taskBank";
+import { findTask, kindOf, textOf } from "../golden/taskBank";
 import { afterFrame } from "../foundation/afterFrame";
 import AnimatedBuddySvg from "./AnimatedBuddySvg";
 import { PAPER_PHASE_MS } from "./rig";
@@ -1242,9 +1242,7 @@ export default function FloatingBuddy({
           cancelledSessionsCount,
           goldenStage: onGolden ? goldenFlow.stage : null,
           goldenTask: goldenTask
-            ? `${textOf(goldenTask.title)} (${
-                TASK_TYPES[goldenTask.type].vi
-              })`
+            ? `${textOf(goldenTask.title)} (${kindOf(goldenTask)})`
             : null,
           goldenTaskSteps: goldenTask ? goldenTask.steps.map(textOf).join(" ") : null,
           popcornIndexMean: assessmentMean,

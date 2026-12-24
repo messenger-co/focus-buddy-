@@ -16,6 +16,9 @@ export type Stage = (typeof STAGES)[number];
 export const CHECKLIST = ["dnd", "away", "materials", "copied"] as const;
 export type CheckId = (typeof CHECKLIST)[number];
 
+/** Sessions kept for the task rules: enough to tell which of the 100 tasks a student has done least. */
+export const HISTORY_KEPT = 100;
+
 export type Flow = {
   stage: Stage;
   grade: number | null;
@@ -136,7 +139,7 @@ export function readFlow(storage: Pick<Storage, "getItem"> | null = safe()): Flo
       },
       recordId: str(d.recordId, 80) || null,
       aiFeedback: str(d.aiFeedback, 4000) || null,
-      history: (Array.isArray(d.history) ? d.history : []).slice(-10).flatMap((h): PastSession[] => {
+      history: (Array.isArray(d.history) ? d.history : []).slice(-HISTORY_KEPT).flatMap((h): PastSession[] => {
         const r = h as Record<string, unknown>;
         const past = r && findTask(str(r.taskId, 100));
         return past && ["done", "partial", "not"].includes(r.completion as string)

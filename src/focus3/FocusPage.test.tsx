@@ -66,6 +66,7 @@ describe("FocusPage mandatory mission gate", () => {
     expect(onStart).not.toHaveBeenCalled();
 
     // Picking a card readies the timer and passes the task's title and id.
+    fireEvent.click(screen.getByRole("tab", { name: "Đọc hiểu" }));
     const card = screen.getByRole("button", { name: /Ba ý chính và một câu hỏi/ });
     expect(card.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(card);
@@ -147,6 +148,48 @@ describe("FocusPage mandatory mission gate", () => {
       fireEvent.click(startBtn);
     });
     expect(started[0].goal).toBe("Đọc kỹ bài Sang thu và ghi 3 ý chính ra vở");
+  });
+});
+
+describe("a hundred missions in the picker", () => {
+  const open = (state?: { mission: string }, sessions: unknown[] = []) => {
+    const buddy = makeBuddy();
+    buddy.progress.focus_sessions = sessions as never[];
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/tap-trung-vang", state }]}>
+        <FocusPage requireMission buddy={buddy as never} now={Date.parse("2026-12-07T10:00:00Z")} busy={false} start={async () => undefined} cancel={async () => undefined} finish={async () => undefined} />
+      </MemoryRouter>,
+    );
+  };
+  const cards = () => document.querySelectorAll(".ms-card");
+
+  it("opens on six, lays out more on request, and sorts study tasks by subject", () => {
+    open();
+    expect(cards()).toHaveLength(6);
+    expect(screen.getByText("100 việc để chọn, mỗi ngày gợi ý 6 việc khác.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Quan sát" }));
+    expect(cards()).toHaveLength(8);
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm 8 việc" }));
+    expect(cards()).toHaveLength(16);
+    expect(screen.queryByRole("group", { name: "Môn học" })).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: "Học tập" }));
+    fireEvent.click(screen.getByRole("button", { name: "Toán" }));
+    expect(cards()).toHaveLength(4);
+    expect(screen.getByText("4 việc môn Toán, việc nhẹ xếp trước.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Xem thêm/ })).toBeNull();
+  });
+
+  it("has the mission the home page sent already picked, and says which ones were done", () => {
+    const at = (time: string) => `2026-12-06T${time}:00.000Z`;
+    open({ mission: "doc-tho-cham" }, [
+      { id: "a", status: "completed", mode: "classic", minutes: 20, task_id: "golden:doc-tho-cham", started_at: at("09:00"), ends_at: at("09:20"), completed_at: at("09:20"), break_dismissed: true },
+    ]);
+    const on = document.querySelectorAll('.ms-card[aria-pressed="true"]');
+    expect(on).toHaveLength(1);
+    expect(on[0].textContent).toContain("Đọc chậm một bài thơ");
+    expect(on[0].textContent).toContain("đã làm");
+    expect(cards()).toHaveLength(6);
+    expect(screen.getByRole("button", { name: "Bắt đầu 20 phút" })).toBeTruthy();
   });
 });
 

@@ -10,7 +10,7 @@ import {
   type JournalSummary,
   type PastSession,
 } from "../golden/select";
-import { TASK_TYPES, textOf } from "../golden/taskBank";
+import { kindOf, textOf } from "../golden/taskBank";
 import { CRITERIA, type Scores } from "../research/store";
 
 type History = "none" | "early" | "good";
@@ -219,7 +219,7 @@ export default function SelectionDemo() {
                   <span className="pj-score">điểm {r.score}</span>
                 </div>
                 <small>
-                  {textOf(TASK_TYPES[r.task.type])} · độ khó {r.task.difficulty}/3
+                  {kindOf(r.task)} · độ khó {r.task.difficulty}/3
                 </small>
                 <ul>
                   {r.reasons.map((x) => (

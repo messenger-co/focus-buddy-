@@ -14,7 +14,7 @@ Học cùng một bạn nhỏ biết đọc sách, nhảy và ăn mừng khi b�
 
 ### Dự án nghiên cứu Popcorn Brain
 
-Ứng dụng là công cụ can thiệp số của đề tài nghiên cứu Popcorn Brain ở học sinh THCS. **20 phút tập trung vàng** (`/#/tap-trung-vang`) gợi ý một nhiệm vụ bằng quy tắc giải thích được, có thể cá nhân hóa bằng AI, rồi hướng dẫn 20 phút làm việc không dùng thiết bị, tự đánh giá và nhận phản hồi. **Hồ sơ nghiên cứu** (`/#/nghien-cuu`) chỉ ghi khi học sinh đồng ý, lưu trên thiết bị và xuất CSV/JSON ẩn danh. **Giới thiệu dự án** (`/#/gioi-thieu-du-an`) trình bày đề tài, kết quả đã báo cáo của nhóm (tách riêng khỏi dữ liệu website) và một bản trải nghiệm dùng dữ liệu mô phỏng. Xem [giải thích cho nhóm nghiên cứu](docs/NGHIEN-CUU.md) và [ghi nhận phần việc có hỗ trợ của AI](docs/DONG-GOP-AI.md).
+Ứng dụng là công cụ can thiệp số của đề tài nghiên cứu Popcorn Brain ở học sinh THCS. **20 phút tập trung vàng** (`/#/tap-trung-vang`) gợi ý một nhiệm vụ trong ngân hàng 100 nhiệm vụ làm trên giấy bằng quy tắc giải thích được, có thể cá nhân hóa bằng AI, rồi hướng dẫn 20 phút làm việc không dùng thiết bị, tự đánh giá và nhận phản hồi. **Hồ sơ nghiên cứu** (`/#/nghien-cuu`) chỉ ghi khi học sinh đồng ý, lưu trên thiết bị và xuất CSV/JSON ẩn danh. **Giới thiệu dự án** (`/#/gioi-thieu-du-an`) trình bày đề tài, kết quả đã báo cáo của nhóm (tách riêng khỏi dữ liệu website) và một bản trải nghiệm dùng dữ liệu mô phỏng. Xem [giải thích cho nhóm nghiên cứu](docs/NGHIEN-CUU.md) và [ghi nhận phần việc có hỗ trợ của AI](docs/DONG-GOP-AI.md).
 
 ### Đồ họa Winter Front
 

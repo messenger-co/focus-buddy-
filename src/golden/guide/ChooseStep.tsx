@@ -13,7 +13,7 @@ import PaperScreen from "../PaperScreen";
 import type { Energy, JournalSummary, Ranked, Reason } from "../select";
 import SupportPanel from "../SupportPanel";
 import type { Supports } from "../supports";
-import { TASK_TYPE_ORDER, TASK_TYPES, textOf, type TaskType } from "../taskBank";
+import { kindOf, SUBJECT_ORDER, SUBJECTS, TASK_TYPE_ORDER, TASK_TYPES, textOf, type Subject, type TaskType } from "../taskBank";
 import TaskArt from "../TaskArt";
 import TaskSheet from "./TaskSheet";
 
@@ -38,7 +38,8 @@ const ENERGIES: { id: Energy; label: ReactNode }[] = [
   { id: "high", label: <><BatteryFull size={19} aria-hidden="true" />Cao</> },
 ];
 
-const SUBJECTS = ["Ngữ văn", "Toán", "Khoa học tự nhiên", "Tiếng Anh", "Lịch sử & Địa lí"];
+/** The school subjects, by the names the AI is given; the situations from life are no subject. */
+const SCHOOL_SUBJECTS = SUBJECT_ORDER.filter((id) => id !== "tinh-huong").map((id) => SUBJECTS[id]);
 
 export type Coach = {
   online: boolean;
@@ -119,7 +120,7 @@ function AskAi({ flow, setFlow, coach, onPicked }: { flow: Flow; setFlow: SetFlo
           />
         </label>
         <div className="ui-pills" role="group" aria-label="Chọn nhanh môn học">
-          {SUBJECTS.map((name) => {
+          {SCHOOL_SUBJECTS.map((name) => {
             const on = chosen === name.toLowerCase();
             return (
               <button key={name} type="button" aria-pressed={on} onClick={() => setFlow((f) => ({ ...f, subject: on ? "" : name }))}>
@@ -161,6 +162,8 @@ const SOURCES = [
   { id: "practice", label: "Bài luyện thêm" },
 ] as const;
 type Source = (typeof SOURCES)[number]["id"];
+/** Rows of a group before the student asks for the rest: each one has a picture to draw. */
+const FIRST_ROWS = 12;
 
 /** Every task that fits, kept apart by whether the research team has approved it. */
 function AllTasks({
@@ -176,9 +179,18 @@ function AllTasks({
 }) {
   const [source, setSource] = useState<Source>("all");
   const [type, setType] = useState<TaskType | "all">("all");
+  const [subject, setSubject] = useState<Subject | "all">("all");
+  const [whole, setWhole] = useState(false);
+  const show = (next: TaskType | "all", of: Subject | "all" = "all") => {
+    setType(next);
+    setSubject(of);
+    setWhole(false);
+  };
   const shown = tasks.filter(
     (r) =>
-      (source === "all" || r.task.reviewed === (source === "approved")) && (type === "all" || r.task.type === type),
+      (source === "all" || r.task.reviewed === (source === "approved")) &&
+      (type === "all" || r.task.type === type) &&
+      (subject === "all" || r.task.subject === subject),
   );
   const groups = [
     { id: "approved", name: "Bài của đề tài, nhóm nghiên cứu đã duyệt", rows: shown.filter((r) => r.task.reviewed) },
@@ -188,6 +200,7 @@ function AllTasks({
       rows: shown.filter((r) => !r.task.reviewed),
     },
   ].filter((g) => g.rows.length > 0);
+  const waiting = whole ? 0 : groups.reduce((sum, g) => sum + Math.max(0, g.rows.length - FIRST_ROWS), 0);
   return (
     <Fold
       icon={
@@ -200,20 +213,29 @@ function AllTasks({
       <div className="gs-list">
         <Segmented label="Nguồn bài" value={source} options={SOURCES} onChange={setSource} />
         <div className="ui-pills" role="group" aria-label="Dạng bài">
-          <button type="button" aria-pressed={type === "all"} onClick={() => setType("all")}>
+          <button type="button" aria-pressed={type === "all"} onClick={() => show("all")}>
             Mọi dạng
           </button>
           {TASK_TYPE_ORDER.map((t) => (
-            <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)}>
+            <button key={t} type="button" aria-pressed={type === t} onClick={() => show(t)}>
               {textOf(TASK_TYPES[t])}
             </button>
           ))}
         </div>
+        {type === "hoc-thuat" && (
+          <div className="ui-pills" role="group" aria-label="Môn học">
+            {(["all", ...SUBJECT_ORDER] as const).map((id) => (
+              <button key={id} type="button" aria-pressed={subject === id} onClick={() => show("hoc-thuat", id)}>
+                {id === "all" ? "Mọi môn" : SUBJECTS[id]}
+              </button>
+            ))}
+          </div>
+        )}
         {groups.map((g) => (
           <section key={g.id} aria-label={g.name}>
             <h3 className="ui-h4">{g.name}</h3>
             <ul>
-              {g.rows.map(({ task }) => (
+              {(whole ? g.rows : g.rows.slice(0, FIRST_ROWS)).map(({ task }) => (
                 <li key={task.id}>
                   <button
                     type="button"
@@ -225,7 +247,7 @@ function AllTasks({
                     <span>
                       <strong>{textOf(task.title)}</strong>
                       <small>
-                        {textOf(TASK_TYPES[task.type])}, độ khó {task.difficulty} trên 3
+                        {kindOf(task)}, độ khó {task.difficulty} trên 3
                       </small>
                     </span>
                   </button>
@@ -234,6 +256,11 @@ function AllTasks({
             </ul>
           </section>
         ))}
+        {waiting > 0 && (
+          <button type="button" className="ui-btn" data-kind="line" onClick={() => setWhole(true)}>
+            Xem thêm {waiting} bài
+          </button>
+        )}
         {groups.length === 0 && <p className="ui-p">Không có bài nào khớp bộ lọc này.</p>}
       </div>
     </Fold>

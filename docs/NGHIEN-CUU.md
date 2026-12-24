@@ -54,12 +54,14 @@ Mỗi dòng ghi: ngày, thiết bị hoặc ứng dụng, giờ bắt đầu, gi
 | Thuộc bộ câu hỏi của nhóm nghiên cứu | +0,5 |
 
 - Mức độ khó hôm nay: năng lượng Thấp, Vừa, Cao tương ứng độ khó 1, 2, 3. Nếu phiên trước dừng sớm hoặc chưa xong, giảm 1 bậc. Nếu hai phiên gần nhất đều hoàn thành, không dừng sớm và tự chấm tập trung từ 4 trở lên, tăng 1 bậc.
-- Nếu 5 tiêu chí bằng nhau, không ưu tiên tiêu chí nào. Điểm bằng nhau thì giữ thứ tự trong ngân hàng nhiệm vụ.
+- Nếu 5 tiêu chí bằng nhau, không ưu tiên tiêu chí nào. Điểm bằng nhau thì nhiệm vụ học sinh làm ít lần hơn đứng trước (từ `fb-golden-1.7`, tính trên 100 phiên gần nhất), sau đó mới theo thứ tự trong ngân hàng nhiệm vụ.
 - Bộ quy tắc chạy trên máy, nên vẫn dùng được khi mất mạng.
-- Nút “Nhờ AI chọn bài” là tùy chọn. AI (`openai/gpt-oss-120b` qua Groq, gọi qua Supabase Edge Function) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Nếu trả lời sai định dạng, chọn nhiệm vụ ngoài danh sách, lỗi mạng hoặc quá 30 giây, ứng dụng giữ kết quả theo quy tắc.
+- Nút “Nhờ AI chọn bài” là tùy chọn. AI (`openai/gpt-oss-120b` qua Groq, gọi qua Supabase Edge Function) chỉ được chọn trong 6 nhiệm vụ điểm cao nhất và phải trả lời đúng định dạng JSON. Từ `fb-golden-1.7`, nếu học sinh ghi môn học, nhiệm vụ của môn đó được đưa vào 6 ứng viên trước, phần còn lại lấy theo điểm. Nếu trả lời sai định dạng, chọn nhiệm vụ ngoài danh sách, lỗi mạng hoặc quá 30 giây, ứng dụng giữ kết quả theo quy tắc.
 - AI chỉ nhận: lớp, mức năng lượng, tên hai tiêu chí thấp nhất, dạng nhiệm vụ gần đây, môn học học sinh tự ghi (đã ẩn số điện thoại, email) và danh sách ứng viên. AI không nhận mã tham gia, biệt danh hay hồ sơ đã lưu.
 
-Ngân hàng có 20 nhiệm vụ: 5 thử thách tình huống của nhóm nghiên cứu và 15 nhiệm vụ đọc hiểu, quan sát, trí nhớ, tư duy do trợ lý AI soạn. 15 nhiệm vụ này hiện ghi “chờ nhóm nghiên cứu duyệt” trong ứng dụng. Nhóm cần duyệt nội dung và độ khó trước khi dùng trong đánh giá chính thức (tệp `src/golden/taskBank.ts`, đổi `reviewed` thành `true` sau khi duyệt).
+Ngân hàng có 100 nhiệm vụ: 11 thử thách tình huống của nhóm nghiên cứu và 89 nhiệm vụ do trợ lý AI soạn (đọc hiểu, quan sát, ghi nhớ, tư duy, và học tập theo môn: Toán, Ngữ văn, Tiếng Anh, Khoa học tự nhiên, Lịch sử & Địa lí). 89 nhiệm vụ này hiện ghi “chờ nhóm nghiên cứu duyệt” trong ứng dụng. Nhóm cần duyệt nội dung và độ khó trước khi dùng trong đánh giá chính thức: 15 nhiệm vụ đầu ở `src/golden/taskBank.ts`, 74 nhiệm vụ thêm từ `fb-golden-1.7` ở `src/golden/missions.ts`.
+
+Trang 20 phút gợi ý 6 nhiệm vụ mỗi ngày, mỗi dạng một nhiệm vụ và thêm một nhiệm vụ của dạng đến lượt. Sáu nhiệm vụ này giống nhau cho mọi học sinh, đổi lúc 0 giờ, không có nhiệm vụ độ khó 3 hay nhiệm vụ dành riêng cho lớp lớn. Nút “Chọn giúp em” bốc ngẫu nhiên trong cả ngân hàng, ưu tiên nhiệm vụ em chưa làm.
 
 ## Phản hồi sau phiên
 
@@ -94,7 +96,7 @@ Trong “Hồ sơ nghiên cứu”, mục “Dữ liệu của em” (`#/nghien-
 - Golden session có thêm cột `phone_urge_count` (để trống ở bản ghi `fb-golden-1.0`) và `felt_min` (để trống ở bản ghi trước `fb-golden-1.2` hoặc khi học sinh bỏ qua).
 - Từ `fb-golden-1.4` có thêm `family_session` (`both-done`, `not-both`, hoặc trống khi không có bố mẹ trong phòng hay bản ghi trước 1.4). Không cột nào chứa thông tin về bố mẹ ngoài kết quả này.
 - Từ `fb-golden-1.3` có thêm `support_week` (tuần tham gia) và `supports_on` (các hỗ trợ đang bật lúc bắt đầu, nối bằng `|`: `reminder`, `clock`, `suggestion`; rỗng nghĩa là không còn hỗ trợ nào). Cả hai để trống ở bản ghi trước 1.3.
-- Phiên bản hiện tại: can thiệp `fb-golden-1.6` (1.6 dặn dừng bút giữa câu và để dành câu đó cho phiên sau; 1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
+- Phiên bản hiện tại: can thiệp `fb-golden-1.7` (1.7 thêm 74 nhiệm vụ, ưu tiên nhiệm vụ ít làm khi điểm bằng nhau, đưa nhiệm vụ theo môn vào danh sách của AI; 1.6 dặn dừng bút giữa câu và để dành câu đó cho phiên sau; 1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
 
 ## Nộp tóm tắt bằng mã QR
 
@@ -134,7 +136,7 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 - Phút trên màn hình chỉ là ước lượng thời gian dùng Focus Buddy trên một máy: không thấy các ứng dụng hay máy khác, và có thể tính cả lúc học sinh đọc mà không nhìn (tối đa 2 phút sau thao tác cuối). Không dùng nó thay cho thời gian dùng thiết bị.
 - Mã QR là ảnh chụp số liệu lúc hiện mã; nếu học sinh làm thêm sau đó thì cần quét lại. Ai nhìn thấy mã cũng đọc được các con số trong đó, nên học sinh chỉ hiện mã khi thầy cô quét. Máy thầy cô không kiểm tra được mã có thật do Focus Buddy tạo hay không: mã chỉ bị từ chối khi sai định dạng hoặc tự mâu thuẫn.
 - Dữ liệu trên website không có nhóm đối chứng, nên không chứng minh được hiệu quả.
-- 15 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.
+- 89 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.
 - Góp ý của AI có thể sai. Dữ liệu trong trình duyệt có thể mất nếu xóa bộ nhớ trình duyệt; nên xuất tệp định kỳ.
 
 ## Kiểm tra thủ công trước khi dùng với học sinh

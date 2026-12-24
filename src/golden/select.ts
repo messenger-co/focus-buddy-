@@ -4,7 +4,8 @@
  * Deterministic, offline rules. Every point added to or removed from a
  * task's score is returned as a reason, so the student (and the research
  * team) can see exactly why a task was suggested. The score is the sum of
- * the reasons' points; ties keep task-bank order.
+ * the reasons' points. Between equal scores the task done less often comes
+ * first, then the one that stands first in the bank.
  *
  * Inputs are self-reported (energy, the 1–5 Popcorn Brain self-assessment)
  * or measured by the app (past sessions). No hidden weighting.
@@ -16,7 +17,7 @@ import {
   type Scores,
   type UsageEntry,
 } from "../research/store";
-import { TASK_BANK, type FocusTask } from "./taskBank";
+import { TASK_BANK, type FocusTask, type Subject } from "./taskBank";
 
 export type Energy = "low" | "medium" | "high";
 export type Level = 1 | 2 | 3;
@@ -198,6 +199,8 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
   const journal = input.journal ?? null;
   const { level } = targetLevel(input.energy, input.history);
   const recent = input.history.slice(-3).map((h) => h.taskId);
+  const times = new Map<string, number>();
+  for (const { taskId } of input.history) times.set(taskId, (times.get(taskId) ?? 0) + 1);
   const lastType = input.history.at(-1)?.taskType;
   const fits = bank.filter((task) => input.grade === null || task.grades.includes(input.grade));
   return fits
@@ -266,8 +269,31 @@ export function rankTasks(input: SelectInput, bank: readonly FocusTask[] = TASK_
           points: WEIGHTS.reviewed,
         });
       const score = reasons.reduce((sum, r) => sum + r.points, 0);
-      return { task, score, reasons, order };
+      return { task, score, reasons, order, times: times.get(task.id) ?? 0 };
     })
-    .sort((a, b) => b.score - a.score || a.order - b.order)
+    .sort((a, b) => b.score - a.score || a.times - b.times || a.order - b.order)
     .map(({ task, score, reasons }) => ({ task, score, reasons }));
+}
+
+/** How a student writes each subject: its name, the short form, or the parts it is taught in. */
+const WRITTEN: readonly (readonly [Subject, RegExp])[] = [
+  ["anh", /tiếng anh|anh văn|english/],
+  ["toan", /toán|đại số|hình học/],
+  ["van", /ngữ văn|tập làm văn|(^|[^\p{L}])văn([^\p{L}]|$)/u],
+  ["khtn", /khoa học tự nhiên|khtn|vật l[íý]|hóa học|hoá học|sinh học/],
+  ["su-dia", /lịch sử|địa l[íý]/],
+];
+export const subjectIn = (text: string): Subject | null => WRITTEN.find(([, name]) => name.test(text.toLowerCase()))?.[0] ?? null;
+
+/** The AI may choose among this many tasks. */
+export const AI_CHOICES = 6;
+
+/**
+ * The tasks the AI may choose from. They are the best-ranked ones; when the student named a subject that
+ * has tasks of its own, those come first, best-ranked first, and the rest of the ranking fills the places left.
+ */
+export function aiChoices(ranked: readonly Ranked[], subject: string): Ranked[] {
+  const wanted = subjectIn(subject);
+  const own = wanted ? ranked.filter((r) => r.task.subject === wanted) : [];
+  return [...own, ...ranked.filter((r) => !own.includes(r))].slice(0, AI_CHOICES);
 }

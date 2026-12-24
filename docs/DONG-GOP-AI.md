@@ -29,7 +29,7 @@ Các bản cập nhật trước đó (giao diện, trò chơi, trợ lý học 
 
 ## Nội dung do AI soạn cần nhóm duyệt
 
-- 15 nhiệm vụ đọc hiểu, quan sát, trí nhớ, tư duy trong `src/golden/taskBank.ts`, kèm độ khó và tiêu chí rèn luyện. Ứng dụng ghi “chờ nhóm nghiên cứu duyệt” cho các nhiệm vụ này.
+- 89 nhiệm vụ đọc hiểu, quan sát, ghi nhớ, tư duy và học tập theo môn trong `src/golden/taskBank.ts` (15) và `src/golden/missions.ts` (74), kèm độ khó, tiêu chí rèn luyện và hình minh họa vẽ bằng mã. Ứng dụng ghi “chờ nhóm nghiên cứu duyệt” cho các nhiệm vụ này.
 - Trọng số của bộ quy tắc chọn nhiệm vụ trong `src/golden/select.ts` (+3, +2, +2, −2, −3, −1, +0,5) và quy tắc tăng, giảm độ khó. Đây là đề xuất ban đầu, chưa được kiểm định.
 - Các câu phản hồi theo quy tắc trong `src/golden/feedback.ts`.
 - Lời văn trên trang “Giới thiệu dự án”, gồm mô tả Popcorn Brain, các hạn chế và kiến trúc kỹ thuật.

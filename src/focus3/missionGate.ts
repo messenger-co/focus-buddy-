@@ -1,4 +1,4 @@
-import { TASK_BANK, textOf, type FocusTask, type TaskType } from "../golden/taskBank";
+import { forEveryGrade, TASK_BANK, textOf, type FocusTask, type TaskType } from "../golden/taskBank";
 
 export type MissionCategory = "recommended" | TaskType | "custom";
 
@@ -28,39 +28,47 @@ export function isMissionLocked(mission: LockedMission | null): mission is Locke
   return normalizeCustomMission(mission.title).length >= MIN_CUSTOM_MISSION_LENGTH;
 }
 
-/** Curated starter selection showing one approachable mission from each skill category first. */
-export function curatedStarterMissions(tasks: readonly FocusTask[] = TASK_BANK): FocusTask[] {
-  const seen = new Set<TaskType>();
-  const diverse: FocusTask[] = [];
-  for (const task of tasks) {
-    if (!seen.has(task.type)) {
-      seen.add(task.type);
-      diverse.push(task);
-    }
-  }
-  const rest = tasks.filter((t) => !diverse.some((d) => d.id === t.id));
-  return [...diverse, ...rest].slice(0, 6);
+const nth = <T>(list: readonly T[], n: number): T => list[((n % list.length) + list.length) % list.length];
+
+/**
+ * Six missions to start from: one of each kind, and a second one of the kind whose turn it is.
+ * They change every day (`day` counts days) and are the same six for everybody, so nobody has to
+ * read through the whole bank. The hardest ones and those for older grades wait in their own tabs.
+ */
+export function curatedStarterMissions(tasks: readonly FocusTask[] = TASK_BANK, day = 0): FocusTask[] {
+  const easy = tasks.filter((t) => t.difficulty < 3 && forEveryGrade(t));
+  const kinds = [...new Set(easy.map((t) => t.type))];
+  if (!kinds.length) return [];
+  const own = (type: TaskType) => easy.filter((t) => t.type === type);
+  const inTurn = kinds.map((_, i) => nth(kinds, day + i));
+  const second = own(inTurn[0]);
+  return [...new Set([...inTurn.map((type) => nth(own(type), day)), nth(second, day + Math.ceil(second.length / 2))])];
 }
 
-/** Filters the 20-minute paper mission bank by category for the Focus Mission Board. */
+/** The missions of one tab: today's six, or every mission of a kind with the gentle ones first. */
 export function filterMissions(
   category: MissionCategory,
   tasks: readonly FocusTask[] = TASK_BANK,
+  day = 0,
 ): FocusTask[] {
   if (category === "custom") return [];
-  if (category === "recommended") return curatedStarterMissions(tasks);
-  return tasks.filter((t) => t.type === category);
+  if (category === "recommended") return curatedStarterMissions(tasks, day);
+  return tasks.filter((t) => t.type === category).sort((a, b) => a.difficulty - b.difficulty);
 }
 
-/** Picks a different mission from the pool so indecisive students can roll a fresh quest. */
+const NONE: ReadonlySet<string> = new Set();
+
+/** Picks a different mission from the pool so indecisive students can roll a fresh quest, first of all one they have not done. */
 export function pickNextMission(
   pool: readonly FocusTask[],
   currentId: string | null,
   randomValue = Math.random(),
+  done: ReadonlySet<string> = NONE,
 ): FocusTask | null {
   if (pool.length === 0) return null;
-  const candidates = currentId ? pool.filter((t) => t.id !== currentId) : pool;
-  const list = candidates.length > 0 ? candidates : pool;
+  const others = pool.filter((t) => t.id !== currentId);
+  const fresh = others.filter((t) => !done.has(t.id));
+  const list = fresh.length > 0 ? fresh : others.length > 0 ? others : pool;
   const safeRand = Number.isFinite(randomValue) ? Math.min(0.999999, Math.max(0, randomValue)) : 0;
   return list[Math.floor(safeRand * list.length)] ?? list[0];
 }

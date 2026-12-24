@@ -14,7 +14,7 @@
 import { streamChat, type ChatOptions } from "../chat";
 import { CRITERIA, redactContacts, type Completion, type CriterionId } from "../research/store";
 import { ENERGY_NAMES, type Energy, type Ranked } from "./select";
-import { TASK_TYPES, type FocusTask, type Text2 } from "./taskBank";
+import { kindOf, TASK_TYPES, type FocusTask, type Text2 } from "./taskBank";
 
 export const AI_TIMEOUT_MS = 30_000;
 export type AiPick = { taskId: string; reason: string; tip: string };
@@ -51,7 +51,7 @@ export function recommendationPrompt(ctx: RecommendContext): string {
   const rows = ctx.candidates.map(({ task, score }) =>
     [
       task.id,
-      type(task.type),
+      kindOf(task),
       `${task.difficulty}/3`,
       pick(task.title),
       task.trains.map(name).join(", "),
@@ -133,7 +133,7 @@ const COMPLETION_TEXT: Record<Completion, string> = {
 
 export function feedbackPrompt(c: FeedbackContext): string {
   const reflection = cleanText(c.reflection, 240);
-  const type = pick(TASK_TYPES[c.task.type]);
+  const type = kindOf(c.task);
   return [
     "Một học sinh THCS ẩn danh vừa làm xong phiên 20 phút tập trung không dùng thiết bị.",
     `Nhiệm vụ: ${pick(c.task.title)} (${type}, độ khó ${c.task.difficulty}/3).`,

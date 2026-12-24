@@ -12,7 +12,7 @@ import { vietnamDay, type Buddy, type FocusSession } from "../state";
 import { askAi, feedbackPrompt, parsePick, recommendationPrompt } from "./aiCoach";
 import type { Measured } from "./feedback";
 import { familyOutcome, parentsIn, type ChildStage } from "./familyRoom";
-import { GOLDEN_PREFIX, newFlow, readFlow, writeFlow, type Flow, type Stage } from "./flow";
+import { GOLDEN_PREFIX, HISTORY_KEPT, newFlow, readFlow, writeFlow, type Flow, type Stage } from "./flow";
 import GoldenWays from "./GoldenWays";
 import ChooseStep from "./guide/ChooseStep";
 import EvaluateStep from "./guide/EvaluateStep";
@@ -24,7 +24,7 @@ import { GOLDEN_MINUTES, measure } from "./measure";
 import { PickUpLine } from "./OpenLine";
 import { useOpenLine, useResumedLine, waitingLine } from "./openLine";
 import { GOLDEN_TASK_PATH } from "./prefix";
-import { rankTasks, summarizeJournal, targetLevel, weakest } from "./select";
+import { aiChoices, rankTasks, summarizeJournal, targetLevel, weakest } from "./select";
 import { SUPPORT_IDS, supportsToday } from "./supports";
 import { findTask, textOf, type FocusTask } from "./taskBank";
 import { useFamilyRoom } from "./useFamilyRoom";
@@ -159,7 +159,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
     request.current = controller;
     setAiBusy(true);
     setAiNote("");
-    const candidates = ranked.slice(0, 6);
+    const candidates = aiChoices(ranked, flow.subject);
     try {
       const reply = await askAi(
         recommendationPrompt(
@@ -324,7 +324,7 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
           focusRating: ev.focusRating,
           endedEarly: m.endedEarly,
         },
-      ].slice(-10),
+      ].slice(-HISTORY_KEPT),
     }));
   }
 

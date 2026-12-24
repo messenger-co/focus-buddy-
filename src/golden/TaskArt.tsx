@@ -3,6 +3,12 @@ import CardArt from "../challenges/CardArt";
 import { handwriting } from "../ui/desk/handwriting";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { Book, INK, Lens, Letter, lines, Pencil, RULE, Rules, Sheet } from "../ui/scene/parts";
+import { KEEP } from "./art/keep";
+import { LOOK } from "./art/look";
+import { READ } from "./art/read";
+import { STUDY } from "./art/study";
+import type { Scene } from "./art/things";
+import { THINK } from "./art/think";
 import "./task-art.css";
 
 /** What each kind of task lies on: one colour of light for a kind. */
@@ -11,21 +17,32 @@ const BEHIND = {
   look: "linear-gradient(170deg, #e4f8ec, #90d6b3)",
   keep: "linear-gradient(170deg, #fff1cb, #ffc956)",
   think: "linear-gradient(170deg, #ffece3, #f5b19a)",
+  land: "linear-gradient(170deg, #fbf1dc, #e3c48f)",
 } as const;
+type Light = keyof typeof BEHIND;
 
-const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNode]> = {
+/** Scenes that all stand in one light. */
+const lit = (light: Light, scenes: Record<string, Scene>) =>
+  Object.fromEntries(Object.entries(scenes).map(([id, scene]) => [id, [light, scene] as const]));
+
+const SCENES: Record<string, readonly [Light, (u: Url) => ReactNode]> = {
+  ...lit("read", READ),
+  ...lit("look", LOOK),
+  ...lit("keep", KEEP),
+  ...lit("think", THINK),
+  ...STUDY,
   "doc-y-chinh": [
     "read",
     (u) => (
       <>
         <g className="tk-rise">
-          <Sheet u={u} x={148} y={27} w={42} h={52} r={9} fill="#ffcf5c">
+          <Sheet u={u} x={148} y={38} w={42} h={50} r={9} fill="#ffcf5c">
             <Letter x={0} y={2} size={30}>
               ?
             </Letter>
           </Sheet>
         </g>
-        <Book u={u} x={100} y={40}>
+        <Book u={u} x={100} y={48}>
           <path d="M-58 17c12-3 26-3 40 0M-58 33c12-3 26-3 40 0M-58 49c12-3 26-3 36-1" stroke="#ffcf5c" strokeWidth="9" strokeLinecap="round" fill="none" className="tk-mark" pathLength={1} />
           <path d="M-58 17c12-3 26-3 40 0M-58 33c12-3 26-3 40 0M-58 49c12-3 26-3 36-1" stroke={INK} strokeOpacity="0.55" strokeWidth="2.6" strokeLinecap="round" fill="none" />
           <path d="M16 19c14-4 28-4 42-1M16 31c14-4 28-4 42-1M16 43c14-4 28-4 42-1M16 55c12-3 20-3 30-2" stroke={RULE} strokeWidth="3.4" strokeLinecap="round" fill="none" />
@@ -320,7 +337,10 @@ const SCENES: Record<string, readonly [keyof typeof BEHIND, (u: Url) => ReactNod
   ],
 };
 
-/** The picture of one task: the things on the table while it is done. The 11 challenges bring their own. */
+/** Every task that has a picture here; the 11 challenges bring their own. */
+export const PICTURED: ReadonlySet<string> = new Set(Object.keys(SCENES));
+
+/** The picture of one task: the things on the table while it is done. */
 export default function TaskArt({ id, className }: { id: string; className?: string }) {
   if (id.startsWith("thu-thach-")) return <CardArt id={id.slice("thu-thach-".length)} className={className} />;
   const [light, scene] = SCENES[id] ?? SCENES["doc-y-chinh"];

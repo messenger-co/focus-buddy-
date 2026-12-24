@@ -5,7 +5,7 @@ import { Segmented } from "../../ui/Segmented";
 import FamilyRoomCard from "../FamilyRoomCard";
 import { CHECKLIST, GOLDEN_CURRENT_STEP_ID, type CheckId, type Flow } from "../flow";
 import type { Supports } from "../supports";
-import { TASK_TYPES, textOf, type FocusTask } from "../taskBank";
+import { kindOf, textOf, type FocusTask } from "../taskBank";
 import TaskArt from "../TaskArt";
 import { detectDevicePlatform, DEVICE_DND_GUIDES, type DevicePlatform } from "../deviceGuides";
 import SessionRing from "./SessionRing";
@@ -26,7 +26,7 @@ export function PrintSheet({ task }: { task: FocusTask }) {
         <div>
           <h3 className="ui-h3">{textOf(task.title)}</h3>
           <p className="ui-small">
-            {textOf(TASK_TYPES[task.type])}, độ khó {task.difficulty} trên 3, 20 phút
+            {kindOf(task)}, độ khó {task.difficulty} trên 3, 20 phút
           </p>
         </div>
       </header>

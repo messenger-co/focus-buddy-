@@ -10,8 +10,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
-    :is(.tk-rise, .tk-lens, .tk-grow, .tk-fan-a, .tk-fan-b, .tk-turn, .tk-drop, .tk-phone, .tk-ask) {
+    :is(.tk-rise, .tk-lens, .tk-grow, .tk-fan-a, .tk-fan-b, .tk-turn, .tk-drop, .tk-phone, .tk-ask, .tk-slide, .tk-apart-a, .tk-apart-b) {
       transition: transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+    :is(.tk-flip, .tk-spin) {
+      transition: transform 1.2s var(--ease);
     }
     :is(.ms-card:hover, .ms-card:focus-visible, .ms-card[data-on], [data-live]) {
       .tk-rise {
@@ -58,6 +61,33 @@
       }
       .tk-ask {
         transform: rotate(-7deg) scale(1.1);
+      }
+      .tk-slide {
+        transform: translateX(var(--tx, 9px));
+      }
+      .tk-apart-a {
+        transform: translateX(-6px);
+      }
+      .tk-apart-b {
+        transform: translateX(6px);
+      }
+      .tk-flip {
+        transform: rotate(180deg);
+      }
+      .tk-spin {
+        transform: rotate(77deg);
+      }
+      .tk-sway {
+        animation: tk-sway 1.5s ease-in-out 2;
+      }
+      .tk-swing {
+        animation: tk-swing 0.9s ease-in-out infinite alternate;
+      }
+      .tk-fill {
+        animation: tk-fill 1.8s ease-out backwards;
+      }
+      .tk-glow {
+        animation: tk-glow 1.3s ease-in-out 2;
       }
       .tk-day {
         animation: tk-ring 1.1s ease-in-out 2;
@@ -109,6 +139,29 @@
 @keyframes tk-ring {
   50% {
     transform: scale(1.2);
+  }
+}
+@keyframes tk-sway {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes tk-swing {
+  to {
+    transform: rotate(52deg);
+  }
+}
+@keyframes tk-fill {
+  from {
+    transform: scaleY(0.36);
+  }
+}
+@keyframes tk-glow {
+  50% {
+    opacity: 0.35;
   }
 }
 @keyframes tk-pop {

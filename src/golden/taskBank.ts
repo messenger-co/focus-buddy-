@@ -1,22 +1,28 @@
 /**
- * Task bank for "20 phút tập trung vàng".
+ * Task bank for "20 phút tập trung vàng": 100 missions.
  *
  * Every task is done OFFLINE (paper, textbook, real objects) in 20 minutes.
  * - source "research-team": scenarios from the project's question set
  *   ("CÂU HỎI CHAT BOT (2)", see src/challenges/challenges.ts), reviewed.
- * - source "focus-buddy": study tasks written for the app; marked
- *   reviewed: false until the research team approves them.
+ * - source "focus-buddy": study tasks written for the app, the first 15 here and
+ *   74 more in missions.ts; marked reviewed: false until the research team
+ *   approves them.
  * `trains` lists the Popcorn Brain criteria a task practises; the task
  * selector uses it to match the student's lowest self-rated criteria.
  */
 import { CHALLENGES } from "../challenges/challenges";
 import type { CriterionId } from "../research/store";
+import { MISSIONS } from "./missions";
 
 export type TaskType = "doc-hieu" | "quan-sat" | "tri-nho" | "tu-duy" | "hoc-thuat";
+/** The school subject of a study task; the team's scenarios are situations from life. */
+export type Subject = "toan" | "van" | "anh" | "khtn" | "su-dia" | "tinh-huong";
 export type Text2 = { vi: string } | string;
 export type FocusTask = {
   id: string;
   type: TaskType;
+  /** Set on every "hoc-thuat" task and on no other. */
+  subject?: Subject;
   difficulty: 1 | 2 | 3;
   grades: readonly number[];
   trains: readonly CriterionId[];
@@ -45,6 +51,17 @@ export const TASK_TYPE_ORDER: readonly TaskType[] = [
   "tri-nho",
   "tu-duy",
 ];
+
+/** What a student calls each subject, in the order of the timetable. */
+export const SUBJECTS: Record<Subject, string> = {
+  toan: "Toán",
+  van: "Ngữ văn",
+  anh: "Tiếng Anh",
+  khtn: "Khoa học tự nhiên",
+  "su-dia": "Lịch sử & Địa lí",
+  "tinh-huong": "Tình huống",
+};
+export const SUBJECT_ORDER: readonly Subject[] = ["toan", "van", "anh", "khtn", "su-dia", "tinh-huong"];
 
 const ALL = [6, 7, 8, 9] as const;
 const t = (vi: string) => ({ vi });
@@ -323,6 +340,7 @@ const APP_TASKS: FocusTask[] = [
 const TEAM_TASKS: FocusTask[] = CHALLENGES.map((c) => ({
   id: "thu-thach-" + c.id,
   type: "hoc-thuat",
+  subject: "tinh-huong",
   difficulty: 2,
   grades: ALL,
   trains: ["persistence", "attention"],
@@ -335,10 +353,19 @@ const TEAM_TASKS: FocusTask[] = CHALLENGES.map((c) => ({
   challengeId: c.id,
 }));
 
-export const TASK_BANK: readonly FocusTask[] = [...APP_TASKS, ...TEAM_TASKS];
+/** The newer missions stand behind the older ones, so that equal scores still favour what was there first. */
+const MORE_TASKS: FocusTask[] = MISSIONS.map((m) => ({ grades: ALL, ...m, source: "focus-buddy", reviewed: false }));
+
+export const TASK_BANK: readonly FocusTask[] = [...APP_TASKS, ...TEAM_TASKS, ...MORE_TASKS];
 
 /** Text in the current interface language. */
 export const textOf = (value: Text2) => (typeof value === "string" ? value : value.vi);
+
+/** What a task is, in a word or two: its subject when it has one, otherwise what it trains. */
+export const kindOf = (task: FocusTask) => (task.subject ? SUBJECTS[task.subject] : textOf(TASK_TYPES[task.type]));
+
+/** Whether a task suits every grade, 6 to 9. */
+export const forEveryGrade = (task: FocusTask) => task.grades.length === ALL.length;
 
 export function findTask(id: string | null | undefined): FocusTask | undefined {
   return TASK_BANK.find((task) => task.id === id);

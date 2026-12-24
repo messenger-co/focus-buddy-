@@ -96,8 +96,8 @@ function CardPicture({ card }: { card: FeedCard }) {
 }
 
 function CardText({ card }: { card: FeedCard }) {
-  const go = (to: string, label: string) => (
-    <Link className="ui-btn" data-kind={card.kind === "week" ? undefined : "tone"} data-size="sm" to={to} draggable={false}>
+  const go = (to: string, label: string, mission?: string) => (
+    <Link className="ui-btn" data-kind={card.kind === "week" ? undefined : "tone"} data-size="sm" to={to} state={mission && { mission }} draggable={false}>
       {label}
       <ArrowRight size={18} className="ui-go" aria-hidden="true" />
     </Link>
@@ -155,7 +155,7 @@ function CardText({ card }: { card: FeedCard }) {
             ))}
           </ol>
           <small>Bài luyện thêm của ứng dụng, nhóm nghiên cứu chưa duyệt</small>
-          {go("/tap-trung-vang", "Làm bài này trong 20 phút")}
+          {go("/tap-trung-vang", "Làm bài này trong 20 phút", card.task.id)}
         </>
       );
     case "challenge":
