@@ -9,6 +9,8 @@ const server = vi.hoisted(() => ({
   heard: (_user: unknown) => {},
   signInWithPassword: vi.fn(),
   updateUser: vi.fn(),
+  /** What the database holds beside the list of classes, by the key of the class. */
+  held: {} as Record<string, { students?: unknown[]; works?: number; fresh?: number }>,
 }));
 vi.mock("../cloudConfig", () => ({
   cloudConfigured: true,
@@ -23,8 +25,12 @@ vi.mock("../cloud", () => ({
       getUser: async () => ({ data: { user: server.user }, error: null }),
       refreshSession: async () => ({ data: {}, error: null }),
     },
-    // The codes and letters have tests of their own: src/streak/streak.test.tsx.
-    rpc: async () => ({ data: [], error: null }),
+    // Students, photos and letters have tests of their own: ClassRegister.test.tsx.
+    rpc: async (name: string) => {
+      const saved = server.user?.user_metadata.teacher as { classes?: { id: string; name: string }[] } | undefined;
+      const classes = (saved?.classes ?? []).map((one, i) => ({ id: `c-${one.id}`, key: one.id, name: one.name, code: `K7M2Q${i + 2}`, students: [], works: 0, fresh: 0, ...server.held[one.id] }));
+      return { data: name === "fb_my_classes" ? classes : name === "fb_class_works" ? { total: 0, rows: [] } : [], error: null };
+    },
   },
 }));
 
@@ -77,6 +83,7 @@ const press = async (name: string | RegExp) => {
 beforeEach(() => {
   localStorage.clear();
   server.user = null;
+  server.held = {};
   server.updateUser.mockImplementation(async ({ data }: { data?: Record<string, unknown> }) => {
     server.user = { ...server.user!, user_metadata: { ...server.user!.user_metadata, ...data } };
     server.heard(server.user);
@@ -129,9 +136,10 @@ describe("the classes of a teacher", () => {
     const record = grantConsent(emptyResearch(), Date.parse("2026-11-20T08:00:00.000Z"), { guardianForm: true });
     return { scannedAt: "2026-12-20T08:00:00.000Z", summary: summarize(record)! };
   };
-  const classNames = () => screen.queryAllByRole("link", { name: /^Lớp/ }).map((link) => link.querySelector("strong")?.textContent);
+  const classNames = () => [...document.querySelectorAll(".tc-shelf .tc-book strong")].map((name) => name.textContent);
+  const book = (name: string) => screen.getByRole("button", { name: new RegExp(`^Lớp\\s*${name}`) });
 
-  it("are added once each, and every one opens its own results", async () => {
+  it("are added once each, and the new one lies open with its code", async () => {
     server.user = account();
     await open();
     type("Tên lớp", "Lớp 8A");
@@ -142,9 +150,65 @@ describe("the classes of a teacher", () => {
     type("Thêm lớp", "8B");
     await press("Thêm");
     expect(classNames()).toEqual(["8A", "8B"]);
-    fireEvent.click(screen.getByRole("link", { name: /^Lớp8B/ }));
+    expect(screen.getByRole("heading", { level: 2, name: "Lớp 8B" })).toBeTruthy();
+    expect(screen.getByLabelText("K 7 M 2 Q 3")).toBeTruthy();
+    fireEvent.click(book("8A"));
     await settle();
-    expect(screen.getByRole("heading", { level: 1, name: "Kết quả lớp 8B" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Lớp 8A" })).toBeTruthy();
+    expect(book("8A").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByTestId("where").textContent).toContain("xem=hoc-sinh");
+  });
+
+  it("say on their covers how many students they have and what is new, and lead there in one press", async () => {
+    server.user = account([
+      { id: "aaaaaaaa", name: "8A" },
+      { id: "bbbbbbbb", name: "9B" },
+    ]);
+    server.held.bbbbbbbb = { students: [{ id: "s-1", name: "Minh An", username: "an9b", works: 3 }], works: 3, fresh: 2 };
+    await open();
+    expect(book("8A").textContent).toContain("Chưa có em nào");
+    expect(book("9B").textContent).toMatch(/1 em.*2 bài mới/);
+    await press("Xem 2 bài làm mới");
+    expect(screen.getByTestId("where").textContent).toBe(`${TEACHER_PATH}?lop=bbbbbbbb&xem=bai-lam`);
+    expect(screen.getByRole("tab", { name: /Bài làm/ }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("open at the page the address names, also at the one letters used to have", async () => {
+    server.user = account([
+      { id: "aaaaaaaa", name: "8A" },
+      { id: "bbbbbbbb", name: "9B" },
+    ]);
+    await open(`${TEACHER_PATH}?lop=bbbbbbbb&xem=thu`);
+    expect(screen.getByRole("heading", { level: 2, name: "Lớp 9B" })).toBeTruthy();
+    expect(screen.getByLabelText("Lời thư")).toBeTruthy();
+    cleanup();
+    await open(`${TEACHER_PATH}#gui-thu`);
+    // The class that was open last is open again.
+    expect(screen.getByRole("heading", { level: 2, name: "Lớp 9B" })).toBeTruthy();
+    expect(screen.getByLabelText("Lời thư")).toBeTruthy();
+  });
+
+  it("are changed from the open register as well, which stays at the same page", async () => {
+    server.user = account([
+      { id: "aaaaaaaa", name: "8A" },
+      { id: "bbbbbbbb", name: "9B" },
+    ]);
+    await open(`${TEACHER_PATH}?lop=aaaaaaaa&xem=thu`);
+    fireEvent.change(screen.getByLabelText("Đổi sang lớp khác"), { target: { value: "bbbbbbbb" } });
+    await settle();
+    expect(screen.getByRole("heading", { level: 2, name: "Lớp 9B" })).toBeTruthy();
+    expect(screen.getByTestId("where").textContent).toBe(`${TEACHER_PATH}?lop=bbbbbbbb&xem=thu`);
+    expect(book("9B").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("take another name from their own cover", async () => {
+    server.user = account([{ id: "aaaaaaaa", name: "8A" }]);
+    await open();
+    await press("Sửa lớp");
+    type("Tên lớp", "8A1");
+    await press("Lưu tên");
+    expect(classNames()).toEqual(["8A1"]);
+    expect(screen.queryByRole("button", { name: "Lưu tên" })).toBeNull();
   });
 
   it("keep what another computer has added in the meantime", async () => {
@@ -163,11 +227,14 @@ describe("the classes of a teacher", () => {
     server.user = account([{ id: "aaaaaaaa", name: "8A" }]);
     claimClass("aaaaaaaa", "t-1");
     saveClass([result()], localStorage, "aaaaaaaa");
-    await open();
-    expect(screen.getByRole("link", { name: /^Lớp8A/ }).textContent).toMatch(/Đã nhận 1 em/);
-    fireEvent.click(screen.getByText("Sửa danh sách lớp"));
-    fireEvent.click(screen.getByRole("button", { name: "Bỏ lớp 8A", hidden: true }));
-    await settle();
+    await open(`${TEACHER_PATH}?xem=ket-qua`);
+    expect(screen.getByRole("heading", { name: "Đã nhận kết quả của 1 em" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Xem kết quả và quét tiếp" }).getAttribute("href")).toBe(`${CLASS_SCAN_PATH}?lop=aaaaaaaa`);
+    await press("Sửa lớp");
+    await press("Bỏ lớp 8A");
+    // One press only asks.
+    expect(classNames()).toEqual(["8A"]);
+    await press("Bấm lần nữa để bỏ lớp");
     expect(classNames()).toEqual([]);
     expect(screen.getByRole("link", { name: /1 em\s*chưa xếp lớp/ })).toBeTruthy();
   });

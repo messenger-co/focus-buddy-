@@ -20,7 +20,7 @@ try {
     create table auth.users(id uuid primary key, email text, is_anonymous boolean, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     grant usage on schema auth to authenticated, anon;`);
-  await db.exec(await readFile(new URL("../migrations/202612240001_streaks_and_letters.sql", import.meta.url), "utf8"));
+  for (const file of ["202612240001_streaks_and_letters", "202612240002_class_works"]) await db.exec(await readFile(new URL(`../migrations/${file}.sql`, import.meta.url), "utf8"));
   const student = (uid, username, name) => q("insert into auth.users values($1,$2,false,$3)", [uid, `${username}@hocsinh.focus-buddy.invalid`, { student: { name } }]);
   await student(an, "an8a", "Minh An");
   await student(binh, "binh8a", "Bình");
@@ -30,7 +30,7 @@ try {
   await q("insert into auth.users values($1,null,true,'{}')", [guest]);
 
   // Nothing is reachable except through the functions, and not by a visitor or a guest.
-  for (const table of ["streaks", "board", "classes", "members", "letters", "opened"]) {
+  for (const table of ["streaks", "board", "classes", "members", "letters", "opened", "works"]) {
     await as(an);
     await deny(`select * from buddy_class.${table}`, [], /permission denied/);
   }
@@ -147,11 +147,112 @@ try {
   await as(chi);
   await q("select public.fb_class_join($1)", [first[0].code]);
   eq((await day()).letters, []);
-  // Leaving, being taken off the list and taking a letter back all end it at once.
+  // A photo goes to one class, from a student who is in it. A picture is a JPEG of a fair size, whatever is claimed.
+  const jpeg = (size, mark = 0) => { const bytes = Buffer.alloc(size, mark); bytes.set([0xff, 0xd8, 0xff]); return bytes.toString("base64"); };
+  const photo = (klass, title, image = jpeg(5000, 1), thumb = jpeg(900, 2)) => one("select public.fb_work_send($1,$2,$3,$4)", [klass, title, image, thumb]);
+  const gallery = (klass, who = null, before = null) => one("select public.fb_class_works($1,$2,$3)", [klass, who, before]);
+  const refused = (klass, image, thumb, says) => deny("select public.fb_work_send($1,'Bài',$2,$3)", [klass, image, thumb], says);
+  await as(an);
+  const svg = Buffer.from(`<svg onload="alert(1)">${"x".repeat(200)}</svg>`).toString("base64");
+  for (const bad of [null, "", "không phải ảnh", svg, jpeg(50), jpeg(420001)]) await refused(first[0].id, bad, jpeg(900), /chụp lại/);
+  await refused(first[0].id, jpeg(5000), jpeg(40001), /chụp lại/);
+  await refused(first[1].id, jpeg(5000), jpeg(900), /không còn ở trong lớp/);
+  const essay = await photo(first[0].id, "  Đọc chậm\n một bài thơ ");
+  const sums = await photo(first[0].id, "");
+  await as(binh);
+  const other = await photo(first[0].id, "x".repeat(300), jpeg(420000), jpeg(40000));
+  eq((await one("select public.fb_works_mine()")).map((w) => [w.id, w.title.length, w.name, w.teacher, w.seen]), [[other, 120, "8A", "Nguyễn Thị Hoa", false]]);
+  // A classmate opens nothing and takes nothing away.
+  await deny("select public.fb_work_open($1)", [essay], /không còn nữa/);
+  await q("select public.fb_work_remove($1)", [essay]);
+  await deny("select public.fb_class_works($1)", [first[0].id], /thầy cô/);
+  // Nor does another teacher, a guest or a visitor.
+  await as(stranger);
+  await deny("select public.fb_class_works($1)", [first[0].id], /Chưa thấy lớp/);
+  await deny("select public.fb_work_open($1)", [essay], /không còn nữa/);
+  await q("select public.fb_work_remove($1)", [essay]);
+  await deny("select public.fb_work_send($1,'Bài',$2,$3)", [first[0].id, jpeg(5000), jpeg(900)], /học sinh/);
+  await as(guest);
+  await deny("select public.fb_work_open($1)", [essay], /đăng nhập/);
+  await as(null);
+  for (const door of ["fb_work_open($1)", "fb_work_remove($1)", "fb_class_works($1)"]) await deny(`select public.${door}`, [essay], /permission denied/);
+  // The teacher sees who sent what, and opening one is noted for the student.
+  await as(hoa);
+  eq((await mine()).map((c) => [c.name, c.works, c.fresh, c.students.map((s) => s.works)]), [["8A", 3, 3, [2, 1, 0]], ["9B", 0, 0, []]]);
+  const wall = await gallery(first[0].id);
+  eq([wall.total, wall.rows.map((w) => [w.id, w.name, w.title.slice(0, 22), w.seen])], [3, [[other, "Bình", "x".repeat(22), false], [sums, "Minh An", "Bài làm", false], [essay, "Minh An", "Đọc chậm một bài thơ", false]]]);
+  eq(wall.rows[2].thumb, jpeg(900, 2));
+  eq((await gallery(first[0].id, an)).rows.map((w) => w.id), [sums, essay]);
+  eq([(await gallery(first[0].id, null, wall.rows[1].at)).rows.map((w) => w.id), (await gallery(first[1].id)).total], [[essay], 0]);
+  eq(await one("select public.fb_work_open($1)", [essay]), jpeg(5000, 1));
+  eq((await one("select public.fb_work_open($1)", [other])).length, jpeg(420000).length);
+  eq((await mine())[0].fresh, 1);
+  await as(an);
+  const sentByAn = await one("select public.fb_works_mine($1)", [[essay]]);
+  eq(sentByAn.map((w) => [w.id, w.seen, w.thumb === null]), [[sums, false, false], [essay, true, true]]);
+  // The student's own look does not count as the teacher's.
+  await one("select public.fb_work_open($1)", [sums]);
+  eq((await one("select public.fb_works_mine()")).map((w) => w.seen), [false, true]);
+  // Taken back, taken down.
+  await q("select public.fb_work_remove($1)", [essay]);
+  await as(hoa);
+  await deny("select public.fb_work_open($1)", [essay], /không còn nữa/);
+  await q("select public.fb_work_remove($1)", [other]);
+  eq((await gallery(first[0].id)).rows.map((w) => w.id), [sums]);
+  // A store that is full takes no more, and says so; the photo stays with the student.
+  await root();
+  eq(await one("select buddy_class.full_up()"), false);
+  const asWritten = (await q("select pg_get_functiondef('buddy_class.full_up()'::regprocedure) as v")).rows[0].v;
+  await q("create or replace function buddy_class.full_up() returns boolean language sql stable set search_path = pg_catalog, buddy_class, pg_temp as 'select true'");
+  await as(an);
+  await refused(first[0].id, jpeg(5000), jpeg(900), /Kho ảnh/);
+  await root();
+  await q(asWritten);
+  // No more than 12 in a day and 40 in all; after 60 days a photo is out of sight, and gone with the next visit.
+  const many = (n, old) => q("insert into buddy_class.works(class,student,title,image,thumb,sent_at) select $1,$2,'Bài',image,thumb,now() - $4::interval from buddy_class.works, generate_series(1,$3) where id=$5", [first[0].id, an, n, old, sums]);
+  await many(11, "1 hour");
+  await as(an);
+  await refused(first[0].id, jpeg(5000), jpeg(900), /12 ảnh/);
+  await root();
+  await q("update buddy_class.works set sent_at = now() - interval '2 days'");
+  await many(28, "3 days");
+  await as(an);
+  await refused(first[0].id, jpeg(5000), jpeg(900), /40 ảnh/);
+  await root();
+  await q("update buddy_class.works set sent_at = now() - interval '61 days' where id <> $1", [sums]);
+  const held = async () => { await root(); return one("select count(*)::int from buddy_class.works"); };
+  await as(hoa);
+  eq((await gallery(first[0].id)).total, 1);
+  eq(await held(), 40);
+  await as(hoa);
+  eq((await mine())[0].works, 1);
+  eq(await held(), 1);
+  // A student's own visit clears up as well, letters of more than 90 days included.
+  await many(1, "61 days");
+  await q("insert into buddy_class.letters(class,sender,body,sent_at) select $1,'Hoa','Thư cũ',now() - interval '91 days'", [first[0].id]);
+  await as(an);
+  eq((await one("select public.fb_works_mine()")).length, 1);
+  eq(await held(), 1);
+  eq(await one("select count(*)::int from buddy_class.letters where body = 'Thư cũ'"), 0);
+  await as(an);
+  await photo(first[0].id, "Bài cuối");
+  eq(await held(), 2);
+
+  // Leaving, being taken off the list and taking a letter back all end it at once. The photos go along.
+  await as(binh);
+  await photo(first[0].id, "Bài của Bình");
+  await as(chi);
+  const last = await photo(first[0].id, "Bài của Chi");
   await q("select public.fb_class_leave($1)", [first[0].id]);
+  eq(await one("select public.fb_works_mine()"), []);
+  await deny("select public.fb_work_open($1)", [last], /không còn nữa/);
+  eq(await held(), 3);
+  await as(chi);
   eq((await day()).classes, []);
   await as(hoa);
   await q("select public.fb_class_remove($1,$2)", [first[0].id, binh]);
+  eq(await held(), 2);
+  await as(hoa);
   await q("select public.fb_letter_take_back($1)", [single]);
   await as(binh);
   eq([(await day()).classes, (await day()).letters], [[], []]);
@@ -172,13 +273,21 @@ try {
   await q("insert into buddy_class.letters(class,sender,body) select $1,'Hoa','x' from generate_series(1,39)", [first[0].id]);
   await as(hoa);
   await deny("select public.fb_letter_send($1,null,'Chào')", [first[0].id], /40 thư/);
+  // A class that is closed shows its photos to nobody.
+  await as(an);
+  const kept = await photo(first[0].id, "Bài của An");
+  await list([]);
+  await mine();
+  await deny("select public.fb_work_open($1)", [kept], /không còn nữa/);
+  await as(an);
+  eq(await one("select public.fb_works_mine()"), []);
   // An account that goes takes everything of its own along.
   await root();
   await q("delete from auth.users where id=$1", [hoa]);
-  eq(await one("select (select count(*) from buddy_class.classes)::int + (select count(*) from buddy_class.letters)::int + (select count(*) from buddy_class.members)::int"), 0);
+  eq(await one("select (select count(*) from buddy_class.classes)::int + (select count(*) from buddy_class.letters)::int + (select count(*) from buddy_class.members)::int + (select count(*) from buddy_class.works)::int"), 0);
   await q("delete from auth.users where id=$1", [an]);
   eq(await one("select count(*)::int from buddy_class.board"), 1);
-  console.log(`Đạt ${checks} kiểm tra chuỗi ngày, bảng xếp hạng và thư thầy cô trên PostgreSQL cục bộ.`);
+  console.log(`Đạt ${checks} kiểm tra chuỗi ngày, bảng xếp hạng, thư thầy cô và ảnh bài làm trên PostgreSQL cục bộ.`);
 } finally {
   await db.close();
 }

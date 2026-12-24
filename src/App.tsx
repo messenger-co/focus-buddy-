@@ -58,6 +58,7 @@ import { CLASS_SCAN_PATH } from "./research/paths";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { BOARD_PATH } from "./streak/paths";
 import { useDay } from "./streak/useDay";
+import { MyClasses } from "./work/classes";
 import { countPcTime, usePcTime } from "./screentime/pcTime";
 import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
@@ -508,6 +509,7 @@ function Site({
   const name = hasNickname(nickname) ? nickname : (student?.name ?? (teacher ? "thầy cô" : displayName(nickname)));
   const sections = useMemo(() => menuSections(beta, who), [beta, who]);
   const { day, letters, refresh, markOpened } = useDay(student);
+  const myClasses = (student && day?.classes) || null;
   // A letter waits until nothing else has the student's attention: a session, a game, a dialog, the start screen going up.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -617,6 +619,7 @@ function Site({
             <p className="sh-note">Trang này viết cho học sinh, nên “em” ở đây là học sinh. Thầy cô xem được mọi phần.</p>
           )}
           <Boundary key={location.pathname}>
+            <MyClasses value={myClasses}>
             <div className="route-view" ref={routeView}>
             {who === "teacher" && STUDENT_ONLY.includes(location.pathname) ? (
               <StudentsOnly />
@@ -966,6 +969,7 @@ function Site({
             </Routes>
             )}
             </div>
+            </MyClasses>
           </Boundary>
         </main>
         <SiteFooter

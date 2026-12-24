@@ -602,6 +602,8 @@ export default function ProjectPage() {
                 <ul>
                   <li>Tài khoản học sinh: chỉ tên đăng nhập và tên gọi, không cần email</li>
                   <li>Tài khoản thầy cô: chỉ tên, trường, email và tên các lớp</li>
+                  <li>Lớp học: em nào đã nhập mã lớp, thư của thầy cô, ảnh bài làm em tự gửi (tự xóa sau 60 ngày)</li>
+                  <li>Bảng xếp hạng: họ tên và lớp của em nào tự ghi</li>
                   <li>Edge Function chat: xác thực, giới hạn lượt mỗi giờ, nguyên tắc an toàn</li>
                   <li>Edge Function moderate: kiểm duyệt phòng thảo luận</li>
                 </ul>

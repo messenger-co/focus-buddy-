@@ -1,12 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Teacher } from "../teacher/teacher";
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("../cloud", () => ({ supabase: { rpc } }));
 
-import ClassPost from "../teacher/ClassPost";
 import BoardPage from "./BoardPage";
 import ClassAsk from "./ClassAsk";
 import LetterPop from "./LetterPop";
@@ -172,44 +170,5 @@ describe("a letter on the student's screen", () => {
   it("says in plain words when the server has not got this part yet", async () => {
     rpc.mockResolvedValue({ data: null, error: { code: "PGRST202", message: "Could not find the function" } });
     await expect(readDay()).rejects.toThrow("Phần này chưa mở trên máy chủ.");
-  });
-});
-
-describe("a teacher's letters", () => {
-  const teacher: Teacher = { id: "t-1", email: "hoa@truong.edu.vn", name: "Cô Hoa", school: "", classes: [{ id: "aaaaaaaa", name: "8A" }] };
-  const coded = (students: { id: string; name: string; username: string }[]) => [{ id: "c-1", key: "aaaaaaaa", name: "8A", code: "K7M2QP", students }];
-  const open = (who = teacher) => render(<MemoryRouter><ClassPost teacher={who} /></MemoryRouter>);
-
-  it("go to the whole class or to one student in it", async () => {
-    answers.fb_my_classes = coded([{ id: "s-1", name: "Minh An", username: "an8a" }]);
-    answers.fb_letters_sent = [];
-    open();
-    fireEvent.change(await screen.findByLabelText("Lời thư"), { target: { value: "Chào các em" } });
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Gửi thư" })));
-    await waitFor(() => expect(asked("fb_letter_send")).toEqual([{ p_class: "c-1", p_student: null, p_body: "Chào các em" }]));
-    expect(await screen.findByText("Đã gửi 1 em lớp 8A.")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Gửi"), { target: { value: "s-1" } });
-    fireEvent.change(screen.getByLabelText("Lời thư"), { target: { value: "Em làm tốt lắm" } });
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Gửi thư" })));
-    await waitFor(() => expect(asked("fb_letter_send").at(-1)).toEqual({ p_class: "c-1", p_student: "s-1", p_body: "Em làm tốt lắm" }));
-  });
-
-  it("wait until somebody is in the class, and the code says how to get in", async () => {
-    answers.fb_my_classes = coded([]);
-    answers.fb_letters_sent = [];
-    open();
-    expect((await screen.findByText("K7M 2QP")).getAttribute("aria-label")).toBe("K 7 M 2 Q P");
-    expect((screen.getByRole("button", { name: "Gửi thư" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/gõ mã vào ô “Nhập mã lớp”/)).toBeTruthy();
-  });
-
-  it("ask for a name to sign with when the account has none", async () => {
-    answers.fb_my_classes = coded([{ id: "s-1", name: "Minh An", username: "an8a" }]);
-    answers.fb_letters_sent = [];
-    open({ ...teacher, name: "" });
-    fireEvent.change(await screen.findByLabelText("Lời thư"), { target: { value: "Chào các em" } });
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Gửi thư" })));
-    expect(screen.getByRole("alert").textContent).toContain("họ và tên");
-    expect(asked("fb_letter_send")).toEqual([]);
   });
 });

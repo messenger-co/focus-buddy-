@@ -27,7 +27,7 @@ A research instrument and intervention built by and for students of three named 
 - Students work on paper tasks during the 20-minute session; the phone goes face down or out of sight.
 - Research participation requires the student's agreement and a signed parental consent form (Phiếu IVd), under Article 4 of Circular 84/2026/TT-BGDĐT.
 - Campaign activities run at school (library deep reading, standees, posters, family pledges).
-- Deployed as a static site on GitHub Pages; an optional Supabase backend serves accounts, the AI assistant, moderation, the discussion room, the board of login streaks and letters from teachers to their classes.
+- Deployed as a static site on GitHub Pages; an optional Supabase backend serves accounts, the AI assistant, moderation, the discussion room, the board of login streaks, letters from teachers to their classes, and the photos of paper work that students send to their teacher.
 
 ## Capabilities and Constraints
 

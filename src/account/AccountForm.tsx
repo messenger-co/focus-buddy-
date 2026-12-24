@@ -20,7 +20,7 @@ const FOOT: Record<Role, Record<Mode, string>> = {
     in: "Quên mật khẩu thì em báo thầy cô phụ trách trang. Kết quả luyện tập nằm trên máy em đã dùng.",
   },
   teacher: {
-    up: "Kết quả của học sinh chỉ nằm trên máy, không gửi lên mạng.",
+    up: "Kết quả quét từ mã của các em chỉ nằm trên máy, không gửi lên mạng.",
     in: "Quên mật khẩu thì thầy cô báo người phụ trách trang.",
   },
 };

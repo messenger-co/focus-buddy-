@@ -102,6 +102,27 @@ describe("Golden 20-minute focus", () => {
     expect(readFlow().stage).toBe("work");
   });
 
+  it("ends after seven quick presses on the ring, and gives the answers only once the student has judged their own work", async () => {
+    render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
+    await startSession();
+    const ring = document.querySelector(".gf-zen .sr")!;
+    for (let i = 0; i < 6; i++) fireEvent.click(ring);
+    expect(screen.queryByRole("heading", { name: /Bước 4/ })).toBeNull();
+    await act(async () => void fireEvent.click(ring));
+    expect(screen.getByRole("heading", { name: /Bước 4/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Xem đáp án" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Số phút em cảm thấy"), { target: { value: "12" } });
+    fireEvent.click(screen.getByRole("button", { name: "Xem thời gian thật" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Một phần" }));
+    fireEvent.click(screen.getByRole("button", { name: "4/5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
+    const answers = screen.getByRole("button", { name: "Xem đáp án" });
+    expect(answers.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(answers);
+    expect(document.querySelectorAll(".ft-work .wg-answers li").length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Chụp bài làm" })).toBeTruthy();
+  });
+
   it("records measured and self-reported results only for consenting students", async () => {
     writeResearch(grantConsent(emptyResearch()));
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);

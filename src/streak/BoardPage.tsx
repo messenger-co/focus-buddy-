@@ -4,7 +4,7 @@ import { ArrowRight, LogIn, RefreshCw } from "lucide-react";
 import { TextField } from "../account/Fields";
 import type { Student } from "../account/student";
 import { useSend } from "../account/useSend";
-import { POST_ID, TEACHER_PATH, type Teacher } from "../teacher/teacher";
+import { WRITE_PATH, type Teacher } from "../teacher/teacher";
 import { Fold } from "../ui/Fold";
 import ClassAsk from "./ClassAsk";
 import ClassBox from "./ClassBox";
@@ -168,7 +168,7 @@ export default function BoardPage({
                   Thầy cô chỉ xem bảng
                 </h2>
                 <p className="ui-p">Học sinh tự ghi họ tên, lớp và tự rời bảng khi muốn. Bấm tên lớp để xem riêng lớp mình dạy.</p>
-                <Link className="ui-btn" to={`${TEACHER_PATH}#${POST_ID}`}>
+                <Link className="ui-btn" to={WRITE_PATH}>
                   Gửi thư cho lớp
                   <ArrowRight size={18} className="ui-go" aria-hidden="true" />
                 </Link>

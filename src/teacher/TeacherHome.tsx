@@ -1,44 +1,81 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
-import { LogOut, Mail, Plus } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Images, LogOut, Mail, Plus } from "lucide-react";
 import { readClass } from "../research/classSummary";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { dm, weekday } from "../research/labels";
 import { dayInVietnam } from "../research/nextStep";
+import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Fold } from "../ui/Fold";
 import SmallArt from "../ui/scene/SmallArt";
 import { TextField } from "../account/Fields";
 import NewPassword from "../account/NewPassword";
 import { freshenAccount } from "../account/server";
 import { useSend } from "../account/useSend";
-import { addClass, dropClass, renameClass, saveProfile } from "./account";
-import ClassPost from "./ClassPost";
-import { CLASS_PARAM, NO_CLASS } from "./openClass";
-import { gatherDropped } from "./owners";
+import { addClass, saveProfile } from "./account";
+import ClassRegister from "./ClassRegister";
+import { CLASS_PARAM, NO_CLASS, openClassFor, readOpenClass, writeOpenClass } from "./openClass";
+import { claimClass, gatherDropped } from "./owners";
 import TeacherRoom from "./TeacherRoom";
-import { LIMITS, POST_ID, TEACHER_PATH, type SchoolClass, type Teacher } from "./teacher";
+import { LIMITS, PAGE_PARAM, PAGES, REGISTER_ID, type Page, type SchoolClass, type Teacher } from "./teacher";
+import { useClasses } from "./useClasses";
 
 /** The date as it stands in the corner of a Vietnamese blackboard. */
 function boardDate(now: number) {
   const day = dayInVietnam(now);
   return `${weekday(day)}, ${dm(day)}`;
 }
-const resultsOf = (id: string) => `${CLASS_SCAN_PATH}?${CLASS_PARAM}=${id}`;
 
-/** The desk of a teacher who is signed in: one register for every class. */
+/** The desk of a teacher who is signed in: a register for every class, and under it the one that lies open. */
 export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; onSignOut: () => Promise<void> }) {
   const [moved, setMoved] = useState(0);
   const { classes } = teacher;
+  const server = useClasses(teacher);
+  const { hash } = useLocation();
+  const [params, setParams] = useSearchParams();
   useEffect(() => void freshenAccount(), []);
   useEffect(() => {
     if (gatherDropped(teacher)) setMoved((n) => n + 1);
   }, [teacher]);
-  // What this computer has read so far, class by class.
-  const held = useMemo(
-    () => ({ of: classes.map((one) => readClass(localStorage, one.id).length), loose: readClass().length, moved }),
-    [classes, moved],
-  );
-  const total = held.of.reduce((sum, n) => sum + n, 0) + held.loose;
+  // Results read on this computer that belong to no class.
+  const loose = useMemo(() => readClass().length, [classes, moved]);
+
+  // Which register is open is kept in the address, and remembered for the next visit and for the results page.
+  const [kept] = useState(readOpenClass);
+  const open = openClassFor(teacher, true, params.get(CLASS_PARAM), kept) ?? classes[0] ?? null;
+  const asked = params.get(PAGE_PARAM);
+  const page: Page = PAGES.find((one) => one === asked) ?? (hash === "#gui-thu" ? "thu" : "hoc-sinh");
+  const { id = "", name = "" } = open ?? {};
+  useEffect(() => {
+    if (!id) return;
+    claimClass(id, teacher.id);
+    writeOpenClass({ id, name, teacher: teacher.id });
+  }, [id, name, teacher.id]);
+
+  const show = () => {
+    const register = document.getElementById(REGISTER_ID);
+    register?.focus({ preventScroll: true });
+    register?.scrollIntoView?.({ block: "start", behavior: prefersLessMotion() ? "auto" : "smooth" });
+  };
+  const turn = (to: string, next: Page) => setParams({ [CLASS_PARAM]: to, [PAGE_PARAM]: next }, { replace: true, preventScrollReset: true });
+  // A register that was picked, or has just been made, comes into view once it lies open.
+  const coming = useRef("");
+  const pick = (to: string, next: Page = "hoc-sinh") => {
+    turn(to, next);
+    if (to === id) show();
+    else coming.current = to;
+  };
+  useEffect(() => {
+    if (!id || coming.current !== id) return;
+    coming.current = "";
+    show();
+  }, [id]);
+
+  const known = (one: SchoolClass) => server.all?.find((c) => c.key === one.id);
+  const students = server.all?.reduce((sum, c) => sum + c.students.length, 0);
+  const fresh = server.all?.reduce((sum, c) => sum + (c.fresh ?? 0), 0) ?? 0;
+  const newest = server.all?.find((c) => c.fresh);
+  const photos = server.all?.some((c) => c.works !== undefined);
   const leaving = useSend();
   return (
     <>
@@ -53,14 +90,21 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
               </h1>
               <p className="ui-lead">
                 {classes.length
-                  ? "Chọn một lớp để quét mã của các em và đọc kết quả."
-                  : "Thêm lớp đầu tiên: mỗi lớp có một quyển sổ riêng để nhận kết quả."}
+                  ? `Mở sổ một lớp để xem học sinh, ${photos ? "bài làm các em gửi, " : ""}viết thư và đọc kết quả.`
+                  : "Thêm lớp đầu tiên ở dưới. Mỗi lớp có một mã để các em tự vào."}
               </p>
-              {classes.length > 0 && (
-                <Link className="ui-btn" data-kind="gold" to={`${TEACHER_PATH}#${POST_ID}`}>
-                  <Mail size={19} aria-hidden="true" />
-                  Gửi thư cho học sinh
-                </Link>
+              {newest ? (
+                <button type="button" className="ui-btn" data-kind="gold" onClick={() => pick(newest.key, "bai-lam")}>
+                  <Images size={19} aria-hidden="true" />
+                  Xem {fresh} bài làm mới
+                </button>
+              ) : (
+                open && (
+                  <button type="button" className="ui-btn" data-kind="gold" onClick={() => pick(id, "thu")}>
+                    <Mail size={19} aria-hidden="true" />
+                    Gửi thư cho lớp {name}
+                  </button>
+                )
               )}
             </div>
             <dl className="tc-corner">
@@ -72,10 +116,12 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
                 <dt>Số lớp</dt>
                 <dd>{classes.length}</dd>
               </div>
-              <div>
-                <dt>Đã nhận</dt>
-                <dd>{total} em</dd>
-              </div>
+              {students !== undefined && (
+                <div>
+                  <dt>Học sinh</dt>
+                  <dd>{students} em</dd>
+                </div>
+              )}
             </dl>
           </>
         }
@@ -83,29 +129,39 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
         <div className="tc-shelf">
           <h2 className="ui-sr">Các lớp của thầy cô</h2>
           <ul>
-            {classes.map((one, i) => (
-              <li key={one.id} style={{ "--i": i } as CSSProperties}>
-                <Register one={one} count={held.of[i]} cover={i % 4} />
-              </li>
-            ))}
-            {held.loose > 0 && (
+            {classes.map((one, i) => {
+              const there = known(one);
+              return (
+                <li key={one.id} style={{ "--i": i } as CSSProperties}>
+                  <button type="button" className="tc-book" data-cover={i % 4} aria-pressed={one.id === id} onClick={() => pick(one.id)}>
+                    <span className="tc-label">
+                      <small>Lớp</small>
+                      <strong style={{ "--len": Math.max(one.name.length, 2) } as CSSProperties}>{one.name}</strong>
+                    </span>
+                    <span className="tc-held">{!there ? "Mở sổ" : there.students.length ? `${there.students.length} em` : "Chưa có em nào"}</span>
+                    {Boolean(there?.fresh) && <b className="tc-news">{there!.fresh} bài mới</b>}
+                  </button>
+                </li>
+              );
+            })}
+            {loose > 0 && (
               <li style={{ "--i": classes.length } as CSSProperties}>
-                <Link className="tc-loose" to={resultsOf(NO_CLASS)}>
-                  <strong>{held.loose} em</strong>
+                <Link className="tc-loose" to={`${CLASS_SCAN_PATH}?${CLASS_PARAM}=${NO_CLASS}`}>
+                  <strong>{loose} em</strong>
                   <span>chưa xếp lớp</span>
                 </Link>
               </li>
             )}
             {classes.length < LIMITS.classes && (
               <li>
-                <NewClass first={classes.length === 0} />
+                <NewClass first={classes.length === 0} onAdded={pick} />
               </li>
             )}
           </ul>
         </div>
       </TeacherRoom>
 
-      <ClassPost teacher={teacher} />
+      {open && <ClassRegister key={id} one={open} cover={classes.indexOf(open) % 4} teacher={teacher} classes={server} page={page} onPage={(next) => turn(id, next)} onClass={(to) => turn(to, page)} />}
 
       <section className="tc-mine" aria-labelledby="tc-mine">
         <h2 id="tc-mine" className="ui-h2">
@@ -120,24 +176,13 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
           >
             <Profile teacher={teacher} />
           </Fold>
-          {classes.length > 0 && (
-            <Fold icon={<SmallArt id="stack" />} title="Sửa danh sách lớp" note="Đổi tên lớp, bỏ lớp không dạy nữa">
-              <ul className="tc-edit">
-                {classes.map((one) => (
-                  <li key={one.id}>
-                    <EditClass one={one} />
-                  </li>
-                ))}
-              </ul>
-              <p className="ui-small">Bỏ một lớp thì mã lớp đóng lại và các em không nhận thư nữa. Kết quả không mất: các em chuyển sang “chưa xếp lớp” trên máy này.</p>
-            </Fold>
-          )}
           <Fold icon={<SmallArt id="locked" />} title="Đổi mật khẩu" note="Cần mật khẩu đang dùng">
             <NewPassword email={teacher.email} shown={teacher.email} role="teacher" />
           </Fold>
-          <Fold icon={<SmallArt id="shield" />} title="Tài khoản này lưu gì?" note="Kết quả của học sinh không gửi lên máy chủ">
+          <Fold icon={<SmallArt id="shield" />} title="Trang này lưu gì, ở đâu?" note="Trên máy chủ và trên máy này">
             <ul className="ui-list">
-              <li>Trên máy chủ: tên, trường, email, tên các lớp, danh sách em đã nhập mã lớp và các thư đã gửi. Thư tự xóa sau 90 ngày.</li>
+              <li>Trên máy chủ: tên, trường, email, tên các lớp, danh sách em đã nhập mã lớp, thư đã gửi và ảnh bài làm các em gửi. Thư tự xóa sau 90 ngày, ảnh sau 60 ngày.</li>
+              <li>Chỉ thầy cô của lớp mở được ảnh. Thầy cô đừng đăng lại ảnh có tên hay chữ của các em khi chưa hỏi các em và phụ huynh.</li>
               <li>Trên máy này: kết quả các em đã quét. Sang máy khác, danh sách lớp đi theo, còn kết quả thì không.</li>
               <li>Muốn xóa tài khoản, thầy cô báo người phụ trách trang.</li>
             </ul>
@@ -162,20 +207,7 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
   );
 }
 
-/** The register of one class, closed on the desk; it opens the results of that class. */
-function Register({ one, count, cover }: { one: SchoolClass; count: number; cover: number }) {
-  return (
-    <Link className="tc-book" data-cover={cover} to={resultsOf(one.id)}>
-      <span className="tc-label">
-        <small>Lớp</small>
-        <strong style={{ "--len": Math.max(one.name.length, 2) } as CSSProperties}>{one.name}</strong>
-      </span>
-      <span className="tc-held">{count ? `Đã nhận ${count} em` : "Chưa nhận em nào"}</span>
-    </Link>
-  );
-}
-
-function NewClass({ first }: { first: boolean }) {
+function NewClass({ first, onAdded }: { first: boolean; onAdded: (id: string) => void }) {
   const [name, setName] = useState("");
   const { busy, problem, send, clear, at, hold } = useSend();
   return (
@@ -184,7 +216,7 @@ function NewClass({ first }: { first: boolean }) {
       className="tc-new"
       onSubmit={(e) => {
         e.preventDefault();
-        void send(() => addClass(name)).then((added) => added && setName(""));
+        void send(async () => onAdded((await addClass(name)).id)).then((added) => added && setName(""));
       }}
     >
       <TextField
@@ -205,40 +237,6 @@ function NewClass({ first }: { first: boolean }) {
         <Plus size={19} aria-hidden="true" />
         {busy ? "Đang thêm…" : first ? "Thêm lớp đầu tiên" : "Thêm"}
       </button>
-    </form>
-  );
-}
-
-function EditClass({ one }: { one: SchoolClass }) {
-  const [name, setName] = useState(one.name);
-  useEffect(() => setName(one.name), [one.name]);
-  const { busy, problem, done, send, at, hold } = useSend();
-  return (
-    <form
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        void send(() => renameClass(one.id, name), "Đã đổi tên lớp.");
-      }}
-    >
-      <TextField
-        label={`Tên lớp ${one.name}`}
-        autoComplete="off"
-        maxLength={LIMITS.className}
-        value={name}
-        problem={problem && !problem.field ? problem.message : at("class")}
-        ref={hold("class")}
-        onText={setName}
-      />
-      <button type="submit" className="ui-btn" data-size="sm" disabled={busy || name.trim() === one.name}>
-        Lưu tên
-      </button>
-      <button type="button" className="ui-btn" data-kind="line" data-size="sm" disabled={busy} onClick={() => void send(() => dropClass(one.id))}>
-        Bỏ lớp {one.name}
-      </button>
-      <p className="ac-done" role="status">
-        {done}
-      </p>
     </form>
   );
 }

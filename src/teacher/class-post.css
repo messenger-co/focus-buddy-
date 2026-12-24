@@ -1,24 +1,14 @@
-/* Letters to a class, on the teachers' page: the sheet, the code of the class, and the letters that went out. */
+/* Letters to a class, in its open register: the sheet to write on, and the letters that went out. */
 .app .cp {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-.app .cp .ui-head {
-  margin-bottom: 4px;
-}
-.app .cp-empty {
-  margin: 0;
-  padding: 20px 22px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
-}
-.app .cp-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: start;
-  gap: clamp(18px, 2.4vw, 30px);
+  gap: 28px clamp(24px, 3vw, 44px);
+}
+@media (max-width: 959px) {
+  .app .cp {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .app .cp-sheet {
   display: grid;
@@ -26,7 +16,7 @@
   gap: 16px;
   padding: clamp(20px, 2.8vw, 34px);
   border-radius: 18px;
-  box-shadow: 0 0 0 1px var(--card-ring), 0 26px 40px -30px rgb(13 27 62 / 0.6);
+  box-shadow: 0 0 0 1px var(--hair);
 }
 .app .cp-to {
   display: flex;
@@ -86,75 +76,6 @@
   width: 32px;
 }
 
-.app .cp-code {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: 14px;
-  padding: clamp(20px, 2.4vw, 28px);
-  border-radius: 18px;
-}
-.app .cp-code p {
-  margin: 0;
-  color: var(--ink-2);
-}
-.app .cp-code > strong {
-  color: #ffffff;
-  font-size: clamp(34px, 24px + 2vw, 50px);
-  font-weight: 680;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  user-select: all;
-}
-.app .cp-code .cp-how {
-  font-size: calc(15px * var(--fs));
-}
-.app .cp-code .ui-fold {
-  width: 100%;
-}
-.app .cp-list {
-  display: grid;
-  gap: 2px;
-  max-height: 340px;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-.app .cp-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.app .cp-list span {
-  display: grid;
-  min-width: 0;
-  padding: 5px 0;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.app .cp-list small {
-  color: var(--ink-3);
-  font-size: calc(14px * var(--fs));
-}
-.app .cp-list button {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink-3);
-  cursor: pointer;
-}
-.app .cp-list button:hover {
-  background: var(--field-2);
-  color: var(--ink);
-}
 .app .cp-sent {
   display: grid;
   gap: 14px;
@@ -169,23 +90,4 @@
   margin: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-@media (max-width: 899px) {
-  .app .cp-cols {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"], [data-motion="minimal"]) .app .cp-code > strong {
-    animation: cp-chalk 0.8s 0.2s var(--ease) backwards;
-  }
-}
-@keyframes cp-chalk {
-  from {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
 }

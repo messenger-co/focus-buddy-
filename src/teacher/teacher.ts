@@ -4,8 +4,15 @@ import { oneLine } from "../account/text";
 
 /** The teachers' page: make an account, sign in, keep the list of classes. */
 export const TEACHER_PATH = "/thay-co";
-/** Where letters to a class are written, on that page. */
-export const POST_ID = "gui-thu";
+/** The open register of a class, on that page. */
+export const REGISTER_ID = "so-lop";
+/** What a register opens to: its students, the photos they sent, the letters, the results read from their codes. */
+export const PAGES = ["hoc-sinh", "bai-lam", "thu", "ket-qua"] as const;
+export type Page = (typeof PAGES)[number];
+/** The name under which the address keeps the open page; the class is kept under CLASS_PARAM (openClass.ts). */
+export const PAGE_PARAM = "xem";
+/** Where a teacher writes a letter, whichever class is open. */
+export const WRITE_PATH = `${TEACHER_PATH}?${PAGE_PARAM}=thu`;
 
 export type SchoolClass = { id: string; name: string };
 

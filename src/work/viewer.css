@@ -1,0 +1,159 @@
+/* One photo of work over the whole screen. */
+.app .wv {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  outline: none;
+  background: #0a1530;
+  color: #fff;
+  font-family: var(--f);
+}
+.app .wv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px clamp(14px, 2.4vw, 28px);
+}
+.app .wv-head div {
+  min-width: 0;
+}
+.app .wv-head h2 {
+  margin: 0;
+  color: #fff;
+  font-size: calc(clamp(18px, 15px + 0.7vw, 23px) * var(--fs));
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.app .wv-head p {
+  margin: 2px 0 0;
+  color: #b9c8ef;
+  font-size: calc(15px * var(--fs));
+}
+.app .wv-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #22356c;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+.app .wv-round:hover {
+  background: #344c92;
+}
+.app .wv-side {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+.app .wv-side[data-side="left"] {
+  left: clamp(10px, 1.6vw, 22px);
+}
+.app .wv-side[data-side="right"] {
+  right: clamp(10px, 1.6vw, 22px);
+}
+.app .wv-stage {
+  display: grid;
+  min-height: 0;
+  padding: 0 clamp(10px, 6vw, 92px);
+  overflow: hidden;
+  place-items: center;
+}
+.app .wv-photo {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  place-items: center;
+  cursor: zoom-in;
+}
+.app .wv-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+/* Close enough to read small writing: as wide as the screen, or twice the size of a narrow one. */
+.app .wv-stage[data-near] {
+  place-items: start center;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.app .wv-stage[data-near] .wv-photo {
+  width: max(100%, 860px);
+  height: auto;
+  cursor: zoom-out;
+}
+.app .wv-stage[data-near] img {
+  width: 100%;
+  max-height: none;
+}
+.app .wv-wait {
+  max-width: 34ch;
+  color: #b9c8ef;
+  text-align: center;
+}
+.app .wv-foot {
+  --line-up: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding: 14px clamp(14px, 2.4vw, 28px) calc(16px + env(safe-area-inset-bottom));
+}
+@media (max-width: 699px) {
+  .app .wv-stage {
+    padding: 0;
+  }
+  .app .wv-photo img {
+    border-radius: 0;
+  }
+  .app .wv-side {
+    background: rgb(20 34 78 / 0.86);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .wv {
+      animation: wv-in 0.24s var(--ease) backwards;
+    }
+    .wv-photo img {
+      animation: wv-photo 0.42s var(--ease) backwards;
+    }
+    .wv-wait[role="status"] {
+      animation: wv-wait 1.1s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes wv-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wv-photo {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(14px);
+  }
+}
+@keyframes wv-wait {
+  from {
+    opacity: 0.5;
+  }
+}

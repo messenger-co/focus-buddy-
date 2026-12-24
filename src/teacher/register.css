@@ -1,0 +1,568 @@
+/* The open register of one class on the teachers' page: cover, tabs, and the sheet behind them. */
+.app .cr {
+  --cover-a: #4c7bf3;
+  --cover-b: #1c3f9e;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* The page keeps clear of the top bar by itself (scroll-padding in shell.css). */
+  scroll-margin-top: 0;
+  outline: none;
+}
+.app .cr .cr-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 24px;
+  padding: clamp(18px, 2.2vw, 26px) clamp(16px, 2.6vw, 32px) 0;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(200deg, color-mix(in srgb, var(--cover-a) 46%, var(--cover-b)), var(--cover-b) 70%);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.3);
+}
+.app :is(.cr-top, .cr-form) {
+  grid-column: 1 / -1;
+}
+.app .cr-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(18px, 3vw, 40px);
+}
+.app .cr-top .ui-h2 {
+  margin: 0;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.app .cr-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.app .cr-code > span {
+  color: rgb(255 255 255 / 0.82);
+}
+.app .cr-code strong {
+  margin-right: 4px;
+  color: #fff;
+  font-size: calc(clamp(27px, 22px + 1vw, 36px) * var(--fs));
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  user-select: all;
+}
+.app .cr-cover .ui-btn[data-kind="line"] {
+  border-color: rgb(255 255 255 / 0.42);
+  color: #fff;
+}
+/* What is done to the register itself stands at the end of the tabs. */
+.app .cr-more-do {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.app .cr-cover .ui-select {
+  width: auto;
+  max-width: 200px;
+  min-height: 44px;
+  padding-block: 8px;
+  border-color: rgb(255 255 255 / 0.42);
+  background-color: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.app .cr-cover .ui-select option {
+  background: #fff;
+  color: var(--ink-fixed);
+}
+.app .cr-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.12);
+}
+.app .cr-form .ac-field {
+  flex: 0 1 240px;
+}
+.app .cr-form p {
+  flex-basis: 100%;
+  margin: 0;
+  color: #fff;
+}
+/* The tabs of a register: the open one is of the same paper as the sheet. */
+.app .cr-tabs {
+  display: flex;
+  grid-column: 1;
+  align-self: end;
+  gap: 5px;
+}
+.app .cr-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px 9px;
+  min-height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 13px 13px 0 0;
+  background: rgb(255 255 255 / 0.15);
+  color: #fff;
+  font-family: var(--f);
+  font-size: calc(16.5px * var(--fs));
+  font-weight: 560;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+.app .cr-tabs button:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+.app .cr-tabs small {
+  order: 1;
+  font-size: 0.88em;
+  font-weight: 480;
+  opacity: 0.82;
+}
+.app .cr-tabs b {
+  order: 2;
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: calc(14px * var(--fs));
+  font-weight: 660;
+  line-height: 24px;
+  place-items: center;
+}
+.app .cr-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  min-height: 260px;
+  padding: clamp(18px, 2.8vw, 34px) clamp(16px, 2.6vw, 32px) clamp(22px, 3vw, 36px);
+  border-radius: 0 0 20px 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), 0 26px 40px -30px rgb(13 27 62 / 0.6);
+}
+/* On the cover --card is a veil of white, so the paper of the sheet is named here. */
+.app .cr-tabs button[aria-selected="true"] {
+  background: #fff;
+  color: var(--ink-fixed);
+}
+.app[data-palette="dark"] .cr-tabs button[aria-selected="true"] {
+  background: #10203f;
+  color: #fff;
+}
+
+/* ---------- Nobody there yet ---------- */
+.app .cr-none {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.app .cr-none ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.app .cr-none ol strong {
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* ---------- The students ---------- */
+.app .cr-find {
+  max-width: 360px;
+}
+.app .cr-students {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .cr-students li {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 62px;
+  padding: 8px 0;
+}
+.app .cr-students li + li {
+  border-top: 1px solid var(--hair);
+}
+.app .cr-place {
+  flex: none;
+  width: 26px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.app .cr-who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.app .cr-who strong {
+  font-weight: 600;
+}
+.app .cr-who small {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--fs));
+}
+.app .cr-do {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.app .cr-out {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  place-items: center;
+}
+.app .cr-out:hover {
+  background: var(--field-2);
+  color: var(--ink);
+}
+.app .cr-sure {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--field);
+}
+.app .cr-sure p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+/* ---------- The photos of work ---------- */
+.app .cr-pick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+}
+.app .cr-pick label {
+  flex: none;
+  font-weight: 600;
+}
+.app .cr-works {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(46%, 190px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .cr-works button {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  width: 100%;
+  height: 100%;
+  padding: 7px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  cursor: pointer;
+  transition: translate 0.25s var(--ease), background-color 0.2s var(--ease);
+}
+.app .cr-works button:hover {
+  background: var(--field-2);
+  translate: 0 -4px;
+}
+/* As tall as a page: a photo of one fills the tile, and one taken sideways is still shown whole. */
+.app .cr-works img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 9px;
+  background: var(--field-2);
+  object-fit: contain;
+}
+.app .cr-works b {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-size: calc(14px * var(--fs));
+  font-weight: 640;
+}
+.app .cr-works button > span {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 9px 6px 6px;
+}
+.app .cr-works strong {
+  font-weight: 620;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.app .cr-works small {
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.38;
+}
+.app .cr-works small + small {
+  color: var(--ink-3);
+}
+.app .cr-more {
+  justify-self: center;
+}
+
+/* ---------- Results ---------- */
+.app .cr-results {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.app .cr-results > div {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* ---------- The code on the wall ---------- */
+.app .cr-wall {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: grid;
+  padding: clamp(10px, 1.6vw, 24px);
+  overflow: auto;
+  outline: none;
+  background: linear-gradient(200deg, #c98a4c, #8a4f24 70%);
+  font-family: var(--f);
+}
+.app .cr-board {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3vh, 34px);
+  min-height: 100%;
+  padding: clamp(20px, 4vh, 56px) clamp(18px, 4vw, 72px);
+  border-radius: 16px;
+  text-align: center;
+}
+.app .cr-board p,
+.app .cr-board ol {
+  margin: 0;
+}
+.app .cr-title {
+  color: #fff;
+  font-size: clamp(26px, 4.4vw, 68px);
+  font-weight: 640;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.app .cr-huge {
+  color: #ffd873;
+  font-size: clamp(58px, min(17vw, 36vh), 330px);
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.app .cr-board ol {
+  display: grid;
+  gap: 0.3em;
+  padding: 0 0 0 1.4em;
+  color: #fff;
+  font-size: clamp(17px, 1.9vw, 30px);
+  list-style: decimal;
+  text-align: left;
+}
+.app .cr-came {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  color: var(--ink-2);
+  font-size: clamp(16px, 1.5vw, 24px);
+}
+.app .cr-came b {
+  color: #fff;
+}
+.app .cr-came span {
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.app .cr-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  cursor: pointer;
+  place-items: center;
+}
+.app .cr-close:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
+@media (max-width: 699px) {
+  .app .cr .cr-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .cr-more-do {
+    grid-column: 1;
+    margin: -8px 0 0;
+  }
+  /* The tabs touch the sheet, so the rest goes above them. */
+  .app .cr-form {
+    order: 1;
+  }
+  .app .cr-tabs {
+    order: 2;
+  }
+  .app .cr-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: -8px;
+  }
+  /* The number stands beside the sign, the word under them. */
+  .app .cr-tabs button {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 2px 5px;
+    min-height: 62px;
+    padding: 6px 2px;
+    font-size: calc(14.5px * var(--fs));
+  }
+  .app .cr-tabs small {
+    order: 0;
+  }
+  .app .cr-tabs button > span {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .app .cr-tabs b {
+    position: absolute;
+    top: -7px;
+    right: -2px;
+    z-index: 1;
+    height: 20px;
+    min-width: 20px;
+    padding: 0 5px;
+    line-height: 20px;
+  }
+  .app .cr-place {
+    display: none;
+  }
+  /* The envelope says it; the words are read out. */
+  .app .cr-do .ui-btn[data-kind="line"] {
+    width: 44px;
+    padding-inline: 0;
+  }
+  .app .cr-do .ui-btn[data-kind="line"] span {
+    display: none;
+  }
+  .app .cr-do .ui-btn[data-kind="soft"] {
+    padding-inline: 12px;
+  }
+  .app .cr-do .ui-btn[data-kind="soft"] svg {
+    display: none;
+  }
+  .app .cr-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .cr {
+      transform-origin: top;
+      animation: cr-open 0.5s var(--ease) backwards;
+    }
+    .cr-sheet > * {
+      animation: cr-turn 0.4s var(--ease) backwards;
+    }
+    .cr-students li {
+      animation: cr-turn 0.36s calc(var(--n) * 28ms) var(--ease) backwards;
+    }
+    .cr-works li {
+      animation: cr-lay 0.45s calc(var(--n) * 34ms) var(--ease) backwards;
+    }
+    .cr-wall {
+      animation: cr-fade 0.24s var(--ease) backwards;
+    }
+    .cr-huge {
+      animation: cr-chalk 0.9s 0.15s var(--ease) backwards;
+    }
+    .cr-came span {
+      animation: cr-lay 0.5s var(--spring) backwards;
+    }
+  }
+}
+/* It turns about its upper edge, which stays where the page scrolls to. */
+@keyframes cr-open {
+  from {
+    opacity: 0;
+    transform: perspective(1100px) rotateX(-9deg);
+  }
+}
+@keyframes cr-turn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes cr-lay {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@keyframes cr-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cr-chalk {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

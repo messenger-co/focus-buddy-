@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUp, BookOpenCheck, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
 import type { Buddy } from "../state";
@@ -35,14 +35,12 @@ import { CLOCK_LOOKS, selectedPlan, useFocusSettings } from "./settings";
 import { flyPicture } from "./flyPicture";
 import { setFullView } from "./fullView";
 import { useAmbience } from "./useAmbience";
-import { useSay } from "../foundation/reader";
+import { useTaps } from "./useTaps";
+import { ReaderContext, useSay } from "../foundation/reader";
 import "./focus.css";
 
 const Companion = lazy(() => import("../components/Companion"));
 const DAY_MS = 24 * 60 * MINUTE;
-/** This many presses on the clock within this time end the session: for showing the site without waiting 20 minutes. */
-const TAPS = 7;
-const TAPS_MS = 3000;
 
 /** The task's steps on paper, so the student need not leave the clock to read them. */
 function Steps({ task, open }: { task: FocusTask; open: boolean }) {
@@ -102,7 +100,7 @@ export default function FocusPage({
   const [mission, setMission] = useState<LockedMission | null>(() => (sent ? lockCuratedMission(sent) : null));
   const [prompted, setPrompted] = useState(false);
   const [ended, setEnded] = useState<Ended | null>(null);
-  const taps = useRef<number[]>([]);
+  const teaching = useContext(ReaderContext) === "teacher";
   const root = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLElement | null>(null);
   const stage = useRef<HTMLElement | null>(null);
@@ -222,13 +220,7 @@ export default function FocusPage({
     setExpanded(false);
     setEnded(ended);
   }
-  function tapClock() {
-    const at = Date.now();
-    taps.current = [...taps.current.filter((t) => at - t < TAPS_MS), at];
-    if (!active || taps.current.length < TAPS) return;
-    taps.current = [];
-    void endNow();
-  }
+  const tapClock = useTaps(() => void endNow());
   async function full() {
     if (!root.current) return;
     if (expanded) {
@@ -595,7 +587,7 @@ export default function FocusPage({
         {feedback}
       </p>
 
-      {requireMission && !expanded && !active && <WorkGallery />}
+      {requireMission && !teaching && !expanded && !active && <WorkGallery />}
       {lead && !expanded && !active && lead}
       {ended && <SessionDone ended={ended} close={() => setEnded(null)} />}
 

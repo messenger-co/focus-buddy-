@@ -31,6 +31,12 @@ The start screen (`src/account/Welcome.tsx`, prefix `wl-`) is the front door: th
 
 The board (`src/streak/BoardPage.tsx`, prefix `bx-`) is a dark hall with three lamps: the higher the place, the lower and brighter the lamp. No medals, no podium. A streak of days is a string of small lamps (`WeekLamps`), today at the end. A letter from a teacher (`src/streak/LetterPop.tsx`, prefix `lx-`) comes up as a sealed airmail envelope, opens by itself, and the sheet slides out with the teacher's name at its foot. It waits until no session, game or dialog has the student's attention, and it is always drawn above the whole site.
 
+The teachers' corner (`src/teacher/`, prefix `tc-`) is a desk under a blackboard with one register for every class. The register that is picked lies open below the desk (`ClassRegister.tsx`, prefix `cr-`): a cover in the colour of the class with its name, code and tabs, and one sheet behind the tabs. Everything a teacher does with a class is on that sheet, never on a page of its own; the address keeps the class and the tab. What cannot be undone asks once more in the same place, in a sentence that says what goes along. The code on the wall (`CodeBoard.tsx`) is chalk on the whole screen, readable from the last row.
+
+Photos of work are shown whole, never cropped: tiles as tall as a page (`wg-`, `cr-works`), and one viewer over the whole night-blue screen for students and teachers alike (`src/work/WorkViewer.tsx`, prefix `wv-`), where a press brings the writing closer. A photo says in words whether it has been sent and seen.
+
+Every mission has a picture of its own (`src/golden/art/`), drawn as flat shapes in the colours of the kit, one object or one small scene, no words and no people. A new mission needs a new picture; `src/golden/TaskArt.tsx` lists them.
+
 A number that the site read or counted by itself is shown large and waits for the student to say yes (`src/screentime/MachineMinutes.tsx`, prefix `mm-`); where two readings differ, both are offered.
 
 Two scenes are parts too. The student's own unfinished sentence always lies on Vietnamese squared paper, with the pen where they stopped (`OpenWords` in `src/golden/OpenLine.tsx`): the pen writes the words out again, so leave them as text and never set them in a handwriting font. Nam's evening (`src/feed/NamView.tsx`) is seen through Nam's own eyes: the phone in one hand, the bedroom behind it, eyelids that get heavier. Every clock in it reads one number, `--at`, the minutes of the story.

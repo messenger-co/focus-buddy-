@@ -35,13 +35,14 @@
 }
 .app .wg-wall button {
   display: grid;
+  grid-template-rows: auto 1fr;
   width: 100%;
   height: 100%;
   padding: 7px;
   border: 0;
   border-radius: 14px;
   background: var(--card);
-  box-shadow: var(--card-shade);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
   color: var(--ink);
   font-family: var(--f);
   text-align: left;
@@ -51,28 +52,97 @@
 .app .wg-wall button:hover {
   translate: 0 -4px;
 }
+/* As tall as a page: a photo of one fills the tile, and one taken sideways is still shown whole. */
 .app .wg-wall img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
   border-radius: 9px;
   background: var(--field);
   object-fit: contain;
 }
-.app .wg-wall span {
+.app .wg-wall button > span {
   display: grid;
-  gap: 2px;
+  align-content: space-between;
+  gap: 5px;
   padding: 9px 6px 6px;
 }
+.app .wg-wall strong {
+  font-weight: 600;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
 .app .wg-wall small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px 10px;
   color: var(--ink-3);
   font-size: calc(14px * var(--fs));
 }
-.app .wg-full {
-  display: block;
-  max-width: 100%;
-  max-height: 68vh;
-  margin: 0 auto 16px;
-  border-radius: 10px;
+/* Whether a teacher has it, and has looked at it. */
+.app .wg-wall small b {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--trace-text);
+  font-weight: 560;
+}
+.app .wg-wall small b[data-seen] {
+  color: var(--ok);
+}
+.app .wg-hint {
+  margin: 0;
+  color: var(--ink-2);
+}
+.app .wg-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: var(--line-up, flex-start);
+  gap: 10px 14px;
+}
+.app .wg-send ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .wg-send li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: var(--line-up, flex-start);
+  gap: 8px 14px;
+}
+.app .wg-send li span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 560;
+}
+.app .wg-send li svg {
+  flex: none;
+}
+/* The photo that was just taken, and whom to send it to. */
+.app .wg-new {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-block: 4px 16px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--gold), var(--card-shade);
+}
+.app .wg-new img {
+  width: 108px;
+  height: 108px;
+  border-radius: 9px;
+  background: var(--field);
+  object-fit: contain;
 }
 .app .wg-ways {
   display: flex;
@@ -86,6 +156,10 @@
   gap: 14px;
   margin: 14px 0;
   padding-left: 24px;
+  list-style: decimal;
+}
+.app .wg-answers li::marker {
+  color: var(--ink-3);
 }
 .app .wg-answers p {
   margin: 0;
@@ -108,4 +182,33 @@
   margin: 14px 0 0;
   color: var(--ink-3);
   font-size: calc(14px * var(--fs));
+}
+@media (max-width: 479px) {
+  .app .wg-new {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .app .wg-new img {
+    width: 84px;
+    height: 104px;
+  }
+  .app .wg-new .ui-btn {
+    padding-inline: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .wg-wall li {
+      animation: wg-lay 0.5s calc(var(--n) * 45ms) var(--ease) backwards;
+    }
+    .wg-new {
+      animation: wg-lay 0.5s var(--ease) backwards;
+    }
+  }
+}
+@keyframes wg-lay {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(-1.4deg);
+  }
 }

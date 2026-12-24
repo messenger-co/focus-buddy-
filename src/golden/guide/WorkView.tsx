@@ -4,6 +4,7 @@ import type { Buddy, FocusSession } from "../../state";
 import NightScene from "../../ui/scene/NightScene";
 import { OpenWords } from "../OpenLine";
 import type { OpenLine } from "../openLine";
+import { useTaps } from "../../focus3/useTaps";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
 import SessionRing from "./SessionRing";
@@ -27,6 +28,11 @@ export default function WorkView({
   resumed: OpenLine | null;
 }) {
   const [confirm, setConfirm] = useState(false);
+  const stop = () => {
+    setConfirm(false);
+    void buddy.cancelFocus().catch(() => undefined);
+  };
+  const tap = useTaps(stop);
   const paused = Boolean(session.paused_at);
   // Without the clock support the student times the 20 minutes and says when they are done.
   const selfTimed = session.mode === "stopwatch";
@@ -34,7 +40,7 @@ export default function WorkView({
     <div className="gf-zen" role="region" aria-label="Phiên 20 phút tập trung vàng" data-ground="night">
       <NightScene />
       <div className="gf-zen-inner">
-        <SessionRing gathered={!paused} rest={!paused} state={paused ? "paused" : "running"}>
+        <SessionRing gathered={!paused} rest={!paused} state={paused ? "paused" : "running"} onTap={tap}>
           <span role="status">
             <strong>Giờ vàng</strong>
             <small>{paused ? "đang tạm dừng" : selfTimed ? "em tự canh giờ" : "đang chạy, không đếm ngược"}</small>
@@ -72,10 +78,7 @@ export default function WorkView({
                 type="button"
                 className="ui-btn"
                 data-kind="line"
-                onClick={() => {
-                  setConfirm(false);
-                  void buddy.cancelFocus().catch(() => undefined);
-                }}
+                onClick={stop}
               >
                 Kết thúc và tự đánh giá
               </button>

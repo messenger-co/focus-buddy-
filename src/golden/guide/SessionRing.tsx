@@ -20,6 +20,7 @@ export default function SessionRing({
   lit = 0,
   share = 1,
   state,
+  onTap,
   children,
 }: {
   gathered: boolean;
@@ -31,6 +32,8 @@ export default function SessionRing({
   /** How much of a whole ring is gold, 0 to 1. */
   share?: number;
   state?: string;
+  /** A press on the ring. It says nothing on the page: it is for trying the session out. */
+  onTap?: () => void;
   children: ReactNode;
 }) {
   const arc = parts ? 400 / parts - GAP : 400;
@@ -38,7 +41,7 @@ export default function SessionRing({
     ? Array.from({ length: parts }, (_, i) => ({ turn: (i * 360) / parts + (GAP / 2 / 400) * 360, on: i < lit ? arc : 0 }))
     : [{ turn: 0, on: Math.max(0, Math.min(1, share)) * 400 }];
   return (
-    <div className="sr" data-state={state}>
+    <div className="sr" data-state={state} onClick={onTap}>
       <GatherCanvas
         className="sr-kernels"
         shape="ring"

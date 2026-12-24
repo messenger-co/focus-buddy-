@@ -287,11 +287,45 @@
     5px 5px 0 -1px #f4f7ff,
     6px 6px 0 -1px #c5d0ea,
     -8px 18px 22px -8px rgb(28 9 0 / 0.68);
+  border: 0;
   color: #ffffff;
+  font-family: var(--f);
+  text-align: left;
   text-decoration: none;
   transition:
     translate 0.5s var(--spring),
     rotate 0.5s var(--spring);
+}
+.app button.tc-book {
+  width: 100%;
+  cursor: pointer;
+}
+/* The register that lies open under the desk is pulled forward, with a ribbon between its pages. */
+.app .tc-shelf li .tc-book[aria-pressed="true"] {
+  rotate: 0deg;
+  translate: 0 8px;
+}
+.app .tc-shelf .tc-book[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -20px;
+  left: 44px;
+  width: 20px;
+  height: 34px;
+  background: #ffc53d;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.app .tc-news {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #ffc53d;
+  box-shadow: 0 6px 12px -4px rgb(28 9 0 / 0.6);
+  color: #14264d;
+  font-size: 14.5px;
+  font-weight: 640;
 }
 .app .tc-shelf li:nth-child(odd) .tc-book {
   rotate: -1.4deg;
@@ -299,15 +333,16 @@
 .app .tc-shelf li:nth-child(even) .tc-book {
   rotate: 1.2deg;
 }
-.app .tc-book[data-cover="1"] {
+/* The colour of a class: on its register, and on the pages once it lies open. */
+.app .tc [data-cover="1"] {
   --cover-a: #ee6a4c;
   --cover-b: #9c2a15;
 }
-.app .tc-book[data-cover="2"] {
+.app .tc [data-cover="2"] {
   --cover-a: #23a57d;
   --cover-b: #075440;
 }
-.app .tc-book[data-cover="3"] {
+.app .tc [data-cover="3"] {
   --cover-a: #8a67dd;
   --cover-b: #442a8e;
 }
@@ -423,7 +458,7 @@
   padding-inline: 14px;
 }
 @media (hover: hover) {
-  .app .tc-shelf li .tc-book:hover,
+  .app .tc-shelf li .tc-book[aria-pressed="false"]:hover,
   .app .tc-shelf li .tc-loose:hover {
     translate: 0 -10px;
     rotate: 0deg;
@@ -483,22 +518,6 @@
 }
 .app .tc-mine .ac-form > .ui-btn {
   justify-self: start;
-}
-.app .tc-edit {
-  display: grid;
-  gap: 18px;
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
-}
-.app .tc-edit form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-}
-.app .tc-edit .ac-field {
-  flex: 0 1 240px;
 }
 .app .tc-out {
   display: flex;

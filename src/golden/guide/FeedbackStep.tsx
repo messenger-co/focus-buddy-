@@ -1,7 +1,8 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Bot, RotateCcw } from "lucide-react";
 import { Answer } from "../../ai3/Answer";
+import { ReaderContext } from "../../foundation/reader";
 import { COMPLETIONS } from "../../research/labels";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
@@ -14,6 +15,7 @@ import { LeaveLine } from "../OpenLine";
 import { useOpenLine } from "../openLine";
 import PaperScreen from "../PaperScreen";
 import { textOf, type FocusTask } from "../taskBank";
+import AfterWork from "../../work/AfterWork";
 import { mins } from "./EvaluateStep";
 import SessionRing from "./SessionRing";
 
@@ -155,6 +157,7 @@ export default function FeedbackStep({
   coach: { online: boolean; busy: boolean; note: string; ask: (m: Measured) => void };
   onRestart: () => void;
 }) {
+  const teaching = useContext(ReaderContext) === "teacher";
   const m = measure(session);
   const { went, next } = ruleFeedback(task, flow.evaluation, m);
   const whole = !m.endedEarly && m.focusedMinutes >= m.plannedMinutes - 0.5;
@@ -219,6 +222,13 @@ export default function FeedbackStep({
           <LeaveLine session={session} title={textOf(task.title)} onAllDone={() => setAllDone(true)} />
         </div>
       )}
+
+      <section className="ft-work" aria-labelledby="ft-work">
+        <h3 id="ft-work" className="ui-h3">
+          {teaching ? "Đáp án" : "Đáp án và ảnh bài làm"}
+        </h3>
+        <AfterWork title={textOf(task.title)} task={task} />
+      </section>
 
       <div className="ft-lines">
         <Lines side="went" title="Em đã làm tốt" lines={went} none="Em đã thử, và đó là bước đầu." />

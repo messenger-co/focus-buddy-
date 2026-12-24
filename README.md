@@ -60,9 +60,9 @@ Trang mở ra ở màn đăng nhập, ở bất kỳ địa chỉ nào.
 
 **Trước khi cả lớp cùng tạo tài khoản.** Supabase giới hạn số lượt đăng ký từ một địa chỉ mạng, tối đa 30 lượt dồn lại trong một lúc ([tài liệu](https://supabase.com/docs/guides/auth/rate-limits)), mà cả phòng máy thường dùng chung một địa chỉ. Hãy nâng mức này trước buổi học trong **Authentication → Rate Limits**, hoặc để các em tạo ở nhà. Dự án gói miễn phí có thể bị tạm dừng sau 7 ngày ít hoạt động ([tài liệu](https://supabase.com/docs/guides/deployment/going-into-prod)), nên hãy mở thử trang trước ngày dùng.
 
-**Lưu ở đâu.** Máy chủ giữ tên đăng nhập và tên gọi của học sinh (`user_metadata.student`), email, tên, trường và tên các lớp của thầy cô (`user_metadata.teacher`), cùng mật khẩu đã băm. Máy chủ cũng giữ số ngày vào trang liền nhau của mỗi học sinh, họ tên và lớp của em nào tự lên bảng, danh sách em đã nhập mã lớp, và thư thầy cô gửi. Kết quả luyện tập, nhật ký và hồ sơ nghiên cứu không gửi lên: chúng nằm trong trình duyệt đang dùng. Tin trong phòng thảo luận vẫn lưu trên máy chủ như trước. Trên máy dùng chung, trang cất riêng phần của từng tài khoản (`src/account/shelf.ts`): người đăng nhập sau thấy trang của mình, còn phần của người trước hiện lại khi người đó quay lại. Phần được cất không mã hóa, nên người biết dùng công cụ của trình duyệt trên máy đó vẫn đọc được. Đăng nhập ở máy khác là một trang mới; muốn mang kết quả theo thì dùng **Cài đặt → Sao lưu và chuyển máy**.
+**Lưu ở đâu.** Máy chủ giữ tên đăng nhập và tên gọi của học sinh (`user_metadata.student`), email, tên, trường và tên các lớp của thầy cô (`user_metadata.teacher`), cùng mật khẩu đã băm. Máy chủ cũng giữ số ngày vào trang liền nhau của mỗi học sinh, họ tên và lớp của em nào tự lên bảng, danh sách em đã nhập mã lớp, thư thầy cô gửi, và ảnh bài làm mà học sinh tự bấm gửi cho thầy cô. Kết quả luyện tập, nhật ký, hồ sơ nghiên cứu và ảnh chưa gửi không lên máy chủ: chúng nằm trong trình duyệt đang dùng. Tin trong phòng thảo luận vẫn lưu trên máy chủ như trước. Trên máy dùng chung, trang cất riêng phần của từng tài khoản (`src/account/shelf.ts`): người đăng nhập sau thấy trang của mình, còn phần của người trước hiện lại khi người đó quay lại. Phần được cất không mã hóa, nên người biết dùng công cụ của trình duyệt trên máy đó vẫn đọc được. Đăng nhập ở máy khác là một trang mới; muốn mang kết quả theo thì dùng **Cài đặt → Sao lưu và chuyển máy**.
 
-Tên gọi của học sinh nay nằm trên máy chủ. Hãy ghi điều này vào Phiếu đồng ý (Phiếu IVd) trước khi cho lớp dùng; học sinh có thể dùng tên gọi ngắn thay cho họ tên.
+Tên gọi của học sinh và ảnh bài làm em gửi thầy cô nằm trên máy chủ. Hãy ghi điều này vào Phiếu đồng ý (Phiếu IVd) trước khi cho lớp dùng; học sinh có thể dùng tên gọi ngắn thay cho họ tên.
 
 Tài khoản thầy cô chỉ gửi được thư cho em đã nhập mã lớp của mình; quyền kiểm duyệt phòng thảo luận vẫn do quản trị viên cấp riêng. Kết quả thầy cô nhận bằng mã QR nằm trong trình duyệt đã quét, mỗi lớp một mục. Bỏ một lớp không xóa kết quả: các em chuyển sang “chưa xếp lớp” trên máy đó.
 
@@ -80,7 +80,7 @@ set encrypted_password = extensions.crypt('mat-khau-tam-du-dai', extensions.gen_
 where email = 'ten@truong.edu.vn';
 ```
 
-**Xóa tài khoản.** Người phụ trách tìm địa chỉ ở trên trong **Authentication → Users** rồi xóa. Kết quả vẫn nằm trên máy nhưng không còn tài khoản để mở, nên hãy xuất tệp sao lưu trước nếu còn cần. Với thầy cô, trên từng máy đã quét, hãy bỏ các lớp trong **Sửa danh sách lớp** trước để kết quả chuyển sang “chưa xếp lớp”.
+**Xóa tài khoản.** Người phụ trách tìm địa chỉ ở trên trong **Authentication → Users** rồi xóa. Kết quả vẫn nằm trên máy nhưng không còn tài khoản để mở, nên hãy xuất tệp sao lưu trước nếu còn cần. Với thầy cô, trên từng máy đã quét, hãy bỏ từng lớp (**Sửa lớp → Bỏ lớp**) trước để kết quả chuyển sang “chưa xếp lớp”.
 
 ### Thời gian dùng máy
 
@@ -96,9 +96,9 @@ Bộ đọc ảnh đã thử với 30 ảnh dựng lại theo giao diện iPhone
 
 **Bảng xếp hạng** (`/#/bang-xep-hang`) xếp theo số ngày liền học sinh có vào trang. Máy chủ tự đếm theo ngày Việt Nam: mỗi ngày mở trang một lần là đủ, bỏ một ngày thì đếm lại từ 1. Học sinh chỉ lên bảng khi tự ghi **họ và tên thật** cùng **lớp**, và rời bảng lúc nào cũng được. Ai có tài khoản trên trang cũng đọc được họ tên, lớp và số ngày trên bảng. Vì ai cũng tạo được tài khoản, hãy coi bảng như công khai và ghi rõ việc này trong Phiếu IVd trước khi cho lớp dùng. Thầy cô chỉ xem, không có tên trên bảng.
 
-**Thư của thầy cô.** Trong **Góc thầy cô**, mỗi lớp có một mã 6 ký tự. Học sinh chưa có lớp thấy ô **Nhập mã lớp** ở **Trang chủ**, đầu trang **Bảng xếp hạng** và trong **Cài đặt**, và nhập mã một lần. Vào thêm lớp khác ở **Bảng xếp hạng → Lớp của em**. Từ đó thầy cô gửi thư cho cả lớp hoặc riêng một em; thư tự mở trên màn hình học sinh, có tên thầy cô ở cuối, và chờ tới khi phiên 20 phút xong mới hiện. Trang hỏi thư mới mỗi phút khi đang mở. Mã lớp là lớp bảo vệ duy nhất ở đây: ai cũng tạo được tài khoản thầy cô, nên người lạ chỉ nhắn được cho học sinh đã nhập mã của họ. Dặn các em chỉ nhập mã do thầy cô của mình đưa.
+**Thư của thầy cô.** Trong **Góc thầy cô**, mỗi lớp có một mã 6 ký tự trên bìa sổ. Học sinh chưa có lớp thấy ô **Nhập mã lớp** ở **Trang chủ**, đầu trang **Bảng xếp hạng** và trong **Cài đặt**, và nhập mã một lần. Vào thêm lớp khác ở **Bảng xếp hạng → Lớp của em**. Từ đó thầy cô gửi thư cho cả lớp hoặc riêng một em; thư tự mở trên màn hình học sinh, có tên thầy cô ở cuối, và chờ tới khi phiên 20 phút xong mới hiện. Trang hỏi thư mới mỗi phút khi đang mở. Mã lớp là lớp bảo vệ duy nhất ở đây: ai cũng tạo được tài khoản thầy cô, nên người lạ chỉ nhắn được cho học sinh đã nhập mã của họ. Dặn các em chỉ nhập mã do thầy cô của mình đưa.
 
-**Bật trên máy chủ.** Chạy một lần tệp [`supabase/migrations/202612240001_streaks_and_letters.sql`](supabase/migrations/202612240001_streaks_and_letters.sql). Khi chưa chạy, trang vẫn dùng được và hai phần này báo chưa mở. Dữ liệu nằm trong schema `buddy_class`, chỉ đi qua các hàm `fb_*` tự kiểm tra người gọi. Thư tự ẩn sau 90 ngày.
+**Bật trên máy chủ.** Chạy một lần tệp [`supabase/migrations/202612240001_streaks_and_letters.sql`](supabase/migrations/202612240001_streaks_and_letters.sql). Khi chưa chạy, trang vẫn dùng được và hai phần này báo chưa mở. Dữ liệu nằm trong schema `buddy_class`, chỉ đi qua các hàm `fb_*` tự kiểm tra người gọi. Thư hết hạn sau 90 ngày.
 
 **Gỡ một tên khỏi bảng** (tên đùa, tên người khác) trong **SQL Editor**:
 
@@ -107,6 +107,23 @@ delete from buddy_class.board where full_name = 'Tên cần gỡ' and class = '8
 ```
 
 Thầy cô không mở được **Hồ sơ nghiên cứu**, **Tiến trình** và mã QR của học sinh: mỗi em tự tạo mã trên máy của mình, thầy cô chỉ quét ở **Nhận kết quả của lớp**.
+
+### Sổ lớp và ảnh bài làm
+
+Trong **Góc thầy cô** (`/#/thay-co`), mỗi lớp là một quyển sổ trên bàn. Bấm vào sổ thì sổ mở ra ngay bên dưới, có bốn trang:
+
+- **Học sinh**: danh sách xếp theo tên, số bài mỗi em đã gửi, nút viết thư, nút đưa một em ra khỏi lớp (trang hỏi lại trước khi làm).
+- **Bài làm**: ảnh các em gửi, mới nhất trước, xem được riêng từng em. Mở một ảnh thì em thấy “Thầy cô đã xem”. Từ ảnh, thầy cô viết thư cho em hoặc gỡ ảnh.
+- **Thư**: viết cho cả lớp hoặc một em, xem ai đã mở, thu hồi.
+- **Kết quả**: số em đã quét mã trên máy này, và đường sang **Nhận kết quả của lớp**.
+
+Bìa sổ có mã lớp. **Chiếu lên bảng** hiện mã thật to cùng tên các em vừa vào. Lớp chưa có em nào thì có thêm nút **Chép lời mời gửi nhóm lớp**, chép sẵn lời nhắn có đường dẫn và mã.
+
+**Ảnh bài làm.** Sau phiên 20 phút, học sinh xem đáp án và chụp trang giấy; ảnh nằm trong mục **Bài làm của em** ở trang 20 phút, trên máy của em. Ảnh chỉ lên máy chủ khi em bấm **Gửi cho …** dưới từng ảnh. Chỉ thầy cô của lớp đó mở được. Em bấm **Thu hồi**, xóa ảnh, rời lớp hoặc bị xóa tài khoản thì bản trên máy chủ mất theo. Ảnh hết hạn sau 60 ngày. Mỗi em gửi tối đa 12 ảnh một ngày và để thầy cô giữ tối đa 40 ảnh; trang thu nhỏ ảnh xuống dưới 420 kB trước khi gửi, và ngừng nhận khi tổng số ảnh chạm 200 MB, vì gói miễn phí của Supabase chỉ có 500 MB. Dặn các em chụp trang giấy, đừng chụp mặt người, và ghi việc này vào Phiếu IVd trước khi dùng.
+
+**Bật trên máy chủ.** Chạy một lần tệp [`supabase/migrations/202612240002_class_works.sql`](supabase/migrations/202612240002_class_works.sql), sau tệp của bảng xếp hạng. Khi chưa chạy, sổ lớp vẫn dùng được, chỉ chưa có trang **Bài làm** và nút **Gửi cho …**; hai phần này tự hiện ra sau khi chạy.
+
+**Kết thúc sớm để thử trang.** Bấm nhanh 7 lần vào đồng hồ khi phiên đang chạy (cả ở **App dẫn 5 bước**) thì phiên dừng ngay và mở phần đáp án, chụp bài. Phiên đó được ghi là dừng sớm và không được tính.
 
 ## Chạy tại máy
 

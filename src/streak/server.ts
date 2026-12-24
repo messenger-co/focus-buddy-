@@ -2,9 +2,9 @@ import { AccountError } from "../account/server";
 import { oneLine } from "../account/text";
 
 /*
- * What the app asks of the database about days, classes and letters. The rules are kept there
- * (supabase/migrations/202612240001_streaks_and_letters.sql): who may see what, what counts as a
- * day, and what a name on the board has to look like.
+ * What the app asks of the database about days, classes, letters and photos of work. The rules are
+ * kept there (supabase/migrations/202612240001_streaks_and_letters.sql and 202612240002_class_works.sql):
+ * who may see what, what counts as a day, and what a name on the board has to look like.
  */
 
 /** A letter from a teacher. `mine`: written to this student alone, not to the whole class. */
@@ -27,11 +27,20 @@ export type Day = {
 export type Place = { place: number; name: string; class: string; days: number; me: boolean };
 export type Board = { total: number; rows: Place[]; mine: { place: number; days: number } | null };
 
-export type ClassMember = { id: string; name: string; username: string };
-export type CodedClass = { id: string; key: string; name: string; code: string; students: ClassMember[] };
+/** `works`: photos of work sent to this class. `fresh`: those the teacher has not opened yet. */
+export type ClassMember = { id: string; name: string; username: string; works?: number };
+export type CodedClass = { id: string; key: string; name: string; code: string; students: ClassMember[]; works?: number; fresh?: number };
 export type SentLetter = { id: string; class: string; to: string | null; body: string; at: string; opened: number; readers: number };
 
+/** A photo a student has sent. The small picture is left out when this device has the photo itself. */
+export type SentWork = { id: string; class: string; name: string; teacher: string; title: string; at: string; seen: boolean; thumb: string | null };
+/** A photo as its teacher sees it in the list. */
+export type ClassWork = { id: string; student: string; name: string; title: string; at: string; seen: boolean; thumb: string };
+export type ClassWorks = { total: number; rows: ClassWork[] };
+
 export const LETTER_MAX = 1000;
+/** Photos of work travel as text and are always JPEG: the database takes nothing else. */
+export const jpegUrl = (text: string) => `data:image/jpeg;base64,${text}`;
 
 function trouble(reason: { code?: string; message?: string }): AccountError {
   const { code = "", message = "" } = reason;
@@ -100,6 +109,14 @@ export async function joinClass(code: string): Promise<JoinedClass> {
 export const leaveClass = (id: string) => ask<void>("fb_class_leave", { p_class: id });
 export const readLetters = () => ask<Letter[]>("fb_letters_mine");
 export const openedLetter = (id: string) => ask<void>("fb_letter_open", { p_letter: id });
+export const sendWork = (classId: string, title: string, image: string, thumb: string) =>
+  ask<string>("fb_work_send", { p_class: classId, p_title: title, p_image: image, p_thumb: thumb });
+export const readSentWorks = (have: readonly string[]) => ask<SentWork[]>("fb_works_mine", { p_have: have });
+
+// Students for their own photos, teachers for those of their classes
+/** The photo itself, as text. For a teacher this also marks it as seen. */
+export const openWork = (id: string) => ask<string>("fb_work_open", { p_work: id });
+export const removeWork = (id: string) => ask<void>("fb_work_remove", { p_work: id });
 
 // Teachers
 export const readClasses = () => ask<CodedClass[]>("fb_my_classes");
@@ -107,3 +124,6 @@ export const removeStudent = (classId: string, student: string) => ask<void>("fb
 export const sendLetter = (classId: string, student: string | null, body: string) => ask<string>("fb_letter_send", { p_class: classId, p_student: student, p_body: body });
 export const readSent = () => ask<SentLetter[]>("fb_letters_sent");
 export const takeBack = (id: string) => ask<void>("fb_letter_take_back", { p_letter: id });
+/** 24 photos at a time, the newest first; `before` is the time of the last one shown. */
+export const readWorks = (classId: string, student: string | null, before: string | null) =>
+  ask<ClassWorks>("fb_class_works", { p_class: classId, p_student: student, p_before: before });

@@ -1358,6 +1358,11 @@ html.gf-zen-open {
     grid-area: page;
   }
 }
+.app .ft-work {
+  display: grid;
+  gap: 14px;
+  margin-top: clamp(28px, 4vw, 52px);
+}
 .app .ft-lines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

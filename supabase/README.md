@@ -56,8 +56,12 @@ update buddy_community.settings set enabled = true where id;
 
 Đặt `enabled = false` để đóng lại khi cần. Trang vẫn cung cấp đề tự học khi phòng đóng. Người điều hành có thể gỡ tin, ghim tài liệu bằng văn bản, xử lý báo cáo hoặc tạm ngừng tài khoản. Mọi tin mới chờ duyệt. Các tài khoản dùng biệt danh đã chọn sẵn. Phòng riêng yêu cầu quản trị viên tạo phòng và thêm lời mời trong bảng thành viên. Xem [quy trình kiểm thử](../KIEM-THU.md).
 
-## Bảng xếp hạng và thư của thầy cô
+## Bảng xếp hạng, thư của thầy cô và ảnh bài làm
 
 Tệp [`migrations/202612240001_streaks_and_letters.sql`](migrations/202612240001_streaks_and_letters.sql) chỉ thêm schema `buddy_class` và 13 hàm `fb_*`, không đổi bảng nào đang có. Bảng dữ liệu bật RLS, không có policy và không cấp quyền cho `anon` hay `authenticated`; mỗi hàm tự kiểm tra người gọi là học sinh hay thầy cô. Kiểm tra trên PostgreSQL trong bộ nhớ: `npm run test:community`. Cách dùng và cách gỡ một tên khỏi bảng nằm trong [README](../README.md#bảng-xếp-hạng-và-thư-của-thầy-cô).
 
-Gỡ toàn bộ (mất chuỗi ngày, bảng và thư): `drop schema buddy_class cascade;` rồi xóa các hàm `public.fb_student_day`, `fb_board*`, `fb_class_*`, `fb_letter*` và `fb_my_classes`.
+Tệp [`migrations/202612240002_class_works.sql`](migrations/202612240002_class_works.sql) chạy sau tệp trên. Nó thêm bảng `buddy_class.works` (ảnh bài làm học sinh gửi thầy cô), 5 hàm `fb_work*` và `fb_class_works`, và thay hàm `fb_my_classes` bằng bản đếm thêm số ảnh. Ảnh nằm trong cơ sở dữ liệu, không nằm trong Supabase Storage, để mất hẳn ngay khi học sinh thu hồi, rời lớp hoặc bị xóa tài khoản. Chỉ nhận JPEG. Ảnh hết hạn sau 60 ngày, thư sau 90 ngày, và được xóa ở lần có người mở phần này tiếp theo. Bảng ngừng nhận khi tổng số ảnh chạm 200 MB (`buddy_class.full_up`).
+
+Gỡ một ảnh không phù hợp khi thầy cô của lớp không gỡ được: `delete from buddy_class.works where id = '…';`. Tìm ảnh theo tên bài: `select w.id, w.title, w.sent_at, u.email from buddy_class.works w join auth.users u on u.id = w.student order by w.sent_at desc limit 50;`.
+
+Gỡ toàn bộ (mất chuỗi ngày, bảng, thư và ảnh): `drop schema buddy_class cascade;` rồi xóa các hàm `public.fb_student_day`, `fb_board*`, `fb_class_*`, `fb_letter*`, `fb_work*` và `fb_my_classes`.

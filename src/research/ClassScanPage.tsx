@@ -210,7 +210,7 @@ function ClassDesk({ group, teacher, known }: { group: SchoolClass | null; teach
               <option value={NO_CLASS}>Chưa xếp lớp</option>
             </select>
             <Link className="ui-link" to={TEACHER_PATH}>
-              Sửa danh sách lớp
+              Về sổ lớp
             </Link>
           </div>
         ) : (

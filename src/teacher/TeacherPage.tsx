@@ -13,9 +13,9 @@ import "./teacher.css";
 
 /** What an account is for, in the order a teacher would ask. */
 const WHY: readonly [SmallArtId, string, string][] = [
+  ["stack", "Mỗi lớp một quyển sổ", "Chiếu mã lớp lên bảng, các em tự vào. Học sinh, bài làm, thư và kết quả của lớp nằm chung một chỗ."],
+  ["paper", "Xem bài các em làm", "Sau 20 phút, em chụp trang giấy và gửi cho thầy cô. Chỉ thầy cô của lớp mở được ảnh."],
   ["envelope", "Gửi thư cho cả lớp", "Thư tự mở trên màn hình của các em, có tên thầy cô ở cuối."],
-  ["stack", "Mỗi lớp một quyển sổ", "Dạy bao nhiêu lớp, kết quả của từng lớp nằm riêng, không lẫn vào nhau."],
-  ["shield", "Kết quả của các em không lên mạng", "Số liệu chỉ nằm trên máy đã quét, tài khoản không gửi đi đâu cả."],
 ];
 
 /** Registers still without a class on their label: what the account is for. */
@@ -83,7 +83,7 @@ export default function TeacherPage({
                 <h1 className="ui-h1" tabIndex={-1}>
                   Góc thầy cô
                 </h1>
-                <p className="ui-lead">Giữ riêng kết quả của từng lớp mình dạy.</p>
+                <p className="ui-lead">Mỗi lớp một quyển sổ: học sinh, bài làm, thư và kết quả.</p>
               </div>
             }
             form={
