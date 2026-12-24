@@ -99,7 +99,7 @@
   width: min(384px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   padding: 22px 20px 18px 24px;
-  border-radius: 28px;
+  border-radius: 17px;
   background: var(--ground);
   box-shadow: 0 34px 60px -22px rgb(2 7 22 / 0.75);
   color: var(--ink);
@@ -226,7 +226,7 @@
   margin: 0 auto 0 -10px;
   padding: 0 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 9px;
   background: none;
   color: var(--ink-2);
   font: 520 calc(15.5px * var(--fs)) / 1.2 var(--f);
@@ -243,7 +243,7 @@
     width: min(440px, calc(100vw - 20px));
     gap: 13px;
     padding: 18px 16px 14px 20px;
-    border-radius: 26px;
+    border-radius: 16px;
   }
 }
 

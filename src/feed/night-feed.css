@@ -24,7 +24,7 @@
   isolation: isolate;
   display: grid;
   padding: 12px;
-  border-radius: 36px;
+  border-radius: 22px;
   background: linear-gradient(180deg, #0b1838, #0a1530);
   color: var(--ink);
 }
@@ -66,7 +66,7 @@
   height: clamp(520px, 64vh, 640px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 26px;
+  border-radius: 16px;
   background: linear-gradient(180deg, #1a2a62, #101d49);
 }
 /* What the screen shines on: the wall, the blanket and the air around the phone. Each takes the
@@ -321,7 +321,7 @@
   width: 100%;
   padding: 8px 14px 8px 8px;
   border: 0;
-  border-radius: 24px;
+  border-radius: 15px;
   background: rgb(255 255 255 / 0.075);
   color: var(--ink);
   text-align: left;
@@ -334,7 +334,7 @@
   width: 100%;
   height: 100%;
   min-height: 98px;
-  border-radius: 17px;
+  border-radius: 11px;
 }
 .app .nf-clip > span:not(.cc) {
   display: grid;
@@ -450,7 +450,7 @@
   gap: 12px clamp(20px, 2.6vw, 34px);
   align-items: center;
   padding: 10px;
-  border-radius: 28px;
+  border-radius: 17px;
   background: var(--card);
   box-shadow:
     0 0 0 1px var(--card-ring),
@@ -466,7 +466,7 @@
 }
 .app .nf-shots > .cc {
   height: 100%;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .app .nf-how {
   display: grid;
@@ -491,7 +491,7 @@
   gap: 12px;
   margin: 0;
   padding: 16px 20px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--detox-wash);
   color: var(--ink);
   font-size: calc(16px * var(--fs));
@@ -521,7 +521,7 @@
   .app :is(.nf-stage, .nf-band) {
     --nf-lift: 0.17;
     padding: 8px;
-    border-radius: 30px;
+    border-radius: 19px;
   }
   .app .nf-stage {
     grid-template: "view" "strip" "side" / minmax(0, 1fr);
@@ -538,7 +538,7 @@
   }
   .app .nf-view {
     height: clamp(224px, 28vh, 320px);
-    border-radius: 23px;
+    border-radius: 14px;
   }
   /* The phone comes closer, so that the clip on it stays large; the hand runs out of the picture. */
   .app .nf-phone {
@@ -594,11 +594,11 @@
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 12px;
     padding: 6px 10px 6px 6px;
-    border-radius: 21px;
+    border-radius: 13px;
   }
   .app .nf-clip > .cc {
     min-height: 82px;
-    border-radius: 15px;
+    border-radius: 9px;
   }
   .app .nf-clip > span:not(.cc) {
     gap: 1px;

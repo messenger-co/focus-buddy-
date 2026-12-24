@@ -223,7 +223,7 @@ export default function GatherCanvas({
         const swing = Math.sin(p * Math.PI) * (k.spin * 90);
         const x = hx + (tx - hx) * p - ((ty - hy) / (h || 1)) * swing;
         const y = hy + (ty - hy) * p + ((tx - hx) / (w || 1)) * swing;
-        const size = k.r * 2.7 * (1 - p * 0.72) * grown;
+        const size = k.r * 2.1 * (1 - p * 0.72) * grown;
         const sprite = sprites[k.sprite];
         if (!sprite || size < 0.6) return;
         ctx.save();

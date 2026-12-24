@@ -18,7 +18,7 @@
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 8px;
   padding: 8px 8px 10px;
-  border-radius: 28px;
+  border-radius: 17px;
   background: var(--card, var(--field));
   box-shadow: var(--card-shade);
 }
@@ -30,7 +30,7 @@
   overflow: hidden;
   overflow: clip;
   border: 0;
-  border-radius: 21px;
+  border-radius: 13px;
   background: none;
   color: inherit;
   font-family: var(--f);
@@ -53,7 +53,7 @@
   max-width: calc(100% - 20px);
   min-height: 36px;
   padding: 6px 16px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: #fff;
   color: var(--ink-fixed);
   font-size: calc(14.5px * var(--fs));
@@ -86,7 +86,7 @@
   min-height: 74px;
   margin-top: 6px;
   padding: 12px 16px;
-  border-radius: 18px;
+  border-radius: 11px;
   background: var(--golden-wash);
   color: var(--golden-text);
   font-size: calc(15px * var(--fs));

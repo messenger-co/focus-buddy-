@@ -19,7 +19,7 @@
   gap: clamp(20px, 5vw, 64px);
   padding: clamp(24px, 3.4vw, 44px) clamp(28px, 4.6vw, 60px);
   overflow: hidden;
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .rb-book {
   aspect-ratio: 300 / 250;
@@ -31,7 +31,7 @@
   --pool: 52% 20%;
   --pool-size: 74% 104%;
   padding: clamp(18px, 4vw, 52px) clamp(20px, 4.6vw, 58px) clamp(26px, 4.8vw, 62px);
-  border-radius: 36px;
+  border-radius: 22px;
   isolation: isolate;
 }
 .app .rb {
@@ -76,7 +76,7 @@
 .app .rb::before {
   z-index: -2;
   inset: -11px -20px -19px;
-  border-radius: 18px;
+  border-radius: 11px;
   background: linear-gradient(90deg, #0b6a50, #0f8a67 30%, #0a6d52 47%, #053f30 50%, #0a6d52 53%, #0f8a67 72%, #0a5f48);
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.28),
@@ -407,7 +407,7 @@
     grid-template-columns: minmax(0, 1fr);
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 20px 22px 28px;
-    border-radius: 32px;
+    border-radius: 20px;
   }
   .app .rb-book {
     width: min(100%, 230px);
@@ -416,7 +416,7 @@
   .app .rb-desk {
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 26px 23px 36px;
-    border-radius: 32px;
+    border-radius: 20px;
   }
   /* One page at a time, turned like a page. */
   .app .rb {

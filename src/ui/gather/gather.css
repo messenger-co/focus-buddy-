@@ -87,7 +87,7 @@
 @media (max-width: 640px) {
   .app .hg {
     margin-inline: calc(var(--gut) * -1 + 10px);
-    border-radius: 30px;
+    border-radius: 19px;
   }
   .app .hg-scene {
     aspect-ratio: 1 / 1;

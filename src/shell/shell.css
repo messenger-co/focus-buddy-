@@ -95,7 +95,7 @@ html {
   min-height: 44px;
   padding: 0 18px 0 15px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink);
   font-family: var(--f);
@@ -114,7 +114,7 @@ html {
   gap: 7px;
   min-height: 44px;
   padding: 0 14px 0 11px;
-  border-radius: 999px;
+  border-radius: 10px;
   color: var(--ink);
   font-size: 15px;
   font-weight: 540;
@@ -144,7 +144,7 @@ html {
   gap: 7px;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--gold);
   color: var(--ink-fixed);
   font-size: 15px;
@@ -173,7 +173,7 @@ html {
   min-height: 44px;
   padding: 0 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: none;
   color: var(--ink-2);
   font-family: var(--f);
@@ -204,7 +204,7 @@ html {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 999px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .app .sn-caret {
@@ -228,7 +228,7 @@ html {
   left: -14px;
   width: 348px;
   padding: 10px;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--panel);
   color: var(--text);
   box-shadow:
@@ -250,7 +250,7 @@ html {
   left: 50%;
   width: min(928px, 100vw - 40px);
   padding: 12px;
-  border-radius: 30px;
+  border-radius: 19px;
   translate: -50%;
   transform-origin: 50% 0;
 }
@@ -283,7 +283,7 @@ html {
   align-items: center;
   gap: 14px;
   padding: 11px 12px;
-  border-radius: 14px;
+  border-radius: 9px;
   color: var(--text);
   text-decoration: none;
   transition: background-color 0.18s var(--ease);
@@ -298,7 +298,7 @@ html {
   gap: 13px;
   height: 100%;
   padding: 8px 8px 14px;
-  border-radius: 22px;
+  border-radius: 14px;
 }
 .app .sn-place > :last-child {
   padding-inline: 6px;
@@ -307,7 +307,7 @@ html {
   display: block;
   flex: none;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: 9px;
 }
 .app .sn-pic {
   height: 134px;
@@ -326,7 +326,7 @@ html {
   place-items: center;
   width: 42px;
   height: 42px;
-  border-radius: 14px;
+  border-radius: 9px;
   background: var(--tone-wash, var(--study-mid));
   color: var(--tone-text, var(--text));
 }
@@ -598,7 +598,7 @@ html {
   gap: 14px;
   min-height: 64px;
   padding: 7px 10px 7px 7px;
-  border-radius: 21px;
+  border-radius: 13px;
   color: var(--text);
   text-decoration: none;
 }
@@ -620,7 +620,7 @@ html {
   gap: 5px;
   min-height: 62px;
   border: 0;
-  border-radius: 18px;
+  border-radius: 11px;
   background: var(--raised);
   color: var(--text);
   font-family: var(--f);

@@ -14,7 +14,7 @@
   min-height: clamp(430px, 56vh, 540px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
 }
 /* The sky is clear where the words stand. */
 .app .lost-panel .nt-sky {
@@ -45,7 +45,7 @@
   gap: 4px;
   height: 100%;
   padding: 8px 8px 18px;
-  border-radius: 24px;
+  border-radius: 15px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
   color: var(--ink);
@@ -62,7 +62,7 @@
   height: 128px;
   margin-bottom: 10px;
   overflow: hidden;
-  border-radius: 17px;
+  border-radius: 11px;
 }
 .app .lost-places :is(strong, small) {
   padding-inline: 8px;
@@ -80,7 +80,7 @@
 }
 @media (max-width: 899px) {
   .app .lost-panel {
-    border-radius: 30px;
+    border-radius: 19px;
     --nt-moon-top: calc(100% - 226px);
     --nt-moon: 44px;
     --nt-land: 210px;

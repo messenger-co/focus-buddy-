@@ -125,7 +125,7 @@
   width: min(100% - 2 * var(--gut), 1120px);
   margin: -46px auto clamp(26px, 3.4vw, 44px);
   padding: clamp(22px, 2.8vw, 36px) clamp(22px, 3.2vw, 42px);
-  border-radius: 32px;
+  border-radius: 20px;
   background: var(--card);
   box-shadow:
     0 0 0 1px var(--card-ring),
@@ -365,7 +365,7 @@
   place-items: center;
   width: 54px;
   height: 54px;
-  border-radius: 18px;
+  border-radius: 11px;
   background: color-mix(in srgb, var(--on-tone) 16%, transparent);
 }
 .app .sp-name {
@@ -500,7 +500,7 @@
   .app .sp-panel {
     display: grid;
     grid-template-rows: auto 0fr;
-    border-radius: 24px;
+    border-radius: 15px;
     transition: grid-template-rows 0.5s var(--ease);
   }
   .app .sp-panel[data-on="true"] {
@@ -579,7 +579,7 @@
   min-height: 44px;
   padding: 8px 17px;
   border: 1.5px solid var(--hair);
-  border-radius: 999px;
+  border-radius: 10px;
   background: none;
   color: var(--ink-2);
   font-family: var(--f);
@@ -901,7 +901,7 @@
 .app .pth-bar {
   position: relative;
   height: 62px;
-  border-radius: 20px;
+  border-radius: 12px;
   background:
     linear-gradient(var(--hair), var(--hair)) calc(30 / 91 * 100%) 0 / 1px 100% no-repeat,
     linear-gradient(var(--hair), var(--hair)) calc(61 / 91 * 100%) 0 / 1px 100% no-repeat,
@@ -914,7 +914,7 @@
   display: grid;
   place-items: center;
   border-inline: 2px solid transparent;
-  border-radius: 14px;
+  border-radius: 9px;
   background: var(--press) padding-box;
   color: #fff;
   font-size: calc(18px * var(--fs));
@@ -972,7 +972,7 @@
 .app .pth li {
   position: relative;
   padding: 18px 18px 22px;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring);
   transition:
@@ -1211,7 +1211,7 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--field-2);
   cursor: zoom-in;
 }
@@ -1276,7 +1276,7 @@
   display: grid;
   gap: 16px;
   padding: 22px;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--field);
 }
 .app .pj-demo-inputs label {
@@ -1303,7 +1303,7 @@
   min-height: 44px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--field-2);
   color: var(--ink);
   font: 520 calc(14.5px * var(--fs)) / 1.3 var(--f);
@@ -1413,7 +1413,7 @@
   margin: 8px 0 0;
   padding: 18px;
   overflow: auto;
-  border-radius: 18px;
+  border-radius: 11px;
   background: var(--field);
   font-size: 13.5px;
   line-height: 1.55;

@@ -32,7 +32,7 @@
 .world-console,
 .world-decor {
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 11px;
   overflow: hidden;
   background: var(--panel);
 }

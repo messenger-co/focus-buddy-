@@ -9,7 +9,7 @@
     "say stage" 1fr / minmax(0, 0.56fr) minmax(0, 1fr);
   gap: 22px clamp(28px, 4vw, 56px);
   padding: clamp(28px, 4vw, 52px) clamp(24px, 4vw, 52px);
-  border-radius: 36px;
+  border-radius: 22px;
   overflow: clip;
   isolation: isolate;
   scroll-margin-block: 66px 24px;
@@ -126,7 +126,7 @@
   gap: 5cqh;
   padding: 6cqw;
   transform: rotateY(180deg);
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 4px 9px 9px 4px;
   background:
     linear-gradient(90deg, rgb(6 16 52 / 0.62), transparent 7%, rgb(255 255 255 / 0.14) 8.5%, transparent 12%),
     linear-gradient(200deg, #3a6cf0, #1f49bd 52%, #14307c);
@@ -221,7 +221,7 @@
 .app .pd-phone-in {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: 12px;
   box-shadow: 0 26px 34px -12px rgb(24 9 0 / 0.78);
   transform-style: preserve-3d;
   transition: transform 0.9s var(--ease-in-out);
@@ -232,7 +232,7 @@
 .app :is(.pd-screen, .pd-back) {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: 12px;
   backface-visibility: hidden;
 }
 .app .pd-screen {
@@ -347,7 +347,7 @@
   padding: 12px 18px 12px 12px;
   translate: -50% -50%;
   border: 0;
-  border-radius: 22px;
+  border-radius: 14px;
   background: #fff;
   color: #14264d;
   text-align: left;
@@ -389,7 +389,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 9px;
   background: #2554d8;
   color: #fff;
 }
@@ -521,7 +521,7 @@
     gap: 22px;
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 30px 20px 28px;
-    border-radius: 32px;
+    border-radius: 20px;
     scroll-margin-block: 50px 24px;
   }
   .app .pd-say {
@@ -609,7 +609,7 @@
     gap: 18px;
     padding: 20px;
     transform: rotateX(180deg);
-    border-radius: 4px 4px 14px 14px;
+    border-radius: 4px 4px 9px 9px;
     background:
       linear-gradient(rgb(6 16 52 / 0.62), transparent 8%, rgb(255 255 255 / 0.14) 9.5%, transparent 14%),
       linear-gradient(200deg, #3a6cf0, #1f49bd 52%, #14307c);

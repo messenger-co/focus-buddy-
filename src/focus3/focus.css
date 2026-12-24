@@ -76,7 +76,7 @@
   height: 100%;
   padding: 7px 7px 0;
   border: 0;
-  border-radius: 24px;
+  border-radius: 15px;
   background: var(--card, var(--field));
   box-shadow: var(--card-shade);
   color: var(--ink);
@@ -95,13 +95,13 @@
 }
 .app .ms-card .cc {
   height: clamp(124px, 10.4vw, 156px);
-  border-radius: 18px;
+  border-radius: 11px;
 }
 .app .ms-pick {
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: 24px;
+  border-radius: 15px;
   background: linear-gradient(180deg, #ffd573, #ffb92e);
   box-shadow: 0 14px 30px rgb(214 140 12 / 0.34);
 }
@@ -154,7 +154,7 @@
   justify-items: start;
   gap: 18px;
   padding: 22px;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--field);
 }
 .app .ms-custom .ui-field {
@@ -176,7 +176,7 @@
   gap: 18px;
   padding: 26px 22px 76px;
   overflow: hidden;
-  border-radius: 34px;
+  border-radius: 21px;
   color-scheme: dark;
   scroll-margin-block: calc(var(--head, 72px) + 14px) calc(var(--tabs, 0px) + 14px);
 }
@@ -378,7 +378,7 @@
   display: block;
   width: 122px;
   padding: 5px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: #fff;
   box-shadow: 0 12px 26px rgb(3 9 28 / 0.5);
   rotate: -4deg;
@@ -442,7 +442,7 @@
   justify-items: center;
   gap: 14px;
   padding: 20px 24px;
-  border-radius: 24px;
+  border-radius: 15px;
   background: var(--night-2);
   animation: fc-go 0.35s var(--ease) backwards;
 }
@@ -473,7 +473,7 @@
 }
 .app .fc-steps {
   width: 100%;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--night-2);
 }
 .app .fc-steps summary {
@@ -702,7 +702,7 @@
   max-width: 190px;
   padding: 8px 16px 8px 40px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--night-2);
   color: var(--ink);
   font-family: var(--f);
@@ -842,7 +842,7 @@
   max-width: 46px;
   height: 128px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 9px;
   background: var(--field-2);
 }
 .app .fw-days i::after {
@@ -1041,7 +1041,7 @@
   min-height: 48px;
   margin-bottom: 18px;
   padding: 8px 20px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--golden-wash);
   color: var(--golden-text);
   font-weight: 560;

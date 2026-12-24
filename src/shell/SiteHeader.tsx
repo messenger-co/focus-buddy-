@@ -1,4 +1,3 @@
-import Popcorn from "../ui/Popcorn";
 import { useEffect, useState, type RefObject } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Clock3, Coffee, GraduationCap, Menu, MessageCircle, Moon, Settings, Sun } from "lucide-react";
@@ -133,9 +132,7 @@ export default function SiteHeader({
       </div>
       <span className="sh-thread" aria-hidden="true">
         <i />
-        <span>
-          <Popcorn />
-        </span>
+        <span />
       </span>
     </header>
   );

@@ -17,7 +17,7 @@
   margin-top: -8px;
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
   isolation: isolate;
 }
 .app .hm-start[data-ground="night"][data-panel] {
@@ -106,7 +106,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: rgb(6 14 30 / 0.72);
   box-shadow: inset 0 0 0 1px rgb(200 216 255 / 0.28);
   color: #fff;
@@ -336,7 +336,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: 36px;
+  border-radius: 22px;
   color: #fff;
   text-decoration: none;
 }
@@ -385,7 +385,7 @@
     grid-template-columns: 1fr;
     min-height: 0;
     margin: -20px calc(var(--gut) * -1 + 10px) 0;
-    border-radius: 32px;
+    border-radius: 20px;
   }
   .app .hm-desk {
     position: relative;
@@ -422,7 +422,7 @@
   }
   .app .hm-project {
     margin-inline: -6px;
-    border-radius: 28px;
+    border-radius: 17px;
   }
   .app .hm-project::after {
     display: none;
@@ -439,14 +439,14 @@
     gap: 4px 16px;
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 16px;
-    border-radius: 32px;
+    border-radius: 20px;
   }
   .app .hm-next-art {
     grid-row: span 2;
     width: 112px;
     min-height: 100px;
     margin: 0;
-    border-radius: 20px;
+    border-radius: 12px;
   }
   .app .hm-next > div {
     display: contents;
@@ -473,7 +473,7 @@
   .app .hm-tile {
     min-height: 236px;
     padding: 18px;
-    border-radius: 26px;
+    border-radius: 16px;
   }
   .app .hm-tile .lsc {
     width: calc(100% + 36px);

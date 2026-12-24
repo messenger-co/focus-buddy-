@@ -8,7 +8,7 @@ import PageLoading from "./ui/PageLoading";
 import { useLivePictures, useRestAway, useSkipFar } from "./ui/live";
 import { useSlowLoops } from "./foundation/slowClock";
 import { usePageSigns } from "./foundation/pageSigns";
-import { flipPalette, usePageTurn, usePops, useStage } from "./ui/stage";
+import { flipPalette, usePageTurn, usePressLight, useStage } from "./ui/stage";
 import { readFocusSettings } from "./focus3/settings";
 import { playChime } from "./focus3/useAmbience";
 import { notifyTimeUp } from "./focus3/alerts";
@@ -175,7 +175,7 @@ function App() {
     kinds.forEach((kind) => document.addEventListener(kind, ahead, { passive: true }));
     return () => kinds.forEach((kind) => document.removeEventListener(kind, ahead));
   }, []);
-  usePops();
+  usePressLight();
   usePointerFx(!playRoute && appearance.motion !== "off" && appearance.motion !== "minimal");
   const [settings, setSettings] = useState(false);
   // A link inside the dialog leads to a page: the dialog makes way for it.

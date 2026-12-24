@@ -1,4 +1,4 @@
-/* Behind every page (Drift.tsx): its ground with two lights that wander, and kernels falling in the margins. */
+/* Behind every page (Drift.tsx): its ground with two lights that wander, and motes of light sinking in the margins. */
 .app {
   isolation: isolate;
 }
@@ -53,11 +53,12 @@
   width: var(--size);
   height: var(--size);
 }
-.app .dft-side b,
-.app .dft-side canvas {
+.app .dft-side b {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(236 160 24 / 0.75), rgb(255 191 60 / 0.3) 42%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
@@ -87,10 +88,10 @@
 }
 @keyframes dft-sway {
   from {
-    transform: translate(-16px) rotate(-70deg);
+    transform: translate(-16px);
   }
   to {
-    transform: translate(16px) rotate(70deg);
+    transform: translate(16px);
   }
 }
 /* The ground is for the screen: paper has its own. */

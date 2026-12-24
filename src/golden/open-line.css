@@ -94,7 +94,7 @@
   align-items: center;
   gap: 24px clamp(28px, 4.6vw, 64px);
   padding: clamp(24px, 3vw, 38px) clamp(22px, 3.6vw, 48px);
-  border-radius: 34px;
+  border-radius: 21px;
   background: var(--golden-wash);
 }
 .app .ol-band .ui-actions {
@@ -107,7 +107,7 @@
 @media (max-width: 859px) {
   .app .ol-band {
     grid-template-columns: minmax(0, 1fr);
-    border-radius: 30px;
+    border-radius: 19px;
   }
   .app .ol-band .ol-text {
     display: contents;

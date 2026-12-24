@@ -156,7 +156,7 @@
   flex-direction: column;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 9px;
   overflow: hidden;
 }
 
@@ -258,7 +258,7 @@
 .campaign-feed-col {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 9px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -356,7 +356,7 @@
 .campaign-strip-bar {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 9px;
   padding: 14px 16px;
   display: grid;
   gap: 12px;
@@ -424,7 +424,7 @@
   padding: 14px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 9px;
 }
 
 .campaign-figure-card.compact {
@@ -467,7 +467,7 @@
   width: 100%;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius, 14px);
+  border-radius: var(--radius, 9px);
   overflow: hidden;
   aspect-ratio: 16 / 10;
   background: var(--study-pale);
@@ -548,7 +548,7 @@
   max-height: 92vh;
   background: var(--panel);
   color: var(--text);
-  border-radius: 16px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
@@ -653,7 +653,7 @@
   gap: 20px;
   flex-wrap: wrap;
   padding: 24px 26px;
-  border-radius: 18px;
+  border-radius: 11px;
   border: 1px solid var(--line);
   background: linear-gradient(125deg, var(--panel) 0%, var(--study-pale) 100%);
   margin-bottom: 16px;
@@ -736,7 +736,7 @@
 .music-hero.music-hero-photo {
   padding: 0;
   min-height: 240px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: #102a1f;
 }
 
@@ -873,7 +873,7 @@
   margin: 0 0 22px;
   background: linear-gradient(108deg, #f3faf6 0%, #ffffff 54%, #edf6f0 100%);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 11px;
   overflow: hidden;
   box-shadow: 0 6px 22px rgba(15, 34, 24, 0.05);
 }

@@ -70,7 +70,7 @@
 }
 .app .rx-picture .cc {
   height: 100%;
-  border-radius: 26px;
+  border-radius: 16px;
 }
 .app .rx-head .ui-h1 {
   font-size: calc(clamp(27px, 20px + 1.9vw, 42px) * var(--fs));
@@ -94,7 +94,7 @@
   padding: clamp(26px, 4.2vw, 54px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
   isolation: isolate;
 }
 .app .rx-hero-copy {
@@ -124,7 +124,7 @@
   max-width: min(300px, 60%);
   margin: 0;
   padding: 11px 18px 12px;
-  border-radius: 18px;
+  border-radius: 11px;
   background: rgb(6 16 52 / 0.78);
   color: #d6e0ff;
   font-size: calc(15px * var(--fs));
@@ -370,7 +370,7 @@
   height: 100%;
   min-height: 124px;
   padding: 7px;
-  border-radius: 24px;
+  border-radius: 15px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
   color: var(--ink);
@@ -382,7 +382,7 @@
 }
 .app .tr-pic {
   height: 100%;
-  border-radius: 18px;
+  border-radius: 11px;
 }
 .app .tr-text {
   display: grid;
@@ -477,7 +477,7 @@
 }
 .app .rx-promises .cc {
   height: 96px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .app .rx-join form {
   display: grid;
@@ -494,13 +494,13 @@
   justify-content: space-between;
   gap: 16px 28px;
   padding: clamp(22px, 3vw, 32px) clamp(22px, 3.4vw, 38px);
-  border-radius: 28px;
+  border-radius: 17px;
   background: var(--tone-wash);
 }
 .app .rx-next .cc {
   width: 132px;
   height: 104px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 .app .rx-next > div {
   flex: 1 1 320px;
@@ -524,7 +524,7 @@
   padding: clamp(24px, 4.2vw, 54px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .sv-steps {
   display: flex;
@@ -595,7 +595,7 @@
   min-height: 72px;
   padding: 12px 20px 12px 16px;
   border: 0;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--field);
   color: var(--ink);
   font-family: var(--f);
@@ -687,7 +687,7 @@
 .app .sv-answers-given {
   margin: 0;
   padding: 6px clamp(18px, 3vw, 36px);
-  border-radius: 30px;
+  border-radius: 19px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
 }
@@ -736,7 +736,7 @@
   align-items: center;
   gap: 28px clamp(24px, 4.4vw, 60px);
   padding: clamp(20px, 3vw, 40px);
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .ix-form ul {
   margin: 0;
@@ -838,7 +838,7 @@
   min-width: 0;
   padding: 12px 0 16px;
   border: 2px solid transparent;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--field);
   color: var(--ink);
   font-family: var(--f);
@@ -901,7 +901,7 @@
   grid-template-rows: auto 1fr;
   gap: 30px clamp(24px, 4vw, 54px);
   padding: clamp(22px, 3.6vw, 44px);
-  border-radius: 36px;
+  border-radius: 22px;
   animation: rx-in 0.45s var(--ease) backwards;
 }
 .app .jn-head {
@@ -918,7 +918,7 @@
   position: relative;
   height: 92px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 11px;
   background:
     linear-gradient(90deg, transparent calc(50% - 0.5px), var(--hair) 0 calc(50% + 0.5px), transparent 0),
     linear-gradient(90deg, transparent calc(25% - 0.5px), var(--hair) 0 calc(25% + 0.5px), transparent 0),
@@ -1012,7 +1012,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   padding: clamp(20px, 2.6vw, 30px);
-  border-radius: 26px;
+  border-radius: 16px;
 }
 .app .jn-form .ui-field {
   font-size: calc(17px * var(--fs));
@@ -1051,7 +1051,7 @@
   min-height: 92px;
   padding: 10px 6px;
   border: 2px solid transparent;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--ink);
   font-family: var(--f);
@@ -1126,7 +1126,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 9px;
   background: color-mix(in srgb, var(--p) 20%, var(--deep));
   color: var(--p);
 }
@@ -1255,7 +1255,7 @@
   position: relative;
   display: grid;
   overflow: hidden;
-  border-radius: 36px;
+  border-radius: 22px;
   isolation: isolate;
 }
 .app .ses-card {
@@ -1354,7 +1354,7 @@
 /* All of them on the water, the newest first. */
 .app .ses-river {
   padding: clamp(24px, 3.4vw, 42px) clamp(20px, 3.4vw, 42px) clamp(18px, 2.6vw, 30px);
-  border-radius: 36px;
+  border-radius: 22px;
   background:
     radial-gradient(70% 90% at 60% -10%, rgb(150 178 255 / 0.3), transparent 70%),
     linear-gradient(#27478c, #132a63 40%, #0a1738);
@@ -1377,7 +1377,7 @@
   width: 100%;
   padding: 16px 8px 12px;
   border: 0;
-  border-radius: 24px;
+  border-radius: 15px;
   background: none;
   color: #c3d2fb;
   font-family: var(--f);
@@ -1408,7 +1408,7 @@
   justify-items: start;
   gap: 18px;
   padding: clamp(26px, 4.2vw, 54px);
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .dv-code ul {
   display: grid;
@@ -1453,7 +1453,7 @@
   display: grid;
   gap: 18px;
   padding: 22px;
-  border-radius: 24px;
+  border-radius: 15px;
   background: color-mix(in srgb, var(--bad) 9%, var(--ground));
 }
 /* ---------- Handing in ---------- */
@@ -1467,7 +1467,7 @@
   grid-template-rows: auto 1fr;
   gap: 30px clamp(28px, 6vw, 84px);
   padding: clamp(24px, 4.2vw, 54px);
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .qr-copy {
   grid-area: copy;
@@ -1482,14 +1482,14 @@
   width: min(100% - 28px, 400px);
   margin-block: 14px;
   padding: 4px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: #fff;
 }
 .app .qr-code-card .qr-code {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 14px;
+  border-radius: 9px;
 }
 /* The corners of a viewfinder: hold the camera here. */
 .app .qr-code-card::after {
@@ -1497,7 +1497,7 @@
   position: absolute;
   inset: -14px;
   border: 4px solid var(--gold);
-  border-radius: 34px;
+  border-radius: 21px;
   pointer-events: none;
   mask:
     linear-gradient(#000 0 0) 0 0 / 58px 58px no-repeat,
@@ -1528,13 +1528,13 @@
 }
 .app .qr-sheet {
   padding: 24px 22px 26px;
-  border-radius: 24px;
+  border-radius: 15px;
 }
 .app .qr-phone .qr-sheet {
   max-width: 360px;
   margin-inline: auto;
   border: 9px solid #050d2b;
-  border-radius: 40px;
+  border-radius: 25px;
 }
 .app .qr-sheet ul {
   display: grid;
@@ -1643,7 +1643,7 @@
   }
   .app .rx :is(.rx-hero, .sv-ask, .ix-form, .jn-day, .ses-card, .ses-empty, .ses-river, .dv-code, .qr-stage) {
     margin-inline: calc(var(--gut) * -1 + 8px);
-    border-radius: 30px;
+    border-radius: 19px;
   }
   .app .jn-form {
     margin-inline: calc(clamp(22px, 3.6vw, 44px) * -1 + 10px);
@@ -1668,7 +1668,7 @@
     height: 78px;
   }
   .app .rx-picture .cc {
-    border-radius: 18px;
+    border-radius: 11px;
   }
   .app .rx-next .cc {
     width: 100%;
@@ -1713,7 +1713,7 @@
     margin-inline: calc(var(--gut) * -1 + 10px);
   }
   .app .jn-days button {
-    border-radius: 16px;
+    border-radius: 10px;
   }
 }
 

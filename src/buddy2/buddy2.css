@@ -74,7 +74,7 @@
   width: max-content;
   max-width: 176px;
   padding: 9px 13px;
-  border-radius: 18px 18px 5px 18px;
+  border-radius: 11px 11px 5px 11px;
   background: var(--panel, #ffffff);
   box-shadow:
     0 0 0 1px var(--line, rgb(8 20 37 / 0.14)),
@@ -94,7 +94,7 @@
     max-width: 116px;
     padding: 8px 12px;
     text-wrap: balance;
-    border-radius: 18px 18px 5px 18px;
+    border-radius: 11px 11px 5px 11px;
   }
 }
 
@@ -122,7 +122,7 @@
   background: var(--panel, #ffffff);
   color: var(--text, #263b34);
   border: 1.5px solid var(--study-line, #c8d9ce);
-  border-radius: 18px;
+  border-radius: 11px;
   box-shadow: 0 18px 42px rgba(14, 38, 26, 0.18);
   padding: 12px 13px;
   display: grid;
@@ -642,7 +642,7 @@
   gap: 6px;
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid var(--study-line, #c8d9ce);
   background: var(--panel, #ffffff);
   color: var(--study-ink, #18422f);

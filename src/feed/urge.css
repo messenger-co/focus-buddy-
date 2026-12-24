@@ -23,7 +23,7 @@
   min-height: clamp(540px, 74vh, 660px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
   background: #0a4436;
   color: var(--ink);
 }
@@ -72,7 +72,7 @@
   cursor: grabbing;
 }
 .app .us-scale:has(.us-range:focus-visible) {
-  border-radius: 26px;
+  border-radius: 16px;
   outline: 3px solid var(--ring);
   outline-offset: -8px;
 }
@@ -202,7 +202,7 @@
 }
 .app .us-problem {
   padding: 10px 18px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: #fff;
   color: #a42219;
   font-size: calc(15.5px * var(--fs));
@@ -407,7 +407,7 @@ html[data-ride] {
   .app .us-stage {
     min-height: max(500px, min(660px, calc(100svh - var(--head) - var(--tabs) - 116px)));
     margin-inline: calc(var(--gut) * -1 + 8px);
-    border-radius: 30px;
+    border-radius: 19px;
   }
   .app .us-foot > .ui-btn[data-size="lg"],
   .app .us-foot .ui-actions,

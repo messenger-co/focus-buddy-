@@ -13,13 +13,15 @@ Tokens live in `src/ui/ui.css`. Colour always means a place, never decoration.
 | `--gold` `#ffbf3c` | the 20 minutes, and the one main action on a dark panel |
 | detox `#0a7a5b`, trace `#2554d8`, golden `#ffbf3c`, family `#c63d24` | the four solutions |
 
-`data-tone` picks a solution; `data-ground="deep" / "night" / "gold" / "paper"` paints a panel with it. Give a night panel with edges `data-panel` so that it stays visible in the dark theme. No purple.
+`data-tone` picks a solution; `data-ground="deep" / "night" / "paper"` paints a panel with it. Give a night panel with edges `data-panel` so that it stays visible in the dark theme. No purple. Main panels are dark or deep; gold is for the one button and the light, never for a whole panel.
+
+Popcorn belongs to the scenes that tell the story of scattered attention: the introduction, the desk at home, the dials, the three houses, and the marks for distractions in a chart. Waiting, writing, pressing and page margins use plain dots and light.
 
 Panels are lit, never flat: `--lit` is the light that is always on and `--lit-2` a second lamp that comes and goes. The page takes a wash of the colour of the place (`--wash`). Check text on a panel against the pixels behind it, with both lamps on.
 
 ## Type and shape
 
-Lexend only, sized with `calc(Npx * var(--fs))`, nothing under 13.5px. Panels are 36px round (30px on phones), cards 22px, controls 14px, and a pill can always be pressed. Touch targets are at least 44px.
+Lexend only, sized with `calc(Npx * var(--fs))`, nothing under 13.5px. Panels are 22px round (18px on phones), cards 14px, buttons 12px, smaller controls 10px. Nothing that can be pressed is a pill. Touch targets are at least 44px.
 
 ## Parts
 
@@ -42,7 +44,7 @@ A page also lives while nobody touches it:
 - **Pictures take turns** (`src/ui/live.ts`): one to three pictures in sight get `data-live` for a few seconds, so what a mouse plays by hovering also plays for a finger. Give every new picture a `[data-live]` movement that ends where it began.
 - **Opening scenes keep going:** the kernels on the introduction gather and scatter, a student cycles past the three houses, light walks the footprints to the sunrise, dust hangs in the lamplight. One main movement for each scene; the rest is weather.
 - **Rows go on by themselves** (`src/ui/turns.ts`) while they are on the screen: the four solutions, the steps of the study, the school pictures. They wait under a pointer and stop for good at the first press.
-- **The ground moves** (`src/shell/Drift.tsx`): two wide lights in the colour of the page, and a few kernels falling in the margins of a wide screen, never behind text.
+- **The ground moves** (`src/shell/Drift.tsx`): two wide lights in the colour of the page, and a few motes of light sinking in the margins of a wide screen, never behind text.
 
 All of this stops while a session or a game runs (`lively` in `App.tsx`), and a scene out of sight holds still (`data-away`). Move `transform` and `opacity` on HTML; inside an SVG keep to a few parts, because each one costs the main thread.
 

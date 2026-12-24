@@ -175,7 +175,7 @@ export default function Review({
           {challenge.title}
         </h1>
       </header>
-      <section className="ch-result" data-ground="gold" aria-labelledby="ch-result">
+      <section className="ch-result" data-ground="night" data-panel="" aria-labelledby="ch-result">
         <p className="ch-total">
           <span className="ui-sr">{`Em tự chấm ${total}/10 điểm.`}</span>
           <strong aria-hidden="true">{total}</strong>

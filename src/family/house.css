@@ -6,7 +6,7 @@
   overflow: hidden;
   overflow: clip;
   padding: clamp(74px, 8.4vw, 112px) clamp(18px, 3.4vw, 46px) 0;
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .hs[data-ground="deep"] {
   background: #6b1d13;
@@ -118,7 +118,7 @@
   display: block;
   aspect-ratio: 1.5;
   border: 5px solid #f3d9bd;
-  border-radius: 14px;
+  border-radius: 9px;
   background: #1a0d1c;
   box-shadow:
     0 6px 0 -1px #c99a70,
@@ -189,7 +189,7 @@
   transition: stroke-dashoffset 0.35s 0.06s var(--ease);
 }
 .app .hs-room:has(> input:focus-visible) {
-  border-radius: 14px;
+  border-radius: 9px;
   outline: 3px solid #ffd98a;
   outline-offset: 5px;
 }
@@ -232,7 +232,7 @@
 @media (max-width: 899px) {
   .app .hs {
     margin-inline: calc(var(--gut) * -1 + 10px);
-    border-radius: 32px;
+    border-radius: 20px;
   }
 }
 @media (max-width: 699px) {

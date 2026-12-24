@@ -13,7 +13,7 @@
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
   box-shadow: 0 46px 70px -52px #5a2e11;
 }
 .app .tc-room[data-form] {
@@ -52,7 +52,7 @@
   position: relative;
   z-index: 1;
   padding: clamp(9px, 1.1vw, 13px);
-  border-radius: 22px;
+  border-radius: 14px;
   background: linear-gradient(200deg, #c98a4c, #8a4f24 70%);
   box-shadow:
     inset 0 1px 0 rgb(255 240 214 / 0.55),
@@ -275,7 +275,7 @@
   height: 100%;
   min-height: 206px;
   padding: 22px 16px 16px 32px;
-  border-radius: 7px 15px 15px 7px;
+  border-radius: 7px 9px 9px 7px;
   background: linear-gradient(200deg, var(--cover-a), var(--cover-b) 76%);
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.34),
@@ -412,7 +412,7 @@
   min-height: 206px;
   padding: 18px 16px;
   border: 2px dashed rgb(255 236 210 / 0.5);
-  border-radius: 14px;
+  border-radius: 9px;
 }
 .app .tc-new .ui-btn {
   width: 100%;
@@ -435,7 +435,7 @@
   align-self: center;
   margin: clamp(22px, 3.4vw, 42px) clamp(20px, 3.8vw, 48px) clamp(26px, 3.4vw, 42px) 0;
   padding: clamp(22px, 2.6vw, 34px);
-  border-radius: 26px;
+  border-radius: 16px;
   box-shadow:
     0 2px 0 rgb(255 255 255 / 0.8) inset,
     -14px 34px 46px -22px rgb(16 6 0 / 0.78);
@@ -623,7 +623,7 @@
 }
 @media (max-width: 699px) {
   .app .tc-room {
-    border-radius: 30px;
+    border-radius: 19px;
   }
   .app .tc-room[data-form] {
     grid-template-rows: auto 160px auto;

@@ -254,7 +254,7 @@
   padding: clamp(28px, 4.6vw, 60px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
 }
 .app .dx-copy {
   display: grid;
@@ -416,7 +416,7 @@
     min-height: 0;
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 22px 22px 26px;
-    border-radius: 32px;
+    border-radius: 20px;
   }
   .app .dx-dial {
     --dial: 276px;

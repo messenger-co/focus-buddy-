@@ -101,7 +101,7 @@ html.gf-zen-open {
   padding: clamp(28px, 4.4vw, 56px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 34px;
+  border-radius: 21px;
   scroll-margin-top: calc(var(--head, 72px) + 16px);
 }
 .app .gs-desk > .ui-gather {
@@ -184,7 +184,7 @@ html.gf-zen-open {
   content: "";
   position: absolute;
   inset: 6px 2px -4px;
-  border-radius: 24px;
+  border-radius: 15px;
   background: #b9c6e2;
   rotate: -2.6deg;
 }
@@ -198,7 +198,7 @@ html.gf-zen-open {
   display: grid;
   gap: 16px;
   padding: 24px 26px 14px;
-  border-radius: 24px;
+  border-radius: 15px;
   touch-action: pan-y;
   user-select: none;
   cursor: grab;
@@ -238,7 +238,7 @@ html.gf-zen-open {
 }
 .app .ts-front .cc {
   height: clamp(136px, 11.4vw, 176px);
-  border-radius: 18px;
+  border-radius: 11px;
 }
 /* The kind of task sits on the lower edge of the picture, where it covers none of it. */
 .app .ts-kind {
@@ -312,7 +312,7 @@ html.gf-zen-open {
   display: grid;
   gap: 6px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 10px;
   background: #e6ecff;
   color: #0d1b3f;
   font-size: calc(15px * var(--fs));
@@ -376,7 +376,7 @@ html.gf-zen-open {
   min-height: 72px;
   padding: 7px 16px 7px 7px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--field);
   color: var(--ink);
   font-family: var(--f);
@@ -401,7 +401,7 @@ html.gf-zen-open {
   flex: none;
   width: 104px;
   height: 74px;
-  border-radius: 14px;
+  border-radius: 9px;
 }
 .app .gf-option-btn strong {
   display: block;
@@ -640,7 +640,7 @@ html.gf-zen-open {
   display: grid;
   gap: 16px;
   padding: clamp(20px, 2.6vw, 32px);
-  border-radius: 24px;
+  border-radius: 15px;
   line-height: 1.55;
   animation: ts-in 0.6s var(--ease) backwards;
 }
@@ -741,7 +741,7 @@ html.gf-zen-open {
   border: 0;
 }
 .app .gs-checks > div {
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--night-2);
   transition: box-shadow 0.3s var(--ease);
 }
@@ -851,7 +851,7 @@ html.gf-zen-open {
 /* The family room, on the student's side. */
 .app .gf-family {
   width: 100%;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--night-2);
 }
 .app .gf-family > summary {
@@ -903,7 +903,7 @@ html.gf-zen-open {
   place-items: center;
   width: 46px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: 9px;
   background: var(--gold);
   color: var(--ink-fixed);
   font-size: calc(28px * var(--fs));
@@ -933,7 +933,7 @@ html.gf-zen-open {
   gap: 6px;
   margin-top: 10px;
   padding: 18px 20px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--family-wash);
   color: var(--ink);
 }
@@ -1026,7 +1026,7 @@ html.gf-zen-open {
   justify-items: center;
   gap: 14px;
   padding: 20px 24px;
-  border-radius: 24px;
+  border-radius: 15px;
   background: var(--night-2);
 }
 .app .gs-confirm p {
@@ -1154,7 +1154,7 @@ html.gf-zen-open {
   gap: 12px;
   min-height: 68px;
   padding: 12px 16px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--field);
   font-weight: 540;
   line-height: 1.3;
@@ -1246,7 +1246,7 @@ html.gf-zen-open {
   min-height: 54px;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 9px;
   background: transparent;
   color: var(--ink);
   font-family: var(--f);
@@ -1289,7 +1289,7 @@ html.gf-zen-open {
   min-height: 64px;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--field-2);
   color: var(--ink-2);
   font-family: var(--f);
@@ -1345,7 +1345,7 @@ html.gf-zen-open {
 .app .ft-open {
   margin-top: clamp(18px, 2.4vw, 28px);
   padding: clamp(24px, 3vw, 38px) clamp(22px, 3.6vw, 48px);
-  border-radius: 34px;
+  border-radius: 21px;
   background: var(--golden-wash);
 }
 @media (min-width: 860px) {
@@ -1370,7 +1370,7 @@ html.gf-zen-open {
 }
 .app .ft-lines > section {
   padding: clamp(22px, 2.4vw, 32px);
-  border-radius: 28px;
+  border-radius: 17px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
 }
@@ -1470,7 +1470,7 @@ html.gf-zen-open {
   align-items: end;
   height: 110px;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--field-2);
 }
 .app .ft-recent i::after {

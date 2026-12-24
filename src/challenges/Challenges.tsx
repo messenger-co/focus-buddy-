@@ -83,7 +83,7 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
           20 phút thử thách
         </h1>
       </header>
-      <section ref={table} className="ch-table" data-ground="gold" aria-labelledby="ch-draw">
+      <section ref={table} className="ch-table" data-ground="night" data-panel="" aria-labelledby="ch-draw">
         <div className="ch-say" aria-live="polite" aria-busy={busy}>
           {drawn ? (
             <div key={drawn.id} className="ch-said">
@@ -103,7 +103,7 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
           <div className="ui-actions">
             {drawn ? (
               <>
-                <button type="button" className="ui-btn" data-size="lg" onClick={() => start(drawn.id)}>
+                <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={() => start(drawn.id)}>
                   Bắt đầu 20 phút
                   <ArrowRight size={20} className="ui-go" aria-hidden="true" />
                 </button>
@@ -114,7 +114,7 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
               </>
             ) : (
               <>
-                <button type="button" className="ui-btn" data-size="lg" disabled={busy} onClick={draw}>
+                <button type="button" className="ui-btn" data-kind="gold" data-size="lg" disabled={busy} onClick={draw}>
                   <Shuffle size={20} aria-hidden="true" />
                   Rút một thẻ
                 </button>

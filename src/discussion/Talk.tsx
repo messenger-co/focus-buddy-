@@ -15,7 +15,6 @@ import { ArrowDown, ArrowLeft, Lightbulb, Pin, Reply, Search, Send, ShieldCheck,
 import { clock } from "../campaign/detoxTime";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Fold } from "../ui/Fold";
-import Popcorn from "../ui/Popcorn";
 import Avatar from "./Avatar";
 import Message, { type MessageActions } from "./Message";
 import NameForm from "./NameForm";
@@ -43,12 +42,12 @@ function Drawer({ id, label, onClose, children }: { id: string; label: string; o
   );
 }
 
-/** Three kernels that pop one after another while somebody writes. */
-const Kernels = () => (
-  <span className="tl-kernels" aria-hidden="true">
-    <Popcorn />
-    <Popcorn />
-    <Popcorn />
+/** Three dots that rise one after another while somebody writes. */
+const Dots = () => (
+  <span className="tl-dots" aria-hidden="true">
+    <i />
+    <i />
+    <i />
   </span>
 );
 
@@ -524,7 +523,7 @@ export default function Talk({
           )}
           {typing && (
             <p className="tl-typing" aria-live="off">
-              <Kernels />
+              <Dots />
               {typing} đang viết
             </p>
           )}

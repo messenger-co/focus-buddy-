@@ -67,7 +67,7 @@ html[data-font-style="magazine"] {
   min-height: 58px;
   padding: 7px 8px 7px 9px;
   translate: -50%;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--ink-fixed);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 24px 44px -18px rgb(8 20 37 / 0.65);
   color: #fff;
@@ -113,7 +113,7 @@ html[data-font-style="magazine"] {
   gap: 12px;
   margin-top: 16px;
   padding: 14px 20px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
   color: var(--ink-2);

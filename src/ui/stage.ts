@@ -3,7 +3,6 @@ import { flushSync } from "react-dom";
 import type { Location } from "react-router-dom";
 import { motionAllowed } from "../foundation/motion";
 import { bringsPieces } from "../foundation/pageSigns";
-import { drawKernel } from "./gather/sprite";
 import "./stage.css";
 
 /** How each piece of a page arrives: headings rise, panels open, lists fall into place one by one. */
@@ -93,38 +92,19 @@ export function useStage(root: RefObject<HTMLElement | null>, routeKey: string) 
   }, [root, routeKey]);
 }
 
-/** A press on a golden button pops a few kernels out of it, except inside `[data-quiet]` (a button pressed again and again). */
-export function usePops() {
+/** A press on a golden button sends a ring of light out from its edge, except inside `[data-quiet]` (a button pressed again and again). */
+export function usePressLight() {
   useEffect(() => {
-    if (!motionAllowed()) return;
-    const pop = (event: PointerEvent) => {
+    const light = (event: PointerEvent) => {
       const button = (event.target as Element | null)?.closest?.(".ui-btn[data-kind='gold']:not(:disabled)");
-      if (!button || button.closest("[data-quiet]")) return;
-      const air = document.createElement("div");
-      air.className = "sg-air";
-      air.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < 9; i++) {
-        const kernel = drawKernel(i, 30);
-        if (!kernel) return;
-        const angle = -Math.PI * (0.1 + 0.1 * i);
-        const far = 62 + ((i * 37) % 48);
-        const [x, y] = [Math.cos(angle) * far * 1.35, Math.sin(angle) * far];
-        kernel.style.cssText = `left:${event.clientX}px;top:${event.clientY}px`;
-        air.append(kernel);
-        kernel.animate?.(
-          [
-            { translate: "-50% -50%", scale: 0.2, opacity: 1, easing: "cubic-bezier(0.1, 0.7, 0.3, 1)" },
-            { translate: `calc(-50% + ${x}px) calc(-50% + ${y}px)`, scale: 1, opacity: 1, offset: 0.42, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)" },
-            { translate: `calc(-50% + ${x * 1.3}px) calc(-50% + ${y + 170}px)`, rotate: `${(i - 4) * 70}deg`, scale: 0.8, opacity: 0 },
-          ],
-          { duration: 860 + i * 22, fill: "both" },
-        );
-      }
-      document.body.append(air);
-      window.setTimeout(() => air.remove(), 1200);
+      if (!button || button.closest("[data-quiet]") || !motionAllowed()) return;
+      button.animate?.(
+        { boxShadow: ["0 0 0 0 rgb(255 191 60 / 0.6)", "0 0 0 18px rgb(255 191 60 / 0)"] },
+        { duration: 620, easing: "cubic-bezier(0.2, 0.75, 0.2, 1)", composite: "add" },
+      );
     };
-    document.addEventListener("pointerdown", pop);
-    return () => document.removeEventListener("pointerdown", pop);
+    document.addEventListener("pointerdown", light);
+    return () => document.removeEventListener("pointerdown", light);
   }, []);
 }
 

@@ -11,7 +11,7 @@
   max-width: min(600px, calc(100vw - 24px));
   padding: 13px 16px 13px 20px;
   translate: -50% 0;
-  border-radius: 22px;
+  border-radius: 14px;
   background: var(--ink, #0d1b3e);
   box-shadow: 0 20px 44px -20px rgb(8 20 37 / 0.6);
   color: var(--ground, #fff);
@@ -50,7 +50,7 @@
   min-width: 44px;
   min-height: 44px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: none;
   color: inherit;
   font: inherit;

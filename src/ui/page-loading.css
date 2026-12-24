@@ -11,7 +11,7 @@
 .app .pl-title {
   width: min(62%, 420px);
   height: clamp(36px, 5vw, 58px);
-  border-radius: 18px;
+  border-radius: 11px;
   background: var(--field-2);
   opacity: 0.8;
 }
@@ -24,7 +24,7 @@
   height: clamp(320px, 52vh, 480px);
   overflow: hidden;
   overflow: clip;
-  border-radius: 36px;
+  border-radius: 22px;
   background: var(--card);
   box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
 }
@@ -52,14 +52,16 @@
   inset: 0;
   rotate: calc(var(--n) * 45deg);
 }
-.app .pl-ring .ui-pop {
+.app .pl-ring i::before {
+  content: "";
   position: absolute;
-  top: 0;
+  top: 4px;
   left: 50%;
-  width: 21px;
-  height: 21px;
-  margin-left: -10.5px;
-  fill: var(--gold);
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 50%;
+  background: var(--gold);
   animation: pl-gather 2.8s calc(var(--n) * 0.05s) var(--ease-in-out) infinite;
 }
 .app .route-loading[data-ground="night"] {
@@ -67,9 +69,6 @@
   min-height: 100dvh;
   margin-top: calc(var(--head, 72px) * -1);
   animation: none;
-}
-.app .route-loading[data-ground="night"] .ui-pop {
-  fill: #fff1d2;
 }
 .app .route-loading[data-ground="night"] .pl-panel > * {
   animation-delay: 0.16s;
