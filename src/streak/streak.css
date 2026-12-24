@@ -101,6 +101,71 @@
     justify-items: stretch;
   }
 }
+/* The code of a class: a line of its own, on every page where a student may look for it. */
+.app .stk-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.app .stk-code .ac-field {
+  flex: 1 1 190px;
+  max-width: 320px;
+}
+.app .stk-code .ui-input:not(:placeholder-shown) {
+  font-weight: 640;
+  letter-spacing: 0.14em;
+}
+.app .stk-code .ac-done {
+  flex-basis: 100%;
+}
+.app .stk-ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(320px, auto);
+  align-items: center;
+  gap: 16px 22px;
+  padding: 20px clamp(18px, 2.4vw, 28px);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 2.5px var(--gold), var(--card-shade);
+}
+.app .stk-ask > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--gold);
+  color: var(--ink-fixed);
+}
+.app .stk-ask > div p {
+  margin: 4px 0 0;
+  max-width: 48ch;
+  color: var(--ink-2);
+}
+@media (max-width: 899px) {
+  .app .stk-ask {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .app .stk-ask > span {
+    align-self: start;
+    width: 44px;
+    height: 44px;
+  }
+  .app .stk-ask .stk-code {
+    grid-column: 1 / -1;
+  }
+}
+/* In the settings there is room for one column only. */
+.app .st-class {
+  margin-bottom: 26px;
+}
+.app .st-class .stk-ask {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.app .st-class .stk-code {
+  grid-column: 1 / -1;
+}
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app .stk-week li[data-lit] i {
     animation: stk-light 0.5s calc(0.25s + var(--i) * 0.11s) var(--ease) backwards;

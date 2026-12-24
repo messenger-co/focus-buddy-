@@ -8,6 +8,7 @@ vi.mock("../cloud", () => ({ supabase: { rpc } }));
 
 import ClassPost from "../teacher/ClassPost";
 import BoardPage from "./BoardPage";
+import ClassAsk from "./ClassAsk";
 import LetterPop from "./LetterPop";
 import { classLabel, listingProblem, readDay, type Day, type Letter } from "./server";
 import { useDay } from "./useDay";
@@ -107,14 +108,22 @@ describe("the board", () => {
     answers.fb_board = { total: 0, mine: null, rows: [] };
     answers.fb_class_join = new Error("Chưa có lớp nào dùng mã này. Em xem lại mã nhé.");
     const changed = open();
-    const box = screen.getByRole("region", { name: "Lớp của em" });
+    const box = screen.getByRole("region", { name: "Nhập mã lớp" });
     fireEvent.change(within(box).getByLabelText("Mã lớp"), { target: { value: "k7m 2qp" } });
     await act(async () => void fireEvent.click(within(box).getByRole("button", { name: "Vào lớp" })));
     expect(await within(box).findByText(/Chưa có lớp nào dùng mã này/)).toBeTruthy();
     answers.fb_class_join = { id: "c-1", name: "8A", teacher: "" };
     await act(async () => void fireEvent.click(within(box).getByRole("button", { name: "Vào lớp" })));
     await waitFor(() => expect(changed).toHaveBeenCalled());
+    expect(screen.getByRole("heading", { name: "Em đã vào lớp 8A" })).toBeTruthy();
     expect(asked("fb_class_join").at(-1)).toEqual({ p_code: "K7M 2QP" });
+  });
+});
+
+describe("the place for the code", () => {
+  it("is gone once the student has a class", () => {
+    render(<ClassAsk day={{ ...day, classes: [{ id: "c-1", name: "8A", teacher: "" }] }} onChanged={async () => {}} />);
+    expect(screen.queryByRole("region")).toBeNull();
   });
 });
 
@@ -191,7 +200,7 @@ describe("a teacher's letters", () => {
     open();
     expect((await screen.findByText("K7M 2QP")).getAttribute("aria-label")).toBe("K 7 M 2 Q P");
     expect((screen.getByRole("button", { name: "Gửi thư" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/Mỗi em mở trang Bảng xếp hạng/)).toBeTruthy();
+    expect(screen.getByText(/gõ mã vào ô “Nhập mã lớp”/)).toBeTruthy();
   });
 
   it("ask for a name to sign with when the account has none", async () => {

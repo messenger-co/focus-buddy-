@@ -236,7 +236,7 @@ function CodeCard({ one, onChanged }: { one: CodedClass; onChanged: () => Promis
         {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
         {copied ? "Đã chép" : "Chép mã"}
       </button>
-      <p className="cp-how">Thầy cô đọc hoặc viết mã lên bảng. Mỗi em mở trang Bảng xếp hạng, mục “Lớp của em”, rồi nhập mã một lần.</p>
+      <p className="cp-how">Thầy cô đọc hoặc viết mã lên bảng. Mỗi em mở Trang chủ, gõ mã vào ô “Nhập mã lớp” ở đầu trang, một lần là đủ.</p>
       <Fold title={`${one.students.length} em trong lớp`} note={one.students.length ? "Tên và tên đăng nhập" : "Chưa có em nào nhập mã"}>
         {one.students.length ? (
           <ul className="cp-list">

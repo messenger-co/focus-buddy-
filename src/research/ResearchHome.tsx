@@ -11,6 +11,7 @@ import { GOLDEN_TASK_PATH } from "../golden/prefix";
 import { vietnamDay, type FocusSession } from "../state";
 import type { Day } from "../streak/server";
 import PcAsk from "../screentime/PcAsk";
+import ClassAsk from "../streak/ClassAsk";
 import StreakStrip from "../streak/StreakStrip";
 import { TEACHER_PATH } from "../teacher/teacher";
 import { TOUR_PATH } from "../tour/path";
@@ -124,6 +125,7 @@ export default function ResearchHome({
   name,
   forStudent = false,
   day = null,
+  onDayChanged,
   now,
   sessions,
   goldenRunning,
@@ -134,6 +136,8 @@ export default function ResearchHome({
   forStudent?: boolean;
   /** The student's streak, once the server has told it. */
   day?: Day | null;
+  /** The student has joined a class. */
+  onDayChanged?: () => Promise<void>;
   now: number;
   sessions: readonly FocusSession[];
   goldenRunning: boolean;
@@ -169,6 +173,7 @@ export default function ResearchHome({
 
   return (
     <div className="ui-page hm" data-no-reveal="">
+      {onDayChanged && <ClassAsk day={day} onChanged={onDayChanged} />}
       <section className="hm-start" data-ground="night" data-panel="" data-desk="" data-time={time} aria-labelledby="hm-hello">
         <DeskScene down={phoneDown} time={time} className="hm-desk" writing>
           <p className="hm-count" data-gather-clear="">

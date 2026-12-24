@@ -20,6 +20,10 @@
   border-radius: 22px;
   isolation: isolate;
 }
+/* Under the place for the class code the picture no longer reaches up to the bar. */
+.app .hm > .stk-ask + .hm-start {
+  margin-top: 0;
+}
 .app .hm-start[data-ground="night"][data-panel] {
   background: radial-gradient(80% 130% at 82% 0%, var(--wall-a), transparent 78%), var(--wall-b);
 }

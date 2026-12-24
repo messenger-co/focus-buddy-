@@ -647,6 +647,7 @@ function Site({
                         name={name}
                         forStudent={student !== null}
                         day={day}
+                        onDayChanged={refresh}
                         now={now}
                         sessions={buddy.progress.focus_sessions}
                         goldenRunning={goldenActive}
@@ -1033,7 +1034,7 @@ function Site({
       {settings && (
         <Modal title="Cài đặt" close={() => setSettings(false)}>
           <Suspense fallback={<PageLoading small>Đang mở cài đặt…</PageLoading>}>
-            <SettingsPanel buddy={buddy} beta={beta} dark={dark} onTheme={toggleTheme} onSignIn={() => onSignIn("student")} />
+            <SettingsPanel buddy={buddy} beta={beta} dark={dark} onTheme={toggleTheme} onSignIn={() => onSignIn("student")} day={day} onDayChanged={refresh} />
           </Suspense>
         </Modal>
       )}

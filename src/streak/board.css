@@ -335,23 +335,6 @@
   color: var(--ink-3);
   font-size: calc(14.5px * var(--fs));
 }
-.app .bx-code {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 12px;
-}
-.app .bx-code .ac-field {
-  flex: 1 1 190px;
-  max-width: 320px;
-}
-.app .bx-code .ui-input:not(:placeholder-shown) {
-  font-weight: 640;
-  letter-spacing: 0.14em;
-}
-.app .bx-code .ac-done {
-  flex-basis: 100%;
-}
 .app .bx-post {
   display: grid;
   gap: 16px;

@@ -6,6 +6,7 @@ import type { Student } from "../account/student";
 import { useSend } from "../account/useSend";
 import { POST_ID, TEACHER_PATH, type Teacher } from "../teacher/teacher";
 import { Fold } from "../ui/Fold";
+import ClassAsk from "./ClassAsk";
 import ClassBox from "./ClassBox";
 import { classLabel, joinBoard, leaveBoard, readBoard, type Board, type Day, type Listing, type Place } from "./server";
 import WeekLamps from "./WeekLamps";
@@ -86,6 +87,8 @@ export default function BoardPage({
           </div>
         )}
       </header>
+
+      {student && <ClassAsk day={day} onChanged={onChanged} />}
 
       {!inside ? (
         <section className="bx-shut" data-ground="night" data-panel="">

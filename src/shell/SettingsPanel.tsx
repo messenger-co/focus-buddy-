@@ -15,6 +15,8 @@ import { checkSupabaseConnection, cloudCheckText, type CloudCheck } from "../clo
 import type { BetaFlags } from "../foundation/beta";
 import { BetaSettings } from "../foundation/BetaControls";
 import type { Buddy } from "../state";
+import ClassAsk from "../streak/ClassAsk";
+import type { Day } from "../streak/server";
 import { useSay } from "../foundation/reader";
 
 /** What stands in the dialog "Cài đặt". */
@@ -24,12 +26,17 @@ export default function SettingsPanel({
   dark,
   onTheme,
   onSignIn,
+  day = null,
+  onDayChanged,
 }: {
   buddy: Buddy;
   beta: BetaFlags;
   dark: boolean;
   onTheme: () => void;
   onSignIn: () => void;
+  /** The student's day; without a class yet, the code is asked for here too. */
+  day?: Day | null;
+  onDayChanged?: () => Promise<void>;
 }) {
   const say = useSay();
   const appearance = useAppearance();
@@ -87,6 +94,11 @@ export default function SettingsPanel({
     <>
       {buddy.cloudConfigured && (
         <AccountCard student={buddy.student} teacher={buddy.teacher} onSignIn={onSignIn} onSignOut={buddy.signOut} />
+      )}
+      {onDayChanged && day && (
+        <div className="st-class">
+          <ClassAsk day={day} onChanged={onDayChanged} />
+        </div>
       )}
       {!buddy.teacher && (
         <form
