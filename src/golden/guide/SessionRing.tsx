@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import GatherCanvas from "../../ui/gather/GatherCanvas";
 
 /** The ring's radius as a share of the canvas, which reaches past the ring on every side. */
@@ -33,7 +33,7 @@ export default function SessionRing({
   share?: number;
   state?: string;
   /** A press on the ring. It says nothing on the page: it is for trying the session out. */
-  onTap?: () => void;
+  onTap?: (press: MouseEvent) => void;
   children: ReactNode;
 }) {
   const arc = parts ? 400 / parts - GAP : 400;

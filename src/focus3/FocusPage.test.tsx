@@ -387,7 +387,11 @@ describe("what comes after a session", () => {
     );
     return cancel;
   };
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => {
+    sessionStorage.clear();
+    // The window still ignores the spot that the test before has pressed. A press somewhere else ends that.
+    fireEvent.click(document.body, { screenX: 5000, screenY: 5000 });
+  });
 
   it("opens the answer by itself when time is up, with the way into the gallery", async () => {
     open(over("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh"), at + 20 * 60_000 + 2000);
@@ -425,13 +429,49 @@ describe("what comes after a session", () => {
   it("ends the session after seven quick presses on the clock, not counted, and shows the answer as well", async () => {
     const cancel = open(running("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh"));
     const dial = document.querySelector(".fc-dial")!;
-    for (let i = 0; i < 6; i++) fireEvent.click(dial);
+    const spot = { screenX: 400, screenY: 300 };
+    for (let i = 0; i < 6; i++) fireEvent.click(dial, spot);
     expect(cancel).not.toHaveBeenCalled();
-    await act(async () => void fireEvent.click(dial));
+    await act(async () => void fireEvent.click(dial, spot));
     expect(cancel).toHaveBeenCalledTimes(1);
     const dialog = screen.getByRole("dialog", { name: "Giải cứu hành tinh xanh" });
     expect(dialog.textContent).toContain("không được tính");
     expect(dialog.textContent).toContain("75 chai nhựa");
+  });
+
+  it("keeps the answer open however often the clock is pressed, until somebody presses beside it on purpose", async () => {
+    open(running("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh"));
+    const dial = document.querySelector(".fc-dial")!;
+    const spot = { screenX: 400, screenY: 300 };
+    for (let i = 0; i < 6; i++) fireEvent.click(dial, spot);
+    await act(async () => void fireEvent.click(dial, spot));
+    const veil = document.querySelector(".sheet-veil")!;
+    // The presses go on where the clock was. The sheet has come up over it, and a press beside a sheet closes it.
+    for (let i = 0; i < 8; i++) {
+      fireEvent.mouseDown(veil, { screenX: 400 + i, screenY: 300 - i });
+      fireEvent.click(veil, { screenX: 400 + i, screenY: 300 - i });
+    }
+    expect(screen.getByRole("dialog").textContent).toContain("75 chai nhựa");
+    // Somewhere else it is meant, and works at once.
+    fireEvent.mouseDown(veil, { screenX: 40, screenY: 700 });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("listens to that spot again after a pause", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      open(running("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh"));
+      const spot = { screenX: 400, screenY: 300 };
+      for (let i = 0; i < 7; i++) await act(async () => void fireEvent.click(document.querySelector(".fc-dial")!, spot));
+      const veil = document.querySelector(".sheet-veil")!;
+      fireEvent.mouseDown(veil, spot);
+      expect(screen.getByRole("dialog")).toBeTruthy();
+      act(() => void vi.advanceTimersByTime(700));
+      fireEvent.mouseDown(veil, spot);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("shows a worked example for work out of the student's own book, and says who wrote it", async () => {

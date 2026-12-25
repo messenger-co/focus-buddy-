@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import { clockText, MINUTE } from "./model";
 
@@ -40,7 +40,7 @@ export default function ClockDial({
   /** During the break: the minutes of the session that has just ended. */
   kept?: number;
   /** A press on the face. It says nothing on the page: it is for trying the clock out. */
-  onTap?: () => void;
+  onTap?: (press: MouseEvent) => void;
 }) {
   const share = countUp ? (ms % MINUTE) / MINUTE : Math.max(0, Math.min(1, duration ? ms / duration : 0));
   const planned = kept ?? Math.round(duration / MINUTE);

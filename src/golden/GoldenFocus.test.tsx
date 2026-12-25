@@ -106,10 +106,18 @@ describe("Golden 20-minute focus", () => {
     render(<Harness now={Date.parse("2026-12-02T08:00:00Z")} />);
     await startSession();
     const ring = document.querySelector(".gf-zen .sr")!;
-    for (let i = 0; i < 6; i++) fireEvent.click(ring);
+    // Where on the screen: presses that follow at this spot are ignored for a moment, those elsewhere are not.
+    const spot = { screenX: 600, screenY: 400 };
+    for (let i = 0; i < 6; i++) fireEvent.click(ring, spot);
     expect(screen.queryByRole("heading", { name: /Bước 4/ })).toBeNull();
-    await act(async () => void fireEvent.click(ring));
+    await act(async () => void fireEvent.click(ring, spot));
     expect(screen.getByRole("heading", { name: /Bước 4/ })).toBeTruthy();
+    // The eighth press falls on whatever step 4 has there.
+    const reached = vi.fn();
+    document.addEventListener("click", reached);
+    fireEvent.click(screen.getByRole("heading", { name: /Bước 4/ }), spot);
+    document.removeEventListener("click", reached);
+    expect(reached).not.toHaveBeenCalled();
     expect(screen.getByText(/Em tự chấm trước, đáp án hiện ở bước sau/)).toBeTruthy();
     expect(screen.queryByRole("heading", { name: /^Đáp án/ })).toBeNull();
     fireEvent.change(screen.getByLabelText("Số phút em cảm thấy"), { target: { value: "12" } });
