@@ -1,3 +1,4 @@
+import HandInLink from "./HandInLink";
 import { useHashTarget } from "../foundation/useHashTarget";
 import StudyNotes from "../foundation/Journal";
 import type { FocusSession } from "../state";
@@ -20,8 +21,11 @@ export default function ProgressReflection({ now, clock = NONE }: { now: number;
   return (
     <div className="ui-page pg" data-tone="trace" data-no-reveal="">
       <header className="ui-top pg-top">
-        <h1 className="ui-h1">Tiến trình của em</h1>
-        <p className="ui-lead">Em so với chính mình của những tuần trước. Trang này không so em với bạn khác.</p>
+        <div>
+          <h1 className="ui-h1">Tiến trình của em</h1>
+          <p className="ui-lead">Em so với chính mình của những tuần trước. Trang này không so em với bạn khác.</p>
+        </div>
+        <HandInLink />
       </header>
       <Week data={data} now={now} step={nextStep(data, now)} clock={clock} />
       <section className="pg-change" aria-labelledby="pg-change">

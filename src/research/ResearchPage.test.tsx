@@ -69,7 +69,9 @@ describe("research record page", () => {
     expect(link(/^Đọc sâu mỗi tuần/).getAttribute("href")).toBe("/popcorn-detox#doc-sau");
     expect(link(/^Quy tắc và cam kết/).getAttribute("href")).toMatch(/^\/ba-nha-dong-hanh/);
     expect(link(/^Nộp cho thầy cô/).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
-    expect(link(/^Dành cho thầy cô/).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
+    // The way for a student is the code to show, not the page that scans it.
+    expect(screen.queryByRole("link", { name: /^Dành cho thầy cô/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Mã QR cho thầy cô quét" }).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
   });
 
   it("lets anyone try the five criteria, and records nothing without consent", () => {

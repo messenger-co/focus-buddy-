@@ -1,5 +1,5 @@
 import { useContext, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { GuestDoor } from "../account/guest";
 import { prefersLessMotion } from "../foundation/useHashTarget";
@@ -7,7 +7,8 @@ import { Pick } from "../ui/Pick";
 import { Poster } from "../ui/Poster";
 import SmallArt from "../ui/scene/SmallArt";
 import { nextStep, type NextStep } from "./nextStep";
-import { CLASS_SCAN_PATH, SUMMARY_QR_ID } from "./paths";
+import HandInLink from "./HandInLink";
+import { SUMMARY_QR_ID } from "./paths";
 import StepPicture, { type StepPictureId } from "./StepPicture";
 import { confirmGuardianForm, grantConsent, type ResearchData } from "./store";
 import { TrailArt, TrailList, trailPhases } from "./Trail";
@@ -119,6 +120,8 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
   const [hot, setHot] = useState<string | null>(null);
   const [fresh, setFresh] = useState(false);
   const navigate = useNavigate();
+  /** The task that asked the student to join first. */
+  const back = (useLocation().state as { back?: string } | null)?.back;
   const top = useRef<HTMLHeadingElement>(null);
   const joined = data.consent.granted;
   const phases = trailPhases(data);
@@ -133,6 +136,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
     <>
       <header className="ui-top">
         <h1 className="ui-h1">Hồ sơ nghiên cứu của em</h1>
+        <HandInLink />
       </header>
       {notice && (
         <p className="ui-note" role="status">
@@ -248,6 +252,7 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
       {!joined && (
         <Join
           onJoined={() => {
+            if (back?.startsWith("/nghien-cuu#")) return navigate(back);
             setFresh(true);
             requestAnimationFrame(() => {
               top.current?.focus({ preventScroll: true });
@@ -294,16 +299,6 @@ export default function Hub({ data, now, notice }: { data: ResearchData; now: nu
                 <span className="ui-row-text">
                   <strong>Tiến trình của em</strong>
                   <small>Biểu đồ từ chính số liệu em ghi</small>
-                </span>
-                <ArrowRight size={20} className="ui-go" aria-hidden="true" />
-              </Link>
-            </li>
-            <li>
-              <Link className="ui-row" to={CLASS_SCAN_PATH}>
-                <SmallArt id="teacher" />
-                <span className="ui-row-text">
-                  <strong>Dành cho thầy cô</strong>
-                  <small>Nhận kết quả của từng em, xem số liệu cả lớp</small>
                 </span>
                 <ArrowRight size={20} className="ui-go" aria-hidden="true" />
               </Link>
