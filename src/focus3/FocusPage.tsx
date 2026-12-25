@@ -1,7 +1,7 @@
 import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUp, BookOpenCheck, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
-import type { Buddy } from "../state";
+import type { Buddy, FocusSession } from "../state";
 import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
 import { paletteLibrary } from "../foundation/themes";
@@ -36,11 +36,15 @@ import { flyPicture } from "./flyPicture";
 import { setFullView } from "./fullView";
 import { useAmbience } from "./useAmbience";
 import { useTaps } from "./useTaps";
+import { firstLook } from "../work/firstLook";
+import { fetchAnswers } from "../work/useAnswer";
 import { ReaderContext, useSay } from "../foundation/reader";
 import "./focus.css";
 
 const Companion = lazy(() => import("../components/Companion"));
 const DAY_MS = 24 * 60 * MINUTE;
+/** The answer still comes up by itself for whoever returns to a phone that lay face down for a while. */
+const ANSWER_WITHIN = 2 * 60 * MINUTE;
 
 /** The task's steps on paper, so the student need not leave the clock to read them. */
 function Steps({ task, open }: { task: FocusTask; open: boolean }) {
@@ -221,6 +225,15 @@ export default function FocusPage({
     setEnded(ended);
   }
   const tapClock = useTaps(() => void endNow());
+  const whole = (s: FocusSession): Ended => ({ title: s.goal ?? "", task: findTask(bankTask(s)), counted: true });
+  // Time is up: the answer comes up by itself, once for every session.
+  useEffect(() => {
+    if (requireMission && rest && now - Date.parse(rest.completed_at ?? rest.ends_at) < ANSWER_WITHIN && firstLook(rest.id)) void showDone(whole(rest));
+  }, [rest?.id]);
+  // It is fetched long before, for the device may be offline by then.
+  useEffect(() => {
+    if (requireMission) void fetchAnswers().catch(() => {});
+  }, [requireMission]);
   async function full() {
     if (!root.current) return;
     if (expanded) {
@@ -479,10 +492,10 @@ export default function FocusPage({
                     type="button"
                     className="ui-btn"
                     data-kind="line"
-                    onClick={() => void showDone({ title: rest.goal ?? "", task: findTask(bankTask(rest)), counted: true })}
+                    onClick={() => void showDone(whole(rest))}
                   >
                     <BookOpenCheck size={18} aria-hidden="true" />
-                    Đáp án, ảnh bài làm
+                    Xem lại đáp án
                   </button>
                 )}
                 {rest && breakLeft > 0 && (

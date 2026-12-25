@@ -225,7 +225,7 @@ export default function FeedbackStep({
 
       <section className="ft-work" aria-labelledby="ft-work">
         <h3 id="ft-work" className="ui-h3">
-          {teaching ? "Đáp án" : "Đáp án và ảnh bài làm"}
+          {teaching ? "So với đáp án" : "So với đáp án, rồi thêm vào bộ sưu tập"}
         </h3>
         <AfterWork title={textOf(task.title)} task={task} />
       </section>

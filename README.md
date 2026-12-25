@@ -120,11 +120,13 @@ Trong **Góc thầy cô** (`/#/thay-co`), mỗi lớp là một quyển sổ tr�
 
 Bìa sổ có mã lớp. **Chiếu lên bảng** hiện mã thật to cùng tên các em vừa vào. Lớp chưa có em nào thì có thêm nút **Chép lời mời gửi nhóm lớp**, chép sẵn lời nhắn có đường dẫn và mã.
 
-**Ảnh bài làm.** Sau phiên 20 phút, học sinh xem đáp án và chụp trang giấy; ảnh nằm trong mục **Bài làm của em** ở trang 20 phút, trên máy của em. Ảnh chỉ lên máy chủ khi em bấm **Gửi cho …** dưới từng ảnh. Chỉ thầy cô của lớp đó mở được. Em bấm **Thu hồi**, xóa ảnh, rời lớp hoặc bị xóa tài khoản thì bản trên máy chủ mất theo. Ảnh hết hạn sau 60 ngày. Mỗi em gửi tối đa 12 ảnh một ngày và để thầy cô giữ tối đa 40 ảnh; trang thu nhỏ ảnh xuống dưới 420 kB trước khi gửi, và ngừng nhận khi tổng số ảnh chạm 200 MB, vì gói miễn phí của Supabase chỉ có 500 MB. Dặn các em chụp trang giấy, đừng chụp mặt người, và ghi việc này vào Phiếu IVd trước khi dùng.
+**Đáp án và bộ sưu tập.** Hết 20 phút, đáp án tự mở ra để học sinh so với trang giấy (ở **App dẫn 5 bước** thì hiện ở bước 5, sau khi em tự chấm). 11 thử thách của nhóm nghiên cứu có đáp án của nhóm; 89 nhiệm vụ còn lại có đáp án tham khảo do AI soạn, chờ nhóm duyệt (`src/golden/answers.ts`). Bấm **Thêm vào bộ sưu tập** để đưa ảnh trang giấy vào mục **Bộ sưu tập bài làm** ở trang 20 phút, trên máy của em: điện thoại mở camera của máy, máy tính có webcam thì đếm 3 giây rồi chụp, máy khác thì chọn ảnh có sẵn.
+
+**Ảnh bài làm.** Ảnh chỉ lên máy chủ khi em bấm **Gửi cho …** dưới từng ảnh. Chỉ thầy cô của lớp đó mở được. Em bấm **Thu hồi**, xóa ảnh, rời lớp hoặc bị xóa tài khoản thì bản trên máy chủ mất theo. Ảnh hết hạn sau 60 ngày. Mỗi em gửi tối đa 12 ảnh một ngày và để thầy cô giữ tối đa 40 ảnh; trang thu nhỏ ảnh xuống dưới 420 kB trước khi gửi, và ngừng nhận khi tổng số ảnh chạm 200 MB, vì gói miễn phí của Supabase chỉ có 500 MB. Dặn các em chụp trang giấy, đừng chụp mặt người, và ghi việc này vào Phiếu IVd trước khi dùng.
 
 **Bật trên máy chủ.** Chạy một lần tệp [`supabase/migrations/202612240002_class_works.sql`](supabase/migrations/202612240002_class_works.sql), sau tệp của bảng xếp hạng. Khi chưa chạy, sổ lớp vẫn dùng được, chỉ chưa có trang **Bài làm** và nút **Gửi cho …**; hai phần này tự hiện ra sau khi chạy.
 
-**Kết thúc sớm để thử trang.** Bấm nhanh 7 lần vào đồng hồ khi phiên đang chạy (cả ở **App dẫn 5 bước**) thì phiên dừng ngay và mở phần đáp án, chụp bài. Phiên đó được ghi là dừng sớm và không được tính.
+**Kết thúc sớm để thử trang.** Bấm nhanh 7 lần vào đồng hồ khi phiên đang chạy (cả ở **App dẫn 5 bước**) thì phiên dừng ngay và đáp án mở ra. Phiên đó được ghi là dừng sớm và không được tính.
 
 ## Chạy tại máy
 

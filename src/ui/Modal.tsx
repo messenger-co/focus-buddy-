@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useHoldsAttention } from "./attention";
 import { useModalFocus } from "./useModalFocus";
 import "./sheet.css";
 
@@ -17,6 +18,7 @@ export default function Modal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useModalFocus(ref, close);
+  useHoldsAttention();
   return (
     <div
       className="sheet-veil"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useHoldsAttention } from "../ui/attention";
 import { useModalFocus } from "../ui/useModalFocus";
 import "./viewer.css";
 
@@ -30,6 +31,7 @@ export default function WorkViewer({
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
   useModalFocus(box, close);
+  useHoldsAttention();
   useEffect(() => setNear(false), [src]);
   useEffect(() => {
     const keys = (e: KeyboardEvent) => {

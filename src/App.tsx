@@ -60,6 +60,7 @@ import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { BOARD_PATH } from "./streak/paths";
 import { useDay } from "./streak/useDay";
 import { MyClasses } from "./work/classes";
+import { useAttentionHeld } from "./ui/attention";
 import { countPcTime, usePcTime } from "./screentime/pcTime";
 import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
@@ -533,11 +534,16 @@ function Site({
   const myClasses = (student && day?.classes) || null;
   // A letter waits until nothing else has the student's attention: a session, a game, a dialog, the start screen going up.
   const [settled, setSettled] = useState(false);
+  const inSession = Boolean(active);
   useEffect(() => {
+    setSettled(false);
+    if (inSession) return;
+    // At the end of a session its answer comes up first.
     const timer = window.setTimeout(() => setSettled(true), WELCOME_EXIT_MS + 500);
     return () => window.clearTimeout(timer);
-  }, []);
-  const free = settled && !active && !buddySuppressed && !playRoute && !menu && !settings && !chat && !tour;
+  }, [inSession]);
+  const reading = useAttentionHeld();
+  const free = settled && !reading && !active && !buddySuppressed && !playRoute && !menu && !settings && !chat && !tour;
   /** The way back to the start screen, for a guest. */
   const door = useRef(onSignIn);
   door.current = onSignIn;

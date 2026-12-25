@@ -110,17 +110,15 @@ describe("Golden 20-minute focus", () => {
     expect(screen.queryByRole("heading", { name: /Bước 4/ })).toBeNull();
     await act(async () => void fireEvent.click(ring));
     expect(screen.getByRole("heading", { name: /Bước 4/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Xem đáp án" })).toBeNull();
+    expect(screen.getByText(/Em tự chấm trước, đáp án hiện ở bước sau/)).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: /^Đáp án/ })).toBeNull();
     fireEvent.change(screen.getByLabelText("Số phút em cảm thấy"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("button", { name: "Xem thời gian thật" }));
     fireEvent.click(screen.getByRole("radio", { name: "Một phần" }));
     fireEvent.click(screen.getByRole("button", { name: "4/5" }));
     fireEvent.click(screen.getByRole("button", { name: "Xem phản hồi" }));
-    const answers = screen.getByRole("button", { name: "Xem đáp án" });
-    expect(answers.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(answers);
-    expect(document.querySelectorAll(".ft-work .wg-answers li").length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: "Chụp bài làm" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /^Đáp án/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Thêm vào bộ sưu tập/ })).toBeTruthy();
   });
 
   it("records measured and self-reported results only for consenting students", async () => {
@@ -173,7 +171,7 @@ describe("Golden 20-minute focus", () => {
       feedbackSource: "rules",
       supportWeek: 1,
       supportsOn: ["reminder", "clock", "suggestion"],
-      version: "fb-golden-1.7",
+      version: "fb-golden-1.8",
     });
     expect(screen.getByText(/Đã lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
 
@@ -218,7 +216,7 @@ describe("Golden 20-minute focus", () => {
       selectedBy: "student",
       supportWeek: 7,
       supportsOn: [],
-      version: "fb-golden-1.7",
+      version: "fb-golden-1.8",
     });
     // The schedule's start day stays for the next session.
     fireEvent.click(screen.getByRole("button", { name: /Phiên mới/ }));

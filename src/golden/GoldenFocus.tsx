@@ -28,6 +28,7 @@ import { aiChoices, rankTasks, summarizeJournal, targetLevel, weakest } from "./
 import { SUPPORT_IDS, supportsToday } from "./supports";
 import { findTask, textOf, type FocusTask } from "./taskBank";
 import { useFamilyRoom } from "./useFamilyRoom";
+import { fetchAnswers } from "../work/useAnswer";
 import "./guide/guide.css";
 
 
@@ -58,6 +59,8 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
     });
 
   useEffect(() => () => request.current?.abort(), []);
+  // For the last step. By then the device may well be offline.
+  useEffect(() => void fetchAnswers().catch(() => {}), []);
 
   const sessions = buddy.progress.focus_sessions;
   const active = sessions.find((s) => s.status === "active");

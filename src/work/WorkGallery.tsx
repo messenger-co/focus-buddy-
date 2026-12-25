@@ -58,15 +58,15 @@ export default function WorkGallery() {
       <div className="wg-head">
         <div>
           <h2 id="wg-title" className="ui-h3">
-            Bài làm của em
+            Bộ sưu tập bài làm
           </h2>
           <p>
             {items.length
               ? `${items.length} ảnh. ${sends ? "Chỉ em thấy, trừ ảnh em gửi cho thầy cô." : "Chỉ em thấy, trên máy này."}`
-              : "Sau mỗi phiên, chụp trang giấy để xem lại ở đây. Ảnh chưa gửi cho ai thì chỉ nằm trên máy này."}
+              : "Hết mỗi phiên, thêm trang giấy của em vào đây để xem lại. Ảnh chưa gửi cho ai thì chỉ nằm trên máy này."}
           </p>
         </div>
-        <TakePhoto title="Bài làm" kind="line" label="Thêm ảnh" />
+        <TakePhoto title="Bài làm" kind="line" label="Thêm bài làm" />
       </div>
       {items.length > 0 && (
         <ul className="wg-wall">

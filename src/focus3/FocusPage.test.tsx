@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { FocusPlan } from "./model";
 import FocusPage from "./FocusPage";
@@ -371,8 +371,10 @@ describe("the countdown that counts only in full screen", () => {
 
 describe("what comes after a session", () => {
   const at = Date.parse("2026-12-07T10:00:00Z");
-  const running = (task_id: string, goal: string) => ({ id: "s1", status: "active", mode: "classic", minutes: 20, goal, task_id, started_at: new Date(at).toISOString(), ends_at: new Date(at + 20 * 60_000).toISOString() });
-  const open = (session: unknown) => {
+  const minute = (n: number) => new Date(at + n * 60_000).toISOString();
+  const running = (task_id: string, goal: string) => ({ id: "s1", status: "active", mode: "classic", minutes: 20, goal, task_id, started_at: minute(0), ends_at: minute(20) });
+  const over = (task_id: string, goal: string) => ({ ...running(task_id, goal), status: "completed", completed_at: minute(20), break_minutes: 5, break_ends_at: minute(25) });
+  const open = (session: unknown, now = at + 60_000) => {
     const cancel = vi.fn(async () => undefined);
     const buddy = makeBuddy();
     buddy.progress.focus_sessions = [session] as never[];
@@ -380,13 +382,47 @@ describe("what comes after a session", () => {
     buddy.progress.profile.color = "mint";
     render(
       <MemoryRouter>
-        <FocusPage requireMission buddy={buddy as never} now={at + 60_000} busy={false} start={async () => undefined} cancel={cancel} finish={async () => undefined} />
+        <FocusPage requireMission buddy={buddy as never} now={now} busy={false} start={async () => undefined} cancel={cancel} finish={async () => undefined} />
       </MemoryRouter>,
     );
     return cancel;
   };
+  beforeEach(() => sessionStorage.clear());
 
-  it("ends the session after seven quick presses on the clock, not counted, and shows the team's answers", async () => {
+  it("opens the answer by itself when time is up, with the way into the gallery", async () => {
+    open(over("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh"), at + 20 * 60_000 + 2000);
+    const dialog = await screen.findByRole("dialog", { name: "Giải cứu hành tinh xanh" });
+    expect(dialog.textContent).toContain("Hết 20 phút rồi");
+    expect(dialog.textContent).toContain("30 × 5 × 50% = 75 chai nhựa.");
+    expect(within(dialog).getByRole("button", { name: /^Thêm vào bộ sưu tập/ })).toBeTruthy();
+  });
+
+  it("does so once, also after a reload, and again when asked", async () => {
+    const session = over("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh");
+    const now = at + 21 * 60_000;
+    open(session, now);
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Đóng" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    cleanup();
+    open(session, now);
+    await act(async () => {});
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Xem lại đáp án" })));
+    expect(screen.getByRole("dialog").textContent).toContain("75 chai nhựa");
+  });
+
+  it("still does so for a phone picked up a while later, but not for a session of long ago", async () => {
+    const session = over("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh");
+    open(session, at + 60 * 60_000);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    cleanup();
+    sessionStorage.clear();
+    open(session, at + 24 * 60 * 60_000);
+    await act(async () => {});
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("ends the session after seven quick presses on the clock, not counted, and shows the answer as well", async () => {
     const cancel = open(running("mission:thu-thach-hanh-tinh-xanh", "Giải cứu hành tinh xanh"));
     const dial = document.querySelector(".fc-dial")!;
     for (let i = 0; i < 6; i++) fireEvent.click(dial);
@@ -395,17 +431,21 @@ describe("what comes after a session", () => {
     expect(cancel).toHaveBeenCalledTimes(1);
     const dialog = screen.getByRole("dialog", { name: "Giải cứu hành tinh xanh" });
     expect(dialog.textContent).toContain("không được tính");
-    expect(dialog.textContent).not.toContain("75 chai nhựa");
-    fireEvent.click(screen.getByRole("button", { name: "Xem đáp án" }));
-    expect(dialog.textContent).toContain("30 × 5 × 50% = 75 chai nhựa.");
+    expect(dialog.textContent).toContain("75 chai nhựa");
   });
 
-  it("says that work out of the student's own book has no common answer", async () => {
-    open(running("mission:doc-tho-cham", "Đọc chậm một bài thơ"));
-    fireEvent.click(screen.getByRole("button", { name: "Kết thúc sớm" }));
-    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Kết thúc phiên" })));
-    fireEvent.click(screen.getByRole("button", { name: "Xem đáp án" }));
-    expect(screen.getByText(/không có một đáp án chung/)).toBeTruthy();
-    expect(screen.getByText("5 câu của em có nhắc lại từ ngữ nào trong bài thơ không?")).toBeTruthy();
+  it("shows a worked example for work out of the student's own book, and says who wrote it", async () => {
+    open(over("mission:doc-tho-cham", "Đọc chậm một bài thơ"), at + 21 * 60_000);
+    const dialog = await screen.findByRole("dialog", { name: "Đọc chậm một bài thơ" });
+    expect(await within(dialog).findByText("Ví dụ với bài Qua Đèo Ngang của Bà Huyện Thanh Quan")).toBeTruthy();
+    expect(dialog.textContent).toContain("Em tự soi: 5 câu của em có nhắc lại từ ngữ nào trong bài thơ không?");
+    expect(dialog.textContent).toContain("do AI soạn, nhóm nghiên cứu chưa duyệt");
+  });
+
+  it("has no answer for a mission of the student's own, but takes the page into the gallery", async () => {
+    open(over("", "Dọn tủ sách"), at + 21 * 60_000);
+    const dialog = await screen.findByRole("dialog", { name: "Dọn tủ sách" });
+    expect(dialog.textContent).toContain("Việc em tự đặt không có đáp án sẵn");
+    expect(within(dialog).getByRole("button", { name: /^Thêm vào bộ sưu tập/ })).toBeTruthy();
   });
 });
