@@ -16,6 +16,7 @@ import { useOpenLine } from "../openLine";
 import PaperScreen from "../PaperScreen";
 import { textOf, type FocusTask } from "../taskBank";
 import KeyEarned from "../../doors/KeyEarned";
+import LightEarned from "../../together/LightEarned";
 import { wasTapped } from "../../focus3/useTaps";
 import AfterWork from "../../work/AfterWork";
 import { mins } from "./EvaluateStep";
@@ -231,6 +232,7 @@ export default function FeedbackStep({
           {teaching ? "So với đáp án" : "So với đáp án, rồi thêm vào bộ sưu tập"}
         </h3>
         {whole && <KeyEarned />}
+        {whole && <LightEarned />}
         <AfterWork title={textOf(task.title)} task={task} open={showing || whole || wasTapped(session.id)} />
       </section>
 

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight, Bot, Lock, MonitorSmartphone, Server } from "lucide-react";
+import { ArrowDown, ArrowRight, Bot, Lock, MonitorSmartphone, Printer, Server } from "lucide-react";
 import { CHAT_MODEL } from "../chat";
 import { CampaignPosterLink } from "../foundation/CampaignShowcase";
 import { campaignImgProps } from "../foundation/campaignMedia";
@@ -169,6 +169,12 @@ export default function ProjectPage() {
           <ArrowDown size={19} aria-hidden="true" />
         </button>
       </nav>
+      <p className="ui-wrap pj-a4">
+        <a className="ui-link" href={`${import.meta.env.BASE_URL}assets/to-gioi-thieu.pdf`} target="_blank" rel="noreferrer">
+          <Printer size={18} aria-hidden="true" />
+          Tờ giới thiệu một trang A4 để in (PDF)
+        </a>
+      </p>
 
       <ChapterRail />
 

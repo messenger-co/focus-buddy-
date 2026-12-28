@@ -130,7 +130,7 @@ Bìa sổ có mã lớp. **Chiếu lên bảng** hiện mã thật to cùng tên
 
 ### Bức tranh của lớp
 
-Mỗi lớp có một bức tranh phố bên sông ban đêm. Một phiên 20 phút trọn vẹn của một em thắp thêm đèn cho tranh. Học sinh thấy tranh ở **Trang chủ**; thầy cô thấy ở sổ lớp, trang **Cùng ngồi**, có danh sách em đang ngồi lúc này, nút **Chiếu lên bảng**, và ô đổi số phiên cần có (10 đến 500).
+Mỗi lớp có một bức tranh phố bên sông ban đêm. Một phiên 20 phút trọn vẹn của một em thắp thêm đèn cho tranh. Học sinh thấy tranh ở **Trang chủ**; thầy cô thấy ở sổ lớp, trang **Cùng ngồi**, có danh sách em đang ngồi lúc này, nút **Chiếu lên bảng**, và ô đổi số phiên cần có (10 đến 500). Trên bảng có đồng hồ **Bắt đầu 20 phút** cho cả lớp, hết giờ thì kêu chuông; đồng hồ trên máy từng em vẫn là đồng hồ quyết định phiên có được tính hay không.
 
 Máy chủ tự tính giờ bắt đầu và kết thúc, nên phiên ngắn hơn 19 phút 30 giây không thắp đèn, và phiên bắt đầu lúc mất mạng cũng không được tính vào tranh. Học sinh chỉ thấy con số của cả lớp và số phiên của chính mình.
 
@@ -138,7 +138,7 @@ Máy chủ tự tính giờ bắt đầu và kết thúc, nên phiên ngắn hơ
 
 ### Câu chuyện bảy tập
 
-**Quả chuông không người kéo** (`/#/vu-an`, có thẻ dẫn vào ở **Trang chủ** và **20 phút vàng**) là một câu chuyện bảy tập. Mỗi tập là một câu đố giải trên giấy trong một phiên 20 phút. Đủ 20 phút thì học sinh so kết quả, đọc lời giải, và tập sau mở. Lời dẫn, câu đố và đáp án nằm trong `src/case/episodes.ts`; sửa câu đố thì chạy `npx vitest run src/case` để chắc vẫn có đúng một đáp án.
+**Quả chuông không người kéo** (`/#/vu-an`, có thẻ dẫn vào ở **Trang chủ** và **20 phút vàng**) là một câu chuyện bảy tập. Mỗi tập là một câu đố giải trên giấy trong một phiên 20 phút. Đủ 20 phút thì học sinh so kết quả, đọc lời giải, và tập sau mở. **In phiếu** in một tập ra một trang A4 có chỗ ghi tên và ô li để làm bài, không có đáp án, cho lớp không dùng màn hình. Lời dẫn, câu đố và đáp án nằm trong `src/case/episodes.ts`; sửa câu đố thì chạy `npx vitest run src/case` để chắc vẫn có đúng một đáp án.
 
 ### Bản xem thử cho ban giám khảo và khách
 
@@ -149,6 +149,12 @@ Máy chủ tự tính giờ bắt đầu và kết thúc, nên phiên ngắn hơ
 - Khi đồng hồ 20 phút chạy, bấm **Tua tới 10 giây cuối** để xem lúc hết giờ. Nút này chỉ có trong bản xem thử.
 - Ở bước 1, bấm **Tải sẵn để trình bày khi không có mạng** một lần khi còn mạng. Sau đó ngắt mạng vẫn trình bày được.
 - Dữ liệu mẫu nằm riêng trong thẻ trình duyệt đang mở. Dữ liệu của người dùng thật trên máy đó không bị đọc hay sửa. Đóng thẻ hoặc bấm **Thoát** là xóa hết. Mã QR trong bản xem thử không quét được vào lớp thật.
+
+### Tờ giới thiệu, ảnh khi gửi đường dẫn, và cài lên máy
+
+- **Tờ giới thiệu A4** có mã QR mở bản xem thử: `public/assets/to-gioi-thieu.pdf`, có đường dẫn ở trang giới thiệu dự án. Sửa chữ trong `docs/to-gioi-thieu/to-gioi-thieu.html` rồi chạy `node docs/to-gioi-thieu/in.mjs`. Lệnh ấy cũng làm lại ảnh hiện ra khi gửi đường dẫn qua Zalo, Messenger và các biểu tượng của ứng dụng.
+- **Cài lên máy**: trong **Cài đặt**, mục **Cài lên máy và cập nhật**. Trên iPhone thì dùng nút Chia sẻ của Safari.
+- Gõ thiếu dấu `#` (ví dụ `/focus-buddy-/xem-thu`) thì trang tự chuyển tới đúng chỗ (`public/404.html`).
 
 ## Chạy tại máy
 

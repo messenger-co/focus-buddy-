@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check, Lock, Play, RotateCcw } from "lucide-react";
+import { Check, Lock, Play, Printer, RotateCcw } from "lucide-react";
 import { useSay } from "../foundation/reader";
 import { Bell } from "../golden/art/case";
 import TaskArt from "../golden/TaskArt";
 import NightScene from "../ui/scene/NightScene";
 import CaseEnd from "./CaseEnd";
+import CasePrint from "./CasePrint";
 import CaseSheet from "./CaseSheet";
 import { CASE_TITLE, EPISODES } from "./episodes";
 import { useCase } from "./useCase";
@@ -108,6 +109,10 @@ export default function CasePage() {
               {done ? <RotateCcw size={19} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
               {done ? "Làm lại 20 phút" : it.teaching ? "Chạy thử 20 phút" : `Giải tập ${episode.no} trong 20 phút`}
             </button>
+            <button type="button" className="ui-btn" data-kind="line" data-size="lg" onClick={() => window.print()}>
+              <Printer size={19} aria-hidden="true" />
+              In phiếu
+            </button>
           </div>
           <p className="ui-small">Chuẩn bị: {episode.materials.charAt(0).toLocaleLowerCase("vi") + episode.materials.slice(1)}.</p>
         </div>
@@ -118,6 +123,7 @@ export default function CasePage() {
           </div>
         )}
       </article>
+      <CasePrint episode={episode} />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useSend } from "../account/useSend";
 import { readLive, setGoal, type ClassLive as Live, type CodedClass } from "../streak/server";
 import { useModalFocus } from "../ui/useModalFocus";
 import { useStayAwake } from "../foundation/awake";
+import ClassClock from "./ClassClock";
 import ClassPicture from "./ClassPicture";
 import "./together.css";
 
@@ -154,6 +155,7 @@ function Wall({ one, close }: { one: CodedClass; close: () => void }) {
             <p>
               <strong>{live.lit}</strong> trên {live.target} phiên
             </p>
+            <ClassClock id={one.id} />
             <div role="status">
               <p>{sitting ? `${sitting} em đang ngồi 20 phút` : "Úp máy xuống, lấy giấy bút, cùng bắt đầu"}</p>
               <span className="cl-lamps" aria-hidden="true">

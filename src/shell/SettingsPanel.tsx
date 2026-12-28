@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ALargeSmall, Cloud, Keyboard, KeyRound, RefreshCw, ShieldCheck, SunMoon, Waves } from "lucide-react";
+import { ALargeSmall, Cloud, Download, Keyboard, KeyRound, RefreshCw, ShieldCheck, SunMoon, Waves } from "lucide-react";
 import AccountCard from "../account/AccountCard";
 import NewPassword from "../account/NewPassword";
 import { Fold } from "../ui/Fold";
@@ -8,6 +8,7 @@ import { Segmented } from "../ui/Segmented";
 import { TEACHER_PATH } from "../teacher/teacher";
 import NameLabel from "./NameLabel";
 import { updateAppearance, useAppearance } from "../foundation/appearance";
+import { install, useInstalling } from "../foundation/install";
 import { hasNickname } from "../foundation/language";
 import { wantsLess } from "../foundation/systemMotion";
 import LocalBackup from "../foundation/LocalBackup";
@@ -57,6 +58,7 @@ export default function SettingsPanel({
     const timer = window.setTimeout(() => setMessage(""), 5000);
     return () => window.clearTimeout(timer);
   }, [message, failed]);
+  const installing = useInstalling();
   const [connection, setConnection] = useState<CloudCheck | null>(null);
   const [checkingCloud, setCheckingCloud] = useState(false);
   const connectionInProgress = useRef(false);
@@ -214,8 +216,18 @@ export default function SettingsPanel({
           </div>
         </Fold>
         <LocalBackup />
-        <Fold title="Cập nhật ứng dụng" icon={<RefreshCw size={21} />}>
+        <Fold title="Cài lên máy và cập nhật" icon={<RefreshCw size={21} />}>
           <div className="st-part">
+            {installing === "ready" && (
+              <>
+                <p>{say("Đưa Focus Buddy ra màn hình chính như một ứng dụng. Em mở nhanh hơn, và trang không còn thanh địa chỉ.")}</p>
+                <button type="button" className="ui-btn" data-kind="gold" onClick={() => void install()}>
+                  <Download size={17} aria-hidden="true" />
+                  Cài lên màn hình chính
+                </button>
+              </>
+            )}
+            {installing === "by-hand" && <p>{say("Trên iPhone, iPad: bấm nút Chia sẻ của Safari, rồi chọn “Thêm vào Màn hình chính”.")}</p>}
             <p>{say("Mở một lần khi có mạng, sau đó em dùng được cả khi mất mạng. Cập nhật không làm mất dữ liệu đã lưu.")}</p>
             <button
               type="button"

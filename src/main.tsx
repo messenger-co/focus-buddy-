@@ -32,6 +32,7 @@ import Boundary from "./foundation/Boundary";
 import { readAppearance } from "./foundation/appearance";
 import { installCompat } from "./foundation/compat";
 import { landingHash, takeFirstVisit } from "./foundation/firstVisit";
+import { installed } from "./foundation/install";
 import { applyMotion } from "./foundation/systemMotion";
 import { sampleRole } from "./sample/role";
 import App from "./App";
@@ -45,7 +46,8 @@ installCompat();
 // starts on the project introduction. Direct links to other pages stay put,
 // and moving around inside the app never redirects.
 takeFirstVisit();
-const landing = landingHash(window.location.hash, !sampleRole());
+// Not from the home screen of a phone, and not while somebody looks round with made-up data: both begin at the home page.
+const landing = landingHash(window.location.hash, !sampleRole() && !installed());
 if (landing) window.history.replaceState(null, "", landing);
 
 // Pages load in parts, so a restored scroll position can land on the footer: a reload starts at the top.

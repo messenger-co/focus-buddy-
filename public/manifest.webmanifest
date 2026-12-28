@@ -1,0 +1,17 @@
+{
+  "name": "Focus Buddy",
+  "short_name": "Focus Buddy",
+  "description": "Mỗi ngày 20 phút học trên giấy, cất điện thoại sang một bên.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081425",
+  "theme_color": "#141c33",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

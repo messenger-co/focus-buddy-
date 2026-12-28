@@ -7,9 +7,11 @@ import type { ClassLights, ClassLive as Live, CodedClass } from "../streak/serve
 
 const server = vi.hoisted(() => ({ sitDown: vi.fn(), standUp: vi.fn(), readLights: vi.fn(), readLive: vi.fn(), setGoal: vi.fn() }));
 vi.mock("../streak/server", async (load) => ({ ...(await load<typeof import("../streak/server")>()), ...server }));
+import ClassClock from "./ClassClock";
 import ClassLive from "./ClassLive";
 import { lightsOn } from "./ClassPicture";
 import ClassTogether from "./ClassTogether";
+import LightEarned from "./LightEarned";
 import { LIGHTS_CHANGED, useSitting } from "./useSitting";
 
 const settle = () => act(async () => void (await new Promise((done) => setTimeout(done, 0))));
@@ -80,6 +82,29 @@ describe("telling the server of a session", () => {
   });
 });
 
+describe("twenty minutes for the whole class", () => {
+  afterEach(() => vi.useRealTimers());
+  it("run on the wall, go on after the picture was closed, and end with a word", () => {
+    vi.useFakeTimers({ now: Date.parse("2026-12-28T08:00:00Z") });
+    sessionStorage.clear();
+    const wall = render(<ClassClock id="k" />);
+    fireEvent.click(screen.getByRole("button", { name: "Bắt đầu 20 phút" }));
+    expect(screen.getByRole("timer").textContent).toBe("20:00");
+    act(() => void vi.advanceTimersByTime(5 * 60_000));
+    expect(screen.getByRole("timer").textContent).toBe("15:00");
+    wall.unmount();
+    render(<ClassClock id="another" />).unmount();
+    render(<ClassClock id="k" />);
+    expect(screen.getByRole("timer").textContent).toBe("15:00");
+    act(() => void vi.advanceTimersByTime(15 * 60_000 + 500));
+    expect(screen.queryByRole("timer")).toBeNull();
+    expect(screen.getByRole("status").textContent).toBe("Hết giờ, dừng bút");
+    fireEvent.click(screen.getByRole("button", { name: "Thêm 20 phút" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dừng" }));
+    expect(screen.getByRole("button", { name: "Bắt đầu 20 phút" })).toBeTruthy();
+  });
+});
+
 describe("what is shown", () => {
   const lights = (over: Partial<ClassLights> = {}): ClassLights => ({ id: "k", name: "8A", target: 100, lit: 63, mine: 5, sitting: 3, ...over });
   const home = async () => {
@@ -102,6 +127,15 @@ describe("what is shown", () => {
     server.readLights.mockRejectedValue(new AccountError("Phần này chưa mở trên máy chủ.", undefined, "closed"));
     await home();
     expect(document.body.textContent).toBe("");
+  });
+
+  it("tells the student at the end of a session what it has lit, once the server has said so", async () => {
+    server.readLights.mockResolvedValue([lights({ lit: 64 })]);
+    render(<LightEarned />);
+    await settle();
+    act(() => void window.dispatchEvent(new Event(LIGHTS_CHANGED)));
+    await settle();
+    expect(screen.getByRole("status").textContent).toBe("Em vừa thắp thêm đèn cho lớp 8A64 trên 100 phiên 20 phút");
   });
 
   it("gives the teacher names of those who sit, but none on the wall", async () => {

@@ -3,6 +3,7 @@ import { useSay, useShowing } from "../foundation/reader";
 import type { FocusTask } from "../golden/taskBank";
 import Modal from "../ui/Modal";
 import KeyEarned from "../doors/KeyEarned";
+import LightEarned from "../together/LightEarned";
 import AfterWork from "./AfterWork";
 
 /** The session that has just ended. */
@@ -27,6 +28,7 @@ export default function SessionDone({ ended, close, again }: { ended: Ended; clo
     <Modal title={ended.title || "Hết phiên"} close={close}>
       <p className="ui-p wg-over">{say(word)}</p>
       {ended.counted && <KeyEarned />}
+      {ended.counted && <LightEarned />}
       <AfterWork title={ended.title} task={ended.task} open={open} again={again} sheet />
     </Modal>,
     document.querySelector(".app") ?? document.body,

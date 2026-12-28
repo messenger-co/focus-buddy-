@@ -150,6 +150,16 @@ describe("the page", () => {
     expect(files().every((one) => one.dataset.state === "open")).toBe(true);
   });
 
+  it("has a sheet for the printer that gives nothing away", () => {
+    show([], true);
+    const paper = document.querySelector(".vk-paper")!;
+    expect(paper.textContent).toContain("Họ và tên");
+    expect(paper.textContent).toContain(EPISODES[0].question);
+    expect(paper.querySelectorAll("ol:not(.vk-clues) > li")).toHaveLength(4);
+    expect(paper.textContent).not.toContain(EPISODES[0].solution[3]);
+    expect(paper.textContent).not.toContain(EPISODES[0].guide && "begin" in EPISODES[0].guide ? EPISODES[0].guide.begin : "");
+  });
+
   it("compares what was found, tells which half fits, and keeps what was solved", () => {
     const end = () =>
       render(

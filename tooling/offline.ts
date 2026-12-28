@@ -27,8 +27,8 @@ export function offlineWorkerSource(revision:string,assets:readonly string[]):st
     .replace("__REVISION__",JSON.stringify(revision))
     .replace("__ASSETS__",JSON.stringify(assets));
 }
-/** Left out of the list for showing the site without a network: the 3D world, reading a screenshot of screen time, a sound of the games, and fonts for old browsers. */
-const NOT_SHOWN=/vendor-three|\/World-|tesseract|traineddata|\/worker\.min|\/aistudio\/|\.woff$|\.map$/;
+/** Left out of the list for showing the site without a network: the 3D world, reading a screenshot of screen time, a sound of the games, fonts for old browsers, and what is only for printing or for links. */
+const NOT_SHOWN=/vendor-three|\/World-|tesseract|traineddata|\/worker\.min|\/aistudio\/|\.woff$|\.map$|\.pdf$|\/share\.jpg$/;
 /** Everything the worker can keep beforehand, with its size: what the build made, and what lies in public/assets. */
 export function offlinePack(built:readonly RevisionItem[],publicDir:string):[string,number][] {
   const list:[string,number][]=built.map(({name,content})=>[name,Buffer.byteLength(content)]);

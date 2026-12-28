@@ -7,6 +7,9 @@ import { sitDown, standUp } from "../streak/server";
 /** The session the server has been told of, until it has been told of its end. */
 const KEY = "focus-buddy-sitting-v1";
 export const LIGHTS_CHANGED = "focus-buddy-lights-change";
+/** When this page last heard that a session has lit something. */
+let litAt = 0;
+export const justLit = (): boolean => Date.now() - litAt < 120_000;
 const read = () => {
   try {
     return localStorage.getItem(KEY);
@@ -43,7 +46,11 @@ export function useSitting(sessions: readonly FocusSession[], on: boolean): void
     const whole = sessions.find((one) => one.id === known)?.status === "completed";
     let again: (() => void) | undefined;
     standUp(whole).then(
-      (lit) => lit > 0 && window.dispatchEvent(new Event(LIGHTS_CHANGED)),
+      (lit) => {
+        if (lit < 1) return;
+        litAt = Date.now();
+        window.dispatchEvent(new Event(LIGHTS_CHANGED));
+      },
       (reason: unknown) => {
         // Without a network it is told as soon as there is one.
         if (!whole || !(reason instanceof AccountError) || reason.code !== "offline") return;

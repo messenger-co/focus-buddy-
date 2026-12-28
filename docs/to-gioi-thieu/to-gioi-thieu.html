@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Tờ giới thiệu A4. Sửa chữ ở đây rồi chạy: node docs/to-gioi-thieu/in.mjs -->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Focus Buddy, tờ giới thiệu</title>
+    <style>
+      @page { size: A4; margin: 0; }
+      * { box-sizing: border-box; margin: 0; }
+      body { width: 210mm; height: 297mm; font: 400 10.4pt/1.5 "Lexend", sans-serif; color: #0d1b3e; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      header { position: relative; height: 77mm; padding: 13mm 15mm; overflow: hidden; background: #081425; color: #eef3ff; }
+      header img { position: absolute; right: 0; bottom: 0; width: 150mm; height: 100%; object-fit: cover; object-position: 72% 50%; -webkit-mask-image: linear-gradient(to right, transparent, #000 46%); }
+      header > div { position: relative; }
+      .brand { font-weight: 600; font-size: 12.5pt; }
+      h1 { margin-top: 6.5mm; font-size: 28pt; font-weight: 640; line-height: 1.08; letter-spacing: -0.035em; }
+      header p { max-width: 88mm; margin-top: 4mm; color: #c9d4ee; font-size: 10.8pt; }
+      main { padding: 8mm 15mm 0; }
+      .title { padding-bottom: 5mm; font-size: 10.2pt; border-bottom: 0.3mm solid #d5ddef; }
+      .title b { display: block; color: #5b6b90; font-weight: 440; font-size: 8.8pt; }
+      h2 { margin-bottom: 2.6mm; font-size: 14pt; font-weight: 620; letter-spacing: -0.02em; }
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; padding-top: 6mm; }
+      ul { padding: 0; list-style: none; }
+      li { position: relative; padding: 0 0 1.5mm 5mm; }
+      li::before { content: ""; position: absolute; left: 0; top: 2mm; width: 2mm; height: 2mm; border-radius: 50%; background: #ffbf3c; }
+      .bars { display: grid; gap: 2.6mm; }
+      .bars p { display: flex; justify-content: space-between; font-size: 9.4pt; }
+      .bars i { position: relative; display: block; height: 3.6mm; border-radius: 1mm; background: #e7ecf8; }
+      .bars i::before, .bars i::after { content: ""; position: absolute; left: 0; top: 0; height: 100%; border-radius: 1mm; }
+      .bars i::before { width: var(--b); background: #2554d8; }
+      .bars i::after { width: var(--a); background: #a9bdf2; }
+      .bars .down::before { width: var(--a); background: #a9bdf2; }
+      .bars .down::after { width: var(--b); background: #2554d8; }
+      .note { margin-top: 3mm; color: #4b5b80; font-size: 8.6pt; line-height: 1.45; }
+      .shots { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; margin-top: 6mm; }
+      .shots img { display: block; width: 100%; border: 0.3mm solid #cfd9ef; border-radius: 2mm; }
+      .shots p { margin-top: 1.6mm; font-size: 8.9pt; line-height: 1.4; }
+      footer { position: absolute; left: 0; right: 0; top: 247mm; height: 50mm; display: grid; grid-template-columns: 34mm 1fr; align-items: center; gap: 8mm; padding: 0 15mm; background: #fff2cf; }
+      footer img { width: 34mm; height: 34mm; padding: 1.5mm; border-radius: 2mm; background: #fff; }
+      footer h2 { margin-bottom: 1mm; font-size: 15pt; }
+      footer p { font-size: 9.8pt; }
+      footer small { display: block; margin-top: 1.4mm; color: #6a5520; font-size: 8.4pt; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="{{banner}}" alt="" />
+      <div>
+        <p class="brand">Focus Buddy</p>
+        <h1>Gom sự chú ý<br />về một việc</h1>
+        <p>Mỗi ngày 20 phút học trên giấy, cất điện thoại sang một bên. Dành cho học sinh lớp&nbsp;6 đến lớp&nbsp;9.</p>
+      </div>
+    </header>
+    <main>
+      <p class="title"><b>Tên đề tài</b>Nghiên cứu hiện tượng Popcorn Brain ở học sinh THCS và xây dựng mô hình can thiệp có ứng dụng trí tuệ nhân tạo (AI) nhằm cải thiện khả năng tập trung trong học tập</p>
+      <div class="two">
+        <section>
+          <h2>Trang web làm gì?</h2>
+          <ul>
+            <li>100 việc làm trên giấy, mỗi việc 20 phút, có hướng dẫn và đáp án mở ra khi hết giờ</li>
+            <li>Đồng hồ giữ đủ 20 phút: thoát toàn màn hình giữa chừng thì phiên không được tính</li>
+            <li>Câu chuyện bảy tập và bảy cánh cửa, chỉ mở bằng phiên trọn vẹn</li>
+            <li>Thầy cô xem ảnh bài làm, viết thư, và cả lớp cùng thắp sáng một bức tranh</li>
+            <li>Hồ sơ nghiên cứu nằm trên máy học sinh, tới tay thầy cô bằng mã QR không có tên</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Sau 7 tuần ở 3 trường THCS</h2>
+          <div class="bars">
+            <div><p><span>Tự thấy tập trung tốt, rất tốt</span><strong>39,5% lên 67,5%</strong></p><i style="--a: 39.5%; --b: 67.5%"></i></div>
+            <div><p><span>Giải trí dưới 1 giờ mỗi ngày</span><strong>46,8% lên 59,83%</strong></p><i style="--a: 46.8%; --b: 59.83%"></i></div>
+            <div><p><span>Thường xuyên phòng tránh</span><strong>29,7% lên 48,8%</strong></p><i style="--a: 29.7%; --b: 48.8%"></i></div>
+            <div><p><span>Giải trí từ 2 giờ trở lên</span><strong>13,5% xuống 5,03%</strong></p><i class="down" style="--a: 13.5%; --b: 5.03%"></i></div>
+          </div>
+          <p class="note">Theo báo cáo của nhóm: 1.338 em trả lời trước, 1.332 em trả lời sau. Màu nhạt là trước, màu đậm là sau. Đây là kết quả tự đánh giá, chưa có nhóm đối chứng, nên chưa thể quy riêng cho Focus Buddy.</p>
+        </section>
+      </div>
+      <div class="shots">
+        <div><img src="{{vu-an}}" alt="" /><p>Câu chuyện bảy tập, mỗi tập một câu đố giải trên giấy</p></div>
+        <div><img src="{{bai-lam}}" alt="" /><p>Sổ lớp của thầy cô, có ảnh bài làm các em gửi</p></div>
+        <div><img src="{{ket-qua}}" alt="" /><p>Kết quả của cả lớp, chỉ có mã tham gia</p></div>
+      </div>
+    </main>
+    <footer>
+      <img src="{{qr}}" alt="Mã QR mở bản xem thử" />
+      <div>
+        <h2>Quét để xem thử trong 3 phút</h2>
+        <p>Không cần tài khoản. Trang mở ra như trên máy của một học sinh đã dùng bảy tuần, và máy của cô giáo dạy lớp ấy.</p>
+        <small>messenger-co.github.io/focus-buddy-/#/xem-thu. Ảnh chụp và bản xem thử dùng dữ liệu mẫu.</small>
+      </div>
+    </footer>
+  </body>
+</html>

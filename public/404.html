@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Somebody typed an address without the "#": /focus-buddy-/xem-thu is /focus-buddy-/#/xem-thu. -->
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Focus Buddy</title>
+    <script>
+      var parts = location.pathname.split("/").filter(Boolean);
+      var site = /\.github\.io$/.test(location.hostname) ? "/" + (parts.shift() || "") + "/" : "/";
+      location.replace(site + "#/" + parts.join("/") + location.search);
+    </script>
+  </head>
+  <body>
+    <p style="font: 18px/1.5 system-ui, sans-serif; padding: 24px">Đang mở Focus Buddy…</p>
+  </body>
+</html>

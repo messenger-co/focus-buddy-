@@ -173,6 +173,11 @@
   margin: 0;
   padding-left: 1.6em;
 }
+/* The numbers count: a pair in the last part names a line of the letter. */
+.app :is(.vk-clues, .vk-letter),
+.app .vk-paper ol {
+  list-style: decimal;
+}
 .app .vk-clues li::marker {
   color: #1f49bd;
   font-weight: 640;
@@ -485,5 +490,113 @@
   from {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+
+/* One part on paper: everything that is not the sheet stays off the printer. */
+.app .vk-paper {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 13mm 15mm;
+  }
+  body:has(.vk-paper) :not(:has(.vk-paper), .vk-paper, .vk-paper *) {
+    display: none !important;
+  }
+  html:has(.vk-paper),
+  body:has(.vk-paper),
+  body:has(.vk-paper) .app {
+    background: #fff !important;
+  }
+  body:has(.vk-paper) .app::before,
+  body:has(.vk-paper) .app::after {
+    display: none !important;
+  }
+  .app .vk-paper :is(ol, li, p, h1, h2) {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  body:has(.vk-paper) :has(.vk-paper) {
+    display: block !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .app .vk-paper {
+    display: flex;
+    flex-direction: column;
+    gap: 2.6mm;
+    height: 268mm;
+    color: #000;
+    font: 400 11pt/1.45 var(--f);
+  }
+  .app .vk-paper :is(p, h1, h2, ol) {
+    margin: 0;
+  }
+  .app .vk-paper h1 {
+    font-size: 19pt;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .app .vk-paper h2 {
+    font-size: 12.5pt;
+    font-weight: 640;
+  }
+  .app .vk-paper ol:not(.vk-clues, .vk-letter) {
+    padding-left: 6mm;
+    font-size: 10pt;
+  }
+  .app .vk-names {
+    display: flex;
+    align-items: baseline;
+    gap: 3mm;
+    padding-bottom: 2mm;
+    font-size: 10pt;
+  }
+  .app .vk-names i {
+    flex: 1;
+    border-bottom: 0.3mm dotted #000;
+  }
+  .app .vk-names i:first-of-type {
+    flex: 3;
+  }
+  .app .vk-paper .vk-sheet {
+    gap: 2mm;
+    padding: 4mm 5mm;
+    border: 0.3mm solid #7d8fb8;
+    border-radius: 2mm;
+    background: #fff;
+    box-shadow: none;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.4;
+  }
+  .app .vk-paper .vk-table :is(th, td) {
+    padding: 1mm 3mm;
+    background: none;
+  }
+  .app .vk-paper .vk-clues {
+    gap: 1mm;
+  }
+  .app .vk-paper .vk-map {
+    max-width: 78mm;
+  }
+  /* Squared paper for the work, for as much as is left of the page. */
+  .app .vk-room {
+    flex: 1;
+    min-height: 30mm;
+    border: 0.3mm solid #7d8fb8;
+    background: repeating-linear-gradient(transparent 0 4.85mm, #b9c8ea 4.85mm 5mm), repeating-linear-gradient(90deg, transparent 0 4.85mm, #b9c8ea 4.85mm 5mm);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .app .vk-foot {
+    font-size: 8.5pt;
   }
 }
