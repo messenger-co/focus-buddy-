@@ -1,5 +1,6 @@
 import { AccountError } from "../account/server";
 import { oneLine } from "../account/text";
+import { sampleRole } from "../sample/role";
 
 /*
  * What the app asks of the database about days, classes, letters and photos of work. The rules are
@@ -61,6 +62,7 @@ const cloud = () =>
   }));
 
 async function ask<T>(name: string, asked: Record<string, unknown> = {}): Promise<T> {
+  if (sampleRole()) return (await import("../sample/server")).sampleAnswer(name, asked) as Promise<T>;
   let answer: { data: unknown; error: { code?: string; message?: string } | null };
   try {
     const { supabase } = await cloud();

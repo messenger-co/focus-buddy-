@@ -106,6 +106,10 @@ function ClassDesk({ group, teacher, known }: { group: SchoolClass | null; teach
         setStatus({ tone: "warn", text: "Mã này không phải bản tóm tắt Focus Buddy, nên không được cộng." });
         return;
       }
+      if (result.outcome === "sample") {
+        setStatus({ tone: "warn", text: "Đây là mã của bản xem thử, số liệu do nhóm đặt ra, nên không được cộng vào lớp." });
+        return;
+      }
       const { participant } = result;
       setLatest(result.list.find((s) => s.summary.participant === participant)?.summary ?? null);
       setRead((n) => n + 1);

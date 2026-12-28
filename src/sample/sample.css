@@ -1,0 +1,379 @@
+/* The look round with made-up data: the strip over every page, and the card that leads through them. */
+.app[data-sample] {
+  --strip: 52px;
+  --head: calc(72px + var(--strip));
+}
+@media (max-width: 1119px) {
+  .app[data-sample] {
+    --head: calc(62px + var(--strip));
+  }
+}
+html[data-sample] {
+  scroll-padding-top: 140px;
+}
+.app .xt-bar {
+  position: sticky;
+  top: 0;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: 8px clamp(8px, 1.4vw, 18px);
+  height: var(--strip);
+  padding-inline: clamp(12px, 3vw, 36px);
+  background: var(--night);
+  color: var(--on-night);
+  font-family: var(--f);
+  font-size: 14.5px;
+}
+.app[data-palette="dark"] .xt-bar {
+  background: var(--night-3);
+}
+.app .xt-bar p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0 auto 0 0;
+}
+.app .xt-bar strong {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--gold);
+  color: var(--ink-fixed);
+  font-weight: 620;
+}
+.app .xt-bar p span {
+  overflow: hidden;
+  color: var(--on-night-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .xt-bar .ui-seg {
+  flex: none;
+  flex-wrap: nowrap;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.1);
+  --seg-thumb: #fff;
+  --seg-on: var(--ink-fixed);
+}
+.app .xt-bar .ui-seg-item {
+  min-height: 38px;
+  padding: 4px 13px;
+  color: var(--on-night-2);
+  font-size: 14.5px;
+}
+.app .xt-bar .ui-seg-item[data-on="true"] {
+  color: var(--ink-fixed);
+}
+.app .xt-tool {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 540;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+.app .xt-tool:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+@media (max-width: 899px) {
+  .app .xt-bar p span,
+  .app .xt-tool span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 379px) {
+  .app .xt-bar strong {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .app .xt-bar .ui-seg-item {
+    padding-inline: 9px;
+    font-size: 13.5px;
+  }
+}
+
+.app .xt-bar strong[data-real] {
+  background: #7fe0b8;
+}
+
+/* The guide: a strip along the foot of a wide screen, so that it hides nothing in the middle of a page. */
+.app .xt-guide {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 57;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px clamp(16px, 2.4vw, 36px);
+  min-height: 88px;
+  padding: 14px clamp(10px, 2vw, 24px) 12px clamp(18px, 3vw, 36px);
+  background: var(--card);
+  box-shadow: 0 -1px 0 var(--hair), 0 -18px 40px -26px rgb(6 16 40 / 0.5);
+  color: var(--ink);
+  font-family: var(--f);
+  outline: none;
+}
+.app[data-palette="dark"] .xt-guide {
+  background: var(--field);
+}
+.app .xt-guide ~ .workspace.workspace-topnav {
+  padding-bottom: 104px;
+}
+.app .xt-steps {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 3px;
+}
+.app .xt-steps i {
+  flex: 1;
+  height: 4px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  transition: background-color 0.4s var(--ease);
+}
+.app .xt-steps i[data-on] {
+  background: var(--gold);
+}
+.app .xt-text {
+  display: grid;
+  grid-template-columns: minmax(190px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px clamp(16px, 2.4vw, 36px);
+}
+.app .xt-text h2 {
+  grid-row: 1 / span 3;
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  font-family: var(--f);
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.app .xt-text h2 small {
+  color: var(--ink-3);
+  font-size: 13.5px;
+  font-weight: 540;
+  letter-spacing: 0;
+}
+.app .xt-text p {
+  max-width: 96ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.42;
+}
+.app .xt-text .xt-press {
+  display: flex;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 540;
+}
+.app .xt-press svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--golden-text);
+}
+.app .xt-ways {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app .xt-back {
+  flex: none;
+  min-width: 48px;
+  padding-inline: 12px;
+}
+.app .ui-btn.xt-more {
+  display: none;
+}
+.app .xt-shut {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.app .xt-shut:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.app .xt-text .xt-pack {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: 14px;
+  text-align: left;
+}
+.app button.xt-pack {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+.app button.xt-pack:hover {
+  color: var(--ink);
+}
+@media (max-width: 1239px) {
+  .app .xt-next {
+    display: none;
+  }
+}
+/* Where the tab bar is: a card over it. */
+@media (max-width: 1119px) {
+  .app .xt-guide {
+    left: 10px;
+    right: 10px;
+    bottom: calc(8px + var(--tabs));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    max-width: 560px;
+    min-height: 0;
+    margin-inline: auto;
+    padding: 18px 16px 13px;
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    box-shadow: 0 26px 60px -22px rgb(6 16 40 / 0.55), 0 4px 14px -6px rgb(6 16 40 / 0.25);
+  }
+  .app .xt-guide ~ .workspace.workspace-topnav {
+    padding-bottom: calc(var(--tabs) + 84px);
+  }
+  .app .xt-steps {
+    inset: 10px 58px auto 16px;
+  }
+  .app .xt-steps i {
+    border-radius: 2px;
+  }
+  .app .xt-text {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .app .xt-text h2 {
+    grid-row: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-right: 30px;
+    font-size: 17px;
+  }
+  .app .xt-text p {
+    font-size: 14.5px;
+    line-height: 1.45;
+  }
+  .app .xt-text .xt-pack {
+    min-height: 44px;
+    margin-bottom: -8px;
+  }
+  .app .xt-ways .ui-btn[data-kind="gold"] {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .app .xt-shut {
+    position: absolute;
+    top: 0;
+    right: 4px;
+  }
+  /* The visitor has turned to the page: one line stays, with the way on. */
+  .app .xt-guide[data-small] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 14px 44px 9px 14px;
+  }
+  .app .xt-guide[data-small] .xt-steps {
+    inset: 0 18px auto;
+  }
+  .app .xt-guide[data-small] .xt-text {
+    padding: 0;
+  }
+  .app .xt-guide[data-small] .xt-text > :not(h2),
+  .app .xt-guide[data-small] :is(.xt-back, .xt-return) {
+    display: none;
+  }
+  .app .xt-guide[data-small] .xt-text h2 {
+    padding: 0;
+    font-size: 15px;
+  }
+  .app .xt-guide[data-small] .ui-btn.xt-more {
+    display: inline-flex;
+    padding-inline: 12px;
+  }
+  .app .xt-guide[data-small] .xt-shut {
+    top: 8px;
+    right: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .xt-guide {
+    animation: xt-in 0.5s 0.35s var(--ease) backwards;
+  }
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .xt-text {
+    animation: xt-say 0.35s var(--ease) backwards;
+  }
+}
+@keyframes xt-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes xt-say {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+@media print {
+  .app .xt-bar,
+  .app .xt-guide {
+    display: none;
+  }
+}
+
+/* The page a link leads to. */
+.app .xt-door main {
+  grid-template: auto / minmax(0, 620px);
+  align-content: center;
+}
+.app .xt-ask {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+.app .xt-door .xt-ask .ui-h1 {
+  max-width: 12ch;
+}
+.app .xt-ask .ui-small {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--on-night);
+}

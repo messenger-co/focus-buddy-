@@ -27,6 +27,7 @@ import {
 import { checkSupabaseConnection } from "./cloudHealth";
 import { forgetSession, realUser, startAnew, storedUser } from "./account/session";
 import { GUEST, layOut, readOwner } from "./account/shelf";
+import { sampleRole, sampleUser } from "./sample/role";
 import { studentOf } from "./account/student";
 import { teacherOf } from "./teacher/teacher";
 import { writeOpenClass } from "./teacher/openClass";
@@ -616,8 +617,11 @@ export function useBuddy() {
   const [progress, setProgress] = useState<Progress>(() => readDemoProgress());
   const progressRef = useRef(progress);
   const [session, setSession] = useState<Session | null>(null);
+  /** A look round with made-up data has an account of its own, and asks no server who is there. */
+  const [sample] = useState(sampleRole);
   /** Who is signed in here. The browser knows it at once, so nobody who is sees the start screen flash by. */
   const [user, setUser] = useState(() => {
+    if (sample) return sampleUser(sample);
     const who = storedUser();
     const owner = readOwner();
     // The browser was closed before the things of the one before were put away: that comes first.
@@ -692,7 +696,7 @@ export function useBuddy() {
           "Phiên đăng nhập đã hết. Bạn đăng nhập lại nhé, kết quả trên máy này vẫn còn nguyên.",
         );
     };
-    if (cloudConfigured) {
+    if (cloudConfigured && !sample)
       connect().catch(() => {
         if (live) setAccountKnown(true);
         // Without a network the page already says so.
@@ -701,6 +705,7 @@ export function useBuddy() {
             "Chưa kết nối được máy chủ. Bạn kiểm tra mạng rồi tải lại trang nhé.",
           );
       });
+    if (cloudConfigured) {
       // Non-blocking server health check so the header accurately shows live Supabase connectivity
       void checkSupabaseConnection({ timeoutMs: 6000 }).then(
         (res) => {
@@ -723,7 +728,7 @@ export function useBuddy() {
       if (event.key === DEMO_STORAGE_KEY || event.key === null)
         update(readDemoProgress());
       // Signed in or out in another tab. The library tells of it too, but not without a network and not in every browser.
-      if (event.key === SESSION_KEY) {
+      if (!sample && event.key === SESSION_KEY) {
         const who = storedUser();
         if (!who) setUser(null);
         else if (opened.current !== who.id) startAnew();
@@ -850,6 +855,7 @@ export function useBuddy() {
     }
   }, []);
   const signOut = useCallback(async () => {
+    if (sample) return (await import("./sample/moves")).leaveSample();
     const { supabase } = await cloud();
     if (!supabase) return;
     const { error: authError } = await supabase.auth.signOut({ scope: "local" });
@@ -864,7 +870,8 @@ export function useBuddy() {
   return {
     progress,
     mode,
-    cloudConfigured,
+    /** Whether this site has accounts. */
+    cloudConfigured: cloudConfigured || sample !== null,
     cloudConnected,
     setCloudConnected,
     apiConfigured,

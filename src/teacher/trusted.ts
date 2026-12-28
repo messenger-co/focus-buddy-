@@ -6,12 +6,12 @@ import { useSyncExternalStore } from "react";
  * early, opening every door and switching on the beta pages, comes with the first student
  * who has joined one of the classes. The number is what the server said last.
  */
-const KEY = "focus-buddy-teaches-v1";
+export const TEACHES_KEY = "focus-buddy-teaches-v1";
 const CHANGED = "focus-buddy-teaches-change";
 
 function read(): string {
   try {
-    return localStorage.getItem(KEY) ?? "";
+    return localStorage.getItem(TEACHES_KEY) ?? "";
   } catch {
     return "";
   }
@@ -21,8 +21,8 @@ export function noteStudents(teacher: string, count: number): void {
   const next = count > 0 ? teacher : "";
   if (read() === next) return;
   try {
-    if (next) localStorage.setItem(KEY, next);
-    else localStorage.removeItem(KEY);
+    if (next) localStorage.setItem(TEACHES_KEY, next);
+    else localStorage.removeItem(TEACHES_KEY);
   } catch {
     return;
   }

@@ -51,11 +51,40 @@
 }
 .app .wl-brand strong {
   font-weight: 620;
+  white-space: nowrap;
+}
+.app .wl-visit .ui-btn {
+  white-space: nowrap;
+}
+@media (max-width: 349px) {
+  .app .wl-brand {
+    gap: 8px;
+    font-size: 17.5px;
+  }
+  .app .wl-visit .ui-btn {
+    padding-inline: 12px;
+  }
 }
 .app .wl-scene > .wl-brand {
   width: min(100% - 2 * var(--gut), 1204px);
   margin-inline: auto;
   padding-top: 20px;
+}
+/* Judges and visitors come in at the other end of the bar, away from the form of the students. */
+.app .wl-visit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  color: var(--on-night);
+  font-size: calc(15px * var(--fs));
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .app .wl-visit > span,
+  .app .wl-visit-more {
+    display: none;
+  }
 }
 .app .wl main {
   display: grid;
@@ -206,7 +235,8 @@
     gap: 6px;
   }
   .app .wl .ui-h1 {
-    max-width: none;
+    /* Two lines on every phone, whichever font is there: the form below keeps its place. */
+    max-width: 9.6em;
     font-size: calc(clamp(27px, 7.6vw, 38px) * var(--fs));
   }
   .app .wl .ui-lead {

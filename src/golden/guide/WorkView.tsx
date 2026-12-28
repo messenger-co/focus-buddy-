@@ -6,6 +6,7 @@ import { OpenWords } from "../OpenLine";
 import type { OpenLine } from "../openLine";
 import { readFocusSettings } from "../../focus3/settings";
 import { noteTapped, useTaps } from "../../focus3/useTaps";
+import SkipAhead from "../../sample/SkipAhead";
 import { Stuck } from "../../work/HowTo";
 import { MAY_SLEEP, useAwake } from "../../foundation/awake";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
@@ -119,6 +120,7 @@ export default function WorkView({
             <button type="button" className="ui-btn" data-kind="line" onClick={() => setConfirm(true)}>
               Kết thúc sớm
             </button>
+            <SkipAhead buddy={buddy} session={session} now={Date.now()} />
           </div>
         )}
         {task && !confirm && (

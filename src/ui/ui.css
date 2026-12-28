@@ -13,7 +13,7 @@
 @import "./fonts.css";
 
 :root {
-  --f: "Lexend Variable", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f: "Lexend Variable", "Lexend Stand-in", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --night: #081425;
   --night-2: #11233f;
   --night-3: #1d3459;

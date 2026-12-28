@@ -12,6 +12,7 @@ import { MISSION_PREFIX } from "../golden/prefix";
 import TaskArt from "../golden/TaskArt";
 import { findTask, textOf, type FocusTask } from "../golden/taskBank";
 import NightScene from "../ui/scene/NightScene";
+import SkipAhead from "../sample/SkipAhead";
 import SessionDone, { type Ended } from "../work/SessionDone";
 import WorkGallery from "../work/WorkGallery";
 import ClockDial, { type DialState } from "./ClockDial";
@@ -508,6 +509,7 @@ export default function FocusPage({
                     {watch ? "Lưu thời gian học" : "Kết thúc sớm"}
                   </button>
                 )}
+                {active && <SkipAhead buddy={buddy} session={active} now={now} />}
                 {rest && requireMission && (
                   <button
                     type="button"

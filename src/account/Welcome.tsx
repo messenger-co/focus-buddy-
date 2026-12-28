@@ -29,6 +29,7 @@ export default function Welcome({
   notice,
   first,
   onGuest,
+  visit,
 }: {
   state: "open" | "closing";
   /** Why somebody who had just signed in is still here. */
@@ -36,10 +37,13 @@ export default function Welcome({
   first: { role: Role; mode: Mode; keep: boolean | null };
   /** Goes on without an account. For students: a teacher's pages are all about their own classes. */
   onGuest: () => void;
+  /** Judges and visitors: the site with made-up data. */
+  visit: () => Promise<void>;
 }) {
   const screen = useRef<HTMLDivElement>(null);
   const [role, setRole] = useState(first.role);
   const [ready, setReady] = useState(false);
+  const [visiting, setVisiting] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const { pathname } = useLocation();
   const open = state === "open";
@@ -87,7 +91,7 @@ export default function Welcome({
         <img
           className="wl-photo"
           data-tilt=""
-          {...campaignImgProps("desk-night-banner.webp", "(max-width: 900px) 190vw, 90vw")}
+          {...campaignImgProps("desk-night-banner.webp", "(max-width: 900px) 150vw, 90vw")}
           alt=""
           fetchPriority="high"
           decoding="async"
@@ -97,6 +101,24 @@ export default function Welcome({
         <header className="wl-brand" data-gather-clear="">
           <BrandMark size={40} />
           <strong>Focus Buddy</strong>
+          <span className="wl-visit">
+            <span>Đến xem dự án?</span>
+            <button
+              type="button"
+              className="ui-btn"
+              data-kind="line"
+              data-size="sm"
+              disabled={visiting}
+              onClick={() => {
+                setVisiting(true);
+                void visit().finally(() => setVisiting(false));
+              }}
+            >
+              <span>
+                Xem thử<span className="wl-visit-more"> với dữ liệu mẫu</span>
+              </span>
+            </button>
+          </span>
         </header>
         <main>
           <div className="wl-say">

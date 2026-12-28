@@ -7,7 +7,7 @@ import type { Role } from "./server";
  * it belongs to, and what the newcomer had saved is laid out. Nothing is ever thrown away here, and
  * nothing leaves the device.
  */
-const OWNER_KEY = "focus-buddy-account-v1";
+export const OWNER_KEY = "focus-buddy-account-v1";
 const SHELF = "focus-buddy-shelf-v1/";
 /** What belongs to the device and not to a person. */
 const DEVICE: readonly string[] = [OWNER_KEY, VISITED_KEY, "focus-buddy-dev"];

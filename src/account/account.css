@@ -22,6 +22,17 @@
   .app .ac-head .ac-turn span {
     display: none;
   }
+  /* One row, also while the font is still on its way: else the whole form jumps when it comes. */
+  .app .ac-head {
+    flex-wrap: nowrap;
+    gap: 0 8px;
+  }
+  .app .ac-head :is(.ui-h2, .ac-turn, button) {
+    white-space: nowrap;
+  }
+  .app.app .ac-head .ui-h2 {
+    font-size: clamp(20px, 6.5vw, 26.5px);
+  }
 }
 /* What a guest has done, for the account that is being made. */
 .app .ac-keep {

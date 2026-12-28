@@ -36,6 +36,7 @@ A research instrument and intervention built by and for students of three named 
 - The app is not a medical or diagnostic tool, and never ranks students by results or ability. The one board there is counts days in a row; a student is on it only after typing their full name and class for it, and can leave at any time.
 - Vietnamese first, with English available.
 - Beta features (timer, games, music, companion, 3D world, theme studio, tutor modes and others) are hidden by default and enabled only in Settings under "BETA FEATURES, NOT FOR DEPLOYMENT", which a student's account does not have.
+- Judges and visitors look round without an account, with made-up data (`src/sample/`). That data is labelled on every page, lies in a store of its own in the tab and never mixes with what a real person has saved; its codes are refused by real classes. The introduction shows only the report's own figures, also during a look round.
 - AI replies come only from the configured provider; local fallback replies must never be presented as AI-generated. ElevenLabs (through the buddy-voice Edge Function) is the only permitted speech provider; browser speech synthesis is never used.
 
 ## Brand Commitments

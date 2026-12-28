@@ -140,6 +140,7 @@ describe("project page", () => {
       expect(links.map((a) => a.textContent)).toEqual([
         "Vấn đề",
         "Giải pháp",
+        "Trang web",
         "Kết quả",
         "Cách nghiên cứu",
         "Ở trường",

@@ -1,3 +1,5 @@
+// First of all: where the pages keep things while somebody looks round with made-up data.
+import "./sample/ground";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
@@ -31,6 +33,7 @@ import { readAppearance } from "./foundation/appearance";
 import { installCompat } from "./foundation/compat";
 import { landingHash, takeFirstVisit } from "./foundation/firstVisit";
 import { applyMotion } from "./foundation/systemMotion";
+import { sampleRole } from "./sample/role";
 import App from "./App";
 // Last, so the new kit and skin settle over the older sheets.
 import "./ui/ui.css";
@@ -42,7 +45,7 @@ installCompat();
 // starts on the project introduction. Direct links to other pages stay put,
 // and moving around inside the app never redirects.
 takeFirstVisit();
-const landing = landingHash(window.location.hash, true);
+const landing = landingHash(window.location.hash, !sampleRole());
 if (landing) window.history.replaceState(null, "", landing);
 
 // Pages load in parts, so a restored scroll position can land on the footer: a reload starts at the top.

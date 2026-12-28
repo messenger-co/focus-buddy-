@@ -37,6 +37,9 @@ export const SettingsPanel = lazyPage(() => import("./shell/SettingsPanel"));
 export const FloatingBuddy = lazyPage(() => import("./buddy2/FloatingBuddy"));
 export const LetterPop = lazyPage(() => import("./streak/LetterPop"));
 export const Tour = lazyPage(() => import("./tour/Tour"));
+/** For judges and visitors: the site with made-up data. */
+export const SampleBar = lazyPage(() => import("./sample/SampleBar"));
+export const SampleDoor = lazyPage(() => import("./sample/SampleDoor"));
 
 /** Beta features, off unless switched on in Settings. */
 export const GamifiedHome = lazyPage(() => import("./home/GamifiedHome"));

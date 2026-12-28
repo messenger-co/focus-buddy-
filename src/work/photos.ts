@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AccountError } from "../account/server";
 import { GUEST, readOwner } from "../account/shelf";
+import { SAMPLE_PHOTOS, sampleRole } from "../sample/role";
 import { removeWork, sendWork, type JoinedClass, type SentWork } from "../streak/server";
 
 /*
@@ -16,7 +17,7 @@ export type WorkPhoto = { id: string; owner: string; title: string; at: string; 
 
 export const MOST_PHOTOS = 60;
 const LONGEST_SIDE = 1600;
-const DB = "focus-buddy-work";
+const DB = sampleRole() ? SAMPLE_PHOTOS : "focus-buddy-work";
 const STORE = "photos";
 /** What the server takes at most, in bytes (supabase/migrations/202612240002_class_works.sql). */
 const MOST_BYTES = { image: 420_000, thumb: 40_000 };

@@ -128,6 +128,16 @@ Bìa sổ có mã lớp. **Chiếu lên bảng** hiện mã thật to cùng tên
 
 **Kết thúc sớm để thử trang.** Bấm nhanh 7 lần vào đồng hồ khi phiên đang chạy (cả ở **App dẫn 5 bước**) thì phiên dừng ngay và đáp án mở ra. Phiên đó được ghi là dừng sớm và không được tính.
 
+### Bản xem thử cho ban giám khảo và khách
+
+Đường dẫn `/#/xem-thu`, hoặc nút **Xem thử** ở màn hình đăng nhập, mở cả trang web với dữ liệu mẫu, không cần tài khoản: máy của một học sinh sau bảy tuần, và máy của cô giáo dạy lớp ấy.
+
+- Thanh trên cùng luôn ghi **Dữ liệu mẫu**, có nút đổi **Học sinh | Thầy cô** và **Thoát**.
+- Thanh hướng dẫn dẫn qua tám trang trong khoảng ba phút, kèm lời giới thiệu cho từng trang. Bước cuối là số liệu thật trong báo cáo.
+- Khi đồng hồ 20 phút chạy, bấm **Tua tới 10 giây cuối** để xem lúc hết giờ. Nút này chỉ có trong bản xem thử.
+- Ở bước 1, bấm **Tải sẵn để trình bày khi không có mạng** một lần khi còn mạng. Sau đó ngắt mạng vẫn trình bày được.
+- Dữ liệu mẫu nằm riêng trong thẻ trình duyệt đang mở. Dữ liệu của người dùng thật trên máy đó không bị đọc hay sửa. Đóng thẻ hoặc bấm **Thoát** là xóa hết. Mã QR trong bản xem thử không quét được vào lớp thật.
+
 ## Chạy tại máy
 
 Dùng Node.js 22.12 trở lên (`npm start` chạy `server.ts` bằng `--experimental-strip-types`). Từ thư mục gốc, chạy các lệnh sau.

@@ -25,13 +25,14 @@ const gate = (email: boolean | null) =>
     }),
   );
 const asGuest = vi.fn();
+const visit = vi.fn(async () => {});
 const open = async (
   first: { role: "student" | "teacher"; mode: "up" | "in"; keep?: boolean } = { role: "student", mode: "up" },
   notice: string | null = null,
 ) => {
   const view = render(
     <MemoryRouter initialEntries={["/chua-co-trang-nay"]}>
-      <Welcome state="open" notice={notice} first={{ keep: null, ...first }} onGuest={asGuest} />
+      <Welcome state="open" notice={notice} first={{ keep: null, ...first }} onGuest={asGuest} visit={visit} />
     </MemoryRouter>,
   );
   await settle();

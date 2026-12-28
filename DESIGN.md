@@ -37,6 +37,8 @@ Photos of work are shown whole, never cropped: tiles as tall as a page (`wg-`, `
 
 Every mission has a picture of its own (`src/golden/art/`), drawn as flat shapes in the colours of the kit, one object or one small scene, no words and no people. A new mission needs a new picture; `src/golden/TaskArt.tsx` lists them.
 
+The look round with made-up data (`src/sample/`, prefix `xt-`) keeps a night strip over every page: a gold label that the data is made up, whose screen this is, and the way out. On the introduction the label turns green, because its figures are real. The guide is a strip along the foot of a wide screen and a card over the tab bar on a phone, where it shrinks to one line as soon as the visitor scrolls. The pictures of the site in `src/project/InsideSite.tsx` (prefix `ins-`) are screenshots of that look round: take them again after changing one of those pages.
+
 The seven doors (`src/doors/`, prefixes `kh-`, `dr-` and `rm-`) are arched, flat and one colour each, the colour of the page that hides the keyhole. A keyhole is brass, 9 to 13 px wide in a 44 px target, sits on something in the picture where no text or button is, and only now and then catches the light. Its place is in `doors.css`; look at it on a phone and on a computer after changing the picture around it.
 
 A number that the site read or counted by itself is shown large and waits for the student to say yes (`src/screentime/MachineMinutes.tsx`, prefix `mm-`); where two readings differ, both are offered.

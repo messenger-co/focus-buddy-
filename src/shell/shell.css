@@ -16,9 +16,10 @@ html {
 /* ---------- Top bar ---------- */
 .app .sh-head {
   position: sticky;
-  top: 0;
+  /* A look round with made-up data has a strip of its own above (src/sample/sample.css). */
+  top: var(--strip, 0px);
   z-index: 60;
-  height: var(--head);
+  height: calc(var(--head) - var(--strip, 0px));
   color: var(--ink);
   font-family: var(--f);
   transition:

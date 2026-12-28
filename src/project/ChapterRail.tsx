@@ -7,6 +7,7 @@ import { prefersLessMotion } from "../foundation/useHashTarget";
 export const CHAPTERS = [
   { id: "van-de", vi: "Vấn đề" },
   { id: "giai-phap", vi: "Giải pháp" },
+  { id: "trang-web", vi: "Trang web" },
   { id: "ket-qua", vi: "Kết quả" },
   { id: "thiet-ke", vi: "Cách nghiên cứu" },
   { id: "o-truong", vi: "Ở trường" },

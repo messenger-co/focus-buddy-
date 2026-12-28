@@ -16,6 +16,7 @@
  * changes meaning, including when INSTRUMENT_VERSION or SURVEY_VERSION
  * changes, because the summary carries those scores and answers.
  */
+import { SAMPLE_CODE, sampleRole } from "../sample/role";
 import { CLASS_SCAN_PATH } from "./paths";
 import { goldenWeekly, isFullSession, PURPOSE_ORDER, usageByDay, usageTotals } from "./analysis";
 import {
@@ -370,6 +371,8 @@ export function moveClass(from: string, to: string, storage: Pick<Storage, "getI
 
 export type ScanResult =
   | { outcome: "invalid" }
+  /** The code of a look round with made-up data (src/sample): nobody's result. */
+  | { outcome: "sample" }
   | { outcome: "added" | "updated" | "same"; list: ScannedStudent[]; participant: string };
 
 /** Query key that carries the summary in the teacher-page link inside the QR code. */
@@ -397,6 +400,7 @@ export function addScan(list: ScannedStudent[], text: string, now = Date.now()):
   const summary = decodeSummary(summaryText(text));
   if (!summary) return { outcome: "invalid" };
   const { participant } = summary;
+  if (participant.startsWith(SAMPLE_CODE) && !sampleRole()) return { outcome: "sample" };
   const old = list.find((s) => s.summary.participant === participant);
   if (old && encodeSummary(old.summary) === encodeSummary(summary)) return { outcome: "same", list, participant };
   const entry = { summary, scannedAt: new Date(now).toISOString() };

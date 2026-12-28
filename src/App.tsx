@@ -32,6 +32,7 @@ import { startAnew } from "./account/session";
 import { GuestDoor } from "./account/guest";
 import { GUEST, guestHasWork, layOut, openToGuests, readOwner } from "./account/shelf";
 import Welcome, { WELCOME_EXIT_MS } from "./account/Welcome";
+import { SAMPLE_PATH, sampleRole, type SampleRole } from "./sample/role";
 import type { CompanionColor, CompanionKind, Mood } from "./data";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
@@ -103,6 +104,8 @@ import {
   ProjectPage,
   ResearchHome,
   ResearchPage,
+  SampleBar,
+  SampleDoor,
   SettingsPanel,
   STUDY_PATHS,
   TeacherPage,
@@ -163,9 +166,13 @@ function App() {
   /** Whose sign-in a page inside has led to. */
   const [asked, setAsked] = useState<Role | null>(null);
   // A guest never sees what somebody who has signed out has left lying here.
+  /** A look round with made-up data, and through whose eyes. */
+  const [sample] = useState(sampleRole);
   const locked = buddy.cloudConfigured && !buddy.student && !buddy.teacher && !(pass && openToGuests());
   const door = locked && pathname === FAMILY_GOLDEN_PATH;
-  const welcome = useExitPresence(locked && !door, WELCOME_EXIT_MS);
+  /** Somebody followed the link for visitors. With or without an account, it asks through whose eyes. */
+  const visitors = !sample && pathname === SAMPLE_PATH;
+  const welcome = useExitPresence(locked && !door && !visitors, WELCOME_EXIT_MS);
   /** What the start screen opens on: somebody who has been here before signs in, a newcomer makes an account. */
   const first = useMemo(() => {
     const owner = locked ? readOwner() : null;
@@ -178,7 +185,7 @@ function App() {
     };
   }, [locked, asked]);
   // Another screen is read from its top.
-  const screen = door ? "parents" : locked ? "start" : "site";
+  const screen = visitors ? "visitors" : door ? "parents" : locked ? "start" : "site";
   const before = useRef(screen);
   useEffect(() => {
     if (before.current === screen) return;
@@ -195,6 +202,12 @@ function App() {
     writePass(true);
     if (laid === "changed") startAnew();
     else setPass(true);
+  };
+  const [cannotVisit, setCannotVisit] = useState(false);
+  /** Judges and visitors: the site with made-up data, in a store of its own. */
+  const visit = async (role: SampleRole = "student") => {
+    const { enterSample } = await import("./sample/moves");
+    if (!(await enterSample(role, role === "teacher" ? TEACHER_PATH : "/"))) setCannotVisit(true);
   };
   const signIn = (role: Role) => {
     writePass(false);
@@ -218,6 +231,7 @@ function App() {
         data-backdrop={appearance.backdrop}
         data-font-scale={appearance.fontScale}
         data-font-style={appearance.fontStyle}
+        data-sample={sample ?? undefined}
         style={
           palette(
             buddy.progress.profile.theme,
@@ -226,7 +240,16 @@ function App() {
         }
         className={`app ${studying ? "focus-active" : ""}`}
       >
-        {door ? (
+        {sample && (
+          <Suspense fallback={null}>
+            <SampleBar role={sample} busy={studying} />
+          </Suspense>
+        )}
+        {visitors ? (
+          <Suspense fallback={null}>
+            <SampleDoor onEnter={visit} failed={cannotVisit} />
+          </Suspense>
+        ) : door ? (
           <ParentDoor />
         ) : (
           !locked && (
@@ -238,12 +261,13 @@ function App() {
         {welcome && (
           <Welcome
             state={welcome}
-            notice={noRoom ? "Trình duyệt này đã hết chỗ lưu nên khách chưa vào được. Em đăng nhập, hoặc dùng máy khác nhé." : buddy.error}
+            visit={() => visit()}
+            notice={cannotVisit ? "Trình duyệt này đang chặn lưu dữ liệu nên chưa mở được bản xem thử. Bạn thử cửa sổ thường, hoặc trình duyệt khác." : noRoom ? "Trình duyệt này đã hết chỗ lưu nên khách chưa vào được. Em đăng nhập, hoặc dùng máy khác nhé." : buddy.error}
             first={first}
             onGuest={goAsGuest}
           />
         )}
-        <SiteStatus quietOffline={welcome === "open"} />
+        <SiteStatus quietOffline={welcome === "open" || sample !== null} />
       </div>
       </ShowingContext>
       </ReaderContext>
@@ -466,7 +490,7 @@ function Site({
     return () => clearTimeout(id);
   }, [toast]);
   /** What a class would find out about: going somewhere else while the clock runs, and putting the clock of the device forward. */
-  const watched = who === "student";
+  const watched = who === "student" && !sampleRole();
   const away = useAway(active, watched);
   useEffect(() => {
     if (watched && active && Date.now() - Date.parse(active.started_at) < 5000) noteStart(active.id);
@@ -706,6 +730,7 @@ function Site({
               <StudentsOnly />
             ) : (
             <Routes location={location}>
+              <Route path={SAMPLE_PATH} element={<Navigate to="/" replace />} />
               <Route
                 path={`${DOORS_PATH}/:id?`}
                 element={

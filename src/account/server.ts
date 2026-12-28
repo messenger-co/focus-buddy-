@@ -1,4 +1,5 @@
 import { TOO_MANY } from "./inTurn";
+import { sampleRole } from "../sample/role";
 import { authRedirectUrl, cloudAddress, cloudConfigured } from "../cloudConfig";
 import { LIMITS } from "../teacher/teacher";
 import { cleanUsername, isStudentAddress, studentAddress, STUDENT_LIMITS } from "./student";
@@ -129,6 +130,7 @@ async function auth() {
 
 /** Runs one request and turns whatever goes wrong into plain words. */
 export async function ask<T>(request: (server: Awaited<ReturnType<typeof auth>>) => Promise<T>, role: Role = "teacher"): Promise<T> {
+  if (sampleRole()) throw new AccountError("Đây là tài khoản mẫu nên phần này không đổi được.");
   try {
     return await request(await auth());
   } catch (reason) {

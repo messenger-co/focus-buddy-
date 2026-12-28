@@ -9,7 +9,9 @@ import { prefersLessMotion, useHashTarget } from "../foundation/useHashTarget";
 import { AI_TIMEOUT_MS } from "../golden/aiCoach";
 import { WEIGHTS } from "../golden/select";
 import { TASK_BANK } from "../golden/taskBank";
+import { REPORTED_SHARES } from "../research/findings";
 import { INSTRUMENT_VERSION, INTERVENTION_VERSION, JOURNAL_VERSION } from "../research/store";
+import { SAMPLE_PATH, sampleRole } from "../sample/role";
 import { Fold } from "../ui/Fold";
 import { GatherText } from "../ui/GatherText";
 import HoldGather from "../ui/gather/HoldGather";
@@ -18,6 +20,7 @@ import ChapterRail from "./ChapterRail";
 import ClassOf100 from "./ClassOf100";
 import Closing from "./Closing";
 import HeroField from "./HeroField";
+import InsideSite from "./InsideSite";
 import PopcornDemo from "./PopcornDemo";
 import Promises from "./Promises";
 import SchoolWall from "./SchoolWall";
@@ -90,7 +93,7 @@ export default function ProjectPage() {
         <img
           className="pj-hero-photo"
           data-tilt=""
-          {...campaignImgProps("desk-night-banner.webp", "(max-width: 900px) 190vw, 90vw")}
+          {...campaignImgProps("desk-night-banner.webp", "(max-width: 900px) 150vw, 90vw")}
           alt="Các hạt bỏng ngô tản mát tụ lại thành một dải sáng, dẫn tới quyển vở mở dưới ánh đèn bàn, điện thoại úp trong khay gỗ"
           fetchPriority="high"
           decoding="async"
@@ -141,6 +144,31 @@ export default function ProjectPage() {
           </div>
         </dl>
       </div>
+
+      <nav className="ui-wrap pj-quick" aria-label="Xem nhanh">
+        {!sampleRole() && (
+          <Link to={SAMPLE_PATH}>
+            <SmallArt id="device" />
+            <strong>Xem thử trang web</strong>
+            <span>Dữ liệu mẫu, 3 phút, không cần tài khoản</span>
+            <ArrowRight size={19} aria-hidden="true" />
+          </Link>
+        )}
+        <button type="button" onClick={() => scrollToId("ket-qua")}>
+          <SmallArt id="table" />
+          <strong>Kết quả sau {REPORTED.weeks} tuần</strong>
+          <span>
+            Tự thấy tập trung tốt: {pct(REPORTED_SHARES[0].before, 1)} lên {pct(REPORTED_SHARES[0].after, 1)}
+          </span>
+          <ArrowDown size={19} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => scrollToId("thiet-ke")}>
+          <SmallArt id="lens" />
+          <strong>Cách nghiên cứu</strong>
+          <span>So sánh trước và sau ở 3 trường, kèm những hạn chế</span>
+          <ArrowDown size={19} aria-hidden="true" />
+        </button>
+      </nav>
 
       <ChapterRail />
 
@@ -260,6 +288,17 @@ export default function ProjectPage() {
               </Fold>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="trang-web" tabIndex={-1} className="ui-sec" aria-labelledby="pj-inside">
+        <div className="ui-wrap">
+          <header className="ui-head" data-reveal="">
+            <h2 id="pj-inside" className="ui-h2">
+              Bên trong trang web
+            </h2>
+          </header>
+          <InsideSite />
         </div>
       </section>
 
@@ -514,7 +553,8 @@ export default function ProjectPage() {
               <ul className="pj-list">
                 <li>Một phiên 20 phút tập trung vàng trong giờ học hoặc giờ tự học.</li>
                 <li>Học sinh tự nhìn lại thói quen số qua Nhật ký Dấu chân số.</li>
-                <li>Thầy cô nhận tệp ẩn danh để tổng hợp theo lớp.</li>
+                <li>Thầy cô mở lớp trên trang, đưa mã cho học sinh, xem ảnh bài làm các em gửi và viết thư trả lời.</li>
+                <li>Kết quả nghiên cứu tới tay thầy cô bằng mã QR hoặc tệp, chỉ có mã tham gia, không có tên.</li>
               </ul>
             </Fold>
             <Fold icon={<SmallArt id="lens" />} title="Hạn chế của ứng dụng">

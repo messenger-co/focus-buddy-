@@ -223,13 +223,13 @@ describe("class totals on the teacher's device", () => {
     let list: ScannedStudent[] = [];
     let r = addScan(list, a, NOW);
     expect(r.outcome).toBe("added");
-    if (r.outcome === "invalid") throw new Error();
+    if (!("list" in r)) throw new Error();
     list = r.list;
     expect(addScan(list, a, NOW + 1000).outcome).toBe("same");
     const newer = a.replace(/;r=1,40;/, ";r=2,80;");
     r = addScan(list, newer, NOW + 2000);
     expect(r.outcome).toBe("updated");
-    if (r.outcome === "invalid") throw new Error();
+    if (!("list" in r)) throw new Error();
     expect(r.list).toHaveLength(1);
     expect(r.list[0].summary.reading).toEqual({ entries: 2, minutes: 80 });
     expect(addScan(list, "WIFI:S:lop;;", NOW).outcome).toBe("invalid");
@@ -281,7 +281,7 @@ describe("class totals on the teacher's device", () => {
   it("keeps the class in this browser and drops rows that do not read back", () => {
     const storage = memory();
     const r = addScan([], a, NOW);
-    if (r.outcome === "invalid") throw new Error();
+    if (!("list" in r)) throw new Error();
     expect(saveClass(r.list, storage)).toBe(true);
     expect(readClass(storage)).toEqual(r.list);
     const stored = JSON.parse(storage.getItem(CLASS_KEY)!);

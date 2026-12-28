@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, Lightbulb, Pin, Reply, Search, Send, ShieldCheck, WifiOff, X } from "lucide-react";
+import { sampleRole } from "../sample/role";
 import { clock } from "../campaign/detoxTime";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Fold } from "../ui/Fold";
@@ -249,7 +250,8 @@ export default function Talk({
     setPanel(null);
     setQuery("");
   };
-  const offline = room.connectionState === "local";
+  // Made-up talk (src/sample) lies on this device too, but nothing is wrong with the network.
+  const offline = room.connectionState === "local" && !sampleRole();
   const openers = (
     <div className="ui-pills tl-openers">
       {channel.openers.map((text) => (

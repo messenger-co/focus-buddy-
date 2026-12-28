@@ -16,6 +16,7 @@
  */
 import { vietnamDay } from "../state";
 import { SUPPORT_IDS, type SupportId } from "../golden/supports";
+import { SAMPLE_CODE } from "../sample/role";
 
 export const RESEARCH_KEY = "focus-buddy-research-v1";
 /** Earlier single-sheet index (latest scores only). Kept as the live draft. */
@@ -631,9 +632,11 @@ export function writeResearch(data: ResearchData): boolean {
 export const RESEARCH_EVENT = "focus-buddy-research-changed";
 
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export function newParticipantCode(random: (n: number) => Uint8Array = randomBytes) {
+export function newParticipantCode(random: (n: number) => Uint8Array = randomBytes): string {
   const bytes = random(6);
-  return "FB-" + Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+  const code = "FB-" + Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+  // Those of the look round with made-up data belong to nobody.
+  return code.startsWith(SAMPLE_CODE) ? newParticipantCode(random) : code;
 }
 function randomBytes(n: number) {
   const bytes = new Uint8Array(n);

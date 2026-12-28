@@ -1,0 +1,246 @@
+/* The site at work: its parts on the left, the picked one's screen on a night stage beside them. */
+.app .ins {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.62fr) minmax(0, 1fr);
+  gap: 26px clamp(24px, 3.4vw, 52px);
+  align-items: center;
+}
+.app .ins-list {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+.app .ins-one {
+  position: relative;
+  padding-left: 20px;
+}
+.app .ins-one::before {
+  content: "";
+  position: absolute;
+  inset: 6px auto 6px 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--hair);
+  transition: background-color 0.35s var(--ease);
+}
+.app .ins-one[data-on]::before {
+  background: var(--gold);
+}
+.app .ins-one h3 {
+  margin: 0;
+}
+.app .ins-one button {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--f);
+  font-size: calc(19px * var(--fs));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.25s var(--ease);
+}
+.app .ins-one :is(button:hover, button[aria-expanded="true"]) {
+  color: var(--ink);
+}
+.app .ins-text {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+}
+.app .ins-one[data-on] .ins-text {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+.app .ins-text p {
+  max-width: 44ch;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: calc(16.5px * var(--fs));
+  line-height: 1.55;
+}
+.app .ins-one[data-on] .ins-text p {
+  padding-bottom: 12px;
+}
+.app .ins-try {
+  justify-self: start;
+  margin-top: 18px;
+}
+.app .ins-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  height: clamp(360px, 36vw, 500px);
+  margin: 0;
+  padding: clamp(18px, 2.4vw, 34px) clamp(16px, 2.4vw, 36px) 14px;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(70% 80% at 80% 0%, rgb(58 102 214 / 0.45), transparent),
+    radial-gradient(60% 70% at 0% 100%, rgb(255 191 60 / 0.13), transparent),
+    var(--night-panel);
+}
+.app .ins-shots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.app .ins-shots img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 12px;
+  background: var(--night-2);
+  box-shadow: 0 34px 60px -30px rgb(0 5 20 / 0.95);
+}
+.app .ins-shots[data-phone] {
+  gap: clamp(6px, 1.4vw, 20px);
+}
+.app .ins-shots[data-phone] img {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 29%;
+  max-height: 90%;
+  border: 5px solid #0a1730;
+  border-radius: clamp(14px, 2vw, 26px);
+  outline: 1px solid rgb(255 255 255 / 0.22);
+}
+.app .ins-shots[data-phone] img:nth-child(2) {
+  max-width: 32.5%;
+  max-height: 100%;
+}
+.app .ins-stage figcaption {
+  color: var(--on-night-2);
+  font-size: calc(14px * var(--fs));
+  text-align: center;
+}
+.app .ins-facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  justify-content: space-between;
+  gap: 12px clamp(18px, 2.4vw, 36px);
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ins-facts li {
+  display: flex;
+  gap: 10px;
+  max-width: 27ch;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--fs));
+  line-height: 1.45;
+}
+.app .ins-facts svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ok);
+}
+@media (max-width: 899px) {
+  .app .ins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .ins-stage {
+    order: -1;
+    height: clamp(300px, 82vw, 520px);
+    padding: 16px 12px 12px;
+    border-radius: 20px;
+  }
+  .app .ins-facts {
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  }
+  .app .ins-facts li {
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ins-text {
+    transition:
+      grid-template-rows 0.42s var(--ease),
+      opacity 0.3s var(--ease),
+      visibility 0.42s;
+  }
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ins-shots img {
+    animation: ins-in 0.6s var(--ease) backwards;
+  }
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ins-shots img:nth-child(1) {
+    --from: -26px;
+  }
+  html:not([data-motion="off"], [data-motion="minimal"]) .app .ins-shots img:nth-child(3) {
+    --from: 26px;
+    animation-delay: 0.07s;
+  }
+}
+@keyframes ins-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from, 0), 26px) scale(0.97);
+  }
+}
+
+/* Three ways in, right under the title of the study. */
+.app .pj-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-bottom: clamp(26px, 3.4vw, 44px);
+}
+.app .pj-quick > :is(a, button) {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 84px;
+  padding: 14px 18px 14px 16px;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+  color: var(--ink);
+  font-family: var(--f);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    translate 0.45s var(--spring),
+    box-shadow 0.3s var(--ease);
+}
+.app .pj-quick > :is(a, button):hover {
+  translate: 0 -3px;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--press) 45%, transparent), var(--card-shade);
+}
+.app .pj-quick > :is(a, button) > :first-child {
+  grid-row: 1 / span 2;
+  width: 74px;
+  height: 58px;
+}
+.app .pj-quick strong {
+  align-self: end;
+  font-size: calc(17px * var(--fs));
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.app .pj-quick strong + span {
+  grid-column: 2;
+  align-self: start;
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.38;
+}
+.app .pj-quick > :is(a, button) > svg:last-child {
+  grid-area: 1 / 3 / span 2;
+  color: var(--ink-3);
+}

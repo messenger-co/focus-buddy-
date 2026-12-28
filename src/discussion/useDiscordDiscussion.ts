@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { apiBaseUrl, apiConfigured, cloudConfigured, supabase } from "../cloud";
+import { SAMPLE_PEOPLE } from "../sample/room";
+import { sampleRole } from "../sample/role";
 import {
   DEFAULT_MODERATION_MODEL,
   normalizeMessageText,
@@ -519,12 +521,14 @@ export function useDiscordDiscussion() {
 
   const syncFallbackPresence = useCallback(() => {
     const p = profileRef.current;
+    const others = sampleRole() ? SAMPLE_PEOPLE : [];
     if (!profileConfiguredRef.current || !p.alias) {
-      setMembers([]);
-      setOnlineCount(0);
+      setMembers(others);
+      setOnlineCount(others.length);
       return;
     }
     setMembers([
+      ...others,
       {
         clientId: clientIdRef.current,
         alias: p.alias,
@@ -534,7 +538,7 @@ export function useDiscordDiscussion() {
         channelId: activeChannelRef.current,
       },
     ]);
-    setOnlineCount(1);
+    setOnlineCount(others.length + 1);
   }, []);
 
   const syncSupabasePresenceFromChannel = useCallback(
@@ -593,7 +597,8 @@ export function useDiscordDiscussion() {
     let supabaseFallbackTimer: ReturnType<typeof setTimeout> | null = null;
     let wsAttempts = 0;
 
-    if (typeof BroadcastChannel !== "undefined") {
+    // Made-up talk stays in its own tab.
+    if (typeof BroadcastChannel !== "undefined" && !sampleRole()) {
       try {
         const bc = new BroadcastChannel(FALLBACK_BC_NAME);
         bc.onmessage = (ev: MessageEvent) => {
@@ -1207,6 +1212,7 @@ export function useDiscordDiscussion() {
     }
 
     async function bootstrap() {
+      if (sampleRole()) return activateLocalMode();
       const expressHealth = await probeExpressBackend();
       if (disposed) return;
 
