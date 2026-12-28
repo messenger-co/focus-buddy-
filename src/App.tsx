@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCheck, Clock3, X } from "lucide-react";
 import { AnimatePresence } from "motion/react";
@@ -39,7 +39,7 @@ import { useAppearance } from "./foundation/appearance";
 import { useAutoReveal } from "./foundation/autoReveal";
 import { usePointerFx } from "./foundation/pointerFx";
 import { displayName, hasNickname } from "./foundation/language";
-import { ReaderContext } from "./foundation/reader";
+import { ReaderContext, ShowingContext } from "./foundation/reader";
 import Boundary from "./foundation/Boundary";
 import MotionScope from "./foundation/MotionScope";
 import { applyMotion } from "./foundation/systemMotion";
@@ -66,9 +66,14 @@ import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { useStayAwake } from "./foundation/awake";
+import { useTeaches } from "./teacher/trusted";
+import { DOORS_PATH, SessionsContext, wholeSessions } from "./doors/doors";
+import AwayCard from "./focus3/AwayCard";
+import { missingTime, noteStart } from "./focus3/trueTime";
+import { useAway } from "./focus3/useAway";
 import { startAppTimeCounter } from "./foundation/appTime";
 import { atWork, GOLDEN_FLOW_EVENT } from "./golden/stage";
-import { useBeta } from "./foundation/beta";
+import { allowBeta, useBeta } from "./foundation/beta";
 import { BetaGate } from "./foundation/BetaControls";
 import {
   Assistant,
@@ -78,6 +83,7 @@ import {
   ClassScanPage,
   DetoxPage,
   Discussion,
+  DoorsPage,
   FamilyGoldenPage,
   FamilyPage,
   fetchPage,
@@ -196,9 +202,14 @@ function App() {
     setPass(false);
   };
   const studying = !locked && buddy.progress.focus_sessions.some((s) => s.status === "active");
+  const showing = useTeaches(buddy.teacher?.id) || !buddy.cloudConfigured;
+  useLayoutEffect(() => allowBeta(showing), [showing]);
+  /** What the doors of the site count their keys by. */
+  const whole = useMemo(() => wholeSessions(buddy.progress.focus_sessions), [buddy.progress.focus_sessions]);
   return (
     <MotionScope choice={appearance.motion}>
       <ReaderContext value={buddy.teacher ? "teacher" : "student"}>
+      <ShowingContext value={showing}>
       <div
         ref={frame}
         data-theme={buddy.progress.profile.theme}
@@ -215,7 +226,15 @@ function App() {
         }
         className={`app ${studying ? "focus-active" : ""}`}
       >
-        {door ? <ParentDoor /> : !locked && <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />}
+        {door ? (
+          <ParentDoor />
+        ) : (
+          !locked && (
+            <SessionsContext value={whole}>
+              <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />
+            </SessionsContext>
+          )
+        )}
         {welcome && (
           <Welcome
             state={welcome}
@@ -226,6 +245,7 @@ function App() {
         )}
         <SiteStatus quietOffline={welcome === "open"} />
       </div>
+      </ShowingContext>
       </ReaderContext>
     </MotionScope>
   );
@@ -445,16 +465,21 @@ function Site({
     const id = setTimeout(() => setToast(""), 6500);
     return () => clearTimeout(id);
   }, [toast]);
+  /** What a class would find out about: going somewhere else while the clock runs, and putting the clock of the device forward. */
+  const watched = who === "student";
+  const away = useAway(active, watched);
   useEffect(() => {
-    if (
-      active &&
-      !active.paused_at &&
-      active.mode !== "stopwatch" &&
-      remaining <= 0 &&
-      completed.current !== active.id
-    ) {
-      completed.current = active.id;
-      // Ring and notify from the app shell, so the alert works on any page.
+    if (watched && active && Date.now() - Date.parse(active.started_at) < 5000) noteStart(active.id);
+  }, [watched, active?.id]);
+  const ending = useRef("");
+  const rung = useRef("");
+  useEffect(() => {
+    if (!active || active.paused_at || active.mode === "stopwatch" || remaining > 0) return;
+    if (completed.current === active.id || ending.current === active.id) return;
+    // Ring and notify from the app shell, so the alert works on any page, and for somebody who is still away.
+    const ring = () => {
+      if (rung.current === active.id) return;
+      rung.current = active.id;
       const alerts = readFocusSettings();
       if (alerts.chime) {
         playChime(alerts.volume, 3);
@@ -466,6 +491,9 @@ function Site({
           "Hết giờ tập trung",
           "Bạn đã hoàn thành phiên học. Đến giờ nghỉ một chút rồi!",
         );
+    };
+    const end = () => {
+      completed.current = active.id;
       void act(
         () => buddy.completeFocus(),
         // Points are part of the beta gamified home; say nothing about them otherwise.
@@ -476,8 +504,20 @@ function Site({
             ? undefined
             : "Đã hoàn thành phiên học.",
       );
+    };
+    if (!watched) {
+      ring();
+      return end();
     }
-  }, [active?.id, remaining]);
+    ending.current = active.id;
+    void missingTime(active).then((missing) => {
+      ending.current = "";
+      if (missing) return void act(() => buddy.retimeFocus(active.id, missing), "Giờ trên máy vừa bị đổi. Đồng hồ đếm tiếp phần còn thiếu.");
+      ring();
+      // Whoever was away says first what they did; the answer brings this back here.
+      if (!away.waits()) end();
+    });
+  }, [active?.id, remaining, away.gone]);
   // The 20-minute countdown counts only in full screen. Whoever leaves it early, by Escape, another
   // page or a reload, has not done the session.
   const fullView = useFullView();
@@ -666,6 +706,14 @@ function Site({
               <StudentsOnly />
             ) : (
             <Routes location={location}>
+              <Route
+                path={`${DOORS_PATH}/:id?`}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở bảy cánh cửa…</PageLoading>}>
+                    <DoorsPage />
+                  </Suspense>
+                }
+              />
               <Route
                 path="/"
                 element={
@@ -1077,6 +1125,17 @@ function Site({
         <Suspense fallback={null}>
           <LetterPop letter={letters[0]} more={letters.length - 1} onDone={markOpened} />
         </Suspense>
+      )}
+      {away.gone !== null && active && (
+        <AwayCard
+          ms={away.gone}
+          over={remaining <= 0}
+          stayed={away.clear}
+          went={() => {
+            void act(() => buddy.cancelFocus(), "Cảm ơn em đã nói thật. Phiên này không được tính, em làm lại phiên khác nhé.");
+            away.clear();
+          }}
+        />
       )}
       {settings && (
         <Modal title="Cài đặt" close={() => setSettings(false)}>

@@ -83,6 +83,9 @@ export function useStayAwake(on: boolean): void {
   }, [on]);
 }
 
+/** Whether the screen is kept on just now, or was until the page went out of sight. */
+export const isAwake = (): boolean => state === "held";
+
 export const useAwake = (): Awake =>
   useSyncExternalStore(
     (tell) => {

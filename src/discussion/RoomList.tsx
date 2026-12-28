@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
+import Keyhole from "../doors/Keyhole";
 import { SPRING_LAYOUT } from "../foundation/motionTokens";
 import Avatar from "./Avatar";
 import NameForm from "./NameForm";
@@ -33,6 +34,7 @@ export default function RoomList({
   const me = room.profile;
   return (
     <section className="tl-rooms" data-ground="night" aria-labelledby="tl-rooms-title">
+      <Keyhole id="diem-mu" />
       <div className="tl-rooms-top">
         <h2 id="tl-rooms-title" className="ui-h4">
           Chọn một phòng

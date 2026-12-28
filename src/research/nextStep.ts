@@ -39,6 +39,14 @@ export const daysBetween = (a: string, b: string) =>
     (Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86_400_000,
   );
 
+/** How many days ago the first survey was, while it is too early for the second: the same questions a few days later say nothing about seven weeks. */
+export function daysTooEarly(data: ResearchData, now: number): number | null {
+  const pre = data.surveys.find((s) => s.round === "pre");
+  if (!pre || data.surveys.some((s) => s.round === "post")) return null;
+  const days = daysBetween(pre.date, vnDay(now));
+  return days < STUDY_DAYS - 7 ? days : null;
+}
+
 /** The survey round to open: the second one once it is saved, or once seven weeks have passed since the first. */
 export function surveyRoundNow(data: ResearchData, now: number): SurveyRound {
   const pre = data.surveys.find((s) => s.round === "pre");

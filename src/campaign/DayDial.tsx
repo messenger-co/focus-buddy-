@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import Keyhole from "../doors/Keyhole";
 import { motionAllowed } from "../foundation/motion";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import "../ui/gather/gather.css";
@@ -250,6 +251,7 @@ export default function DayDial({
         </span>
       ))}
       <div className="dd-face">{children}</div>
+      <Keyhole id="hai-viec" />
       {aim !== null && (
         <div className="dd-face" data-aim="" aria-hidden="true">
           <div>

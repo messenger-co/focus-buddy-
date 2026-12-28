@@ -6,7 +6,7 @@ import { prefersLessMotion, present } from "../foundation/useHashTarget";
 import { DoneMark } from "../ui/DoneMark";
 import { Segmented } from "../ui/Segmented";
 import { answerText, dmy, errorText, HELPFUL, ROUNDS } from "./labels";
-import { surveyRoundNow } from "./nextStep";
+import { daysTooEarly, surveyRoundNow } from "./nextStep";
 import {
   saveSurvey,
   SURVEY_ANSWERS,
@@ -81,6 +81,9 @@ export default function Survey({ data }: { data: ResearchData }) {
   const [at, setAt] = useState(0);
   const [back, setBack] = useState(false);
   const [problem, setProblem] = useState("");
+  /** Told by the teacher to do the second round already. */
+  const [sure, setSure] = useState(false);
+  const early = round === "post" && !sure ? daysTooEarly(data, Date.now()) : null;
   const question = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const timer = useRef(0);
@@ -168,7 +171,22 @@ export default function Survey({ data }: { data: ResearchData }) {
         ]}
         onChange={pick}
       />
-      {asking ? (
+      {early !== null ? (
+        <div className="ui-note" role="group" aria-label="Khảo sát lần 2 để dành cho cuối đợt">
+          <p>
+            Lần 2 để dành cho cuối đợt, khoảng 7 tuần sau lần 1. Em vừa làm lần 1 {early ? `cách đây ${early} ngày` : "hôm nay"}, làm
+            tiếp bây giờ thì chưa so được gì.
+          </p>
+          <div className="ui-actions">
+            <button type="button" className="ui-btn" data-size="sm" onClick={() => pick("pre")}>
+              Xem lại lần 1
+            </button>
+            <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={() => setSure(true)}>
+              Thầy cô bảo em làm bây giờ
+            </button>
+          </div>
+        </div>
+      ) : asking ? (
         <form className="sv-ask" data-ground="deep" onSubmit={submit}>
           <div className="sv-steps">
             {Array.from({ length: last + 1 }, (_, i) => (

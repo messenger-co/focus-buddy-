@@ -218,7 +218,8 @@
   color-scheme: dark;
   scroll-margin-block: calc(var(--head, 72px) + 14px) calc(var(--tabs, 0px) + 14px);
 }
-.app .fc-stage > :not(.nt) {
+/* The keyhole hangs in the moon and is not laid out with the rest. */
+.app .fc-stage > :not(.nt):where(:not([data-door])) {
   z-index: 1;
 }
 .app .fc-stage .nt {

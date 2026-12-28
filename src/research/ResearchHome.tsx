@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Smartphone } from "lucide-react";
+import DoorHall from "../doors/DoorHall";
+import Keyhole from "../doors/Keyhole";
 import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { campaignImgProps } from "../foundation/campaignMedia";
 import { greeting, locale } from "../foundation/language";
@@ -236,9 +238,14 @@ export default function ResearchHome({
           <Smartphone size={17} aria-hidden="true" />
           {phoneDown ? "Lật điện thoại lên" : "Úp điện thoại xuống"}
         </button>
+        {/* Over the picture and not in it, for the picture is hidden from screen readers. */}
+        <div className="hm-lock">
+          <Keyhole id="thuyen" />
+        </div>
       </section>
 
       {day && <StreakStrip day={day} now={clock} />}
+      <DoorHall />
       <PcAsk />
 
       {showNext && (

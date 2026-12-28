@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { readClasses, readSent, type CodedClass, type SentLetter } from "../streak/server";
 import type { Teacher } from "./teacher";
+import { noteStudents } from "./trusted";
 
 const EVERY_MS = 30_000;
 
@@ -23,12 +24,13 @@ export function useClasses(teacher: Teacher): Classes {
     try {
       const [classes, letters] = await Promise.all([readClasses(), readSent()]);
       setAll(classes);
+      noteStudents(teacher.id, classes.reduce((sum, one) => sum + one.students.length, 0));
       setSent(letters);
       setProblem("");
     } catch (reason) {
       setProblem(reason instanceof Error ? reason.message : "Chưa mở được phần này.");
     }
-  }, []);
+  }, [teacher.id]);
   // The account is the list of classes; the codes follow it.
   useEffect(() => {
     if (listed) void load();

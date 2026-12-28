@@ -56,6 +56,8 @@ import { FAMILY_GOLDEN_PATH } from "../golden/prefix";
 import { FamilyGoldenPage, fetchPage, SettingsPanel } from "../pages";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
+import { noteStudents } from "../teacher/trusted";
+import { betaAllowed } from "../foundation/beta";
 import { GUEST, readOwner } from "./shelf";
 import { studentAddress } from "./student";
 
@@ -275,6 +277,16 @@ describe("a guest", () => {
     keep(hoa);
     await mount(CLASS_SCAN_PATH);
     expect(await screen.findByRole("heading", { level: 1, name: "Nhận kết quả của lớp" })).toBeTruthy();
+  });
+
+  it("a teacher without a single student has none of a teacher's short cuts: anybody can sign up as one", async () => {
+    keep(hoa);
+    await mount(TEACHER_PATH);
+    expect(betaAllowed()).toBe(false);
+    act(() => noteStudents("t-1", 47));
+    expect(betaAllowed()).toBe(true);
+    act(() => noteStudents("t-1", 0));
+    expect(betaAllowed()).toBe(false);
   });
 
   it("is asked again in a new tab, but not after a reload", async () => {

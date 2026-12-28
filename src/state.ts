@@ -138,6 +138,7 @@ export type DemoAction =
   | { type: "note"; id: string; text: string }
   | { type: "complete"; id: string }
   | { type: "cancel"; id: string }
+  | { type: "retime"; id: string; ms: number }
   | { type: "exercise"; id: string; answer: number }
   | { type: "preferences"; preferences: Preferences };
 
@@ -531,6 +532,15 @@ export function demoReducer(
       session.cancelled_at = nowISO;
     }
     result = { cancelled: true };
+  } else if (action.type === "retime") {
+    // The device's clock was moved: the session keeps its length and ends when its time is really over.
+    const session = progress.focus_sessions.find((s) => s.id === action.id);
+    if (session?.status === "active") {
+      const length = Date.parse(session.ends_at) - Date.parse(session.started_at);
+      session.ends_at = new Date(now + action.ms).toISOString();
+      session.started_at = new Date(now + action.ms - length).toISOString();
+    }
+    result = session;
   } else if (action.type === "exercise") {
     const exercise = EXERCISES.find((e) => e.id === action.id);
     if (
@@ -870,6 +880,7 @@ export function useBuddy() {
     startFocus,
     completeFocus,
     cancelFocus,
+    retimeFocus: (id: string, ms: number) => mutate({ type: "retime", id, ms }),
     changeFocus: (id: string, type: "pause" | "resume" | "endBreak") =>
       mutate({ id, type }),
     saveSessionNote: (id: string, text: string) =>

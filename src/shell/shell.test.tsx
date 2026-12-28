@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { BETA_IDS } from "../foundation/beta";
+import { DOORS_PATH } from "../doors/doors";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import type { Student } from "../account/student";
 import { TEACHER_PATH, type Teacher } from "../teacher/teacher";
@@ -47,7 +48,7 @@ describe("site menu", () => {
     renderMenu();
     const links = within(screen.getByRole("navigation", { name: "Tất cả các trang" })).getAllByRole("link");
     const bar = navEntriesFor(OFF).flatMap((e) => ("items" in e ? e.items : [e])).map((e) => e.to);
-    expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar, TEACHER_PATH, CLASS_SCAN_PATH].sort());
+    expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar, DOORS_PATH, TEACHER_PATH, CLASS_SCAN_PATH].sort());
     for (const link of links) expect(link.querySelector("small")?.textContent).toBeTruthy();
   });
 

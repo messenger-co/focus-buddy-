@@ -1,0 +1,422 @@
+/*
+ * The keyholes, the corridor of doors and the key. The page behind a door has a sheet of its own.
+ */
+
+/* ---------- Keyhole ---------- */
+/* Small, and in the colours of brass: found by looking, not by being pointed at. */
+.app .kh {
+  position: absolute;
+  z-index: 4;
+  left: var(--kx);
+  top: var(--ky);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  opacity: 0.66;
+  cursor: pointer;
+}
+.app .kh > svg {
+  width: 13px;
+  height: 20px;
+}
+.app .kh:is(:hover, :focus-visible, [data-state]) {
+  opacity: 1;
+}
+.app .kh[data-state="open"] > svg {
+  filter: drop-shadow(0 0 5px rgb(255 214 110 / 0.9));
+}
+/* On the spine of a book, in the moon, on the wall of the little house, on the last card, on the
+   door at the end of the street, on the roof tiles, between the lights on the bank. */
+.app .kh[data-door="thuyen"] {
+  --kx: 71.5%;
+  --ky: 57.5%;
+}
+.app .kh[data-door="dong-ho"] {
+  --kx: 9%;
+  --ky: 66px;
+}
+.app .kh[data-door="hai-viec"] {
+  --kx: 36.5%;
+  --ky: 56.5%;
+}
+.app .kh[data-door="mau-chu"] {
+  --kx: 89.5%;
+  --ky: 67%;
+}
+.app .kh[data-door="cua-so"] {
+  --kx: 82.4%;
+  --ky: 71%;
+}
+.app .kh[data-door="diem-mu"] {
+  --kx: 84%;
+  --ky: 88px;
+}
+.app .kh[data-door="nhin-lau"] {
+  --kx: 62%;
+  --ky: -13%;
+}
+@media (max-width: 899px) {
+  .app .kh > svg {
+    width: 11px;
+    height: 17px;
+  }
+  .app .kh:is([data-door="hai-viec"], [data-door="cua-so"]) > svg {
+    width: 9px;
+    height: 14px;
+  }
+  .app .kh[data-door="mau-chu"] {
+    --kx: calc(50% + min(28%, 118px));
+    --ky: 178px;
+  }
+  .app .kh[data-door="cua-so"] {
+    --ky: 66%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .kh > svg {
+      transition: scale 0.35s var(--spring);
+    }
+    .kh:hover > svg {
+      scale: 1.3;
+    }
+    /* Now and then it catches the light. */
+    .kh:not([data-state])::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(255 236 180 / 0.95), rgb(255 207 102 / 0.35) 42%, transparent 68%);
+      opacity: 0;
+      animation: kh-glint 7s ease-in-out 2s infinite;
+    }
+  }
+}
+@keyframes kh-glint {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  93% {
+    opacity: 1;
+    scale: 1.25;
+  }
+}
+
+/* ---------- A door ---------- */
+.app .dr-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 96px;
+  aspect-ratio: 88 / 136;
+}
+.app .dr-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .dr-leaf,
+.app .dr-inside {
+  position: absolute;
+  left: 12.5%;
+  top: 9.6%;
+  width: 75%;
+  height: 88.2%;
+}
+.app .dr-leaf {
+  transform-origin: 0 50%;
+}
+.app .dr-inside {
+  display: grid;
+  place-items: center;
+  border-radius: 999px 999px 0 0;
+  background: radial-gradient(90% 70% at 50% 78%, #fff3cf, #ffcf66 48%, #d98f1f);
+  color: #5a3800;
+}
+.app .dr-inside svg {
+  width: 38%;
+  height: auto;
+  translate: 46% 0;
+}
+.app .dr-art[data-state="dark"] {
+  --leaf: #142747 !important;
+}
+.app .dr-art[data-state="dark"] :is(.dr-lock, .dr-inside) {
+  display: none;
+}
+.app .dr-art[data-state="open"] .dr-leaf {
+  transform: perspective(300px) rotateY(-66deg);
+}
+.app .dr-art[data-state="open"]::after {
+  content: "";
+  position: absolute;
+  left: 4%;
+  right: -10%;
+  top: 98%;
+  height: 16%;
+  background: linear-gradient(rgb(255 207 102 / 0.5), transparent);
+  clip-path: polygon(12% 0, 84% 0, 100% 100%, 0 100%);
+}
+
+/* ---------- Corridor ---------- */
+.app .dr-hall {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  padding: clamp(22px, 3.4vw, 40px);
+  border-radius: var(--r-field);
+}
+.app .dr-hall > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 28px;
+}
+.app .dr-hall > header .ui-lead {
+  max-width: 62ch;
+  margin: 8px 0 0;
+}
+.app .dr-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--card-ring);
+}
+.app .dr-count strong {
+  font-size: calc(19px * var(--fs));
+  color: var(--gold);
+}
+.app .dr-key {
+  flex: none;
+  width: 40px;
+  height: auto;
+}
+.app .dr-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 10px clamp(6px, 1.2vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .dr-row > li > * {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.app .dr-row > li > :is(a, button) {
+  cursor: pointer;
+}
+.app .dr-row > li > :is(a, button):hover {
+  background: rgb(255 255 255 / 0.07);
+}
+.app .dr-row .dr-art {
+  margin-bottom: 14px;
+}
+.app .dr-row strong {
+  font-size: calc(15px * var(--fs));
+  font-weight: 620;
+  line-height: 1.3;
+}
+.app .dr-row small {
+  color: var(--ink-2);
+  font-size: calc(13px * var(--fs));
+  line-height: 1.35;
+}
+.app .dr-row > li[data-state="found"] small {
+  color: var(--gold);
+}
+.app .dr-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: var(--card);
+}
+.app .dr-next p {
+  margin: 0;
+  max-width: 60ch;
+}
+.app .dr-next strong {
+  color: var(--gold);
+}
+@media (max-width: 899px) {
+  .app .dr-hall > header {
+    flex-direction: column;
+  }
+  .app .dr-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  .app .dr-row .dr-art {
+    max-width: 66px;
+  }
+  .app .dr-row strong {
+    font-size: calc(13.5px * var(--fs));
+  }
+  .app .dr-row small {
+    font-size: calc(12px * var(--fs));
+  }
+}
+
+/* ---------- What a keyhole says ---------- */
+.app .dr-card {
+  display: grid;
+  gap: 20px;
+}
+/* The door stands by itself in the dark, with a floor under it. */
+.app .dr-stand {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  height: clamp(210px, 34vh, 330px);
+  padding-bottom: 9%;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.app .dr-stand::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14%;
+  background: linear-gradient(#1a315a, #0c1b38);
+}
+.app .dr-stand .dr-art {
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+.app .dr-card .ui-p {
+  margin: 0 0 14px;
+}
+.app .dr-have {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+/* ---------- The key at the end of a session ---------- */
+.app .dr-earned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+}
+.app .dr-earned > div {
+  flex: 1 1 200px;
+}
+.app .dr-earned p {
+  margin: 3px 0 0;
+  color: var(--ink-2);
+}
+.app .dr-earned .dr-key {
+  width: 54px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .dr-leaf {
+      transition: transform 0.9s var(--ease);
+    }
+    .dr-row > li {
+      animation: dr-stand 0.6s var(--ease) backwards;
+    }
+    .dr-row > li:nth-child(2) {
+      animation-delay: 0.05s;
+    }
+    .dr-row > li:nth-child(3) {
+      animation-delay: 0.1s;
+    }
+    .dr-row > li:nth-child(4) {
+      animation-delay: 0.15s;
+    }
+    .dr-row > li:nth-child(5) {
+      animation-delay: 0.2s;
+    }
+    .dr-row > li:nth-child(6) {
+      animation-delay: 0.25s;
+    }
+    .dr-row > li:nth-child(7) {
+      animation-delay: 0.3s;
+    }
+    .dr-row > li:nth-child(8) {
+      animation-delay: 0.35s;
+    }
+    /* It gives a little, as a door does that is only locked. */
+    .dr-stand .dr-art[data-state="found"] .dr-leaf {
+      animation: dr-give 5s 0.7s ease-in-out infinite;
+    }
+    .dr-row > li > button:hover .dr-art[data-state="found"] .dr-leaf {
+      transform: perspective(300px) rotateY(-14deg);
+    }
+    /* The key drops in and swings to rest. */
+    .dr-earned .dr-key {
+      transform-origin: 20% 50%;
+      animation: dr-swing 1.3s 0.35s var(--ease) backwards;
+    }
+  }
+}
+@keyframes dr-stand {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes dr-give {
+  0%,
+  14%,
+  100% {
+    transform: perspective(300px) rotateY(0);
+  }
+  5% {
+    transform: perspective(300px) rotateY(-9deg);
+  }
+  9% {
+    transform: perspective(300px) rotateY(-2deg);
+  }
+}
+@keyframes dr-swing {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-58deg);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(24deg);
+  }
+  72% {
+    transform: rotate(-10deg);
+  }
+}

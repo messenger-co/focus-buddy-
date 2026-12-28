@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { FlaskConical } from "lucide-react";
-import { BetaOff } from "../shell/LostPage";
+import { BetaOff, NotFound } from "../shell/LostPage";
 import { Fold } from "../ui/Fold";
-import { BETA_FEATURES, BETA_TITLE, noBeta, setBeta, useBeta, writeBeta, type BetaId } from "./beta";
+import { BETA_FEATURES, BETA_TITLE, betaAllowed, noBeta, setBeta, useBeta, writeBeta, type BetaId } from "./beta";
 
 /** Settings section: one switch per feature that the research does not need. */
 export function BetaSettings() {
   const flags = useBeta();
   const enabled = BETA_FEATURES.filter((f) => flags[f.id]).length;
+  if (!betaAllowed()) return null;
   return (
     <Fold title={BETA_TITLE} icon={<FlaskConical size={21} />}>
       <section className="st-part" aria-label={BETA_TITLE}>
@@ -60,5 +61,6 @@ export function BetaGate({
 }) {
   const flags = useBeta();
   if (flags[id]) return <>{children}</>;
+  if (!betaAllowed()) return <NotFound />;
   return <BetaOff name={BETA_FEATURES.find((f) => f.id === id)!.vi} openSettings={openSettings} />;
 }

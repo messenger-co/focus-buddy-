@@ -35,7 +35,7 @@ A research instrument and intervention built by and for students of three named 
 - Reported results shown in the app come only from the group's own report; nothing may be invented or presented as measured by the website.
 - The app is not a medical or diagnostic tool, and never ranks students by results or ability. The one board there is counts days in a row; a student is on it only after typing their full name and class for it, and can leave at any time.
 - Vietnamese first, with English available.
-- Beta features (timer, games, music, companion, 3D world, theme studio, tutor modes and others) are hidden by default and enabled only in Settings under "BETA FEATURES, NOT FOR DEPLOYMENT".
+- Beta features (timer, games, music, companion, 3D world, theme studio, tutor modes and others) are hidden by default and enabled only in Settings under "BETA FEATURES, NOT FOR DEPLOYMENT", which a student's account does not have.
 - AI replies come only from the configured provider; local fallback replies must never be presented as AI-generated. ElevenLabs (through the buddy-voice Edge Function) is the only permitted speech provider; browser speech synthesis is never used.
 
 ## Brand Commitments
@@ -54,7 +54,7 @@ A research instrument and intervention built by and for students of three named 
 
 ## Product Principles
 
-1. Students first: every surface should help a student start and finish a 20-minute paper session.
+1. Students first: every surface should help a student start and finish a 20-minute paper session. What makes them curious leads there too: the seven hidden doors open with keys that only a whole session earns. It ends after seven, and nothing on the site feeds without end, rewards at random or scolds for a missed day, because the project argues against exactly that.
 2. Honest research: show only reported or locally recorded data, with sources and formulas visible.
 3. Privacy by default: ask before collecting, keep data on the device, never expose student identities. The board shows a name only to people with an account, and only when its owner asked for it.
 4. Explainable over clever: recommendations state their rules and reasons.

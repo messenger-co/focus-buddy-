@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import { cloudConfigured } from "../cloudConfig";
 
 /** Who is reading. The site speaks to students, and says "em"; with a teacher's account it has to say something else. */
 export type Reader = "student" | "teacher";
@@ -16,6 +17,10 @@ export function addressed(text: string, reader: Reader): string {
     return before + (em === "Em" ? "Thầy cô" : "thầy cô");
   });
 }
+
+/** Somebody who shows the site to others, and may cut a session short or look at an answer: a teacher with students, or whoever runs it without accounts. */
+export const ShowingContext = createContext(!cloudConfigured);
+export const useShowing = (): boolean => useContext(ShowingContext);
 
 /** Words a sentence the way the reader has to be spoken to. */
 export function useSay(): (text: string) => string {

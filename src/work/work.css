@@ -207,6 +207,16 @@
   color: var(--golden-text);
   font-weight: 560;
 }
+.app .wg-shut {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+}
+.app .wg-shut svg {
+  flex: none;
+}
 /* The way into the gallery. In the sheet it keeps to the lower edge while the answer runs under it. */
 .app .wg-add {
   margin-top: 22px;

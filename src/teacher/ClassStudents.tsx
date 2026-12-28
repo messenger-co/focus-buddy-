@@ -44,6 +44,7 @@ export default function ClassStudents({
           </button>
           <CopyButton text={invitation(one)} label="Chép lời mời gửi nhóm lớp" />
         </div>
+        <p className="ui-small">Từ em đầu tiên vào lớp, thầy cô xem trước được đáp án và mở được mọi cánh cửa bí mật.</p>
       </div>
     );
   return (

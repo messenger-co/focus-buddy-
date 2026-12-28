@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle } from "lucide-react"
 import { Fold } from "../ui/Fold";
 import SmallArt from "../ui/scene/SmallArt";
 import type { FocusChallenge } from "./challenges";
+import { useShowing } from "../foundation/reader";
 import { answeredCount, DURATION_MS, spentText, summaryText, totalOf, type ChallengeRun } from "./run";
 
 /** Two pips for each question, filled by the mark it was given. */
@@ -42,6 +43,7 @@ export default function Review({
   const total = totalOf(run);
   const answered = answeredCount(run);
   const usedMs = run.usedMs ?? DURATION_MS;
+  const showing = useShowing();
   useEffect(() => () => window.clearTimeout(wait.current), []);
 
   const go = (to: number) => {
@@ -96,6 +98,8 @@ export default function Review({
   if (step < 5) {
     const question = challenge.questions[step];
     const text = run.answers[step]?.trim();
+    // A letter or two is not an answer.
+    const seen = showing || usedMs >= DURATION_MS || (text?.length ?? 0) >= 12;
     return (
       <div className="ui-page ch" data-tone="golden" data-no-reveal="">
         <header className="ch-head">
@@ -125,7 +129,11 @@ export default function Review({
               </div>
               <div>
                 <h3 className="ui-h4">Tiêu chí</h3>
-                <p>{question.rubric}</p>
+                {seen ? (
+                  <p>{question.rubric}</p>
+                ) : (
+                  <p data-empty="">Tiêu chí mở khi em đã viết câu này, hoặc khi hết 20 phút.</p>
+                )}
               </div>
             </div>
             <div className="ch-marks" role="group" aria-label={`Tự chấm câu ${step + 1}`}>

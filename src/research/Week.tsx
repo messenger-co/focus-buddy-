@@ -13,6 +13,7 @@ import {
   Timer,
   type LucideIcon,
 } from "lucide-react";
+import Keyhole from "../doors/Keyhole";
 import type { FocusSession } from "../state";
 import NightScene from "../ui/scene/NightScene";
 import { indexOf, type ResearchData } from "./store";
@@ -145,6 +146,7 @@ export default function Week({
       <div className="wk-river">
         <NightScene alive />
         <span className="wk-water" aria-hidden="true" />
+        <Keyhole id="nhin-lau" />
         <ol key={back} data-way={way || undefined}>
           {days.map((d, i) => {
             const own = sessions.filter((light) => light.date === d);

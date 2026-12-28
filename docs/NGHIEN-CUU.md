@@ -96,7 +96,7 @@ Trong “Hồ sơ nghiên cứu”, mục “Dữ liệu của em” (`#/nghien-
 - Golden session có thêm cột `phone_urge_count` (để trống ở bản ghi `fb-golden-1.0`) và `felt_min` (để trống ở bản ghi trước `fb-golden-1.2` hoặc khi học sinh bỏ qua).
 - Từ `fb-golden-1.4` có thêm `family_session` (`both-done`, `not-both`, hoặc trống khi không có bố mẹ trong phòng hay bản ghi trước 1.4). Không cột nào chứa thông tin về bố mẹ ngoài kết quả này.
 - Từ `fb-golden-1.3` có thêm `support_week` (tuần tham gia) và `supports_on` (các hỗ trợ đang bật lúc bắt đầu, nối bằng `|`: `reminder`, `clock`, `suggestion`; rỗng nghĩa là không còn hỗ trợ nào). Cả hai để trống ở bản ghi trước 1.3.
-- Phiên bản hiện tại: can thiệp `fb-golden-1.9` (1.9 giữ màn hình sáng suốt phiên và để chuông hết giờ kêu ba lượt; phiên đã đủ 20 phút không còn bị hủy khi điện thoại tự khóa rồi mở lại; 1.8 tự hiện đáp án sau phiên và thêm đáp án tham khảo cho 89 nhiệm vụ; 1.7 thêm 74 nhiệm vụ, ưu tiên nhiệm vụ ít làm khi điểm bằng nhau, đưa nhiệm vụ theo môn vào danh sách của AI; 1.6 dặn dừng bút giữa câu và để dành câu đó cho phiên sau; 1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
+- Phiên bản hiện tại: can thiệp `fb-golden-2.0` (2.0 thêm bảy cánh cửa mở bằng phiên trọn vẹn, chỉ mở đáp án sau đủ 20 phút, hỏi lại khi học sinh rời trang giữa phiên, và không tính phần giờ thêm vào do chỉnh đồng hồ của máy; 1.9 giữ màn hình sáng suốt phiên và để chuông hết giờ kêu ba lượt; phiên đã đủ 20 phút không còn bị hủy khi điện thoại tự khóa rồi mở lại; 1.8 tự hiện đáp án sau phiên và thêm đáp án tham khảo cho 89 nhiệm vụ; 1.7 thêm 74 nhiệm vụ, ưu tiên nhiệm vụ ít làm khi điểm bằng nhau, đưa nhiệm vụ theo môn vào danh sách của AI; 1.6 dặn dừng bút giữa câu và để dành câu đó cho phiên sau; 1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
 
 ## Nộp tóm tắt bằng mã QR
 
@@ -113,7 +113,9 @@ Cuối đợt, học sinh có thể nộp một bản tóm tắt ẩn danh bằn
 
 ## Công cụ ngoài hồ sơ nghiên cứu
 
-Các công cụ dưới đây giúp học sinh trong ngày, nhưng không ghi vào hồ sơ nghiên cứu, tệp xuất hay mã QR. Chúng không thay đổi phiên 20 phút, nên không cần tăng `INTERVENTION_VERSION`.
+Các công cụ dưới đây giúp học sinh trong ngày, nhưng không ghi vào hồ sơ nghiên cứu, tệp xuất hay mã QR. Chúng không thay đổi phiên 20 phút, nên không cần tăng `INTERVENTION_VERSION`. Riêng bảy cánh cửa gắn với phiên trọn vẹn nên được ghi trong phiên bản can thiệp.
+
+- Bảy cánh cửa (`/#/cua-bi-mat`, `src/doors/`): bảy lỗ khóa nằm trong hình vẽ của bảy trang. Sau mỗi cửa là một phép thử một phút mà học sinh làm với chính mắt và sự chú ý của mình (đếm và bỏ sót, đoán 15 giây, đổi việc, màu và chữ, tìm chỗ thay đổi, điểm mù, nhìn lâu), kèm giải thích và nguồn. Chìa đầu tiên được tặng, sau đó mỗi phiên 20 phút trọn vẹn cho một chìa. Có đúng bảy cửa và một cửa cuối, không có bảng tin vô tận, không có phần thưởng ngẫu nhiên. Kết quả nằm trên máy, không vào tệp xuất hay mã QR, và không phải bài đo năng lực. Tài khoản thầy cô thấy mọi cửa đều mở, cùng chỗ giấu của từng lỗ khóa.
 
 - Bảng tin có điểm dừng (trang chủ, `src/feed/feed.ts`): mỗi ngày đúng 5 thẻ rồi một thẻ “Hết”, đổi thẻ lúc 0 giờ theo giờ Việt Nam. Thẻ chỉ trích những gì ứng dụng đã có: số phiên 7 ngày qua trong hồ sơ của em, một tỉ lệ trong báo cáo của nhóm, một nhiệm vụ luyện tập trong ngân hàng nhiệm vụ, một tình huống của 20 phút thử thách và một điều trong Quy tắc gia đình số. Khi em xem đến thẻ cuối, trình duyệt nhớ ngày đó (`focus-buddy-feed-seen-v1`) và thu bảng tin lại tới hôm sau.
 - 90 giây với cơn muốn lướt (`/#/con-them-90-giay`, `src/feed/urge.ts`): em tự chấm cơn muốn lướt từ 1 đến 10, ở lại với nó tối đa 90 giây theo 6 lời nhắc, rồi chấm lại. 90 giây là thời lượng bài tập chọn, không phải một ngưỡng khoa học; đường sóng chỉ là hình minh họa. Trình duyệt giữ 60 lần gần nhất (`focus-buddy-urge-sos-v1`) để em tự xem lại, và em có thể xoá.
@@ -141,6 +143,9 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 - Góp ý của AI có thể sai. Dữ liệu trong trình duyệt có thể mất nếu xóa bộ nhớ trình duyệt; nên xuất tệp định kỳ.
 - Từ `fb-golden-1.8`, học sinh thấy đáp án ngay sau phiên. Điều này có thể giúp phiên sau làm tốt hơn, nên khi so sánh các phiên cần tách theo phiên bản can thiệp ghi trong hồ sơ.
 - Trước `fb-golden-1.9`, một phiên trên trang đồng hồ đã đủ 20 phút có thể không được tính, nếu điện thoại tự khóa rồi thoát toàn màn hình lúc mở lại. Số phiên ghi bằng các bản trước vì vậy có thể thấp hơn thực tế.
+- Từ `fb-golden-2.0`, mỗi phiên trọn vẹn cho học sinh một chiếc chìa để mở một phép thử giấu trong trang (bảy cánh cửa). Đây là một phần thưởng, nên số phiên có thể tăng vì tò mò chứ không chỉ vì muốn tập trung, và có thể giảm lại khi đã mở hết cửa. Không gộp số phiên trước và sau 2.0.
+- Khi học sinh rời trang giữa phiên quá 20 giây, ứng dụng không biết các em làm gì mà chỉ hỏi và tin câu trả lời. Trên máy không giữ được màn hình sáng thì ứng dụng không hỏi, vì màn hình có thể tự tắt.
+- Khảo sát lần 2 làm trước tuần thứ 6 phải xác nhận là thầy cô bảo làm. Khi phân tích nên bỏ các cặp khảo sát cách nhau quá ngắn.
 
 ## Kiểm tra thủ công trước khi dùng với học sinh
 

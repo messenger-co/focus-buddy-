@@ -2,7 +2,7 @@ import { useContext, useState, type CSSProperties, type ReactNode } from "react"
 import { Link } from "react-router-dom";
 import { ArrowRight, Bot, RotateCcw } from "lucide-react";
 import { Answer } from "../../ai3/Answer";
-import { ReaderContext } from "../../foundation/reader";
+import { ReaderContext, useShowing } from "../../foundation/reader";
 import { COMPLETIONS } from "../../research/labels";
 import type { FocusSession } from "../../state";
 import { Fold } from "../../ui/Fold";
@@ -15,6 +15,7 @@ import { LeaveLine } from "../OpenLine";
 import { useOpenLine } from "../openLine";
 import PaperScreen from "../PaperScreen";
 import { textOf, type FocusTask } from "../taskBank";
+import KeyEarned from "../../doors/KeyEarned";
 import AfterWork from "../../work/AfterWork";
 import { mins } from "./EvaluateStep";
 import SessionRing from "./SessionRing";
@@ -158,6 +159,7 @@ export default function FeedbackStep({
   onRestart: () => void;
 }) {
   const teaching = useContext(ReaderContext) === "teacher";
+  const showing = useShowing();
   const m = measure(session);
   const { went, next } = ruleFeedback(task, flow.evaluation, m);
   const whole = !m.endedEarly && m.focusedMinutes >= m.plannedMinutes - 0.5;
@@ -227,7 +229,8 @@ export default function FeedbackStep({
         <h3 id="ft-work" className="ui-h3">
           {teaching ? "So với đáp án" : "So với đáp án, rồi thêm vào bộ sưu tập"}
         </h3>
-        <AfterWork title={textOf(task.title)} task={task} />
+        {whole && <KeyEarned />}
+        <AfterWork title={textOf(task.title)} task={task} open={showing || whole} />
       </section>
 
       <div className="ft-lines">

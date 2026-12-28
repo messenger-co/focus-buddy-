@@ -1,3 +1,4 @@
+import { cloudConfigured } from "../cloudConfig";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -90,8 +91,21 @@ export function noBeta(): BetaFlags {
   return Object.fromEntries(BETA_IDS.map((id) => [id, false])) as BetaFlags;
 }
 
+/**
+ * On a site with accounts only a teacher has these switches. Behind them are the games and the music
+ * page, and in a class somebody finds everything that Settings lets them switch on.
+ */
+let allowed = !cloudConfigured;
+export const betaAllowed = (): boolean => allowed;
+export function allowBeta(next: boolean): void {
+  if (allowed === next) return;
+  allowed = next;
+  window.dispatchEvent(new Event(BETA_EVENT));
+}
+
 export function readBeta(): BetaFlags {
   const flags = noBeta();
+  if (!allowed) return flags;
   try {
     const raw: unknown = JSON.parse(localStorage.getItem(BETA_KEY) ?? "null");
     if (raw && typeof raw === "object")
@@ -135,6 +149,7 @@ function snapshot(): BetaFlags {
   } catch {
     return cached;
   }
+  if (!allowed) raw = null;
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     cached = readBeta();

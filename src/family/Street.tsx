@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import Keyhole from "../doors/Keyhole";
 import { FAMILY_GOLDEN_PATH } from "../golden/prefix";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import Evening from "./Evening";
@@ -217,6 +218,7 @@ export default function Street() {
           ))}
         </div>
         <Rider />
+        <Keyhole id="cua-so" />
       </div>
       <div className="fh-role" aria-live="polite">
         <div key={here}>

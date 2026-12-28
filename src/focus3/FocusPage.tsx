@@ -1,6 +1,7 @@
 import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUp, BookOpenCheck, Gamepad2, Maximize2, Minimize2, Pause, Play, Wind } from "lucide-react";
+import Keyhole from "../doors/Keyhole";
 import type { Buddy, FocusSession } from "../state";
 import { useBeta } from "../foundation/beta";
 import { motionAllowed } from "../foundation/motion";
@@ -386,6 +387,7 @@ export default function FocusPage({
         <section ref={stage} className="fc-stage" data-ground="night" data-panel="" aria-label="Đồng hồ tập trung">
           <NightScene alive={!active && !rest} share={rest ? 1 : watch ? undefined : active && duration ? 1 - Math.min(1, ms / duration) : 0} />
           {rest && <span className="fc-water" aria-hidden="true" />}
+          {phase === "ready" && !expanded && <Keyhole id="dong-ho" />}
           <div className="fc-clock">
             {phase === "ready" && !requireMission && <DurationPicker settings={settings} write={write} />}
             <ClockDial

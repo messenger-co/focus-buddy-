@@ -1,4 +1,5 @@
 import { useContext, useState, type CSSProperties } from "react";
+import { Lock } from "lucide-react";
 import { CHALLENGES } from "../challenges/challenges";
 import { ReaderContext, useSay } from "../foundation/reader";
 import { textOf, type FocusTask } from "../golden/taskBank";
@@ -69,7 +70,18 @@ function Answer({ task }: { task?: FocusTask }) {
 }
 
 /** What comes after the 20 minutes: the answer to check one's page against, and the page itself into the gallery and, if the student sends it, to the teacher. */
-export default function AfterWork({ title, task, sheet = false }: { title: string; task?: FocusTask; sheet?: boolean }) {
+export default function AfterWork({
+  title,
+  task,
+  open,
+  sheet = false,
+}: {
+  title: string;
+  task?: FocusTask;
+  /** The answer is there for whoever sat through the 20 minutes. */
+  open: boolean;
+  sheet?: boolean;
+}) {
   /** A teacher trying a session out has no gallery of their own. */
   const teaching = useContext(ReaderContext) === "teacher";
   const [saved, setSaved] = useState<string | null>(null);
@@ -78,7 +90,14 @@ export default function AfterWork({ title, task, sheet = false }: { title: strin
   const photo = photos?.find((one) => one.id === saved);
   return (
     <div className="wg-after">
-      <Answer task={task} />
+      {open || !task ? (
+        <Answer task={task} />
+      ) : (
+        <p className="ui-note wg-shut">
+          <Lock size={20} aria-hidden="true" />
+          Đáp án mở khi em làm trọn 20 phút. Xong sớm thì soát lại bài tới lúc hết giờ.
+        </p>
+      )}
       {!teaching && (
         // In the sheet it stays in sight however long the answer is.
         <div className="wg-add" data-sheet={sheet || undefined}>

@@ -6,6 +6,7 @@ import {
   Gamepad2,
   GraduationCap,
   Headphones,
+  KeyRound,
   Heart,
   Home,
   Layers,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { BETA_FEATURES, type BetaFlags } from "../foundation/beta";
+import { DOORS_PATH } from "../doors/doors";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { BOARD_PATH } from "../streak/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
@@ -91,6 +93,13 @@ const PAGES: Page[] = [
     label: "Bảng xếp hạng",
     short: "Xếp hạng",
     hint: "Ai vào trang nhiều ngày liền nhất",
+    tone: "golden",
+  },
+  {
+    to: DOORS_PATH,
+    icon: KeyRound,
+    label: "Bảy cánh cửa",
+    hint: "Phép thử một phút, giấu trong các hình vẽ",
     tone: "golden",
   },
   {
@@ -203,12 +212,12 @@ export function menuSections(beta: BetaFlags, who: Who = "visitor"): { title: st
   if (who === "teacher")
     return [
       { title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH, BOARD_PATH].map(page) },
-      { title: "Trang của học sinh", pages: ["/tap-trung-vang", "/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh", NIGHT_FEED_PATH].map(page) },
+      { title: "Trang của học sinh", pages: ["/tap-trung-vang", DOORS_PATH, "/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh", NIGHT_FEED_PATH].map(page) },
       { title: "Trao đổi và đề tài", pages: ["/thao-luan", "/gioi-thieu-du-an"].map(page) },
       ...trial,
     ];
   return [
-    { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", NIGHT_FEED_PATH].map(page) },
+    { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", DOORS_PATH, NIGHT_FEED_PATH].map(page) },
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
     { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", BOARD_PATH, "/thao-luan"].map(page) },
     { title: "Về đề tài", pages: ["/gioi-thieu-du-an"].map(page) },

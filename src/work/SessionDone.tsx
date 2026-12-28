@@ -1,7 +1,8 @@
 import { createPortal } from "react-dom";
-import { useSay } from "../foundation/reader";
+import { useSay, useShowing } from "../foundation/reader";
 import type { FocusTask } from "../golden/taskBank";
 import Modal from "../ui/Modal";
+import KeyEarned from "../doors/KeyEarned";
 import AfterWork from "./AfterWork";
 
 /** The session that has just ended. */
@@ -12,13 +13,15 @@ export default function SessionDone({ ended, close }: { ended: Ended; close: () 
   const say = useSay();
   // A mission of the student's own has nothing to be held against.
   const answer = ended.task !== undefined;
+  const open = useShowing() || ended.counted;
   const word = ended.counted
     ? `Hết 20 phút rồi.${answer ? " Em so trang giấy với đáp án nhé." : ""}`
-    : `Phiên dừng trước khi hết giờ nên không được tính.${answer ? " Em vẫn xem được đáp án." : ""}`;
+    : `Phiên dừng trước khi hết giờ nên không được tính.${answer && open ? " Em vẫn xem được đáp án." : ""}`;
   return createPortal(
     <Modal title={ended.title || "Hết phiên"} close={close}>
       <p className="ui-p wg-over">{say(word)}</p>
-      <AfterWork title={ended.title} task={ended.task} sheet />
+      {ended.counted && <KeyEarned />}
+      <AfterWork title={ended.title} task={ended.task} open={open} sheet />
     </Modal>,
     document.querySelector(".app") ?? document.body,
   );

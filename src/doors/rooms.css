@@ -1,0 +1,455 @@
+/* The room behind a door. */
+.app .rm {
+  display: grid;
+  gap: clamp(20px, 3vw, 34px);
+}
+.app .rm-head {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  scroll-margin-top: 90px;
+}
+.app .rm-head .ui-p {
+  margin: 0;
+}
+.app .rm-head .ui-lead {
+  max-width: 68ch;
+  margin: 0;
+}
+.app .rm-stage {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(14px, 2.6vw, 30px);
+  border-radius: var(--r-field);
+}
+.app .rm-play {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 40px);
+  align-items: center;
+}
+.app .rm-say {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  font-size: calc(18px * var(--fs));
+  line-height: 1.55;
+}
+.app .rm-say p,
+.app .rm-say form {
+  margin: 0;
+}
+.app .rm-say strong {
+  color: var(--gold);
+}
+.app .rm-choice,
+.app .rm-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.app .rm-field {
+  margin-top: 12px;
+}
+.app .rm-field input {
+  width: 92px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--r-ctl);
+  background: #fff;
+  color: var(--ink-fixed);
+  font: 650 22px/1 var(--f);
+  text-align: center;
+}
+
+/* ---------- The picture of a test ---------- */
+.app .rm-box {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 36 / 25;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0d2144;
+  box-shadow: inset 0 0 0 2px rgb(178 198 238 / 0.22);
+}
+.app .rm-big {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgb(255 255 255 / 0.2);
+  font-size: clamp(54px, 11vw, 120px);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.app .rm-pair {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+}
+.app .rm-pair dt {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+}
+.app .rm-pair dd {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 3.2vw, 36px);
+  font-weight: 680;
+}
+/* 15 seconds */
+.app .rm-hush {
+  display: grid;
+  place-items: center;
+}
+.app .rm-breath {
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 207 102 / 0.55), transparent 70%);
+}
+.app .rm-flip {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: min(62%, 330px);
+  height: 84%;
+  padding: 16px;
+  border-radius: 18px;
+  color: #fff;
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 650;
+  text-align: center;
+}
+.app .rm-flip svg {
+  width: clamp(46px, 7vw, 82px);
+  height: auto;
+}
+/* One rule, two rules */
+.app .rm-dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 11%, 60px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.75);
+  border-radius: 50%;
+  background: #1c3a6e;
+  color: #fff;
+  font: 680 clamp(18px, 2vw, 23px) / 1 var(--f);
+  translate: -50% -50%;
+  cursor: pointer;
+}
+.app .rm-dot[data-done] {
+  border-color: transparent;
+  background: #ffbf3c;
+  color: #3b2600;
+}
+/* Ink and word */
+.app .rm-inks {
+  background: #fff;
+}
+.app .rm-word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(64px, 13vw, 150px);
+  font-weight: 760;
+}
+.app .rm-inks .rm-pair dt {
+  color: #4a5876;
+}
+.app .rm-inks .rm-pair dd {
+  color: var(--ink-fixed);
+}
+.app .rm-pots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.app .rm-pots button {
+  aspect-ratio: 1;
+  max-height: 92px;
+  width: 100%;
+  padding: 0;
+  border: 3px solid #fff;
+  border-radius: 16px;
+  cursor: pointer;
+}
+/* The street: nothing in it fades, a window is lit or it is not. */
+.app .rm-windows {
+  position: absolute;
+  inset: 5% 4%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 7% 3.4%;
+}
+.app .rm-windows > * {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px 5px 2px 2px;
+  background: #1c3059;
+  cursor: pointer;
+  transition: none;
+}
+.app .rm-windows > [data-lit] {
+  background: #ffcb5c;
+}
+.app .rm-windows > [data-miss] {
+  box-shadow: 0 0 0 2px #ff8f77;
+}
+.app .rm-street[data-veil] .rm-windows {
+  opacity: 0;
+}
+/* The blind spot: on a phone at one hand's breadth, on a computer at two or three. */
+.app .rm-spot {
+  background:
+    radial-gradient(1.5px 1.5px at 22% 30%, #fff9, transparent 100%),
+    radial-gradient(1.5px 1.5px at 41% 71%, #fff8, transparent 100%),
+    radial-gradient(1.5px 1.5px at 58% 22%, #fff7, transparent 100%), #0d2144;
+}
+.app .rm-spot > :is(svg, b) {
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+}
+.app .rm-spot > svg {
+  left: 9%;
+}
+.app .rm-spot > b {
+  left: 88%;
+  border-radius: 50%;
+  background: #ffcf66;
+}
+.app .rm-spot > i {
+  position: absolute;
+  left: 60%;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  background: #7fb0ff;
+}
+/* Twelve lilac discs on even grey: the colours the illusion needs. */
+.app .rm-ring {
+  aspect-ratio: 1;
+  max-width: 404px;
+  margin-inline: auto;
+  background: #c4c4c6;
+}
+.app .rm-ring > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 19%;
+  aspect-ratio: 1;
+  margin: -9.5% 0 0 -9.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ea6fe6 0, rgb(234 111 230 / 0.55) 40%, transparent 70%);
+  transform: rotate(var(--turn)) translateY(-198%);
+}
+.app .rm-ring > i[data-out] {
+  visibility: hidden;
+}
+.app .rm-ring > svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  translate: -50% -50%;
+}
+
+/* ---------- Afterwards ---------- */
+.app .rm-why {
+  max-width: 74ch;
+}
+.app .rm-why .ui-p {
+  margin: 12px 0 0;
+}
+.app .rm-ask {
+  margin: 22px 0 14px;
+  color: var(--ink);
+  font-size: calc(clamp(19px, 14px + 0.8vw, 25px) * var(--fs));
+  font-weight: 640;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.app .rm-why .ui-actions {
+  margin-top: 20px;
+}
+.app .rm-shut {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: clamp(22px, 4vw, 54px);
+  align-items: center;
+  padding: clamp(26px, 5vw, 64px);
+  border-radius: var(--r-field);
+}
+.app .rm-shut .dr-art {
+  max-width: 150px;
+}
+.app .rm-shut .ui-lead {
+  margin: 12px 0 22px;
+}
+.app .rm-tests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .rm-tests > li {
+  padding: 24px;
+  border-radius: var(--r-card);
+}
+.app .rm-tests ol {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  line-height: 1.55;
+}
+.app .rm-marks dl {
+  margin: 14px 0;
+}
+.app .rm-marks dl > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 2.4fr);
+  gap: 4px 20px;
+  padding: 13px 0;
+  border-top: 1px solid var(--hair);
+}
+.app .rm-marks dt {
+  font-weight: 640;
+}
+.app .rm-marks dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+@media (max-width: 899px) {
+  .app .rm-play {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .rm-dots {
+    aspect-ratio: 1.1;
+  }
+  .app .rm-shut {
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: start;
+  }
+  .app .rm-marks dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Coming in ---------- */
+.app .rm-entry {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #0b1a36;
+}
+.app .rm-entry .dr-art {
+  width: 150px;
+  max-width: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .rm-entry {
+      animation: rm-through 1.7s var(--ease-in-out) both;
+    }
+    .rm-entry .dr-leaf {
+      animation: rm-swing-open 0.95s 0.25s var(--ease) both;
+    }
+    .rm-breath {
+      animation: rm-breathe 5s ease-in-out infinite;
+    }
+    .rm-flip {
+      animation: rm-up 0.32s var(--ease);
+    }
+    .rm-word:not([data-miss]) {
+      animation: rm-pop 0.22s var(--ease);
+    }
+    .rm-dot[data-miss],
+    .rm-word[data-miss] {
+      animation: rm-shake 0.32s ease;
+    }
+    .rm-why > * {
+      animation: rm-rise 0.6s var(--ease) backwards;
+    }
+    .rm-why > :nth-child(3) {
+      animation-delay: 0.12s;
+    }
+    .rm-why > .rm-ask {
+      animation-delay: 0.3s;
+    }
+  }
+}
+@keyframes rm-through {
+  0%,
+  58% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+@keyframes rm-swing-open {
+  from {
+    transform: perspective(300px) rotateY(0);
+  }
+}
+@keyframes rm-breathe {
+  50% {
+    transform: scale(1.6);
+  }
+}
+@keyframes rm-up {
+  from {
+    transform: translateY(46%);
+    opacity: 0.2;
+  }
+}
+@keyframes rm-pop {
+  from {
+    transform: scale(0.86);
+  }
+}
+@keyframes rm-shake {
+  25% {
+    transform: translateX(-7px);
+  }
+  75% {
+    transform: translateX(7px);
+  }
+}
+@keyframes rm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

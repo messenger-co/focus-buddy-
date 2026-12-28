@@ -276,7 +276,11 @@ describe("survey form", () => {
     });
     expect(screen.getByRole("heading", { name: "Đã lưu khảo sát lần 1" })).toBeTruthy();
 
+    // The same questions on the same day say nothing about seven weeks, so it asks first.
     fireEvent.click(screen.getByRole("button", { name: "Lần 2" }));
+    expect(screen.getByRole("group", { name: "Khảo sát lần 2 để dành cho cuối đợt" }).textContent).toContain("Em vừa làm lần 1 hôm nay");
+    expect(screen.queryByRole("button", { name: /Đã tìm hiểu và hiểu khá rõ$/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Thầy cô bảo em làm bây giờ" }));
     await choose("Đã tìm hiểu và hiểu khá rõ", /Thời gian em sử dụng thiết bị số/);
     await choose("Dưới 1 giờ", /khả năng tập trung/);
     await choose("Tốt", /chủ động thực hiện các biện pháp/);

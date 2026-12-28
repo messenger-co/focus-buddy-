@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ShieldCheck, Shuffle } from "lucide-react";
+import Keyhole from "../doors/Keyhole";
 import { useReveal } from "../foundation/motion";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Poster } from "../ui/Poster";
@@ -84,6 +85,7 @@ function Choose({ scores, start }: { scores: ScoreMap; start: (id: string) => vo
         </h1>
       </header>
       <section ref={table} className="ch-table" data-ground="night" data-panel="" aria-labelledby="ch-draw">
+        <Keyhole id="mau-chu" />
         <div className="ch-say" aria-live="polite" aria-busy={busy}>
           {drawn ? (
             <div key={drawn.id} className="ch-said">
