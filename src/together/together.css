@@ -177,17 +177,23 @@
 }
 /* At the end of a session. */
 .app .cl-earned {
-  overflow: hidden;
-  margin: 12px 0 18px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 10px 16px;
   border-radius: 14px;
-  background: #0a1830;
   color: var(--on-night-2);
+}
+.app .cl-earned svg {
+  width: 40px;
+  color: #ffd47a;
 }
 .app .cl-earned p {
   display: grid;
-  gap: 2px;
   margin: 0;
-  padding: 12px 16px 14px;
+  font-size: calc(15px * var(--fs));
 }
 .app .cl-earned strong {
   color: var(--on-night);

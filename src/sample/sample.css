@@ -119,6 +119,21 @@ html[data-sample] {
     font-size: 13.5px;
   }
 }
+/* The narrowest phones: the label takes two lines, so that the way out stays on the screen. */
+@media (max-width: 374px) {
+  .app .xt-bar p {
+    min-width: 0;
+  }
+  .app .xt-bar strong {
+    width: 60px;
+    padding-block: 3px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .app .xt-bar .ui-seg-item {
+    padding-inline: 7px;
+  }
+}
 
 .app .xt-bar strong[data-real] {
   background: #7fe0b8;

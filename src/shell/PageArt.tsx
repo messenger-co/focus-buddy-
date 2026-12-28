@@ -1,6 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { INK, lines, Rules } from "../ui/scene/parts";
+import { CARE_PATH } from "../care/care";
+import { CASE_PATH } from "../case/path";
+import { DOORS_PATH } from "../doors/doors";
 import { NIGHT_FEED_PATH } from "../feed/paths";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { BOARD_PATH } from "../streak/paths";
@@ -21,6 +24,9 @@ const BEHIND: Record<string, string> = {
   [BOARD_PATH]: "linear-gradient(180deg, #0d1c42, #26407f)",
   "/thao-luan": "linear-gradient(180deg, #14265c, #335096)",
   "/gioi-thieu-du-an": "linear-gradient(165deg, #edf3ff, #b4cbf9)",
+  [CARE_PATH]: "linear-gradient(180deg, #e4eefe, #bcd3fb)",
+  [CASE_PATH]: "linear-gradient(180deg, #16265c, #4b5fa0)",
+  [DOORS_PATH]: "linear-gradient(180deg, #14265c, #24407f)",
   [NIGHT_FEED_PATH]: "linear-gradient(180deg, #1c2d6b, #4a2f74)",
   [TEACHER_PATH]: "linear-gradient(180deg, #eaf0ff, #b7caf6)",
   [CLASS_SCAN_PATH]: "linear-gradient(165deg, #ffeab4, #ffbe45)",
@@ -325,6 +331,65 @@ const Handed = (u: Url) => (
   </>
 );
 
+/** Buddy on the rug in its room, and the bar that says how it is. */
+const BuddyRoom = (u: Url) => (
+  <>
+    <path d="M-300 62h800v300h-800Z" fill={u("wood")} />
+    <rect x="9" y="12" width="28" height="28" rx="3" fill="#8fc0fb" stroke="#fff" strokeWidth="3.4" />
+    <path d="M23 12v28M9 26h28" stroke="#fff" strokeWidth="2.6" />
+    <path d="M86 27h26v3.4H86Z" fill="#8a5a35" />
+    <path d="M89 14h5v13h-5Z" fill="#3f6de6" />
+    <path d="M95.5 11h5v16h-5Z" fill="#e24a30" />
+    <path d="M102 15h5v12h-5Z" fill="#1f9d78" />
+    <ellipse cx="60" cy="69" rx="36" ry="7" fill="#6f93ea" />
+    <g className="pa-front">
+      <g transform="translate(29.5 5) scale(1.52)">
+        <path d="M7.4 7.6 15.6 12.400a12.6 12.6 0 0 1 8.8 0l8.2-4.800c.7-.4 1.5.2 1.4 1l-1 11.600c-.6 7-6.9 12-13 12s-12.4-5-13-12L6 8.600c-.1-.8.7-1.4 1.4-1Z" fill="#f5872f" />
+        <path d="M7.3 21.200c4.6-.9 9.6 2.2 12.7 9.2 3.1-7 8.1-10.1 12.7-9.2-1 6.6-6.9 11-12.7 11s-11.7-4.4-12.7-11Z" fill="#fff6e9" />
+        <circle cx="14.3" cy="20.4" r="1.9" fill={INK} />
+        <circle cx="25.7" cy="20.4" r="1.9" fill={INK} />
+        <ellipse cx="20" cy="29.4" rx="2.3" ry="1.7" fill={INK} />
+      </g>
+    </g>
+    <rect x="31" y="75" width="58" height="9" rx="4.5" fill="#fff" />
+    <rect x="33" y="77" width="54" height="5" rx="2.5" fill="#d5deee" />
+    <rect className="pa-fill" x="33" y="77" width="54" height="5" rx="2.5" fill="#1fa67d" />
+  </>
+);
+
+/** The school bell in the evening mist, its rope hanging loose. */
+const Bell = (u: Url) => (
+  <>
+    <circle cx="94" cy="20" r="26" fill={u("sun")} fillOpacity="0.7" />
+    <circle cx="94" cy="20" r="8" fill="#ffeebb" />
+    <path d="M-300 74c60-14 110 4 170-6s90-12 140-4 60 12 110 4 90-10 160 2 90 4 140 0v90h-720Z" fill="#101f4a" />
+    <path d="M30 86V17M90 86V17" stroke="#6b3f22" strokeWidth="6" strokeLinecap="round" />
+    <path d="M20 17h80" stroke="#8a4f24" strokeWidth="8" strokeLinecap="round" />
+    <g className="pa-bell">
+      <path d="M60 21v8" stroke="#3a2415" strokeWidth="5" />
+      <circle cx="60" cy="63.5" r="5" fill="#7c4a12" />
+      <path d="M40 60c5-4 5-10 6-18 1-9 6-14 14-14s13 5 14 14c1 8 1 14 6 18Z" fill={u("gold")} />
+      <path d="M38 58.500h44" stroke="#c07a16" strokeWidth="4.5" strokeLinecap="round" />
+    </g>
+  </>
+);
+
+/** A door at night with a light behind it. */
+const Door = (u: Url) => (
+  <>
+    <path d="M-300 78h800v300h-800Z" fill="#0b1636" />
+    <ellipse cx="60" cy="80" rx="44" ry="7" fill={u("sun")} />
+    <path d="M36 80V30a24 24 0 0 1 48 0v50Z" fill="#ffd873" />
+    <path d="M31 80V30a29 29 0 0 1 58 0v50h-6V30a23 23 0 0 0-46 0v50Z" fill="#8a4f24" />
+    <g className="pa-door">
+      <path d="M38 80V30a22 22 0 0 1 44 0v50Z" fill="#2c55c4" />
+      <path d="M45 44V31a15 15 0 0 1 30 0v13ZM45 50h30v24H45Z" fill="#1d3f9e" />
+      <circle cx="74.5" cy="56" r="5.5" fill={u("gold")} />
+      <path d="M74.5 53.500a1.8 1.8 0 0 1 1 3.300l.7 3h-3.400l.7-3a1.8 1.8 0 0 1 1-3.300Z" fill="#3a2415" />
+    </g>
+  </>
+);
+
 const ART: Record<string, (u: Url) => ReactNode> = {
   "/": Desk,
   "/tap-trung-vang": Dial,
@@ -336,6 +401,9 @@ const ART: Record<string, (u: Url) => ReactNode> = {
   [BOARD_PATH]: Lamps,
   "/thao-luan": School,
   "/gioi-thieu-du-an": Board,
+  [CARE_PATH]: BuddyRoom,
+  [CASE_PATH]: Bell,
+  [DOORS_PATH]: Door,
   [NIGHT_FEED_PATH]: NightFeed,
   [TEACHER_PATH]: TeacherDesk,
   [CLASS_SCAN_PATH]: Handed,

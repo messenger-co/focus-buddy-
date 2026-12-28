@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { LampDesk } from "lucide-react";
 import { readLights, type ClassLights } from "../streak/server";
-import ClassPicture from "./ClassPicture";
 import { justLit, LIGHTS_CHANGED } from "./useSitting";
 import "./together.css";
 
@@ -16,7 +16,7 @@ export default function LightEarned() {
   }, []);
   return all.map((one) => (
     <section key={one.id} className="cl-earned" data-ground="night" aria-label={`Bức tranh của lớp ${one.name}`}>
-      <ClassPicture lit={one.lit} target={one.target} />
+      <LampDesk size={24} aria-hidden="true" />
       <p role="status">
         <strong>{one.lit >= one.target ? `Lớp ${one.name} đã thắp sáng cả phố` : `Em vừa thắp thêm đèn cho lớp ${one.name}`}</strong>
         {one.lit} trên {one.target} phiên 20 phút

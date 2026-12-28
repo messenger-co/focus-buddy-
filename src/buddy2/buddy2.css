@@ -191,6 +191,12 @@
 .b2-bubble.is-sheet::before {
   display: none;
 }
+@media (max-height: 480px) and (min-width: 560px) {
+  .b2-bubble.is-sheet {
+    left: auto;
+    width: 430px;
+  }
+}
 
 .b2-sr-only {
   position: absolute;

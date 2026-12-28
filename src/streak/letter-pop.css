@@ -3,17 +3,19 @@
   position: fixed;
   z-index: 130;
   inset: 0;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   background: radial-gradient(70% 60% at 50% 38%, rgb(30 58 128 / 0.9), rgb(5 11 28 / 0.94));
 }
 .app .lx-box {
   position: relative;
+  /* As high as the screen, or as high as the letter: its top can always be scrolled to. */
+  flex: 1 0 auto;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 26px;
-  min-height: 100%;
   padding: 64px 16px 28px;
   outline: none;
 }
@@ -184,6 +186,17 @@
   }
 }
 
+/* A phone held sideways: a flatter envelope leaves the letter more of the screen. */
+@media (max-height: 480px) {
+  .app .lx-box {
+    gap: 14px;
+    padding-block: 22px 18px;
+  }
+  .app .lx-letter {
+    --env: 118px;
+    --dip: 88px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {
     .lx {

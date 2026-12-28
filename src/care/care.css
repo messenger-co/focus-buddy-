@@ -1,0 +1,511 @@
+/* Taking care of Buddy (prefix ca-): the slim bar under Buddy, the row in the bubble, the card on the home page, and the room. */
+.app .ca-bar {
+  position: relative;
+  align-self: center;
+  width: 62%;
+  min-width: 46px;
+  height: 8px;
+  margin-top: -3px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(8 20 37 / 0.42);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9), 0 3px 8px rgb(8 20 37 / 0.3);
+}
+/* Buddy looks round the edge of the screen: the bar keeps to the part that shows. */
+.app .ca-bar[data-edge] {
+  align-self: flex-start;
+  width: 30px;
+  min-width: 0;
+  margin-left: 2px;
+}
+.app .ca-bar[data-edge="left"] {
+  align-self: flex-end;
+  margin: -3px 2px 0 0;
+}
+.app .ca-bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #1fa67d;
+  transform-origin: 0 50%;
+  transition: transform 1.1s var(--ease);
+}
+.app .ca-bar[data-mood="fine"] i {
+  background: #ffb42a;
+}
+.app .ca-bar[data-mood="sleepy"] i {
+  background: #7d9ad6;
+}
+
+/* One bar, in all the other places. */
+.app .ca-meter {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+.app .ca-meter i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gold);
+  transform: scaleX(var(--to));
+  transform-origin: 0 50%;
+  transition: transform 1.1s var(--ease);
+}
+.app .ca-meter[data-need="an"] i {
+  background: #ee6a4d;
+}
+.app .ca-meter[data-need="doc"] i {
+  background: #3f6de6;
+}
+.app .ca-meter[data-need="dao"] i {
+  background: #1fa67d;
+}
+
+/* In Buddy's bubble. */
+.app .ca-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  margin: 6px 0 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--golden-wash);
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.app .ca-row svg {
+  color: var(--golden-text);
+}
+.app .ca-row .ca-meter {
+  height: 7px;
+  margin: 5px 0 4px;
+}
+.app .ca-row small {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 460;
+}
+
+/* At the end of a session. */
+.app .ca-earned {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+}
+.app .ca-earned > svg {
+  width: 40px;
+  color: #7fe0b8;
+}
+.app .ca-earned p {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  color: var(--on-night-2);
+  font-size: calc(15px * var(--fs));
+}
+.app .ca-earned strong {
+  color: var(--on-night);
+  font-size: calc(16px * var(--fs));
+  font-weight: 600;
+}
+.app .ca-earned .ca-meter {
+  height: 8px;
+}
+.app .ca-earned .ca-meter i {
+  background: #3fc79a;
+}
+
+/* On the home page. */
+.app .ca-card {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1.1fr) minmax(190px, 1fr) auto;
+  align-items: center;
+  gap: 12px clamp(18px, 2.8vw, 38px);
+  padding: 12px clamp(18px, 2.6vw, 32px) 12px 18px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .ca-card > svg {
+  width: 116px;
+  height: auto;
+}
+.app .ca-card :is(h2, p) {
+  margin: 0;
+}
+.app .ca-card p {
+  margin-top: 4px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.app .ca-card ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ca-card li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+}
+.app .ca-card .ca-meter {
+  height: 10px;
+}
+
+/* The room: all of it, on every screen. */
+.app .ca-home {
+  position: relative;
+  aspect-ratio: 1200 / 520;
+  overflow: hidden;
+  scroll-margin: 128px 0 96px;
+  border-radius: 26px;
+}
+.app .ca-room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .ca-room[data-shape="narrow"] {
+  display: none;
+}
+.app .ca-who {
+  position: absolute;
+  bottom: 3.5%;
+  left: 50%;
+  width: 21.4%;
+  aspect-ratio: 1;
+  margin-left: -10.7%;
+}
+.app .ca-who > svg {
+  width: 100%;
+  height: 100%;
+}
+.app .ca-gift {
+  position: absolute;
+  top: 34%;
+  right: -14%;
+  display: grid;
+  place-items: center;
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 14px 26px -10px rgb(8 20 37 / 0.6);
+  color: #c63d24;
+}
+.app .ca-gift[data-need="doc"] {
+  color: #2554d8;
+}
+.app .ca-gift[data-need="dao"] {
+  color: #0a7a5b;
+}
+.app .ca-gift svg {
+  width: 52%;
+  height: auto;
+}
+.app .ca-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 24px;
+  align-items: start;
+}
+.app :is(.ca-needs, .ca-grow) {
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 2.6vw, 34px);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .ca-desk :is(p, h1, h2, h3) {
+  margin: 0;
+}
+.app .ca-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.app .ca-pen {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.app .ca-pen:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.app .ca-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app .ca-name .ui-input {
+  width: 200px;
+}
+.app .ca-name .ui-alert {
+  flex: 1 0 100%;
+}
+.app .ca-word {
+  min-height: 1.5em;
+  color: var(--ink-2);
+}
+.app .ca-needs ul {
+  display: grid;
+  gap: 14px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ca-needs li {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 148px;
+  align-items: center;
+  gap: 5px 14px;
+}
+.app .ca-icon {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--family-wash);
+  color: var(--family-text);
+}
+.app .ca-icon[data-need="doc"] {
+  background: var(--trace-wash);
+  color: var(--trace-text);
+}
+.app .ca-icon[data-need="dao"] {
+  background: var(--detox-wash);
+  color: var(--detox-text);
+}
+.app .ca-label {
+  font-weight: 560;
+}
+.app .ca-label b {
+  color: var(--ink-2);
+  font-weight: 460;
+  font-variant-numeric: tabular-nums;
+}
+.app .ca-needs li .ui-btn {
+  grid-area: 1 / 3 / span 2;
+}
+.app .ca-turns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+.app .ca-turns p {
+  flex: 1 1 210px;
+  display: grid;
+  gap: 2px;
+}
+.app .ca-turns span {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--fs));
+  line-height: 1.45;
+}
+.app .ca-grow > p {
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.app .ca-wear {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .ca-wear button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 11px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--f);
+  font-size: calc(15px * var(--fs));
+  font-weight: 540;
+  cursor: pointer;
+}
+.app .ca-wear button[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: var(--golden-wash);
+}
+.app .ca-wear button:disabled {
+  border-style: dashed;
+  color: var(--ink-2);
+  font-weight: 460;
+  cursor: default;
+  opacity: 1;
+}
+
+/* A phone held sideways: the room keeps clear of the bars above and below it. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .app .ca-home {
+    width: min(100%, calc(46svh * 2.31));
+    margin-inline: auto;
+  }
+}
+@media (max-width: 899px) {
+  .app .ca-card {
+    grid-template-columns: 92px minmax(0, 1fr);
+    padding: 14px 18px 18px;
+  }
+  .app .ca-card > svg {
+    width: 92px;
+  }
+  .app .ca-card :is(ul, .ui-btn) {
+    grid-column: 1 / -1;
+  }
+  .app .ca-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+}
+@media (max-width: 559px) {
+  .app .ca-home {
+    aspect-ratio: 620 / 480;
+    border-radius: 20px;
+  }
+  .app .ca-room[data-shape="wide"] {
+    display: none;
+  }
+  .app .ca-room[data-shape="narrow"] {
+    display: block;
+  }
+  .app .ca-who {
+    width: 51%;
+    margin-left: -25.5%;
+  }
+  .app .ca-needs li {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 4px 11px;
+  }
+  .app .ca-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .app .ca-needs li .ui-btn {
+    min-width: 92px;
+    padding-inline: 10px;
+  }
+  .app .ca-turns .ui-btn {
+    flex: 1 0 100%;
+  }
+  .app .ca-earned {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .app .ca-earned > svg {
+    width: 26px;
+  }
+}
+@media (max-width: 359px) {
+  .app :is(.ca-needs, .ca-grow) {
+    padding: 18px 16px;
+  }
+  .app .ca-needs li {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    column-gap: 9px;
+  }
+  .app .ca-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  .app .ca-label {
+    font-size: calc(15px * var(--fs));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .ca-meter i {
+      animation: ca-fill 1.4s 0.35s var(--ease) backwards;
+    }
+    .ca-gift {
+      animation: ca-give 3.4s var(--ease) both;
+    }
+    .ca-who[data-busy="dao"] {
+      animation: ca-walk 3.4s ease-in-out;
+    }
+    /* A turn waits: the bar glows and fades slowly, it does not blink. */
+    .ca-bar[data-turn] {
+      animation: ca-wait 2.8s ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes ca-fill {
+  from {
+    transform: scaleX(var(--was));
+  }
+}
+@keyframes ca-give {
+  0% {
+    opacity: 0;
+    transform: translate(180%, -110%) scale(0.7);
+  }
+  28%,
+  62% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-145%, 50%) scale(0.35);
+  }
+}
+@keyframes ca-walk {
+  0%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translateX(-45%);
+  }
+  72% {
+    transform: translateX(45%);
+  }
+}
+@keyframes ca-wait {
+  from {
+    opacity: 0.72;
+  }
+}

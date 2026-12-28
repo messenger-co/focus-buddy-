@@ -432,6 +432,19 @@
 .app .fc:not([data-choosing]) .fc-print .cc {
   height: 104px;
 }
+/* On a phone the picture stands by the name, and what to know runs under both: the buttons stay on the screen. */
+@media (max-width: 479px) {
+  .app .fc-now:has(.fc-print) {
+    gap: 9px 14px;
+  }
+  .app .fc-now:has(.fc-print) > div {
+    display: contents;
+  }
+  .app .fc-now:has(.fc-print) .fc-tip {
+    grid-column: 1 / -1;
+    text-wrap: pretty;
+  }
+}
 /* The picture on its way from the card to the clock. */
 .app .fc-ghost {
   position: fixed;
@@ -586,6 +599,14 @@
     order: -1;
     max-width: 520px;
     padding-bottom: 22px;
+  }
+}
+/* On a phone the heading takes the whole line: the moon keeps to the corner. */
+@media (max-width: 479px) {
+  .app .fc[data-phase="rest"] .fc-stage:has(.ol) .nt {
+    --nt-moon: 18px;
+    --nt-moon-top: 13px;
+    --nt-moon-left: calc(100% - 15px);
   }
 }
 .app .fc-mate {
@@ -753,6 +774,12 @@
   text-overflow: ellipsis;
   appearance: none;
   cursor: pointer;
+}
+/* Under 16px an iPhone zooms the whole page in as soon as the list is touched. */
+@media (max-width: 899px), (pointer: coarse) {
+  .app .fc-sound select {
+    font-size: max(16px, calc(14.5px * var(--fs)));
+  }
 }
 .app .fc-sound input[type="range"] {
   width: 96px;
@@ -1130,11 +1157,13 @@
     margin-inline: calc(var(--gut) * -1 + 10px);
     padding: 22px 18px 74px;
   }
+  .app .fc .fc-print,
   .app .fc:not([data-choosing]) .fc-print {
-    width: 122px;
+    width: 104px;
   }
+  .app .fc .fc-print .cc,
   .app .fc:not([data-choosing]) .fc-print .cc {
-    height: 82px;
+    height: 68px;
   }
   .app .fc:not([data-choosing]) .fc-task {
     font-size: calc(20px * var(--fs));

@@ -84,6 +84,15 @@ describe("local-only Focus Buddy backup",()=>{
     const noValid={...unsafe,items:{"sb-project-auth-token":"secret"}};
     expect(()=>parseLocalBackup(JSON.stringify(noValid))).toThrow("Không có dữ liệu");
   });
+  it("takes along what whole sessions have brought: doors, story and the care of Buddy",()=>{
+    const items={"focus-buddy-doors-v1":"{}","focus-buddy-case-v1":"{}","focus-buddy-care-v1":"{}","focus-buddy-letters-v1":"[]"};
+    const backup=exportLocalBackup(memory(items));
+    expect(Object.keys(backup.items).sort()).toEqual(Object.keys(items).sort());
+    expect(parseLocalBackup(JSON.stringify(backup)).categories).toEqual(expect.arrayContaining([
+      expect.objectContaining({category:"progress",count:3}),
+      expect.objectContaining({category:"journal",count:1}),
+    ]));
+  });
   it("preserves actual slash-delimited game scores, creative rooms and the 3D study room",()=>{
     const device=memory({
       "focus-buddy-level-v1/hang-bang/2":'{"count":5,"seconds":29}',

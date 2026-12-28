@@ -131,7 +131,7 @@ html {
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 .app .sh-who span {
-  max-width: 128px;
+  max-width: min(22vw, 240px);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -717,6 +717,16 @@ html {
   padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--study-line);
 }
+@media (max-width: 359px) {
+  .app .sh-menu-tools {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .app .sh-menu-tools > * {
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+}
 .app .sh-menu-tools :is(button, a) {
   display: grid;
   justify-items: center;
@@ -938,6 +948,8 @@ html {
   font-size: 14px;
 }
 .app .sh-foot-note .ui-link {
+  margin-block: -10px;
+  padding-block: 10px;
   font-size: 14px;
 }
 @media (max-width: 1040px) {
@@ -1005,23 +1017,16 @@ html {
     opacity: 0;
   }
 }
+/* Two columns that fill by themselves, however many lists the reader has. */
 @media (max-width: 760px) {
   .app .sh-foot nav {
-    grid-template-columns: auto auto;
-    gap: 22px 12px;
+    display: block;
+    columns: 2;
+    column-gap: 20px;
   }
-  /* The two columns fill by themselves: the long list of the solutions leaves no hole beside it. */
-  .app .sh-foot nav > div:nth-child(2) {
-    grid-area: 1 / 2 / span 2;
-  }
-  .app .sh-foot nav > div:nth-child(3) {
-    grid-area: 2 / 1 / span 2;
-  }
-  .app .sh-foot nav > div:nth-child(4) {
-    grid-area: 3 / 2;
-  }
-  .app .sh-foot nav > div:nth-child(5) {
-    grid-area: 4 / 2;
+  .app .sh-foot nav > div {
+    margin-bottom: 22px;
+    break-inside: avoid;
   }
 }
 @media (prefers-reduced-motion: reduce) {

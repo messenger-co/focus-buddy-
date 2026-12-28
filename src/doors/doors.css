@@ -330,9 +330,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 18px;
-  margin-bottom: 18px;
-  padding: 16px 18px;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+  padding: 10px 16px;
   border-radius: 14px;
 }
 .app .dr-earned > div {
@@ -343,7 +343,7 @@
   color: var(--ink-2);
 }
 .app .dr-earned .dr-key {
-  width: 54px;
+  width: 40px;
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"], [data-motion="minimal"]) .app {

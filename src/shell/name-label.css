@@ -26,6 +26,7 @@
   rotate: -3deg;
 }
 .app .nlb-tag {
+  container-type: inline-size;
   position: relative;
   display: grid;
   align-content: center;
@@ -47,7 +48,8 @@
 .app .nlb-tag strong {
   max-width: 100%;
   overflow: hidden;
-  font-size: clamp(15px, calc(430px / var(--len)), 28px);
+  /* As large as the label lets a name of this length be. */
+  font-size: clamp(12px, calc(160cqi / var(--len)), 28px);
   font-weight: 640;
   line-height: 38px;
   letter-spacing: -0.02em;

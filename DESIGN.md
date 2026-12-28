@@ -43,6 +43,8 @@ The picture of a class (`src/together/`, prefix `cl-`) is a river town at night 
 
 The story in seven parts (`src/case/`, prefix `vk-`) has a night belfry whose bell swings four times when pressed, seven files in a row, and one open part: words on the left, and on the right a sheet of squared notebook paper with only what the student has to copy. The sheet also stands beside the running clock. A picture never gives away an answer.
 
+Buddy's room (`src/care/`, prefix `ca-`) is drawn twice from one list of things: 1200 by 520 for a wide screen, 620 by 480 for a phone, so that nothing a student has earned is ever cut off. It is day or night as it is outside. A bar is always the same track with one flat fill: coral for food, blue for reading, green for the walk, gold for the whole. Under the floating Buddy it is 8px high and keeps to the part of Buddy that shows. While a turn waits it glows slowly; it never blinks and carries no number.
+
 The seven doors (`src/doors/`, prefixes `kh-`, `dr-` and `rm-`) are arched, flat and one colour each, the colour of the page that hides the keyhole. A keyhole is brass, 9 to 13 px wide in a 44 px target, sits on something in the picture where no text or button is, and only now and then catches the light. Its place is in `doors.css`; look at it on a phone and on a computer after changing the picture around it.
 
 A number that the site read or counted by itself is shown large and waits for the student to say yes (`src/screentime/MachineMinutes.tsx`, prefix `mm-`); where two readings differ, both are offered.

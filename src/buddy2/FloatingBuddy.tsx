@@ -47,6 +47,7 @@ import { supportsToday } from "../golden/supports";
 import { vietnamDay } from "../state";
 import { findTask, kindOf, textOf } from "../golden/taskBank";
 import { afterFrame } from "../foundation/afterFrame";
+import { CareBar, CareRow } from "../care/CareBar";
 import AnimatedBuddySvg from "./AnimatedBuddySvg";
 import { PAPER_PHASE_MS } from "./rig";
 import {
@@ -92,6 +93,8 @@ export interface FloatingBuddyProps {
   kind: CompanionKind;
   color: CompanionColor;
   accessory?: BuddyAccessory;
+  /** A student takes care of Buddy: the bar under it, and the way to its room. */
+  caring?: boolean;
   buddyName?: string;
   /** True during active Golden Focus sessions (or full-screen focus zen). */
   suppressed?: boolean;
@@ -180,6 +183,7 @@ export default function FloatingBuddy({
   kind,
   color,
   accessory = "none",
+  caring = false,
   buddyName,
   suppressed = false,
   completedSessionsCount = 0,
@@ -201,7 +205,8 @@ export default function FloatingBuddy({
   voicePrefsRef.current = voicePrefs;
   const [viewport, setViewport] = useState(getViewportSize);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
-  const isMobile = viewport.width <= 760;
+  // A phone held sideways is wide, but its bubble has no room to stand over or under Buddy either.
+  const isMobile = viewport.width <= 760 || viewport.height <= 480;
   const isLaptop = !isMobile && viewport.width < LAPTOP_MAX_WIDTH;
   const avatarSize = isMobile ? AVATAR_SIZE_MOBILE : isLaptop ? AVATAR_SIZE_LAPTOP : AVATAR_SIZE_DESKTOP;
 
@@ -1668,8 +1673,9 @@ export default function FloatingBuddy({
 
   // Mobile sheet: full width, directly above Buddy (or below when Buddy sits high up), and
   // never taller than the space it has. Desktop: the tail points at Buddy's head.
+  // On a phone held sideways there is hardly any room under Buddy, whichever half it sits in.
   const sheetVertical: "above" | "below" =
-    targetHomeY + displaySize / 2 > viewport.height / 2 ? "above" : "below";
+    targetHomeY + displaySize / 2 > viewport.height / 2 || viewport.height - targetHomeY - displaySize < 230 ? "above" : "below";
   const bubbleStyle: CSSProperties = isMobile
     ? sheetVertical === "above"
       ? {
@@ -1769,6 +1775,8 @@ export default function FloatingBuddy({
               </button>
             </div>
           </header>
+
+          {caring && <CareRow />}
 
           {/* Transparent Audio, Speed & Privacy Panel */}
           {settingsOpen && (
@@ -2051,6 +2059,7 @@ export default function FloatingBuddy({
             </span>
           )}
         </button>
+        {caring && !isNavEggActive && <CareBar edge={prefs.minimized || isTucked ? peekEdge : undefined} />}
       </motion.div>
 
       {isMobile && sheetHost && createPortal(bubbleLayer, sheetHost)}

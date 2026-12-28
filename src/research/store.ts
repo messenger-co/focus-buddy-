@@ -39,7 +39,7 @@ export const RESEARCH_SCHEMA = 1;
  * in one session; the next part opens after a whole one. A class with an account
  * also lights a picture together, one light for every whole session.
  */
-export const INTERVENTION_VERSION = "fb-golden-2.2";
+export const INTERVENTION_VERSION = "fb-golden-2.3";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */

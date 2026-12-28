@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { BETA_IDS } from "../foundation/beta";
+import { CARE_PATH } from "../care/care";
 import { CASE_PATH } from "../case/path";
 import { DOORS_PATH } from "../doors/doors";
 import { CLASS_SCAN_PATH } from "../research/paths";
@@ -49,8 +50,12 @@ describe("site menu", () => {
     renderMenu();
     const links = within(screen.getByRole("navigation", { name: "Tất cả các trang" })).getAllByRole("link");
     const bar = navEntriesFor(OFF).flatMap((e) => ("items" in e ? e.items : [e])).map((e) => e.to);
-    expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar, CASE_PATH, DOORS_PATH, TEACHER_PATH, CLASS_SCAN_PATH].sort());
-    for (const link of links) expect(link.querySelector("small")?.textContent).toBeTruthy();
+    expect(links.map((a) => a.getAttribute("href")).sort()).toEqual([...bar, CARE_PATH, CASE_PATH, DOORS_PATH, TEACHER_PATH, CLASS_SCAN_PATH].sort());
+    for (const link of links) {
+      expect(link.querySelector("small")?.textContent).toBeTruthy();
+      // A page without a picture of its own would stand out of line.
+      expect(link.querySelector(".pa")).toBeTruthy();
+    }
   });
 
   it("shows a student their account, and no pages for teachers", () => {

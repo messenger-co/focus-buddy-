@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Smartphone } from "lucide-react";
+import type { Look } from "../care/CareCard";
 import CaseCard from "../case/CaseCard";
 import ClassTogether from "../together/ClassTogether";
 import DoorHall from "../doors/DoorHall";
@@ -33,6 +34,7 @@ import { useResearch } from "./useResearch";
 import "./home.css";
 
 const FiniteFeed = lazy(() => import("../feed/FiniteFeed"));
+const CareCard = lazy(() => import("../care/CareCard"));
 const NightFeedBand = lazy(() => import("../feed/NightFeedBand"));
 
 const moment = (ms: number | string) =>
@@ -134,6 +136,7 @@ export default function ResearchHome({
   onSignIn = null,
   now,
   sessions,
+  look,
   goldenRunning,
   openChat,
 }: {
@@ -148,6 +151,8 @@ export default function ResearchHome({
   onSignIn?: (() => void) | null;
   now: number;
   sessions: readonly FocusSession[];
+  /** Buddy as the student has it: brings the card with the status of Buddy. */
+  look?: Look;
   goldenRunning: boolean;
   openChat: () => void;
 }) {
@@ -247,6 +252,11 @@ export default function ResearchHome({
       </section>
 
       {day && <StreakStrip day={day} now={clock} />}
+      {look && (
+        <Suspense fallback={<div className="hm-care" />}>
+          <CareCard look={look} />
+        </Suspense>
+      )}
       {Boolean(day?.classes.length) && <ClassTogether />}
       <CaseCard />
       <DoorHall />

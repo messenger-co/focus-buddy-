@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { useSay, useShowing } from "../foundation/reader";
 import type { FocusTask } from "../golden/taskBank";
 import Modal from "../ui/Modal";
+import { CareEarned } from "../care/CareBar";
 import KeyEarned from "../doors/KeyEarned";
 import LightEarned from "../together/LightEarned";
 import AfterWork from "./AfterWork";
@@ -27,8 +28,13 @@ export default function SessionDone({ ended, close, again }: { ended: Ended; clo
   return createPortal(
     <Modal title={ended.title || "Hết phiên"} close={close}>
       <p className="ui-p wg-over">{say(word)}</p>
-      {ended.counted && <KeyEarned />}
-      {ended.counted && <LightEarned />}
+      {ended.counted && (
+        <>
+          <CareEarned />
+          <KeyEarned />
+          <LightEarned />
+        </>
+      )}
       <AfterWork title={ended.title} task={ended.task} open={open} again={again} sheet />
     </Modal>,
     document.querySelector(".app") ?? document.body,

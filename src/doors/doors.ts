@@ -153,9 +153,13 @@ const stamp = () => new Date().toISOString();
 export const findDoor = (id: DoorId): void => write((old) => (old.seen[id] ? old : { ...old, seen: { ...old.seen, [id]: stamp() } }));
 export const keepMark = (id: DoorId, mark: string): void => write((old) => ({ ...old, marks: { ...old.marks, [id]: mark } }));
 
-/** Sessions that ran for all of their 20 minutes, with the clock or without it. */
-export const wholeSessions = (sessions: readonly FocusSession[]): number =>
-  sessions.filter((s) => s.status === "completed" && elapsedMs(s) >= FOCUS_DURATION_MS - 1000).length;
+/** Sessions that ran for all of their 20 minutes, with the clock or without it: when each of them ended, oldest first. */
+export const wholeEnds = (sessions: readonly FocusSession[]): number[] =>
+  sessions
+    .filter((s) => s.status === "completed" && elapsedMs(s) >= FOCUS_DURATION_MS - 1000)
+    .map((s) => Date.parse(s.completed_at ?? s.ends_at))
+    .sort((a, b) => a - b);
+export const wholeSessions = (sessions: readonly FocusSession[]): number => wholeEnds(sessions).length;
 /** How many whole sessions the reader has behind them. */
 export const SessionsContext = createContext(0);
 

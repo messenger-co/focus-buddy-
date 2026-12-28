@@ -1,6 +1,7 @@
 import { OWNER_KEY } from "../account/shelf";
+import { CARE_KEY, type Care, type Need } from "../care/care";
 import { CASE_KEY } from "../case/useCase";
-import { DOORS_KEY } from "../doors/doors";
+import { DOORS_KEY, wholeSessions } from "../doors/doors";
 import { LETTER_KEY, sealLetter } from "../feed/letter";
 import { GOLDEN_PREFIX, MISSION_PREFIX } from "../golden/prefix";
 import { findTask, textOf } from "../golden/taskBank";
@@ -21,6 +22,8 @@ const DAY = 24 * 60 * MINUTE;
 const TIMED = [4, 9, 15, 19, 25, 30, 36, 40, 44, 47];
 /** On two of them it was a part of the story: the third waits for the visitor. */
 const STORY: Record<number, string> = { 44: "vu-an-1", 47: "vu-an-2" };
+
+const CARED: readonly (readonly [daysAgo: number, need: Need])[] = [[2.6, "doc"], [1.4, "dao"]];
 
 /** The clock's own list: every session of the record, and some that were only timed. The newest comes first. */
 function sessions(data: ResearchData, now: number): FocusSession[] {
@@ -72,8 +75,12 @@ export function fillSample(role: SampleRole, now = Date.now(), tab: Storage = se
   }
   const data = ownWeeks(now);
   keep(RESEARCH_KEY, data);
-  keep(DEMO_STORAGE_KEY, { ...createDemoProgress(), focus_sessions: sessions(data, now) });
+  const rows = sessions(data, now);
+  keep(DEMO_STORAGE_KEY, { ...createDemoProgress(), focus_sessions: rows });
   keep(ROOM_PROFILE_KEY, { alias: "Minh Anh", className: "8A", buddy: "fox", status: "focusing", configured: true });
+  // Buddy has been looked after, and two turns are left for the visitor.
+  const given = CARED.map(([daysAgo, need]) => ({ at: now - daysAgo * DAY, need }));
+  keep(CARE_KEY, { since: now - 3.4 * DAY, base: wholeSessions(rows) - given.length - 2, count: given.length, given } satisfies Care);
   keep(CASE_KEY, { "vu-an-1": new Date(now - 4 * DAY).toISOString() });
   // Three doors are open, and there are keys left for the others.
   const opened = (daysAgo: number) => new Date(now - daysAgo * DAY).toISOString();

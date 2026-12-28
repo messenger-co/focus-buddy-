@@ -9,6 +9,7 @@ import {
   Headphones,
   KeyRound,
   Heart,
+  HeartPulse,
   Home,
   Layers,
   Leaf,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "../feed/paths";
 import { BETA_FEATURES, type BetaFlags } from "../foundation/beta";
+import { CARE_PATH } from "../care/care";
 import { CASE_PATH } from "../case/path";
 import { DOORS_PATH } from "../doors/doors";
 import { CLASS_SCAN_PATH } from "../research/paths";
@@ -95,6 +97,13 @@ const PAGES: Page[] = [
     label: "Bảng xếp hạng",
     short: "Xếp hạng",
     hint: "Ai vào trang nhiều ngày liền nhất",
+    tone: "golden",
+  },
+  {
+    to: CARE_PATH,
+    icon: HeartPulse,
+    label: "Chăm Buddy",
+    hint: "Mỗi phiên 20 phút cho một lượt chăm",
     tone: "golden",
   },
   {
@@ -170,7 +179,7 @@ export function pageTitle(pathname: string): string {
 export type Who = "student" | "teacher" | "visitor";
 
 /** Pages that hold one student's own record, with the QR code they hand in. A teacher has none and may not make one. */
-export const STUDENT_ONLY: readonly string[] = ["/nghien-cuu", "/hanh-trinh"];
+export const STUDENT_ONLY: readonly string[] = ["/nghien-cuu", "/hanh-trinh", CARE_PATH];
 /** Pages written for students that a teacher may look at: what they say is not meant for the teacher. */
 export const FOR_STUDENTS: readonly string[] = [
   "/popcorn-detox",
@@ -226,7 +235,7 @@ export function menuSections(beta: BetaFlags, who: Who = "visitor"): { title: st
       ...trial,
     ];
   return [
-    { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", CASE_PATH, DOORS_PATH, NIGHT_FEED_PATH].map(page) },
+    { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", CARE_PATH, CASE_PATH, DOORS_PATH, NIGHT_FEED_PATH].map(page) },
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
     { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", BOARD_PATH, "/thao-luan"].map(page) },
     { title: "Về đề tài", pages: ["/gioi-thieu-du-an"].map(page) },

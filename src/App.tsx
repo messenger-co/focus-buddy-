@@ -33,9 +33,11 @@ import { GuestDoor } from "./account/guest";
 import { GUEST, guestHasWork, layOut, openToGuests, readOwner } from "./account/shelf";
 import Welcome, { WELCOME_EXIT_MS } from "./account/Welcome";
 import { SAMPLE_PATH, sampleRole, type SampleRole } from "./sample/role";
+import { CARE_PATH } from "./care/care";
+import { CareContext } from "./care/context";
 import { CaseContext, caseDone } from "./case/done";
 import { CASE_PATH } from "./case/path";
-import type { CompanionColor, CompanionKind, Mood } from "./data";
+import { COMPANIONS, type CompanionColor, type CompanionKind, type Mood } from "./data";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
 import { useAppearance } from "./foundation/appearance";
@@ -70,7 +72,7 @@ import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
 import { useStayAwake } from "./foundation/awake";
 import { useTeaches } from "./teacher/trusted";
-import { DOORS_PATH, SessionsContext, wholeSessions } from "./doors/doors";
+import { DOORS_PATH, SessionsContext, wholeEnds } from "./doors/doors";
 import AwayCard from "./focus3/AwayCard";
 import { missingTime, noteStart } from "./focus3/trueTime";
 import { useSitting } from "./together/useSitting";
@@ -83,6 +85,7 @@ import {
   Assistant,
   BoardPage,
   BuddyStudio,
+  CarePage,
   CasePage,
   Challenges,
   ClassScanPage,
@@ -222,7 +225,10 @@ function App() {
   const showing = useTeaches(buddy.teacher?.id) || !buddy.cloudConfigured;
   useLayoutEffect(() => allowBeta(showing), [showing]);
   /** What the doors of the site count their keys by. */
-  const whole = useMemo(() => wholeSessions(buddy.progress.focus_sessions), [buddy.progress.focus_sessions]);
+  const ends = useMemo(() => wholeEnds(buddy.progress.focus_sessions), [buddy.progress.focus_sessions]);
+  const { buddy_name, companion } = buddy.progress.profile;
+  const buddyName = buddy_name.trim() || COMPANIONS.find((one) => one.id === companion)?.name || "Buddy";
+  const care = useMemo(() => ({ name: buddyName, ends }), [buddyName, ends]);
   const parts = useMemo(() => caseDone(buddy.progress.focus_sessions), [buddy.progress.focus_sessions]);
   return (
     <MotionScope choice={appearance.motion}>
@@ -258,9 +264,11 @@ function App() {
           <ParentDoor />
         ) : (
           !locked && (
-            <SessionsContext value={whole}>
+            <SessionsContext value={ends.length}>
               <CaseContext value={parts}>
-                <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />
+                <CareContext value={care}>
+                  <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />
+                </CareContext>
               </CaseContext>
             </SessionsContext>
           )
@@ -748,6 +756,14 @@ function Site({
                 }
               />
               <Route
+                path={CARE_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở phòng của Buddy…</PageLoading>}>
+                    <CarePage buddy={buddy} />
+                  </Suspense>
+                }
+              />
+              <Route
                 path={CASE_PATH}
                 element={
                   <Suspense fallback={<PageLoading>Đang mở hồ sơ…</PageLoading>}>
@@ -784,6 +800,7 @@ function Site({
                         onDayChanged={refresh}
                         now={now}
                         sessions={buddy.progress.focus_sessions}
+                        look={buddy.progress.profile}
                         goldenRunning={goldenActive}
                         openChat={() => setChat(true)}
                       />
@@ -1141,7 +1158,9 @@ function Site({
           color={buddy.progress.profile.color as CompanionColor}
           accessory={buddy.progress.profile.accessory}
           buddyName={buddy.progress.profile.buddy_name}
-          suppressed={buddySuppressed}
+          caring={who !== "teacher"}
+          // On the page of the room Buddy is at home, not at the edge of the screen.
+          suppressed={buddySuppressed || location.pathname === CARE_PATH}
           completedSessionsCount={completedSessionsCount}
           completedTasksCount={completedTasksCount}
           cancelledSessionsCount={cancelledSessionsCount}

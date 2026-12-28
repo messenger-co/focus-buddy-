@@ -3,7 +3,7 @@
   width: 100%;
   height: 100%;
 }
-.app .pa :is(.pa-moon, .pa-cone, .pa-arc, .pa-sun, .pa-boat, .pa-star, .pa-left, .pa-right, .pa-front, .pa-float, .pa-board, .pa-kernel, .pa-off) {
+.app .pa :is(.pa-moon, .pa-cone, .pa-arc, .pa-sun, .pa-boat, .pa-star, .pa-left, .pa-right, .pa-front, .pa-float, .pa-board, .pa-kernel, .pa-off, .pa-fill, .pa-bell, .pa-door) {
   transition:
     translate 0.7s var(--ease),
     rotate 0.7s var(--ease),
@@ -33,6 +33,16 @@
 }
 .app .pa .pa-board {
   transform-origin: 60px 80px;
+}
+.app .pa .pa-fill {
+  scale: 0.62 1;
+  transform-origin: 33px 80px;
+}
+.app .pa .pa-bell {
+  transform-origin: 60px 22px;
+}
+.app .pa .pa-door {
+  transform-origin: 38px 80px;
 }
 
 .app a:is(:hover, :focus-visible) .pa {
@@ -81,6 +91,15 @@
   }
   .pa-board {
     rotate: -2deg;
+  }
+  .pa-fill {
+    scale: 1;
+  }
+  .pa-bell {
+    rotate: 13deg;
+  }
+  .pa-door {
+    scale: 0.72 1;
   }
   .pa-kernel {
     rotate: 28deg;

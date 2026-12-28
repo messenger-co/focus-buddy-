@@ -440,6 +440,12 @@
 .app .as-round:not(:disabled):hover {
   scale: 1.06;
 }
+@media (max-width: 359px) {
+  .app .as-state {
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
 @media (max-width: 699px) {
   .app .as-bar {
     padding: 0 8px 6px 22px;

@@ -439,6 +439,9 @@
   .app .vk-top {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 0;
+    --nt-moon: 26px;
+    --nt-moon-top: 24px;
+    --nt-moon-left: calc(100% - 26px);
   }
   .app .vk-belfry {
     justify-self: end;

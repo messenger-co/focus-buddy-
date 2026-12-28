@@ -140,6 +140,10 @@ Máy chủ tự tính giờ bắt đầu và kết thúc, nên phiên ngắn hơ
 
 **Quả chuông không người kéo** (`/#/vu-an`, có thẻ dẫn vào ở **Trang chủ** và **20 phút vàng**) là một câu chuyện bảy tập. Mỗi tập là một câu đố giải trên giấy trong một phiên 20 phút. Đủ 20 phút thì học sinh so kết quả, đọc lời giải, và tập sau mở. **In phiếu** in một tập ra một trang A4 có chỗ ghi tên và ô li để làm bài, không có đáp án, cho lớp không dùng màn hình. Lời dẫn, câu đố và đáp án nằm trong `src/case/episodes.ts`; sửa câu đố thì chạy `npx vitest run src/case` để chắc vẫn có đúng một đáp án.
 
+### Chăm Buddy
+
+Buddy có ba thanh trạng thái: **No bụng**, **Tò mò**, **Thư thái**. Mỗi phiên 20 phút trọn vẹn làm cả ba thanh đầy lên một chút và cho học sinh một lượt chăm: cho ăn, đọc sách hoặc đi dạo (`/#/cham-buddy`, có thẻ dẫn vào ở **Trang chủ** và trong khung trò chuyện của Buddy). Các thanh hạ dần theo ngày nhưng không xuống dưới một phần tư, và trang không trách học sinh nghỉ. Càng nhiều phiên trọn vẹn, Buddy càng lên cấp: phòng có thêm đồ, Buddy có thêm thứ để mặc. Luật nằm trong `src/care/care.ts`. Tài khoản thầy cô không có phần này.
+
 ### Bản xem thử cho ban giám khảo và khách
 
 Đường dẫn `/#/xem-thu`, hoặc nút **Xem thử** ở màn hình đăng nhập, mở cả trang web với dữ liệu mẫu, không cần tài khoản: máy của một học sinh sau bảy tuần, và máy của cô giáo dạy lớp ấy.

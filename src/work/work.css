@@ -298,7 +298,8 @@
   margin: 22px -28px -32px;
   padding: 16px 28px 20px;
   background: var(--ground);
-  box-shadow: 0 -1px 0 var(--hair), 0 -18px 26px -22px rgb(8 20 37 / 0.55);
+  /* The last one fills the strip under it: a stuck row stops short of the edge by the padding of the sheet. */
+  box-shadow: 0 -1px 0 var(--hair), 0 -18px 26px -22px rgb(8 20 37 / 0.55), 0 36px 0 var(--ground);
 }
 .app .wg-add .ui-btn[data-size="lg"] {
   width: 100%;

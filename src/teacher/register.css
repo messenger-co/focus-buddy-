@@ -439,7 +439,8 @@
   background: rgb(255 255 255 / 0.28);
 }
 
-@media (max-width: 699px) {
+/* Five tabs and what is done to the register do not fit into one line. */
+@media (max-width: 1079px) {
   .app .cr .cr-cover {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -454,6 +455,8 @@
   .app .cr-tabs {
     order: 2;
   }
+}
+@media (max-width: 699px) {
   .app .cr-tabs {
     display: grid;
     grid-template-columns: none;
