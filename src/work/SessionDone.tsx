@@ -6,14 +6,20 @@ import KeyEarned from "../doors/KeyEarned";
 import AfterWork from "./AfterWork";
 
 /** The session that has just ended. */
-export type Ended = { title: string; task?: FocusTask; counted: boolean };
+export type Ended = {
+  title: string;
+  task?: FocusTask;
+  counted: boolean;
+  /** Ended by the quick presses on the clock: the answer opens all the same. */
+  tapped?: boolean;
+};
 
 /** The sheet that opens by itself when a session on the clock page is over: the answer, and the way into the gallery. */
 export default function SessionDone({ ended, close }: { ended: Ended; close: () => void }) {
   const say = useSay();
   // A mission of the student's own has nothing to be held against.
   const answer = ended.task !== undefined;
-  const open = useShowing() || ended.counted;
+  const open = useShowing() || ended.counted || Boolean(ended.tapped);
   const word = ended.counted
     ? `Hết 20 phút rồi.${answer ? " Em so trang giấy với đáp án nhé." : ""}`
     : `Phiên dừng trước khi hết giờ nên không được tính.${answer && open ? " Em vẫn xem được đáp án." : ""}`;

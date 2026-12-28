@@ -18,7 +18,7 @@ export function addressed(text: string, reader: Reader): string {
   });
 }
 
-/** Somebody who shows the site to others, and may cut a session short or look at an answer: a teacher with students, or whoever runs it without accounts. */
+/** Somebody who shows the site to others, and may look at an answer early: a teacher with students, or whoever runs it without accounts. */
 export const ShowingContext = createContext(!cloudConfigured);
 export const useShowing = (): boolean => useContext(ShowingContext);
 

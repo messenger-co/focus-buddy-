@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 
 /*
  * Anybody can sign up as a teacher, a curious student as well, and that account must not be a way
- * round the 20 minutes. So what a teacher may do ahead of a class, looking at answers, ending a
- * session at once, opening every door and switching on the beta pages, comes with the first student
+ * round the 20 minutes. So what a teacher may do ahead of a class, looking at answers
+ * early, opening every door and switching on the beta pages, comes with the first student
  * who has joined one of the classes. The number is what the server said last.
  */
 const KEY = "focus-buddy-teaches-v1";

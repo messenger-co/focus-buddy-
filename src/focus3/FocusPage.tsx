@@ -216,9 +216,9 @@ export default function FocusPage({
     else askForMission();
   }
   /** Ends the session before its time and shows what comes after one. It is cancelled first: leaving full screen would do that too. */
-  async function endNow() {
+  async function endNow(tapped = false) {
     if (!active || busy) return;
-    const ended: Ended = { title: active.goal || (task ? textOf(task.title) : ""), task, counted: false };
+    const ended: Ended = { title: active.goal || (task ? textOf(task.title) : ""), task, counted: false, tapped };
     setConfirm(false);
     await cancel();
     await showDone(ended);
@@ -229,7 +229,7 @@ export default function FocusPage({
     setExpanded(false);
     setEnded(ended);
   }
-  const tapClock = useTaps(() => void endNow());
+  const tapClock = useTaps(() => void endNow(true));
   const whole = (s: FocusSession): Ended => ({ title: s.goal ?? "", task: findTask(bankTask(s)), counted: true });
   // Time is up: the answer comes up by itself, once for every session.
   useEffect(() => {

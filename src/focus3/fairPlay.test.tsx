@@ -67,15 +67,20 @@ describe("the answer", () => {
     expect(screen.queryByRole("heading", { name: "Đáp án" })).toBeNull();
   });
 
-  it("does not come up for seven quick presses either, except to somebody who shows the site", () => {
+  it("opens after seven quick presses for everybody, and there is no key for that", () => {
     const end = vi.fn();
     const Clock = () => <button onClick={useTaps(end)}>20:00</button>;
-    for (const [showing, times] of [[false, 0], [true, 1]] as const) {
-      render(<ShowingContext value={showing}><Clock /></ShowingContext>);
-      for (let i = 0; i < 7; i++) fireEvent.click(screen.getByRole("button"), { screenX: 9, screenY: 9 });
-      expect(end).toHaveBeenCalledTimes(times);
-      cleanup();
-    }
+    render(<ShowingContext value={false}><Clock /></ShowingContext>);
+    for (let i = 0; i < 7; i++) fireEvent.click(screen.getByRole("button"), { screenX: 9, screenY: 9 });
+    expect(end).toHaveBeenCalledTimes(1);
+    cleanup();
+    render(
+      <MemoryRouter>
+        <SessionDone ended={{ title: "Bài", task: TASK_BANK.find((task) => task.challengeId), counted: false, tapped: true }} close={() => {}} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("heading", { name: "Đáp án" })).toBeTruthy();
+    expect(screen.queryByText("Em vừa có một chiếc chìa")).toBeNull();
   });
 });
 

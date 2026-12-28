@@ -144,6 +144,7 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 - Từ `fb-golden-1.8`, học sinh thấy đáp án ngay sau phiên. Điều này có thể giúp phiên sau làm tốt hơn, nên khi so sánh các phiên cần tách theo phiên bản can thiệp ghi trong hồ sơ.
 - Trước `fb-golden-1.9`, một phiên trên trang đồng hồ đã đủ 20 phút có thể không được tính, nếu điện thoại tự khóa rồi thoát toàn màn hình lúc mở lại. Số phiên ghi bằng các bản trước vì vậy có thể thấp hơn thực tế.
 - Từ `fb-golden-2.0`, mỗi phiên trọn vẹn cho học sinh một chiếc chìa để mở một phép thử giấu trong trang (bảy cánh cửa). Đây là một phần thưởng, nên số phiên có thể tăng vì tò mò chứ không chỉ vì muốn tập trung, và có thể giảm lại khi đã mở hết cửa. Không gộp số phiên trước và sau 2.0.
+- Bấm nhanh bảy lần vào đồng hồ sẽ kết thúc phiên và mở đáp án, dùng để trình bày trang. Phiên đó không được tính và không cho chìa.
 - Khi học sinh rời trang giữa phiên quá 20 giây, ứng dụng không biết các em làm gì mà chỉ hỏi và tin câu trả lời. Trên máy không giữ được màn hình sáng thì ứng dụng không hỏi, vì màn hình có thể tự tắt.
 - Khảo sát lần 2 làm trước tuần thứ 6 phải xác nhận là thầy cô bảo làm. Khi phân tích nên bỏ các cặp khảo sát cách nhau quá ngắn.
 

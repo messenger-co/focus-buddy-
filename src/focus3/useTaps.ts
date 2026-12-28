@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { useShowing } from "../foundation/reader";
 
 const TIMES = 7;
 const WITHIN_MS = 3000;
@@ -40,13 +39,11 @@ function ignoreTheRest(spot: Spot): void {
 /**
  * Seven quick presses on the clock end a running session, so that the site can be shown without
  * waiting 20 minutes. Nothing on the page says so, and the session does not count as a whole one.
- * Not for a student: a class finds out about it within a day.
+ * It works for everybody, and the answer opens after it: the owner of the site wants it so.
  */
 export function useTaps(end: () => void): (press: Spot) => void {
   const taps = useRef<number[]>([]);
-  const showing = useShowing();
   return ({ screenX, screenY }) => {
-    if (!showing) return;
     const now = Date.now();
     taps.current = [...taps.current.filter((at) => now - at < WITHIN_MS), now];
     if (taps.current.length < TIMES) return;
@@ -55,3 +52,8 @@ export function useTaps(end: () => void): (press: Spot) => void {
     end();
   };
 }
+
+/** Guided sessions that were ended this way, for the last step comes on a screen of its own. */
+const tapped = new Set<string>();
+export const noteTapped = (id: string): void => void tapped.add(id);
+export const wasTapped = (id: string): boolean => tapped.has(id);

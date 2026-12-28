@@ -5,7 +5,7 @@ import NightScene from "../../ui/scene/NightScene";
 import { OpenWords } from "../OpenLine";
 import type { OpenLine } from "../openLine";
 import { readFocusSettings } from "../../focus3/settings";
-import { useTaps } from "../../focus3/useTaps";
+import { noteTapped, useTaps } from "../../focus3/useTaps";
 import { MAY_SLEEP, useAwake } from "../../foundation/awake";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
@@ -34,7 +34,10 @@ export default function WorkView({
     setConfirm(false);
     void buddy.cancelFocus().catch(() => undefined);
   };
-  const tap = useTaps(stop);
+  const tap = useTaps(() => {
+    noteTapped(session.id);
+    stop();
+  });
   const awake = useAwake();
   const [rings] = useState(() => readFocusSettings().chime);
   const paused = Boolean(session.paused_at);
