@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Pause, Play, ShieldAlert } from "lucide-react";
 import GatherCanvas from "../ui/gather/GatherCanvas";
 import "../ui/gather/gather.css";
+import { useGuide } from "../work/useGuide";
 import CardArt from "./CardArt";
 import type { FocusChallenge } from "./challenges";
 import {
@@ -88,6 +89,7 @@ export default function Writing({
   leave: () => void;
 }) {
   const [leaving, setLeaving] = useState(false);
+  const { guide } = useGuide(`thu-thach-${challenge.id}`);
   const prompt = useRef<HTMLHeadingElement>(null);
   const moved = useRef<"next" | "back" | null>(null);
   const step = run.step ?? 0;
@@ -225,6 +227,12 @@ export default function Writing({
               <h2 ref={prompt} className="ch-prompt" tabIndex={-1}>
                 {challenge.questions[step - 1].prompt}
               </h2>
+              {guide && "hints" in guide && (
+                <details className="ui-why ch-hint">
+                  <summary>Em bí? Xem gợi ý</summary>
+                  <p>{guide.hints[step - 1]}</p>
+                </details>
+              )}
               <label className="ui-field" htmlFor="ch-answer">
                 Câu trả lời của em
               </label>

@@ -15,7 +15,7 @@ export type Ended = {
 };
 
 /** The sheet that opens by itself when a session on the clock page is over: the answer, and the way into the gallery. */
-export default function SessionDone({ ended, close }: { ended: Ended; close: () => void }) {
+export default function SessionDone({ ended, close, again }: { ended: Ended; close: () => void; again?: () => void }) {
   const say = useSay();
   // A mission of the student's own has nothing to be held against.
   const answer = ended.task !== undefined;
@@ -27,7 +27,7 @@ export default function SessionDone({ ended, close }: { ended: Ended; close: () 
     <Modal title={ended.title || "Hết phiên"} close={close}>
       <p className="ui-p wg-over">{say(word)}</p>
       {ended.counted && <KeyEarned />}
-      <AfterWork title={ended.title} task={ended.task} open={open} sheet />
+      <AfterWork title={ended.title} task={ended.task} open={open} again={again} sheet />
     </Modal>,
     document.querySelector(".app") ?? document.body,
   );

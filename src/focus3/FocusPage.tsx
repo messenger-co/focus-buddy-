@@ -39,7 +39,9 @@ import { primeChime, useAmbience } from "./useAmbience";
 import { MAY_SLEEP, primeAwake, useAwake } from "../foundation/awake";
 import { useTaps } from "./useTaps";
 import { firstLook } from "../work/firstLook";
+import { Stuck } from "../work/HowTo";
 import { fetchAnswers } from "../work/useAnswer";
+import { fetchGuides } from "../work/useGuide";
 import { ReaderContext, useSay } from "../foundation/reader";
 import "./focus.css";
 
@@ -230,6 +232,14 @@ export default function FocusPage({
     setEnded(ended);
   }
   const tapClock = useTaps(() => void endNow(true));
+  /** From the guide straight back to the same work, with all of its 20 minutes. */
+  const work = ended && (ended.task ? lockCuratedMission(ended.task) : lockCustomMission(ended.title));
+  const again = work
+    ? () => {
+        setEnded(null);
+        launch(work);
+      }
+    : undefined;
   const whole = (s: FocusSession): Ended => ({ title: s.goal ?? "", task: findTask(bankTask(s)), counted: true });
   // Time is up: the answer comes up by itself, once for every session.
   useEffect(() => {
@@ -237,7 +247,9 @@ export default function FocusPage({
   }, [rest?.id]);
   // It is fetched long before, for the device may be offline by then.
   useEffect(() => {
-    if (requireMission) void fetchAnswers().catch(() => {});
+    if (!requireMission) return;
+    void fetchAnswers().catch(() => {});
+    void fetchGuides().catch(() => {});
   }, [requireMission]);
   async function full() {
     if (!root.current) return;
@@ -554,6 +566,7 @@ export default function FocusPage({
                 </div>
               )}
               {task && <Steps key={phase} task={task} open={phase === "study"} />}
+              {requireMission && active && <Stuck key={active.id} task={task} className="fc-steps" />}
               {phase !== "ready" && (
                 <div className="fc-mate">
                   <Suspense fallback={null}>
@@ -611,7 +624,7 @@ export default function FocusPage({
 
       {requireMission && !teaching && !expanded && !active && <WorkGallery />}
       {lead && !expanded && !active && lead}
-      {ended && <SessionDone ended={ended} close={() => setEnded(null)} />}
+      {ended && <SessionDone ended={ended} close={() => setEnded(null)} again={again} />}
 
       {!expanded && (
         <section className="fc-more" aria-labelledby="fc-more">

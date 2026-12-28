@@ -544,6 +544,10 @@
   color: var(--gold);
   font-weight: 620;
 }
+.app .fc-steps > .wg-how {
+  margin: 0;
+  padding: 4px 18px 20px;
+}
 /* The sentence this session goes on from. */
 .app .fc-again {
   display: grid;

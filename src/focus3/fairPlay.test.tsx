@@ -55,6 +55,8 @@ describe("the answer", () => {
     over("student", false);
     expect(screen.queryByRole("heading", { name: "Đáp án" })).toBeNull();
     expect(screen.getByText(/Đáp án mở khi em làm trọn 20 phút/)).toBeTruthy();
+    // Not left with nothing: how to do it, and straight back to it.
+    expect(screen.getByRole("heading", { name: "Cách làm bài này" })).toBeTruthy();
     cleanup();
     over("student", true);
     expect(screen.getByRole("heading", { name: "Đáp án" })).toBeTruthy();

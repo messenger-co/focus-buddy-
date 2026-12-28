@@ -207,6 +207,76 @@
   color: var(--golden-text);
   font-weight: 560;
 }
+/* How to do it: the task again, and under it what helps to begin and to go on. */
+.app .wg-how {
+  display: grid;
+  gap: 16px;
+  margin: 12px 0 18px;
+  text-align: left;
+}
+.app .wg-how p {
+  margin: 0;
+}
+.app .wg-how :is(.wg-steps, .wg-hints) {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 1.5em;
+  list-style: decimal;
+  line-height: 1.55;
+}
+.app .wg-how .wg-hints {
+  gap: 14px;
+}
+.app .wg-how li::marker {
+  color: var(--golden-text);
+  font-weight: 640;
+}
+.app .wg-how .wg-hints strong {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 620;
+}
+.app .wg-how dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.app .wg-how dl > div {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--golden-wash);
+}
+.app .wg-how dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--golden-text);
+  font-weight: 640;
+}
+.app .wg-how dt svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.app .wg-how dd {
+  margin: 5px 0 0;
+  line-height: 1.55;
+}
+.app .wg-again {
+  width: 100%;
+  margin-bottom: 14px;
+}
+/* In the dark of the clock it is lit like the steps above it. */
+.app [data-ground="night"] .wg-how dl > div {
+  background: rgb(255 255 255 / 0.07);
+}
+.app [data-ground="night"] .wg-how dt {
+  color: var(--gold);
+}
+.app [data-ground="night"] .wg-how li::marker {
+  color: var(--gold);
+}
 .app .wg-shut {
   display: flex;
   flex-wrap: nowrap;

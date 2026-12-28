@@ -4,6 +4,7 @@ import { Fold } from "../ui/Fold";
 import SmallArt from "../ui/scene/SmallArt";
 import type { FocusChallenge } from "./challenges";
 import { useShowing } from "../foundation/reader";
+import { useGuide } from "../work/useGuide";
 import { answeredCount, DURATION_MS, spentText, summaryText, totalOf, type ChallengeRun } from "./run";
 
 /** Two pips for each question, filled by the mark it was given. */
@@ -44,6 +45,7 @@ export default function Review({
   const answered = answeredCount(run);
   const usedMs = run.usedMs ?? DURATION_MS;
   const showing = useShowing();
+  const { guide } = useGuide(`thu-thach-${challenge.id}`);
   useEffect(() => () => window.clearTimeout(wait.current), []);
 
   const go = (to: number) => {
@@ -128,11 +130,14 @@ export default function Review({
                 <p data-empty={!text || undefined}>{text || "Em chưa viết câu này."}</p>
               </div>
               <div>
-                <h3 className="ui-h4">Tiêu chí</h3>
+                <h3 className="ui-h4">{seen ? "Tiêu chí" : "Gợi ý cách làm"}</h3>
                 {seen ? (
                   <p>{question.rubric}</p>
                 ) : (
-                  <p data-empty="">Tiêu chí mở khi em đã viết câu này, hoặc khi hết 20 phút.</p>
+                  <>
+                    <p>{guide && "hints" in guide ? guide.hints[step] : "Đang mở gợi ý…"}</p>
+                    <p data-empty="">Tiêu chí mở khi em đã viết câu này, hoặc khi hết 20 phút.</p>
+                  </>
                 )}
               </div>
             </div>

@@ -1,9 +1,10 @@
 import { useContext, useState, type CSSProperties } from "react";
-import { Lock } from "lucide-react";
+import { Lock, RotateCcw } from "lucide-react";
 import { CHALLENGES } from "../challenges/challenges";
 import { ReaderContext, useSay } from "../foundation/reader";
 import { textOf, type FocusTask } from "../golden/taskBank";
 import { copiesOf, usePhotos } from "./photos";
+import HowTo from "./HowTo";
 import SendTo from "./SendTo";
 import TakePhoto from "./TakePhoto";
 import { useAnswer } from "./useAnswer";
@@ -74,12 +75,15 @@ export default function AfterWork({
   title,
   task,
   open,
+  again,
   sheet = false,
 }: {
   title: string;
   task?: FocusTask;
-  /** The answer is there for whoever sat through the 20 minutes. */
+  /** The answer is there for whoever sat through the 20 minutes. Anybody else is shown how to do it. */
   open: boolean;
+  /** Starts the same work over. */
+  again?: () => void;
   sheet?: boolean;
 }) {
   /** A teacher trying a session out has no gallery of their own. */
@@ -90,17 +94,31 @@ export default function AfterWork({
   const photo = photos?.find((one) => one.id === saved);
   return (
     <div className="wg-after">
-      {open || !task ? (
+      {open ? (
         <Answer task={task} />
       ) : (
-        <p className="ui-note wg-shut">
-          <Lock size={20} aria-hidden="true" />
-          Đáp án mở khi em làm trọn 20 phút. Xong sớm thì soát lại bài tới lúc hết giờ.
-        </p>
+        <section aria-labelledby="wg-guide">
+          <h3 id="wg-guide" className="ui-h4">
+            Cách làm bài này
+          </h3>
+          <HowTo task={task} whole />
+          {again && (
+            <button type="button" className="ui-btn wg-again" data-kind="gold" data-size="lg" onClick={again}>
+              <RotateCcw size={20} aria-hidden="true" />
+              Làm lại 20 phút
+            </button>
+          )}
+          {task && (
+            <p className="ui-note wg-shut">
+              <Lock size={20} aria-hidden="true" />
+              Đáp án mở khi em làm trọn 20 phút.
+            </p>
+          )}
+        </section>
       )}
       {!teaching && (
         // In the sheet it stays in sight however long the answer is.
-        <div className="wg-add" data-sheet={sheet || undefined}>
+        <div className="wg-add" data-sheet={(sheet && open) || undefined}>
           {photo && (
             <div className="wg-new">
               <img src={photo.url} alt="Ảnh bài làm vừa thêm" />
@@ -109,7 +127,7 @@ export default function AfterWork({
           )}
           <TakePhoto
             title={title || "Bài làm"}
-            kind={photo ? "line" : "gold"}
+            kind={photo || !open ? "line" : "gold"}
             label={photo ? "Thêm trang nữa" : undefined}
             hint={photo ? undefined : "Chụp trang giấy em vừa làm"}
             onSaved={setSaved}

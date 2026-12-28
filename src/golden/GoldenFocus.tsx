@@ -31,6 +31,7 @@ import { useFamilyRoom } from "./useFamilyRoom";
 import { primeChime } from "../focus3/useAmbience";
 import { primeAwake } from "../foundation/awake";
 import { fetchAnswers } from "../work/useAnswer";
+import { fetchGuides } from "../work/useGuide";
 import "./guide/guide.css";
 
 
@@ -62,7 +63,10 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
 
   useEffect(() => () => request.current?.abort(), []);
   // For the last step. By then the device may well be offline.
-  useEffect(() => void fetchAnswers().catch(() => {}), []);
+  useEffect(() => {
+    void fetchAnswers().catch(() => {});
+    void fetchGuides().catch(() => {});
+  }, []);
 
   const sessions = buddy.progress.focus_sessions;
   const active = sessions.find((s) => s.status === "active");

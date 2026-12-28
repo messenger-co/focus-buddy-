@@ -6,6 +6,7 @@ import { OpenWords } from "../OpenLine";
 import type { OpenLine } from "../openLine";
 import { readFocusSettings } from "../../focus3/settings";
 import { noteTapped, useTaps } from "../../focus3/useTaps";
+import { Stuck } from "../../work/HowTo";
 import { MAY_SLEEP, useAwake } from "../../foundation/awake";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
@@ -130,6 +131,7 @@ export default function WorkView({
             </ol>
           </details>
         )}
+        {!confirm && <Stuck task={task} className="ui-why gf-zen-steps" />}
       </div>
     </div>
   );

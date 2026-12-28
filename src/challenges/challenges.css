@@ -682,6 +682,13 @@
   background: var(--ink-fixed);
   color: #fff;
 }
+.app .ch-hint {
+  margin: -4px 0 10px;
+}
+.app .ch-hint > p {
+  margin: 4px 0 8px;
+  line-height: 1.55;
+}
 .app .ch-prompt {
   margin: 0;
   color: var(--ink);
