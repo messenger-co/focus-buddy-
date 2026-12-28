@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { GraduationCap, Settings } from "lucide-react";
 import { BETA_TITLE } from "../foundation/beta";
 import NightScene from "../ui/scene/NightScene";
+import HandInLink from "../research/HandInLink";
 import { CLASS_SCAN_PATH } from "../research/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
 import { page } from "./nav";
@@ -103,21 +104,27 @@ export const StudentsOnly = () => (
   </Lost>
 );
 
-/** A teacher's page, opened by a guest. */
-export const TeachersOnly = ({ onSignIn }: { onSignIn: () => void }) => (
+/** A teacher's page, opened by a student. A guest may turn out to be the teacher; whoever has a student's account goes to the code that is scanned here. */
+export const TeachersOnly = ({ onSignIn }: { onSignIn?: () => void }) => (
   <Lost
     title="Trang này của thầy cô"
     actions={
       <>
-        <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onSignIn}>
-          <GraduationCap size={20} aria-hidden="true" />
-          Thầy cô đăng nhập
-        </button>
+        {onSignIn ? (
+          <button type="button" className="ui-btn" data-kind="gold" data-size="lg" onClick={onSignIn}>
+            <GraduationCap size={20} aria-hidden="true" />
+            Thầy cô đăng nhập
+          </button>
+        ) : (
+          <HandInLink kind="gold" size="lg" />
+        )}
         <Home kind="line" />
       </>
     }
   >
-    Khách dùng được các trang của học sinh. Nhận kết quả của lớp thì cần tài khoản thầy cô.
+    {onSignIn
+      ? "Khách dùng được các trang của học sinh. Nhận kết quả của lớp thì cần tài khoản thầy cô."
+      : "Thầy cô quét mã ở trang này, trên máy của thầy cô. Phần của em là mở mã QR ra cho thầy cô quét."}
   </Lost>
 );
 

@@ -96,7 +96,7 @@ Trong “Hồ sơ nghiên cứu”, mục “Dữ liệu của em” (`#/nghien-
 - Golden session có thêm cột `phone_urge_count` (để trống ở bản ghi `fb-golden-1.0`) và `felt_min` (để trống ở bản ghi trước `fb-golden-1.2` hoặc khi học sinh bỏ qua).
 - Từ `fb-golden-1.4` có thêm `family_session` (`both-done`, `not-both`, hoặc trống khi không có bố mẹ trong phòng hay bản ghi trước 1.4). Không cột nào chứa thông tin về bố mẹ ngoài kết quả này.
 - Từ `fb-golden-1.3` có thêm `support_week` (tuần tham gia) và `supports_on` (các hỗ trợ đang bật lúc bắt đầu, nối bằng `|`: `reminder`, `clock`, `suggestion`; rỗng nghĩa là không còn hỗ trợ nào). Cả hai để trống ở bản ghi trước 1.3.
-- Phiên bản hiện tại: can thiệp `fb-golden-1.8` (1.8 tự hiện đáp án sau phiên và thêm đáp án tham khảo cho 89 nhiệm vụ; 1.7 thêm 74 nhiệm vụ, ưu tiên nhiệm vụ ít làm khi điểm bằng nhau, đưa nhiệm vụ theo môn vào danh sách của AI; 1.6 dặn dừng bút giữa câu và để dành câu đó cho phiên sau; 1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
+- Phiên bản hiện tại: can thiệp `fb-golden-1.9` (1.9 giữ màn hình sáng suốt phiên và để chuông hết giờ kêu ba lượt; phiên đã đủ 20 phút không còn bị hủy khi điện thoại tự khóa rồi mở lại; 1.8 tự hiện đáp án sau phiên và thêm đáp án tham khảo cho 89 nhiệm vụ; 1.7 thêm 74 nhiệm vụ, ưu tiên nhiệm vụ ít làm khi điểm bằng nhau, đưa nhiệm vụ theo môn vào danh sách của AI; 1.6 dặn dừng bút giữa câu và để dành câu đó cho phiên sau; 1.5 hiện phút trên giấy cạnh phút trên màn hình; 1.4 thêm phiên gia đình với mã 4 số; 1.3 thêm lịch Buddy rút lui và phiên tự canh giờ; 1.2 bỏ đếm ngược và hỏi thời gian cảm nhận; 1.1 thêm lề đếm vạch và câu hỏi số lần muốn cầm điện thoại; 1.0 chưa có), bộ chỉ số `popcorn-index-5c-1to5`, nhật ký `dau-chan-so-7d-1.0`. Khi đổi nhiệm vụ, quy tắc hoặc câu hỏi, cần tăng số phiên bản trong `src/research/store.ts` để phân biệt kết quả giữa các phiên bản.
 
 ## Nộp tóm tắt bằng mã QR
 
@@ -140,6 +140,7 @@ Hai khoá `focus-buddy-urge-sos-v1` và `focus-buddy-letters-v1` có trong bản
 - 89 nhiệm vụ do AI soạn và độ khó của chúng chưa được nhóm kiểm định.
 - Góp ý của AI có thể sai. Dữ liệu trong trình duyệt có thể mất nếu xóa bộ nhớ trình duyệt; nên xuất tệp định kỳ.
 - Từ `fb-golden-1.8`, học sinh thấy đáp án ngay sau phiên. Điều này có thể giúp phiên sau làm tốt hơn, nên khi so sánh các phiên cần tách theo phiên bản can thiệp ghi trong hồ sơ.
+- Trước `fb-golden-1.9`, một phiên trên trang đồng hồ đã đủ 20 phút có thể không được tính, nếu điện thoại tự khóa rồi thoát toàn màn hình lúc mở lại. Số phiên ghi bằng các bản trước vì vậy có thể thấp hơn thực tế.
 
 ## Kiểm tra thủ công trước khi dùng với học sinh
 

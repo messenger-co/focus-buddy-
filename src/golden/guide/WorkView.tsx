@@ -4,7 +4,9 @@ import type { Buddy, FocusSession } from "../../state";
 import NightScene from "../../ui/scene/NightScene";
 import { OpenWords } from "../OpenLine";
 import type { OpenLine } from "../openLine";
+import { readFocusSettings } from "../../focus3/settings";
 import { useTaps } from "../../focus3/useTaps";
+import { MAY_SLEEP, useAwake } from "../../foundation/awake";
 import { SELF_TIMED_CAP_MINUTES } from "../supports";
 import { textOf, type FocusTask } from "../taskBank";
 import SessionRing from "./SessionRing";
@@ -33,6 +35,8 @@ export default function WorkView({
     void buddy.cancelFocus().catch(() => undefined);
   };
   const tap = useTaps(stop);
+  const awake = useAwake();
+  const [rings] = useState(() => readFocusSettings().chime);
   const paused = Boolean(session.paused_at);
   // Without the clock support the student times the 20 minutes and says when they are done.
   const selfTimed = session.mode === "stopwatch";
@@ -53,8 +57,9 @@ export default function WorkView({
           <p className="ui-p">
             {selfTimed
               ? `Em xem đồng hồ thật, không dùng điện thoại. Đủ 20 phút thì dừng bút, kể cả đang giữa câu, rồi mở lại trang này và bấm “Em đã xong”. Nếu quên, app tự dừng ở phút ${SELF_TIMED_CAP_MINUTES}.`
-              : "Úp máy xuống và làm trên giấy, không cần canh giờ. App tự dừng ở phút 20. Khi đó em dừng bút, kể cả đang giữa câu, rồi mở lại trang này để tự đánh giá."}
+              : `Úp máy xuống và làm trên giấy, không cần canh giờ. ${rings && awake !== "refused" ? "Bật tiếng và đừng tắt màn hình, hết 20 phút máy kêu chuông." : "App tự dừng ở phút 20."} Khi đó em dừng bút, kể cả đang giữa câu, rồi mở lại trang này để tự đánh giá.`}
           </p>
+          {!selfTimed && !paused && rings && awake === "refused" && <p className="ui-p">{MAY_SLEEP}</p>}
           {resumed && (
             <div className="gf-zen-again">
               <p className="ui-p">Viết tiếp từ câu này</p>

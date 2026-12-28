@@ -14,6 +14,7 @@ import App from "./App";
 import { BETA_IDS, BETA_KEY } from "./foundation/beta";
 import { fetchPage, GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel } from "./pages";
 import { createDemoProgress, DEMO_STORAGE_KEY } from "./state";
+import { setFullView } from "./focus3/fullView";
 
 const mount = (path = "/") =>
   render(
@@ -357,6 +358,29 @@ describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
     app.unmount();
     mount("/tap-trung");
     expect(saved().profile.total_xp).toBe(50);
+  });
+
+  it.each([
+    ["tính phiên đã đủ 20 phút khi điện thoại ngủ tới quá giờ, dù mở lại thì hết toàn màn hình", 21, "completed"],
+    ["không tính phiên thoát toàn màn hình giữa chừng", 9, "cancelled"],
+  ])("%s", async (_, minute, status) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const start = Date.parse("2026-11-17T10:00:00Z");
+    vi.setSystemTime(start);
+    enableBeta();
+    const app = mount("/tap-trung");
+    fireEvent.click(await screen.findByRole("button", { name: /^Bắt đầu \d+ phút$/ }, { timeout: 5000 }));
+    await waitFor(() => expect(saved().focus_sessions).toHaveLength(1));
+    app.unmount();
+    const progress = saved();
+    progress.focus_sessions[0].full = true;
+    localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(progress));
+    setFullView(true);
+    mount("/");
+    // Asleep, the page does not see the time go by; it wakes up out of full screen.
+    vi.setSystemTime(start + minute * 60_000);
+    act(() => setFullView(false));
+    await waitFor(() => expect(saved().focus_sessions[0].status).toBe(status), { timeout: 3000 });
   });
 
   it("bỏ bảng xếp hạng và ghi rõ câu trả lời soạn sẵn", async () => {

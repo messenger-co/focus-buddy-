@@ -76,6 +76,41 @@ describe("a student", () => {
     expect(button.disabled).toBe(true);
   });
 
+  it("waits for a turn when a whole class signs up at once, without pressing again", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const crowd = { data: {}, error: { code: "over_request_rate_limit", status: 429 } };
+    server.signUp.mockResolvedValueOnce(crowd).mockResolvedValueOnce(crowd).mockResolvedValue({ data: { user: { identities: [{}] }, session: {} }, error: null });
+    await open();
+    type(NAME, "minhanh8a");
+    type(/^Tên của em/, "Minh Anh");
+    type(PASSWORD, "mèo con 88");
+    await send();
+    expect(screen.getByRole("status").textContent).toContain("Em để yên trang này, trang tự thử lại.");
+    expect((screen.getByRole("button", { name: "Đang chờ lượt…" }) as HTMLButtonElement).disabled).toBe(true);
+    for (let i = 0; i < 2; i++) await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(server.signUp).toHaveBeenCalledTimes(3);
+    expect(screen.getByRole("button", { name: "Đang mở trang…" })).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("may leave the line for the guests' door, and is not signed up behind their back", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    server.signUp.mockResolvedValue({ data: {}, error: { status: 429 } });
+    await open();
+    type(NAME, "minhanh8a");
+    type(/^Tên của em/, "Minh Anh");
+    type(PASSWORD, "mèo con 88");
+    await send();
+    await press(/^Vào với tư cách khách/);
+    expect(asGuest).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    expect(server.signUp).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+    vi.useRealTimers();
+  });
+
   it("sees the username the way it will be asked for next time", async () => {
     await open();
     type(NAME, "Minh Anh 8A");

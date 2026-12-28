@@ -13,7 +13,6 @@ import {
   type StudentSummary,
 } from "./classSummary";
 import { Files } from "./DataView";
-import { CLASS_SCAN_PATH } from "./paths";
 import { plainSummary } from "./plainSummary";
 import QrCode from "./QrCode";
 import { confirmGuardianForm, CRITERION_IDS, SURVEY_ITEM_IDS, type ResearchData, type Scores } from "./store";
@@ -152,7 +151,7 @@ export default function SummaryQR({ data }: { data: ResearchData }) {
         </Fold>
       </div>
       <p className="ui-small">
-        Thầy cô đang giữ máy này? Mở trang <Link to={CLASS_SCAN_PATH}>Nhận kết quả của lớp</Link> trên máy của thầy cô.
+        Thầy cô cũng quét được ở trang Nhận kết quả của lớp, trên máy của thầy cô.
       </p>
     </>
   );

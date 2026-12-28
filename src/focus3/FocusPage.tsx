@@ -34,7 +34,8 @@ import {
 import { CLOCK_LOOKS, selectedPlan, useFocusSettings } from "./settings";
 import { flyPicture } from "./flyPicture";
 import { setFullView } from "./fullView";
-import { useAmbience } from "./useAmbience";
+import { primeChime, useAmbience } from "./useAmbience";
+import { MAY_SLEEP, primeAwake, useAwake } from "../foundation/awake";
 import { useTaps } from "./useTaps";
 import { firstLook } from "../work/firstLook";
 import { fetchAnswers } from "../work/useAnswer";
@@ -191,6 +192,9 @@ export default function FocusPage({
     launch(requireMission ? chosen : null);
   }
   function launch(work: LockedMission | null) {
+    // Both only listen to a press, and the bell rings 20 minutes after it.
+    primeChime();
+    primeAwake();
     const next: FocusPlan = work
       ? {
           ...plan,
@@ -305,6 +309,8 @@ export default function FocusPage({
   const hour = new Date(now).getHours();
   const night = hour >= 19 || hour < 7 || paletteLibrary.some(([id, , , dark]) => id === profile.theme && dark);
 
+  const awake = useAwake();
+  const bell = settings.chime && awake !== "refused" ? " Bật tiếng và đừng tắt màn hình, hết giờ máy kêu chuông." : "";
   const heading = rest
     ? breakLeft
       ? "Xong rồi. Nghỉ một chút nhé."
@@ -327,7 +333,7 @@ export default function FocusPage({
           ? "Lưu phiên khi học xong."
           : requireMission
             ? active.full
-              ? "Úp máy xuống, để ngoài tầm mắt. Thoát toàn màn hình trước khi hết giờ thì phiên không được tính."
+              ? `Úp máy xuống, để ngoài tầm mắt.${bell} Thoát toàn màn hình trước khi hết giờ thì phiên không được tính.`
               : "Úp máy xuống, để ngoài tầm mắt. Hết giờ thì dừng bút ngay, kể cả đang giữa câu."
             : "Để máy ngoài tầm mắt. Mở lại lúc nào phiên cũng còn đó."
         : blocked
@@ -421,6 +427,7 @@ export default function FocusPage({
                   {heading}
                 </p>
                 {tip && <p className="fc-tip">{tip}</p>}
+                {active && !paused && !watch && settings.chime && awake === "refused" && <p className="fc-tip">{say(MAY_SLEEP)}</p>}
                 {autoFullscreen && phase === "ready" && !blocked && (
                   <p className="fc-tip">Giữ toàn màn hình tới hết giờ thì phiên mới được tính.</p>
                 )}

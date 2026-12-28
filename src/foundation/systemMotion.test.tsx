@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useReducedMotionConfig } from "motion/react";
 import MotionScope from "./MotionScope";
@@ -59,12 +59,14 @@ describe("motion on a computer that has it switched off", () => {
     expect(media()).toBe(own);
   });
 
-  it("lets the motion library move too, unless the student chose less", () => {
+  it("lets the motion library move too, unless the student chose less", async () => {
     computer(true);
     const Buddy = () => <p>{useReducedMotionConfig() ? "still" : "moves"}</p>;
     const { rerender } = render(<MotionScope choice="normal"><Buddy /></MotionScope>);
     expect(screen.getByText("moves")).toBeTruthy();
     rerender(<MotionScope choice="minimal"><Buddy /></MotionScope>);
     expect(screen.getByText("still")).toBeTruthy();
+    // The library loads its moves on demand; the test must not end before they are here.
+    await act(() => vi.dynamicImportSettled());
   });
 });

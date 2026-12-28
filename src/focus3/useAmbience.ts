@@ -77,30 +77,59 @@ function makeLoop(audio: AudioContext, scene: Exclude<Soundscape, "off">) {
   return buffer;
 }
 
-export function playChime(volume = 50) {
+let bell: AudioContext | null = null;
+let hush = 0;
+const ROUND_S = 1.6;
+
+/**
+ * Called by the press that starts a session. Safari gives sound only to what a press has woken, and
+ * the bell rings 20 minutes after the last one; once woken, it may be put to sleep and called again.
+ */
+export function primeChime(): void {
   try {
-    const audio = new AudioContext();
-    const now = audio.currentTime;
-    const master = audio.createGain();
-    master.gain.setValueAtTime(Math.max(0.05, Math.min(0.45, volume / 180)), now);
-    master.connect(audio.destination);
-    for (const [offset, hz] of [
-      [0, 523.25],
-      [0.18, 659.25],
-      [0.36, 783.99],
-    ]) {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(hz, now + offset);
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.exponentialRampToValueAtTime(0.6, now + offset + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 1.1);
-      osc.connect(gain).connect(master);
-      osc.start(now + offset);
-      osc.stop(now + offset + 1.15);
-    }
-    window.setTimeout(() => void audio.close().catch(() => {}), 1800);
+    if (!bell || bell.state === "closed") bell = new AudioContext();
+    const audio = bell;
+    void audio.resume().then(() => hushAfter(audio, 300), () => {});
+  } catch {
+    /* Without sound the page still shows that the time is up. */
+  }
+}
+function hushAfter(audio: AudioContext, ms: number) {
+  window.clearTimeout(hush);
+  hush = window.setTimeout(() => void audio.suspend().catch(() => {}), ms);
+}
+
+/** Three rising notes; at the end of a session more than once, for a phone that lies face down in a classroom. */
+export function playChime(volume = 50, rounds = 1) {
+  try {
+    if (!bell || bell.state === "closed") bell = new AudioContext();
+    const audio = bell;
+    window.clearTimeout(hush);
+    void audio.resume().then(() => {
+      const now = audio.currentTime + 0.03;
+      const master = audio.createGain();
+      master.gain.setValueAtTime(Math.max(0.05, Math.min(0.45, volume / 180)), now);
+      master.connect(audio.destination);
+      for (let round = 0; round < rounds; round++)
+        for (const [offset, hz] of [
+          [0, 523.25],
+          [0.18, 659.25],
+          [0.36, 783.99],
+        ]) {
+          const at = now + round * ROUND_S + offset;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(hz, at);
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(0.6, at + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + 1.1);
+          osc.connect(gain).connect(master);
+          osc.start(at);
+          osc.stop(at + 1.15);
+        }
+      hushAfter(audio, rounds * ROUND_S * 1000 + 600);
+    }, () => {});
   } catch {
     /* Trình duyệt có thể tắt âm thanh tự động. */
   }

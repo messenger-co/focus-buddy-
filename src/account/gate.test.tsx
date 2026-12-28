@@ -263,6 +263,20 @@ describe("a guest", () => {
     expect(document.querySelector(".tc-shelf")).toBeNull();
   });
 
+  it("nor does a student with an account, who is shown the way to the code that is scanned there", async () => {
+    keep(an);
+    const view = await mount(CLASS_SCAN_PATH);
+    expect(await screen.findByRole("heading", { level: 1, name: "Trang này của thầy cô" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Thầy cô đăng nhập" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Mã QR cho thầy cô quét" }).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
+    view.unmount();
+    localStorage.clear();
+    sessionStorage.clear();
+    keep(hoa);
+    await mount(CLASS_SCAN_PATH);
+    expect(await screen.findByRole("heading", { level: 1, name: "Nhận kết quả của lớp" })).toBeTruthy();
+  });
+
   it("is asked again in a new tab, but not after a reload", async () => {
     const view = await enter();
     view.unmount();

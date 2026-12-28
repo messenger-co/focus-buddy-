@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
+import { ReaderContext } from "../foundation/reader";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { decimal } from "../foundation/language";
@@ -36,6 +37,7 @@ const MOST_STROKES = 15;
  * a scene to try, and where this student stands in it, from data on this device only.
  */
 export default function GoldenHub({ sessions, now }: { sessions: readonly FocusSession[]; now: number }) {
+  const teaching = useContext(ReaderContext) === "teacher";
   const [research] = useResearch();
   // The support schedule's start and the student's own choices live in the 5-step flow.
   const [flow] = useState(readFlow);
@@ -240,12 +242,15 @@ export default function GoldenHub({ sessions, now }: { sessions: readonly FocusS
             what="Cuối đợt, máy em hiện một mã QR ẩn danh. Thầy cô quét bằng camera hoặc Zalo, kết quả hiện bằng lời và gộp vào lớp."
             mine={qrReady ? "Mã QR của em đã sẵn sàng." : "Mở sau khi em đồng ý tham gia và có Phiếu IVd của phụ huynh."}
           >
-            <Link className="ui-link" to={`/nghien-cuu#${SUMMARY_QR_ID}`}>
-              Mở mã QR của em
-            </Link>
-            <Link className="ui-link" to={CLASS_SCAN_PATH}>
-              Trang quét của thầy cô
-            </Link>
+            {teaching ? (
+              <Link className="ui-link" to={CLASS_SCAN_PATH}>
+                Trang quét của thầy cô
+              </Link>
+            ) : (
+              <Link className="ui-link" to={`/nghien-cuu#${SUMMARY_QR_ID}`}>
+                Mở mã QR của em
+              </Link>
+            )}
           </IdeaCard>
         </li>
       </ul>

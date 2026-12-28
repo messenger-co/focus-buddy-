@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, MailCheck } from "lucide-react";
 import { cloudAddress } from "../cloudConfig";
 import { Fold } from "../ui/Fold";
 import { Segmented } from "../ui/Segmented";
 import { PasswordField, TextField } from "./Fields";
+import { useStayAwake } from "../foundation/awake";
+import { inTurn } from "./inTurn";
 import { cleanEmail, signInStudent, signInTeacher, signUpStudent, signUpTeacher, type Role } from "./server";
 import { bringAlong } from "./shelf";
 import { cleanUsername, STUDENT_LIMITS } from "./student";
@@ -61,10 +63,16 @@ export default function AccountForm({
   /** Signed in: the site opens in a moment, so the button does not go back to asking. */
   const [through, setThrough] = useState(false);
   const { busy, problem, send, clear, at, hold } = useSend();
+  /** The server takes only so many at once from one school: this one waits for a turn. */
+  const [queued, setQueued] = useState(false);
+  const waiting = useRef<AbortController | null>(null);
+  useEffect(() => () => waiting.current?.abort(), []);
+  useStayAwake(queued);
   const student = role === "student";
   const making = mode === "up";
   const write = (part: Partial<typeof typed>) => setTyped((now) => ({ ...now, ...part }));
   const turn = (next: Mode) => {
+    waiting.current?.abort();
     setMode(next);
     setMailed("");
     clear();
@@ -82,17 +90,24 @@ export default function AccountForm({
   const username = typed.username.includes("@") ? typed.username : cleanUsername(typed.username);
   const submit = () => {
     write({ username });
+    const { signal } = (waiting.current = new AbortController());
+    const take = <T,>(work: () => Promise<T>) => inTurn(work, () => setQueued(true), signal);
     return send(async () => {
       try {
-        if (student) await (making ? bringAlong(taking, () => signUpStudent(typed)) : signInStudent(typed));
-        else if (!making) await signInTeacher(typed);
-        else if ((await signUpTeacher(typed)) === "confirm") return setMailed(cleanEmail(typed.email));
+        // Taking a guest's work along is for the request itself, not for the time in line.
+        if (student) await take(() => (making ? bringAlong(taking, () => signUpStudent(typed)) : signInStudent(typed)));
+        else if (!making) await take(() => signInTeacher(typed));
+        else if ((await take(() => signUpTeacher(typed))) === "confirm") return setMailed(cleanEmail(typed.email));
         setThrough(true);
       } catch (reason) {
+        // Left the line, for the other form or for the guests' door: nothing went wrong.
+        if (signal.aborted) return;
         const { code } = reason as { code?: string };
         if (code === "email_provider_disabled" || code === "signup_disabled") onTrouble("closed");
         if (code === "offline") onTrouble("unreachable");
         throw reason;
+      } finally {
+        setQueued(false);
       }
     });
   };
@@ -223,12 +238,26 @@ export default function AccountForm({
           {student ? "Đây là tài khoản của em? Đăng nhập" : "Đăng nhập bằng email này"}
         </button>
       )}
+      {queued && (
+        <p className="ui-note" role="status">
+          {student ? "Nhiều bạn" : "Nhiều người"} đang vào cùng lúc nên phải chờ lượt, có thể vài phút. {student ? "Em" : "Thầy cô"} để
+          yên trang này, trang tự thử lại.
+        </p>
+      )}
       <button type="submit" className="ui-btn" data-kind="gold" data-size="lg" aria-busy={busy || through || undefined} disabled={busy || through}>
-        {through ? "Đang mở trang…" : busy ? (making ? "Đang tạo tài khoản…" : "Đang đăng nhập…") : title}
+        {through ? "Đang mở trang…" : queued ? "Đang chờ lượt…" : busy ? (making ? "Đang tạo tài khoản…" : "Đang đăng nhập…") : title}
       </button>
       <p className="ui-small ac-foot">{FOOT[role][mode]}</p>
       {student && onGuest && (
-        <button type="button" className="ac-guest" disabled={busy || through} onClick={onGuest}>
+        <button
+          type="button"
+          className="ac-guest"
+          disabled={(busy && !queued) || through}
+          onClick={() => {
+            waiting.current?.abort();
+            onGuest();
+          }}
+        >
           <span>
             <strong>Vào với tư cách khách</strong>
             <small>Vào lớp thì cần đăng nhập</small>

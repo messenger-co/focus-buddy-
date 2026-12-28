@@ -28,6 +28,8 @@ import { aiChoices, rankTasks, summarizeJournal, targetLevel, weakest } from "./
 import { SUPPORT_IDS, supportsToday } from "./supports";
 import { findTask, textOf, type FocusTask } from "./taskBank";
 import { useFamilyRoom } from "./useFamilyRoom";
+import { primeChime } from "../focus3/useAmbience";
+import { primeAwake } from "../foundation/awake";
 import { fetchAnswers } from "../work/useAnswer";
 import "./guide/guide.css";
 
@@ -249,6 +251,9 @@ export default function GoldenFocus({ buddy, now }: { buddy: Buddy; now: number 
   }
 
   async function start(t: FocusTask) {
+    // Both only listen to a press, and the bell rings 20 minutes after it.
+    primeChime();
+    primeAwake();
     setNotice("");
     try {
       const session = await buddy.startFocus({

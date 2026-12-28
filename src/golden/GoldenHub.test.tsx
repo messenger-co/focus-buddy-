@@ -71,7 +71,8 @@ describe("the 5-step session on the countdown page", () => {
     expect(part("Giấy và màn hình")).toContain("Hôm nay: 0 phút trên giấy, 0 phút trên màn hình.");
     expect(part("Nộp bằng mã QR")).toContain("Phiếu IVd");
     expect(screen.getByRole("link", { name: "Mở mã QR của em" }).getAttribute("href")).toBe("/nghien-cuu#nop-ma-qr");
-    expect(screen.getByRole("link", { name: "Trang quét của thầy cô" }).getAttribute("href")).toBe("/nghien-cuu/gop-ma-qr");
+    // The page that scans it is for teachers.
+    expect(screen.queryByRole("link", { name: "Trang quét của thầy cô" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Xem biểu đồ theo tuần của em" })).toBeNull();
   });
 

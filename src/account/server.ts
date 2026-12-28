@@ -1,3 +1,4 @@
+import { TOO_MANY } from "./inTurn";
 import { authRedirectUrl, cloudAddress, cloudConfigured } from "../cloudConfig";
 import { LIMITS } from "../teacher/teacher";
 import { cleanUsername, isStudentAddress, studentAddress, STUDENT_LIMITS } from "./student";
@@ -69,7 +70,7 @@ export function accountError(reason: unknown, role: Role = "teacher"): AccountEr
   if (name === "AuthSessionMissingError") return new AccountError(known.session_expired[0], undefined, "session_expired");
   if (name === "AuthRetryableFetchError" || status === 0 || /failed to fetch|networkerror|load failed/i.test(message ?? ""))
     return new AccountError(`Không kết nối được máy chủ. ${WHO[role]} kiểm tra mạng rồi thử lại.`, undefined, "offline");
-  if (status === 429) return new AccountError(known.over_request_rate_limit[0], undefined, code);
+  if (status === 429) return new AccountError(known.over_request_rate_limit[0], undefined, code ?? TOO_MANY);
   return new AccountError(`Chưa làm được việc này. ${WHO[role]} thử lại sau ít phút.`, undefined, code);
 }
 

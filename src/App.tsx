@@ -65,6 +65,7 @@ import { countPcTime, usePcTime } from "./screentime/pcTime";
 import { TEACHER_PATH } from "./teacher/teacher";
 import BedtimeNudge from "./feed/BedtimeNudge";
 import { SELF_TIMED_CAP_MINUTES } from "./golden/supports";
+import { useStayAwake } from "./foundation/awake";
 import { startAppTimeCounter } from "./foundation/appTime";
 import { atWork, GOLDEN_FLOW_EVENT } from "./golden/stage";
 import { useBeta } from "./foundation/beta";
@@ -455,7 +456,11 @@ function Site({
       completed.current = active.id;
       // Ring and notify from the app shell, so the alert works on any page.
       const alerts = readFocusSettings();
-      if (alerts.chime) playChime(alerts.volume);
+      if (alerts.chime) {
+        playChime(alerts.volume, 3);
+        // Android phones also shake, for one whose sound is off.
+        navigator.vibrate?.([500, 250, 500, 250, 500]);
+      }
       if (alerts.notify)
         notifyTimeUp(
           "Hết giờ tập trung",
@@ -476,6 +481,8 @@ function Site({
   // The 20-minute countdown counts only in full screen. Whoever leaves it early, by Escape, another
   // page or a reload, has not done the session.
   const fullView = useFullView();
+  // Its bell can only ring while the page is awake. A session the student times has none.
+  useStayAwake(Boolean(active && !active.paused_at && active.mode !== "stopwatch"));
   const heldFull = useRef("");
   const timeLeft = remaining > 0;
   useEffect(() => {
@@ -486,7 +493,11 @@ function Site({
     }
     const wait = heldFull.current === active.id ? 0 : Math.max(0, Date.parse(active.started_at) + FULL_VIEW_GRACE_MS - Date.now());
     const timer = window.setTimeout(
-      () => void act(() => buddy.cancelFocus(), "Đã thoát toàn màn hình nên phiên này không được tính."),
+      () => {
+        // A phone that slept through the end wakes up out of full screen, before this page has looked at the time: that session is whole.
+        if (faceMs(active, Date.now()) <= 0) return;
+        void act(() => buddy.cancelFocus(), "Đã thoát toàn màn hình nên phiên này không được tính.");
+      },
       wait,
     );
     return () => window.clearTimeout(timer);
@@ -862,7 +873,7 @@ function Site({
                 path={CLASS_SCAN_PATH}
                 element={
                   <Suspense fallback={<PageLoading>Đang mở trang nhận kết quả của lớp…</PageLoading>}>
-                    {guest ? <TeachersOnly onSignIn={() => onSignIn("teacher")} /> : <ClassScanPage teacher={teacher} known={buddy.accountKnown} />}
+                    {who === "student" ? <TeachersOnly onSignIn={guest ? () => onSignIn("teacher") : undefined} /> : <ClassScanPage teacher={teacher} known={buddy.accountKnown} />}
                   </Suspense>
                 }
               />
