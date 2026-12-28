@@ -81,7 +81,7 @@ const startScreen = () => screen.queryByRole("form", { name: /^(Tạo tài kho�
 const site = () => screen.queryByRole("navigation", { name: "Điều hướng chính" });
 
 beforeAll(async () => {
-  await Promise.all([fetchPage("/"), fetchPage("/hanh-trinh"), fetchPage(TEACHER_PATH), FamilyGoldenPage.fetch(), SettingsPanel.fetch()]);
+  await Promise.all([fetchPage("/"), fetchPage("/hanh-trinh"), fetchPage(TEACHER_PATH), fetchPage(CLASS_SCAN_PATH), FamilyGoldenPage.fetch(), SettingsPanel.fetch()]);
 });
 beforeEach(() => {
   localStorage.clear();
