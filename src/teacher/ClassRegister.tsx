@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Images, Mail, PencilLine, Presentation, ScanLine, Users } from "lucide-react";
+import { Images, LampDesk, Mail, PencilLine, Presentation, ScanLine, Users } from "lucide-react";
 import { TextField } from "../account/Fields";
 import { useSend } from "../account/useSend";
 import { readClass } from "../research/classSummary";
@@ -8,6 +8,7 @@ import { CLASS_SCAN_PATH } from "../research/paths";
 import { letterDay } from "../streak/letterDay";
 import SmallArt from "../ui/scene/SmallArt";
 import { dropClass, renameClass } from "./account";
+import ClassLive, { useTogether } from "../together/ClassLive";
 import ClassLetters from "./ClassLetters";
 import ClassStudents from "./ClassStudents";
 import ClassWorks from "./ClassWorks";
@@ -21,6 +22,7 @@ import "./register.css";
 
 const NAMES: Record<Page, { label: string; icon: ReactNode }> = {
   "hoc-sinh": { label: "Học sinh", icon: <Users size={19} aria-hidden="true" /> },
+  "cung-ngoi": { label: "Cùng ngồi", icon: <LampDesk size={19} aria-hidden="true" /> },
   "bai-lam": { label: "Bài làm", icon: <Images size={19} aria-hidden="true" /> },
   thu: { label: "Thư", icon: <Mail size={19} aria-hidden="true" /> },
   "ket-qua": { label: "Kết quả", icon: <ScanLine size={19} aria-hidden="true" /> },
@@ -62,7 +64,8 @@ export default function ClassRegister({
   };
   // A server without the photo part says nothing about photos, and then there is no such page.
   const plain = coded !== null && coded.works === undefined;
-  const shown = plain && page === "bai-lam" ? "hoc-sinh" : page;
+  const together = useTogether(coded?.id);
+  const shown = (plain && page === "bai-lam") || (!together && page === "cung-ngoi") ? "hoc-sinh" : page;
   const count: Partial<Record<Page, number>> = { "hoc-sinh": coded?.students.length, "bai-lam": coded?.works };
   const fresh = coded?.fresh ?? 0;
   return (
@@ -76,7 +79,7 @@ export default function ClassRegister({
         </div>
         {editing && <Edit key={one.id} one={one} students={coded?.students.length ?? 0} works={coded?.works ?? 0} onDone={() => setEditing(false)} />}
         <div className="cr-tabs" role="tablist" aria-label={`Sổ lớp ${one.name}`}>
-          {ORDER.filter((id) => !plain || id !== "bai-lam").map((id) => (
+          {ORDER.filter((id) => (!plain || id !== "bai-lam") && (together || id !== "cung-ngoi")).map((id) => (
             <button key={id} type="button" role="tab" id={`cr-${id}`} aria-controls="cr-sheet" aria-selected={shown === id} onClick={() => onPage(id)}>
               {NAMES[id].icon}
               {Boolean(count[id]) && <small>{count[id]}</small>}
@@ -127,6 +130,8 @@ export default function ClassRegister({
           <p className="ui-p" role="status">
             Đang mở sổ lớp {one.name}…
           </p>
+        ) : shown === "cung-ngoi" ? (
+          <ClassLive key={coded.id} one={coded} />
         ) : shown === "bai-lam" ? (
           <ClassWorks key={who} one={coded} who={who} onWho={setWho} onWrite={write} onChanged={load} />
         ) : shown === "thu" ? (

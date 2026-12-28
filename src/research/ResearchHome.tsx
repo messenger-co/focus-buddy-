@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Smartphone } from "lucide-react";
 import CaseCard from "../case/CaseCard";
+import ClassTogether from "../together/ClassTogether";
 import DoorHall from "../doors/DoorHall";
 import Keyhole from "../doors/Keyhole";
 import { LETTER_PATH, URGE_SOS_PATH } from "../feed/paths";
@@ -246,6 +247,7 @@ export default function ResearchHome({
       </section>
 
       {day && <StreakStrip day={day} now={clock} />}
+      {Boolean(day?.classes.length) && <ClassTogether />}
       <CaseCard />
       <DoorHall />
       <PcAsk />

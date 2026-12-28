@@ -643,6 +643,7 @@ export default function ProjectPage() {
                   <li>Tài khoản học sinh: chỉ tên đăng nhập và tên gọi, không cần email</li>
                   <li>Tài khoản thầy cô: chỉ tên, trường, email và tên các lớp</li>
                   <li>Lớp học: em nào đã nhập mã lớp, thư của thầy cô, ảnh bài làm em tự gửi (tự xóa sau 60 ngày)</li>
+                  <li>Bức tranh của lớp: lúc em đang ngồi 20 phút (xóa khi hết phiên), và ngày giờ mỗi phiên trọn vẹn. Lớp chỉ thấy tổng số</li>
                   <li>Bảng xếp hạng: họ tên và lớp của em nào tự ghi</li>
                   <li>Edge Function chat: xác thực, giới hạn lượt mỗi giờ, nguyên tắc an toàn</li>
                   <li>Edge Function moderate: kiểm duyệt phòng thảo luận</li>
@@ -660,7 +661,7 @@ export default function ProjectPage() {
             </ol>
             <p className="ui-p pj-lock">
               <Lock size={18} aria-hidden="true" />
-              Dữ liệu nghiên cứu không đi qua máy chủ. Nó chỉ rời thiết bị khi học sinh tự xuất tệp CSV/JSON và gửi cho thầy cô phụ trách.
+              Dữ liệu nghiên cứu không đi qua máy chủ. Nó chỉ rời thiết bị khi học sinh tự đưa mã QR cho thầy cô quét, hoặc tự xuất tệp CSV/JSON và gửi đi.
             </p>
               </section>
               <section id="phien-ban" tabIndex={-1} aria-labelledby="pj-versions">

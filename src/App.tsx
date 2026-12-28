@@ -73,6 +73,7 @@ import { useTeaches } from "./teacher/trusted";
 import { DOORS_PATH, SessionsContext, wholeSessions } from "./doors/doors";
 import AwayCard from "./focus3/AwayCard";
 import { missingTime, noteStart } from "./focus3/trueTime";
+import { useSitting } from "./together/useSitting";
 import { useAway } from "./focus3/useAway";
 import { startAppTimeCounter } from "./foundation/appTime";
 import { atWork, GOLDEN_FLOW_EVENT } from "./golden/stage";
@@ -613,6 +614,7 @@ function Site({
   const sections = useMemo(() => menuSections(beta, who), [beta, who]);
   const { day, letters, refresh, markOpened } = useDay(student);
   const myClasses = (student && day?.classes) || null;
+  useSitting(buddy.progress.focus_sessions, Boolean(myClasses?.length));
   // A letter waits until nothing else has the student's attention: a session, a game, a dialog, the start screen going up.
   const [settled, setSettled] = useState(false);
   const inSession = Boolean(active);

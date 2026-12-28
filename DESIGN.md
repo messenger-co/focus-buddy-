@@ -39,6 +39,8 @@ Every mission has a picture of its own (`src/golden/art/`), drawn as flat shapes
 
 The look round with made-up data (`src/sample/`, prefix `xt-`) keeps a night strip over every page: a gold label that the data is made up, whose screen this is, and the way out. On the introduction the label turns green, because its figures are real. The guide is a strip along the foot of a wide screen and a card over the tab bar on a phone, where it shrinks to one line as soon as the visitor scrolls. The pictures of the site in `src/project/InsideSite.tsx` (prefix `ins-`) are screenshots of that look round: take them again after changing one of those pages.
 
+The picture of a class (`src/together/`, prefix `cl-`) is a river town at night with a hundred lights in a fixed order: windows here and there, the lamps of the bridge, lanterns on the water, lanterns in the sky. The last one comes on only when the goal is reached. On the wall of a classroom it shows numbers and lamps, never names.
+
 The story in seven parts (`src/case/`, prefix `vk-`) has a night belfry whose bell swings four times when pressed, seven files in a row, and one open part: words on the left, and on the right a sheet of squared notebook paper with only what the student has to copy. The sheet also stands beside the running clock. A picture never gives away an answer.
 
 The seven doors (`src/doors/`, prefixes `kh-`, `dr-` and `rm-`) are arched, flat and one colour each, the colour of the page that hides the keyhole. A keyhole is brass, 9 to 13 px wide in a 44 px target, sits on something in the picture where no text or button is, and only now and then catches the light. Its place is in `doors.css`; look at it on a phone and on a computer after changing the picture around it.

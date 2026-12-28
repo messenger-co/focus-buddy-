@@ -63,6 +63,13 @@ export const STOPS: readonly Stop[] = [
   },
   {
     role: "teacher",
+    to: `/thay-co?lop=${CLASSES[0].id}&xem=cung-ngoi#so-lop`,
+    title: "Cả lớp cùng ngồi",
+    say: "Mỗi phiên trọn 20 phút của một em thắp thêm đèn trong bức tranh của lớp. Cô thấy ngay ai đang ngồi, và chiếu tranh lên bảng.",
+    press: "Bấm “Chiếu lên bảng”.",
+  },
+  {
+    role: "teacher",
     to: `${CLASS_SCAN_PATH}?lop=${CLASSES[0].id}`,
     title: "Kết quả của lớp",
     say: "14 em đã đưa mã. Trang so sánh cả lớp trước và sau bảy tuần, không hiện tên em nào.",
@@ -74,11 +81,15 @@ export const STOPS: readonly Stop[] = [
   },
 ];
 
-/** Two addresses that open the same page, whatever comes after the path. */
-export const samePage = (a: string, b: string): boolean => a.replace(/[?#].*$/, "") === b.replace(/[?#].*$/, "");
+const pathOf = (address: string) => address.replace(/[?#].*$/, "");
+/** Which page of the register is open, where one address holds several. */
+const leafOf = (address: string) => /[?&]xem=([a-z-]+)/.exec(address)?.[1];
 
 /** The stop at a page the visitor has found alone, or -1. */
-export const stopAt = (path: string, role: SampleRole): number => STOPS.findIndex((one) => samePage(one.to, path) && (one.role ?? role) === role);
+export const stopAt = (path: string, role: SampleRole): number => {
+  const here = STOPS.flatMap((one, i) => (pathOf(one.to) === pathOf(path) && (one.role ?? role) === role ? [i] : []));
+  return here.find((i) => leafOf(STOPS[i].to) === leafOf(path)) ?? here[0] ?? -1;
+};
 
 /** Kept with the tab: which stop the visitor stands at, and whether they have put the guide away. */
 const KEY = "focus-buddy-sample-stop";

@@ -7,7 +7,7 @@ export const TEACHER_PATH = "/thay-co";
 /** The open register of a class, on that page. */
 export const REGISTER_ID = "so-lop";
 /** What a register opens to: its students, the photos they sent, the letters, the results read from their codes. */
-export const PAGES = ["hoc-sinh", "bai-lam", "thu", "ket-qua"] as const;
+export const PAGES = ["hoc-sinh", "cung-ngoi", "bai-lam", "thu", "ket-qua"] as const;
 export type Page = (typeof PAGES)[number];
 /** The name under which the address keeps the open page; the class is kept under CLASS_PARAM (openClass.ts). */
 export const PAGE_PARAM = "xem";

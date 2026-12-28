@@ -36,7 +36,8 @@ export const RESEARCH_SCHEMA = 1;
  * 1.5: the Golden page shows the student's minutes on paper next to their
  * minutes on the Focus Buddy screen (measured on the device, not recorded).
  * 2.2: a story in seven parts for the countdown, each a puzzle solved on paper
- * in one session; the next part opens after a whole one.
+ * in one session; the next part opens after a whole one. A class with an account
+ * also lights a picture together, one light for every whole session.
  */
 export const INTERVENTION_VERSION = "fb-golden-2.2";
 /** Five criteria, each self-scored 1–5 (research team's index). */

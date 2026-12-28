@@ -456,7 +456,9 @@
   }
   .app .cr-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     margin-inline: -8px;
   }
   /* The number stands beside the sign, the word under them. */

@@ -4,7 +4,8 @@ import { sampleRole } from "../sample/role";
 
 /*
  * What the app asks of the database about days, classes, letters and photos of work. The rules are
- * kept there (supabase/migrations/202612240001_streaks_and_letters.sql and 202612240002_class_works.sql):
+ * kept there (supabase/migrations/202612240001_streaks_and_letters.sql , 202612240002_class_works.sql
+ * and 202612280001_class_lights.sql):
  * who may see what, what counts as a day, and what a name on the board has to look like.
  */
 
@@ -115,12 +116,24 @@ export const sendWork = (classId: string, title: string, image: string, thumb: s
   ask<string>("fb_work_send", { p_class: classId, p_title: title, p_image: image, p_thumb: thumb });
 export const readSentWorks = (have: readonly string[]) => ask<SentWork[]>("fb_works_mine", { p_have: have });
 
+/** The picture a class lights together: one light for every whole session (supabase/migrations/202612280001_class_lights.sql). */
+export type ClassLights = { id: string; name: string; target: number; lit: number; mine: number; sitting: number };
+/** The same class for its teacher, with those who are sitting at this moment. */
+export type ClassLive = { target: number; lit: number; today: number; students: number; sitting: { name: string; since: string }[] };
+/** A session begins. The server's clock decides at the end whether it was a whole one. */
+export const sitDown = () => ask<void>("fb_sit");
+export const standUp = (whole: boolean) => ask<number>("fb_sit_end", { p_whole: whole });
+export const readLights = () => ask<ClassLights[]>("fb_lights_mine");
+
 // Students for their own photos, teachers for those of their classes
 /** The photo itself, as text. For a teacher this also marks it as seen. */
 export const openWork = (id: string) => ask<string>("fb_work_open", { p_work: id });
 export const removeWork = (id: string) => ask<void>("fb_work_remove", { p_work: id });
 
 // Teachers
+export const readLive = (classId: string) => ask<ClassLive>("fb_class_live", { p_class: classId });
+/** `anew`: the next picture, dark again. Without it only the number changes. */
+export const setGoal = (classId: string, target: number, anew: boolean) => ask<void>("fb_goal_set", { p_class: classId, p_target: target, p_anew: anew });
 export const readClasses = () => ask<CodedClass[]>("fb_my_classes");
 export const removeStudent = (classId: string, student: string) => ask<void>("fb_class_remove", { p_class: classId, p_student: student });
 export const sendLetter = (classId: string, student: string | null, body: string) => ask<string>("fb_letter_send", { p_class: classId, p_student: student, p_body: body });

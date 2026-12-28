@@ -209,6 +209,7 @@ describe("the guide", () => {
   it("knows the stops of each of the two", () => {
     expect(stopAt("/thay-co?xem=thu", "student")).toBe(-1);
     expect(STOPS[stopAt("/thay-co", "teacher")].title).toBe("Bài làm của cả lớp");
+    expect(STOPS[stopAt("/thay-co?lop=x&xem=cung-ngoi", "teacher")].title).toBe("Cả lớp cùng ngồi");
     expect(stopAt("/gioi-thieu-du-an", "student")).toBe(STOPS.length - 1);
     expect(stopAt("/gioi-thieu-du-an", "teacher")).toBe(STOPS.length - 1);
   });

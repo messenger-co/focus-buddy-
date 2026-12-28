@@ -1,5 +1,5 @@
 import { AccountError } from "../account/server";
-import type { Board, ClassWorks, CodedClass, Day, JoinedClass, Letter, Listing, SentLetter, SentWork } from "../streak/server";
+import type { Board, ClassLights, ClassLive, ClassWorks, CodedClass, Day, JoinedClass, Letter, Listing, SentLetter, SentWork } from "../streak/server";
 import { CLASS_CODE, FULL_CLASS, MEMBERS, NEW_CLASS, NEW_CLASS_CODE, PAGES, pictureUrl, titleOf } from "./classroom";
 import { dice } from "./dice";
 import { SAMPLE_IDS, SAMPLE_SERVER, STUDENT_NAME, TEACHER_NAME } from "./role";
@@ -12,9 +12,12 @@ import { SAMPLE_IDS, SAMPLE_SERVER, STUDENT_NAME, TEACHER_NAME } from "./role";
 const HOUR = 3_600_000;
 type Written = { id: string; to: string | null; body: string; at: string; opened: string[] };
 type Sent = { id: string; title: string; at: string; seen: boolean; image: string; thumb: string };
-type State = { since: number; letters: Written[]; seen: string[]; gone: string[]; left: string[]; sent: Sent[]; board: Listing | null; inClass: boolean };
+type State = { lights: number; target: number; sat: boolean; since: number; letters: Written[]; seen: string[]; gone: string[]; left: string[]; sent: Sent[]; board: Listing | null; inClass: boolean };
 
 const fresh = (now: number): State => ({
+  lights: 0,
+  target: 100,
+  sat: false,
   since: now,
   letters: [
     { id: "mau-thu-1", to: null, body: "Tuần này cả lớp mình cùng thử “24 giờ không Bỏng ngô” nhé. Ai làm được thì thứ Hai kể cho cô nghe một chuyện vui.", at: new Date(now - 52 * HOUR).toISOString(), opened: MEMBERS.slice(1, 15).map((one) => one.id) },
@@ -101,6 +104,9 @@ function board(only: string | null): Board {
   return { total: rows.length, rows, mine: mine ? { place: mine.place, days: mine.days } : null };
 }
 
+/** What the class has lit before the visitor came, and who is sitting just now. */
+const LIT = 63;
+const SITTING = [3, 5, 9, 12, 16];
 type Asked = Record<string, unknown>;
 const ANSWERS: Record<string, (asked: Asked) => unknown> = {
   fb_student_day: (): Day => ({ days: DAYS_IN_A_ROW, best: 17, fresh: false, board: state().board, classes: state().inClass ? [joined] : [], letters: state().inClass ? lettersFor(SAMPLE_IDS.student) : [] }),
@@ -133,6 +139,18 @@ const ANSWERS: Record<string, (asked: Asked) => unknown> = {
     return image;
   },
   fb_work_remove: ({ p_work }) => save({ gone: [...state().gone, String(p_work)] }),
+  fb_sit: () => save({ sat: true }),
+  fb_sit_end: ({ p_whole }) => {
+    const whole = p_whole === true && state().sat && state().inClass;
+    save({ sat: false, lights: state().lights + (whole ? 1 : 0) });
+    return whole ? 1 : 0;
+  },
+  fb_lights_mine: (): ClassLights[] => (state().inClass ? [{ id: FULL_CLASS.id, name: FULL_CLASS.name, target: state().target, lit: LIT + state().lights, mine: 5 + state().lights, sitting: SITTING.length }] : []),
+  fb_class_live: ({ p_class }): ClassLive =>
+    p_class === FULL_CLASS.id
+      ? { target: state().target, lit: LIT + state().lights, today: 6 + state().lights, students: members().length, sitting: SITTING.map((i, n) => ({ name: MEMBERS[i].name, since: new Date(Date.now() - (4 + n) * 60_000).toISOString() })) }
+      : { target: 100, lit: 0, today: 0, students: 0, sitting: [] },
+  fb_goal_set: ({ p_target }) => save({ target: Number(p_target) }),
   fb_my_classes: (): CodedClass[] => {
     const all = works();
     return [

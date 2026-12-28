@@ -18,7 +18,7 @@ const HOME: Record<SampleRole, string> = { student: "/", teacher: "/thay-co" };
  */
 export default function SampleBar({ role, busy }: { role: SampleRole; busy: boolean }) {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [standing, setStanding] = useState(readStanding);
   const { at, open } = standing;
   const stop = STOPS[at];
@@ -51,7 +51,7 @@ export default function SampleBar({ role, busy }: { role: SampleRole; busy: bool
     };
   }, [small, open, at]);
   // Whoever walks on alone is met there by what the guide has to say about that page.
-  const here = stopAt(pathname, role);
+  const here = stopAt(pathname + search, role);
   const away = here !== at;
   useEffect(() => {
     if (here < 0) return;
