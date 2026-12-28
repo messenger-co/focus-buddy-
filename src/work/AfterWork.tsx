@@ -1,5 +1,7 @@
 import { useContext, useState, type CSSProperties } from "react";
 import { Lock, RotateCcw } from "lucide-react";
+import CaseEnd from "../case/CaseEnd";
+import { episodeOf } from "../case/episodes";
 import { CHALLENGES } from "../challenges/challenges";
 import { ReaderContext, useSay } from "../foundation/reader";
 import { textOf, type FocusTask } from "../golden/taskBank";
@@ -15,7 +17,9 @@ import "./work.css";
 function Answer({ task }: { task?: FocusTask }) {
   const say = useSay();
   const scenario = CHALLENGES.find((c) => c.id === task?.challengeId);
-  const { answer, failed, again } = useAnswer(scenario ? undefined : task?.id);
+  const episode = episodeOf(task?.id);
+  const { answer, failed, again } = useAnswer(scenario || episode ? undefined : task?.id);
+  if (episode) return <CaseEnd episode={episode} />;
   if (scenario)
     return (
       <section aria-labelledby="wg-answer">

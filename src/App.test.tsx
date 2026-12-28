@@ -67,6 +67,7 @@ beforeAll(async () => {
   await Promise.all([
     fetchPage("/"),
     fetchPage("/hanh-trinh"),
+    fetchPage("/tap-trung-vang"),
     ...[GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel].map((page) => page.fetch()),
   ]);
 });

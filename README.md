@@ -128,12 +128,16 @@ Bìa sổ có mã lớp. **Chiếu lên bảng** hiện mã thật to cùng tên
 
 **Kết thúc sớm để thử trang.** Bấm nhanh 7 lần vào đồng hồ khi phiên đang chạy (cả ở **App dẫn 5 bước**) thì phiên dừng ngay và đáp án mở ra. Phiên đó được ghi là dừng sớm và không được tính.
 
+### Câu chuyện bảy tập
+
+**Quả chuông không người kéo** (`/#/vu-an`, có thẻ dẫn vào ở **Trang chủ** và **20 phút vàng**) là một câu chuyện bảy tập. Mỗi tập là một câu đố giải trên giấy trong một phiên 20 phút. Đủ 20 phút thì học sinh so kết quả, đọc lời giải, và tập sau mở. Lời dẫn, câu đố và đáp án nằm trong `src/case/episodes.ts`; sửa câu đố thì chạy `npx vitest run src/case` để chắc vẫn có đúng một đáp án.
+
 ### Bản xem thử cho ban giám khảo và khách
 
 Đường dẫn `/#/xem-thu`, hoặc nút **Xem thử** ở màn hình đăng nhập, mở cả trang web với dữ liệu mẫu, không cần tài khoản: máy của một học sinh sau bảy tuần, và máy của cô giáo dạy lớp ấy.
 
 - Thanh trên cùng luôn ghi **Dữ liệu mẫu**, có nút đổi **Học sinh | Thầy cô** và **Thoát**.
-- Thanh hướng dẫn dẫn qua tám trang trong khoảng ba phút, kèm lời giới thiệu cho từng trang. Bước cuối là số liệu thật trong báo cáo.
+- Thanh hướng dẫn dẫn qua chín trang trong khoảng ba phút, kèm lời giới thiệu cho từng trang. Bước cuối là số liệu thật trong báo cáo.
 - Khi đồng hồ 20 phút chạy, bấm **Tua tới 10 giây cuối** để xem lúc hết giờ. Nút này chỉ có trong bản xem thử.
 - Ở bước 1, bấm **Tải sẵn để trình bày khi không có mạng** một lần khi còn mạng. Sau đó ngắt mạng vẫn trình bày được.
 - Dữ liệu mẫu nằm riêng trong thẻ trình duyệt đang mở. Dữ liệu của người dùng thật trên máy đó không bị đọc hay sửa. Đóng thẻ hoặc bấm **Thoát** là xóa hết. Mã QR trong bản xem thử không quét được vào lớp thật.

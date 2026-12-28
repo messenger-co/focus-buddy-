@@ -33,6 +33,8 @@ import { GuestDoor } from "./account/guest";
 import { GUEST, guestHasWork, layOut, openToGuests, readOwner } from "./account/shelf";
 import Welcome, { WELCOME_EXIT_MS } from "./account/Welcome";
 import { SAMPLE_PATH, sampleRole, type SampleRole } from "./sample/role";
+import { CaseContext, caseDone } from "./case/done";
+import { CASE_PATH } from "./case/path";
 import type { CompanionColor, CompanionKind, Mood } from "./data";
 import { DURATION, ms, useExitPresence } from "./foundation/motionTokens";
 import { isDarkTheme, palette, type ThemeId } from "./foundation/themes";
@@ -80,6 +82,7 @@ import {
   Assistant,
   BoardPage,
   BuddyStudio,
+  CasePage,
   Challenges,
   ClassScanPage,
   DetoxPage,
@@ -219,6 +222,7 @@ function App() {
   useLayoutEffect(() => allowBeta(showing), [showing]);
   /** What the doors of the site count their keys by. */
   const whole = useMemo(() => wholeSessions(buddy.progress.focus_sessions), [buddy.progress.focus_sessions]);
+  const parts = useMemo(() => caseDone(buddy.progress.focus_sessions), [buddy.progress.focus_sessions]);
   return (
     <MotionScope choice={appearance.motion}>
       <ReaderContext value={buddy.teacher ? "teacher" : "student"}>
@@ -254,7 +258,9 @@ function App() {
         ) : (
           !locked && (
             <SessionsContext value={whole}>
-              <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />
+              <CaseContext value={parts}>
+                <Site buddy={buddy} dark={dark} frame={frame} onSignIn={signIn} />
+              </CaseContext>
             </SessionsContext>
           )
         )}
@@ -736,6 +742,14 @@ function Site({
                 element={
                   <Suspense fallback={<PageLoading>Đang mở bảy cánh cửa…</PageLoading>}>
                     <DoorsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={CASE_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở hồ sơ…</PageLoading>}>
+                    <CasePage />
                   </Suspense>
                 }
               />

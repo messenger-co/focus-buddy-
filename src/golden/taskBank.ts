@@ -10,6 +10,7 @@
  * `trains` lists the Popcorn Brain criteria a task practises; the task
  * selector uses it to match the student's lowest self-rated criteria.
  */
+import { CASE_TASKS } from "../case/episodes";
 import { CHALLENGES } from "../challenges/challenges";
 import type { CriterionId } from "../research/store";
 import { MISSIONS } from "./missions";
@@ -367,6 +368,7 @@ export const kindOf = (task: FocusTask) => (task.subject ? SUBJECTS[task.subject
 /** Whether a task suits every grade, 6 to 9. */
 export const forEveryGrade = (task: FocusTask) => task.grades.length === ALL.length;
 
+/** One of the 100, or a part of the story in seven parts (src/case). */
 export function findTask(id: string | null | undefined): FocusTask | undefined {
-  return TASK_BANK.find((task) => task.id === id);
+  return TASK_BANK.find((task) => task.id === id) ?? CASE_TASKS.find((task) => task.id === id);
 }

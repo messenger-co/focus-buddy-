@@ -55,7 +55,7 @@ A research instrument and intervention built by and for students of three named 
 
 ## Product Principles
 
-1. Students first: every surface should help a student start and finish a 20-minute paper session. What makes them curious leads there too: the seven hidden doors open with keys that only a whole session earns. It ends after seven, and nothing on the site feeds without end, rewards at random or scolds for a missed day, because the project argues against exactly that.
+1. Students first: every surface should help a student start and finish a 20-minute paper session. What makes them curious leads there too: the seven hidden doors open with keys that only a whole session earns. The story in seven parts (`src/case/`) works the same way: a part is one session on paper, and only a whole one opens the next. Both end after seven, and nothing on the site feeds without end, rewards at random or scolds for a missed day, because the project argues against exactly that.
 2. Honest research: show only reported or locally recorded data, with sources and formulas visible.
 3. Privacy by default: ask before collecting, keep data on the device, never expose student identities. The board shows a name only to people with an account, and only when its owner asked for it.
 4. Explainable over clever: recommendations state their rules and reasons.

@@ -21,6 +21,12 @@ const VIEWS: readonly View[] = [
     ],
   },
   {
+    id: "chuyen",
+    title: "Câu chuyện bảy tập",
+    text: "Mỗi tập là một câu đố giải trên giấy. Đủ 20 phút thì em so kết quả và tập sau mở, nên hôm sau em có lí do quay lại.",
+    shots: [{ file: "vu-an", alt: "Trang Quả chuông không người kéo: gác chuông ban đêm và bảy tập truyện, ba tập đầu đã mở" }],
+  },
+  {
     id: "cua",
     title: "Bảy cánh cửa",
     text: "Mỗi phiên trọn 20 phút cho em một chìa khóa. Sau mỗi cửa là một thí nghiệm ngắn, để em thấy sự chú ý của mình làm việc ra sao.",

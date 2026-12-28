@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { episodeOf } from "../case/episodes";
 import type { Guide } from "../golden/guides";
 
 type Book = typeof import("../golden/guides");
@@ -18,5 +19,5 @@ export function useGuide(id: string | undefined): { guide: Guide | null; failed:
   useEffect(() => {
     if (!kept) again();
   }, [again]);
-  return { guide: book && (id ? (book.GUIDES[id] ?? book.OWN_TASK) : book.OWN_TASK), failed, again };
+  return { guide: book && (id ? (episodeOf(id)?.guide ?? book.GUIDES[id] ?? book.OWN_TASK) : book.OWN_TASK), failed, again };
 }

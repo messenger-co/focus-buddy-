@@ -3,6 +3,7 @@ import CardArt from "../challenges/CardArt";
 import { handwriting } from "../ui/desk/handwriting";
 import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { Book, INK, Lens, Letter, lines, Pencil, RULE, Rules, Sheet } from "../ui/scene/parts";
+import { CASE } from "./art/case";
 import { KEEP } from "./art/keep";
 import { LOOK } from "./art/look";
 import { READ } from "./art/read";
@@ -30,6 +31,7 @@ const SCENES: Record<string, readonly [Light, (u: Url) => ReactNode]> = {
   ...lit("look", LOOK),
   ...lit("keep", KEEP),
   ...lit("think", THINK),
+  ...lit("land", CASE),
   ...STUDY,
   "doc-y-chinh": [
     "read",

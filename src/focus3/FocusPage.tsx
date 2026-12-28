@@ -12,6 +12,9 @@ import { MISSION_PREFIX } from "../golden/prefix";
 import TaskArt from "../golden/TaskArt";
 import { findTask, textOf, type FocusTask } from "../golden/taskBank";
 import NightScene from "../ui/scene/NightScene";
+import CaseCard from "../case/CaseCard";
+import CaseSheet from "../case/CaseSheet";
+import { episodeOf } from "../case/episodes";
 import SkipAhead from "../sample/SkipAhead";
 import SessionDone, { type Ended } from "../work/SessionDone";
 import WorkGallery from "../work/WorkGallery";
@@ -132,6 +135,8 @@ export default function FocusPage({
     : choosing && chosen?.kind === "curated"
       ? chosen.task
       : undefined;
+  /** A part of the story in seven parts brings its own sheet. */
+  const part = episodeOf(task?.id);
   // "Dừng giữa câu": the break opens with the sentence to leave open, the next session with that sentence.
   const line = useOpenLine();
   const waiting = choosing ? waitingLine(line, rows) : null;
@@ -386,7 +391,21 @@ export default function FocusPage({
       )}
 
       <div className="fc-main">
-        {choosing && !expanded && (
+        {choosing && !expanded && part && (
+          <section className="vk-brief" aria-labelledby="vk-brief">
+            <h2 id="vk-brief" className="ui-h3">
+              Tập {part.no}. {part.title}
+            </h2>
+            {part.story.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            <CaseSheet episode={part} />
+            <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={() => setMission(null)}>
+              Chọn việc khác
+            </button>
+          </section>
+        )}
+        {choosing && !expanded && !part && (
           <MissionSelector
             selected={chosen}
             onSelect={pickMission}
@@ -568,6 +587,7 @@ export default function FocusPage({
                 </div>
               )}
               {task && <Steps key={phase} task={task} open={phase === "study"} />}
+              {part && active && <CaseSheet episode={part} small />}
               {requireMission && active && <Stuck key={active.id} task={task} className="fc-steps" />}
               {phase !== "ready" && (
                 <div className="fc-mate">
@@ -624,6 +644,7 @@ export default function FocusPage({
         {feedback}
       </p>
 
+      {choosing && !expanded && !part && <CaseCard />}
       {requireMission && !teaching && !expanded && !active && <WorkGallery />}
       {lead && !expanded && !active && lead}
       {ended && <SessionDone ended={ended} close={() => setEnded(null)} again={again} />}

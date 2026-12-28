@@ -35,8 +35,10 @@ export const RESEARCH_SCHEMA = 1;
  * code; a family session counts only when both finished.
  * 1.5: the Golden page shows the student's minutes on paper next to their
  * minutes on the Focus Buddy screen (measured on the device, not recorded).
+ * 2.2: a story in seven parts for the countdown, each a puzzle solved on paper
+ * in one session; the next part opens after a whole one.
  */
-export const INTERVENTION_VERSION = "fb-golden-2.1";
+export const INTERVENTION_VERSION = "fb-golden-2.2";
 /** Five criteria, each self-scored 1–5 (research team's index). */
 export const INSTRUMENT_VERSION = "popcorn-index-5c-1to5";
 /** 7-day "Dấu chân số" journal fields as listed by the research team. */

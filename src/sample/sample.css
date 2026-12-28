@@ -98,7 +98,18 @@ html[data-sample] {
     clip-path: inset(50%);
   }
 }
-@media (max-width: 379px) {
+@media (max-width: 439px) {
+  .app .xt-bar {
+    gap: 5px;
+    padding-inline: 10px 4px;
+  }
+  .app .xt-bar p {
+    min-width: max-content;
+  }
+  .app .xt-tool {
+    min-width: 40px;
+    padding: 0 6px;
+  }
   .app .xt-bar strong {
     padding-inline: 7px;
     font-size: 13px;

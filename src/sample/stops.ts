@@ -36,6 +36,13 @@ export const STOPS: readonly Stop[] = [
   },
   {
     role: "student",
+    to: "/vu-an",
+    title: "Câu chuyện bảy tập",
+    say: "Mỗi tập là một câu đố giải trên giấy. Đủ 20 phút thì tập sau mở, nên hôm sau em muốn quay lại.",
+    press: "Mở tập 2 để xem lời giải.",
+  },
+  {
+    role: "student",
     to: "/hanh-trinh",
     title: "Tiến trình bảy tuần",
     say: "Số lần xao nhãng, số sao tự chấm và khảo sát trước, sau. Tất cả do em tự ghi, trang không chấm điểm em.",
