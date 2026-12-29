@@ -46,4 +46,4 @@ Các bản cập nhật trước đó (giao diện, trò chơi, trợ lý học 
 
 ## Trợ lý AI bên trong ứng dụng
 
-Đây là phần khác với việc dùng AI để viết mã. Khi học sinh bấm “Nhờ AI chọn bài” hoặc xin góp ý, ứng dụng gọi mô hình `openai/gpt-oss-120b` (Groq) qua Supabase Edge Function. Nội dung AI viết luôn có nhãn “Do AI tạo”. Khi AI lỗi hoặc không có mạng, ứng dụng dùng bộ quy tắc trên máy.
+Đây là phần khác với việc dùng AI để viết mã. Khi học sinh bấm “Nhờ AI chọn bài” hoặc xin góp ý, ứng dụng gọi mô hình `gemini-3.5-flash-lite` (Google), hoặc `openai/gpt-oss-120b` (Groq) khi Gemini hết lượt hay gặp lỗi, qua Supabase Edge Function. Nội dung AI viết luôn có nhãn “Do AI tạo”. Khi AI lỗi hoặc không có mạng, ứng dụng dùng bộ quy tắc trên máy.

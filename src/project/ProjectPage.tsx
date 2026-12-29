@@ -657,9 +657,10 @@ export default function ProjectPage() {
               </li>
               <li>
                 <Bot size={20} aria-hidden="true" />
-                <h3>Groq</h3>
+                <h3>Google và Groq</h3>
                 <ul>
-                  <li>{CHAT_MODEL}</li>
+                  <li>gemini-3.5-flash-lite trả lời trước</li>
+                  <li>{CHAT_MODEL} trả lời khi Gemini hết lượt</li>
                   <li>Khóa API chỉ nằm trên máy chủ</li>
                   <li>Chỉ nhận dữ liệu tối thiểu, không có mã tham gia</li>
                 </ul>

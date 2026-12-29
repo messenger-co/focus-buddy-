@@ -9,11 +9,22 @@ import {
   buddyCharacterLine,
   buddySpeechLine,
 } from "../_shared/buddyPersona.ts";
+import {
+  GEMINI_MODEL,
+  GEMINI_REFUSAL,
+  GEMINI_URL,
+  GEMINI_WAIT_MS,
+  geminiBody,
+  geminiHeaders,
+  geminiReady,
+  restGemini,
+  type GeminiEnv,
+} from "../_shared/gemini.ts";
 export const CHAT_MODEL = "openai/gpt-oss-120b";
 export const BUDDY_MODEL = "openai/gpt-oss-120b";
 export const BUDDY_FALLBACK_MODEL = "openai/gpt-oss-20b";
 
-export interface Env {
+export interface Env extends GeminiEnv {
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
   ALLOWED_ORIGIN: string;
@@ -956,7 +967,7 @@ export async function handleRequest(
       .filter(Boolean)
       .join("\n");
 
-    const groqMessages = [
+    const buddyMessages = [
       { role: "system", content: systemContent },
       ...parsedBuddy.recentConversation.map((m) => ({
         role: m.role,
@@ -965,45 +976,53 @@ export async function handleRequest(
       { role: "user", content: parsedBuddy.question },
     ];
 
-    const callGroqBuddy = async (
+    const callBuddy = async (
       model: string,
       effort: BuddyReasoningEffort,
     ): Promise<
       | { ok: true; reply: NonNullable<ReturnType<typeof sanitizeBuddyReply>>; model: string; effort: BuddyReasoningEffort }
       | { ok: false; status: number; retryAfter?: number; unavailable: boolean; aborted?: boolean }
     > => {
+      const gemini = model === GEMINI_MODEL;
       const buddyAbort = new AbortController();
-      const timeoutMs = effort === "medium" ? 18_000 : 12_000;
+      const timeoutMs = gemini ? GEMINI_WAIT_MS : effort === "medium" ? 18_000 : 12_000;
+      const tokens =
+        BUDDY_COMPLETION_TOKENS[effort === "medium" ? "medium" : "low"] +
+        (wantSpeech ? SPEECH_EXTRA_TOKENS : 0);
+      const temperature = effort === "medium" ? 0.55 : 0.45;
       const buddyTimer = setTimeout(() => buddyAbort.abort(), timeoutMs);
       const cancelBuddy = () => buddyAbort.abort();
       request.signal.addEventListener("abort", cancelBuddy, { once: true });
       try {
         const upstream = await fetcher(
-          "https://api.groq.com/openai/v1/chat/completions",
+          gemini ? GEMINI_URL : "https://api.groq.com/openai/v1/chat/completions",
           {
             method: "POST",
             redirect: "error",
-            headers: {
-              Authorization: `Bearer ${buddyApiKey}`,
-              "Content-Type": "application/json",
-              "User-Agent": "FocusBuddy/3.0",
-            },
-            body: JSON.stringify({
-              model,
-              messages: groqMessages,
-              stream: false,
-              max_completion_tokens:
-                BUDDY_COMPLETION_TOKENS[effort === "medium" ? "medium" : "low"] +
-              (wantSpeech ? SPEECH_EXTRA_TOKENS : 0),
-              temperature: effort === "medium" ? 0.55 : 0.45,
-              reasoning_effort: effort,
-              include_reasoning: false,
-            }),
+            headers: gemini
+              ? geminiHeaders(env)
+              : {
+                  Authorization: `Bearer ${buddyApiKey}`,
+                  "Content-Type": "application/json",
+                  "User-Agent": "FocusBuddy/3.0",
+                },
+            body: gemini
+              ? geminiBody(buddyMessages, { stream: false, tokens, temperature })
+              : JSON.stringify({
+                  model,
+                  messages: buddyMessages,
+                  stream: false,
+                  max_completion_tokens: tokens,
+                  temperature,
+                  reasoning_effort: effort,
+                  include_reasoning: false,
+                }),
             signal: buddyAbort.signal,
           },
         );
         if (!upstream.ok) {
           await upstream.body?.cancel().catch(() => {});
+          if (gemini) restGemini(env, upstream.status, retrySeconds(upstream.headers.get("Retry-After")));
           if (upstream.status === 429) {
             return {
               ok: false,
@@ -1040,10 +1059,14 @@ export async function handleRequest(
       }
     };
 
-    const primaryResult = await callGroqBuddy(
-      primaryModel,
-      parsedBuddy.reasoningEffort,
-    );
+    const first = geminiReady(env)
+      ? await callBuddy(GEMINI_MODEL, parsedBuddy.reasoningEffort)
+      : null;
+    if (request.signal.aborted)
+      return jsonError("aborted", 408, headers, { english: buddyEnglish });
+    const primaryResult = first?.ok
+      ? first
+      : await callBuddy(primaryModel, parsedBuddy.reasoningEffort);
     if (primaryResult.ok) {
       const responseHeaders = new Headers(headers);
       responseHeaders.set("Content-Type", "application/json; charset=utf-8");
@@ -1067,7 +1090,7 @@ export async function handleRequest(
       fallbackModel &&
       fallbackModel !== primaryModel
     ) {
-      const fallbackResult = await callGroqBuddy(fallbackModel, "low");
+      const fallbackResult = await callBuddy(fallbackModel, "low");
       if (fallbackResult.ok) {
         const responseHeaders = new Headers(headers);
         responseHeaders.set("Content-Type", "application/json; charset=utf-8");
@@ -1164,8 +1187,54 @@ export async function handleRequest(
   const timer = setTimeout(() => abort.abort(), LIMITS.upstreamTimeoutMs);
   const cancel = () => abort.abort();
   request.signal.addEventListener("abort", cancel, { once: true });
+  const conversation = [
+    {
+      role: "system",
+      content: [
+        SYSTEM_PROMPT,
+        english
+          ? "Respond in clear, friendly English suitable for a secondary-school student."
+          : "Trả lời bằng tiếng Việt rõ ràng, có dấu, thân thiện với học sinh THCS.",
+        instructions[mode],
+      ].join("\n"),
+    },
+    ...messages,
+  ];
+  const streams = (answer: Response) =>
+    answer.ok &&
+    Boolean(answer.body) &&
+    Boolean(answer.headers.get("Content-Type")?.includes("text/event-stream"));
+  /** Gemini's answer once it begins, or null when Groq has to take over. */
+  const askGemini = async (): Promise<Response | null> => {
+    if (!geminiReady(env)) return null;
+    const wait = new AbortController();
+    const late = setTimeout(() => wait.abort(), GEMINI_WAIT_MS);
+    try {
+      const answer = await fetcher(GEMINI_URL, {
+        method: "POST",
+        redirect: "error",
+        headers: geminiHeaders(env),
+        body: geminiBody(conversation, {
+          stream: true,
+          tokens: LIMITS.maxOutputTokens,
+          temperature: 0.65,
+        }),
+        signal: AbortSignal.any([abort.signal, wait.signal]),
+      });
+      if (streams(answer)) return answer;
+      await answer.body?.cancel().catch(() => {});
+      restGemini(env, answer.status, retrySeconds(answer.headers.get("Retry-After")));
+    } catch {
+      // Too slow or out of reach: Groq answers this one.
+    } finally {
+      clearTimeout(late);
+    }
+    return null;
+  };
   try {
-    const upstream = await fetcher(
+    const gemini = await askGemini();
+    if (abort.signal.aborted) throw new Error("aborted");
+    const upstream = gemini ?? (await fetcher(
       "https://api.groq.com/openai/v1/chat/completions",
       {
         method: "POST",
@@ -1177,19 +1246,7 @@ export async function handleRequest(
         },
         body: JSON.stringify({
           model: env.GROQ_MODEL,
-          messages: [
-            {
-              role: "system",
-              content: [
-                SYSTEM_PROMPT,
-                english
-                  ? "Respond in clear, friendly English suitable for a secondary-school student."
-                  : "Trả lời bằng tiếng Việt rõ ràng, có dấu, thân thiện với học sinh THCS.",
-                instructions[mode],
-              ].join("\n"),
-            },
-            ...messages,
-          ],
+          messages: conversation,
           stream: true,
           max_completion_tokens: LIMITS.maxOutputTokens,
           temperature: 0.65,
@@ -1200,12 +1257,8 @@ export async function handleRequest(
         }),
         signal: abort.signal,
       },
-    );
-    if (
-      !upstream.ok ||
-      !upstream.body ||
-      !upstream.headers.get("Content-Type")?.includes("text/event-stream")
-    ) {
+    ));
+    if (!streams(upstream) || !upstream.body) {
       await upstream.body?.cancel();
       clearTimeout(timer);
       request.signal.removeEventListener("abort", cancel);
@@ -1268,7 +1321,14 @@ export async function handleRequest(
                   return;
                 }
               }
-              if (normalized.content) {
+              // Google's own filter ends a reply without a word: say so kindly.
+              if (gemini && normalized.ended && !replyText.trim())
+                controller.enqueue(
+                  encoder.encode(
+                    `data: ${JSON.stringify({ choices: [{ delta: { content: GEMINI_REFUSAL[english ? "en" : "vi"] } }] })}\n\ndata: [DONE]\n\n`,
+                  ),
+                );
+              else if (normalized.content) {
                 controller.enqueue(encoder.encode(normalized.content));
                 emitted = true;
               }

@@ -810,3 +810,62 @@ test("a Buddy session task gets the medium budget, keeps its sentences and stops
   const long = await ask(Array(120).fill("từ").join(" "));
   assert.equal(long.text.split(/\s+/).length, BUDDY_MAX_MESSAGE_WORDS);
 });
+
+const withGemini = (): Env => ({ ...env, BUDDY_GROQ_API: "gsk_buddy_test_key_0001", GEMINI_API_KEY: "gemini_test_key", GEMINI_REST: { until: 0 } });
+const said = (...parts: string[]) =>
+  new Response([...parts.map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`), "data: [DONE]\n\n"].join(""), { headers: { "Content-Type": "text/event-stream" } });
+/** Answers the sign-in check, then hands every call to a model to `answer`. */
+const models = (answer: (host: string, body: any) => Response | Promise<Response>, asked: { host: string; body: any }[]): TestFetcher => async (input, init) => {
+  const { host } = new URL(String(input));
+  if (host.endsWith("supabase.co")) return Response.json({ id: USER_ID });
+  const body = JSON.parse(String(init?.body));
+  asked.push({ host, body });
+  return answer(host, body);
+};
+const GOOGLE = "generativelanguage.googleapis.com";
+const talk = [
+  { role: "user", content: "Mail của em là an@lop8.vn, số 0912 345 678. Bài 1 tính 2^10 + 1000 thế nào?" },
+  { role: "assistant", content: "Em tính 2^10 trước." },
+  { role: "user", content: "Rồi sao nữa?" },
+];
+
+test("Gemini answers first, with the safety rules and without addresses or phone numbers", async () => {
+  const asked: { host: string; body: any }[] = [];
+  const answer = await handleRequest(request({ messages: talk }), withGemini(), models(() => said("Cộng ", "tiếp."), asked));
+  assert.match(await answer.text(), /tiếp\./);
+  assert.deepEqual(asked.map((one) => one.host), [GOOGLE]);
+  assert.equal(asked[0].body.model, "gemini-3.5-flash-lite");
+  assert.match(asked[0].body.messages[0].content, /QUY TẮC AN TOÀN CAO NHẤT/);
+  const sent = JSON.stringify(asked[0].body);
+  assert.doesNotMatch(sent, /an@lop8|0912|include_reasoning/);
+  assert.match(sent, /2\^10 \+ 1000/);
+});
+
+test("at Gemini's limit Groq gets the whole talk, and the next question skips Gemini", async () => {
+  const asked: { host: string; body: any }[] = [];
+  const own = withGemini();
+  const fetcher = models((host) => (host === GOOGLE ? new Response("{}", { status: 429 }) : said("Groq đây.")), asked);
+  for (let i = 0; i < 2; i++) assert.match(await (await handleRequest(request({ messages: talk }), own, fetcher)).text(), /Groq đây/);
+  assert.deepEqual(asked.map((one) => one.host), [GOOGLE, "api.groq.com", "api.groq.com"]);
+  assert.deepEqual(asked[1].body.messages.slice(1), talk);
+  assert.equal(asked[1].body.model, CHAT_MODEL);
+});
+
+test("Groq takes over when Gemini cannot be reached, and an empty Gemini reply becomes a kind refusal", async () => {
+  const asked: { host: string; body: any }[] = [];
+  const down = models((host) => { if (host === GOOGLE) throw new TypeError("network"); return said("Groq đây."); }, asked);
+  assert.match(await (await handleRequest(request(), withGemini(), down)).text(), /Groq đây/);
+  assert.match(await (await handleRequest(request(), withGemini(), models(() => said(), asked))).text(), /không giúp được phần này/);
+});
+
+test("Buddy asks Gemini first and goes on with Groq", async () => {
+  const asked: { host: string; body: any }[] = [];
+  const reply = (model: string) => Response.json({ choices: [{ message: { content: JSON.stringify({ expression: "happy", animation: "happy", message: "Mình ở đây." }) } }], model });
+  const ask = async (own: Env, fetcher: TestFetcher) => {
+    const call = request({ question: "Làm sao tập trung học Toán?" });
+    return (await handleRequest(new Request("https://edge.example/api/buddy", call), own, fetcher)).json();
+  };
+  assert.equal((await ask(withGemini(), models(() => reply("g"), asked))).model, "gemini-3.5-flash-lite");
+  assert.equal((await ask(withGemini(), models((host) => (host === GOOGLE ? new Response("{}", { status: 429 }) : reply("q")), asked))).model, CHAT_MODEL);
+  assert.deepEqual(asked.map((one) => one.host), [GOOGLE, GOOGLE, "api.groq.com"]);
+});

@@ -683,7 +683,7 @@ export default function Assistant({
             </div>
           )}
           <p className="as-fine">
-            {live && "AI trả lời bằng mô hình GPT-OSS 120B, chạy trên Groq. "}
+            {live && "AI trả lời bằng Gemini 3.5 Flash-Lite của Google, hoặc GPT-OSS 120B chạy trên Groq. Google có thể giữ lại nội dung, nên đừng viết tên thật hay chuyện riêng. "}
             Gửi kèm được 3 tệp, mỗi tệp 2 MB: TXT, DOCX, MD, CSV, JSON hoặc mã nguồn. Chưa đọc được PDF và ảnh. Chỉ đoạn
             trích được gửi đi, tệp không lưu trên mạng.
           </p>
