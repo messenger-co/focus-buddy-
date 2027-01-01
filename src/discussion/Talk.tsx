@@ -10,8 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Link } from "react-router-dom";
-import { ArrowDown, ArrowLeft, Lightbulb, Pin, Reply, Search, Send, ShieldCheck, UserCog, WifiOff, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, Lightbulb, Pin, Reply, Search, Send, ShieldCheck, UserCog, UsersRound, WifiOff, X } from "lucide-react";
 import { sampleRole } from "../sample/role";
 import { clock } from "../campaign/detoxTime";
 import { prefersLessMotion } from "../foundation/useHashTarget";
@@ -20,12 +19,14 @@ import Avatar from "./Avatar";
 import ManagePanel, { type Leaving } from "./ManagePanel";
 import Message, { type MessageActions } from "./Message";
 import NameForm from "./NameForm";
+import { Dots, People, Pins } from "./parts";
 import RoomWindow from "./RoomArt";
 import type { Room } from "./RoomList";
-import { HOUSE_RULES, STUDENT_STATUS_LABELS, type DiscordMessage, type StudentPresence } from "./discordTypes";
+import { HOUSE_RULES, type DiscordMessage, type StudentPresence } from "./discordTypes";
 import { MAX_DISCUSSION_MESSAGE_LENGTH, normalizeMessageText } from "./moderation";
 import { classLabel, dayLabel, groupMessages } from "./threads";
 import { useSay } from "../foundation/reader";
+import { useWide } from "./useWide";
 
 const RULES_ROOM = "noi-quy";
 const LIMIT = MAX_DISCUSSION_MESSAGE_LENGTH;
@@ -44,15 +45,6 @@ function Drawer({ id, label, onClose, children }: { id: string; label: string; o
     </div>
   );
 }
-
-/** Three dots that rise one after another while somebody writes. */
-const Dots = () => (
-  <span className="tl-dots" aria-hidden="true">
-    <i />
-    <i />
-    <i />
-  </span>
-);
 
 /** One room: what was said in it, and the place to write. */
 export default function Talk({
@@ -258,6 +250,7 @@ export default function Talk({
     },
   };
 
+  const wide = useWide();
   const toggle = (next: Panel) => setPanel((now) => (now === next ? null : next));
   const close = () => {
     setPanel(null);
@@ -277,6 +270,7 @@ export default function Talk({
   );
 
   return (
+    <>
     <section className="tl-talk" aria-labelledby="tl-room-name">
       <header className="tl-head">
         <button type="button" className="tl-tool tl-back" aria-label="Về danh sách phòng" onClick={onLeave}>
@@ -292,6 +286,7 @@ export default function Talk({
         <button
           type="button"
           className="tl-who"
+          data-keep={offline || room.mutedCount > 0 || undefined}
           aria-expanded={panel === "people"}
           aria-controls={panel === "people" ? panelId : undefined}
           onClick={() => toggle("people")}
@@ -350,25 +345,7 @@ export default function Talk({
         <Drawer id={panelId} label="Tin đã ghim" onClose={close}>
           <h3 className="ui-h4">Tin đã ghim</h3>
           {pins.length === 0 && <p className="ui-small">Phòng này không còn tin nào được ghim.</p>}
-          <ul className="tl-list">
-            {pins.map((m) => (
-              <li key={m.id}>
-                <Pin size={18} aria-hidden="true" />
-                <p>
-                  <strong>{m.alias}</strong>
-                  {m.body}
-                </p>
-                <div>
-                  <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={() => act.jump(m.id)}>
-                    Xem tin
-                  </button>
-                  <button type="button" className="ui-btn" data-kind="line" data-size="sm" onClick={() => act.pin(m)}>
-                    Bỏ ghim
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <Pins pins={pins} onJump={act.jump} onUnpin={act.pin} />
         </Drawer>
       )}
       {panel === "manage" && room.care.manager && (
@@ -404,36 +381,7 @@ export default function Talk({
           ) : (
             !others.length && <p className="ui-small">{say("Em cứ viết trước. Bạn vào sau vẫn đọc được.")}</p>
           )}
-          <ul className="tl-list" hidden={!people.length}>
-            {people.map((m) => {
-              const at = room.channels.find((c) => c.id === m.channelId);
-              return (
-                <li key={m.clientId}>
-                  <Avatar id={m.buddy} size={36} />
-                  <p>
-                    <strong>
-                      {m.clientId !== clientId
-                        ? m.alias
-                        : room.profileConfigured
-                          ? say(`${m.alias} (em)`)
-                          : say("Em (chưa đặt tên)")}
-                    </strong>
-                    {classLabel(m.className)}, {STUDENT_STATUS_LABELS[m.status].toLowerCase()}
-                  </p>
-                  {at && at.id !== id && (
-                    <Link className="ui-link" to={{ search: `?phong=${at.id}` }} replace state={{ fromRooms: true }}>
-                      Sang {at.name}
-                    </Link>
-                  )}
-                  {room.care.manager && m.clientId !== clientId && (
-                    <button type="button" className="ui-link" onClick={() => askOut({ author: m.clientId, alias: m.alias })}>
-                      Mời ra khỏi phòng
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <People room={room} onOut={room.care.manager ? askOut : undefined} />
           {room.mutedCount > 0 && (
             <p className="tl-muted">
               {say("Em đang ẩn ")}{room.mutedCount} bạn.
@@ -529,7 +477,14 @@ export default function Talk({
                     <p className="tl-by">
                       <Avatar id={run.first.buddy} size={36} />
                       <strong>{run.first.alias}</strong>
-                      <span>{run.first.roleLabel || classLabel(run.first.className)}</span>
+                      {run.first.roleLabel ? (
+                        <b>
+                          <ShieldCheck size={14} aria-hidden="true" />
+                          {run.first.roleLabel}
+                        </b>
+                      ) : (
+                        <span>{classLabel(run.first.className)}</span>
+                      )}
                     </p>
                   )}
                   {run.items.map((msg, i) => (
@@ -698,5 +653,38 @@ export default function Talk({
         )}
       </div>
     </section>
+    {wide && (
+      <aside className="tl-aside" aria-label="Bên cạnh phòng">
+        <h3 className="ui-h4">
+          <UsersRound size={19} aria-hidden="true" />
+          {others.length ? `${people.length} người đang ở đây` : "Lúc này chưa có bạn nào khác"}
+        </h3>
+        {!others.length && <p className="ui-small">{say("Em cứ viết trước. Bạn vào sau vẫn đọc được.")}</p>}
+        <People room={room} onOut={room.care.manager ? askOut : undefined} />
+        {pins.length > 0 && (
+          <>
+            <h3 className="ui-h4">
+              <Pin size={18} aria-hidden="true" />
+              Tin đã ghim
+            </h3>
+            <Pins pins={pins} onJump={act.jump} onUnpin={act.pin} />
+          </>
+        )}
+        {id !== RULES_ROOM && (
+          <>
+            <h3 className="ui-h4">
+              <ShieldCheck size={19} aria-hidden="true" />
+              Giữ phòng an toàn
+            </h3>
+            <ul className="tl-rules">
+              {HOUSE_RULES.map((rule) => (
+                <li key={rule}>{rule}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </aside>
+    )}
+    </>
   );
 }

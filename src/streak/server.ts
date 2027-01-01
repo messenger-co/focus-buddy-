@@ -56,13 +56,13 @@ function trouble(reason: { code?: string; message?: string }): AccountError {
 
 /** The library behind the requests, brought once however many of them start together. */
 let library: Promise<typeof import("../cloud")> | null = null;
-const cloud = () =>
+export const cloud = () =>
   (library ??= import("../cloud").catch((reason: unknown) => {
     library = null;
     throw reason;
   }));
 
-async function ask<T>(name: string, asked: Record<string, unknown> = {}): Promise<T> {
+export async function ask<T>(name: string, asked: Record<string, unknown> = {}): Promise<T> {
   if (sampleRole()) return (await import("../sample/server")).sampleAnswer(name, asked) as Promise<T>;
   let answer: { data: unknown; error: { code?: string; message?: string } | null };
   try {

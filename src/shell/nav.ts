@@ -19,6 +19,7 @@ import {
   Puzzle,
   QrCode,
   ScrollText,
+  ShieldCheck,
   Smartphone,
   Timer,
   TrendingUp,
@@ -31,6 +32,7 @@ import { CARE_PATH } from "../care/care";
 import { CASE_PATH } from "../case/path";
 import { DOORS_PATH } from "../doors/doors";
 import { CLASS_SCAN_PATH } from "../research/paths";
+import { MANAGE_PATH } from "../site/line";
 import { BOARD_PATH } from "../streak/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
 import type { NavEntry, NavItem } from "../foundation/TopNav";
@@ -44,6 +46,7 @@ export type Page = NavItem & {
 };
 
 const PAGES: Page[] = [
+  { to: MANAGE_PATH, icon: ShieldCheck, label: "Quản lý trang", hint: "Ai đang ở đây, nhắn cả trang, mời, xếp lớp" },
   { to: "/", icon: Home, label: "Trang chủ", hint: "Hôm nay em nên làm gì" },
   {
     to: "/tap-trung-vang",
@@ -224,17 +227,20 @@ export function navEntriesFor(beta: BetaFlags, who: Who = "visitor"): NavEntry[]
 }
 
 /** Every page, grouped by what one wants to do: the menu and the footer. A student and a teacher each get only what is theirs. */
-export function menuSections(beta: BetaFlags, who: Who = "visitor"): { title: string; pages: Page[] }[] {
+export function menuSections(beta: BetaFlags, who: Who = "visitor", manager = false): { title: string; pages: Page[] }[] {
   const extra = betaPages(beta);
   const trial = extra.length ? [{ title: "Tính năng beta", pages: extra }] : [];
+  const care = manager ? [{ title: "Dành cho người quản lý", pages: [page(MANAGE_PATH)] }] : [];
   if (who === "teacher")
     return [
+      ...care,
       { title: "Dành cho thầy cô", pages: [TEACHER_PATH, CLASS_SCAN_PATH, BOARD_PATH].map(page) },
       { title: "Trang của học sinh", pages: ["/tap-trung-vang", CASE_PATH, DOORS_PATH, "/popcorn-detox", "/thu-thach", "/ba-nha-dong-hanh", NIGHT_FEED_PATH].map(page) },
       { title: "Trao đổi và đề tài", pages: ["/thao-luan", "/gioi-thieu-du-an"].map(page) },
       ...trial,
     ];
   return [
+    ...care,
     { title: "Bắt đầu", pages: ["/", "/tap-trung-vang", CARE_PATH, CASE_PATH, DOORS_PATH, NIGHT_FEED_PATH].map(page) },
     { title: "Bốn giải pháp", pages: ["/popcorn-detox", "/nghien-cuu", "/thu-thach", "/ba-nha-dong-hanh"].map(page) },
     { title: "Theo dõi và trao đổi", pages: ["/hanh-trinh", BOARD_PATH, "/thao-luan"].map(page) },

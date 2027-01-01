@@ -65,6 +65,8 @@ import { LETTER_PATH, NIGHT_FEED_PATH, URGE_SOS_PATH } from "./feed/paths";
 import { BOARD_PATH } from "./streak/paths";
 import { useDay } from "./streak/useDay";
 import { MyClasses } from "./work/classes";
+import { MANAGE_PATH, useManager } from "./site/line";
+import SiteLine from "./site/SiteLine";
 import { useAttentionHeld } from "./ui/attention";
 import { countPcTime, usePcTime } from "./screentime/pcTime";
 import { TEACHER_PATH } from "./teacher/teacher";
@@ -101,6 +103,8 @@ import {
   GamifiedHome,
   GoldenFocus,
   GoldenHub,
+  ManagePage,
+  ManagerCard,
   LetterPage,
   LetterPop,
   NightFeed,
@@ -619,7 +623,8 @@ function Site({
   /** The nickname from the settings; without one, the name the account was made with. */
   const nickname = buddy.progress.profile.display_name;
   const name = hasNickname(nickname) ? nickname : (student?.name ?? (teacher ? "thầy cô" : displayName(nickname)));
-  const sections = useMemo(() => menuSections(beta, who), [beta, who]);
+  const manager = useManager();
+  const sections = useMemo(() => menuSections(beta, who, manager), [beta, who, manager]);
   const { day, letters, refresh, markOpened } = useDay(student);
   const myClasses = (student && day?.classes) || null;
   useSitting(buddy.progress.focus_sessions, Boolean(myClasses?.length));
@@ -734,6 +739,11 @@ function Site({
               {buddy.error}
             </div>
           )}
+          {manager && location.pathname === "/" && (
+            <Suspense fallback={null}>
+              <ManagerCard />
+            </Suspense>
+          )}
           <BedtimeNudge now={now} hidden={who === "teacher" || Boolean(active) || FULL_PAGES.has(location.pathname)} />
           {who === "teacher" && FOR_STUDENTS.includes(location.pathname) && (
             <p className="sh-note">Trang này viết cho học sinh, nên “em” ở đây là học sinh. Thầy cô xem được mọi phần.</p>
@@ -752,6 +762,14 @@ function Site({
                 element={
                   <Suspense fallback={<PageLoading>Đang mở bảy cánh cửa…</PageLoading>}>
                     <DoorsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={MANAGE_PATH}
+                element={
+                  <Suspense fallback={<PageLoading>Đang mở trang quản lý…</PageLoading>}>
+                    <ManagePage />
                   </Suspense>
                 }
               />
@@ -1181,6 +1199,7 @@ function Site({
           />
         </Suspense>
       )}
+      <SiteLine page={location.pathname} account={student?.id ?? teacher?.id ?? null} session={inSession} free={free} onClasses={refresh} />
       {letters.length > 0 && free && (
         <Suspense fallback={null}>
           <LetterPop letter={letters[0]} more={letters.length - 1} onDone={markOpened} />

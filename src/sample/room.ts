@@ -7,6 +7,10 @@ export const ROOM_PROFILE_KEY = "focus-buddy-discord-profile-v1";
 type Line = [room: string, who: string, of: string, buddy: string, minutesAgo: number, body: string, liked?: Record<string, number>, answers?: string];
 /** Talk between made-up students, under nicknames. */
 const LINES: readonly Line[] = [
+  ["chung", "Tường Linh", "8A", "cat", 210, "Hôm nay lớp mình thắp được bao nhiêu đèn rồi nhỉ?"],
+  ["chung", "Hoàng Phúc", "8A", "dragon", 204, "Sáu mươi ba. Còn ba mươi bảy phiên nữa là sáng cả phố!", { "🔥": 6 }, "Tường Linh"],
+  ["chung", "Hà My", "8A", "axolotl", 48, "Tối nay 7 giờ ai rảnh thì cùng ngồi 20 phút nha. Mình làm bài Địa.", { "👍": 5 }],
+  ["chung", "Khánh Chi", "8A", "cat", 41, "Mình tham gia. Cất điện thoại vào cặp trước cho chắc.", { "🎯": 2 }, "Hà My"],
   ["tu-hoc", "Khánh Chi", "8A", "cat", 96, "20 phút tới mình tóm tắt bài Sử, hẹn gặp lại sau khi chuông reo."],
   ["tu-hoc", "Quốc Huy", "8A", "owl", 92, "Mình cũng vào học đây, làm bài đoán rồi đo.", { "🔥": 2 }],
   ["tu-hoc", "Khánh Chi", "8A", "cat", 70, "Xong rồi. Hôm nay mình chỉ nghĩ tới điện thoại hai lần, tuần trước là sáu lần.", { "👍": 4, "🎯": 1 }],

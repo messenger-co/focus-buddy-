@@ -34,12 +34,14 @@ export const BoardPage = lazyPage(() => import("./streak/BoardPage"));
 export const DoorsPage = lazyPage(() => import("./doors/DoorsPage"));
 export const CasePage = lazyPage(() => import("./case/CasePage"));
 export const CarePage = lazyPage(() => import("./care/CarePage"));
+export const ManagePage = lazyPage(() => import("./site/ManagePage"));
 
 /** What opens over a page. */
 export const Assistant = lazyPage(() => import("./ai3/Assistant"));
 export const SettingsPanel = lazyPage(() => import("./shell/SettingsPanel"));
 export const FloatingBuddy = lazyPage(() => import("./buddy2/FloatingBuddy"));
 export const LetterPop = lazyPage(() => import("./streak/LetterPop"));
+export const ManagerCard = lazyPage(() => import("./site/ManagerCard"));
 export const Tour = lazyPage(() => import("./tour/Tour"));
 /** For judges and visitors: the site with made-up data. */
 export const SampleBar = lazyPage(() => import("./sample/SampleBar"));

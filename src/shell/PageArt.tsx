@@ -6,6 +6,7 @@ import { CASE_PATH } from "../case/path";
 import { DOORS_PATH } from "../doors/doors";
 import { NIGHT_FEED_PATH } from "../feed/paths";
 import { CLASS_SCAN_PATH } from "../research/paths";
+import { MANAGE_PATH } from "../site/line";
 import { BOARD_PATH } from "../streak/paths";
 import { TEACHER_PATH } from "../teacher/teacher";
 import "./page-art.css";
@@ -24,6 +25,7 @@ const BEHIND: Record<string, string> = {
   [BOARD_PATH]: "linear-gradient(180deg, #0d1c42, #26407f)",
   "/thao-luan": "linear-gradient(180deg, #14265c, #335096)",
   "/gioi-thieu-du-an": "linear-gradient(165deg, #edf3ff, #b4cbf9)",
+  [MANAGE_PATH]: "linear-gradient(180deg, #12224f, #2c4fa8)",
   [CARE_PATH]: "linear-gradient(180deg, #e4eefe, #bcd3fb)",
   [CASE_PATH]: "linear-gradient(180deg, #16265c, #4b5fa0)",
   [DOORS_PATH]: "linear-gradient(180deg, #14265c, #24407f)",
@@ -331,6 +333,27 @@ const Handed = (u: Url) => (
   </>
 );
 
+/** A megaphone, and the people it reaches. */
+const Everybody = (u: Url) => (
+  <>
+    <circle cx="44" cy="40" r="40" fill={u("sun")} fillOpacity="0.35" />
+    <g className="pa-right">
+      <path d="M70 26c7 6 7 24 0 30M80 18c13 12 13 35 0 47" fill="none" stroke="#ffd47a" strokeWidth="4.6" strokeLinecap="round" />
+    </g>
+    <g className="pa-front">
+      <path d="M22 34h12v16H22a5 5 0 0 1-5-5v-6a5 5 0 0 1 5-5Z" fill="#e24a30" />
+      <path d="M33 33 61 17v50L33 51Z" fill="#fff6e9" />
+      <path d="M26 50h10l4 16h-9Z" fill="#a8301c" />
+    </g>
+    {[20, 47, 74, 101].map((x, i) => (
+      <g key={x} fill={["#8fabff", "#ffc53d", "#7fe0b8", "#ffb39d"][i]}>
+        <circle cx={x} cy="74" r="6.5" />
+        <path d={`M${x - 12} 96a12 13 0 0 1 24 0Z`} />
+      </g>
+    ))}
+  </>
+);
+
 /** Buddy on the rug in its room, and the bar that says how it is. */
 const BuddyRoom = (u: Url) => (
   <>
@@ -401,6 +424,7 @@ const ART: Record<string, (u: Url) => ReactNode> = {
   [BOARD_PATH]: Lamps,
   "/thao-luan": School,
   "/gioi-thieu-du-an": Board,
+  [MANAGE_PATH]: Everybody,
   [CARE_PATH]: BuddyRoom,
   [CASE_PATH]: Bell,
   [DOORS_PATH]: Door,

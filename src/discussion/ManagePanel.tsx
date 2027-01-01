@@ -1,6 +1,9 @@
 import { useId, useState } from "react";
 import { Megaphone } from "lucide-react";
-import { CALL_MAX, TIMES, untilText } from "./manage";
+import { Link } from "react-router-dom";
+import { callAll, CALL_MAX } from "../site/server";
+import { MANAGE_PATH, tellEverybody } from "../site/line";
+import { TIMES, untilText } from "./feed";
 import type { Room } from "./RoomList";
 
 export type Leaving = { author: string; alias: string };
@@ -12,6 +15,11 @@ export default function ManagePanel({ room, leaving, onLeaving }: { room: Room; 
   const [wipe, setWipe] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
+  const call = (text: string) =>
+    callAll(room.profile.alias || "Quản lý trang", text).then(
+      () => (tellEverybody(), true),
+      () => false,
+    );
   const run = async (work: Promise<boolean>, done: string) => {
     setBusy(true);
     const ok = await work;
@@ -60,11 +68,11 @@ export default function ManagePanel({ room, leaving, onLeaving }: { room: Room; 
         className="tl-manage"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (word.trim() && (await run(room.callAll(word.trim()), "Đã báo cho mọi người."))) setWord("");
+          if (word.trim() && (await run(call(word.trim()), "Đã báo cho mọi người, trên mọi trang."))) setWord("");
         }}
       >
         <label className="ui-field" htmlFor={id}>
-          Nhắn cho mọi người trong phòng
+          Nhắn cho mọi người, trên mọi trang
         </label>
         <textarea id={id} className="ui-textarea" rows={2} maxLength={CALL_MAX} value={word} onChange={(e) => setWord(e.target.value)} />
         <button type="submit" className="ui-btn" data-size="sm" disabled={busy || !word.trim()}>
@@ -74,6 +82,9 @@ export default function ManagePanel({ room, leaving, onLeaving }: { room: Room; 
       </form>
       <p className="ui-small" role="status">{said}</p>
       <p className="ui-small">Để xóa một tin hoặc mời ai ra khỏi phòng, chạm vào tin của bạn ấy.</p>
+      <Link className="ui-link" to={MANAGE_PATH}>
+        Xem ai đang ở trên trang, mời, xếp lớp
+      </Link>
       {room.care.people.length > 0 && (
         <>
           <h4 className="ui-h4">Đang ở ngoài phòng</h4>

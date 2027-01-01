@@ -1,0 +1,378 @@
+/* What the site says on every page, and the page of its managers (prefix mg-). */
+
+/* ---------- Notices ---------- */
+/* Over everything, also over a session that fills the screen of a phone. */
+.app .mg-notices {
+  position: fixed;
+  z-index: 1200;
+  top: calc(var(--head, 72px) + 10px);
+  left: 50%;
+  display: grid;
+  gap: 10px;
+  width: min(560px, calc(100vw - 20px));
+  translate: -50% 0;
+}
+.app :fullscreen .mg-notices,
+.app[data-alone] .mg-notices {
+  top: max(12px, env(safe-area-inset-top));
+}
+.app .mg-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: start;
+  padding: 15px 12px 15px 18px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 22px 50px -18px rgb(8 20 37 / 0.75);
+}
+.app .mg-notice > .lucide {
+  margin-top: 2px;
+  color: var(--gold);
+}
+.app .mg-notice strong {
+  display: block;
+  color: var(--on-night);
+  font-size: calc(16.5px * var(--fs));
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.app .mg-notice p {
+  max-height: 34svh;
+  margin: 3px 0 0;
+  overflow-y: auto;
+  color: var(--on-night-2);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.app .mg-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.app .mg-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.app .mg-x:hover:not(:disabled) {
+  background: color-mix(in srgb, currentcolor 14%, transparent);
+}
+
+/* ---------- The way in, on the home page ---------- */
+.app .mg-door {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 22px;
+  padding: 14px 22px;
+  border-radius: 16px;
+  color: var(--on-night);
+  text-decoration: none;
+}
+.app .mg-door > .lucide:first-child {
+  color: var(--gold);
+}
+.app .mg-door strong {
+  display: block;
+  font-weight: 600;
+}
+.app .mg-door small {
+  color: var(--on-night-2);
+  font-size: calc(15px * var(--fs));
+}
+
+/* ---------- The page ---------- */
+.app .mg :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.app .mg-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: clamp(22px, 3vw, 36px) clamp(20px, 3.4vw, 42px);
+  border-radius: 24px;
+}
+.app .mg-now h1 {
+  color: var(--on-night-2);
+}
+.app .mg-now p {
+  color: var(--on-night-2);
+}
+.app .mg-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 2px 0 6px;
+  font-size: calc(clamp(20px, 17px + 0.8vw, 26px) * var(--fs));
+}
+.app .mg-count b {
+  color: var(--gold);
+  font-size: 2.6em;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.app .mg-again {
+  display: grid;
+  gap: 6px;
+  max-width: 400px;
+}
+.app .mg-again > .ui-btn {
+  justify-self: start;
+}
+.app .mg-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
+}
+.app .mg-side {
+  display: grid;
+  gap: 20px;
+}
+.app .mg-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(18px, 2.4vw, 30px);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--card-ring), var(--card-shade);
+}
+.app .mg-card > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+.app .mg-card > .ui-btn {
+  justify-self: start;
+}
+.app .mg-card .ui-p {
+  color: var(--ink-2);
+}
+.app .mg-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.app .mg-all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 540;
+}
+.app :is(.mg-list, .mg-in, .mg-calls) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app .mg-short {
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app .mg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+  border-top: 1px solid var(--hair);
+}
+.app .mg-row:first-child {
+  border-top: 0;
+}
+.app .mg-row label {
+  display: grid;
+  flex: 1 1 220px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 60px;
+  padding: 7px 0;
+  cursor: pointer;
+}
+.app .mg-row strong {
+  display: block;
+  font-weight: 560;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.app .mg-row small {
+  color: var(--ink-2);
+  font-size: calc(14.5px * var(--fs));
+}
+.app .mg-face {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--trace-wash);
+  color: var(--trace-text);
+  font-weight: 620;
+}
+.app .mg-at {
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 9px;
+  background: var(--golden-wash);
+  color: var(--ink);
+  font-size: calc(14.5px * var(--fs));
+  font-weight: 520;
+}
+.app .mg-do {
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hair);
+}
+.app .mg-do form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+}
+.app .mg-do label {
+  grid-column: 1 / -1;
+  font-weight: 540;
+}
+.app .mg-form {
+  display: grid;
+  gap: 8px;
+}
+.app .mg-form .ui-btn {
+  justify-self: start;
+  margin-top: 6px;
+}
+.app .mg-said {
+  min-height: 1.5em;
+  color: var(--detox-text);
+  font-weight: 540;
+}
+.app .mg-now .mg-said {
+  color: var(--on-night);
+}
+.app .mg-said[data-bad] {
+  color: var(--family-text);
+}
+.app .mg-said:empty {
+  display: none;
+}
+.app .mg-calls li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hair);
+}
+.app .mg-calls p {
+  color: var(--ink-2);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.app .mg-calls strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 560;
+}
+.app .mg-in {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app .mg-in li {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 14px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.app .mg-in .mg-x {
+  margin: 0;
+}
+.app .mg-find {
+  position: relative;
+  display: block;
+}
+.app .mg-find .lucide {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  color: var(--ink-3);
+  translate: 0 -50%;
+}
+.app .mg-find .ui-input {
+  width: 100%;
+  padding-left: 44px;
+}
+@media (max-width: 899px) {
+  .app .mg-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .app .mg-side {
+    gap: 14px;
+  }
+}
+@media (max-width: 479px) {
+  .app .mg-at {
+    margin: -4px 0 10px 44px;
+  }
+  .app .mg-do form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion="minimal"]) .app {
+    .mg-notice {
+      animation: mg-in 0.55s var(--spring) backwards;
+    }
+    .mg-count b {
+      display: inline-block;
+      animation: mg-pop 0.5s var(--spring);
+    }
+    .mg-row {
+      animation: mg-row 0.4s var(--ease) backwards;
+    }
+  }
+}
+@keyframes mg-in {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.96);
+  }
+}
+@keyframes mg-pop {
+  from {
+    opacity: 0.3;
+    transform: translateY(10px);
+  }
+}
+@keyframes mg-row {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

@@ -3,7 +3,7 @@ import Picture, { Shade, type Url } from "../ui/scene/Picture";
 import { Book, INK, Letter, Rules, Sheet } from "../ui/scene/parts";
 import "./room-art.css";
 
-/** The light inside, by room, so ten windows side by side do not look alike. */
+/** The light inside, by room, so the rooms side by side do not look alike. */
 const WALL = {
   gold: "linear-gradient(170deg, #fff0c2, #ffca66)",
   sky: "linear-gradient(170deg, #eaf2ff, #a3c1f8)",
@@ -55,6 +55,44 @@ const PIECE = "M4 0H36a4 4 0 0 1 4 4v9a8 8 0 1 1 0 14v9a4 4 0 0 1-4 4H4a4 4 0 0 
 const PARTNER = "M4 0H36a4 4 0 0 1 4 4V36a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4v-9a8 8 0 1 0 0-14V4a4 4 0 0 1 4-4Z";
 
 const SCENES = {
+  // The bench under the tree of the school yard, where everybody meets.
+  chung: [
+    "sky",
+    (u) => (
+      <>
+        <circle cx="160" cy="22" r="30" fill={u("sun")} fillOpacity="0.8" />
+        <circle cx="160" cy="22" r="11" fill="#ffd45e" />
+        <path d="M-300 78h800v300h-800Z" fill="#62c298" />
+        <path d="M-300 78h800v5h-800Z" fill="#8fe0bb" />
+        <path d="M30 84c4-16 3-34 0-50h13c-3 16-4 34 0 50Z" fill="#8a5230" />
+        <g className="ra-head">
+          <circle cx="20" cy="26" r="20" fill="#1f9d78" />
+          <circle cx="52" cy="24" r="21" fill="#27b088" />
+          <circle cx="36" cy="10" r="20" fill="#37c79b" />
+        </g>
+        <Shade u={u} x={110} y={95} r={52} h={5} />
+        <path d="M64 72h92v8H64ZM72 80h7v15h-7ZM141 80h7v15h-7Z" fill="#b5713a" />
+        <path d="M64 56h92v7H64ZM72 56h7v20h-7ZM141 56h7v20h-7Z" fill="#8a5230" />
+        {[
+          [86, BLUE],
+          [110, RED],
+          [134, "#ffb42a"],
+        ].map(([x, color], i) => (
+          <g key={String(x)}>
+            <path d={`M${Number(x) - 10} 74c0-15 4-20 10-20s10 5 10 20Z`} fill={String(color)} />
+            <circle cx={Number(x)} cy="46" r="8" fill={["#ffd9b8", "#f2c199", "#ffe0c4"][i]} />
+            <path d={`M${Number(x) - 8} 45c0-7 4-10 8-10s8 3 8 10c-4-4-12-4-16 0Z`} fill="#33231a" />
+          </g>
+        ))}
+        <g className="ra-song">
+          <path d="M92 8h36a7 7 0 0 1 7 7v8a7 7 0 0 1-7 7h-16l-8 7v-7H92a7 7 0 0 1-7-7v-8a7 7 0 0 1 7-7Z" fill="#fff" />
+          <circle cx="99" cy="19" r="2.8" fill={BLUE} />
+          <circle cx="110" cy="19" r="2.8" fill={BLUE} />
+          <circle cx="121" cy="19" r="2.8" fill={BLUE} />
+        </g>
+      </>
+    ),
+  ],
   "tu-hoc": [
     "gold",
     (u) => (

@@ -31,6 +31,10 @@ export interface DiscordMessage {
   id: string;
   channelId: string;
   authorId: string;
+  /** The same for everything one account has written; an author's id lasts for one visit. */
+  writer?: string;
+  /** Written by this student, on this device or another. */
+  mine?: boolean;
   alias: string;
   className: string;
   buddy: string;
@@ -76,7 +80,19 @@ export const CHANNEL_CATEGORIES: { id: ChannelCategoryId; label: string }[] = [
   { id: "lounge", label: "Giờ nghỉ và nội quy" },
 ];
 
+/** Where everybody meets: the first in the list, and the one that opens by itself. */
+export const MAIN_ROOM = "chung";
+
 export const DISCORD_CHANNELS: DiscordChannel[] = [
+  {
+    id: MAIN_ROOM,
+    slug: "phòng-chung",
+    name: "Phòng chung",
+    category: "general",
+    topic: "Mọi người gặp nhau ở đây.",
+    prompt: "Hôm nay của em thế nào?",
+    openers: ["Hôm nay mình ", "Chào cả phòng, mình là ", "Có ai đang học không?"],
+  },
   {
     id: "tu-hoc",
     slug: "bàn-tự-học",
