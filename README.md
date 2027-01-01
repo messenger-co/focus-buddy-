@@ -9,7 +9,7 @@ Học cùng một bạn nhỏ biết đọc sách, nhảy và ăn mừng khi b�
 - **Cập nhật và ngoại tuyến**: Service worker trên GitHub Pages định danh phiên bản bằng **nội dung thực tế của các tài nguyên bản dựng**, không chỉ tên tệp. Nếu phát hiện bộ nhớ đệm được cập nhật, trang thông báo để người dùng **chủ động** tải lại sau khi lưu công việc, không tự ngắt phiên tập trung. Mất mạng hoặc không kiểm tra được cập nhật đều có trạng thái riêng. Trong Cài đặt vẫn có nút **Kiểm tra cập nhật**.
 - **Trợ lý** có 11 chế độ học, trả lời bằng tiếng Việt, dừng tạo câu trả lời và tùy chọn lưu lịch sử trên thiết bị. Supabase Edge Function `chat` hỏi `gemini-3.5-flash-lite` trước; khi Gemini hết lượt hoặc lỗi thì chuyển nguyên hội thoại sang `openai/gpt-oss-120b` trên Groq. Gemini chỉ bật khi có secret `GEMINI_API_KEY`; xóa secret đó là quay về Groq. Lưu ý: điều khoản Gemini API yêu cầu người dùng từ 18 tuổi, và gói miễn phí cho phép Google dùng nội dung gửi lên. Câu trả lời hiển thị bảng, trích dẫn và khối mã. Trước khi gửi, ứng dụng nhắc học sinh xóa số điện thoại hoặc email. Nếu phiên khách hết hạn, trợ lý tự tạo phiên mới và gửi lại một lần.
 - **Thông báo hết giờ** (tùy chọn) trong trang Giờ tập trung: chuông và thông báo hệ thống khi hết phiên học hoặc giờ nghỉ, kể cả khi bạn đang ở trang khác hoặc thẻ khác.
-- **Phòng thảo luận** kiểm tra lại mọi tin nhận từ thiết bị khác (không giả danh hệ thống, không sửa lời người khác, giới hạn tốc độ gửi). Nút báo cáo ẩn tin và các tin khác của người đó trên thiết bị của bạn, có nút hoàn tác.
+- **Phòng thảo luận** chỉ đọc tin từ máy chủ, nên không ai nói thay người khác được; lời nhắn, cảm ơn và ghim đều được giữ lại. Nút báo cáo ẩn tin và các tin khác của người đó trên thiết bị của bạn, có nút hoàn tác.
 - **Phòng học sinh** mở sẵn các đề tự học. Khi phòng mở, học sinh vào thảo luận bằng tài khoản của mình. Bạn học chỉ thấy biệt danh do trang đặt sẵn, không thấy tên. Để tổ chức thảo luận trực tuyến, quản trị viên triển khai migration, phân công kiểm duyệt và mở dịch vụ theo hướng dẫn Supabase.
 
 ### Dự án nghiên cứu Popcorn Brain
@@ -144,9 +144,19 @@ Máy chủ tự tính giờ bắt đầu và kết thúc, nên phiên ngắn hơ
 
 Buddy có ba thanh trạng thái: **No bụng**, **Tò mò**, **Thư thái**. Mỗi phiên 20 phút trọn vẹn làm cả ba thanh đầy lên một chút và cho học sinh một lượt chăm: cho ăn, đọc sách hoặc đi dạo (`/#/cham-buddy`, có thẻ dẫn vào ở **Trang chủ** và trong khung trò chuyện của Buddy). Các thanh hạ dần theo ngày nhưng không xuống dưới một phần tư, và trang không trách học sinh nghỉ. Càng nhiều phiên trọn vẹn, Buddy càng lên cấp: phòng có thêm đồ, Buddy có thêm thứ để mặc. Luật nằm trong `src/care/care.ts`. Tài khoản thầy cô không có phần này.
 
-### Người quản lý phòng thảo luận
+### Người quản lý trang
 
-Người quản lý xóa được mọi tin, mời ai đó ra khỏi phòng (1 giờ, 1 ngày, 1 tuần, hoặc tới khi cho vào lại) và nhắn một lời cho mọi người trong phòng. Quyền do máy chủ kiểm tra ở từng lệnh. Chạy một lần tệp [`supabase/migrations/202701010001_discussion_manager.sql`](supabase/migrations/202701010001_discussion_manager.sql), rồi chủ cơ sở dữ liệu thêm người quản lý bằng SQL (câu lệnh nằm ở đầu tệp đó). Người bị mời ra được nhận ra theo tài khoản; khách xóa dữ liệu trình duyệt thì có thể vào lại như người mới.
+Người quản lý có thêm trang **Quản lý trang** (`/#/quan-ly`, có thẻ dẫn vào ở **Trang chủ** và trong menu):
+
+- **Ai đang ở đây**: số người đang mở trang, kể cả khách, và mỗi người đang xem trang nào.
+- **Mời**: chọn người rồi mời vào một phiên 20 phút, câu chuyện, một phòng thảo luận… Lời mời hiện ngay trên màn hình của họ.
+- **Nhắn cho cả trang**: lời nhắn hiện trên mọi trang, trong 24 giờ, và gỡ được.
+- **Xếp lớp**: thêm học sinh có tài khoản vào lớp của một thầy cô, hoặc đưa ra. Em được thêm nhận thông báo và tự rời lớp được.
+- **Khởi động lại trang**: mọi trang đang mở tải lại. Ai đang trong phiên 20 phút thì tải lại khi xong phiên.
+
+Ở **Phòng thảo luận**, người quản lý xóa được mọi tin và mời ai đó ra khỏi phòng (1 giờ, 1 ngày, 1 tuần, hoặc tới khi cho vào lại). Người bị mời ra được nhận ra theo tài khoản; khách xóa dữ liệu trình duyệt thì có thể vào lại như người mới.
+
+Chạy lần lượt [`202701010001_discussion_manager.sql`](supabase/migrations/202701010001_discussion_manager.sql) và [`202701020001_site_and_talk.sql`](supabase/migrations/202701020001_site_and_talk.sql), rồi chủ cơ sở dữ liệu thêm người quản lý bằng SQL (câu lệnh nằm ở đầu tệp thứ nhất). Quyền do máy chủ kiểm tra ở từng lệnh. Máy chủ giữ trang đang mở của mỗi người tới 10 phút sau khi họ rời đi; chân mọi trang có ghi điều này.
 
 ### Bản xem thử cho ban giám khảo và khách
 

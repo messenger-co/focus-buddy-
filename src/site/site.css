@@ -12,9 +12,23 @@
   width: min(560px, calc(100vw - 20px));
   translate: -50% 0;
 }
+/* A session keeps its clock: here the word comes from below. */
 .app :fullscreen .mg-notices,
 .app[data-alone] .mg-notices {
-  top: max(12px, env(safe-area-inset-top));
+  top: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+/* On a wide screen the sky beside the clock is empty. */
+@media (min-width: 900px) {
+  .app :fullscreen .mg-notices,
+  .app[data-alone] .mg-notices {
+    top: 16px;
+    right: 20px;
+    bottom: auto;
+    left: auto;
+    width: min(480px, 40vw);
+    translate: none;
+  }
 }
 .app .mg-notice {
   display: grid;

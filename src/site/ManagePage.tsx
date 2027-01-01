@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Megaphone, RotateCw, Search, Send, UserMinus, UserPlus, Users } from "lucide-react";
 import { oneLine } from "../account/text";
 import { pageTitle } from "../shell/nav";
 import { PLACES } from "./places";
-import { tellEverybody, useManager } from "./line";
+import { tellEverybody, useLine, useManager } from "./line";
 import {
   addToClass,
   CALL_MAX,
@@ -69,6 +69,13 @@ function useWork() {
 /** For managers: who is there, a word to all of them, invitations, classes, and loading the site again everywhere. */
 export default function ManagePage() {
   const manager = useManager();
+  // The server needs a moment to say who this is; without a network it never does.
+  const asked = useLine() !== null;
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLate(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [online, setOnline] = useState<Online | null>(null);
   const [school, setSchool] = useState<School | null>(null);
   const [problem, setProblem] = useState("");
@@ -112,11 +119,15 @@ export default function ManagePage() {
       <div className="ui-page">
         <header className="ui-top">
           <h1 className="ui-h1">Quản lý trang</h1>
-          <p className="ui-p">Trang này dành cho người quản lý. Nếu bạn là người quản lý, hãy đăng nhập đúng tài khoản rồi đợi vài giây.</p>
+          <p className="ui-p" role="status">
+            {asked || late ? "Trang này dành cho người quản lý. Nếu bạn là người quản lý, hãy đăng nhập đúng tài khoản." : "Đang mở…"}
+          </p>
         </header>
-        <Link className="ui-btn" to="/">
-          Về trang chủ
-        </Link>
+        {(asked || late) && (
+          <Link className="ui-btn" to="/">
+            Về trang chủ
+          </Link>
+        )}
       </div>
     );
   return (
@@ -198,7 +209,7 @@ function Now({ people, loaded }: { people: Person[]; loaded: boolean }) {
 }
 
 /** A tick, a face and a name: the same row in both lists. */
-function Row({ name, note, ticked, onTick, children }: { name: string; note: string; ticked: boolean; onTick: (on: boolean) => void; children?: React.ReactNode }) {
+function Row({ name, note, ticked, onTick, children }: { name: string; note: string; ticked: boolean; onTick: (on: boolean) => void; children?: ReactNode }) {
   return (
     <li className="mg-row">
       <label>
@@ -398,7 +409,6 @@ function Classes({ school, changed }: { school: School | null; changed: () => vo
   const [find, setFind] = useState("");
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const { busy, run, line } = useWork();
-  const list = useRef<HTMLUListElement>(null);
   const one = school?.classes.find((c) => c.id === picked) ?? school?.classes[0];
   const inside = school?.students.filter((s) => one && s.classes.includes(one.id)) ?? [];
   const looked = plain(find.trim());
@@ -459,7 +469,7 @@ function Classes({ school, changed }: { school: School | null; changed: () => vo
             <Search size={18} aria-hidden="true" />
             <input id={`${id}-find`} className="ui-input" type="search" value={find} placeholder="Tìm theo tên" autoComplete="off" onChange={(e) => setFind(e.target.value)} />
           </span>
-          <ul className="mg-list mg-short" ref={list}>
+          <ul className="mg-list mg-short">
             {outside.slice(0, 200).map((s) => (
               <Row
                 key={s.id}

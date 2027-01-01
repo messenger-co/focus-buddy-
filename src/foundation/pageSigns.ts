@@ -16,6 +16,7 @@ const SIGNS = {
   /** A second Buddy already sits with the student. */
   "data-mate": ".fc-mate",
   "data-talk": ".tl[data-open]",
+  "data-chat": ".tl",
   "data-fetching": ".route-loading:not([data-small])",
   /** The page ends on a night field, so the evening after it is night too. */
   "data-nightfall": '[data-ends="night"]',

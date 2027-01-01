@@ -26,7 +26,8 @@ import { HOUSE_RULES, type DiscordMessage, type StudentPresence } from "./discor
 import { MAX_DISCUSSION_MESSAGE_LENGTH, normalizeMessageText } from "./moderation";
 import { classLabel, dayLabel, groupMessages } from "./threads";
 import { useSay } from "../foundation/reader";
-import { useWide } from "./useWide";
+import { useKeyboard } from "./useKeyboard";
+import { useMedia } from "./useMedia";
 
 const RULES_ROOM = "noi-quy";
 const LIMIT = MAX_DISCUSSION_MESSAGE_LENGTH;
@@ -76,6 +77,8 @@ export default function Talk({
   const [waiting, setWaiting] = useState("");
   const [missed, setMissed] = useState(0);
   const [leaving, setLeaving] = useState<Leaving | null>(null);
+  const box = useRef<HTMLElement>(null);
+  useKeyboard(box);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const atEnd = useRef(true);
@@ -250,7 +253,8 @@ export default function Talk({
     },
   };
 
-  const wide = useWide();
+  // Room for a third column beside the rooms and the talk (discussion.css).
+  const wide = useMedia("(min-width: 1240px)", false);
   const toggle = (next: Panel) => setPanel((now) => (now === next ? null : next));
   const close = () => {
     setPanel(null);
@@ -271,7 +275,7 @@ export default function Talk({
 
   return (
     <>
-    <section className="tl-talk" aria-labelledby="tl-room-name">
+    <section ref={box} className="tl-talk" aria-labelledby="tl-room-name">
       <header className="tl-head">
         <button type="button" className="tl-tool tl-back" aria-label="Về danh sách phòng" onClick={onLeave}>
           <ArrowLeft size={22} aria-hidden="true" />

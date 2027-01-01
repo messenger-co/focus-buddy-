@@ -118,6 +118,7 @@ try {
   await as(boss); await q("select public.fb_discussion_send_out('visit-an1','Bạn',1,false)");
   await root(); await q("update fb_discussion.outside set account = $1", [an]);
   await as(an); eq(typeof (await feed("visit-an9")).out.until, "string");
+  eq((await feed("visit-an9")).messages, []);
   await deny("select public.fb_discussion_react('msg-boss-1','visit-an9','👍')", [], /out of the room/);
   await deny("select public.fb_discussion_pin('msg-boss-1','visit-an9',true)", [], /out of the room/);
   console.log(`Quản lý trang và phòng thảo luận mới: ${checks} kiểm tra đạt.`);

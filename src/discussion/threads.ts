@@ -57,6 +57,13 @@ export function whenShort(iso: string, now = Date.now()) {
   return dm(day);
 }
 
+/** The name that fits under a small picture: "Lê Hà My 8A" is "Hà My", "Nguyễn Hoàng Phúc" is "Phúc". */
+export function shortName(alias: string): string {
+  const words = alias.replace(/\s+\d{1,2}\s?\p{L}?\d?$/u, "").split(/\s+/);
+  const two = words.slice(-2).join(" ");
+  return two.length > 8 ? words.at(-1)! : two;
+}
+
 /** "THCS" is saved for a student who did not name a class. */
 export const classLabel = (name: string) => (name === "THCS" ? "THCS Đồng Giao" : `Lớp ${name}`);
 

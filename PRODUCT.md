@@ -27,7 +27,7 @@ A research instrument and intervention built by and for students of three named 
 - Students work on paper tasks during the 20-minute session; the phone goes face down or out of sight.
 - Research participation requires the student's agreement and a signed parental consent form (Phiếu IVd), under Article 4 of Circular 84/2026/TT-BGDĐT.
 - Campaign activities run at school (library deep reading, standees, posters, family pledges).
-- Deployed as a static site on GitHub Pages; an optional Supabase backend serves accounts, the AI assistant, moderation, the discussion room, the board of login streaks, letters from teachers to their classes, the photos of paper work that students send to their teacher, and the picture a class lights together with whole sessions.
+- Deployed as a static site on GitHub Pages; an optional Supabase backend serves accounts, the AI assistant, moderation, the discussion room, the board of login streaks, letters from teachers to their classes, the photos of paper work that students send to their teacher, the picture a class lights together with whole sessions, and the managers' page: who has the site open now, a word to all of them, invitations, and which student is in which class.
 
 ## Capabilities and Constraints
 
@@ -57,7 +57,7 @@ A research instrument and intervention built by and for students of three named 
 
 1. Students first: every surface should help a student start and finish a 20-minute paper session. What makes them curious leads there too: the seven hidden doors open with keys that only a whole session earns. The story in seven parts (`src/case/`) works the same way: a part is one session on paper, and only a whole one opens the next. Both end after seven. Buddy is looked after with whole sessions as well (`src/care/`): its bars sink slowly and never below a quarter, it gets sleepy but never ill or cross, and what the next level brings is told beforehand. Nothing on the site feeds without end, rewards at random or scolds for a missed day, because the project argues against exactly that.
 2. Honest research: show only reported or locally recorded data, with sources and formulas visible.
-3. Privacy by default: ask before collecting, keep data on the device, never expose student identities. The board shows a name only to people with an account, and only when its owner asked for it.
+3. Privacy by default: ask before collecting, keep data on the device, never expose student identities. The board shows a name only to people with an account, and only when its owner asked for it. Managers, named one by one in the database, see who has the site open and on which page; the foot of every page says so, and the server forgets it ten minutes after somebody has left.
 4. Explainable over clever: recommendations state their rules and reasons.
 5. Readable to a judge in minutes: the project's purpose, method and results stay easy to find.
 

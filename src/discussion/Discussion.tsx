@@ -7,6 +7,7 @@ import RoomList from "./RoomList";
 import Talk from "./Talk";
 import { markSeen, readSeen } from "./threads";
 import { useDiscordDiscussion } from "./useDiscordDiscussion";
+import { useMedia } from "./useMedia";
 import { useSay } from "../foundation/reader";
 import "./discussion.css";
 
@@ -30,6 +31,9 @@ export default function Discussion({ openAccount }: { openAccount: () => void })
   const moving = useRef<"in" | "out" | null>(null);
   const listAt = useRef(0);
   const { activeChannelId, switchChannel, latest, clientId } = room;
+  // The room that can be read now. On the list of a phone that is none of them (discussion.css).
+  const beside = useMedia("(min-width: 900px)", true);
+  const shown = open ?? (beside ? activeChannelId : null);
   const others = useMemo(
     () => room.members.filter((m) => !m.isBot && m.clientId !== clientId),
     [room.members, clientId],
@@ -53,13 +57,14 @@ export default function Discussion({ openAccount }: { openAccount: () => void })
   const { out } = room.care;
 
   // What has been on screen counts as read.
-  const at = latest[activeChannelId]?.createdAt;
+  const at = shown ? latest[shown]?.createdAt : undefined;
   useEffect(() => {
-    if (at) setSeen((old) => markSeen(old, activeChannelId, at));
-  }, [activeChannelId, at]);
+    if (shown && at) setSeen((old) => markSeen(old, shown, at));
+  }, [shown, at]);
 
   return (
-    <div className="ui-page tl" data-open={open ? "" : undefined} data-no-reveal="">
+    // An open room takes the whole screen of a phone; whoever is out of it keeps the ways to the other pages.
+    <div className="ui-page tl" data-open={open && !out ? "" : undefined} data-no-reveal="">
       {out && (
         <section className="tl-out" role="status">
           <DoorClosed size={34} aria-hidden="true" />
@@ -71,6 +76,7 @@ export default function Discussion({ openAccount }: { openAccount: () => void })
         <RoomList
           room={room}
           others={others}
+          shown={shown}
           seen={seen}
           replace={!!open}
           onEnter={() => {

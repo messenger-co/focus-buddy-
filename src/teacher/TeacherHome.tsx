@@ -183,6 +183,8 @@ export default function TeacherHome({ teacher, onSignOut }: { teacher: Teacher; 
             <ul className="ui-list">
               <li>Trên máy chủ: tên, trường, email, tên các lớp, danh sách em đã nhập mã lớp, thư đã gửi và ảnh bài làm các em gửi. Thư tự xóa sau 90 ngày, ảnh sau 60 ngày.</li>
               <li>Chỉ thầy cô của lớp mở được ảnh. Thầy cô đừng đăng lại ảnh có tên hay chữ của các em khi chưa hỏi các em và phụ huynh.</li>
+              <li>Khi thầy cô hoặc các em mở trang, người quản lý thấy ai đang xem trang nào. Máy chủ quên điều này sau 10 phút.</li>
+              <li>Người quản lý thấy tên các lớp, tên học sinh có tài khoản, và xếp được học sinh vào lớp. Em nào được xếp thì nhận thông báo.</li>
               <li>Trên máy này: kết quả các em đã quét. Sang máy khác, danh sách lớp đi theo, còn kết quả thì không.</li>
               <li>Muốn xóa tài khoản, thầy cô báo người phụ trách trang.</li>
             </ul>

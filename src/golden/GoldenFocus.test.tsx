@@ -179,7 +179,7 @@ describe("Golden 20-minute focus", () => {
       feedbackSource: "rules",
       supportWeek: 1,
       supportsOn: ["reminder", "clock", "suggestion"],
-      version: "fb-golden-2.3",
+      version: "fb-golden-2.4",
     });
     expect(screen.getByText(/Đã lưu vào hồ sơ nghiên cứu/)).toBeTruthy();
 
@@ -224,7 +224,7 @@ describe("Golden 20-minute focus", () => {
       selectedBy: "student",
       supportWeek: 7,
       supportsOn: [],
-      version: "fb-golden-2.3",
+      version: "fb-golden-2.4",
     });
     // The schedule's start day stays for the next session.
     fireEvent.click(screen.getByRole("button", { name: /Phiên mới/ }));

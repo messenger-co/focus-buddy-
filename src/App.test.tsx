@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -15,6 +16,9 @@ import { BETA_IDS, BETA_KEY } from "./foundation/beta";
 import { fetchPage, GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel } from "./pages";
 import { createDemoProgress, DEMO_STORAGE_KEY } from "./state";
 import { setFullView } from "./focus3/fullView";
+
+// A page that is fetched only when it opens takes longer than a second on a busy computer.
+configure({ asyncUtilTimeout: 5000 });
 
 const mount = (path = "/") =>
   render(
@@ -68,6 +72,7 @@ beforeAll(async () => {
     fetchPage("/"),
     fetchPage("/hanh-trinh"),
     fetchPage("/tap-trung-vang"),
+    fetchPage("/popcorn-detox"),
     ...[GamifiedHome, MissionsPage, ProgressExtras, SettingsPanel].map((page) => page.fetch()),
   ]);
 });
@@ -94,6 +99,12 @@ afterEach(() => {
 });
 
 describe("Trải nghiệm dùng thử bằng tiếng Việt", () => {
+  it("tells the frame about the page also when both open at once, as for somebody who is signed in", async () => {
+    mount("/popcorn-detox");
+    const page = await waitFor(() => document.querySelector(".ui-page[data-tone]") ?? Promise.reject(new Error("no page yet")));
+    await waitFor(() => expect(document.querySelector(".app")!.getAttribute("data-wash")).toBe(page.getAttribute("data-tone")));
+  });
+
   it("giữ mọi trang trong điều hướng chính, mỗi trang đúng một lần", () => {
     mount("/");
     // By default only the pages the research needs are in the navigation.

@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ShieldCheck } from "lucide-react";
+import { cloudConfigured } from "../cloudConfig";
+import { useSay } from "../foundation/reader";
+import { sampleRole } from "../sample/role";
 import { TOUR_PATH } from "../tour/path";
 import BrandMark from "./BrandMark";
 import Dusk from "./Dusk";
@@ -19,6 +22,9 @@ export default function SiteFooter({
   online: boolean;
   onStorage: () => void;
 }) {
+  const say = useSay();
+  // A page that is open tells the server so (src/site/line.ts), and everybody may know that.
+  const seen = cloudConfigured && !sampleRole();
   return (
     <footer className="sh-foot">
       <Dusk />
@@ -54,7 +60,10 @@ export default function SiteFooter({
         </div>
         <p className="sh-foot-note">
           <ShieldCheck size={17} aria-hidden="true" />
-          <span>Ghi chép nghiên cứu chỉ nằm trên thiết bị này.</span>
+          <span>
+            Ghi chép nghiên cứu chỉ nằm trên thiết bị này.
+            {seen && say(" Khi em mở trang, người quản lý thấy em đang xem trang nào.")}
+          </span>
           <button type="button" className="ui-link" onClick={onStorage}>
             {online ? "Đã kết nối tài khoản" : "Lưu trên thiết bị"}
           </button>

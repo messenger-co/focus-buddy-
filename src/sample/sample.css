@@ -162,6 +162,12 @@ html[data-sample] {
 .app .xt-guide ~ .workspace.workspace-topnav {
   padding-bottom: 104px;
 }
+/* An open room of the discussion has the whole screen of a phone, with the place to write at its foot. */
+@media (max-width: 899px) {
+  .app[data-talk] .xt-guide {
+    display: none;
+  }
+}
 .app .xt-steps {
   position: absolute;
   inset: 0 0 auto;

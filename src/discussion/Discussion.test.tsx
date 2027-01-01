@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import Discussion from "./Discussion";
-import { HOUSE_RULES, type DiscordMessage } from "./discordTypes";
+import { HOUSE_RULES, MAIN_ROOM, type DiscordMessage } from "./discordTypes";
 
 vi.mock("../cloud", () => ({
   apiBaseUrl: "",
@@ -10,6 +10,9 @@ vi.mock("../cloud", () => ({
   cloudConfigured: false,
   supabase: null,
 }));
+
+// A message is checked before it is sent, which takes a moment on a busy computer.
+configure({ asyncUtilTimeout: 5000 });
 
 let address = "";
 function Address() {
@@ -37,7 +40,7 @@ function named(alias = "Minh 8A") {
 function heard(...messages: Partial<DiscordMessage>[]) {
   const list = messages.map((m, i) => ({
     id: `tin-${i}`,
-    channelId: "tu-hoc",
+    channelId: MAIN_ROOM,
     authorId: "client-vy",
     alias: "Khánh Vy",
     className: "8B",
@@ -50,7 +53,7 @@ function heard(...messages: Partial<DiscordMessage>[]) {
     moderation: { engine: "rules", category: "safe", label: "" },
     ...m,
   }));
-  localStorage.setItem("focus-buddy-discord-messages-v1", JSON.stringify({ "tu-hoc": list }));
+  localStorage.setItem("focus-buddy-discord-messages-v1", JSON.stringify({ [MAIN_ROOM]: list }));
 }
 async function send(text: string) {
   fireEvent.change(field(), { target: { value: text } });
@@ -75,7 +78,7 @@ describe("the discussion room", () => {
   it("lets a new student read before asking for a name, and invents nobody", async () => {
     openRoom();
     expect(screen.getByRole("heading", { level: 1, name: "Phòng thảo luận" })).toBeTruthy();
-    expect(within(screen.getByRole("navigation", { name: "Các phòng thảo luận" })).getAllByRole("link")).toHaveLength(10);
+    expect(within(screen.getByRole("navigation", { name: "Các phòng thảo luận" })).getAllByRole("link")).toHaveLength(11);
     expect(log().getByText(/Phòng chưa có tin nào/)).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Ngoại tuyến" }));
     const people = within(screen.getByRole("region", { name: "Ai đang ở đây" }));

@@ -14,8 +14,6 @@ export type Pulse = {
   restart: string;
   call: Call | null;
   notes: Note[];
-  /** When somebody last wrote in the discussion room. */
-  talk: string | null;
 };
 export type Visitor = {
   visit: string;

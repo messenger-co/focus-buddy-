@@ -546,6 +546,12 @@ export function useDiscordDiscussion() {
     gone.current = { outside: new Set(next.outside), removed: new Set([...gone.current.removed, ...next.removed]) };
     const wasOut = careRef.current.out;
     careRef.current = { manager: next.manager, out: next.out, outside: next.outside, people: next.people };
+    // Let in again: what was said in the meantime has to be read from the start.
+    if (wasOut && !next.out) {
+      since.current = null;
+      turn.idle = 0;
+      lastLook.current();
+    }
     setCare((old) => (JSON.stringify(old) === JSON.stringify(careRef.current) ? old : careRef.current));
 
     const hidden = (m: DiscordMessage) => gone.current.removed.has(m.id) || mutedRef.current.has(m.authorId) || mutedRef.current.has(m.writer ?? "");
@@ -630,6 +636,12 @@ export function useDiscordDiscussion() {
     },
     [lookNow, tellRoom],
   );
+  /** The server's room cannot be reached: nothing done here now would last. */
+  const cutOff = useCallback(() => {
+    if (transportRef.current !== "local" || !cloudConfigured || !supabase || sampleRole()) return false;
+    setNotice(say("Em đang ngoại tuyến. Có mạng rồi em thử lại nhé."));
+    return true;
+  }, []);
   const sendOut = useCallback(
     (author: string, alias: string, hours: number | null, wipe: boolean) => settled(sendAway(author, alias, hours, wipe)),
     [settled],
@@ -1457,11 +1469,8 @@ export function useDiscordDiscussion() {
         }
       }
 
-      // No network: what cannot be sent goes back into the field, instead of standing here as if it were.
-      if (transportRef.current === "local" && cloudConfigured && supabase && !sampleRole()) {
-        setNotice(say("Chưa gửi được. Em kiểm tra mạng rồi thử lại nhé."));
-        return false;
-      }
+      // What cannot be sent goes back into the field, instead of standing here as if it were.
+      if (cutOff()) return false;
 
       // The server's room, or a room on this device alone (made-up talk, a site without a server)
       setSending(true);
@@ -1599,6 +1608,7 @@ export function useDiscordDiscussion() {
         return;
       }
 
+      if (cutOff()) return;
       const list = storeRef.current[channelId] || [];
       const target = list.find((m) => m.id === messageId);
       if (!target) return;
@@ -1651,6 +1661,7 @@ export function useDiscordDiscussion() {
         return;
       }
 
+      if (cutOff()) return;
       const list = storeRef.current[channelId] || [];
       const target = list.find((m) => m.id === messageId);
       if (!target) return;
@@ -1698,6 +1709,7 @@ export function useDiscordDiscussion() {
         return;
       }
 
+      if (cutOff()) return;
       const list = storeRef.current[channelId] || [];
       const own = list.some((m) => m.id === messageId && (m.authorId === clientIdRef.current || ownIds.has(m.id)));
       if (!own && careRef.current.manager) {

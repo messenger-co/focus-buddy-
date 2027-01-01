@@ -842,7 +842,7 @@
   }
 }
 
-/* Full screen: nothing but the clock. */
+/* Full screen: nothing but the clock, and a word to everybody (src/site/). */
 .app .fc[data-expanded] {
   position: fixed;
   inset: 0;
@@ -851,7 +851,7 @@
   overflow: auto;
   background: var(--night);
 }
-.app .fc[data-expanded] > :not(.fc-main) {
+.app .fc[data-expanded] > :not(.fc-main, [data-over]) {
   position: absolute;
   width: 1px;
   height: 1px;

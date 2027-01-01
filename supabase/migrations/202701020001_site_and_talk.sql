@@ -74,8 +74,7 @@ begin
     'notes', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'kind', kind, 'path', path, 'title', title, 'sender', sender, 'at', at) order by at), '[]')
               from notes
               where done_at is null and (visit = p_visit or account = me)
-                and at > now() - case kind when 'invite' then interval '1 hour' else interval '14 days' end),
-    'talk', (select max(created_at) from fb_discussion.messages)
+                and at > now() - case kind when 'invite' then interval '1 hour' else interval '14 days' end)
   );
 end $$;
 
@@ -230,7 +229,7 @@ language sql stable security definer set search_path = pg_catalog, pg_temp as $$
 $$;
 
 -- Everything since p_since; without it the last 60 messages of every room. `mine` and `manager` are
--- known here only, so nobody can pass for somebody else.
+-- known here only, so nobody can pass for somebody else. Whoever is out of the room reads nothing.
 create function public.fb_discussion_feed(p_author text, p_since timestamptz default null) returns jsonb
 language plpgsql volatile security definer
 set search_path = pg_catalog, fb_discussion, pg_temp as $$
@@ -259,7 +258,9 @@ begin
       ) order by m.created_at), '[]')
       from (
         select *, row_number() over (partition by channel_id order by created_at desc) as n
-        from messages where created_at > now() - interval '30 days' and (since is null or changed_at > since)
+        from messages
+        where created_at > now() - interval '30 days' and (since is null or changed_at > since)
+          and not exists (select 1 from kept_out(p_author, me))
       ) m
       left join managers b on b.account = m.account
       where m.n <= 60

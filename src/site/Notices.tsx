@@ -52,7 +52,7 @@ export default function Notices({
     if (to) navigate(to);
   };
   return (
-    <div className="mg-notices" data-buddy-avoid="">
+    <div className="mg-notices" data-over="" data-buddy-avoid="">
       {again && <Again />}
       {call && (
         <Notice key={call.id} icon={<Megaphone size={26} aria-hidden="true" />} title={`${call.alias} nhắn cả trang`} role="alert" onClose={() => onCall(call.id)}>
