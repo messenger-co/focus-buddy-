@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Ellipsis, Flag, Pin, Reply, Trash2 } from "lucide-react";
+import { DoorOpen, Ellipsis, Flag, Pin, Reply, Trash2 } from "lucide-react";
 import { clock } from "../campaign/detoxTime";
 import type { DiscordMessage } from "./discordTypes";
 import { REACTIONS } from "./reactions";
@@ -29,6 +29,8 @@ export interface MessageActions {
   pin: (msg: DiscordMessage) => void;
   report: (msg: DiscordMessage) => void;
   remove: (msg: DiscordMessage) => void;
+  /** Only for managers of the room. */
+  sendOut?: (msg: DiscordMessage) => void;
   jump: (id: string) => void;
 }
 
@@ -185,6 +187,12 @@ export default function Message({
                 <button type="button" onClick={() => act.report(msg)}>
                   <Flag size={18} aria-hidden="true" />
                   Báo và ẩn bạn này
+                </button>
+              )}
+              {!own && act.sendOut && (
+                <button type="button" onClick={() => act.sendOut!(msg)}>
+                  <DoorOpen size={18} aria-hidden="true" />
+                  Mời ra khỏi phòng
                 </button>
               )}
               {erasable && (

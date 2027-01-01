@@ -28,6 +28,7 @@ import {
   saveMutedAuthors,
 } from "./peerSafety";
 import { deleteCloudMessage, loadCloudHistory, saveCloudMessage, savedMessageIds } from "./cloudHistory";
+import { callAll as callEverybody, letIn as letBackIn, QUIET, readRoom, removeAnyMessage, sendOut as sendAway, type RoomState } from "./manage";
 import { useSay } from "../foundation/reader";
 
 const PROFILE_STORAGE_KEY = "focus-buddy-discord-profile-v1";
@@ -385,6 +386,10 @@ export function useDiscordDiscussion() {
   const mutedRef = useRef<Set<string>>(readMutedAuthors());
   const [mutedCount, setMutedCount] = useState(() => mutedRef.current.size);
   const [ownIds] = useState(readOwnIds);
+  // What the server says about the room: who manages it, who is out, what is gone.
+  const [care, setCare] = useState<RoomState>(QUIET);
+  const careRef = useRef(care);
+  const gone = useRef({ outside: new Set<string>(), removed: new Set<string>() });
   const [lastHidden, setLastHidden] = useState<{
     authorId: string;
     messages: DiscordMessage[];
@@ -475,6 +480,7 @@ export function useDiscordDiscussion() {
   const applyMessageCreated = useCallback(
     (channelId: string, msg: DiscordMessage, persistLocal = false) => {
       if (mutedRef.current.has(msg.authorId)) return;
+      if (gone.current.outside.has(msg.authorId) || gone.current.removed.has(msg.id)) return;
       const prevList = storeRef.current[channelId] || [];
       if (prevList.some((item) => item.id === msg.id)) return;
       if (msg.authorId === clientIdRef.current) {
@@ -519,6 +525,75 @@ export function useDiscordDiscussion() {
     [],
   );
 
+  /** Asks the server how the room stands, and takes away what has been removed. */
+  const looking = useRef({ timer: 0, at: 0 });
+  const lookNow = useCallback(async () => {
+    looking.current.at = Date.now();
+    const next = await readRoom(clientIdRef.current);
+    if (!next) return;
+    gone.current = { outside: new Set(next.outside), removed: new Set(next.removed) };
+    const wasOut = careRef.current.out;
+    careRef.current = next;
+    setCare(next);
+    const store = Object.fromEntries(
+      Object.entries(storeRef.current).map(([id, list]) => [id, list.filter((m) => !gone.current.removed.has(m.id))]),
+    );
+    storeRef.current = store;
+    setChannelCounts(computeCounts(store));
+    setMessages(store[activeChannelRef.current] || []);
+    const channel = rtChannelRef.current;
+    if (!channel || transportRef.current !== "supabase") return;
+    if (next.out) void channel.untrack();
+    else if (wasOut && profileConfiguredRef.current) {
+      const p = profileRef.current;
+      void channel.track({ clientId: clientIdRef.current, alias: p.alias, className: p.className, buddy: p.buddy, status: p.status, channelId: activeChannelRef.current });
+    }
+    setMembers((old) => old.filter((m) => !gone.current.outside.has(m.clientId)));
+  }, []);
+  /** Anybody can say "look again", so it is done at most once in three seconds, and not by a whole class at once. */
+  const lookSoon = useCallback(() => {
+    if (looking.current.timer) return;
+    const wait = Math.max(0, looking.current.at + 3000 - Date.now()) + Math.random() * 700;
+    looking.current.timer = window.setTimeout(() => {
+      looking.current.timer = 0;
+      void lookNow();
+    }, wait);
+  }, [lookNow]);
+  useEffect(() => {
+    if (transport !== "supabase") return;
+    void lookNow();
+    const seen = () => document.visibilityState === "visible" && lookSoon();
+    const often = window.setInterval(seen, 120_000);
+    document.addEventListener("visibilitychange", seen);
+    return () => {
+      window.clearInterval(often);
+      window.clearTimeout(looking.current.timer);
+      looking.current.timer = 0;
+      document.removeEventListener("visibilitychange", seen);
+    };
+  }, [transport, lookNow, lookSoon]);
+  /** What a manager did, seen here at once and by the others a moment later. */
+  const managed = useCallback(
+    async (work: Promise<boolean>) => {
+      const ok = await work;
+      if (ok) {
+        await lookNow();
+        void rtChannelRef.current?.send({ type: "broadcast", event: "room:changed", payload: {} });
+      }
+      return ok;
+    },
+    [lookNow],
+  );
+  const sendOut = useCallback(
+    (author: string, alias: string, hours: number | null, wipe: boolean) => managed(sendAway(author, alias, hours, wipe)),
+    [managed],
+  );
+  const letIn = useCallback((author: string) => managed(letBackIn(author)), [managed]);
+  const callAll = useCallback(
+    (body: string) => managed(callEverybody(activeChannelRef.current, profileRef.current.alias || "Quản lý phòng", body)),
+    [managed],
+  );
+
   const syncFallbackPresence = useCallback(() => {
     const p = profileRef.current;
     const others = sampleRole() ? SAMPLE_PEOPLE : [];
@@ -550,7 +625,7 @@ export function useDiscordDiscussion() {
         const latest = list[list.length - 1];
         if (!latest || typeof latest.alias !== "string" || latest.isBot) continue;
         const id = latest.clientId || key;
-        if (id === "system-automod") continue;
+        if (id === "system-automod" || gone.current.outside.has(id)) continue;
         byId.set(id, {
           clientId: id,
           alias: latest.alias,
@@ -1023,6 +1098,10 @@ export function useDiscordDiscussion() {
         }
       });
 
+      channel.on("broadcast", { event: "room:changed" }, () => {
+        if (!disposed) lookSoon();
+      });
+
       channel.on("broadcast", { event: "typing" }, ({ payload }) => {
         if (disposed || !payload) return;
         const data = payload as {
@@ -1036,7 +1115,8 @@ export function useDiscordDiscussion() {
           data.clientId.length <= 80 &&
           typeof data.alias === "string" &&
           data.clientId !== clientIdRef.current &&
-          !mutedRef.current.has(data.clientId)
+          !mutedRef.current.has(data.clientId) &&
+          !gone.current.outside.has(data.clientId)
         ) {
           const alias = validateDisplayName(data.alias);
           if (alias.ok) registerTyping(data.clientId, alias.cleaned);
@@ -1109,7 +1189,7 @@ export function useDiscordDiscussion() {
                 .map((m) => sanitizePeerMessage(m, ch.id))
                 .filter(
                   (m): m is DiscordMessage =>
-                    !!m && !mutedRef.current.has(m.authorId),
+                    !!m && !mutedRef.current.has(m.authorId) && !gone.current.removed.has(m.id),
                 );
               if (safeIncoming.length > 0) {
                 nextStore[ch.id] = mergeMessageList(
@@ -1336,6 +1416,7 @@ export function useDiscordDiscussion() {
     applyMessageCreated,
     applyMessageDeleted,
     applyMessageUpdated,
+    lookSoon,
     registerTyping,
     setActiveTransport,
     syncFallbackPresence,
@@ -1512,6 +1593,8 @@ export function useDiscordDiscussion() {
         setNotice(say("Em gửi hơi nhanh. Đợi vài giây rồi gửi tiếp nhé."));
         return false;
       }
+
+      if (careRef.current.out) return false;
 
       const channelId = activeChannelRef.current;
 
@@ -1844,6 +1927,13 @@ export function useDiscordDiscussion() {
       }
 
       const list = storeRef.current[channelId] || [];
+      const own = list.some((m) => m.id === messageId && (m.authorId === clientIdRef.current || ownIds.has(m.id)));
+      if (!own && careRef.current.manager) {
+        void managed(removeAnyMessage(messageId)).then((ok) => {
+          if (!ok) setNotice("Chưa xóa được tin này. Bạn thử lại nhé.");
+        });
+        return;
+      }
       const target = list.find(
         (m) =>
           m.id === messageId &&
@@ -1865,7 +1955,7 @@ export function useDiscordDiscussion() {
         bcRef.current?.postMessage({ type: "sync", messages: storeRef.current });
       }
     },
-    [applyMessageDeleted, ownIds],
+    [applyMessageDeleted, managed, ownIds],
   );
 
   /** Hide a message and everything else from its author on this device. */
@@ -1990,11 +2080,16 @@ export function useDiscordDiscussion() {
   const canDelete = useCallback(
     (msg: DiscordMessage) =>
       msg.authorId === clientId ||
+      care.manager ||
       (ownIds.has(msg.id) && transport !== "ws" && transport !== "sse"),
-    [clientId, ownIds, transport],
+    [care.manager, clientId, ownIds, transport],
   );
 
   return {
+    care,
+    sendOut,
+    letIn,
+    callAll,
     channels,
     activeChannel,
     activeChannelId,

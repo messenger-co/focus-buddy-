@@ -144,6 +144,10 @@ Máy chủ tự tính giờ bắt đầu và kết thúc, nên phiên ngắn hơ
 
 Buddy có ba thanh trạng thái: **No bụng**, **Tò mò**, **Thư thái**. Mỗi phiên 20 phút trọn vẹn làm cả ba thanh đầy lên một chút và cho học sinh một lượt chăm: cho ăn, đọc sách hoặc đi dạo (`/#/cham-buddy`, có thẻ dẫn vào ở **Trang chủ** và trong khung trò chuyện của Buddy). Các thanh hạ dần theo ngày nhưng không xuống dưới một phần tư, và trang không trách học sinh nghỉ. Càng nhiều phiên trọn vẹn, Buddy càng lên cấp: phòng có thêm đồ, Buddy có thêm thứ để mặc. Luật nằm trong `src/care/care.ts`. Tài khoản thầy cô không có phần này.
 
+### Người quản lý phòng thảo luận
+
+Người quản lý xóa được mọi tin, mời ai đó ra khỏi phòng (1 giờ, 1 ngày, 1 tuần, hoặc tới khi cho vào lại) và nhắn một lời cho mọi người trong phòng. Quyền do máy chủ kiểm tra ở từng lệnh. Chạy một lần tệp [`supabase/migrations/202701010001_discussion_manager.sql`](supabase/migrations/202701010001_discussion_manager.sql), rồi chủ cơ sở dữ liệu thêm người quản lý bằng SQL (câu lệnh nằm ở đầu tệp đó). Người bị mời ra được nhận ra theo tài khoản; khách xóa dữ liệu trình duyệt thì có thể vào lại như người mới.
+
 ### Bản xem thử cho ban giám khảo và khách
 
 Đường dẫn `/#/xem-thu`, hoặc nút **Xem thử** ở màn hình đăng nhập, mở cả trang web với dữ liệu mẫu, không cần tài khoản: máy của một học sinh sau bảy tuần, và máy của cô giáo dạy lớp ấy.

@@ -11,12 +11,13 @@ import {
   type RefObject,
 } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ArrowLeft, Lightbulb, Pin, Reply, Search, Send, ShieldCheck, WifiOff, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, Lightbulb, Pin, Reply, Search, Send, ShieldCheck, UserCog, WifiOff, X } from "lucide-react";
 import { sampleRole } from "../sample/role";
 import { clock } from "../campaign/detoxTime";
 import { prefersLessMotion } from "../foundation/useHashTarget";
 import { Fold } from "../ui/Fold";
 import Avatar from "./Avatar";
+import ManagePanel, { type Leaving } from "./ManagePanel";
 import Message, { type MessageActions } from "./Message";
 import NameForm from "./NameForm";
 import RoomWindow from "./RoomArt";
@@ -28,7 +29,7 @@ import { useSay } from "../foundation/reader";
 
 const RULES_ROOM = "noi-quy";
 const LIMIT = MAX_DISCUSSION_MESSAGE_LENGTH;
-type Panel = "people" | "search" | "pins" | "checks";
+type Panel = "people" | "search" | "pins" | "checks" | "manage";
 
 /** A drawer under the room's name. One is open at a time. */
 function Drawer({ id, label, onClose, children }: { id: string; label: string; onClose: () => void; children: ReactNode }) {
@@ -82,6 +83,7 @@ export default function Talk({
   const [helping, setHelping] = useState(false);
   const [waiting, setWaiting] = useState("");
   const [missed, setMissed] = useState(0);
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const atEnd = useRef(true);
@@ -115,6 +117,7 @@ export default function Talk({
     setOpened("");
     setHelping(false);
     setMissed(0);
+    setLeaving(null);
   }, [id]);
 
   useLayoutEffect(() => {
@@ -216,6 +219,10 @@ export default function Talk({
     if (room.profileConfigured) toField();
     else setNaming(true);
   }
+  const askOut = (who: Leaving) => {
+    setLeaving(who);
+    setPanel("manage");
+  };
   const act: MessageActions = {
     react: (msg, key) => asNamed(() => room.toggleReaction(msg.id, key)),
     reply: (msg) =>
@@ -237,6 +244,12 @@ export default function Talk({
       setOpened("");
       room.deleteMessage(msg.id);
     },
+    sendOut: room.care.manager
+      ? (msg) => {
+          setOpened("");
+          askOut({ author: msg.authorId, alias: msg.alias });
+        }
+      : undefined,
     jump: (to) => {
       const target = document.getElementById(`tin-${to}`);
       if (!target) return;
@@ -297,6 +310,22 @@ export default function Talk({
             </>
           )}
         </button>
+        {room.care.manager && (
+          <button
+            type="button"
+            className="tl-tool"
+            aria-label="Quản lý phòng"
+            title="Quản lý phòng"
+            aria-expanded={panel === "manage"}
+            aria-controls={panel === "manage" ? panelId : undefined}
+            onClick={() => {
+              setLeaving(null);
+              toggle("manage");
+            }}
+          >
+            <UserCog size={21} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           className="tl-tool"
@@ -340,6 +369,11 @@ export default function Talk({
               </li>
             ))}
           </ul>
+        </Drawer>
+      )}
+      {panel === "manage" && room.care.manager && (
+        <Drawer id={panelId} label="Quản lý phòng" onClose={close}>
+          <ManagePanel room={room} leaving={leaving} onLeaving={setLeaving} />
         </Drawer>
       )}
       {panel === "search" && (
@@ -390,6 +424,11 @@ export default function Talk({
                     <Link className="ui-link" to={{ search: `?phong=${at.id}` }} replace state={{ fromRooms: true }}>
                       Sang {at.name}
                     </Link>
+                  )}
+                  {room.care.manager && m.clientId !== clientId && (
+                    <button type="button" className="ui-link" onClick={() => askOut({ author: m.clientId, alias: m.alias })}>
+                      Mời ra khỏi phòng
+                    </button>
                   )}
                 </li>
               );
@@ -498,7 +537,7 @@ export default function Talk({
                       key={msg.id}
                       msg={msg}
                       own={run.own}
-                      erasable={run.own && room.canDelete(msg)}
+                      erasable={(run.own || room.care.manager) && room.canDelete(msg)}
                       fresh={arrives(msg, run.own)}
                       flash={flash === msg.id}
                       last={i === run.items.length - 1}

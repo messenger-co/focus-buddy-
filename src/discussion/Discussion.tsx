@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Poster } from "../ui/Poster";
+import { DoorClosed, Megaphone, X } from "lucide-react";
+import { markCall, ring, seenCall, untilText } from "./manage";
 import RoomList from "./RoomList";
 import Talk from "./Talk";
 import { markSeen, readSeen } from "./threads";
@@ -48,6 +50,14 @@ export default function Discussion({ openAccount }: { openAccount: () => void })
     // Only a change of screen moves the keyboard, so the room's id is left out.
   }, [open]);
 
+  // A word to everybody stays until it is put away. Only one that comes in while the room is open rings.
+  const { call, out, manager } = room.care;
+  const [put, setPut] = useState(seenCall);
+  const since = useRef(Date.now());
+  useEffect(() => {
+    if (call && !manager && call.id !== seenCall() && Date.parse(call.at) > since.current) ring();
+  }, [call?.id, manager]);
+
   // What has been on screen counts as read.
   const at = latest[activeChannelId]?.createdAt;
   useEffect(() => {
@@ -61,7 +71,34 @@ export default function Discussion({ openAccount }: { openAccount: () => void })
         <p className="ui-p">{say("Hỏi bài, góp ý và kể cách em giữ tập trung.")}</p>
       </header>
 
-      <div className="tl-desk">
+      {call && call.id !== put && !out && (
+        <section className="tl-call" role="alert" data-ground="night">
+          <Megaphone size={26} aria-hidden="true" />
+          <p>
+            <strong>{call.alias} nhắn cả phòng</strong>
+            {call.body}
+          </p>
+          <button
+            type="button"
+            className="tl-tool"
+            aria-label="Cất lời nhắn"
+            onClick={() => {
+              markCall(call.id);
+              setPut(call.id);
+            }}
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </section>
+      )}
+      {out && (
+        <section className="tl-out" role="status">
+          <DoorClosed size={34} aria-hidden="true" />
+          <h2 className="ui-h3">{say("Em đang ở ngoài phòng thảo luận")}</h2>
+          <p className="ui-p">{say(`Người quản lý phòng đã mời em ra ngoài ${untilText(out.until)}. Nếu em thấy chưa đúng, hãy nói với thầy cô. Các trang khác em vẫn dùng như thường.`)}</p>
+        </section>
+      )}
+      <div className="tl-desk" hidden={Boolean(out)}>
         <RoomList
           room={room}
           others={others}
