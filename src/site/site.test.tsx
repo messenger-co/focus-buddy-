@@ -254,10 +254,10 @@ it("sends a word to the whole site, and takes one down", async () => {
   await manage();
   const card = within(screen.getByRole("region", { name: "Nhắn cho cả trang" }));
   fireEvent.change(card.getByLabelText("Lời nhắn"), { target: { value: "  Vào học nhé " } });
-  fireEvent.change(card.getByLabelText("Người gửi"), { target: { value: "Benito" } });
+  fireEvent.change(card.getByLabelText("Người gửi"), { target: { value: "Thầy Nam" } });
   fireEvent.click(card.getByRole("button", { name: "Nhắn cho mọi người" }));
   await wait(0);
-  expect(called("fb_discussion_call")).toEqual([{ p_channel: "chung", p_alias: "Benito", p_body: "Vào học nhé" }]);
+  expect(called("fb_discussion_call")).toEqual([{ p_channel: "chung", p_alias: "Thầy Nam", p_body: "Vào học nhé" }]);
   fireEvent.click(card.getByRole("button", { name: "Gỡ" }));
   await wait(0);
   expect(called("fb_discussion_call_end")).toEqual([{ p_call: "call-1" }]);
