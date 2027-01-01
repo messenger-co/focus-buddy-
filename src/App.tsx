@@ -165,6 +165,8 @@ function App() {
     document.documentElement.dataset.fontStyle = appearance.fontStyle;
   }, [appearance.motion, appearance.fontScale, appearance.fontStyle, dark]);
   const frame = useRef<HTMLDivElement>(null);
+  // Here and not in the site inside: that one is ready before this frame is, whenever both open at once.
+  usePageSigns(frame);
   const { pathname } = useLocation();
   /** Let in as a guest. */
   const [pass, setPass] = useState(readPass);
@@ -411,7 +413,6 @@ function Site({
   useRestAway(frame, location.pathname);
   useSkipFar(frame, location.pathname);
   useSlowLoops(frame);
-  usePageSigns(frame);
   const rest = latestBreak(buddy.progress.focus_sessions);
   // Where the masthead clock leads: a golden session has its own page; other
   // sessions and breaks belong to the free timer, which is a beta page.
